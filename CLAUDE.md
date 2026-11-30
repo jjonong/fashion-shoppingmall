@@ -25,7 +25,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 6-2 | 상품 · 상품 기본 `product_basic` | `product`, `product_color`, `product_size`, `product_option`, `product_image`, `product_material`, `product_detail` | 반영 |
 | 6-3 | 상품 · 실측 `product_measure` | `product_measure_item`, `product_category_measure_item`, `product_size_measure` (`product_size`는 상품 기본으로 옮김, 옵션 사이즈는 `size_no`) | 반영 |
 | 6-4 | 상품 · 정보 고시 `product_notice` | `product_notice` (상품 1:1, 공통 항목 컬럼 + 유형별 항목 NULL 가능 컬럼 + CHECK) | 반영 |
-| 6-5 | 상품 · 가격·재고 이력 | 가격 이력, 재고 이력 | 대기 |
+| 6-5 | 상품 · 재고 `product_stock` | `product_stock_history` (+ 반품·교환 신청 상세 `restock_qty`) / 나중에: 가격 이력 | 재고 이력 반영 (2026-11-30) |
 | 6-6 | 상품 · 고객 연결 `product_customer` | `product_like` / 나중에: 재입고 알림(회원-옵션) | `product_like`만 반영 |
 | 7-1 | 주문 · 장바구니 `order_cart` | `cart_item` | 반영 |
 | 7-2 | 주문 · 주문 기본 `order_basic` | `orders`, `order_delivery`, `order_brand`, `order_item`, `order_item_history` | 반영 (상태 이력은 2026-11-27 배송 설계 때 추가) |
@@ -166,6 +166,13 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - 전자상거래법 상품정보제공 고시. **A안: 한 테이블** (사용자 결정 2026-11-25). 고시 유형 5개(의류/구두·신발/가방/패션잡화/귀금속·시계)의 항목 절반 이상이 공통이라 공통 항목은 NOT NULL 컬럼, 유형별 항목(종류·색상·중량·제조연월·주요 사양·보증서)은 NULL 가능 컬럼 + 유형별 CHECK로 필수 강제(B안 항목 기준표 + 값 행은 DB가 누락을 못 잡아 제외). 화면 라벨 차이(신발 "제품 주소재" 등)는 앱.
 - `product_notice`: PK `product_code`. `notice_type`(카테고리 `default_notice_type`에서 시작, 예외 상품은 변경), 종류 `item_kind`(가방·잡화 필수), 소재 `material_text`(브랜드 문구 그대로, 초안은 `product_material`), 색상 `color_text`(의류·신발·가방 필수), 치수 `size_text`, 중량 `weight_text`, 제조자 이름·수입자 이름(수입품만), 제조국 `made_in`, 취급 시 주의사항 `care_text`(의류는 세탁 방법), 제조연월 `manufactured_ym`(의류 필수, 문구), 주요 사양 `spec_text`·보증서 제공 여부 `is_warranty_card`(귀금속·시계 필수), 품질보증기준, A/S 책임자 이름·전화번호(사업장 번호라 평문). 감사 컬럼은 상품처럼 FK 없이.
 - 항목 목록은 고시 원문 별표와 대조하지 않은 상태(검색으로 별표를 찾지 못함) → 원문 확인 후 보정. 나중: A/S·품질보증기준 브랜드 기본값(브랜드 정책 묶음에서 복사), 고시 변경 이력(표시·광고 기록 6개월 보관, 이력 묶음에서 검토).
+
+### 6-5. 상품 · 재고 (, 2026-11-30)
+- 사용자 결정 2026-11-30: **재고는 결제 요청 시 차감**(주문 생성·결제 대기 시점, 가상계좌 입금 대기 중 초과 판매 방지), **반품·교환 회수 상품은 브랜드 검수 후 재입고**, 이번 묶음은 재고 이력만(가격 이력·상품 품절 여부 캐시·재입고 알림은 나중).
+- 옵션의 재고 수량 = **판매 가능 재고 하나**(실물 재고·할당 분리·창고는 브랜드 시스템 몫). CHECK (stock_qty >= 0). 차감은 조건부 UPDATE(일 때만, 바뀐 행 0이면 품절로 주문 실패), 여러 옵션은 옵션 순서대로 차감(교착 방지). 장바구니는 차감하지 않음.
+- 복원: 카드 결제 실패·가상계좌 입금 기한 초과(배치, 주문 취소와 함께)·결제 취소(부분 취소 포함, 결제 취소 상세의 취소 수량). 교환 승인 시 교환 옵션 차감.
+-  [상품 재고 이력]: PK (product_code, option_no, history_no), 이력 번호 int(옵션 행이 같은 트랜잭션에서 잠겨 MAX+1 안전). 변경 유형 INBOUND/ADJUST/ORDER/ORDER_RESTORE/CLAIM_RESTOCK/EXCHANGE, 변경 수량(±, 유형별 부호 CHECK), 변경 후 재고 수량, 연결 대상(주문 상세 / 반품·교환 신청 상세 / 결제 취소 상세 복합 FK, NULL 가능 + CHECK, 참조 동작 없음), 처리 주체 유형·변경 사유(재고 조정 필수)·. 주문 상세 상태 이력과 같은 이력 패턴.
+-  [재입고 수량]: 승인 수량 중 브랜드가 검수 후 다시 팔 수 있다고 판단한 수량(불량·오염 제외), CHECK ≤ 승인 수량.
 
 ### 6-6. 상품 · 고객 연결 (`product_customer`, 일부)
 - 찜은 장바구니(옵션·수량, 주문으로 이어짐)와 달리 상품에 대한 고객 반응이라 **상품 영역** (사용자 확인 2026-11-25). 브랜드 좋아요는 브랜드 영역 `brand_like`(나중).
