@@ -1353,7 +1353,7 @@ Table coupon_target [note: '[쿠폰 적용 대상] 쿠폰을 쓸 수 있는(또�
   }
 }
 
-Table member_coupon [note: '[회원 쿠폰] 회원에게 발급된 쿠폰 1장. 사용하면 주문 쿠폰 사용에 기록. 사용 기한이 지나면 배치로 만료(만료 3일 전 안내). 탈퇴 시 삭제'] {
+Table member_coupon [note: '[회원 쿠폰] 회원에게 발급된 쿠폰 1장. 사용하면 주문 쿠폰 사용에 기록. 사용 기한이 지나면 배치로 만료(만료 3일 전 안내). 탈퇴 시 사용 가능·만료·회수 쿠폰은 삭제하고, 주문에 쓴 적 있는 쿠폰(주문 쿠폰 사용이 참조)은 남김(주문 기록 5년 보관, 개인정보 없음)'] {
   member_id varchar(20) [not null, note: '[회원 아이디] 쿠폰을 받은 회원']
   member_coupon_no int [not null, note: '[회원 쿠폰 번호] 회원별 1부터. 앱이 부여']
   coupon_code varchar(30) [not null, note: '[쿠폰 코드] 발급된 쿠폰. 회원당 발급 수는 (회원, 쿠폰 코드) 행 수로 확인(앱)']
