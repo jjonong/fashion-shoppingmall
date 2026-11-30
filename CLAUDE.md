@@ -19,7 +19,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 1-2 | 회원 · 회원 등급 `member_grading` | `member_grade`, `member_grade_benefit`, `member_grade_history` (+ `member_account.grade_code`) | 반영 (시험 반영, 사용자가 롤백할 수 있음) |
 | 2 | 회원 · 약관·알림 | `terms`, `member_terms_agreement`, `member_notification_setting` | 대기 |
 | 3 | 회원 · 보안·상태 `member_security` | `member_status_history`, `member_login_history`, `member_session`, `member_token`, `member_password_history` (운영자 계정·접속 기록은 운영 영역으로 이동) | 반영 (2026-11-30) |
-| 4 | 회원 · 취향 `member_taste` | `member_style`, `style` | 반영 (2026-11-30) |
+| 4 | 회원 · 취향 → 회원 기본에 합침 | `member_style`, `style` | 반영 (2026-11-30, 사용자 결정: 묶음을 따로 두지 않고 회원 기본에) |
 | 5 | 브랜드 기본 `brand_basic` + 배송 정책 `brand_shipping` | `brand`, `brand_shipping_policy`, `shipping_extra_zipcode` / 나중에: 사업자 정보(판매자 정보 고시), 교환/반품 정책, `brand_user`, `brand_status_history`, `brand_like` | `brand`·배송 정책 반영 (상품 FK용, 2026-11-24 사용자 결정: 상품 설계를 위해 브랜드는 포괄적으로만) |
 | 6-1 | 상품 · 기준 데이터 `product_master` | `product_category`, `product_std_color`, `product_std_material` | 반영 |
 | 6-2 | 상품 · 상품 기본 `product_basic` | `product`, `product_color`, `product_size`, `product_option`, `product_image`, `product_material`, `product_detail` | 반영 |
@@ -112,7 +112,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 ### 1. 회원 · 회원 기본 (`member_basic`)
 - `member_account`: 구매 고객 계정만 (운영자 계정은 `admin_user`, 브랜드 관리자 계정은 브랜드 영역 `brand_user` 예정). PK는 **회원 아이디**(가입 시 입력, 소셜 가입도 한 번 정함, 영문 소문자 시작·영문 소문자/숫자 4~20자, 변경·재사용 불가), 이메일은 별도 UNIQUE. **가입 시 휴대폰 본인인증 필수**: 이름·휴대폰·생년월일·성별·CI는 인증 결과로 채움(직접 입력 아님, NOT NULL, 만 14세 미만 가입 불가). 프로필 사진·소개글은 선택. 가입 수단(`join_method` EMAIL/소셜 6종)·가입 경로(`join_channel` PC_WEB/MOBILE_WEB/APP_IOS/APP_ANDROID). 탈퇴 시 프로필 사진·소개글도 NULL. 탈퇴 상태·일시만 회원 테이블에 두고 사유·의견은 `member_withdrawal`로 분리(사용자 결정). 상태 ACTIVE/DORMANT/SUSPENDED/WITHDRAWN. 휴면은 `last_login_at` 11개월에 안내 → 1년 미접속 DORMANT(분리보관 없음). 닉네임 변경 후 30일 재변경 불가.
 - `member_login` (1:1, 가입 시 함께 생성): 로그인할 때마다 바뀌는 값을 분리(사용자 결정). 마지막 로그인일시, 연속 실패 횟수, 잠금 해제일시(**5회 실패 잠금은 상태가 아니라 `locked_until`**, 시간이 지나면 자동 해제), 휴면 예정 안내일시(중복 발송 방지·30일 경과 확인, 재로그인 시 NULL). 휴면 배치는 `member_login.last_login_at` 인덱스 + `member_account.status` 조인. 비밀번호·상태·정지 기한은 `member_account`에 남김.
-- `member_social_account` (이름 변경: member_social → 무엇인지 드러나게): PK (member_id, provider)로 회원당 제공자별 1개. 연동 해제용 리프레시 토큰(`refresh_token_enc`, 암호화) 보관, 소셜 전용 회원은 마지막 소셜 계정 해제 불가(앱 검증). 제공자 KAKAO/NAVER/FACEBOOK/INSTAGRAM/GOOGLE/APPLE (W컨셉 가입 수단 기준), 같은 소셜 계정은 한 회원에게만(UK provider, provider_user_id).
+- `member_social_account` [소셜 로그인 계정] (이름 변경: member_social → 무엇인지 드러나게, 논리명 소셜 계정 연동 → 소셜 로그인 계정 2026-11-30 사용자 결정: 연동뿐 아니라 소셜 로그인·가입의 열쇠). 소셜 로그인은 (provider, provider_user_id)로 회원을 찾음, 소셜 이메일이 기존 회원과 같아도 자동으로 합치지 않음(기존 계정으로 로그인 후 연동). PK (member_id, provider)로 회원당 제공자별 1개. 연동 해제용 리프레시 토큰(`refresh_token_enc`, 암호화) 보관, 소셜 전용 회원은 마지막 소셜 계정 해제 불가(앱 검증). 제공자 KAKAO/NAVER/FACEBOOK/INSTAGRAM/GOOGLE/APPLE (W컨셉 가입 수단 기준), 같은 소셜 계정은 한 회원에게만(UK provider, provider_user_id).
 - `member_body` (1:1): 키·몸무게·평소 상의/하의 사이즈·신발 사이즈(mm) (W컨셉 사이즈 정보 기준, 발볼은 회원 정보로 받지 않고 신발 리뷰의 착용감 항목으로 상품 단계에서). 사이즈 추천과 "나와 비슷한 체형" 리뷰 필터. `is_review_public`은 리뷰 작성 시 체형 공개 체크박스 **기본값**이고, 리뷰 테이블(상품 단계)에 작성 당시 체형과 공개 여부를 복사해 저장한다.
 - `member_address`: PK (member_id, address_no), 배송지 번호는 회원별 1부터 앱이 부여. 회원당 여러 개(**최대 20개**, 앱 검증), 기본 배송지 1개(함수 기반 unique), 배송 요청사항은 주문 시 기본값으로 복사.
 - `member_refund_account` (1:1): 환불 계좌. 은행 코드(금융결제원 3자리)·계좌번호(`account_no_enc` AES-256, 법정 암호화 대상)·예금주·예금주 확인일시(`holder_verified_at`). 탈퇴 시 행 삭제.
@@ -136,8 +136,8 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `member_password_history` [비밀번호 이력]: 바뀌기 전 비밀번호 해시, 최근 3개 재사용 금지, 그보다 오래된 행은 같은 트랜잭션에서 삭제.
 - 토큰처럼 무작위 값은 SHA-256 해시로 충분(HMAC은 휴대폰 번호처럼 경우의 수가 적은 값). 나중: 새 기기 로그인 인증·알림·신뢰기기(회원 기본에서 미룬 것, 로그인 기록·세션 위에 붙임).
 
-### 4. 회원 · 취향 (`member_taste`, 2026-11-30)
-- 사용자 요청 2026-11-30: 회원가입 때 취향을 담기. 여러 개를 고르므로 회원 컬럼이 아니라 매핑 테이블.
+### 4. 회원 · 취향 (회원 기본 `member_basic`에 포함, 2026-11-30)
+- 사용자 요청 2026-11-30: 회원가입 때 취향을 담기. 별도 묶음은 두지 않고 회원 기본에 합침(사용자 결정). 회원 컬럼 하나(단일 선택)와 비교해 **여러 개 고르기 → 매핑 테이블 유지**(사용자 결정). 회원 기본 안 순서는 배송지 다음 회원 선호 스타일, 기준표 스타일은 맨 뒤.
 - `member_style` [회원 선호 스타일]: PK (member_id, style_code), 최대 3개(앱), 가입 때 선택 또는 건너뛰고 마이페이지에서 변경(지우고 다시 넣음). 맞춤 추천 피드 기본값. 탈퇴 시 삭제.
 - `style` [스타일]: 기준표(스타일 코드·스타일 이름 UK·대표 이미지 주소·정렬·사용 여부·관리자 감사 컬럼). 나중에 상품 스타일 태그(추천)도 이 표를 참조. 관심 카테고리·관심 브랜드는 범위 밖(브랜드 좋아요·찜으로 대신).
 
