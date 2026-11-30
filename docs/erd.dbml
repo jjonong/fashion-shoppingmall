@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 고객 10개(회원 기본 7 + 회원 등급 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 16개(상품 기본 7 + 기준 데이터 3 + 실측 3 + 정보 고시 1 + 재고 1 + 고객 연결 1) + 주문 9개(장바구니 1 + 주문 기본 6 + 취소 신청 2) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) = 52개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 고객 10개(회원 기본 7 + 회원 등급 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 17개(상품 기본 7 + 기준 데이터 3 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 1) + 주문 9개(장바구니 1 + 주문 기본 6 + 취소 신청 2) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) = 53개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // 이전 설계 보관: docs/archive_interior/ (인테리어몰), docs/archive_fashion/ (패션몰 Oracle), docs/archive_oracle/
@@ -338,13 +338,12 @@ Table product_size [note: '[상품 사이즈] 상품별 사이즈 목록. 옵션
   }
 }
 
-Table product_option [note: '[상품 옵션] 컬러 × 사이즈(상품 사이즈). 실제 주문·재고 단위'] {
+Table product_option [note: '[상품 옵션] 컬러 × 사이즈(상품 사이즈). 실제 주문·재고 단위. 재고 수량은 주문마다 바뀌어 옵션 재고(1:1)로 분리'] {
   product_code varchar(20) [not null, note: '[상품 코드] 옵션이 속한 상품']
   option_no smallint [not null, note: '[옵션 번호] 상품별 1부터. 앱이 그 상품의 MAX+1로 부여']
   color_no smallint [not null, note: '[컬러 번호] 옵션의 컬러 (같은 상품의 컬러)']
   size_no smallint [not null, note: '[사이즈 번호] 옵션의 사이즈 (같은 상품의 상품 사이즈)']
   extra_price bigint [not null, default: 0, note: '[추가 금액] 판매가에 더하는 금액(원). 큰 사이즈 추가금 등']
-  stock_qty int [not null, default: 0, note: '[재고 수량] 판매 가능 재고. 0이면 품절 표시. CHECK (stock_qty >= 0). 결제 요청 시 조건부 UPDATE로 차감(재고 수량 >= 주문 수량일 때만, 바뀐 행이 0이면 품절로 주문 실패), 장바구니는 차감하지 않음. 바뀔 때마다 상품 재고 이력 1행']
   status varchar(20) [not null, default: 'ACTIVE', note: '[상태] ACTIVE/PAUSED (판매중/판매 중지)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 옵션 등록일시']
   updated_at datetime [note: '[수정일시] 옵션 수정일시']
@@ -522,15 +521,27 @@ Table product_notice [note: '[상품 정보 고시] 상품 1:1. 상세페이지 
 
 
 // =====================================================================
-// 상품 - 재고 (옵션의 재고 수량 = 판매 가능 재고. 실물 재고·창고는 브랜드 시스템 몫)
+// 상품 - 재고 (옵션 재고 = 판매 가능 재고, 옵션 1:1. 실물 재고·창고는 브랜드 시스템 몫)
 // 차감: 결제 요청 시(주문 생성, 결제 대기) / 복원: 결제 실패·입금 기한 초과·결제 취소 / 반품·교환 회수 상품은 브랜드 검수 후 재입고 수량만큼
 // 재고 수량 변경과 이력 1행은 같은 트랜잭션. 차감은 조건부 UPDATE(재고 수량 >= 주문 수량일 때만)로 동시 주문 초과 판매를 막음
 // =====================================================================
 
+Table product_option_stock [note: '[옵션 재고] 상품 옵션 1:1, 옵션을 만들 때 함께 생성. 주문마다 바뀌는 재고 수량을 옵션에서 분리: 차감 중 쓰기 잠금이 이 행에만 걸려서 옵션을 FK로 참조하는 장바구니 담기·주문 상세 저장(부모 행 읽기 잠금)이 기다리지 않고, 브랜드의 옵션 수정과도 부딪히지 않으며, 옵션 수정일시가 판매 때마다 바뀌지 않음'] {
+  product_code varchar(20) [not null, note: '[상품 코드] 재고의 옵션이 속한 상품']
+  option_no smallint [not null, note: '[옵션 번호] 재고의 옵션']
+  stock_qty int [not null, default: 0, note: '[재고 수량] 판매 가능 재고. 0이면 품절 표시. CHECK (stock_qty >= 0). 결제 요청 시 조건부 UPDATE로 차감(재고 수량 >= 주문 수량일 때만, 바뀐 행이 0이면 품절로 주문 실패), 여러 옵션은 옵션 순서대로(교착 방지), 장바구니는 차감하지 않음. 바뀔 때마다 상품 재고 이력 1행']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 재고 등록일시(옵션 등록과 같음)']
+  updated_at datetime [note: '[수정일시] 마지막 재고 변경일시']
+
+  indexes {
+    (product_code, option_no) [pk, note: '상품 옵션 PK와 같음 (1:1)']
+  }
+}
+
 Table product_stock_history [note: '[상품 재고 이력] 옵션 재고 수량이 바뀔 때마다 1행(입고·재고 조정·주문 차감·주문 복원·반품·교환 재입고·교환 차감). 변경 후 재고를 남겨 재고가 안 맞을 때 원인 추적. 주문·반품·교환 건은 해당 주문 상세·신청 상세로 연결. 이력이라 수정하지 않음, 주문과 같이 5년 보관이라 FK 참조 동작 없음'] {
   product_code varchar(20) [not null, note: '[상품 코드] 재고가 바뀐 옵션의 상품']
   option_no smallint [not null, note: '[옵션 번호] 재고가 바뀐 옵션']
-  history_no int [not null, note: '[이력 번호] 옵션별 1부터. 앱이 그 옵션의 MAX+1로 부여(재고 수량 UPDATE로 옵션 행이 이미 잠긴 같은 트랜잭션이라 번호가 겹치지 않음). 인기 옵션은 주문마다 쌓여 int']
+  history_no int [not null, note: '[이력 번호] 옵션별 1부터. 앱이 그 옵션의 MAX+1로 부여(재고 수량 UPDATE로 옵션 재고 행이 이미 잠긴 같은 트랜잭션이라 번호가 겹치지 않음). 인기 옵션은 주문마다 쌓여 int']
   change_type varchar(20) [not null, note: '[변경 유형] INBOUND/ADJUST/ORDER/ORDER_RESTORE/CLAIM_RESTOCK/EXCHANGE (입고/재고 조정/주문 차감/주문 복원/반품·교환 재입고/교환 차감). 주문 복원은 결제 실패·가상계좌 입금 기한 초과·결제 취소, 반품·교환 재입고는 브랜드 검수 후 다시 팔 수 있는 수량, 교환 차감은 교환 승인 시 교환 옵션']
   change_qty int [not null, note: '[변경 수량] 늘면 +, 줄면 −. CHECK (change_qty <> 0), 입고·주문 복원·재입고는 +, 주문 차감·교환 차감은 −, 재고 조정은 둘 다 가능']
   after_stock_qty int [not null, note: '[변경 후 재고 수량] 이 변경 직후 옵션의 재고 수량. CHECK (after_stock_qty >= 0)']
@@ -1115,7 +1126,8 @@ Ref: product_category_measure_item.category_code > product_category.category_cod
 Ref: product_category_measure_item.measure_item_code > product_measure_item.measure_item_code
 Ref: product_size_measure.(product_code, size_no) > product_size.(product_code, size_no) [delete: cascade]
 Ref: product_size_measure.measure_item_code > product_measure_item.measure_item_code
-Ref: product_stock_history.(product_code, option_no) > product_option.(product_code, option_no)
+Ref: product_option_stock.(product_code, option_no) - product_option.(product_code, option_no) [delete: cascade]
+Ref: product_stock_history.(product_code, option_no) > product_option_stock.(product_code, option_no)
 Ref: product_stock_history.(order_no, item_no) > order_item.(order_no, item_no)
 Ref: product_stock_history.(order_no, claim_no, item_no) > delivery_claim_item.(order_no, claim_no, item_no)
 Ref: product_stock_history.(order_no, cancel_no, item_no) > payment_cancel_item.(order_no, cancel_no, item_no)
@@ -1217,6 +1229,7 @@ TableGroup product_notice [note: '상품 - 정보 고시'] {
 }
 
 TableGroup product_stock [note: '상품 - 재고'] {
+  product_option_stock
   product_stock_history
 }
 

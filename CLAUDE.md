@@ -25,7 +25,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 6-2 | 상품 · 상품 기본 `product_basic` | `product`, `product_color`, `product_size`, `product_option`, `product_image`, `product_material`, `product_detail` | 반영 |
 | 6-3 | 상품 · 실측 `product_measure` | `product_measure_item`, `product_category_measure_item`, `product_size_measure` (`product_size`는 상품 기본으로 옮김, 옵션 사이즈는 `size_no`) | 반영 |
 | 6-4 | 상품 · 정보 고시 `product_notice` | `product_notice` (상품 1:1, 공통 항목 컬럼 + 유형별 항목 NULL 가능 컬럼 + CHECK) | 반영 |
-| 6-5 | 상품 · 재고 `product_stock` | `product_stock_history` (+ 반품·교환 신청 상세 `restock_qty`) / 나중에: 가격 이력 | 재고 이력 반영 (2026-11-30) |
+| 6-5 | 상품 · 재고 `product_stock` | `product_option_stock`, `product_stock_history` (+ 반품·교환 신청 상세 `restock_qty`) / 나중에: 가격 이력 | 재고 이력 반영 (2026-11-30) |
 | 6-6 | 상품 · 고객 연결 `product_customer` | `product_like` / 나중에: 재입고 알림(회원-옵션) | `product_like`만 반영 |
 | 7-1 | 주문 · 장바구니 `order_cart` | `cart_item` | 반영 |
 | 7-2 | 주문 · 주문 기본 `order_basic` | `orders`, `order_delivery`, `order_brand`, `order_item`, `order_item_history`, `order_no_counter` | 반영 (상태 이력은 2026-11-27 배송 설계 때, 주문 번호 채번·주문서 키는 2026-11-30 동시 주문 대응으로 추가) |
@@ -149,7 +149,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `product`: PK **상품 코드** `product_code varchar(20)`(숫자만, 앱 발급 채번, 브랜드 접두사 없음, 변경 불가, 상품 URL). 브랜드 1개 + **말단(3단계) 카테고리 1개**(앱 검증, 여러 카테고리 노출은 범위 밖). 품목 유형은 카테고리에서 따라오고(복사 안 함), 고시 유형은 6-4 상품 고시. 성별 `gender` WOMEN/MEN/UNISEX(A안), 브랜드 품번 `style_no`(선택, 브랜드 안 UK), 정가·판매가(CHECK 판매가 ≤ 정가, 할인율은 계산값), 단독 여부, **목록 이미지** `list_image_url`(선택, 사용자 결정 2026-11-24: 목록과 상세 갤러리 이미지를 다르게 쓰는 브랜드용, NULL이면 갤러리 대표 MAIN. 목록 조회를 조인 없이), 상태 ACTIVE/PAUSED/ENDED ↔ `ended_at`(품절은 상태가 아니라 옵션 재고), **판매 시작일시** `sale_started_at`(NOT NULL, 등록일시와 별개: 검수 후 공개·예약 오픈 대응, 노출 조건 `status = 'ACTIVE' AND sale_started_at <= NOW()`, 신상품 정렬 기준, 사용자 결정 2026-11-24: 출시일시에서 변경), 캐시(찜 수·리뷰 수·평균 별점). `created_by`/`updated_by`는 FK 없이(브랜드 관리자·운영자 테이블 생기면 연결).
 - `product_detail` (1:1): 상세 본문 `detail_html mediumtext`(NOT NULL)에 브랜드가 만든 **긴 상세 이미지(`<img>`)와 글**을 함께 담는다(사용자 결정 2026-11-24: 상세 이미지를 행으로 나누지 않음, 이미지는 썸네일·갤러리 `product_image`와 상세 HTML 두 곳뿐). 목록 조회에서 큰 본문을 분리.
 - `product_color`: PK (product_code, color_no). 브랜드 색상 이름 `brand_color_name`(예: 크림 베이지) + 표준 색상 코드(필터). 정렬 맨 앞이 대표 컬러.
-- `product_option`: PK (product_code, option_no). **SKU라는 용어 대신 옵션**(사용자 요청). 컬러 번호(복합 FK → product_color) + 사이즈 번호(복합 FK → 6-3 `product_size`, 사용자 결정 2026-11-25: 실측이 사이즈마다 있어 사이즈를 분리), 추가 금액, 재고 수량(판매 가능 재고, 0이면 품절, 이력은 재고 묶음), 상태 ACTIVE/PAUSED. UK (product_code, color_no, size_no).
+- `product_option`: PK (product_code, option_no). **SKU라는 용어 대신 옵션**(사용자 요청). 컬러 번호(복합 FK → product_color) + 사이즈 번호(복합 FK → 6-3 `product_size`, 사용자 결정 2026-11-25: 실측이 사이즈마다 있어 사이즈를 분리), 추가 금액, 재고는 옵션 재고(1:1, 재고 묶음)로 분리, 상태 ACTIVE/PAUSED. UK (product_code, color_no, size_no).
 - `product_image` [상품 갤러리 이미지]: PK (product_code, image_no). 상세페이지 최상단 갤러리(썸네일 포함). 컬러 번호 선택(NULL이면 공통, 복합 FK), 유형 MAIN/SUB, URL, 정렬.
 - `product_material`: PK (product_code, part_type, material_code). 소재는 **상품 단위**(컬러별 아님). 부위 OUTER/LINING/FILLING/UPPER/SOLE, 혼용률 `ratio decimal(5,2)`(신발·가방은 NULL 가능, 부위별 합계 100%는 앱 검증). 법정 고시 소재 문구는 6-4에 브랜드 문구 그대로.
 - 복합 FK(옵션·이미지 → 컬러)는 ERD에서 `color_no` 선으로 그린다(`lib.load`가 마지막 컬럼을 대표로). 편집 모드에서 복합 FK 삭제는 채팅으로.
@@ -170,9 +170,10 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 
 ### 6-5. 상품 · 재고 (`product_stock`, 2026-11-30)
 - 사용자 결정 2026-11-30: **재고는 결제 요청 시 차감**(주문 생성·결제 대기 시점, 가상계좌 입금 대기 중 초과 판매 방지), **반품·교환 회수 상품은 브랜드 검수 후 재입고**, 이번 묶음은 재고 이력만(가격 이력·상품 품절 여부 캐시·재입고 알림은 나중).
-- 옵션의 재고 수량 = **판매 가능 재고 하나**(실물 재고·할당 분리·창고는 브랜드 시스템 몫). CHECK (stock_qty >= 0). 차감은 조건부 UPDATE(`stock_qty >= 주문 수량`일 때만, 바뀐 행 0이면 품절로 주문 실패), 여러 옵션은 옵션 순서대로 차감(교착 방지). 장바구니는 차감하지 않음.
+- `product_option_stock` [옵션 재고] (사용자 요청 2026-11-30 "바꿔줘"): 옵션 1:1(PK 옵션과 같음, 옵션 생성 시 함께), 재고 수량을 옵션에서 분리. 이유: 변경 빈도 분리 규칙 + 잠금(차감 쓰기 잠금이 옵션 행에 걸리면 옵션을 FK로 참조하는 장바구니 담기·주문 상세 저장이 부모 행 읽기 잠금을 못 얻어 기다림). 이력 FK는 옵션 재고를 참조.
+- 재고 수량 = **판매 가능 재고 하나**(실물 재고·할당 분리·창고는 브랜드 시스템 몫). CHECK (stock_qty >= 0). 차감은 조건부 UPDATE(`stock_qty >= 주문 수량`일 때만, 바뀐 행 0이면 품절로 주문 실패), 여러 옵션은 옵션 순서대로 차감(교착 방지). 장바구니는 차감하지 않음.
 - 복원: 카드 결제 실패·가상계좌 입금 기한 초과(배치, 주문 취소와 함께)·결제 취소(부분 취소 포함, 결제 취소 상세의 취소 수량). 교환 승인 시 교환 옵션 차감.
-- `product_stock_history` [상품 재고 이력]: PK (product_code, option_no, history_no), 이력 번호 int(옵션 행이 같은 트랜잭션에서 잠겨 MAX+1 안전). 변경 유형 INBOUND/ADJUST/ORDER/ORDER_RESTORE/CLAIM_RESTOCK/EXCHANGE, 변경 수량(±, 유형별 부호 CHECK), 변경 후 재고 수량, 연결 대상(주문 상세 / 반품·교환 신청 상세 / 결제 취소 상세 복합 FK, NULL 가능 + CHECK, 참조 동작 없음), 처리 주체 유형·변경 사유(재고 조정 필수)·`created_by`. 주문 상세 상태 이력과 같은 이력 패턴.
+- `product_stock_history` [상품 재고 이력]: PK (product_code, option_no, history_no), 이력 번호 int(옵션 재고 행이 같은 트랜잭션에서 잠겨 MAX+1 안전). 변경 유형 INBOUND/ADJUST/ORDER/ORDER_RESTORE/CLAIM_RESTOCK/EXCHANGE, 변경 수량(±, 유형별 부호 CHECK), 변경 후 재고 수량, 연결 대상(주문 상세 / 반품·교환 신청 상세 / 결제 취소 상세 복합 FK, NULL 가능 + CHECK, 참조 동작 없음), 처리 주체 유형·변경 사유(재고 조정 필수)·`created_by`. 주문 상세 상태 이력과 같은 이력 패턴.
 - `delivery_claim_item.restock_qty` [재입고 수량]: 승인 수량 중 브랜드가 검수 후 다시 팔 수 있다고 판단한 수량(불량·오염 제외), CHECK ≤ 승인 수량.
 
 ### 6-6. 상품 · 고객 연결 (`product_customer`, 일부)
