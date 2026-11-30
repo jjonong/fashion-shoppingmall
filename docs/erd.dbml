@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 고객 10개(회원 기본 7 + 회원 등급 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 17개(상품 기본 7 + 기준 데이터 3 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 1) + 주문 9개(장바구니 1 + 주문 기본 6 + 취소 신청 2) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) = 53개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 고객 15개(회원 기본 7 + 회원 등급 3 + 보안·상태 5) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 17개(상품 기본 7 + 기준 데이터 3 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 1) + 주문 9개(장바구니 1 + 주문 기본 6 + 취소 신청 2) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) = 58개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // 이전 설계 보관: docs/archive_interior/ (인테리어몰), docs/archive_fashion/ (패션몰 Oracle), docs/archive_oracle/
@@ -41,10 +41,10 @@ Table member_account [note: '[회원] 구매 고객 계정. 브랜드 관리자�
   join_channel varchar(20) [not null, note: '[회원 가입 경로] PC_WEB/MOBILE_WEB/APP_IOS/APP_ANDROID']
   verified_at datetime [not null, note: '[회원 본인인증일시] 가입 시 휴대폰 본인인증 필수. 재인증 시 갱신']
   grade_code varchar(20) [not null, default: 'GREEN', note: '[회원 등급 코드] 회원 현재 등급 코드. 매월 1일 배치로 갱신(member_grade_history에 이력). 신규 가입은 GREEN']
-  status varchar(20) [not null, default: 'ACTIVE', note: '[상태] 회원 상태. ACTIVE/DORMANT/SUSPENDED/WITHDRAWN. 로그인 잠금은 상태가 아니라 member_login.locked_until로 판단']
+  status varchar(20) [not null, default: 'ACTIVE', note: '[상태] 회원 상태. ACTIVE/DORMANT/SUSPENDED/WITHDRAWN. 로그인 잠금은 상태가 아니라 member_login.locked_until로 판단. 바뀔 때마다 회원 상태 이력 1행(누가·왜)']
   suspended_until datetime [note: '[정지 종료일시] 회원 이용 정지 기한(status = SUSPENDED). 지나면 배치로 ACTIVE']
   nickname_changed_at datetime [note: '[회원 닉네임 변경일시] 변경 후 30일간 재변경 불가']
-  withdrawn_at datetime [note: '[회원 탈퇴일시] 탈퇴 시 행은 남기고(아이디 재사용 방지, 거래 기록 참조) 마스킹: 이름·닉네임·이메일 변경, 휴대폰·ci_hash·프로필 사진·소개글 NULL. 로그인 상태·소셜 계정·체형·배송지·환불 계좌 행은 삭제. 탈퇴 사유·의견은 member_withdrawal']
+  withdrawn_at datetime [note: '[회원 탈퇴일시] 탈퇴 시 행은 남기고(아이디 재사용 방지, 거래 기록 참조) 마스킹: 이름·닉네임·이메일 변경, 휴대폰·ci_hash·프로필 사진·소개글 NULL. 로그인 상태·소셜 계정·체형·배송지·환불 계좌·세션·인증 토큰·비밀번호 이력 행은 삭제(상태 이력·로그인 기록은 유지). 탈퇴 사유·의견은 member_withdrawal']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회원 가입일시']
   updated_at datetime [note: '[수정일시] 회원 정보 수정일시. 회원이 정보를 바꿀 때만 갱신. 로그인할 때마다 바뀌는 값은 member_login에 두어 이 값이 로그인으로 바뀌지 않게 함']
 
@@ -207,6 +207,99 @@ Table member_grade_history [note: '[회원 등급 이력] 등급이 정해질 �
     applied_at [name: 'ix_member_grade_history_applied', note: '월별 등급 변동 조회']
   }
 }
+
+// =====================================================================
+// 고객 - 보안·상태 (상태 변경 이력, 로그인 기록(통신비밀보호법 3개월), 자동 로그인 세션, 일회용 인증 토큰, 비밀번호 재사용 방지)
+// 탈퇴 시: 세션·인증 토큰·비밀번호 이력은 삭제, 상태 이력은 유지(분쟁 대응), 로그인 기록은 법정 기간(3개월)까지 유지 후 배치 삭제
+// 토큰 값은 해시만 저장(무작위 32바이트 이상이라 SHA-256으로 충분, 휴대폰 번호처럼 경우의 수가 적은 값만 HMAC)
+// =====================================================================
+
+Table member_status_history [note: '[회원 상태 이력] 회원 상태가 바뀔 때마다 1행(가입·휴면 전환·휴면 해제·이용 정지·정지 해제·탈퇴). 누가 언제 왜 바꿨는지 남겨 정지 문의·분쟁 대응. 회원 상태 변경과 같은 트랜잭션. 이력이라 수정하지 않음, 탈퇴 후에도 유지'] {
+  member_id varchar(20) [not null, note: '[회원 아이디] 상태가 바뀐 회원']
+  history_no smallint [not null, note: '[이력 번호] 회원별 1부터. 앱이 부여']
+  prev_status varchar(20) [note: '[이전 상태] 바뀌기 전 회원 상태. 가입 행이면 NULL']
+  status varchar(20) [not null, note: '[상태] 바뀐 뒤 회원 상태(회원의 상태와 같은 값 목록 ACTIVE/DORMANT/SUSPENDED/WITHDRAWN)']
+  suspended_until datetime [note: '[정지 종료일시] 이용 정지면 그때 정한 정지 기한 스냅샷(회원의 정지 종료일시는 연장·단축으로 바뀔 수 있음). CHECK (status = \'SUSPENDED\' OR suspended_until IS NULL)']
+  actor_type varchar(20) [not null, note: '[처리 주체 유형] CUSTOMER/ADMIN/SYSTEM (고객: 가입·탈퇴·휴면 해제 / 운영자: 이용 정지·해제 / 자동: 1년 미접속 휴면 전환·정지 기한 만료 해제)']
+  reason varchar(200) [note: '[변경 사유] 상태 변경을 보충하는 자유 입력 문장. 운영자 처리(이용 정지·해제)면 필수(앱 검증), 고객에게 정지 사유로 안내. 예: 리뷰 도배로 7일 이용 정지']
+  created_by varchar(20) [note: '[등록 관리자] 처리한 운영자 아이디. 고객·자동 처리면 NULL (운영자 테이블을 만들 때 연결). 이력이라 updated_by 없음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 상태 변경일시']
+  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+
+  indexes {
+    (member_id, history_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 회원별 상태 이력']
+    (status, created_at) [name: 'ix_member_status_history_status', note: '기간별 상태 변경 집계(월별 휴면 전환·이용 정지 수)']
+  }
+}
+
+Table member_login_history [note: '[로그인 기록] 회원의 로그인 시도 1건(성공·실패). 통신비밀보호법 접속 기록(로그인 일시·접속 IP) 3개월 보관 후 배치 삭제. 새 기기 로그인 알림·도용 의심 확인·고객 문의(내가 로그인한 적 없다) 대응. 없는 아이디로 시도한 건은 회원이 없어 남기지 않음(웹 방화벽·애플리케이션 로그에서 탐지). 마지막 로그인·연속 실패 횟수는 회원 로그인 상태'] {
+  member_id varchar(20) [not null, note: '[회원 아이디] 로그인을 시도한 회원']
+  login_no int [not null, note: '[로그인 번호] 회원별 1부터. 앱이 부여(같은 트랜잭션에서 회원 로그인 상태 행을 갱신하며 잠그므로 번호가 겹치지 않음). 로그인이 많아 int']
+  login_method varchar(20) [not null, note: '[로그인 수단] PASSWORD/KAKAO/NAVER/FACEBOOK/INSTAGRAM/GOOGLE/APPLE/AUTO_LOGIN (아이디·비밀번호/소셜 6종/자동 로그인 세션)']
+  login_result_type varchar(20) [not null, note: '[로그인 결과 유형] SUCCESS/WRONG_PASSWORD/LOCKED/DORMANT/SUSPENDED (성공/비밀번호 틀림/잠김(5회 실패)/휴면(해제 절차로 안내)/이용 정지). 비밀번호 틀림이면 회원 로그인 상태의 연속 실패 횟수 +1']
+  login_channel varchar(20) [not null, note: '[로그인 경로] PC_WEB/MOBILE_WEB/APP_IOS/APP_ANDROID']
+  ip_address varchar(45) [not null, note: '[접속 IP] 로그인 요청 IP(IPv6 최대 45자). 통신비밀보호법 보관 항목. 관리자 화면은 일부 마스킹']
+  user_agent varchar(500) [note: '[접속 환경] 브라우저·앱이 보낸 User-Agent 원문. 새 기기 판단·화면 표시(예: Chrome / Windows)']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 로그인 시도일시. 통신비밀보호법 보관 항목, 3개월 보관 기준']
+  updated_at datetime [note: '[수정일시] 기록 수정일시 (기록은 수정하지 않음)']
+
+  indexes {
+    (member_id, login_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 내 로그인 기록(최근 순)']
+    created_at [name: 'ix_member_login_history_created', note: '3개월 지난 기록 삭제 배치']
+    (ip_address, created_at) [name: 'ix_member_login_history_ip', note: '같은 IP에서 여러 계정 시도(계정 도용·대입 공격) 확인']
+  }
+}
+
+Table member_session [note: '[회원 세션] 자동 로그인(로그인 상태 유지) 기기 1대 = 1행. 리프레시 토큰으로 로그인을 이어 가고, 마이페이지의 로그인 기기 목록·다른 기기 로그아웃에 사용. 비밀번호 변경·이용 정지 시 그 회원의 세션을 모두 폐기. 만료·폐기 30일 후 배치 삭제, 탈퇴 시 삭제. 짧은 접속 세션(액세스 토큰)은 DB에 두지 않음'] {
+  member_id varchar(20) [not null, note: '[회원 아이디] 로그인한 회원']
+  session_no int [not null, note: '[세션 번호] 회원별 1부터. 앱이 그 회원의 MAX+1로 부여']
+  refresh_token_hash char(64) [not null, note: '[리프레시 토큰 검색값] 리프레시 토큰의 SHA-256. 토큰 원문은 기기에만 있고 DB는 비교만. 사용할 때마다 새 토큰으로 바꾸고(재사용 감지) 이 값을 갱신']
+  login_channel varchar(20) [not null, note: '[로그인 경로] PC_WEB/MOBILE_WEB/APP_IOS/APP_ANDROID']
+  device_name varchar(100) [note: '[기기 이름] 로그인 기기 목록에 보여 줄 이름(예: iPhone 15 / Chrome on Windows). User-Agent에서 만듦']
+  ip_address varchar(45) [not null, note: '[접속 IP] 세션을 마지막으로 쓴 IP']
+  last_used_at datetime [not null, note: '[마지막 사용일시] 리프레시 토큰으로 마지막 로그인을 이어 간 시각. 로그인 기기 목록 표시']
+  expires_at datetime [not null, note: '[만료일시] 자동 로그인 유지 기한(예: 마지막 사용 후 30일). 사용할 때마다 연장']
+  revoked_at datetime [note: '[폐기일시] 로그아웃·다른 기기 로그아웃·비밀번호 변경·이용 정지로 끊은 시각. NULL이고 만료 전이면 사용 가능']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 자동 로그인 시작일시']
+  updated_at datetime [note: '[수정일시] 세션 수정일시']
+
+  indexes {
+    (member_id, session_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 내 로그인 기기 목록']
+    refresh_token_hash [unique, name: 'uk_member_session_token', note: '리프레시 토큰으로 세션 찾기']
+    expires_at [name: 'ix_member_session_expires', note: '만료 세션 삭제 배치']
+  }
+}
+
+Table member_token [note: '[회원 인증 토큰] 메일·문자로 보내는 일회용 링크 토큰 1건(비밀번호 재설정, 이메일 변경 확인, 휴면 해제). 한 번 쓰면 사용일시를 채우고 다시 쓸 수 없음. 같은 유형 토큰을 새로 발급하면 이전 미사용 토큰은 폐기(앱). 만료 7일 후 배치 삭제, 탈퇴 시 삭제'] {
+  member_id varchar(20) [not null, note: '[회원 아이디] 토큰을 받은 회원']
+  token_no int [not null, note: '[토큰 번호] 회원별 1부터. 앱이 그 회원의 MAX+1로 부여']
+  token_type varchar(20) [not null, note: '[토큰 유형] PASSWORD_RESET/EMAIL_CHANGE/DORMANT_RELEASE (비밀번호 재설정/이메일 변경 확인/휴면 해제)']
+  token_hash char(64) [not null, note: '[토큰 검색값] 링크에 담긴 토큰의 SHA-256. 원문은 메일·문자에만 있음']
+  new_email varchar(100) [note: '[변경할 이메일] 이메일 변경 확인이면 새 이메일(확인되면 회원 이메일로 바꿈). 그 외 NULL. CHECK ((token_type = \'EMAIL_CHANGE\') = (new_email IS NOT NULL))']
+  expires_at datetime [not null, note: '[만료일시] 발급 후 30분(비밀번호 재설정)·24시간(이메일 변경·휴면 해제)']
+  used_at datetime [note: '[사용일시] 토큰을 써서 처리한 시각. NULL이고 만료 전이면 사용 가능']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 토큰 발급일시']
+  updated_at datetime [note: '[수정일시] 토큰 수정일시']
+
+  indexes {
+    (member_id, token_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용']
+    token_hash [unique, name: 'uk_member_token_hash', note: '링크의 토큰으로 찾기']
+    expires_at [name: 'ix_member_token_expires', note: '만료 토큰 삭제 배치']
+  }
+}
+
+Table member_password_history [note: '[비밀번호 이력] 비밀번호를 바꿀 때 바뀌기 전 비밀번호 해시 1행. 최근 3개와 같은 비밀번호로 바꾸지 못하게 비교(bcrypt 비교). 회원별 최근 3개만 남기고 오래된 행은 같은 트랜잭션에서 삭제, 탈퇴 시 삭제. 소셜 전용 회원은 행 없음'] {
+  member_id varchar(20) [not null, note: '[회원 아이디] 비밀번호를 바꾼 회원']
+  history_no smallint [not null, note: '[이력 번호] 회원별 1부터. 앱이 부여']
+  password_hash varchar(255) [not null, note: '[비밀번호(해시)] 바뀌기 전 비밀번호의 bcrypt 해시(회원 비밀번호와 같은 방식). 재사용 비교에만 씀']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 비밀번호 변경일시']
+  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+
+  indexes {
+    (member_id, history_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용']
+  }
+}
+
 
 // =====================================================================
 // 브랜드 - 브랜드 기본 (상품 FK용으로 brand만 먼저. 사업자 정보·교환/반품 정책·브랜드 관리자·좋아요는 나중에, 배송비는 배송 정책 묶음)
@@ -1101,6 +1194,11 @@ Ref: member_grade_benefit.grade_code > member_grade.grade_code [delete: cascade]
 Ref: member_grade_history.member_id > member_account.member_id [delete: cascade]
 Ref: member_grade_history.grade_code > member_grade.grade_code
 Ref: member_grade_history.prev_grade_code > member_grade.grade_code
+Ref: member_status_history.member_id > member_account.member_id [delete: cascade]
+Ref: member_login_history.member_id > member_account.member_id [delete: cascade]
+Ref: member_session.member_id > member_account.member_id [delete: cascade]
+Ref: member_token.member_id > member_account.member_id [delete: cascade]
+Ref: member_password_history.member_id > member_account.member_id [delete: cascade]
 
 Ref: product_category.parent_code > product_category.category_code
 
@@ -1191,6 +1289,14 @@ TableGroup member_grading [note: '고객 - 회원 등급'] {
   member_grade
   member_grade_benefit
   member_grade_history
+}
+
+TableGroup member_security [note: '고객 - 보안·상태'] {
+  member_status_history
+  member_login_history
+  member_session
+  member_token
+  member_password_history
 }
 
 TableGroup brand_basic [note: '브랜드 - 브랜드 기본'] {

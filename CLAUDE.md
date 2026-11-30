@@ -18,7 +18,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 1 | 고객 · 회원 기본 `member_basic` | `member_account`, `member_login`, `member_social_account`, `member_body`, `member_address`, `member_refund_account`, `member_withdrawal` | 반영 |
 | 1-2 | 고객 · 회원 등급 `member_grading` | `member_grade`, `member_grade_benefit`, `member_grade_history` (+ `member_account.grade_code`) | 반영 (시험 반영, 사용자가 롤백할 수 있음) |
 | 2 | 고객 · 약관·알림 | `terms`, `member_terms_agreement`, `member_notification_setting` | 대기 |
-| 3 | 고객 · 보안·상태 | `member_status_history`, `login_history`, `member_session`, `member_token`, `password_history` (운영자 계정·접속 기록은 운영 영역으로 이동) | 대기 |
+| 3 | 고객 · 보안·상태 `member_security` | `member_status_history`, `member_login_history`, `member_session`, `member_token`, `member_password_history` (운영자 계정·접속 기록은 운영 영역으로 이동) | 반영 (2026-11-30) |
 | 4 | 고객 · 취향 | `style`, `member_style` | 대기 |
 | 5 | 브랜드 기본 `brand_basic` + 배송 정책 `brand_shipping` | `brand`, `brand_shipping_policy`, `shipping_extra_zipcode` / 나중에: 사업자 정보(판매자 정보 고시), 교환/반품 정책, `brand_user`, `brand_status_history`, `brand_like` | `brand`·배송 정책 반영 (상품 FK용, 2026-11-24 사용자 결정: 상품 설계를 위해 브랜드는 포괄적으로만) |
 | 6-1 | 상품 · 기준 데이터 `product_master` | `product_category`, `product_std_color`, `product_std_material` | 반영 |
@@ -100,7 +100,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - **개인정보**: 비밀번호는 bcrypt 단방향 해시(`password_hash`, 솔트 포함, 복원 불가 → 재설정만). 이메일은 **평문**(법적 암호화 대상 아님, UNIQUE·대소문자 무시·아이디 찾기 때문, 관리자 화면 마스킹). 휴대폰 번호는 법적 의무는 아니지만 추가 보호로 `_enc`(AES-256, 실제 번호가 필요할 때 복호화) + 검색용 `_hash`. 검색·비교용 `_hash`는 **HMAC-SHA256(서버 비밀 키)**(번호처럼 경우의 수가 적은 값은 단순 SHA-256이면 전부 대입해 풀림). CI·토큰은 해시만. 물리명은 `_enc`/`_hash`로 저장 방식을 드러내고, **논리명은 용도 중심**으로 쓴다(사용자 요청: `회원 휴대폰 번호 검색값`, `회원 중복 가입 확인값(CI)`). 단 복호화할 수 있는 `_enc` 컬럼은 논리명 끝에 `(암호화)`를 붙여 검색값과 구분하고, 비밀번호 해시(bcrypt, 일방향 암호화)는 `(해시)`를 붙인다(사용자 요청 2026-11-25, 예: `주문자 휴대폰 번호(암호화)`, `비밀번호(해시)`). 비밀번호 해시는 `varchar(255)`(bcrypt 60자지만 argon2 등 교체 대비). 탈퇴는 soft delete + 마스킹(`withdrawn_{아이디}@deleted.local`, 이름(`member_name`) `탈퇴회원`, 닉네임 `deleted_{아이디}`, 휴대폰·`ci_hash`·프로필 NULL). 아이디(PK)는 남겨서 재사용을 막는다.
 - **탈퇴 회원 정보 관리** (사용자 확정): 탈퇴하면 개인정보는 바로 파기하고, 법이 보관을 요구하는 기록만 기간 동안 남긴다.
   - 법정 보관: 주문·결제·배송(계약·청약철회·대금결제·재화 공급) 5년, 소비자 불만·분쟁 3년, 표시·광고 6개월(전자상거래법), 로그인 기록 3개월(통신비밀보호법). 그래서 주문 테이블에는 주문 당시 이름·연락처·주소를 스냅샷으로 복사해 두고 5년 후 파기한다.
-  - 탈퇴 시점 처리: `member_account` 행 유지 + 마스킹 / `member_login`·`member_body`·`member_address`·`member_refund_account`·`product_like`(찜, 상품 찜 수 캐시도 감소)·`cart_item` 행 삭제 / `member_social_account`는 제공자 연동 해제 API 호출(리프레시 토큰 사용, 애플은 의무) 후 삭제 / `member_withdrawal` 행 생성(사유 통계 유지, 의견 1년 후 NULL, `ci_hash`는 약관상 30일 재가입 제한 확인용으로 옮겨 두고 30일 후 NULL).
+  - 탈퇴 시점 처리: `member_account` 행 유지 + 마스킹 / `member_login`·`member_body`·`member_address`·`member_refund_account`·`product_like`(찜, 상품 찜 수 캐시도 감소)·`cart_item`·`member_session`·`member_token`·`member_password_history` 행 삭제 / `member_status_history`는 유지, `member_login_history`는 3개월 법정 기간까지 유지 후 배치 삭제 / `member_social_account`는 제공자 연동 해제 API 호출(리프레시 토큰 사용, 애플은 의무) 후 삭제 / `member_withdrawal` 행 생성(사유 통계 유지, 의견 1년 후 NULL, `ci_hash`는 약관상 30일 재가입 제한 확인용으로 옮겨 두고 30일 후 NULL).
   - 리뷰·게시글(나중): 작성자를 탈퇴회원으로 표시하고 내용은 유지(약관에 명시).
   - 관리자가 마스킹을 풀어 개인정보를 보면 조회 기록을 남긴다(`admin_access_log`).
 - **캐시 컬럼**: 찜·리뷰 수, 평점 등은 note에 `캐시`로 표시하고 원본과 같은 트랜잭션에서 갱신.
@@ -126,6 +126,15 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `member_grade_history`: PK (member_id, history_no). 가입·월 산정·예외 승급·관리자 조정마다 1행(**변경 유형** `change_type` 코드 + **변경 사유** `reason` 자유 입력, 운영자 권한 이력의 `action_type` + `reason`과 같은 구조로 나란히 배치), 산정 당시 구매 금액 점수·활동포인트·합계와 산정 기간.
 - `member_account.grade_code`: 현재 등급(신규 GREEN), 월 1회 갱신.
 - 나중: 활동 미션(출석·하트·앱 푸시·리뷰 포인트, 하루 한도·적립 시점)은 포인트 단계, 결제 프로모션은 주문·결제 단계, 마케팅 수신동의 이벤트는 약관 묶음.
+
+### 3. 고객 · 보안·상태 (`member_security`, 2026-11-30)
+- 사용자 요청 2026-11-30 "보안·상태 먼저 해줘" (로그인 기록 3개월 법정 보관이 빠져 있던 것이 계기). 모두 PK (member_id, 번호), 회원 FK cascade(회원 행은 탈퇴해도 남음).
+- `member_status_history` [회원 상태 이력]: 이전 상태·상태·정지 종료일시 스냅샷·처리 주체 유형 CUSTOMER/ADMIN/SYSTEM·변경 사유(운영자 처리면 필수)·`created_by`. 주문 상세 상태 이력과 같은 이력 패턴.
+- `member_login_history` [로그인 기록]: 성공·실패 시도 1행, 로그인 번호 int(회원 로그인 상태 행 잠금 안에서 MAX+1). 로그인 수단(PASSWORD/소셜 6종/AUTO_LOGIN)·로그인 결과 유형(SUCCESS/WRONG_PASSWORD/LOCKED/DORMANT/SUSPENDED)·로그인 경로·접속 IP(varchar(45))·접속 환경(User-Agent). 3개월 후 배치 삭제(`created_at` 인덱스), 같은 IP 여러 계정 확인 인덱스. 없는 아이디 시도는 회원이 없어 남기지 않음.
+- `member_session` [회원 세션]: 자동 로그인 기기 1대 = 1행. 리프레시 토큰 검색값(SHA-256, UK, 사용할 때마다 교체)·로그인 경로·기기 이름·접속 IP·마지막 사용일시·만료일시·폐기일시. 비밀번호 변경·이용 정지 시 전체 폐기, 다른 기기 로그아웃. 액세스 토큰은 DB에 두지 않음.
+- `member_token` [회원 인증 토큰]: 일회용 링크 토큰. 토큰 유형 PASSWORD_RESET/EMAIL_CHANGE/DORMANT_RELEASE, 토큰 검색값(SHA-256, UK), 변경할 이메일(이메일 변경만, CHECK), 만료일시(30분/24시간)·사용일시.
+- `member_password_history` [비밀번호 이력]: 바뀌기 전 비밀번호 해시, 최근 3개 재사용 금지, 그보다 오래된 행은 같은 트랜잭션에서 삭제.
+- 토큰처럼 무작위 값은 SHA-256 해시로 충분(HMAC은 휴대폰 번호처럼 경우의 수가 적은 값). 나중: 새 기기 로그인 인증·알림·신뢰기기(회원 기본에서 미룬 것, 로그인 기록·세션 위에 붙임).
 
 ### 5. 브랜드 · 브랜드 기본 (`brand_basic`, 일부)
 - 구조: W컨셉(플랫폼) → 입점 브랜드 → 브랜드별 상품. 상품은 한 브랜드에 속한다.
