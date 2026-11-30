@@ -14,7 +14,7 @@ const out = args[1] || path.join(ROOT, 'docs', 'erd', 'index.html');
 const ctx = load(src);
 const { S, tableMap, groups, groupOf, refs, fk, compositePk } = ctx;
 
-// 영역(고객·브랜드·상품)은 lib.AREAS 기준
+// 영역(회원·브랜드·상품)은 lib.AREAS 기준
 const STAGES = AREAS.map(({ prefix, name }) => ({ prefix, name }));
 const gTitle = (g) => noteOf(g.note).replace(/^[^-]+- /, '');
 const fmtDefault = (d) => (!d ? '' : d.type === 'expression' ? d.value : d.type === 'string' ? `'${d.value}'` : String(d.value));
@@ -94,7 +94,7 @@ function overallSvg() {
   refs.forEach((r) => {
     if (AUDIT.has(r.ccol) && r.parent === 'member_account') return;
     if (isAdminAudit(r) && !groupOf[r.child].startsWith('admin')) return;
-    // member_account는 거의 모든 테이블이 참조해서 선이 엉키므로, 고객 영역 밖에서 오는 선은 생략 (설계서 전체 구조와 같은 기준)
+    // member_account는 거의 모든 테이블이 참조해서 선이 엉키므로, 회원 영역 밖에서 오는 선은 생략 (설계서 전체 구조와 같은 기준)
     if (r.parent === 'member_account' && !groupOf[r.child].startsWith('member')) return;
     if (r.parent === r.child) return;
     const k = `${r.parent}->${r.child}`;
