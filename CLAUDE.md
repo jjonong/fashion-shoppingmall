@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 |---|---|---|---|
 | 1 | 회원 · 회원 기본 `member_basic` | `member_account`, `member_login`, `member_social_account`, `member_body`, `member_address`, `member_refund_account`, `member_withdrawal` | 반영 |
 | 1-2 | 회원 · 회원 등급 `member_grading` | `member_grade`, `member_grade_benefit`, `member_grade_history` (+ `member_account.grade_code`) | 반영 (시험 반영, 사용자가 롤백할 수 있음) |
-| 2 | 회원 · 약관·알림 | `terms`, `member_terms_agreement`, `member_notification_setting` | 대기 |
+| 2 | 회원 · 약관·동의 `member_terms` | `terms`, `member_terms_agreement`, `member_notification_setting` (+ 주문 기본 `order_terms_agreement`) | 반영 (2026-11-30) |
 | 3 | 회원 · 보안·상태 `member_security` | `member_status_history`, `member_login_history`, `member_session`, `member_token`, `member_password_history` (운영자 계정·접속 기록은 운영 영역으로 이동) | 반영 (2026-11-30) |
 | 4 | 회원 · 취향 → 회원 기본에 합침 | `member_style`, `style` | 반영 (2026-11-30, 사용자 결정: 묶음을 따로 두지 않고 회원 기본에) |
 | 5 | 브랜드 기본 `brand_basic` + 배송 정책 `brand_shipping` | `brand`, `brand_shipping_policy`, `shipping_extra_zipcode` / 나중에: 사업자 정보(판매자 정보 고시), 교환/반품 정책, `brand_user`, `brand_status_history`, `brand_like` | `brand`·배송 정책 반영 (상품 FK용, 2026-11-24 사용자 결정: 상품 설계를 위해 브랜드는 포괄적으로만) |
@@ -35,6 +35,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 9-1 | 배송 · 출고 기본 `delivery_basic` | `delivery_shipment`, `delivery_shipment_item`, `delivery_tracking`, `delivery_carrier` | 반영 (2026-11-27) |
 | 9-2 | 배송 · 반품·교환 `delivery_claim` | `delivery_claim`, `delivery_claim_pickup`, `delivery_claim_item`, `delivery_claim_history` (+ 결제·결제 취소·출고의 `claim_no`, 결제 취소 배송비 환불, 브랜드 반품·교환 배송비) | 반영 (2026-11-27) |
 | 10-1 | 커뮤니티 · 리뷰 `community_review` | `product_review`, `product_review_image`, `product_review_reply`, `product_review_helpful` (+ 상품 기본 `product_stat`) | 반영 (2026-11-30) |
+| 11-1 | 혜택 · 쿠폰 `benefit_coupon` | `coupon`, `coupon_target`, `member_coupon`, `order_coupon`, `order_item_coupon` | 반영 (2026-11-30) |
+| 11-2 | 혜택 · 포인트 `benefit_point` | `member_point`, `member_point_history` (+ `order_item.earn_point`) | 반영 (2026-11-30) |
 
 상품 상세페이지 항목 중 상품 영역 밖: 판매자 정보·배송비·교환/반품 기준은 브랜드, 청약철회·환불지연 배상 등 법정 문구는 플랫폼 공통, 리뷰·Q&A는 커뮤니티, 쿠폰·기획전(더블유위크)은 혜택, 카드 혜택가·무이자·장바구니·바로구매·선물하기는 주문·결제, 함께 본 상품·맞춤 추천·스타일링은 추천(나중). 별점·리뷰 수·찜 수는 상품 캐시 컬럼, 할인율·선택 상품 총액은 계산값.
 
@@ -70,7 +72,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 **로컬 편집 모드** (`edit-server.js`, 사용자 요청 2026-11-24: 페이지에서 직접 설계 수정): 사용자는 프로젝트를 USB에 두고 집·학원 PC(둘 다 Node·git 있음)에서 쓴다. 편집 화면은 ERD 페이지와 같고 `--edit`로 만든 버전에만 버튼이 있다(공개 페이지에는 없음, `window.ERD_EDIT`). **빠른 입력 표**(사용자 요청: 지금은 논리명·키 설정에 집중, 나머지는 선택): 컬럼·테이블·묶음 추가는 한 줄에 컬럼 하나, 논리명·물리명만 필수이고 키(PK/FK/PK+FK/UK)는 고르기만 한다. 타입을 비우면 PK varchar(20), FK는 부모 PK 타입, 그 외 varchar(50). 물리명이 다른 테이블의 단일 PK와 같으면 FK로 자동 선택. Enter 다음 줄, Ctrl+Enter 저장. 저장 응답은 편집 화면만 바로 만들고 공개 페이지·draw.io는 뒤에서 만든다. 할 수 있는 것: 컬럼 추가·수정(이름 바꾸면 같은 테이블 인덱스·인덱스 이름·Ref도 같이)·삭제·**순서 바꾸기**(명세 표에서 손잡이 ⠿를 끌어 다른 컬럼 위/아래에 놓음, `created_by`~`updated_at` 시간·감사 컬럼은 맨 끝 고정), PK 변경(복합 PK 포함, 체크 순서대로), FK 추가(타입 일치·부모는 단일 PK/UNIQUE, N:1/1:1, ON DELETE, FK 인덱스 자동)·삭제, 인덱스 추가(`ix_`/`uk_`, 이름 자동)·삭제, 테이블 추가(단일/복합 PK + `created_at`/`updated_at` 자동)·삭제, 묶음 추가(영역 접두사 필수, 첫 테이블과 함께, 설명은 `lib.js` `groupDesc`에 기록). 서버가 매 요청마다 `erd.dbml`을 새로 읽어 줄 단위로 고치고(주석·서식 보존), snake_case·`[논리명]`·예약어·중복을 검사하고, PK·참조 중인 컬럼/테이블 삭제, FK로 이어진 컬럼 타입 변경, 참조받는 PK 변경은 거부한다. 파서 검증에 실패하면 저장하지 않고, 저장하면 공개 페이지·draw.io·편집 화면을 다시 만든다. 커밋·푸시는 하지 않는다. 사용자가 편집 모드로 고친 뒤 검토를 요청하면 설계 규칙(같은 물리명은 같은 논리명, 상단 주석 영역별 개수, 섹션 주석, CLAUDE.md 확정 설계·로드맵 동기화)에 맞는지 확인하고 정리한다.
 
 - 파일 구성: `lib.js`(DBML 로드, Graphviz ERD, 공통), `erd-page.js`(ERD 웹페이지, 화면은 `web/erd.css`·`web/erd.js` 인라인), `edit-server.js`(로컬 편집 모드), `drawio.js`, 그리고 아직 인테리어 내용인 `build.js`·`summary.js`·`slides.js`·`diagrams.js`. Chrome 경로가 다르면 `CHROME_PATH`.
-- 영역 목록·이름·색은 `lib.js`의 `AREAS` 한 곳에서 관리한다: `member_` 회원(2026-11-30 사용자 요청으로 고객 → 회원), `brand_` 브랜드, `product_` 상품, `order_` 주문, `payment_` 결제, `delivery_` 배송, `community_` 커뮤니티(2026-11-30 추가), `admin_` 운영. 감사 컬럼(`created_by` 등) → `admin_user` 선은 운영 영역 밖 ERD에서 그리지 않는다(`lib.isAdminAudit`). 영역 구분은 `TableGroup` 이름 접두사 기준. 세부 영역 설명은 `lib.js`의 `groupDesc`(묶음을 추가하면 같이 쓴다). 테이블이 아직 없는 영역은 ERD 웹페이지·draw.io에서 건너뛴다.
+- 영역 목록·이름·색은 `lib.js`의 `AREAS` 한 곳에서 관리한다: `member_` 회원(2026-11-30 사용자 요청으로 고객 → 회원), `brand_` 브랜드, `product_` 상품, `order_` 주문, `payment_` 결제, `delivery_` 배송, `benefit_` 혜택, `community_` 커뮤니티(둘 다 2026-11-30 추가), `admin_` 운영. 감사 컬럼(`created_by` 등) → `admin_user` 선은 운영 영역 밖 ERD에서 그리지 않는다(`lib.isAdminAudit`). 영역 구분은 `TableGroup` 이름 접두사 기준. 세부 영역 설명은 `lib.js`의 `groupDesc`(묶음을 추가하면 같이 쓴다). 테이블이 아직 없는 영역은 ERD 웹페이지·draw.io에서 건너뛴다.
 - Windows 환경에서 `python`은 스토어 스텁이라 실행되지 않는다. 스크립트는 `node`로.
 
 ## 설계 규칙 (DBML 전반에 일관되게 적용)
@@ -101,7 +103,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - **개인정보**: 비밀번호는 bcrypt 단방향 해시(`password_hash`, 솔트 포함, 복원 불가 → 재설정만). 이메일은 **평문**(법적 암호화 대상 아님, UNIQUE·대소문자 무시·아이디 찾기 때문, 관리자 화면 마스킹). 휴대폰 번호는 법적 의무는 아니지만 추가 보호로 `_enc`(AES-256, 실제 번호가 필요할 때 복호화) + 검색용 `_hash`. 검색·비교용 `_hash`는 **HMAC-SHA256(서버 비밀 키)**(번호처럼 경우의 수가 적은 값은 단순 SHA-256이면 전부 대입해 풀림). CI·토큰은 해시만. 물리명은 `_enc`/`_hash`로 저장 방식을 드러내고, **논리명은 용도 중심**으로 쓴다(사용자 요청: `회원 휴대폰 번호 검색값`, `회원 중복 가입 확인값(CI)`). 단 복호화할 수 있는 `_enc` 컬럼은 논리명 끝에 `(암호화)`를 붙여 검색값과 구분하고, 비밀번호 해시(bcrypt, 일방향 암호화)는 `(해시)`를 붙인다(사용자 요청 2026-11-25, 예: `주문자 휴대폰 번호(암호화)`, `비밀번호(해시)`). 비밀번호 해시는 `varchar(255)`(bcrypt 60자지만 argon2 등 교체 대비). 탈퇴는 soft delete + 마스킹(`withdrawn_{아이디}@deleted.local`, 이름(`member_name`) `탈퇴회원`, 닉네임 `deleted_{아이디}`, 휴대폰·`ci_hash`·프로필 NULL). 아이디(PK)는 남겨서 재사용을 막는다.
 - **탈퇴 회원 정보 관리** (사용자 확정): 탈퇴하면 개인정보는 바로 파기하고, 법이 보관을 요구하는 기록만 기간 동안 남긴다.
   - 법정 보관: 주문·결제·배송(계약·청약철회·대금결제·재화 공급) 5년, 소비자 불만·분쟁 3년, 표시·광고 6개월(전자상거래법), 로그인 기록 3개월(통신비밀보호법). 그래서 주문 테이블에는 주문 당시 이름·연락처·주소를 스냅샷으로 복사해 두고 5년 후 파기한다.
-  - 탈퇴 시점 처리: `member_account` 행 유지 + 마스킹 / `member_login`·`member_body`·`member_address`·`member_refund_account`·`product_like`(찜, 상품 집계의 찜 수 캐시도 감소)·`cart_item`·`member_session`·`member_token`·`member_password_history`·`member_style` 행 삭제 / `member_status_history`는 유지, `member_login_history`는 3개월 법정 기간까지 유지 후 배치 삭제 / `member_social_account`는 제공자 연동 해제 API 호출(리프레시 토큰 사용, 애플은 의무) 후 삭제 / `member_withdrawal` 행 생성(사유 통계 유지, 의견 1년 후 NULL, `ci_hash`는 약관상 30일 재가입 제한 확인용으로 옮겨 두고 30일 후 NULL).
+  - 탈퇴 시점 처리: `member_account` 행 유지 + 마스킹 / `member_login`·`member_body`·`member_address`·`member_refund_account`·`product_like`(찜, 상품 집계의 찜 수 캐시도 감소)·`cart_item`·`member_session`·`member_token`·`member_password_history`·`member_style`·`member_terms_agreement`·`member_notification_setting`·`member_coupon`·`member_point`(남은 포인트 소멸, 약관 명시) 행 삭제(포인트 내역은 주문 연결분이라 회원 행과 함께 남김) / `member_status_history`는 유지, `member_login_history`는 3개월 법정 기간까지 유지 후 배치 삭제 / `member_social_account`는 제공자 연동 해제 API 호출(리프레시 토큰 사용, 애플은 의무) 후 삭제 / `member_withdrawal` 행 생성(사유 통계 유지, 의견 1년 후 NULL, `ci_hash`는 약관상 30일 재가입 제한 확인용으로 옮겨 두고 30일 후 NULL).
   - 리뷰·게시글: 작성자를 탈퇴회원으로 표시하고 내용은 유지(약관에 명시). 상품 리뷰의 작성 당시 체형 스냅샷은 NULL, 리뷰 도움돼요 행은 삭제(도움돼요 수 캐시 감소).
   - 관리자가 마스킹을 풀어 개인정보를 보면 조회 기록을 남긴다(`admin_access_log`).
 - **캐시 컬럼**: 찜·리뷰 수, 평점 등은 note에 `캐시`로 표시하고 원본과 같은 트랜잭션에서 갱신.
@@ -240,6 +242,24 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `delivery_claim_item` [반품·교환 신청 상세]: PK (order_no, claim_no, item_no), 브랜드 아이디를 신청 FK·주문 상세 FK 양쪽에(출고 상세와 같은 방식), 수량·**승인 수량**(검수 후, 일부 승인 가능, 환불·재배송 기준), 교환 옵션(`product_code` + `exchange_option_no` → 옵션 복합 FK, 같은 상품은 앱 검증).
 - `delivery_claim_history` [반품·교환 처리 이력]: 주문 상세 상태 이력과 같은 구조(이전 상태·상태·처리 주체 유형·변경 사유·`created_by`).
 - 나중: 반품 증빙 사진, 비회원 가상계좌 환불 계좌, 쿠폰 재발급(혜택 영역).
+
+### 회원 · 약관·동의 (`member_terms`, 2026-11-30)
+- 사용자 요청 2026-11-30 "약관도 넣자". 약관은 버전 행으로 쌓고(개정하면 새 버전, 시행 7일/불리하면 30일 전 공지), 동의는 고치지 않는 기록으로 쌓는다(언제 어느 버전에 동의·철회했는지 증명).
+- `terms` [약관]: PK (terms_type, version). 약관 유형 8개(이용약관·개인정보 수집·만 14세·마케팅·사이즈 정보 추천 / 주문: 구매 조건·판매자 개인정보 제공·비회원 개인정보), 동의 시점 유형 JOIN/ORDER/GUEST_ORDER, 필수 여부, 약관 본문 mediumtext, 공지일시·시행일시. 필수 약관 개정은 시행 후 첫 로그인 때 재동의.
+- `member_terms_agreement` [회원 약관 동의]: PK (member_id, agreement_no), 약관 복합 FK, 동의 여부 Y/N(철회), 접속 IP. 유형별 가장 최근 행이 현재 상태.
+- `member_notification_setting` [회원 알림 설정] 1:1: 문자·이메일·앱 푸시 광고 수신, 야간(21~8시) 광고 푸시 별도 동의(정보통신망법, CHECK 푸시 동의 필요), 마케팅 수신 동의일시(2년 재확인 배치)·안내일시, 찜 알림(가격 인하·재입고, 정보성). 거래 알림은 동의와 무관.
+- `order_terms_agreement` [주문 약관 동의] (주문 기본 묶음): PK (order_no, terms_type), 회원·비회원 공통이라 주문에 붙이고 5년 보관. 입점형이라 판매자(브랜드) 개인정보 제공 동의를 주문마다 받음.
+
+### 혜택 · 쿠폰·포인트 (`benefit_coupon`, `benefit_point`, 2026-11-30)
+- 사용자 요청 2026-11-30 "혜택 만들어주고". 쿠폰·포인트는 결제가 아니라 **주문 + 혜택 영역** (사용자와 확인 2026-11-30: 쿠폰은 상품 줄마다 배분해야 부분 취소·정산이 되고, 결제는 시도가 여러 번이며 0원 결제면 행이 없음. 예외는 카드사 즉시 할인 = 결제 영역 카드 혜택, 나중). 사용·차감은 결제 요청 때 재고 차감과 같은 트랜잭션, 결제 실패·이탈·입금 기한 초과에 복원.
+- `coupon` [쿠폰]: PK coupon_code. 쿠폰 유형 PRODUCT/CART/SHIPPING, 브랜드 쿠폰이면 brand_id, 할인 방식 유형 RATE/AMOUNT + 할인 값·최대 할인 금액·최소 주문 금액, 비용 부담 유형 PLATFORM/BRAND/SHARED + 브랜드 부담 비율(정산), 발급 방식 유형 DOWNLOAD/AUTO/CODE/ADMIN + 자동 발급 유형 JOIN/BIRTHDAY/GRADE/REVIEW, 등급 쿠폰 grade_code, 쿠폰 번호(UK), 선착순 총 발급 수량 + 발급 수 캐시(조건부 UPDATE, 재고와 같은 방식), 회원당 발급 수, 발급 기간, 사용 가능 일수 또는 사용 종료일시(CHECK 하나), 상태 ACTIVE/PAUSED/ENDED. 한 주문에 상품 쿠폰(줄마다 1) + 장바구니 1 + 배송비 1(앱).
+- `coupon_target` [쿠폰 적용 대상]: 상품/카테고리(하위 포함) nullable FK + CHECK(다형 참조 규칙), 제외 여부(제외 우선). 행 없으면 전체.
+- `member_coupon` [회원 쿠폰]: PK (member_id, member_coupon_no), 만료일시(발급 때 고정), 상태 ACTIVE/USED/EXPIRED/REVOKED ↔ used_at/revoked_at(만료는 만료일시 자체라 짝 시각 없음).
+- `order_coupon` [주문 쿠폰 사용]: PK (order_no, use_no), 회원 쿠폰 복합 FK, 할인 금액, 브랜드 부담 금액, 복원일시(행은 남김). 주문의 할인 금액은 그 합계 캐시. 부분 취소는 쿠폰 유지(취소 상품 몫 할인은 결제 취소 상세에서 이미 차감), 전체 취소면 기한이 남았을 때 복원.
+- `order_item_coupon` [주문 상세 쿠폰 배분]: PK (order_no, item_no, use_no), 할인 금액·브랜드 부담 금액. 장바구니·배송비 쿠폰은 금액 비율로 나눔(끝수는 큰 줄). 주문 상세의 할인 금액은 그 합계 캐시.
+- `member_point` [회원 포인트] 1:1 잔액(조건부 UPDATE), `member_point_history` [포인트 내역]: PK (member_id, history_no int), 변경 유형 8개(구매·리뷰·이벤트 적립/사용/사용 취소/적립 회수/소멸/운영자 조정), 변경 포인트 ±, 변경 후 포인트 잔액, 적립 행의 남은 포인트·만료일시(적립 후 1년, 만료 빠른 적립분부터 사용), 주문·주문 상세 FK(nullable + CHECK), 변경 사유·`created_by`.
+- `order_item.earn_point` [적립 예정 포인트]: 주문 당시 등급 적립률로 계산해 고정, 구매 확정 때 지급(반품이면 회수).
+- 나중: 카드사 즉시 할인·무이자(결제), 등급 혜택 ↔ 쿠폰 자동 발급 연결 세부, 쿠폰 사용 조건 중복 규칙 표, 0원 결제 규칙.
 
 ### 커뮤니티 · 리뷰 (`community_review`, 2026-11-30)
 - 사용자 결정 2026-11-30: 커뮤니티 영역을 새로 만들고(리뷰·Q&A·스타일 게시글이 작성자·숨김·신고 규칙을 공유) 리뷰부터. 상품 집계 분리를 함께.
