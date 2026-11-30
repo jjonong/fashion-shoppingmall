@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 고객 10개(회원 기본 7 + 회원 등급 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 16개(상품 기본 7 + 기준 데이터 3 + 실측 3 + 정보 고시 1 + 재고 1 + 고객 연결 1) + 주문 6개(장바구니 1 + 주문 기본 5) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) = 49개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 고객 10개(회원 기본 7 + 회원 등급 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 16개(상품 기본 7 + 기준 데이터 3 + 실측 3 + 정보 고시 1 + 재고 1 + 고객 연결 1) + 주문 7개(장바구니 1 + 주문 기본 6) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) = 50개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // 이전 설계 보관: docs/archive_interior/ (인테리어몰), docs/archive_fashion/ (패션몰 Oracle), docs/archive_oracle/
@@ -597,7 +597,8 @@ Table cart_item [note: '[장바구니 상품] 회원이 담은 옵션. 같은 �
 // =====================================================================
 
 Table orders [note: '[주문] 주문 1건 = 결제 1번(교환 배송비는 반품·교환 신청마다 따로 결제).회원 주문과 비회원 주문(주문 번호 + 비밀번호로 조회). 주문자 정보는 주문 당시 스냅샷(회원은 회원 정보에서 복사, 비회원은 직접 입력 + 휴대폰 인증). order는 MySQL 예약어라 orders'] {
-  order_no varchar(20) [pk, note: '[주문 번호] 앱이 채번(예: 20261125 + 일련번호, AUTO_INCREMENT 아님). 변경 불가']
+  order_no varchar(20) [pk, note: '[주문 번호] 결제 요청("결제하기") 때 주문 생성과 함께 발급. 주문일자 8자리 + 일련번호 6자리(예: 20261130000123), 일련번호는 주문 번호 채번 표에서 받음(AUTO_INCREMENT 아님, 동시 주문도 겹치지 않음). 결제 실패·포기 주문도 번호는 남음. 변경 불가']
+  order_sheet_key char(36) [not null, note: '[주문서 키] 주문서를 열 때 서버가 발급한 UUID. "결제하기" 요청에 함께 보내고 주문에 저장해서, 더블클릭·재전송으로 같은 주문서가 두 번 들어오면 UNIQUE 위반으로 두 번째를 막음(이미 만든 주문으로 안내해 결제창을 다시 엶, 재고도 한 번만 차감)']
   member_id varchar(20) [note: '[회원 아이디] 주문한 회원. 비회원 주문이면 NULL. CHECK (member_id IS NOT NULL OR guest_password_hash IS NOT NULL)에 쓰이므로 FK는 참조 동작 없이']
   guest_password_hash varchar(255) [note: '[비회원 주문 비밀번호(해시)] bcrypt 해시. 비회원 주문조회(주문 번호 + 비밀번호). 회원 주문이면 NULL']
   order_type varchar(20) [not null, default: 'NORMAL', note: '[주문 유형] NORMAL/GIFT (일반/선물하기). 선물하기 흐름(받는 사람 입력)은 나중 묶음']
@@ -612,15 +613,16 @@ Table orders [note: '[주문] 주문 1건 = 결제 1번(교환 배송비는 반�
   point_amount bigint [not null, default: 0, note: '[포인트 사용 금액] 회원만 사용. CHECK (point_amount = 0 OR member_id IS NOT NULL). 쿠폰 할인과 따로 두는 이유: 주문 내역에 따로 표시, 취소 시 포인트로 환원. 잔액·적립/사용 내역은 혜택 영역']
   shipping_fee bigint [not null, default: 0, note: '[배송비] 주문 브랜드 배송비(지역 추가 포함)의 합계. 캐시, 주문 생성 시 함께 계산. 고객이 낸 배송비는 이 한 번']
   pay_amount bigint [not null, note: '[결제 금액] CHECK (pay_amount = product_amount - discount_amount - point_amount + shipping_fee). 실제로 낸 돈. 결제 수단·PG 거래는 결제 영역']
-  status varchar(20) [not null, default: 'PAYMENT_WAITING', note: '[상태] PAYMENT_WAITING/PAID/CANCELLED (결제 대기/결제 완료/주문 취소). 결제 단계만, 출고·배송 진행은 주문 상세 상태. 무통장입금은 입금 전까지 결제 대기']
+  status varchar(20) [not null, default: 'PAYMENT_WAITING', note: '[상태] PAYMENT_WAITING/PAID/CANCELLED (결제 대기/결제 완료/주문 취소). 결제 단계만, 출고·배송 진행은 주문 상세 상태. 무통장입금은 입금 전까지 결제 대기. 결제창 이탈(창을 닫아 결과가 오지 않음): 가상계좌 발급 전인 결제 대기 주문은 주문 생성 30분 뒤 배치가 결제를 실패, 주문을 취소로 바꾸고 재고 복원(가상계좌는 입금 기한 배치)']
   paid_at datetime [note: '[결제일시] status = PAID 처리 시각']
-  cancelled_at datetime [note: '[취소일시] status = CANCELLED 처리 시각 (입금 기한 초과 자동 취소 포함)']
+  cancelled_at datetime [note: '[취소일시] status = CANCELLED 처리 시각 (결제창 이탈 30분·입금 기한 초과 자동 취소 포함)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 주문일시']
   updated_at datetime [note: '[수정일시] 주문 수정일시']
 
   indexes {
+    order_sheet_key [unique, name: 'uk_orders_sheet_key', note: '같은 주문서 중복 주문 방지']
     (member_id, created_at) [name: 'ix_orders_member', note: '회원 FK 인덱스, 내 주문 목록(최신순)']
-    (status, created_at) [name: 'ix_orders_status', note: '입금 기한 초과 자동 취소 배치·관리자 조회']
+    (status, created_at) [name: 'ix_orders_status', note: '결제창 이탈 30분 자동 취소 배치(결제 대기 + 등록일시 30분 경과, 가상계좌 발급 건 제외)·관리자 조회']
     orderer_phone_hash [name: 'ix_orders_orderer_phone', note: '비회원 주문 찾기·고객센터 검색']
   }
 }
@@ -696,6 +698,13 @@ Table order_item_history [note: '[주문 상세 상태 이력] 주문 상세 상
     (order_no, item_no, history_no) [pk, note: '(order_no, item_no) 선두라 주문 상세 FK 인덱스 겸용, 주문 상세별 이력 조회']
     (status, created_at) [name: 'ix_order_item_history_status', note: '기간별 상태 변경 집계(일별 구매 확정·반품 건수 등)']
   }
+}
+
+Table order_no_counter [note: '[주문 번호 채번] 주문일자별 마지막 일련번호 1행. MySQL에는 시퀀스가 없어 이 표로 동시 주문에도 겹치지 않는 주문 번호를 발급. 한 문장으로 번호를 받음: INSERT INTO order_no_counter (counter_date, last_no) VALUES (주문일자, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE last_no = LAST_INSERT_ID(last_no + 1) → SELECT LAST_INSERT_ID(). 그날 첫 주문이 행을 만들고, 동시 요청은 이 행 잠금으로 한 줄씩 처리. 주문 트랜잭션과 분리해 바로 커밋하므로 잠금이 짧음(주문이 실패하면 번호가 건너뛸 수 있음, 문제없음). 주문일자는 한국 시간 기준(앱)'] {
+  counter_date date [pk, note: '[채번 일자] 주문 번호 앞 8자리가 되는 주문일자']
+  last_no int [not null, note: '[마지막 번호] 그날 마지막으로 발급한 일련번호. 주문 번호 뒤 6자리(앞을 0으로 채움). CHECK (last_no BETWEEN 1 AND 999999)']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 그날 첫 주문 번호 발급일시']
+  updated_at datetime [note: '[수정일시] 마지막 주문 번호 발급일시']
 }
 
 // =====================================================================
@@ -1171,6 +1180,7 @@ TableGroup order_basic [note: '주문 - 주문 기본'] {
   order_item
   order_delivery
   order_item_history
+  order_no_counter
 }
 
 TableGroup payment_basic [note: '결제 - 결제 기본'] {

@@ -28,7 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 6-5 | 상품 · 재고 `product_stock` | `product_stock_history` (+ 반품·교환 신청 상세 `restock_qty`) / 나중에: 가격 이력 | 재고 이력 반영 (2026-11-30) |
 | 6-6 | 상품 · 고객 연결 `product_customer` | `product_like` / 나중에: 재입고 알림(회원-옵션) | `product_like`만 반영 |
 | 7-1 | 주문 · 장바구니 `order_cart` | `cart_item` | 반영 |
-| 7-2 | 주문 · 주문 기본 `order_basic` | `orders`, `order_delivery`, `order_brand`, `order_item`, `order_item_history` | 반영 (상태 이력은 2026-11-27 배송 설계 때 추가) |
+| 7-2 | 주문 · 주문 기본 `order_basic` | `orders`, `order_delivery`, `order_brand`, `order_item`, `order_item_history`, `order_no_counter` | 반영 (상태 이력은 2026-11-27 배송 설계 때, 주문 번호 채번·주문서 키는 2026-11-30 동시 주문 대응으로 추가) |
 | - | 결제 · 배송 · 혜택 (각각 별도 영역) | 결제 수단·PG·현금영수증·카드 혜택 / 출고·송장 / 쿠폰·포인트 | 나중 (선물하기도 나중 묶음) |
 | 8-1 | 결제 · 결제 기본 `payment_basic` | `payment`, `payment_card`, `payment_vaccount`, `payment_cancel`, `payment_cancel_item`, `payment_cash_receipt` / 나중에: 카드 혜택, 회원 결제 설정 | 반영 (시험 반영 2026-11-26, 결제 수단 1개·부분 취소 회차별 기록) |
 | 9-1 | 배송 · 출고 기본 `delivery_basic` | `delivery_shipment`, `delivery_shipment_item`, `delivery_tracking`, `delivery_carrier` | 반영 (2026-11-27) |
@@ -184,6 +184,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - **비회원 주문 받음** (사용자 결정 2026-11-25): `orders.member_id` NULL이면 비회원. `guest_password_hash`(bcrypt, 주문 번호 + 비밀번호로 조회), CHECK (member_id 또는 비밀번호 중 하나 필수)라 member_id FK는 참조 동작 없이. 비회원은 휴대폰 인증(`orderer_verified_at`). 비회원 개인정보 수집 동의는 약관 묶음.
 - `cart_item` [장바구니 상품]: PK (member_id, product_code, option_no), 수량. 회원만 DB, 비회원은 브라우저 저장 후 로그인 시 합침. 가격·할인·배송비·브랜드별 합계·총계는 저장하지 않고 화면에서 현재가로 계산.
 - `orders` [주문]: PK 주문 번호 `order_no varchar(20)`(앱 채번). 주문 1건 = 결제 1번. 주문 유형 NORMAL/GIFT(선물하기는 자리만, 흐름은 나중 묶음), 주문 경로, 주문자 스냅샷(이름·휴대폰 `_enc`/`_hash`·이메일), 상품 금액·할인 금액·배송비·결제 금액(CHECK 결제 = 상품 − 할인 + 배송비), 상태 PAYMENT_WAITING/PAID/CANCELLED(결제 단계만, 무통장 입금 대기 때문) ↔ `paid_at`/`cancelled_at`. 주문일시는 `created_at`.
+- **동시 주문 대응** (사용자 요청 2026-11-30 "추가해줘"): 주문 번호는 결제 요청("결제하기") 때 주문 생성과 함께 발급, 주문일자 8자리 + 일련번호 6자리. 일련번호는 `order_no_counter` [주문 번호 채번](PK 채번 일자, 마지막 번호)에서 `INSERT ... ON DUPLICATE KEY UPDATE last_no = LAST_INSERT_ID(last_no + 1)` 한 문장으로 받고 주문 트랜잭션과 분리해 바로 커밋(MySQL에 시퀀스 없음, MAX+1은 동시 주문에서 겹침, 번호 건너뜀 허용). 중복 제출(더블클릭·재전송)은 `orders.order_sheet_key` [주문서 키](주문서를 열 때 서버가 발급한 UUID, UNIQUE)로 막음. **결제창 이탈**: 가상계좌 발급 전인 결제 대기 주문은 주문 생성 30분 뒤 배치가 결제 실패·주문 취소·재고 복원(`ix_orders_status`). 재고 동시 차감은 재고 묶음, PG 결과 중복은 성공 결제 함수 기반 UNIQUE·PG 거래 번호 UNIQUE.
 - `order_delivery` [주문 배송지] 1:1: 받는 분·연락처·주소·요청사항 스냅샷(`member_address`와 같은 물리명·논리명). "주문자와 동일"은 화면 기능.
 - `order_brand` [주문 브랜드]: PK (order_no, brand_id). 브랜드 정보가 아니라 **이 주문 안의 브랜드별 묶음**(주문 상세 ↔ 상품과 같은 관계). 브랜드별 상품 금액·배송비(브랜드 배송 정책으로 계산한 결과를 고정, 지역 추가분 `extra_shipping_fee` 따로), 주문의 배송비는 그 합계 캐시. 배송 영역의 출고·송장이 이 단위에 붙을 예정.
 - `order_item` [주문 상세]: PK (order_no, item_no). (논리명은 주문 상품 → **주문 상세**로 변경, 사용자 결정 2026-11-25: 영수증의 상품 한 줄이라는 익숙한 이름. 물리명 `order_item` 유지) 주문 브랜드 복합 FK, 옵션 복합 FK + 스냅샷(상품 이름·브랜드 색상 이름·사이즈·정가·판매가·추가 금액), 수량, 할인 금액(쿠폰 배분, 부분 취소 환불 근거), 상태 ORDERED/PREPARING/SHIPPING/DELIVERED/CONFIRMED/CANCELLED/RETURNED(세부는 배송 영역에서 확정), 구매확정일시.
