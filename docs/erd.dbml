@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 18개(상품 기본 8 + 기준 데이터 3 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 1) + 주문 10개(장바구니 1 + 주문 기본 7 + 취소 신청 2) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) = 76개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 18개(상품 기본 8 + 기준 데이터 3 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 1) + 주문 11개(장바구니 1 + 주문 기본 8 + 취소 신청 2) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) = 77개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // 이전 설계 보관: docs/archive_interior/ (인테리어몰), docs/archive_fashion/ (패션몰 Oracle), docs/archive_oracle/
@@ -134,7 +134,6 @@ Table member_address [note: '[배송지] 회원당 여러 개(최대 20개, 앱 
   address2 varchar(200) [note: '[배송지 상세 주소]']
   is_default char(1) [not null, default: 'N', note: '[기본 배송지 여부] Y/N']
   delivery_request varchar(100) [note: '[배송지 배송 요청사항] 예: 부재 시 문 앞. 주문 시 기본값으로 복사']
-  address_changed varchar(50) [note: '[배송지 변경 이력]']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 배송지 등록일시']
   updated_at datetime [note: '[수정일시] 배송지 수정일시']
 
@@ -878,7 +877,27 @@ Table order_delivery [note: '[주문 배송지] 주문 1:1. 주문 당시 배송
   address2 varchar(200) [note: '[배송지 상세 주소]']
   delivery_request varchar(100) [note: '[배송지 배송 요청사항] 주문 시 입력(회원 배송지 기본값에서 시작)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 배송지 등록일시']
-  updated_at datetime [note: '[수정일시] 배송지 수정일시 (출고 전 배송지 변경)']
+  updated_at datetime [note: '[수정일시] 배송지 수정일시 (출고 전 배송지 변경, 바뀌기 전 값은 주문 배송지 변경 이력)']
+}
+
+Table order_delivery_history [note: '[주문 배송지 변경 이력] 주문 후 배송지를 바꿀 때마다 1행, 바뀌기 전 배송지를 남김(현재 값은 주문 배송지). "주소를 바꿨는데 예전 주소로 갔다" 같은 문의·분쟁 대응. 변경은 송장이 입력된 출고가 하나도 없을 때만(앱), 상품 준비중인 브랜드에는 알림. 지역 추가 배송비가 달라지는 변경(제주·도서산간으로 또는 그 반대)은 막고 취소 후 재주문 안내(앱, 주문 브랜드 배송비 고정). 주문 배송지 행 잠금 안에서 저장. 이력이라 수정하지 않음, 주문과 같이 5년 보관'] {
+  order_no varchar(20) [not null, note: '[주문 번호] 배송지가 바뀐 주문']
+  history_no smallint [not null, note: '[이력 번호] 주문별 1부터. 앱이 주문 배송지 행 잠금 안에서 MAX+1로 부여']
+  recipient_name varchar(50) [not null, note: '[배송지 받는 분 이름] 바뀌기 전 값']
+  recipient_phone_enc varchar(255) [not null, note: '[배송지 받는 분 연락처(암호화)] AES-256 암호문. 바뀌기 전 값']
+  zipcode char(5) [not null, note: '[배송지 우편번호] 바뀌기 전 값']
+  address1 varchar(200) [not null, note: '[배송지 기본 주소] 바뀌기 전 값']
+  address2 varchar(200) [note: '[배송지 상세 주소] 바뀌기 전 값']
+  delivery_request varchar(100) [note: '[배송지 배송 요청사항] 바뀌기 전 값']
+  actor_type varchar(20) [not null, note: '[처리 주체 유형] CUSTOMER/BRAND/ADMIN (고객: 주문 상세 화면에서 변경 / 브랜드 관리자·운영자: 고객 요청 대리 변경)']
+  reason varchar(200) [note: '[변경 사유] 자유 입력. 브랜드 관리자·운영자 처리면 필수(앱 검증). 예: 고객센터 전화 요청으로 회사 주소로 변경']
+  created_by varchar(20) [note: '[등록 관리자] 처리한 브랜드 관리자 또는 운영자 아이디. 고객 변경이면 NULL (브랜드 관리자·운영자 테이블을 만들 때 연결). 이력이라 updated_by 없음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 배송지 변경일시']
+  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+
+  indexes {
+    (order_no, history_no) [pk, note: 'order_no 선두라 주문 배송지 FK 인덱스 겸용, 주문별 변경 이력 조회']
+  }
 }
 
 Table order_item_history [note: '[주문 상세 상태 이력] 주문 상세 상태가 바뀔 때마다 1행(접수·상품 준비·배송·구매 확정·취소·반품, 이전 단계로 되돌리기 포함). 누가 언제 왜 바꿨는지 남겨 고객 문의·브랜드 분쟁 대응. 이력이라 수정하지 않음, 주문과 같이 5년 보관'] {
@@ -1571,6 +1590,7 @@ Ref: cart_item.member_id > member_account.member_id [delete: cascade]
 Ref: cart_item.(product_code, option_no) > product_option.(product_code, option_no) [delete: cascade]
 Ref: orders.member_id > member_account.member_id
 Ref: order_delivery.order_no - orders.order_no
+Ref: order_delivery_history.order_no > order_delivery.order_no
 Ref: order_brand.order_no > orders.order_no
 Ref: order_brand.brand_id > brand.brand_id
 Ref: order_item.order_no > orders.order_no
@@ -1725,6 +1745,7 @@ TableGroup order_basic [note: '주문 - 주문 기본'] {
   order_brand
   order_item
   order_delivery
+  order_delivery_history
   order_item_history
   order_no_counter
   order_terms_agreement
