@@ -1303,9 +1303,9 @@ Table delivery_claim_history [note: '[반품·교환 처리 이력] 반품·교�
 
 Table coupon [note: '[쿠폰] 쿠폰 1종의 정의(할인 방식·조건·발급 방식·기간). 운영자가 만드는 플랫폼 쿠폰과 브랜드가 만드는 브랜드 쿠폰(브랜드 아이디). 등급 쿠폰은 회원 등급 코드, 가입·생일 쿠폰은 자동 발급 유형으로 구분. 회원에게 나눠 준 한 장 한 장은 회원 쿠폰'] {
   coupon_code varchar(30) [pk, note: '[쿠폰 코드] 앱이 발급(예: CP2026110001). 변경 불가']
+  brand_id varchar(30) [note: '[브랜드 아이디] 브랜드 쿠폰이면 그 브랜드(그 브랜드 상품에만 적용). 플랫폼 쿠폰이면 NULL']
   coupon_name varchar(100) [not null, note: '[쿠폰 이름] 화면 표시 이름(예: 신규 가입 10% 할인)']
   coupon_type varchar(20) [not null, note: '[쿠폰 유형] PRODUCT/CART/SHIPPING (상품 쿠폰: 상품 한 줄에 적용 / 장바구니 쿠폰: 주문 전체 상품 금액에 적용 / 배송비 쿠폰: 브랜드 배송비에 적용)']
-  brand_id varchar(30) [note: '[브랜드 아이디] 브랜드 쿠폰이면 그 브랜드(그 브랜드 상품에만 적용). 플랫폼 쿠폰이면 NULL']
   discount_type varchar(20) [not null, note: '[할인 방식 유형] RATE/AMOUNT (정률 %/정액 원)']
   discount_value int [not null, note: '[할인 값] 정률이면 %(1~100), 정액이면 원. CHECK (discount_value > 0 AND (discount_type <> \'RATE\' OR discount_value <= 100))']
   max_discount_amount bigint [note: '[최대 할인 금액] 정률 쿠폰의 할인 상한(원). NULL이면 상한 없음']
