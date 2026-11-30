@@ -1340,9 +1340,8 @@ Table coupon [note: '[쿠폰] 쿠폰 1종의 정의(할인 방식·조건·발�
 Table coupon_target [note: '[쿠폰 적용 대상] 쿠폰을 쓸 수 있는(또는 쓸 수 없는) 상품·카테고리 1건. 행이 없으면 전체(브랜드 쿠폰이면 그 브랜드 전체). 카테고리는 하위 카테고리까지 포함(앱). 제외 대상이 포함 대상보다 우선'] {
   coupon_code varchar(30) [not null, note: '[쿠폰 코드] 대상을 정한 쿠폰']
   target_no smallint [not null, note: '[대상 번호] 쿠폰별 1부터. 앱이 부여']
-  target_type varchar(20) [not null, note: '[대상 유형] PRODUCT/CATEGORY (상품/카테고리)']
-  category_code varchar(30) [note: '[카테고리 코드] 대상 카테고리. 대상 유형이 카테고리면 필수. CHECK ((target_type = \'CATEGORY\') = (category_code IS NOT NULL))']
-  product_code varchar(20) [note: '[상품 코드] 대상 상품. 대상 유형이 상품이면 필수. CHECK ((target_type = \'PRODUCT\') = (product_code IS NOT NULL))']
+  category_code varchar(30) [note: '[카테고리 코드] 대상 카테고리(하위 카테고리 포함). 카테고리 대상이면 값, 상품 대상이면 NULL. CHECK ((category_code IS NULL) <> (product_code IS NULL)): 카테고리 코드와 상품 코드 중 정확히 하나만']
+  product_code varchar(20) [note: '[상품 코드] 대상 상품. 상품 대상이면 값, 카테고리 대상이면 NULL. 대상이 늘면(기획전 등) FK 컬럼을 더하고 CHECK를 넓힘']
   is_excluded char(1) [not null, default: 'N', note: '[제외 여부] Y/N. Y면 이 대상에는 쓸 수 없음(예: 전체 쿠폰에서 단독 상품 제외)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 대상 등록일시']
   updated_at datetime [note: '[수정일시] 대상 수정일시']

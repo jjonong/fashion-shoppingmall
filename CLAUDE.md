@@ -253,7 +253,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 ### 혜택 · 쿠폰·포인트 (`benefit_coupon`, `benefit_point`, 2026-11-30)
 - 사용자 요청 2026-11-30 "혜택 만들어주고". 쿠폰·포인트는 결제가 아니라 **주문 + 혜택 영역** (사용자와 확인 2026-11-30: 쿠폰은 상품 줄마다 배분해야 부분 취소·정산이 되고, 결제는 시도가 여러 번이며 0원 결제면 행이 없음. 예외는 카드사 즉시 할인 = 결제 영역 카드 혜택, 나중). 사용·차감은 결제 요청 때 재고 차감과 같은 트랜잭션, 결제 실패·이탈·입금 기한 초과에 복원.
 - `coupon` [쿠폰]: PK coupon_code. 쿠폰 유형 PRODUCT/CART/SHIPPING, 브랜드 쿠폰이면 brand_id, 할인 방식 유형 RATE/AMOUNT + 할인 값·최대 할인 금액·최소 주문 금액, 비용 부담 유형 PLATFORM/BRAND/SHARED + 브랜드 부담 비율(정산), 발급 방식 유형 DOWNLOAD/AUTO/CODE/ADMIN + 자동 발급 유형 JOIN/BIRTHDAY/GRADE/REVIEW, 등급 쿠폰 grade_code, 쿠폰 번호(UK), 선착순 총 발급 수량 + 발급 수 캐시(조건부 UPDATE, 재고와 같은 방식), 회원당 발급 수, 발급 기간, 사용 가능 일수 또는 사용 종료일시(CHECK 하나), 상태 ACTIVE/PAUSED(종료 상태·종료일시는 두지 않고 조기 종료는 발급 종료일시를 당김, 사용자 결정 2026-11-30). 한 주문에 상품 쿠폰(줄마다 1) + 장바구니 1 + 배송비 1(앱).
-- `coupon_target` [쿠폰 적용 대상]: 상품/카테고리(하위 포함) nullable FK + CHECK(다형 참조 규칙), 제외 여부(제외 우선). 행 없으면 전체.
+- `coupon_target` [쿠폰 적용 대상]: 카테고리(하위 포함)/상품 nullable FK + CHECK 정확히 하나(다형 참조 규칙, 대상 유형 컬럼은 중복이라 없앰, 사용자 결정 2026-11-30), 제외 여부(제외 우선). 행 없으면 전체.
 - `member_coupon` [회원 쿠폰]: PK (member_id, member_coupon_no), 만료일시(발급 때 고정), 상태 ACTIVE/USED/EXPIRED/REVOKED ↔ used_at/revoked_at(만료는 만료일시 자체라 짝 시각 없음).
 - `order_coupon` [주문 쿠폰 사용]: PK (order_no, use_no), 회원 쿠폰 복합 FK, 할인 금액, 브랜드 부담 금액, 복원일시(행은 남김). 주문의 할인 금액은 그 합계 캐시. 부분 취소는 쿠폰 유지(취소 상품 몫 할인은 결제 취소 상세에서 이미 차감), 전체 취소면 기한이 남았을 때 복원.
 - `order_item_coupon` [주문 상세 쿠폰 배분]: PK (order_no, item_no, use_no), 할인 금액·브랜드 부담 금액. 장바구니·배송비 쿠폰은 금액 비율로 나눔(끝수는 큰 줄). 주문 상세의 할인 금액은 그 합계 캐시.
