@@ -40,11 +40,12 @@ Table member_account [note: '[회원] 구매 고객 계정. 브랜드 관리자�
   join_method varchar(20) [not null, note: '[회원 가입 수단] EMAIL/KAKAO/NAVER/FACEBOOK/INSTAGRAM/GOOGLE/APPLE. 처음 가입한 방법 (이후 연동한 소셜 계정은 member_social_account)']
   join_channel varchar(20) [not null, note: '[회원 가입 경로] PC_WEB/MOBILE_WEB/APP_IOS/APP_ANDROID']
   verified_at datetime [not null, note: '[회원 본인인증일시] 가입 시 휴대폰 본인인증 필수. 재인증 시 갱신']
+  email_verified_at datetime [note: '[이메일 인증일시] 회원 이메일이 본인 메일함인지 확인한 시각. NULL이면 미인증. 가입 직후 인증 메일(회원 인증 토큰 EMAIL_VERIFY) 발송, 가입은 막지 않음(본인 확인은 휴대폰 본인인증). 소셜 가입은 제공자가 확인한 이메일을 쓰면 가입 시각으로 채움. 이메일 변경 확인이 끝나면 그 시각으로 갱신. 미인증이면 비밀번호 재설정 링크·광고 메일을 보내지 않고 재설정은 휴대폰 본인인증으로(앱). 탈퇴 시 NULL']
   grade_code varchar(20) [not null, default: 'GREEN', note: '[회원 등급 코드] 회원 현재 등급 코드. 매월 1일 배치로 갱신(member_grade_history에 이력). 신규 가입은 GREEN']
   status varchar(20) [not null, default: 'ACTIVE', note: '[상태] 회원 상태. ACTIVE/DORMANT/SUSPENDED/WITHDRAWN. 로그인 잠금은 상태가 아니라 member_login.locked_until로 판단. 바뀔 때마다 회원 상태 이력 1행(누가·왜)']
   suspended_until datetime [note: '[정지 종료일시] 회원 이용 정지 기한(status = SUSPENDED). 지나면 배치로 ACTIVE']
   nickname_changed_at datetime [note: '[회원 닉네임 변경일시] 변경 후 30일간 재변경 불가']
-  withdrawn_at datetime [note: '[회원 탈퇴일시] 탈퇴 시 행은 남기고(아이디 재사용 방지, 거래 기록 참조) 마스킹: 이름·닉네임·이메일 변경, 휴대폰·ci_hash·프로필 사진·소개글 NULL. 로그인 상태·소셜 계정·체형·배송지·환불 계좌·세션·인증 토큰·비밀번호 이력 행은 삭제(상태 이력·로그인 기록은 유지). 탈퇴 사유·의견은 member_withdrawal']
+  withdrawn_at datetime [note: '[회원 탈퇴일시] 탈퇴 시 행은 남기고(아이디 재사용 방지, 거래 기록 참조) 마스킹: 이름·닉네임·이메일 변경, 이메일 인증일시·휴대폰·ci_hash·프로필 사진·소개글 NULL. 로그인 상태·소셜 계정·체형·배송지·환불 계좌·세션·인증 토큰·비밀번호 이력 행은 삭제(상태 이력·로그인 기록은 유지). 탈퇴 사유·의견은 member_withdrawal']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회원 가입일시']
   updated_at datetime [note: '[수정일시] 회원 정보 수정일시. 회원이 정보를 바꿀 때만 갱신. 로그인할 때마다 바뀌는 값은 member_login에 두어 이 값이 로그인으로 바뀌지 않게 함']
 
@@ -133,6 +134,7 @@ Table member_address [note: '[배송지] 회원당 여러 개(최대 20개, 앱 
   address2 varchar(200) [note: '[배송지 상세 주소]']
   is_default char(1) [not null, default: 'N', note: '[기본 배송지 여부] Y/N']
   delivery_request varchar(100) [note: '[배송지 배송 요청사항] 예: 부재 시 문 앞. 주문 시 기본값으로 복사']
+  address_changed varchar(50) [note: '[배송지 변경 이력]']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 배송지 등록일시']
   updated_at datetime [note: '[수정일시] 배송지 수정일시']
 
@@ -169,7 +171,6 @@ Table style [note: '[스타일] 가입·마이페이지에서 고르는 패션 �
     style_name [unique, name: 'uk_style_name']
   }
 }
-
 
 // =====================================================================
 // 회원 - 회원 등급 (W컨셉 등급 체계 벤치마킹, 이름은 자체: GREEN/BLUE/GOLD/BLACK)
@@ -299,13 +300,13 @@ Table member_session [note: '[회원 세션] 자동 로그인(로그인 상태 �
   }
 }
 
-Table member_token [note: '[회원 인증 토큰] 메일·문자로 보내는 일회용 링크 토큰 1건(비밀번호 재설정, 이메일 변경 확인, 휴면 해제). 한 번 쓰면 사용일시를 채우고 다시 쓸 수 없음. 같은 유형 토큰을 새로 발급하면 이전 미사용 토큰은 폐기(앱). 만료 7일 후 배치 삭제, 탈퇴 시 삭제'] {
+Table member_token [note: '[회원 인증 토큰] 메일·문자로 보내는 일회용 링크 토큰 1건(가입 이메일 인증, 비밀번호 재설정, 이메일 변경 확인, 휴면 해제). 한 번 쓰면 사용일시를 채우고 다시 쓸 수 없음. 같은 유형 토큰을 새로 발급하면 이전 미사용 토큰은 폐기(앱). 만료 7일 후 배치 삭제, 탈퇴 시 삭제'] {
   member_id varchar(20) [not null, note: '[회원 아이디] 토큰을 받은 회원']
   token_no int [not null, note: '[토큰 번호] 회원별 1부터. 앱이 그 회원의 MAX+1로 부여']
-  token_type varchar(20) [not null, note: '[토큰 유형] PASSWORD_RESET/EMAIL_CHANGE/DORMANT_RELEASE (비밀번호 재설정/이메일 변경 확인/휴면 해제)']
+  token_type varchar(20) [not null, note: '[토큰 유형] EMAIL_VERIFY/PASSWORD_RESET/EMAIL_CHANGE/DORMANT_RELEASE (가입 이메일 인증/비밀번호 재설정/이메일 변경 확인/휴면 해제). 비밀번호 재설정은 이메일 인증된 회원만']
   token_hash char(64) [not null, note: '[토큰 검색값] 링크에 담긴 토큰의 SHA-256. 원문은 메일·문자에만 있음']
   new_email varchar(100) [note: '[변경할 이메일] 이메일 변경 확인이면 새 이메일(확인되면 회원 이메일로 바꿈). 그 외 NULL. CHECK ((token_type = \'EMAIL_CHANGE\') = (new_email IS NOT NULL))']
-  expires_at datetime [not null, note: '[만료일시] 발급 후 30분(비밀번호 재설정)·24시간(이메일 변경·휴면 해제)']
+  expires_at datetime [not null, note: '[만료일시] 발급 후 30분(비밀번호 재설정)·24시간(가입 이메일 인증·이메일 변경·휴면 해제)']
   used_at datetime [note: '[사용일시] 토큰을 써서 처리한 시각. NULL이고 만료 전이면 사용 가능']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 토큰 발급일시']
   updated_at datetime [note: '[수정일시] 토큰 수정일시']
@@ -328,7 +329,6 @@ Table member_password_history [note: '[비밀번호 이력] 비밀번호를 바�
     (member_id, history_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용']
   }
 }
-
 
 // =====================================================================
 // 회원 - 약관·동의 (약관 버전 관리 → 회원 동의 기록(동의·철회마다 1행) → 알림 수신 설정(현재 값))
@@ -390,7 +390,6 @@ Table member_notification_setting [note: '[회원 알림 설정] 회원 1:1, 가
   }
 }
 
-
 // =====================================================================
 // 브랜드 - 브랜드 기본 (상품 FK용으로 brand만 먼저. 사업자 정보·교환/반품 정책·브랜드 관리자·좋아요는 나중에, 배송비는 배송 정책 묶음)
 // =====================================================================
@@ -450,7 +449,6 @@ Table shipping_extra_zipcode [note: '[추가 배송비 지역 우편번호] 제�
     area_type [name: 'ix_shipping_extra_zipcode_type', note: '유형별 목록 관리']
   }
 }
-
 
 // =====================================================================
 // 상품 - 상품 기본 (상품 1행 + 컬러 N + 사이즈 N + 옵션(컬러 × 사이즈) N. 상품은 브랜드 1개·말단 카테고리 1개에 속함)
@@ -679,7 +677,6 @@ Table product_category_measure_item [note: '[카테고리 실측 항목] 카테�
   }
 }
 
-
 // =====================================================================
 // 상품 - 정보 고시 (전자상거래법 상품정보제공 고시. 상품 1:1, 고시 유형마다 필수 항목이 다름. 값은 브랜드 문구 그대로)
 // =====================================================================
@@ -711,7 +708,6 @@ Table product_notice [note: '[상품 정보 고시] 상품 1:1. 상세페이지 
     notice_type [name: 'ix_product_notice_type', note: '유형별 누락 점검·일괄 수정(관리자)']
   }
 }
-
 
 // =====================================================================
 // 상품 - 재고 (옵션 재고 = 판매 가능 재고, 옵션 1:1. 실물 재고·창고는 브랜드 시스템 몫)
@@ -757,7 +753,6 @@ Table product_stock_history [note: '[상품 재고 이력] 옵션 재고 수량�
   }
 }
 
-
 // =====================================================================
 // 상품 - 고객 연결 (회원이 상품에 남기는 반응: 찜. 재입고 알림은 나중에 이 묶음에)
 // =====================================================================
@@ -775,7 +770,6 @@ Table product_like [note: '[상품 찜] 회원의 찜 목록(위시리스트). �
     product_code [name: 'ix_product_like_product', note: 'FK 인덱스, 가격 인하·재입고 알림 대상 회원 조회']
   }
 }
-
 
 // =====================================================================
 // 주문 - 장바구니 (회원만 DB에 저장. 비회원 장바구니는 브라우저 저장, 로그인 시 합침)
@@ -1438,7 +1432,6 @@ Table member_point_history [note: '[포인트 내역] 포인트가 바뀔 때마
     (order_no, item_no) [name: 'ix_member_point_history_order', note: '주문 FK 인덱스(주문 번호 선두), 주문 상세 복합 FK 인덱스']
   }
 }
-
 
 // =====================================================================
 // 커뮤니티 - 리뷰 (구매한 주문 상세 1줄에 리뷰 1개. 상품 리뷰 → 사진·브랜드 답글·도움돼요)
