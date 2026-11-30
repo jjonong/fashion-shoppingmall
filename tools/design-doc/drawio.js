@@ -1,5 +1,5 @@
 // docs/erd.dbml → docs/erd.drawio (draw.io / diagrams.net 파일)
-// - 영역(고객·상품·…·혜택)마다 한 페이지. 테이블은 draw.io ER 표(논리명 · 물리명 · 타입 · 키, 전체 컬럼)
+// - 영역(회원·상품·…·혜택)마다 한 페이지. 테이블은 draw.io ER 표(논리명 · 물리명 · 타입 · 키, 전체 컬럼)
 // - 세부 영역(TableGroup)은 상자로 묶고, Graphviz로 상자 안 배치를 잡은 뒤 상자들은 격자 배치(lib.gridPlace, 영역 전체 ERD와 같은 규칙)
 // - 다른 영역 테이블은 페이지마다 "다른 영역 참조" 상자에 한 번씩(PK 줄만, 회색)
 // - 한 방향: draw.io에서 고친 내용은 erd.dbml에 반영되지 않음 (원본은 erd.dbml)
@@ -82,7 +82,7 @@ function tableXml(spec, px, py, parent, color, gray) {
   return s;
 }
 
-// 관리자 감사 컬럼(created_by 등) → member_account 선은 고객 영역 밖에서 생략 (웹 ERD와 같은 기준)
+// 관리자 감사 컬럼(created_by 등) → member_account 선은 회원 영역 밖에서 생략 (웹 ERD와 같은 기준)
 const showRef = (r) => !(r.parent === 'member_account' && AUDIT.has(r.ccol) && areaOf(groupOfTable(r.child)).prefix !== 'member') && !(isAdminAudit(r) && areaOf(groupOfTable(r.child)).prefix !== 'admin');
 const groupOfTable = (t) => groups.find((g) => g.tables.some((x) => x.name === t)).name;
 
