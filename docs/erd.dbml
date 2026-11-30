@@ -1256,11 +1256,11 @@ Table delivery_claim_item [note: '[반품·교환 신청 상세] 신청 1건에 
   claim_no smallint [not null, note: '[반품·교환 신청 번호] 이 상품이 담긴 신청']
   item_no smallint [not null, note: '[주문 상세 번호] 반품·교환할 주문 상세']
   brand_id varchar(30) [not null, note: '[브랜드 아이디] 신청 브랜드. PK가 아님. (신청, 브랜드)와 (주문 상세, 브랜드) 두 복합 FK에 모두 들어가서 다른 브랜드 상품이 섞이면 저장이 거부됨']
+  product_code varchar(20) [note: '[상품 코드] 교환 옵션의 상품. 교환이면 주문 상세의 상품과 같아야 함(앱 검증, 다른 상품으로 교환 불가). 반품이면 NULL']
+  exchange_option_no smallint [note: '[교환 옵션 번호] 교환으로 받을 옵션(같은 상품의 다른 컬러·사이즈, 추가 금액이 같은 옵션만, 앱 검증). 반품이면 NULL. CHECK ((product_code IS NULL) = (exchange_option_no IS NULL))']
   quantity smallint [not null, note: '[수량] 신청 수량. CHECK (quantity >= 1). 같은 주문 상세의 진행 중·완료된 신청 수량 합계는 배송 완료 수량 이하(앱 검증)']
   accepted_quantity smallint [note: '[승인 수량] 검수 후 반품·교환을 받아들인 수량. 검수 전이면 NULL, 일부만 승인(예: 2개 중 1개 착용 흔적)하면 나머지는 고객에게 돌려보냄. CHECK (accepted_quantity IS NULL OR accepted_quantity BETWEEN 0 AND quantity)']
   restock_qty smallint [note: '[재입고 수량] 회수 상품 중 브랜드가 검수 후 다시 팔 수 있다고 판단해 원래 옵션 재고로 되돌린 수량(불량·오염은 제외). 검수 전이면 NULL. 반품·교환 공통, 상품 재고 이력의 반품·교환 재입고와 같은 트랜잭션. CHECK (restock_qty IS NULL OR restock_qty BETWEEN 0 AND accepted_quantity)']
-  product_code varchar(20) [note: '[상품 코드] 교환 옵션의 상품. 교환이면 주문 상세의 상품과 같아야 함(앱 검증, 다른 상품으로 교환 불가). 반품이면 NULL']
-  exchange_option_no smallint [note: '[교환 옵션 번호] 교환으로 받을 옵션(같은 상품의 다른 컬러·사이즈, 추가 금액이 같은 옵션만, 앱 검증). 반품이면 NULL. CHECK ((product_code IS NULL) = (exchange_option_no IS NULL))']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 신청 상세 등록일시']
   updated_at datetime [note: '[수정일시] 신청 상세 수정일시 (검수 승인 수량 입력)']
 
