@@ -490,7 +490,7 @@ button { font: inherit; color: inherit; }
   .top { gap: 10px; }
   .brand span:last-child { display: none; }
   :root { --gnb-h: 0px; }
-  /* 좁은 화면: 영역 메뉴는 ☰로 여는 왼쪽 패널, 드롭다운은 펼친 목록 */
+  /* 좁은 화면: 영역 메뉴는 ☰로 여는 패널(위치는 파일 끝 ☰ 메뉴 버튼 규칙에서 오른쪽으로), 드롭다운은 펼친 목록 */
   .gnb {
     position: fixed;
     top: 56px;
@@ -871,3 +871,31 @@ a.code-link:hover { background: var(--accent-soft); text-decoration: none; }
 .cols.sd td.sd-num { text-align: right; font-variant-numeric: tabular-nums; }
 .cols.sd .is-sys { color: var(--muted); }
 .sd-null { color: var(--muted); opacity: .55; font-size: 11px; }
+
+/* ---------- ☰ 메뉴 버튼 (사용자 요청 2026-12-01): PC에서는 GNB가 보이니 숨기고, 좁은 화면에서만 오른쪽 끝 + 메뉴 패널도 오른쪽에서 ---------- */
+.top .menu-btn { display: none; }
+@media (max-width: 760px) {
+  .top .menu-btn { display: inline-flex; order: 99; }
+  .gnb { left: auto; right: 0; border-right: 0; border-left: 1px solid var(--line); transform: translateX(100%); }
+  body.side-open .gnb { transform: none; }
+}
+.gnb-extra { display: none; }
+@media (max-width: 760px) {
+  /* 상단 줄이 넘치지 않게: 버튼 두 개는 메뉴 패널로, 검색창은 남는 폭만 */
+  .top .codes-btn { display: none; }
+  .top .search { flex: 1; min-width: 0; width: auto; margin-left: auto; }
+  .gnb-extra { display: block; padding: 10px 16px; margin-top: 12px; border-top: 1px solid var(--line); font-weight: 700; color: var(--text); }
+  .gnb-extra + .gnb-extra { margin-top: 0; border-top: 0; }
+  .gnb-extra.on { background: var(--accent); color: var(--on-accent); }
+}
+/* 기초 데이터 표: 컬럼이 찌그러지지 않게 내용 폭으로, 넘치면 가로 스크롤 */
+.cols.sd { width: max-content; min-width: 100%; }
+@media (max-width: 760px) {
+  /* 기초 데이터·코드 사전 표는 카드형으로 쌓지 않고 표 그대로 가로 스크롤 (컬럼 이름이 보여야 읽힘) */
+  .sd-card .tbl-wrap, .codebook .tbl-wrap { overflow-x: auto; }
+  .cols.sd, .cols.cb { display: table; }
+  .cols.sd thead, .cols.cb thead { display: table-header-group; }
+  .cols.sd tbody, .cols.cb tbody { display: table-row-group; }
+  .cols.sd tr, .cols.cb tr { display: table-row; padding: 0; }
+  .cols.sd th, .cols.sd td, .cols.cb th, .cols.cb td { padding: 6px 10px; border-top: 1px solid var(--line); }
+}
