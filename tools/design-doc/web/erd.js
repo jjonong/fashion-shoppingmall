@@ -293,17 +293,18 @@
     if (!D.codes) return '';
     const n = D.codes.reduce((a, G) => a + G.codes.length, 0);
     const colText = (tc) => { const [t, c] = tc.split('.'); return `${tLg(t)}.${fLg(t, c)} (${tc})`; };
+    // 그룹 1개 = tbody 1개. 코드 그룹 코드·이름 칸은 rowspan으로 한 번만(굵기 같음), 그룹마다 배경을 번갈아 묶음이 보이게
     const rows = D.codes.map((G) => {
-      const gq = [G.code, G.name].join(' ');
       const used = `쓰는 컬럼: ${G.cols.map(colText).join(', ')}`;
       const list = G.external ? [{ code: '—', name: G.external, ext: true }] : G.codes;
-      return list.map((c, i) => `<tr class="${i === 0 ? 'cb-first' : ''}" ${i === 0 ? `id="code-${G.code}"` : ''} data-g="${G.code}" data-q="${esc((gq + ' ' + c.code + ' ' + c.name).toLowerCase())}">
-        <td class="cb-gc"><code>${esc(G.code)}</code></td>
-        <td class="cb-gn" title="${esc(used)}">${esc(G.name)}</td>
+      const span = list.length;
+      return `<tbody class="cb-grp" id="code-${G.code}" data-g="${G.code}" data-q="${esc((G.code + ' ' + G.name).toLowerCase())}">${list.map((c, i) => `<tr data-q="${esc((c.code + ' ' + c.name).toLowerCase())}">
+        ${i === 0 ? `<td class="cb-gc" rowspan="${span}"><code>${esc(G.code)}</code></td>
+        <td class="cb-gn" rowspan="${span}" title="${esc(used)}">${esc(G.name)}<span class="cb-cnt">${G.external ? '외부 표준' : `${span}개`}</span></td>` : ''}
         <td class="cb-c"><code>${esc(c.code)}</code></td>
         <td class="cb-n${c.ext ? ' cb-ext' : ''}">${esc(c.name)}</td>
         <td class="cb-o">${c.ext ? '' : i + 1}</td>
-        <td class="cb-y">Y</td></tr>`).join('');
+        <td class="cb-y">Y</td></tr>`).join('')}</tbody>`;
     }).join('');
     return `<div class="g-view codebook" style="--c:var(--accent)">
       <div class="g-head">
@@ -313,7 +314,7 @@
       </div>
       <div class="specs">
       <input class="cb-filter" type="search" placeholder="코드 그룹·코드·코드 이름으로 거르기 (예: 주문, PAID, 환불)" aria-label="코드 사전 거르기">
-      <div class="spec"><div class="tbl-wrap"><table class="cols cb"><thead><tr><th>코드 그룹 코드</th><th>코드 그룹 이름</th><th>코드</th><th>코드 이름</th><th>정렬 순서</th><th>사용 여부</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <div class="spec"><div class="tbl-wrap"><table class="cols cb"><thead><tr><th>코드 그룹 코드</th><th>코드 그룹 이름</th><th>코드</th><th>코드 이름</th><th>정렬 순서</th><th>사용 여부</th></tr></thead>${rows}</table></div></div>
       <p class="cb-empty" hidden>맞는 코드가 없습니다.</p>
     </div></div>`;
   }
@@ -327,20 +328,28 @@
     const inp = main.querySelector('.cb-filter');
     if (!inp) return;
     inp.addEventListener('input', () => {
+      // 그룹 단위로 거름(rowspan이 깨지지 않게): 그룹 이름·코드가 맞거나 코드 하나라도 맞으면 그룹 전체를 보이고, 맞은 코드 줄만 표시
       const q = inp.value.trim().toLowerCase();
       let shown = 0;
-      main.querySelectorAll('.cb tbody tr').forEach((tr) => { const on = !q || tr.dataset.q.includes(q); tr.hidden = !on; shown += on; });
+      main.querySelectorAll('.cb tbody.cb-grp').forEach((tb) => {
+        const gHit = q && tb.dataset.q.includes(q);
+        let rHit = false;
+        tb.querySelectorAll('tr').forEach((tr) => { const h = !!q && tr.dataset.q.includes(q); tr.classList.toggle('hit', h); rHit = rHit || h; });
+        const on = !q || gHit || rHit;
+        tb.hidden = !on;
+        shown += on;
+      });
       main.querySelector('.cb-empty').hidden = shown > 0;
     });
   }
   function selectCode(c) {
-    main.querySelectorAll('.cb tr.sel').forEach((el) => el.classList.remove('sel'));
+    main.querySelectorAll('.cb tbody.sel').forEach((el) => el.classList.remove('sel'));
     if (!c) return;
     const inp = main.querySelector('.cb-filter');
     if (inp && inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input')); }
     const tr = document.getElementById(`code-${c}`);
     if (!tr) return;
-    main.querySelectorAll(`.cb tr[data-g="${c}"]`).forEach((el) => el.classList.add('sel'));
+    tr.classList.add('sel');
     main.scrollTo({ top: tr.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 80, behavior: 'smooth' });
   }
   function toolbarHtml(hint) {

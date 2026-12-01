@@ -813,7 +813,7 @@ tr.ed-drop-after td { box-shadow: inset 0 -2px 0 var(--text); }
 .cb-filter { width: 420px; max-width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; }
 .cb-filter:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .codebook .spec { margin-top: 10px; }
-/* 책의 코드 사전 표 모양: 코드 1개 = 1줄, 그룹이 바뀌는 줄에 진한 선 */
+/* 책의 코드 사전 표 모양: 코드 1개 = 1줄 */
 .cols.cb { font-size: 13px; }
 .cols.cb th, .cols.cb td { padding: 8px 14px; text-align: left; }
 .cols.cb th.cb-o, .cols.cb td.cb-o, .cols.cb th:nth-child(5), .cols.cb th:nth-child(6), .cols.cb td.cb-y { text-align: center; }
@@ -822,12 +822,17 @@ tr.ed-drop-after td { box-shadow: inset 0 -2px 0 var(--text); }
 .cols.cb th:nth-child(3) { width: 220px; }
 .cols.cb th:nth-child(5), .cols.cb th:nth-child(6) { width: 90px; }
 .cols.cb code { font-family: var(--mono); font-size: 12px; background: none; padding: 0; }
-.cols.cb td.cb-gc code, .cols.cb td.cb-gn { color: var(--muted); }
-.cols.cb tr.cb-first td { border-top: 1px solid var(--line-strong); }
-.cols.cb tr.cb-first td.cb-gc code, .cols.cb tr.cb-first td.cb-gn { color: var(--text); font-weight: 600; }
+/* 그룹(tbody)마다: 코드 그룹 칸은 rowspan으로 한 번, 굵기는 다른 칸과 같게, 그룹 경계 선 + 배경을 번갈아 */
+.cols.cb tbody.cb-grp tr:first-child td { border-top: 1px solid var(--line-strong); }
+.cols.cb tbody.cb-grp:nth-of-type(even) td { background: var(--panel-2); }
+.cols.cb tbody tr:hover td { background: inherit; }
+.cols.cb tbody.cb-grp tr:hover td:not([rowspan]) { background: var(--accent-soft); }
+.cols.cb td[rowspan] { vertical-align: top; border-right: 1px solid var(--line); }
 .cols.cb td.cb-gn { cursor: help; }
+.cb-cnt { display: block; margin-top: 2px; font-size: 11px; color: var(--muted); }
 .cb-ext { color: var(--muted); }
-.cols.cb tr.sel td { background: color-mix(in srgb, var(--hl) 12%, transparent); }
+.cols.cb tbody.sel td { background: color-mix(in srgb, var(--hl) 12%, transparent); }
+.cols.cb tr.hit td:not([rowspan]) { background: color-mix(in srgb, var(--hl) 18%, transparent); }
 .cb-empty { color: var(--muted); margin: 12px 2px; }
 .code-link { display: inline-block; margin-left: 4px; padding: 0 6px; border: 1px solid var(--line-strong); font-size: 11px; line-height: 18px; color: var(--text); white-space: nowrap; }
 a.code-link:hover { background: var(--accent-soft); text-decoration: none; }
