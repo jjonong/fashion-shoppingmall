@@ -112,7 +112,7 @@ CREATE TABLE member_account (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id),
   UNIQUE KEY uk_member_email (email),
   UNIQUE KEY uk_member_nickname (nickname),
@@ -135,7 +135,7 @@ CREATE TABLE member_login (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id),
   KEY ix_member_login_last (last_login_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='회원 로그인 상태';
@@ -152,7 +152,7 @@ CREATE TABLE member_body (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id),
   CONSTRAINT ck_member_body_top_size_in CHECK (top_size IN ('XS', 'S', 'M', 'L', 'XL', 'XXL', 'FREE')),
   CONSTRAINT ck_member_body_is_review_public_yn CHECK (is_review_public IN ('Y', 'N'))
@@ -168,7 +168,7 @@ CREATE TABLE member_refund_account (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='회원 환불 계좌';
 
@@ -181,7 +181,7 @@ CREATE TABLE member_withdrawal (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id),
   KEY ix_member_withdrawal_reason (withdraw_reason_type),
   KEY ix_member_withdrawal_ci (ci_hash),
@@ -198,7 +198,7 @@ CREATE TABLE member_social_account (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, provider),
   UNIQUE KEY uk_member_social_account_provider (provider, provider_user_id),
   CONSTRAINT ck_member_social_account_provider_in CHECK (provider IN ('KAKAO', 'NAVER', 'FACEBOOK', 'INSTAGRAM', 'GOOGLE', 'APPLE'))
@@ -219,7 +219,7 @@ CREATE TABLE member_address (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, address_no),
   UNIQUE KEY ux_member_address_default ((CASE WHEN is_default = 'Y' THEN member_id END)),
   CONSTRAINT ck_member_address_is_default_yn CHECK (is_default IN ('Y', 'N'))
@@ -232,7 +232,7 @@ CREATE TABLE member_style (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, style_code),
   KEY ix_member_style_style (style_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='회원 선호 스타일';
@@ -247,7 +247,7 @@ CREATE TABLE style (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (style_code),
   UNIQUE KEY uk_style_name (style_name),
   CONSTRAINT ck_style_is_active_yn CHECK (is_active IN ('Y', 'N'))
@@ -265,7 +265,7 @@ CREATE TABLE member_grade (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (grade_code),
   UNIQUE KEY uk_member_grade_level (grade_level),
   UNIQUE KEY uk_member_grade_min_score (min_score),
@@ -284,7 +284,7 @@ CREATE TABLE member_grade_benefit (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (grade_code, benefit_no),
   CONSTRAINT ck_member_grade_benefit_benefit_type_in CHECK (benefit_type IN ('COUPON', 'POINT', 'EXCHANGE', 'PARTNER', 'CS', 'EVENT')),
   CONSTRAINT ck_member_grade_benefit_is_active_yn CHECK (is_active IN ('Y', 'N'))
@@ -307,7 +307,7 @@ CREATE TABLE member_grade_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, history_no),
   KEY ix_member_grade_history_grade (grade_code),
   KEY ix_member_grade_history_prev (prev_grade_code),
@@ -327,7 +327,7 @@ CREATE TABLE member_status_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, history_no),
   KEY ix_member_status_history_status (status, created_at),
   CONSTRAINT ck_member_status_history_prev_status_in CHECK (prev_status IN ('ACTIVE', 'DORMANT', 'SUSPENDED', 'WITHDRAWN')),
@@ -348,7 +348,7 @@ CREATE TABLE member_login_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, login_no),
   KEY ix_member_login_history_created (created_at),
   KEY ix_member_login_history_ip (ip_address, created_at),
@@ -371,7 +371,7 @@ CREATE TABLE member_session (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, session_no),
   UNIQUE KEY uk_member_session_token (refresh_token_hash),
   KEY ix_member_session_expires (expires_at),
@@ -390,7 +390,7 @@ CREATE TABLE member_token (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, token_no),
   UNIQUE KEY uk_member_token_hash (token_hash),
   KEY ix_member_token_expires (expires_at),
@@ -406,7 +406,7 @@ CREATE TABLE member_password_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, history_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='비밀번호 이력';
 
@@ -423,7 +423,7 @@ CREATE TABLE terms (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (terms_type, version),
   KEY ix_terms_point (agree_point_type, effective_at),
   CONSTRAINT ck_terms_terms_type_in CHECK (terms_type IN ('SERVICE', 'PRIVACY', 'AGE_14', 'MARKETING', 'SIZE_RECOMMEND', 'ORDER_PURCHASE', 'ORDER_SELLER_PRIVACY', 'ORDER_GUEST_PRIVACY')),
@@ -442,7 +442,7 @@ CREATE TABLE member_terms_agreement (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, agreement_no),
   KEY ix_member_terms_agreement_type (member_id, terms_type, agreement_no),
   KEY ix_member_terms_agreement_terms (terms_type, version),
@@ -463,7 +463,7 @@ CREATE TABLE member_notification_setting (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id),
   KEY ix_member_notification_marketing (marketing_agreed_at),
   CONSTRAINT ck_member_notification_setting_is_sms_marketing_yn CHECK (is_sms_marketing IN ('Y', 'N')),
@@ -488,7 +488,7 @@ CREATE TABLE brand (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (brand_id),
   UNIQUE KEY uk_brand_name_en (brand_name_en),
   KEY ix_brand_status (status),
@@ -511,7 +511,7 @@ CREATE TABLE brand_shipping_policy (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (brand_id),
   CONSTRAINT ck_brand_shipping_policy_base_shipping_fee CHECK (base_shipping_fee >= 0),
   CONSTRAINT ck_brand_shipping_policy_free_shipping_min_amount CHECK (free_shipping_min_amount IS NULL OR free_shipping_min_amount > 0),
@@ -529,7 +529,7 @@ CREATE TABLE shipping_extra_zipcode (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (zipcode),
   KEY ix_shipping_extra_zipcode_type (area_type),
   CONSTRAINT ck_shipping_extra_zipcode_area_type_in CHECK (area_type IN ('JEJU', 'REMOTE'))
@@ -553,7 +553,7 @@ CREATE TABLE product (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code),
   KEY ix_product_brand (brand_id, status, sale_started_at),
   KEY ix_product_category (category_code, status, sale_started_at),
@@ -571,7 +571,7 @@ CREATE TABLE product_detail (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 상세';
 
@@ -588,7 +588,7 @@ CREATE TABLE product_stat (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 집계';
 
@@ -602,7 +602,7 @@ CREATE TABLE product_color (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, color_no),
   KEY ix_product_color_std (color_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 컬러';
@@ -616,7 +616,7 @@ CREATE TABLE product_size (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, size_no),
   UNIQUE KEY uk_product_size_label (product_code, size_label)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 사이즈';
@@ -632,7 +632,7 @@ CREATE TABLE product_option (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, option_no),
   UNIQUE KEY uk_product_option_color_size (product_code, color_no, size_no),
   KEY ix_product_option_size (product_code, size_no),
@@ -650,7 +650,7 @@ CREATE TABLE product_image (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, image_no),
   KEY ix_product_image_color (product_code, color_no),
   CONSTRAINT ck_product_image_image_type_in CHECK (image_type IN ('MAIN', 'SUB'))
@@ -666,7 +666,7 @@ CREATE TABLE product_material (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, part_type, material_code),
   KEY ix_product_material_code (material_code),
   CONSTRAINT ck_product_material_part_type_in CHECK (part_type IN ('OUTER', 'LINING', 'FILLING', 'UPPER', 'SOLE'))
@@ -680,7 +680,7 @@ CREATE TABLE product_care (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, care_group_type),
   KEY ix_product_care_code (care_code, care_group_type),
   CONSTRAINT ck_product_care_care_group_type_in CHECK (care_group_type IN ('WASH', 'BLEACH', 'TUMBLE_DRY', 'NATURAL_DRY', 'IRON', 'DRYCLEAN', 'WETCLEAN'))
@@ -699,7 +699,7 @@ CREATE TABLE product_category (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (category_code),
   UNIQUE KEY uk_product_category_parent_name (parent_code, category_name),
   CONSTRAINT ck_product_category_item_type_in CHECK (item_type IN ('CLOTHING', 'SHOES', 'BAG', 'ACC')),
@@ -717,7 +717,7 @@ CREATE TABLE product_std_color (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (color_code),
   CONSTRAINT ck_product_std_color_is_active_yn CHECK (is_active IN ('Y', 'N'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='표준 색상';
@@ -731,7 +731,7 @@ CREATE TABLE product_std_material (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (material_code),
   UNIQUE KEY uk_product_std_material_name (material_name),
   CONSTRAINT ck_product_std_material_is_active_yn CHECK (is_active IN ('Y', 'N'))
@@ -748,7 +748,7 @@ CREATE TABLE product_std_care (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (care_code),
   UNIQUE KEY uk_product_std_care_name (care_name),
   UNIQUE KEY uk_product_std_care_group (care_code, care_group_type),
@@ -765,7 +765,7 @@ CREATE TABLE product_size_measure (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, size_no, measure_item_code),
   KEY ix_product_size_measure_item (measure_item_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 실측';
@@ -781,7 +781,7 @@ CREATE TABLE product_measure_item (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (measure_item_code),
   UNIQUE KEY uk_product_measure_item_name (measure_item_name),
   CONSTRAINT ck_product_measure_item_item_type_in CHECK (item_type IN ('CLOTHING', 'SHOES', 'BAG', 'ACC')),
@@ -796,7 +796,7 @@ CREATE TABLE product_category_measure_item (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (category_code, measure_item_code),
   KEY ix_product_category_measure_item (measure_item_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='카테고리 실측 항목';
@@ -823,7 +823,7 @@ CREATE TABLE product_notice (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code),
   KEY ix_product_notice_type (notice_type),
   CONSTRAINT ck_product_notice_notice_type_in CHECK (notice_type IN ('CLOTHING', 'SHOES', 'BAG', 'FASHION_ACC', 'JEWELRY_WATCH')),
@@ -842,7 +842,7 @@ CREATE TABLE product_option_stock (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, option_no),
   CONSTRAINT ck_product_option_stock_stock_qty CHECK (stock_qty >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='옵션 재고';
@@ -864,7 +864,7 @@ CREATE TABLE product_stock_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code, option_no, history_no),
   KEY ix_product_stock_history_order_item (order_no, item_no),
   KEY ix_product_stock_history_claim_item (order_no, claim_no, item_no),
@@ -887,7 +887,7 @@ CREATE TABLE product_like (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, product_code),
   KEY ix_product_like_member (member_id, created_at),
   KEY ix_product_like_product (product_code)
@@ -902,7 +902,7 @@ CREATE TABLE cart_item (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, product_code, option_no),
   KEY ix_cart_item_option (product_code, option_no),
   CONSTRAINT ck_cart_item_quantity CHECK (quantity >= 1)
@@ -932,7 +932,7 @@ CREATE TABLE orders (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no),
   UNIQUE KEY uk_orders_sheet_key (order_sheet_key),
   KEY ix_orders_member (member_id, created_at),
@@ -956,7 +956,7 @@ CREATE TABLE order_brand (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, brand_id),
   KEY ix_order_brand_brand (brand_id, created_at),
   CONSTRAINT ck_order_brand_extra_shipping_fee CHECK (extra_shipping_fee <= shipping_fee)
@@ -984,7 +984,7 @@ CREATE TABLE order_item (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, item_no),
   KEY ix_order_item_brand (order_no, brand_id),
   UNIQUE KEY uk_order_item_brand (order_no, item_no, brand_id),
@@ -1006,7 +1006,7 @@ CREATE TABLE order_delivery (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='주문 배송지';
 
@@ -1025,7 +1025,7 @@ CREATE TABLE order_delivery_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, history_no),
   CONSTRAINT ck_order_delivery_history_actor_type_in CHECK (actor_type IN ('CUSTOMER', 'BRAND', 'ADMIN'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='주문 배송지 변경 이력';
@@ -1042,7 +1042,7 @@ CREATE TABLE order_item_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, item_no, history_no),
   KEY ix_order_item_history_status (status, created_at),
   CONSTRAINT ck_order_item_history_prev_status_in CHECK (prev_status IN ('ORDERED', 'PREPARING', 'SHIPPING', 'DELIVERED', 'CONFIRMED', 'CANCELLED', 'RETURNED')),
@@ -1057,7 +1057,7 @@ CREATE TABLE order_no_counter (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (counter_date),
   CONSTRAINT ck_order_no_counter_last_no CHECK (last_no BETWEEN 1 AND 999999)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='주문 번호 채번';
@@ -1071,7 +1071,7 @@ CREATE TABLE order_terms_agreement (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, terms_type),
   KEY ix_order_terms_agreement_terms (terms_type, version),
   CONSTRAINT ck_order_terms_agreement_terms_type_in CHECK (terms_type IN ('SERVICE', 'PRIVACY', 'AGE_14', 'MARKETING', 'SIZE_RECOMMEND', 'ORDER_PURCHASE', 'ORDER_SELLER_PRIVACY', 'ORDER_GUEST_PRIVACY'))
@@ -1092,7 +1092,7 @@ CREATE TABLE order_cancel_request (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, cancel_request_no),
   KEY ix_order_cancel_request_order_brand (order_no, brand_id),
   UNIQUE KEY uk_order_cancel_request_brand (order_no, cancel_request_no, brand_id),
@@ -1117,7 +1117,7 @@ CREATE TABLE order_cancel_request_item (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, cancel_request_no, item_no),
   KEY ix_order_cancel_request_item_request (order_no, cancel_request_no, brand_id),
   KEY ix_order_cancel_request_item_order_item (order_no, item_no, brand_id),
@@ -1138,7 +1138,7 @@ CREATE TABLE order_cancel_request_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, cancel_request_no, history_no),
   KEY ix_order_cancel_request_history_cancel (order_no, cancel_payment_no),
   KEY ix_order_cancel_request_history_action (action_type, created_at),
@@ -1172,7 +1172,7 @@ CREATE TABLE payment (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, payment_no),
   UNIQUE KEY uk_payment_pg_tx (pg_provider, pg_tx_id),
   UNIQUE KEY ux_payment_success ((CASE WHEN tx_type = 'PAY' AND payment_type = 'ORDER' AND status = 'COMPLETED' THEN order_no END)),
@@ -1202,7 +1202,7 @@ CREATE TABLE payment_card (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, payment_no),
   KEY ix_payment_card_approval (approval_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='결제 카드 정보';
@@ -1217,7 +1217,7 @@ CREATE TABLE payment_vaccount (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, payment_no),
   KEY ix_payment_vaccount_due (deposit_due_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='결제 가상계좌 정보';
@@ -1238,7 +1238,7 @@ CREATE TABLE payment_cancel (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, payment_no),
   KEY ix_payment_cancel_claim (order_no, claim_no),
   KEY ix_payment_cancel_request (order_no, cancel_request_no),
@@ -1264,7 +1264,7 @@ CREATE TABLE payment_cancel_item (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, payment_no, item_no),
   KEY ix_payment_cancel_item_order_item (order_no, item_no),
   CONSTRAINT ck_payment_cancel_item_quantity CHECK (quantity >= 1),
@@ -1293,7 +1293,7 @@ CREATE TABLE payment_cash_receipt (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, receipt_no),
   KEY ix_payment_cash_receipt_payment (order_no, payment_no),
   KEY ix_payment_cash_receipt_cancel (order_no, cancel_payment_no),
@@ -1324,7 +1324,7 @@ CREATE TABLE delivery_shipment (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, shipment_no),
   KEY ix_delivery_shipment_order_brand (order_no, brand_id),
   KEY ix_delivery_shipment_claim (order_no, claim_no),
@@ -1346,7 +1346,7 @@ CREATE TABLE delivery_shipment_item (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, item_no, shipment_no),
   KEY ix_delivery_shipment_item_order_item (order_no, item_no, brand_id),
   KEY ix_delivery_shipment_item_shipment (order_no, shipment_no, brand_id),
@@ -1365,7 +1365,7 @@ CREATE TABLE delivery_tracking (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, shipment_no, tracking_no),
   UNIQUE KEY uk_delivery_tracking_event (order_no, shipment_no, event_type, event_at),
   CONSTRAINT ck_delivery_tracking_event_type_in CHECK (event_type IN ('PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED', 'FAILED'))
@@ -1381,7 +1381,7 @@ CREATE TABLE delivery_carrier (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (carrier_code),
   UNIQUE KEY uk_delivery_carrier_name (carrier_name),
   CONSTRAINT ck_delivery_carrier_is_active_yn CHECK (is_active IN ('Y', 'N'))
@@ -1406,7 +1406,7 @@ CREATE TABLE delivery_claim (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, claim_no),
   KEY ix_delivery_claim_order_brand (order_no, brand_id),
   UNIQUE KEY uk_delivery_claim_brand (order_no, claim_no, brand_id),
@@ -1439,7 +1439,7 @@ CREATE TABLE delivery_claim_pickup (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, claim_no),
   KEY ix_delivery_claim_pickup_invoice (carrier_code, invoice_no, created_at),
   CONSTRAINT ck_delivery_claim_pickup_pickup_method_in CHECK (pickup_method IN ('PICKUP', 'SELF_SEND')),
@@ -1460,7 +1460,7 @@ CREATE TABLE delivery_claim_item (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, claim_no, item_no),
   KEY ix_delivery_claim_item_claim (order_no, claim_no, brand_id),
   KEY ix_delivery_claim_item_order_item (order_no, item_no, brand_id),
@@ -1483,7 +1483,7 @@ CREATE TABLE delivery_claim_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, claim_no, history_no),
   KEY ix_delivery_claim_history_status (status, created_at),
   CONSTRAINT ck_delivery_claim_history_prev_status_in CHECK (prev_status IN ('REQUESTED', 'COLLECTING', 'COLLECTED', 'RESHIPPING', 'COMPLETED', 'REJECTED', 'WITHDRAWN')),
@@ -1518,7 +1518,7 @@ CREATE TABLE coupon (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (coupon_code),
   UNIQUE KEY uk_coupon_promo_code (promo_code),
   KEY ix_coupon_brand (brand_id, status),
@@ -1548,7 +1548,7 @@ CREATE TABLE coupon_target (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (coupon_code, target_no),
   KEY ix_coupon_target_product (product_code),
   KEY ix_coupon_target_category (category_code),
@@ -1568,7 +1568,7 @@ CREATE TABLE member_coupon (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, member_coupon_no),
   KEY ix_member_coupon_member (member_id, status, expires_at),
   KEY ix_member_coupon_coupon (coupon_code, member_id),
@@ -1589,7 +1589,7 @@ CREATE TABLE order_coupon (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, use_no),
   KEY ix_order_coupon_member_coupon (member_id, member_coupon_no),
   KEY ix_order_coupon_cancel (order_no, cancel_payment_no),
@@ -1606,7 +1606,7 @@ CREATE TABLE order_item_coupon (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, item_no, use_no),
   KEY ix_order_item_coupon_use (order_no, use_no),
   CONSTRAINT ck_order_item_coupon_discount_amount CHECK (discount_amount > 0)
@@ -1619,7 +1619,7 @@ CREATE TABLE member_point (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id),
   CONSTRAINT ck_member_point_point_balance CHECK (point_balance >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='회원 포인트';
@@ -1639,7 +1639,7 @@ CREATE TABLE member_point_history (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (member_id, history_no),
   KEY ix_member_point_history_expire (member_id, expires_at),
   KEY ix_member_point_history_expires (expires_at),
@@ -1676,7 +1676,7 @@ CREATE TABLE product_review (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, item_no),
   KEY ix_product_review_product (product_code, status, created_at),
   KEY ix_product_review_photo (product_code, status, is_photo_review, created_at),
@@ -1701,7 +1701,7 @@ CREATE TABLE product_review_image (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, item_no, image_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='리뷰 사진';
 
@@ -1713,7 +1713,7 @@ CREATE TABLE product_review_reply (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, item_no)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='리뷰 브랜드 답글';
 
@@ -1725,7 +1725,7 @@ CREATE TABLE product_review_helpful (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (order_no, item_no, member_id),
   KEY ix_product_review_helpful_member (member_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='리뷰 도움돼요';
@@ -1739,7 +1739,7 @@ CREATE TABLE common_code_group (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (group_code),
   UNIQUE KEY uk_common_code_group_name (group_name),
   CONSTRAINT ck_common_code_group_is_active_yn CHECK (is_active IN ('Y', 'N'))
@@ -1755,7 +1755,7 @@ CREATE TABLE common_code (
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (group_code, code),
   UNIQUE KEY uk_common_code_name (group_code, code_name),
   CONSTRAINT ck_common_code_is_active_yn CHECK (is_active IN ('Y', 'N'))

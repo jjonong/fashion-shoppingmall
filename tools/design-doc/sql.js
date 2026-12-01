@@ -1,7 +1,7 @@
 // docs/erd.dbml → MySQL 8.0 DDL(docs/sql/schema.sql) + 기초 데이터 INSERT(docs/sql/seed.sql)
 // - CHECK: 컬럼·테이블 note 속 'CHECK (...)' 식 + 코드 컬럼의 허용 값(공통 코드, 자기 note 목록) + Y/N 컬럼
 // - FK: 테이블을 모두 만든 뒤 ALTER TABLE로 (순서 무관), note의 [delete: cascade]만 ON DELETE CASCADE
-// - updated_at은 ON UPDATE CURRENT_TIMESTAMP (DBML로는 표현 불가해서 여기서)
+// - updated_at은 NOT NULL DEFAULT CURRENT_TIMESTAMP + ON UPDATE CURRENT_TIMESTAMP (ON UPDATE는 DBML로 표현 불가해서 여기서)
 // 사용: npm run sql   → 검증 후 두 파일 생성. 실행: mysql -u <user> -p <db> < docs/sql/schema.sql, 그다음 seed.sql
 const fs = require('fs');
 const path = require('path');
@@ -50,7 +50,7 @@ function tableDdl(t) {
   t.fields.forEach((f) => {
     const nn = f.not_null || pk.includes(f.name) ? ' NOT NULL' : ' NULL';
     let def = f.dbdefault ? ` DEFAULT ${defaultSql(f.dbdefault)}` : '';
-    if (f.name === 'updated_at') def = ' DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP';
+    if (f.name === 'updated_at') def = ' DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
     lines.push(`  ${f.name} ${f.type.type_name}${nn}${def} COMMENT ${sq(logicalOf(f.note) || f.name)}`);
     // 코드 컬럼: 허용 값 / Y·N 컬럼
     const allowed = allowedCodes(f, byCode);

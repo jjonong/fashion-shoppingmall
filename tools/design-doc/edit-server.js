@@ -226,7 +226,7 @@ function tableBlock(p) {
     ...pks.map((k) => columnLine({ ...k, pk: !composite, notNull: composite })),
     ...AUDIT_BY,
     `  created_at datetime [not null, default: \`CURRENT_TIMESTAMP\`, note: '[등록일시] ${q(lg)} 등록일시']`,
-    `  updated_at datetime [note: '[수정일시] ${q(lg)} 수정일시']`,
+    `  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] ${q(lg)} 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']`,
   ];
   if (composite) body.push('', '  indexes {', `    (${pks.map((k) => k.name).join(', ')}) [pk${has(p.pkIdxNote) ? `, note: '${q(p.pkIdxNote)}'` : ''}]`, '  }');
   body.push('}');

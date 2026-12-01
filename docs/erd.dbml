@@ -15,7 +15,7 @@ Project fashion_mall {
   - 이름은 소문자 snake_case
   - AUTO_INCREMENT 쓰지 않음: 회원은 아이디(varchar)가 PK, 하위 테이블은 부모 키 + 번호/코드 복합키
   - 상태값은 VARCHAR + CHECK, Y/N은 CHAR(1) + CHECK. 코드 이름·정렬·사용 여부는 공통 코드
-  - 모든 테이블 끝에 created_by·updated_by(등록자·수정자: 회원 아이디 / B:브랜드 관리자 / A:운영자 / GUEST / SYSTEM, NOT NULL)·created_at(DEFAULT CURRENT_TIMESTAMP)·updated_at(ON UPDATE CURRENT_TIMESTAMP)
+  - 모든 테이블 끝에 created_by·updated_by(등록자·수정자: 회원 아이디 / B:브랜드 관리자 / A:운영자 / GUEST / SYSTEM, NOT NULL)·네 컬럼 모두 NOT NULL, created_at·updated_at은 DEFAULT CURRENT_TIMESTAMP(updated_at은 ON UPDATE CURRENT_TIMESTAMP)
   - 탈퇴는 soft delete + 개인정보 마스킹
   '''
 }
@@ -48,7 +48,7 @@ Table member_account [note: '[회원] 구매 고객 계정. 브랜드 관리자�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회원 가입일시']
-  updated_at datetime [note: '[수정일시] 회원 정보 수정일시. 회원이 정보를 바꿀 때만 갱신. 로그인할 때마다 바뀌는 값은 member_login에 두어 이 값이 로그인으로 바뀌지 않게 함']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 회원 정보 수정일시. 회원이 정보를 바꿀 때만 갱신. 로그인할 때마다 바뀌는 값은 member_login에 두어 이 값이 로그인으로 바뀌지 않게 함. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     email [unique, name: 'uk_member_email']
@@ -68,7 +68,7 @@ Table member_login [note: '[회원 로그인 상태] member_account와 1:1, 가�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 로그인 상태 등록일시. 가입일시와 같음']
-  updated_at datetime [note: '[수정일시] 로그인 상태 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 로그인 상태 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     last_login_at [name: 'ix_member_login_last', note: '휴면 안내·전환 대상 배치 조회 (member_account.status와 조인)']
@@ -86,7 +86,7 @@ Table member_body [note: '[회원 체형] member_account와 1:1. 사이즈 추�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회원 체형 등록일시. 처음 입력한 시각 (가입 후 나중에 입력 가능)']
-  updated_at datetime [note: '[수정일시] 회원 체형 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 회원 체형 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table member_refund_account [note: '[회원 환불 계좌] member_account와 1:1. 무통장·가상계좌 결제 취소 시 환불받을 계좌'] {
@@ -98,7 +98,7 @@ Table member_refund_account [note: '[회원 환불 계좌] member_account와 1:1
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 환불 계좌 등록일시']
-  updated_at datetime [note: '[수정일시] 환불 계좌 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 환불 계좌 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table member_withdrawal [note: '[회원 탈퇴 정보] member_account와 1:1. 탈퇴한 회원만 행이 생김(아이디 재사용 불가라 회원당 최대 1번). 탈퇴 상태·일시는 member_account'] {
@@ -109,7 +109,7 @@ Table member_withdrawal [note: '[회원 탈퇴 정보] member_account와 1:1. �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회원 탈퇴 신청일시']
-  updated_at datetime [note: '[수정일시] 회원 탈퇴 정보 수정일시. 직접 쓴 의견 NULL 처리 배치 등']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 회원 탈퇴 정보 수정일시. 직접 쓴 의견 NULL 처리 배치 등. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     withdraw_reason_type [name: 'ix_member_withdrawal_reason', note: '탈퇴 사유별 집계']
@@ -126,7 +126,7 @@ Table member_social_account [note: '[소셜 로그인 계정] 가입한 회원�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 소셜 계정 연동일시']
-  updated_at datetime [note: '[수정일시] 소셜 계정 정보 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 소셜 계정 정보 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (provider, provider_user_id) [unique, name: 'uk_member_social_account_provider', note: '같은 소셜 계정은 한 회원에게만']
@@ -148,7 +148,7 @@ Table member_address [note: '[배송지] 회원당 여러 개(최대 20개, 앱 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 배송지 등록일시']
-  updated_at datetime [note: '[수정일시] 배송지 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 배송지 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, address_no) [pk, note: 'member_id 선두라 FK 인덱스 겸용']
@@ -162,7 +162,7 @@ Table member_style [note: '[회원 선호 스타일] 회원이 고른 스타일(
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 스타일 선택일시']
-  updated_at datetime [note: '[수정일시] 선호 스타일 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 선호 스타일 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, style_code) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 같은 스타일 중복 선택 금지']
@@ -179,7 +179,7 @@ Table style [note: '[스타일] 가입·마이페이지에서 고르는 패션 �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 스타일 등록일시']
-  updated_at datetime [note: '[수정일시] 스타일 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 스타일 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     style_name [unique, name: 'uk_style_name']
@@ -201,7 +201,7 @@ Table member_grade [note: '[회원 등급] 등급 기준표. GREEN(0점~)/BLUE(2
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회원 등급 등록일시']
-  updated_at datetime [note: '[수정일시] 회원 등급 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 회원 등급 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     grade_level [unique, name: 'uk_member_grade_level', note: '등급 순서 중복 방지']
@@ -220,7 +220,7 @@ Table member_grade_benefit [note: '[회원 등급 혜택] 등급 안내 화면�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회원 등급 혜택 등록일시']
-  updated_at datetime [note: '[수정일시] 회원 등급 혜택 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 회원 등급 혜택 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (grade_code, benefit_no) [pk, note: 'grade_code 선두라 FK 인덱스 겸용']
@@ -243,7 +243,7 @@ Table member_grade_history [note: '[회원 등급 이력] 등급이 정해질 �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회원 등급 이력 등록일시']
-  updated_at datetime [note: '[수정일시] 회원 등급 이력 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 회원 등급 이력 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, history_no) [pk, note: 'member_id 선두라 FK 인덱스 겸용']
@@ -270,7 +270,7 @@ Table member_status_history [note: '[회원 상태 이력] 회원 상태가 바�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 상태 변경일시']
-  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, history_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 회원별 상태 이력']
@@ -289,7 +289,7 @@ Table member_login_history [note: '[로그인 기록] 회원의 로그인 시도
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 로그인 시도일시. 통신비밀보호법 보관 항목, 3개월 보관 기준']
-  updated_at datetime [note: '[수정일시] 기록 수정일시 (기록은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 기록 수정일시 (기록은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, login_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 내 로그인 기록(최근 순)']
@@ -311,7 +311,7 @@ Table member_session [note: '[회원 세션] 자동 로그인(로그인 상태 �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 자동 로그인 시작일시']
-  updated_at datetime [note: '[수정일시] 세션 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 세션 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, session_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 내 로그인 기기 목록']
@@ -331,7 +331,7 @@ Table member_token [note: '[회원 인증 토큰] 메일·문자로 보내는 �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 토큰 발급일시']
-  updated_at datetime [note: '[수정일시] 토큰 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 토큰 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, token_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용']
@@ -347,7 +347,7 @@ Table member_password_history [note: '[비밀번호 이력] 비밀번호를 바�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 비밀번호 변경일시']
-  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, history_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용']
@@ -372,7 +372,7 @@ Table terms [note: '[약관] 약관·동의 항목의 버전 1개. 개정하면 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 약관 등록일시']
-  updated_at datetime [note: '[수정일시] 약관 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 약관 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (terms_type, version) [pk, note: '약관 유형별 버전']
@@ -390,7 +390,7 @@ Table member_terms_agreement [note: '[회원 약관 동의] 회원이 약관에 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 동의·철회일시']
-  updated_at datetime [note: '[수정일시] 기록 수정일시 (기록은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 기록 수정일시 (기록은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, agreement_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용']
@@ -411,7 +411,7 @@ Table member_notification_setting [note: '[회원 알림 설정] 회원 1:1, 가
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 알림 설정 등록일시(가입일시와 같음)']
-  updated_at datetime [note: '[수정일시] 알림 설정 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 알림 설정 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     marketing_agreed_at [name: 'ix_member_notification_marketing', note: '2년 주기 수신 동의 여부 안내 대상 배치']
@@ -435,7 +435,7 @@ Table brand [note: '[브랜드] 입점 브랜드. 상품은 한 브랜드에 속
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 브랜드 입점일시']
-  updated_at datetime [note: '[수정일시] 브랜드 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 브랜드 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     brand_name_en [unique, name: 'uk_brand_name_en']
@@ -461,7 +461,7 @@ Table brand_shipping_policy [note: '[브랜드 배송 정책] brand 1:1, 브랜�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 정책 등록일시']
-  updated_at datetime [note: '[수정일시] 정책 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 정책 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table shipping_extra_zipcode [note: '[추가 배송비 지역 우편번호] 제주·도서산간 우편번호 목록. 플랫폼 공통 기준표(운영자 관리, 택배사 기준을 반영). 주문 시 배송지 우편번호로 조회해 지역 유형을 정하고, 브랜드 배송 정책의 해당 추가 배송비를 더함. 목록에 없으면 추가 배송비 없음'] {
@@ -471,7 +471,7 @@ Table shipping_extra_zipcode [note: '[추가 배송비 지역 우편번호] 제�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 우편번호 등록일시']
-  updated_at datetime [note: '[수정일시] 우편번호 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 우편번호 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     area_type [name: 'ix_shipping_extra_zipcode_type', note: '유형별 목록 관리']
@@ -499,7 +499,7 @@ Table product [note: '[상품] 브랜드가 등록한 판매 상품. 말단(3단
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 상품 등록일시']
-  updated_at datetime [note: '[수정일시] 상품 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 상품 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (brand_id, status, sale_started_at) [name: 'ix_product_brand', note: 'FK 인덱스, 브랜드관 판매중 상품 조회·신상품 정렬']
@@ -514,7 +514,7 @@ Table product_detail [note: '[상품 상세] 상품 1:1. 상세페이지 아래 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 상세페이지 등록일시']
-  updated_at datetime [note: '[수정일시] 상세페이지 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 상세페이지 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table product_stat [note: '[상품 집계] 상품 1:1, 상품을 만들 때 함께 생성. 찜·리뷰 때마다 바뀌는 캐시를 상품에서 분리: 찜 수 갱신의 쓰기 잠금이 이 행에만 걸려 상품을 FK로 참조하는 찜·리뷰 저장(부모 행 읽기 잠금)이 기다리지 않고, 브랜드의 상품 수정과 부딪히지 않으며, 상품 수정일시가 찜 하나에 바뀌지 않음. 목록 화면은 상품과 1:1 PK 조인으로 읽음. 원본과 같은 트랜잭션에서 갱신'] {
@@ -529,7 +529,7 @@ Table product_stat [note: '[상품 집계] 상품 1:1, 상품을 만들 때 함�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 집계 등록일시(상품 등록과 같음)']
-  updated_at datetime [note: '[수정일시] 마지막 집계 변경일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 마지막 집계 변경일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table product_color [note: '[상품 컬러] 상품별 컬러. 브랜드가 붙인 색 이름 + 필터용 표준 색상'] {
@@ -541,7 +541,7 @@ Table product_color [note: '[상품 컬러] 상품별 컬러. 브랜드가 붙�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 컬러 등록일시']
-  updated_at datetime [note: '[수정일시] 컬러 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 컬러 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, color_no) [pk]
@@ -557,7 +557,7 @@ Table product_size [note: '[상품 사이즈] 상품별 사이즈 목록. 옵션
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 사이즈 등록일시']
-  updated_at datetime [note: '[수정일시] 사이즈 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 사이즈 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, size_no) [pk, note: 'product_code 선두라 FK 인덱스 겸용']
@@ -575,7 +575,7 @@ Table product_option [note: '[상품 옵션] 컬러 × 사이즈(상품 사이�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 옵션 등록일시']
-  updated_at datetime [note: '[수정일시] 옵션 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 옵션 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, option_no) [pk]
@@ -594,7 +594,7 @@ Table product_image [note: '[상품 갤러리 이미지] 상세페이지 상단 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 이미지 등록일시']
-  updated_at datetime [note: '[수정일시] 이미지 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이미지 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, image_no) [pk]
@@ -611,7 +611,7 @@ Table product_material [note: '[상품 소재] 부위별 소재와 혼용률. �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 소재 등록일시']
-  updated_at datetime [note: '[수정일시] 소재 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 소재 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, part_type, material_code) [pk]
@@ -626,7 +626,7 @@ Table product_care [note: '[상품 세탁 방법] 상품에 붙는 세탁 기호
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 세탁 방법 등록일시']
-  updated_at datetime [note: '[수정일시] 세탁 방법 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 세탁 방법 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, care_group_type) [pk]
@@ -650,7 +650,7 @@ Table product_category [note: '[카테고리] 계층형 3단계 (예: 의류 > �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 카테고리 등록일시']
-  updated_at datetime [note: '[수정일시] 카테고리 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 카테고리 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (parent_code, category_name) [unique, name: 'uk_product_category_parent_name', note: '같은 상위 안에서 이름 중복 금지, parent_code 선두라 FK 인덱스 겸용']
@@ -666,7 +666,7 @@ Table product_std_color [note: '[표준 색상] 색상 필터용 기준표. 브�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 표준 색상 등록일시']
-  updated_at datetime [note: '[수정일시] 표준 색상 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 표준 색상 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table product_std_material [note: '[표준 소재] 소재 필터·혼용률 입력용 기준표. 상품별 부위·비율은 상품 소재에서 이 표를 참조'] {
@@ -677,7 +677,7 @@ Table product_std_material [note: '[표준 소재] 소재 필터·혼용률 입�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 표준 소재 등록일시']
-  updated_at datetime [note: '[수정일시] 표준 소재 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 표준 소재 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     material_name [unique, name: 'uk_product_std_material_name']
@@ -694,7 +694,7 @@ Table product_std_care [note: '[표준 세탁 기호] 세탁 기호 기준표. I
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 표준 세탁 기호 등록일시']
-  updated_at datetime [note: '[수정일시] 표준 세탁 기호 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 표준 세탁 기호 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     care_name [unique, name: 'uk_product_std_care_name']
@@ -714,7 +714,7 @@ Table product_size_measure [note: '[상품 실측] 사이즈 × 실측 항목의
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 실측값 등록일시']
-  updated_at datetime [note: '[수정일시] 실측값 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 실측값 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, size_no, measure_item_code) [pk, note: '(product_code, size_no) 선두라 사이즈 FK 인덱스 겸용']
@@ -732,7 +732,7 @@ Table product_measure_item [note: '[실측 항목] 사이즈 표의 열이 되�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 실측 항목 등록일시']
-  updated_at datetime [note: '[수정일시] 실측 항목 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 실측 항목 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     measure_item_name [unique, name: 'uk_product_measure_item_name']
@@ -746,7 +746,7 @@ Table product_category_measure_item [note: '[카테고리 실측 항목] 카테�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 카테고리 실측 항목 등록일시']
-  updated_at datetime [note: '[수정일시] 카테고리 실측 항목 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 카테고리 실측 항목 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (category_code, measure_item_code) [pk, note: 'category_code 선두라 FK 인덱스 겸용']
@@ -779,7 +779,7 @@ Table product_notice [note: '[상품 정보 고시] 상품 1:1. 상세페이지 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 고시 등록일시']
-  updated_at datetime [note: '[수정일시] 고시 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 고시 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     notice_type [name: 'ix_product_notice_type', note: '유형별 누락 점검·일괄 수정(관리자)']
@@ -799,7 +799,7 @@ Table product_option_stock [note: '[옵션 재고] 상품 옵션 1:1, 옵션을 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 재고 등록일시(옵션 등록과 같음)']
-  updated_at datetime [note: '[수정일시] 마지막 재고 변경일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 마지막 재고 변경일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, option_no) [pk, note: '상품 옵션 PK와 같음 (1:1)']
@@ -822,7 +822,7 @@ Table product_stock_history [note: '[상품 재고 이력] 옵션 재고 수량�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 재고 변경일시']
-  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (product_code, option_no, history_no) [pk, note: '(product_code, option_no) 선두라 옵션 FK 인덱스 겸용, 옵션별 재고 이력 최근 순']
@@ -844,7 +844,7 @@ Table product_like [note: '[상품 찜] 회원의 찜 목록(위시리스트). �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 찜한 일시. 찜 목록 최근 순 정렬']
-  updated_at datetime [note: '[수정일시] 찜 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 찜 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, product_code) [pk, note: '같은 상품 중복 찜 금지']
@@ -865,7 +865,7 @@ Table cart_item [note: '[장바구니 상품] 회원이 담은 옵션. 같은 �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 장바구니에 담은 일시']
-  updated_at datetime [note: '[수정일시] 수량 변경일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 수량 변경일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, product_code, option_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용']
@@ -901,7 +901,7 @@ Table orders [note: '[주문] 주문 1건 = 결제 1번(교환 배송비는 반�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 주문일시']
-  updated_at datetime [note: '[수정일시] 주문 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 주문 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     order_sheet_key [unique, name: 'uk_orders_sheet_key', note: '같은 주문서 중복 주문 방지']
@@ -920,7 +920,7 @@ Table order_brand [note: '[주문 브랜드] 주문 안의 브랜드별 묶음. 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 주문일시']
-  updated_at datetime [note: '[수정일시] 브랜드 묶음 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 브랜드 묶음 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, brand_id) [pk, note: 'order_no 선두라 주문 FK 인덱스 겸용']
@@ -949,7 +949,7 @@ Table order_item [note: '[주문 상세] 주문한 옵션 한 줄. 상품·옵�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 주문일시']
-  updated_at datetime [note: '[수정일시] 주문 상세 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 주문 상세 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, item_no) [pk, note: 'order_no 선두라 주문 FK 인덱스 겸용']
@@ -970,7 +970,7 @@ Table order_delivery [note: '[주문 배송지] 주문 1:1. 주문 당시 배송
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 배송지 등록일시']
-  updated_at datetime [note: '[수정일시] 배송지 수정일시 (출고 전 배송지 변경, 바뀌기 전 값은 주문 배송지 변경 이력)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 배송지 수정일시 (출고 전 배송지 변경, 바뀌기 전 값은 주문 배송지 변경 이력). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table order_delivery_history [note: '[주문 배송지 변경 이력] 주문 후 배송지를 바꿀 때마다 1행, 바뀌기 전 배송지를 남김(현재 값은 주문 배송지). "주소를 바꿨는데 예전 주소로 갔다" 같은 문의·분쟁 대응. 변경은 송장이 입력된 출고가 하나도 없을 때만(앱), 상품 준비중인 브랜드에는 알림. 지역 추가 배송비가 달라지는 변경(제주·도서산간으로 또는 그 반대)은 막고 취소 후 재주문 안내(앱, 주문 브랜드 배송비 고정). 주문 배송지 행 잠금 안에서 저장. 이력이라 수정하지 않음, 주문과 같이 5년 보관'] {
@@ -987,7 +987,7 @@ Table order_delivery_history [note: '[주문 배송지 변경 이력] 주문 후
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 배송지 변경일시']
-  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, history_no) [pk, note: 'order_no 선두라 주문 배송지 FK 인덱스 겸용, 주문별 변경 이력 조회']
@@ -1005,7 +1005,7 @@ Table order_item_history [note: '[주문 상세 상태 이력] 주문 상세 상
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 상태 변경일시']
-  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, item_no, history_no) [pk, note: '(order_no, item_no) 선두라 주문 상세 FK 인덱스 겸용, 주문 상세별 이력 조회']
@@ -1019,7 +1019,7 @@ Table order_no_counter [note: '[주문 번호 채번] 주문일자별 마지막 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 그날 첫 주문 번호 발급일시']
-  updated_at datetime [note: '[수정일시] 마지막 주문 번호 발급일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 마지막 주문 번호 발급일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table order_terms_agreement [note: '[주문 약관 동의] 주문 때 받은 동의 1건(구매 조건 확인·결제 진행, 판매자(브랜드) 개인정보 제공, 비회원 주문 개인정보 수집·이용). 회원·비회원 공통이라 회원이 아니라 주문에 붙이고 주문과 같이 5년 보관. 주문 생성과 같은 트랜잭션'] {
@@ -1030,7 +1030,7 @@ Table order_terms_agreement [note: '[주문 약관 동의] 주문 때 받은 동
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 동의일시(주문일시와 같음)']
-  updated_at datetime [note: '[수정일시] 동의 수정일시 (수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 동의 수정일시 (수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, terms_type) [pk, note: 'order_no 선두라 주문 FK 인덱스 겸용, 약관 유형별 1개']
@@ -1058,7 +1058,7 @@ Table order_cancel_request [note: '[주문 취소 신청] 결제 완료 후 출�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 취소 신청일시']
-  updated_at datetime [note: '[수정일시] 신청 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 신청 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, cancel_request_no) [pk, note: 'order_no 선두라 주문별 취소 신청 목록 겸용']
@@ -1077,7 +1077,7 @@ Table order_cancel_request_item [note: '[주문 취소 신청 상세] 취소 신
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 신청 상세 등록일시']
-  updated_at datetime [note: '[수정일시] 신청 상세 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 신청 상세 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, cancel_request_no, item_no) [pk, note: '신청 기준 순서. 주문 상세만으로 PK를 두지 않는 이유: 같은 주문 상세가 여러 신청에 담길 수 있음(거부·철회 후 재신청, 수량을 나눠 취소). 반품·교환 신청 상세·결제 취소 상세와 같은 모양']
@@ -1098,7 +1098,7 @@ Table order_cancel_request_history [note: '[주문 취소 처리 이력] 취소 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 처리일시(거부 시점 등)']
-  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, cancel_request_no, history_no) [pk, note: '(order_no, cancel_request_no) 선두라 신청 FK 인덱스 겸용, 신청별 타임라인']
@@ -1134,7 +1134,7 @@ Table payment [note: '[결제] 주문에서 돈이 오간 거래 1건을 1행으
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 결제 요청(결제창 호출)·취소 요청 일시']
-  updated_at datetime [note: '[수정일시] 상태 변경일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 상태 변경일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, payment_no) [pk, note: 'order_no 선두라 주문 FK 인덱스 겸용, 주문별 원장 SUM']
@@ -1155,7 +1155,7 @@ Table payment_card [note: '[결제 카드 정보] 결제(승인 행) 1:1. 신용
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 카드 승인 정보 저장일시']
-  updated_at datetime [note: '[수정일시] 카드 정보 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 카드 정보 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, payment_no) [pk, note: '결제 PK와 같음 (1:1)']
@@ -1172,7 +1172,7 @@ Table payment_vaccount [note: '[결제 가상계좌 정보] 결제(승인 행) 1
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 가상계좌 발급일시']
-  updated_at datetime [note: '[수정일시] 가상계좌 정보 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 가상계좌 정보 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, payment_no) [pk, note: '결제 PK와 같음 (1:1)']
@@ -1195,7 +1195,7 @@ Table payment_cancel [note: '[결제 취소 정보] 결제(거래 유형 = 취�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 취소 요청일시']
-  updated_at datetime [note: '[수정일시] 결제 취소 정보 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 결제 취소 정보 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, payment_no) [pk, note: '결제 PK와 같음 (1:1)']
@@ -1218,7 +1218,7 @@ Table payment_cancel_item [note: '[결제 취소 상세] 결제 취소 1회(결�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 취소 요청일시']
-  updated_at datetime [note: '[수정일시] 결제 취소 상세 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 결제 취소 상세 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, payment_no, item_no) [pk, note: '(order_no, payment_no) 선두라 결제 취소 정보 FK 인덱스 겸용']
@@ -1247,7 +1247,7 @@ Table payment_cash_receipt [note: '[현금영수증] 현금성 결제(실시간 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 발급 요청일시']
-  updated_at datetime [note: '[수정일시] 발급 상태 변경일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 발급 상태 변경일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, receipt_no) [pk, note: 'order_no 선두라 주문별 현금영수증 조회 겸용']
@@ -1279,7 +1279,7 @@ Table delivery_shipment [note: '[출고] 브랜드가 상자 하나를 보내는
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 출고 등록일시']
-  updated_at datetime [note: '[수정일시] 출고 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 출고 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, shipment_no) [pk, note: '출고 번호를 주문 기준으로 매겨 PK에서 브랜드를 뺌(출고 상세·배송 추적 이력 PK가 짧아짐)']
@@ -1301,7 +1301,7 @@ Table delivery_shipment_item [note: '[출고 상세] 출고 1번에 담은 주�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 출고 상세 등록일시']
-  updated_at datetime [note: '[수정일시] 출고 상세 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 출고 상세 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, item_no, shipment_no) [pk, note: '주문 상세 기준 순서. 주문 상세별 출고 수량 합계']
@@ -1321,7 +1321,7 @@ Table delivery_tracking [note: '[배송 추적 이력] 택배사 추적 이벤�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 이벤트 수신일시']
-  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, shipment_no, tracking_no) [pk, note: '(order_no, shipment_no) 선두라 출고 FK 인덱스 겸용, 출고별 추적 단계 조회']
@@ -1338,7 +1338,7 @@ Table delivery_carrier [note: '[택배사] 송장 입력·배송 조회에 쓰�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 택배사 등록일시']
-  updated_at datetime [note: '[수정일시] 택배사 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 택배사 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     carrier_name [unique, name: 'uk_delivery_carrier_name']
@@ -1369,7 +1369,7 @@ Table delivery_claim [note: '[반품·교환 신청] 배송 완료 후 고객이
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 신청일시. 반품·교환 신청 기한(배송 완료 후 7일) 확인 기준']
-  updated_at datetime [note: '[수정일시] 신청 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 신청 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, claim_no) [pk, note: 'order_no 선두라 주문별 반품·교환 목록 겸용']
@@ -1394,7 +1394,7 @@ Table delivery_claim_pickup [note: '[반품·교환 회수 정보] 반품·교�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 회수 정보 등록일시']
-  updated_at datetime [note: '[수정일시] 회수 정보 수정일시 (회수 송장 입력)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 회수 정보 수정일시 (회수 송장 입력). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, claim_no) [pk, note: '반품·교환 신청 PK와 같음 (1:1)']
@@ -1415,7 +1415,7 @@ Table delivery_claim_item [note: '[반품·교환 신청 상세] 신청 1건에 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 신청 상세 등록일시']
-  updated_at datetime [note: '[수정일시] 신청 상세 수정일시 (검수 승인 수량 입력)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 신청 상세 수정일시 (검수 승인 수량 입력). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, claim_no, item_no) [pk, note: '신청 기준 순서']
@@ -1436,7 +1436,7 @@ Table delivery_claim_history [note: '[반품·교환 처리 이력] 반품·교�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 상태 변경일시']
-  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, claim_no, history_no) [pk, note: '(order_no, claim_no) 선두라 신청 FK 인덱스 겸용']
@@ -1478,7 +1478,7 @@ Table coupon [note: '[쿠폰] 쿠폰 1종의 정의(할인 방식·조건·발�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 쿠폰 등록일시']
-  updated_at datetime [note: '[수정일시] 쿠폰 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 쿠폰 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     promo_code [unique, name: 'uk_coupon_promo_code', note: '쿠폰 번호로 찾기. NULL은 중복 허용']
@@ -1497,7 +1497,7 @@ Table coupon_target [note: '[쿠폰 적용 대상] 쿠폰을 쓸 수 있는(또�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 대상 등록일시']
-  updated_at datetime [note: '[수정일시] 대상 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 대상 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (coupon_code, target_no) [pk, note: 'coupon_code 선두라 쿠폰 FK 인덱스 겸용']
@@ -1517,7 +1517,7 @@ Table member_coupon [note: '[회원 쿠폰] 회원에게 발급된 쿠폰 1장. 
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 쿠폰 발급일시']
-  updated_at datetime [note: '[수정일시] 회원 쿠폰 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 회원 쿠폰 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, member_coupon_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용']
@@ -1539,7 +1539,7 @@ Table order_coupon [note: '[주문 쿠폰 사용] 주문에 쓴 회원 쿠폰 1�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 쿠폰 사용일시(주문 생성과 같음)']
-  updated_at datetime [note: '[수정일시] 사용 내역 수정일시(복원)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 사용 내역 수정일시(복원). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, use_no) [pk, note: 'order_no 선두라 주문 FK 인덱스 겸용']
@@ -1557,7 +1557,7 @@ Table order_item_coupon [note: '[주문 상세 쿠폰 배분] 주문 쿠폰 사�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 배분 등록일시(주문 생성과 같음)']
-  updated_at datetime [note: '[수정일시] 배분 수정일시 (수정하지 않음)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 배분 수정일시 (수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, item_no, use_no) [pk, note: '(order_no, item_no) 선두라 주문 상세 FK 인덱스 겸용']
@@ -1577,7 +1577,7 @@ Table member_point [note: '[회원 포인트] 회원 1:1, 가입 시 함께 생�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 포인트 등록일시(가입일시와 같음)']
-  updated_at datetime [note: '[수정일시] 마지막 포인트 변경일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 마지막 포인트 변경일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 }
 
 Table member_point_history [note: '[포인트 내역] 포인트가 바뀔 때마다 1행(적립·사용·사용 취소·적립 회수·소멸·운영자 조정). 마이페이지 포인트 내역 화면. 적립 행은 남은 포인트를 들고 있다가 사용·소멸 때 오래된(만료가 빠른) 적립분부터 줄임. 이력이라 다른 값은 수정하지 않음'] {
@@ -1594,7 +1594,7 @@ Table member_point_history [note: '[포인트 내역] 포인트가 바뀔 때마
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 포인트 변경일시']
-  updated_at datetime [note: '[수정일시] 남은 포인트가 줄어든 일시(적립 행만)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 남은 포인트가 줄어든 일시(적립 행만). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (member_id, history_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 내 포인트 내역']
@@ -1634,7 +1634,7 @@ Table product_review [note: '[상품 리뷰] 구매한 주문 상세 1줄에 리
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 리뷰 작성일시. 최신순 정렬']
-  updated_at datetime [note: '[수정일시] 리뷰 수정일시(작성자 수정·숨김)']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 리뷰 수정일시(작성자 수정·숨김). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, item_no) [pk, note: '주문 상세 FK 인덱스 겸용, 주문 상세 1줄에 리뷰 1개']
@@ -1653,7 +1653,7 @@ Table product_review_image [note: '[리뷰 사진] 포토 리뷰의 사진 1장(
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 사진 등록일시']
-  updated_at datetime [note: '[수정일시] 사진 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 사진 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, item_no, image_no) [pk, note: '(order_no, item_no) 선두라 리뷰 FK 인덱스 겸용']
@@ -1667,7 +1667,7 @@ Table product_review_reply [note: '[리뷰 브랜드 답글] 리뷰 1:1. 브랜�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 답글 등록일시']
-  updated_at datetime [note: '[수정일시] 답글 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 답글 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, item_no) [pk, note: '상품 리뷰 PK와 같음 (1:1)']
@@ -1681,7 +1681,7 @@ Table product_review_helpful [note: '[리뷰 도움돼요] 회원이 리뷰에 �
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 도움돼요 누른 일시']
-  updated_at datetime [note: '[수정일시] 도움돼요 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 도움돼요 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (order_no, item_no, member_id) [pk, note: '(order_no, item_no) 선두라 리뷰 FK 인덱스 겸용, 리뷰당 회원 1번']
@@ -1703,7 +1703,7 @@ Table common_code_group [note: '[공통 코드 그룹] 코드 묶음 1개 = 1행
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 코드 그룹 등록일시']
-  updated_at datetime [note: '[수정일시] 코드 그룹 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 코드 그룹 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     group_name [unique, name: 'uk_common_code_group_name']
@@ -1719,7 +1719,7 @@ Table common_code [note: '[공통 코드] 코드 1개 = 1행. 코드는 테이�
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 공통 코드 등록일시']
-  updated_at datetime [note: '[수정일시] 공통 코드 수정일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 공통 코드 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
     (group_code, code) [pk, note: 'group_code 선두라 그룹 FK 인덱스 겸용, 그룹별 코드 목록']
