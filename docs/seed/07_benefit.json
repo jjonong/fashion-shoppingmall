@@ -1,5 +1,5 @@
 {
-  "_설명": "혜택 영역 기초 데이터. 쿠폰 3종(플랫폼 장바구니 쿠폰·브랜드 상품 쿠폰·등급 자동 쿠폰), 회원 쿠폰, 주문 1의 쿠폰 사용·상품 줄 배분(10,000원을 금액 비율로), jiwoo01 포인트 내역(이벤트 적립 → 주문 사용 → 부분 취소 환원 → 구매 확정 적립)",
+  "_설명": "혜택 영역 기초 데이터. 쿠폰 3종(플랫폼 장바구니 쿠폰·브랜드 상품 쿠폰·등급 자동 쿠폰), 회원 쿠폰, 주문 1의 쿠폰 사용·상품 줄 배분(10,000원을 금액 비율로), 포인트 내역(jiwoo01 이벤트 적립 → 사용 → 부분 취소 환원 → 구매 확정 적립, 그 밖 회원은 구매 확정 적립)과 잔액",
   "tables": {
     "coupon": [
       { "coupon_code": "CP2026110001", "coupon_name": "11월 장바구니 10,000원 할인", "coupon_type": "CART", "discount_type": "AMOUNT", "discount_value": 10000, "min_order_amount": 100000, "burden_type": "PLATFORM", "brand_burden_rate": 0, "issue_type": "DOWNLOAD", "issue_limit_count": 1000, "issued_count": 1, "per_member_limit": 1, "issue_start_at": "2026-11-01 00:00:00", "issue_end_at": "2026-11-30 23:59:59", "valid_end_at": "2026-12-07 23:59:59", "status": "ACTIVE", "created_by": "admin01" },
@@ -23,14 +23,33 @@
     ],
     "member_point": [
       { "member_id": "jiwoo01", "point_balance": 13004 },
-      { "member_id": "minseo22", "point_balance": 0 }
+      { "member_id": "minseo22", "point_balance": 0 },
+      { "member_id": "doha90", "point_balance": 13740 },
+      { "member_id": "hyunwoo88", "point_balance": 7155 },
+      { "member_id": "seojun7", "point_balance": 4670 },
+      { "member_id": "yerink", "point_balance": 845 },
+      { "member_id": "haeun21", "point_balance": 1285 },
+      { "member_id": "minjae5", "point_balance": 0 },
+      { "member_id": "sumin03", "point_balance": 0 }
     ],
     "member_point_history": [
       { "member_id": "jiwoo01", "history_no": 1, "change_type": "EARN_EVENT", "change_point": 10000, "after_point_balance": 10000, "remaining_point": 7445, "expires_at": "2027-10-01 00:00:00", "reason": "가을 첫 구매 이벤트", "created_by": "admin01", "created_at": "2026-10-01 10:00:00" },
       { "member_id": "jiwoo01", "history_no": 2, "change_type": "USE", "change_point": -3000, "after_point_balance": 7000, "order_no": "20261120000001", "created_at": "2026-11-20 14:00:00" },
       { "member_id": "jiwoo01", "history_no": 3, "change_type": "USE_CANCEL", "change_point": 445, "after_point_balance": 7445, "order_no": "20261120000001", "item_no": 2, "reason": "니트 부분 취소 포인트 환원", "created_at": "2026-11-20 20:10:05" },
       { "member_id": "jiwoo01", "history_no": 4, "change_type": "EARN_ORDER", "change_point": 3902, "after_point_balance": 11347, "remaining_point": 3902, "expires_at": "2027-11-30 09:20:00", "order_no": "20261120000001", "item_no": 1, "created_at": "2026-11-30 09:20:00" },
-      { "member_id": "jiwoo01", "history_no": 5, "change_type": "EARN_ORDER", "change_point": 1657, "after_point_balance": 13004, "remaining_point": 1657, "expires_at": "2027-11-30 09:20:00", "order_no": "20261120000001", "item_no": 3, "created_at": "2026-11-30 09:20:00" }
+      { "member_id": "jiwoo01", "history_no": 5, "change_type": "EARN_ORDER", "change_point": 1657, "after_point_balance": 13004, "remaining_point": 1657, "expires_at": "2027-11-30 09:20:00", "order_no": "20261120000001", "item_no": 3, "created_at": "2026-11-30 09:20:00" },
+      { "member_id": "doha90", "history_no": 1, "change_type": "EARN_ORDER", "change_point": 5180, "after_point_balance": 5180, "remaining_point": 5180, "expires_at": "2027-10-16 00:10:00", "order_no": "20261006000001", "item_no": 1, "created_at": "2026-10-16 00:10:00" },
+      { "member_id": "doha90", "history_no": 2, "change_type": "EARN_ORDER", "change_point": 2780, "after_point_balance": 7960, "remaining_point": 2780, "expires_at": "2027-10-16 00:10:00", "order_no": "20261006000001", "item_no": 2, "created_at": "2026-10-16 00:10:00" },
+      { "member_id": "hyunwoo88", "history_no": 1, "change_type": "EARN_ORDER", "change_point": 4035, "after_point_balance": 4035, "remaining_point": 4035, "expires_at": "2027-10-19 00:10:00", "order_no": "20261009000001", "item_no": 1, "created_at": "2026-10-19 00:10:00" },
+      { "member_id": "hyunwoo88", "history_no": 2, "change_type": "EARN_ORDER", "change_point": 1935, "after_point_balance": 5970, "remaining_point": 1935, "expires_at": "2027-10-19 00:10:00", "order_no": "20261009000001", "item_no": 2, "created_at": "2026-10-19 00:10:00" },
+      { "member_id": "seojun7", "history_no": 1, "change_type": "EARN_ORDER", "change_point": 1790, "after_point_balance": 1790, "remaining_point": 1790, "expires_at": "2027-10-24 00:10:00", "order_no": "20261014000001", "item_no": 1, "created_at": "2026-10-24 00:10:00" },
+      { "member_id": "yerink", "history_no": 1, "change_type": "EARN_ORDER", "change_point": 845, "after_point_balance": 845, "remaining_point": 845, "expires_at": "2027-10-28 00:10:00", "order_no": "20261018000001", "item_no": 1, "created_at": "2026-10-28 00:10:00" },
+      { "member_id": "doha90", "history_no": 3, "change_type": "EARN_ORDER", "change_point": 5780, "after_point_balance": 13740, "remaining_point": 5780, "expires_at": "2027-11-02 00:10:00", "order_no": "20261023000001", "item_no": 1, "created_at": "2026-11-02 00:10:00" },
+      { "member_id": "haeun21", "history_no": 1, "change_type": "EARN_ORDER", "change_point": 790, "after_point_balance": 790, "remaining_point": 790, "expires_at": "2027-11-09 00:10:00", "order_no": "20261030000001", "item_no": 1, "created_at": "2026-11-09 00:10:00" },
+      { "member_id": "haeun21", "history_no": 2, "change_type": "EARN_ORDER", "change_point": 495, "after_point_balance": 1285, "remaining_point": 495, "expires_at": "2027-11-09 00:10:00", "order_no": "20261030000001", "item_no": 2, "created_at": "2026-11-09 00:10:00" },
+      { "member_id": "hyunwoo88", "history_no": 3, "change_type": "EARN_ORDER", "change_point": 1185, "after_point_balance": 7155, "remaining_point": 1185, "expires_at": "2027-11-14 00:10:00", "order_no": "20261104000001", "item_no": 1, "created_at": "2026-11-14 00:10:00" },
+      { "member_id": "seojun7", "history_no": 2, "change_type": "EARN_ORDER", "change_point": 1290, "after_point_balance": 3080, "remaining_point": 1290, "expires_at": "2027-11-18 00:10:00", "order_no": "20261108000001", "item_no": 1, "created_at": "2026-11-18 00:10:00" },
+      { "member_id": "seojun7", "history_no": 3, "change_type": "EARN_ORDER", "change_point": 1590, "after_point_balance": 4670, "remaining_point": 1590, "expires_at": "2027-11-18 00:10:00", "order_no": "20261108000001", "item_no": 2, "created_at": "2026-11-18 00:10:00" }
     ]
   }
 }

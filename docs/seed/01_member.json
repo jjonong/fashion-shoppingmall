@@ -1,11 +1,11 @@
 {
-  "_설명": "회원 영역 기초 데이터. 기준표(회원 등급·등급 혜택·스타일·약관) + 예시 회원 3명(jiwoo01 일반 가입 BLUE, minseo22 카카오 가입, olduser9 탈퇴 회원)",
+  "_설명": "회원 영역 기초 데이터. 기준표(회원 등급·등급 혜택·스타일·약관) + 예시 회원 10명(jiwoo01 일반 가입 BLUE, minseo22 카카오, olduser9 탈퇴, hyunwoo88 GOLD, doha90 BLACK, seojun7 BLUE, minjae5 이용 정지 등)",
   "tables": {
     "member_grade": [
-      { "grade_code": "GREEN", "grade_name": "GREEN", "grade_level": 1, "min_score": 0, "point_rate": 0.50, "slogan": "처음 발견한 나만의 컨셉", "is_active": "Y", "created_by": "admin01" },
-      { "grade_code": "BLUE", "grade_name": "BLUE", "grade_level": 2, "min_score": 200000, "point_rate": 1.00, "slogan": "취향이 쌓이는 중", "is_active": "Y", "created_by": "admin01" },
-      { "grade_code": "GOLD", "grade_name": "GOLD", "grade_level": 3, "min_score": 600000, "point_rate": 1.50, "slogan": "스타일을 아는 사람", "is_active": "Y", "created_by": "admin01" },
-      { "grade_code": "BLACK", "grade_name": "BLACK", "grade_level": 4, "min_score": 1500000, "point_rate": 2.00, "slogan": "가장 먼저 만나는 컬렉션", "is_active": "Y", "created_by": "admin01" }
+      { "grade_code": "GREEN", "grade_name": "GREEN", "grade_level": 1, "min_score": 0, "point_rate": 0.5, "slogan": "처음 발견한 나만의 컨셉", "is_active": "Y", "created_by": "admin01" },
+      { "grade_code": "BLUE", "grade_name": "BLUE", "grade_level": 2, "min_score": 200000, "point_rate": 1, "slogan": "취향이 쌓이는 중", "is_active": "Y", "created_by": "admin01" },
+      { "grade_code": "GOLD", "grade_name": "GOLD", "grade_level": 3, "min_score": 600000, "point_rate": 1.5, "slogan": "스타일을 아는 사람", "is_active": "Y", "created_by": "admin01" },
+      { "grade_code": "BLACK", "grade_name": "BLACK", "grade_level": 4, "min_score": 1500000, "point_rate": 2, "slogan": "가장 먼저 만나는 컬렉션", "is_active": "Y", "created_by": "admin01" }
     ],
     "member_grade_benefit": [
       { "grade_code": "GREEN", "benefit_no": 1, "benefit_type": "POINT", "title": "구매 금액 0.5% 적립", "sort_order": 1, "created_by": "admin01" },
@@ -40,15 +40,34 @@
     "member_account": [
       { "member_id": "jiwoo01", "password_hash": "$2b$10$J1wooExampleHashOnlyForSeedData0000000000000000000000", "member_name": "김지우", "nickname": "지우의옷장", "email": "jiwoo01@example.com", "phone_enc": "ENC(AES256:jiwoo01-phone)", "phone_hash": "hmac-phone-jiwoo01", "birth_date": "1996-04-12", "gender": "F", "profile_image_url": "https://cdn.example.com/profile/jiwoo01.jpg", "ci_hash": "hmac-ci-jiwoo01", "join_method": "EMAIL", "join_channel": "PC_WEB", "verified_at": "2026-03-02 10:00:00", "email_verified_at": "2026-03-02 10:05:00", "grade_code": "BLUE", "status": "ACTIVE", "created_at": "2026-03-02 10:00:00" },
       { "member_id": "minseo22", "member_name": "이민서", "nickname": "민서", "email": "minseo22@example.com", "phone_enc": "ENC(AES256:minseo22-phone)", "phone_hash": "hmac-phone-minseo22", "birth_date": "2001-09-30", "gender": "F", "ci_hash": "hmac-ci-minseo22", "join_method": "KAKAO", "join_channel": "APP_IOS", "verified_at": "2026-06-15 21:10:00", "email_verified_at": "2026-06-15 21:10:00", "grade_code": "GREEN", "status": "ACTIVE", "created_at": "2026-06-15 21:10:00" },
-      { "member_id": "olduser9", "member_name": "탈퇴회원", "nickname": "deleted_olduser9", "email": "withdrawn_olduser9@deleted.local", "birth_date": "1990-01-05", "gender": "M", "join_method": "EMAIL", "join_channel": "MOBILE_WEB", "verified_at": "2026-04-01 12:00:00", "grade_code": "GREEN", "status": "WITHDRAWN", "withdrawn_at": "2026-10-10 09:00:00", "created_at": "2026-04-01 12:00:00" }
+      { "member_id": "olduser9", "member_name": "탈퇴회원", "nickname": "deleted_olduser9", "email": "withdrawn_olduser9@deleted.local", "birth_date": "1990-01-05", "gender": "M", "join_method": "EMAIL", "join_channel": "MOBILE_WEB", "verified_at": "2026-04-01 12:00:00", "grade_code": "GREEN", "status": "WITHDRAWN", "withdrawn_at": "2026-10-10 09:00:00", "created_at": "2026-04-01 12:00:00" },
+      { "member_id": "hyunwoo88", "password_hash": "$2b$10$hyunwoo88ExampleHashOnlyForSeed0000000000000000000000", "member_name": "정현우", "nickname": "현우스타일", "email": "hyunwoo88@example.com", "phone_enc": "ENC(AES256:hyunwoo88-phone)", "phone_hash": "hmac-phone-hyunwoo88", "birth_date": "1988-02-14", "gender": "M", "ci_hash": "hmac-ci-hyunwoo88", "join_method": "EMAIL", "join_channel": "PC_WEB", "verified_at": "2026-03-05 20:00:00", "email_verified_at": "2026-03-05 20:00:00", "grade_code": "GOLD", "status": "ACTIVE", "created_at": "2026-03-05 20:00:00" },
+      { "member_id": "yerink", "member_name": "김예린", "nickname": "예린", "email": "yerink@example.com", "phone_enc": "ENC(AES256:yerink-phone)", "phone_hash": "hmac-phone-yerink", "birth_date": "1999-07-21", "gender": "F", "ci_hash": "hmac-ci-yerink", "join_method": "NAVER", "join_channel": "MOBILE_WEB", "verified_at": "2026-07-02 13:20:00", "email_verified_at": "2026-07-02 13:20:00", "grade_code": "GREEN", "status": "ACTIVE", "created_at": "2026-07-02 13:20:00" },
+      { "member_id": "seojun7", "member_name": "박서준", "nickname": "서준", "email": "seojun7@example.com", "phone_enc": "ENC(AES256:seojun7-phone)", "phone_hash": "hmac-phone-seojun7", "birth_date": "1994-11-02", "gender": "M", "ci_hash": "hmac-ci-seojun7", "join_method": "KAKAO", "join_channel": "APP_ANDROID", "verified_at": "2026-04-11 09:10:00", "email_verified_at": "2026-04-11 09:10:00", "grade_code": "BLUE", "status": "ACTIVE", "created_at": "2026-04-11 09:10:00" },
+      { "member_id": "haeun21", "password_hash": "$2b$10$haeun21ExampleHashOnlyForSeed000000000000000000000000", "member_name": "최하은", "nickname": "하은의하루", "email": "haeun21@example.com", "phone_enc": "ENC(AES256:haeun21-phone)", "phone_hash": "hmac-phone-haeun21", "birth_date": "2002-03-09", "gender": "F", "ci_hash": "hmac-ci-haeun21", "join_method": "EMAIL", "join_channel": "APP_IOS", "verified_at": "2026-08-19 22:05:00", "email_verified_at": "2026-08-19 22:05:00", "grade_code": "GREEN", "status": "ACTIVE", "created_at": "2026-08-19 22:05:00" },
+      { "member_id": "doha90", "member_name": "윤도하", "nickname": "도하", "email": "doha90@example.com", "phone_enc": "ENC(AES256:doha90-phone)", "phone_hash": "hmac-phone-doha90", "birth_date": "1990-08-30", "gender": "F", "ci_hash": "hmac-ci-doha90", "join_method": "GOOGLE", "join_channel": "PC_WEB", "verified_at": "2026-03-01 11:00:00", "email_verified_at": "2026-03-01 11:00:00", "grade_code": "BLACK", "status": "ACTIVE", "created_at": "2026-03-01 11:00:00" },
+      { "member_id": "minjae5", "member_name": "이민재", "nickname": "민재", "email": "minjae5@example.com", "phone_enc": "ENC(AES256:minjae5-phone)", "phone_hash": "hmac-phone-minjae5", "birth_date": "1997-05-17", "gender": "M", "ci_hash": "hmac-ci-minjae5", "join_method": "APPLE", "join_channel": "APP_IOS", "verified_at": "2026-05-23 18:40:00", "email_verified_at": "2026-05-23 18:40:00", "grade_code": "GREEN", "status": "SUSPENDED", "suspended_until": "2026-12-15 00:00:00", "created_at": "2026-05-23 18:40:00" },
+      { "member_id": "sumin03", "password_hash": "$2b$10$sumin03ExampleHashOnlyForSeed000000000000000000000000", "member_name": "한수민", "nickname": "수민", "email": "sumin03@example.com", "phone_enc": "ENC(AES256:sumin03-phone)", "phone_hash": "hmac-phone-sumin03", "birth_date": "2003-12-01", "gender": "F", "ci_hash": "hmac-ci-sumin03", "join_method": "EMAIL", "join_channel": "MOBILE_WEB", "verified_at": "2026-10-28 15:00:00", "email_verified_at": "2026-10-28 15:00:00", "grade_code": "GREEN", "status": "ACTIVE", "created_at": "2026-10-28 15:00:00" }
     ],
     "member_login": [
       { "member_id": "jiwoo01", "last_login_at": "2026-11-30 09:12:00", "login_fail_count": 0 },
-      { "member_id": "minseo22", "last_login_at": "2026-11-29 22:40:00", "login_fail_count": 0 }
+      { "member_id": "minseo22", "last_login_at": "2026-11-29 22:40:00", "login_fail_count": 0 },
+      { "member_id": "hyunwoo88", "last_login_at": "2026-11-21 20:00:00", "login_fail_count": 0 },
+      { "member_id": "yerink", "last_login_at": "2026-11-22 21:01:00", "login_fail_count": 0 },
+      { "member_id": "seojun7", "last_login_at": "2026-11-23 22:02:00", "login_fail_count": 0 },
+      { "member_id": "haeun21", "last_login_at": "2026-11-24 23:03:00", "login_fail_count": 0 },
+      { "member_id": "doha90", "last_login_at": "2026-11-25 20:04:00", "login_fail_count": 0 },
+      { "member_id": "minjae5", "last_login_at": "2026-11-26 21:05:00", "login_fail_count": 0 },
+      { "member_id": "sumin03", "last_login_at": "2026-11-27 22:06:00", "login_fail_count": 0 }
     ],
     "member_body": [
       { "member_id": "jiwoo01", "height_cm": 165, "weight_kg": 52, "top_size": "S", "bottom_size": "26", "shoe_size_mm": 240, "is_review_public": "Y" },
-      { "member_id": "minseo22", "height_cm": 160, "top_size": "M", "shoe_size_mm": 235, "is_review_public": "N" }
+      { "member_id": "minseo22", "height_cm": 160, "top_size": "M", "shoe_size_mm": 235, "is_review_public": "N" },
+      { "member_id": "hyunwoo88", "height_cm": 178, "weight_kg": 72, "top_size": "L", "bottom_size": "32", "shoe_size_mm": 270, "is_review_public": "Y" },
+      { "member_id": "yerink", "height_cm": 162, "weight_kg": 48, "top_size": "S", "bottom_size": "25", "shoe_size_mm": 230, "is_review_public": "N" },
+      { "member_id": "seojun7", "height_cm": 181, "weight_kg": 75, "top_size": "XL", "bottom_size": "34", "shoe_size_mm": 275, "is_review_public": "Y" },
+      { "member_id": "haeun21", "height_cm": 158, "top_size": "S", "bottom_size": "26", "shoe_size_mm": 235, "is_review_public": "N" },
+      { "member_id": "doha90", "height_cm": 168, "weight_kg": 55, "top_size": "M", "bottom_size": "27", "shoe_size_mm": 240, "is_review_public": "Y" }
     ],
     "member_refund_account": [
       { "member_id": "minseo22", "bank_code": "088", "account_no_enc": "ENC(AES256:minseo22-account)", "account_holder": "이민서", "holder_verified_at": "2026-11-27 10:00:00" }
@@ -57,38 +76,91 @@
       { "member_id": "olduser9", "withdraw_reason_type": "LOW_USAGE", "withdraw_free_text": "자주 안 쓰게 돼서요", "ci_hash": "hmac-ci-olduser9", "created_at": "2026-10-10 09:00:00" }
     ],
     "member_social_account": [
-      { "member_id": "minseo22", "provider": "KAKAO", "provider_user_id": "kakao-3021458876", "provider_email": "minseo22@example.com", "refresh_token_enc": "ENC(AES256:kakao-refresh-token)" }
+      { "member_id": "minseo22", "provider": "KAKAO", "provider_user_id": "kakao-3021458876", "provider_email": "minseo22@example.com", "refresh_token_enc": "ENC(AES256:kakao-refresh-token)" },
+      { "member_id": "yerink", "provider": "NAVER", "provider_user_id": "naver-7a93d1fd8f", "provider_email": "yerink@example.com", "refresh_token_enc": "ENC(AES256:naver-refresh-token)" },
+      { "member_id": "seojun7", "provider": "KAKAO", "provider_user_id": "kakao-44801afb5a", "provider_email": "seojun7@example.com", "refresh_token_enc": "ENC(AES256:kakao-refresh-token)" },
+      { "member_id": "doha90", "provider": "GOOGLE", "provider_user_id": "google-4d1615ce32", "provider_email": "doha90@example.com", "refresh_token_enc": "ENC(AES256:google-refresh-token)" },
+      { "member_id": "minjae5", "provider": "APPLE", "provider_user_id": "apple-19b54ef810", "provider_email": "minjae5@example.com", "refresh_token_enc": "ENC(AES256:apple-refresh-token)" }
     ],
     "member_address": [
       { "member_id": "jiwoo01", "address_no": 1, "address_name": "집", "recipient_name": "김지우", "recipient_phone_enc": "ENC(AES256:jiwoo01-phone)", "zipcode": "04779", "address1": "서울 성동구 왕십리로 50", "address2": "101동 1203호", "is_default": "Y", "delivery_request": "문 앞에 놓아 주세요" },
       { "member_id": "jiwoo01", "address_no": 2, "address_name": "회사", "recipient_name": "김지우", "recipient_phone_enc": "ENC(AES256:jiwoo01-phone)", "zipcode": "06236", "address1": "서울 강남구 테헤란로 152", "address2": "12층", "is_default": "N", "delivery_request": "경비실에 맡겨 주세요" },
-      { "member_id": "minseo22", "address_no": 1, "address_name": "집", "recipient_name": "이민서", "recipient_phone_enc": "ENC(AES256:minseo22-phone)", "zipcode": "13529", "address1": "경기 성남시 분당구 판교역로 166", "address2": "B동 702호", "is_default": "Y" }
+      { "member_id": "minseo22", "address_no": 1, "address_name": "집", "recipient_name": "이민서", "recipient_phone_enc": "ENC(AES256:minseo22-phone)", "zipcode": "13529", "address1": "경기 성남시 분당구 판교역로 166", "address2": "B동 702호", "is_default": "Y" },
+      { "member_id": "hyunwoo88", "address_no": 1, "address_name": "집", "recipient_name": "정현우", "recipient_phone_enc": "ENC(AES256:hyunwoo88-phone)", "zipcode": "06035", "address1": "서울 강남구 도산대로 318", "address2": "5층", "is_default": "Y" },
+      { "member_id": "yerink", "address_no": 1, "address_name": "집", "recipient_name": "김예린", "recipient_phone_enc": "ENC(AES256:yerink-phone)", "zipcode": "21554", "address1": "인천 남동구 인하로 501", "address2": "1103호", "is_default": "Y" },
+      { "member_id": "seojun7", "address_no": 1, "address_name": "집", "recipient_name": "박서준", "recipient_phone_enc": "ENC(AES256:seojun7-phone)", "zipcode": "35233", "address1": "대전 서구 대덕대로 241", "address2": "702호", "is_default": "Y" },
+      { "member_id": "haeun21", "address_no": 1, "address_name": "집", "recipient_name": "최하은", "recipient_phone_enc": "ENC(AES256:haeun21-phone)", "zipcode": "61945", "address1": "광주 서구 상무중앙로 110", "address2": "305호", "is_default": "Y" },
+      { "member_id": "doha90", "address_no": 1, "address_name": "집", "recipient_name": "윤도하", "recipient_phone_enc": "ENC(AES256:doha90-phone)", "zipcode": "04524", "address1": "서울 중구 세종대로 110", "address2": "2001호", "is_default": "Y" },
+      { "member_id": "minjae5", "address_no": 1, "address_name": "집", "recipient_name": "이민재", "recipient_phone_enc": "ENC(AES256:minjae5-phone)", "zipcode": "42071", "address1": "대구 수성구 동대구로 330", "address2": "903호", "is_default": "Y" },
+      { "member_id": "sumin03", "address_no": 1, "address_name": "집", "recipient_name": "한수민", "recipient_phone_enc": "ENC(AES256:sumin03-phone)", "zipcode": "03187", "address1": "서울 종로구 종로 51", "address2": "17층", "is_default": "Y" }
     ],
     "member_style": [
       { "member_id": "jiwoo01", "style_code": "MINIMAL" },
       { "member_id": "jiwoo01", "style_code": "CLASSIC" },
-      { "member_id": "minseo22", "style_code": "CASUAL" }
+      { "member_id": "minseo22", "style_code": "CASUAL" },
+      { "member_id": "hyunwoo88", "style_code": "CLASSIC" },
+      { "member_id": "hyunwoo88", "style_code": "MINIMAL" },
+      { "member_id": "yerink", "style_code": "FEMININE" },
+      { "member_id": "seojun7", "style_code": "STREET" },
+      { "member_id": "seojun7", "style_code": "CASUAL" },
+      { "member_id": "haeun21", "style_code": "CASUAL" },
+      { "member_id": "doha90", "style_code": "MINIMAL" },
+      { "member_id": "doha90", "style_code": "CLASSIC" },
+      { "member_id": "doha90", "style_code": "FEMININE" },
+      { "member_id": "minjae5", "style_code": "SPORTY" },
+      { "member_id": "sumin03", "style_code": "STREET" }
     ],
     "member_grade_history": [
       { "member_id": "jiwoo01", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-03-02 10:00:00" },
       { "member_id": "jiwoo01", "history_no": 2, "prev_grade_code": "GREEN", "grade_code": "BLUE", "change_type": "MONTHLY", "purchase_score": 236000, "activity_score": 14000, "total_score": 250000, "score_from": "2026-05-01", "score_to": "2026-10-31", "applied_at": "2026-11-01 00:00:00" },
       { "member_id": "minseo22", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-06-15 21:10:00" },
-      { "member_id": "olduser9", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-04-01 12:00:00" }
+      { "member_id": "olduser9", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-04-01 12:00:00" },
+      { "member_id": "hyunwoo88", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-03-05 20:00:00" },
+      { "member_id": "hyunwoo88", "history_no": 2, "prev_grade_code": "GREEN", "grade_code": "GOLD", "change_type": "MONTHLY", "purchase_score": 700000, "activity_score": 20000, "total_score": 720000, "score_from": "2026-05-01", "score_to": "2026-10-31", "applied_at": "2026-11-01 00:00:00" },
+      { "member_id": "yerink", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-07-02 13:20:00" },
+      { "member_id": "seojun7", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-04-11 09:10:00" },
+      { "member_id": "seojun7", "history_no": 2, "prev_grade_code": "GREEN", "grade_code": "BLUE", "change_type": "MONTHLY", "purchase_score": 240000, "activity_score": 20000, "total_score": 260000, "score_from": "2026-05-01", "score_to": "2026-10-31", "applied_at": "2026-11-01 00:00:00" },
+      { "member_id": "haeun21", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-08-19 22:05:00" },
+      { "member_id": "doha90", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-03-01 11:00:00" },
+      { "member_id": "doha90", "history_no": 2, "prev_grade_code": "GREEN", "grade_code": "BLACK", "change_type": "MONTHLY", "purchase_score": 1660000, "activity_score": 20000, "total_score": 1680000, "score_from": "2026-05-01", "score_to": "2026-10-31", "applied_at": "2026-11-01 00:00:00" },
+      { "member_id": "minjae5", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-05-23 18:40:00" },
+      { "member_id": "sumin03", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-10-28 15:00:00" }
     ],
     "member_status_history": [
       { "member_id": "jiwoo01", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-03-02 10:00:00" },
       { "member_id": "minseo22", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-06-15 21:10:00" },
       { "member_id": "olduser9", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-04-01 12:00:00" },
-      { "member_id": "olduser9", "history_no": 2, "prev_status": "ACTIVE", "status": "WITHDRAWN", "actor_type": "CUSTOMER", "reason": "회원 탈퇴", "created_at": "2026-10-10 09:00:00" }
+      { "member_id": "olduser9", "history_no": 2, "prev_status": "ACTIVE", "status": "WITHDRAWN", "actor_type": "CUSTOMER", "reason": "회원 탈퇴", "created_at": "2026-10-10 09:00:00" },
+      { "member_id": "hyunwoo88", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-03-05 20:00:00" },
+      { "member_id": "yerink", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-07-02 13:20:00" },
+      { "member_id": "seojun7", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-04-11 09:10:00" },
+      { "member_id": "haeun21", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-08-19 22:05:00" },
+      { "member_id": "doha90", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-03-01 11:00:00" },
+      { "member_id": "minjae5", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-05-23 18:40:00" },
+      { "member_id": "minjae5", "history_no": 2, "prev_status": "ACTIVE", "status": "SUSPENDED", "suspended_until": "2026-12-15 00:00:00", "actor_type": "ADMIN", "reason": "리뷰 도배(같은 문장 반복 작성) 신고 누적", "created_by": "admin01", "created_at": "2026-11-15 10:00:00" },
+      { "member_id": "sumin03", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-10-28 15:00:00" }
     ],
     "member_login_history": [
       { "member_id": "jiwoo01", "login_no": 1, "login_method": "PASSWORD", "login_result_type": "WRONG_PASSWORD", "login_channel": "PC_WEB", "ip_address": "203.0.113.10", "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0", "created_at": "2026-11-30 09:11:30" },
       { "member_id": "jiwoo01", "login_no": 2, "login_method": "PASSWORD", "login_result_type": "SUCCESS", "login_channel": "PC_WEB", "ip_address": "203.0.113.10", "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0", "created_at": "2026-11-30 09:12:00" },
-      { "member_id": "minseo22", "login_no": 1, "login_method": "KAKAO", "login_result_type": "SUCCESS", "login_channel": "APP_IOS", "ip_address": "198.51.100.24", "user_agent": "FashionMall/2.4 (iPhone; iOS 19.1)", "created_at": "2026-11-29 22:40:00" }
+      { "member_id": "minseo22", "login_no": 1, "login_method": "KAKAO", "login_result_type": "SUCCESS", "login_channel": "APP_IOS", "ip_address": "198.51.100.24", "user_agent": "FashionMall/2.4 (iPhone; iOS 19.1)", "created_at": "2026-11-29 22:40:00" },
+      { "member_id": "hyunwoo88", "login_no": 1, "login_method": "PASSWORD", "login_result_type": "SUCCESS", "login_channel": "PC_WEB", "ip_address": "198.51.100.40", "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0", "created_at": "2026-11-29 21:00:00" },
+      { "member_id": "yerink", "login_no": 1, "login_method": "NAVER", "login_result_type": "SUCCESS", "login_channel": "MOBILE_WEB", "ip_address": "198.51.100.41", "user_agent": "Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36", "created_at": "2026-11-29 21:00:00" },
+      { "member_id": "seojun7", "login_no": 1, "login_method": "KAKAO", "login_result_type": "SUCCESS", "login_channel": "APP_ANDROID", "ip_address": "198.51.100.42", "user_agent": "FashionMall/2.4 (Android 15)", "created_at": "2026-11-29 21:00:00" },
+      { "member_id": "haeun21", "login_no": 1, "login_method": "PASSWORD", "login_result_type": "SUCCESS", "login_channel": "APP_IOS", "ip_address": "198.51.100.43", "user_agent": "FashionMall/2.4 (iPhone; iOS 19.1)", "created_at": "2026-11-29 21:00:00" },
+      { "member_id": "doha90", "login_no": 1, "login_method": "GOOGLE", "login_result_type": "SUCCESS", "login_channel": "PC_WEB", "ip_address": "198.51.100.44", "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0", "created_at": "2026-11-29 21:00:00" },
+      { "member_id": "minjae5", "login_no": 1, "login_method": "APPLE", "login_result_type": "SUSPENDED", "login_channel": "APP_IOS", "ip_address": "198.51.100.45", "user_agent": "FashionMall/2.4 (iPhone; iOS 19.1)", "created_at": "2026-11-29 21:00:00" },
+      { "member_id": "sumin03", "login_no": 1, "login_method": "PASSWORD", "login_result_type": "SUCCESS", "login_channel": "MOBILE_WEB", "ip_address": "198.51.100.46", "user_agent": "Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36", "created_at": "2026-11-29 21:00:00" }
     ],
     "member_session": [
       { "member_id": "jiwoo01", "session_no": 1, "refresh_token_hash": "sha256-refresh-jiwoo01-pc", "login_channel": "PC_WEB", "device_name": "Windows Chrome", "ip_address": "203.0.113.10", "last_used_at": "2026-11-30 09:12:00", "expires_at": "2026-12-30 09:12:00" },
-      { "member_id": "minseo22", "session_no": 1, "refresh_token_hash": "sha256-refresh-minseo22-ios", "login_channel": "APP_IOS", "device_name": "iPhone", "ip_address": "198.51.100.24", "last_used_at": "2026-11-29 22:40:00", "expires_at": "2026-12-29 22:40:00" }
+      { "member_id": "minseo22", "session_no": 1, "refresh_token_hash": "sha256-refresh-minseo22-ios", "login_channel": "APP_IOS", "device_name": "iPhone", "ip_address": "198.51.100.24", "last_used_at": "2026-11-29 22:40:00", "expires_at": "2026-12-29 22:40:00" },
+      { "member_id": "hyunwoo88", "session_no": 1, "refresh_token_hash": "sha256-refresh-hyunwoo88", "login_channel": "PC_WEB", "device_name": "Windows Chrome", "ip_address": "198.51.100.40", "last_used_at": "2026-11-29 21:00:00", "expires_at": "2026-12-29 21:00:00" },
+      { "member_id": "yerink", "session_no": 1, "refresh_token_hash": "sha256-refresh-yerink", "login_channel": "MOBILE_WEB", "device_name": "Android Chrome", "ip_address": "198.51.100.41", "last_used_at": "2026-11-29 21:00:00", "expires_at": "2026-12-29 21:00:00" },
+      { "member_id": "seojun7", "session_no": 1, "refresh_token_hash": "sha256-refresh-seojun7", "login_channel": "APP_ANDROID", "device_name": "Galaxy", "ip_address": "198.51.100.42", "last_used_at": "2026-11-29 21:00:00", "expires_at": "2026-12-29 21:00:00" },
+      { "member_id": "haeun21", "session_no": 1, "refresh_token_hash": "sha256-refresh-haeun21", "login_channel": "APP_IOS", "device_name": "iPhone", "ip_address": "198.51.100.43", "last_used_at": "2026-11-29 21:00:00", "expires_at": "2026-12-29 21:00:00" },
+      { "member_id": "doha90", "session_no": 1, "refresh_token_hash": "sha256-refresh-doha90", "login_channel": "PC_WEB", "device_name": "Windows Chrome", "ip_address": "198.51.100.44", "last_used_at": "2026-11-29 21:00:00", "expires_at": "2026-12-29 21:00:00" },
+      { "member_id": "sumin03", "session_no": 1, "refresh_token_hash": "sha256-refresh-sumin03", "login_channel": "MOBILE_WEB", "device_name": "Android Chrome", "ip_address": "198.51.100.46", "last_used_at": "2026-11-29 21:00:00", "expires_at": "2026-12-29 21:00:00" }
     ],
     "member_token": [
       { "member_id": "jiwoo01", "token_no": 1, "token_type": "EMAIL_VERIFY", "token_hash": "sha256-token-jiwoo01-verify", "expires_at": "2026-03-03 10:00:00", "used_at": "2026-03-02 10:05:00", "created_at": "2026-03-02 10:00:00" }
@@ -103,11 +175,42 @@
       { "member_id": "jiwoo01", "agreement_no": 4, "terms_type": "MARKETING", "version": 1, "is_agreed": "Y", "ip_address": "203.0.113.10", "created_at": "2026-03-02 10:00:00" },
       { "member_id": "minseo22", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.24", "created_at": "2026-06-15 21:10:00" },
       { "member_id": "minseo22", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.24", "created_at": "2026-06-15 21:10:00" },
-      { "member_id": "minseo22", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.24", "created_at": "2026-06-15 21:10:00" }
+      { "member_id": "minseo22", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.24", "created_at": "2026-06-15 21:10:00" },
+      { "member_id": "hyunwoo88", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.40", "created_at": "2026-03-05 20:00:00" },
+      { "member_id": "hyunwoo88", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.40", "created_at": "2026-03-05 20:00:00" },
+      { "member_id": "hyunwoo88", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.40", "created_at": "2026-03-05 20:00:00" },
+      { "member_id": "hyunwoo88", "agreement_no": 4, "terms_type": "MARKETING", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.40", "created_at": "2026-03-05 20:00:00" },
+      { "member_id": "yerink", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.41", "created_at": "2026-07-02 13:20:00" },
+      { "member_id": "yerink", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.41", "created_at": "2026-07-02 13:20:00" },
+      { "member_id": "yerink", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.41", "created_at": "2026-07-02 13:20:00" },
+      { "member_id": "seojun7", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.42", "created_at": "2026-04-11 09:10:00" },
+      { "member_id": "seojun7", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.42", "created_at": "2026-04-11 09:10:00" },
+      { "member_id": "seojun7", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.42", "created_at": "2026-04-11 09:10:00" },
+      { "member_id": "seojun7", "agreement_no": 4, "terms_type": "MARKETING", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.42", "created_at": "2026-04-11 09:10:00" },
+      { "member_id": "haeun21", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.43", "created_at": "2026-08-19 22:05:00" },
+      { "member_id": "haeun21", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.43", "created_at": "2026-08-19 22:05:00" },
+      { "member_id": "haeun21", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.43", "created_at": "2026-08-19 22:05:00" },
+      { "member_id": "doha90", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.44", "created_at": "2026-03-01 11:00:00" },
+      { "member_id": "doha90", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.44", "created_at": "2026-03-01 11:00:00" },
+      { "member_id": "doha90", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.44", "created_at": "2026-03-01 11:00:00" },
+      { "member_id": "doha90", "agreement_no": 4, "terms_type": "MARKETING", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.44", "created_at": "2026-03-01 11:00:00" },
+      { "member_id": "minjae5", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.45", "created_at": "2026-05-23 18:40:00" },
+      { "member_id": "minjae5", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.45", "created_at": "2026-05-23 18:40:00" },
+      { "member_id": "minjae5", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.45", "created_at": "2026-05-23 18:40:00" },
+      { "member_id": "sumin03", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.46", "created_at": "2026-10-28 15:00:00" },
+      { "member_id": "sumin03", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.46", "created_at": "2026-10-28 15:00:00" },
+      { "member_id": "sumin03", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.46", "created_at": "2026-10-28 15:00:00" }
     ],
     "member_notification_setting": [
       { "member_id": "jiwoo01", "is_sms_marketing": "Y", "is_email_marketing": "Y", "is_push_marketing": "Y", "is_night_push_marketing": "N", "marketing_agreed_at": "2026-03-02 10:00:00", "is_like_alert": "Y" },
-      { "member_id": "minseo22", "is_sms_marketing": "N", "is_email_marketing": "N", "is_push_marketing": "N", "is_night_push_marketing": "N", "is_like_alert": "Y" }
+      { "member_id": "minseo22", "is_sms_marketing": "N", "is_email_marketing": "N", "is_push_marketing": "N", "is_night_push_marketing": "N", "is_like_alert": "Y" },
+      { "member_id": "hyunwoo88", "is_sms_marketing": "Y", "is_email_marketing": "Y", "is_push_marketing": "Y", "is_night_push_marketing": "N", "marketing_agreed_at": "2026-03-05 20:00:00", "is_like_alert": "Y" },
+      { "member_id": "yerink", "is_sms_marketing": "N", "is_email_marketing": "N", "is_push_marketing": "N", "is_night_push_marketing": "N", "is_like_alert": "Y" },
+      { "member_id": "seojun7", "is_sms_marketing": "Y", "is_email_marketing": "Y", "is_push_marketing": "Y", "is_night_push_marketing": "N", "marketing_agreed_at": "2026-04-11 09:10:00", "is_like_alert": "Y" },
+      { "member_id": "haeun21", "is_sms_marketing": "N", "is_email_marketing": "N", "is_push_marketing": "N", "is_night_push_marketing": "N", "is_like_alert": "Y" },
+      { "member_id": "doha90", "is_sms_marketing": "Y", "is_email_marketing": "Y", "is_push_marketing": "Y", "is_night_push_marketing": "N", "marketing_agreed_at": "2026-03-01 11:00:00", "is_like_alert": "Y" },
+      { "member_id": "minjae5", "is_sms_marketing": "N", "is_email_marketing": "N", "is_push_marketing": "N", "is_night_push_marketing": "N", "is_like_alert": "Y" },
+      { "member_id": "sumin03", "is_sms_marketing": "N", "is_email_marketing": "N", "is_push_marketing": "N", "is_night_push_marketing": "N", "is_like_alert": "Y" }
     ]
   }
 }

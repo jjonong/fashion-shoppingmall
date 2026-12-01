@@ -12,21 +12,40 @@ INSERT INTO member_grade (grade_code, grade_name, grade_level, min_score, point_
   ('GOLD', 'GOLD', 3, 600000, 1.5, '스타일을 아는 사람', 'Y', 'admin01'),
   ('BLACK', 'BLACK', 4, 1500000, 2, '가장 먼저 만나는 컬렉션', 'Y', 'admin01');
 
--- 회원 (3행)
-INSERT INTO member_account (member_id, password_hash, member_name, nickname, email, phone_enc, phone_hash, birth_date, gender, profile_image_url, ci_hash, join_method, join_channel, verified_at, email_verified_at, grade_code, status, withdrawn_at, created_at) VALUES
-  ('jiwoo01', '$2b$10$J1wooExampleHashOnlyForSeedData0000000000000000000000', '김지우', '지우의옷장', 'jiwoo01@example.com', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', '1996-04-12', 'F', 'https://cdn.example.com/profile/jiwoo01.jpg', 'hmac-ci-jiwoo01', 'EMAIL', 'PC_WEB', '2026-03-02 10:00:00', '2026-03-02 10:05:00', 'BLUE', 'ACTIVE', DEFAULT, '2026-03-02 10:00:00'),
-  ('minseo22', DEFAULT, '이민서', '민서', 'minseo22@example.com', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', '2001-09-30', 'F', DEFAULT, 'hmac-ci-minseo22', 'KAKAO', 'APP_IOS', '2026-06-15 21:10:00', '2026-06-15 21:10:00', 'GREEN', 'ACTIVE', DEFAULT, '2026-06-15 21:10:00'),
-  ('olduser9', DEFAULT, '탈퇴회원', 'deleted_olduser9', 'withdrawn_olduser9@deleted.local', DEFAULT, DEFAULT, '1990-01-05', 'M', DEFAULT, DEFAULT, 'EMAIL', 'MOBILE_WEB', '2026-04-01 12:00:00', DEFAULT, 'GREEN', 'WITHDRAWN', '2026-10-10 09:00:00', '2026-04-01 12:00:00');
+-- 회원 (10행)
+INSERT INTO member_account (member_id, password_hash, member_name, nickname, email, phone_enc, phone_hash, birth_date, gender, profile_image_url, ci_hash, join_method, join_channel, verified_at, email_verified_at, grade_code, status, suspended_until, withdrawn_at, created_at) VALUES
+  ('jiwoo01', '$2b$10$J1wooExampleHashOnlyForSeedData0000000000000000000000', '김지우', '지우의옷장', 'jiwoo01@example.com', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', '1996-04-12', 'F', 'https://cdn.example.com/profile/jiwoo01.jpg', 'hmac-ci-jiwoo01', 'EMAIL', 'PC_WEB', '2026-03-02 10:00:00', '2026-03-02 10:05:00', 'BLUE', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-02 10:00:00'),
+  ('minseo22', DEFAULT, '이민서', '민서', 'minseo22@example.com', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', '2001-09-30', 'F', DEFAULT, 'hmac-ci-minseo22', 'KAKAO', 'APP_IOS', '2026-06-15 21:10:00', '2026-06-15 21:10:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-06-15 21:10:00'),
+  ('olduser9', DEFAULT, '탈퇴회원', 'deleted_olduser9', 'withdrawn_olduser9@deleted.local', DEFAULT, DEFAULT, '1990-01-05', 'M', DEFAULT, DEFAULT, 'EMAIL', 'MOBILE_WEB', '2026-04-01 12:00:00', DEFAULT, 'GREEN', 'WITHDRAWN', DEFAULT, '2026-10-10 09:00:00', '2026-04-01 12:00:00'),
+  ('hyunwoo88', '$2b$10$hyunwoo88ExampleHashOnlyForSeed0000000000000000000000', '정현우', '현우스타일', 'hyunwoo88@example.com', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', '1988-02-14', 'M', DEFAULT, 'hmac-ci-hyunwoo88', 'EMAIL', 'PC_WEB', '2026-03-05 20:00:00', '2026-03-05 20:00:00', 'GOLD', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-05 20:00:00'),
+  ('yerink', DEFAULT, '김예린', '예린', 'yerink@example.com', 'ENC(AES256:yerink-phone)', 'hmac-phone-yerink', '1999-07-21', 'F', DEFAULT, 'hmac-ci-yerink', 'NAVER', 'MOBILE_WEB', '2026-07-02 13:20:00', '2026-07-02 13:20:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-07-02 13:20:00'),
+  ('seojun7', DEFAULT, '박서준', '서준', 'seojun7@example.com', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', '1994-11-02', 'M', DEFAULT, 'hmac-ci-seojun7', 'KAKAO', 'APP_ANDROID', '2026-04-11 09:10:00', '2026-04-11 09:10:00', 'BLUE', 'ACTIVE', DEFAULT, DEFAULT, '2026-04-11 09:10:00'),
+  ('haeun21', '$2b$10$haeun21ExampleHashOnlyForSeed000000000000000000000000', '최하은', '하은의하루', 'haeun21@example.com', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', '2002-03-09', 'F', DEFAULT, 'hmac-ci-haeun21', 'EMAIL', 'APP_IOS', '2026-08-19 22:05:00', '2026-08-19 22:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-08-19 22:05:00'),
+  ('doha90', DEFAULT, '윤도하', '도하', 'doha90@example.com', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', '1990-08-30', 'F', DEFAULT, 'hmac-ci-doha90', 'GOOGLE', 'PC_WEB', '2026-03-01 11:00:00', '2026-03-01 11:00:00', 'BLACK', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-01 11:00:00'),
+  ('minjae5', DEFAULT, '이민재', '민재', 'minjae5@example.com', 'ENC(AES256:minjae5-phone)', 'hmac-phone-minjae5', '1997-05-17', 'M', DEFAULT, 'hmac-ci-minjae5', 'APPLE', 'APP_IOS', '2026-05-23 18:40:00', '2026-05-23 18:40:00', 'GREEN', 'SUSPENDED', '2026-12-15 00:00:00', DEFAULT, '2026-05-23 18:40:00'),
+  ('sumin03', '$2b$10$sumin03ExampleHashOnlyForSeed000000000000000000000000', '한수민', '수민', 'sumin03@example.com', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', '2003-12-01', 'F', DEFAULT, 'hmac-ci-sumin03', 'EMAIL', 'MOBILE_WEB', '2026-10-28 15:00:00', '2026-10-28 15:00:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-10-28 15:00:00');
 
--- 회원 로그인 상태 (2행)
+-- 회원 로그인 상태 (9행)
 INSERT INTO member_login (member_id, last_login_at, login_fail_count) VALUES
   ('jiwoo01', '2026-11-30 09:12:00', 0),
-  ('minseo22', '2026-11-29 22:40:00', 0);
+  ('minseo22', '2026-11-29 22:40:00', 0),
+  ('hyunwoo88', '2026-11-21 20:00:00', 0),
+  ('yerink', '2026-11-22 21:01:00', 0),
+  ('seojun7', '2026-11-23 22:02:00', 0),
+  ('haeun21', '2026-11-24 23:03:00', 0),
+  ('doha90', '2026-11-25 20:04:00', 0),
+  ('minjae5', '2026-11-26 21:05:00', 0),
+  ('sumin03', '2026-11-27 22:06:00', 0);
 
--- 회원 체형 (2행)
+-- 회원 체형 (7행)
 INSERT INTO member_body (member_id, height_cm, weight_kg, top_size, bottom_size, shoe_size_mm, is_review_public) VALUES
   ('jiwoo01', 165, 52, 'S', '26', 240, 'Y'),
-  ('minseo22', 160, DEFAULT, 'M', DEFAULT, 235, 'N');
+  ('minseo22', 160, DEFAULT, 'M', DEFAULT, 235, 'N'),
+  ('hyunwoo88', 178, 72, 'L', '32', 270, 'Y'),
+  ('yerink', 162, 48, 'S', '25', 230, 'N'),
+  ('seojun7', 181, 75, 'XL', '34', 275, 'Y'),
+  ('haeun21', 158, DEFAULT, 'S', '26', 235, 'N'),
+  ('doha90', 168, 55, 'M', '27', 240, 'Y');
 
 -- 회원 환불 계좌 (1행)
 INSERT INTO member_refund_account (member_id, bank_code, account_no_enc, account_holder, holder_verified_at) VALUES
@@ -36,15 +55,26 @@ INSERT INTO member_refund_account (member_id, bank_code, account_no_enc, account
 INSERT INTO member_withdrawal (member_id, withdraw_reason_type, withdraw_free_text, ci_hash, created_at) VALUES
   ('olduser9', 'LOW_USAGE', '자주 안 쓰게 돼서요', 'hmac-ci-olduser9', '2026-10-10 09:00:00');
 
--- 소셜 로그인 계정 (1행)
+-- 소셜 로그인 계정 (5행)
 INSERT INTO member_social_account (member_id, provider, provider_user_id, provider_email, refresh_token_enc) VALUES
-  ('minseo22', 'KAKAO', 'kakao-3021458876', 'minseo22@example.com', 'ENC(AES256:kakao-refresh-token)');
+  ('minseo22', 'KAKAO', 'kakao-3021458876', 'minseo22@example.com', 'ENC(AES256:kakao-refresh-token)'),
+  ('yerink', 'NAVER', 'naver-7a93d1fd8f', 'yerink@example.com', 'ENC(AES256:naver-refresh-token)'),
+  ('seojun7', 'KAKAO', 'kakao-44801afb5a', 'seojun7@example.com', 'ENC(AES256:kakao-refresh-token)'),
+  ('doha90', 'GOOGLE', 'google-4d1615ce32', 'doha90@example.com', 'ENC(AES256:google-refresh-token)'),
+  ('minjae5', 'APPLE', 'apple-19b54ef810', 'minjae5@example.com', 'ENC(AES256:apple-refresh-token)');
 
--- 배송지 (3행)
+-- 배송지 (10행)
 INSERT INTO member_address (member_id, address_no, address_name, recipient_name, recipient_phone_enc, zipcode, address1, address2, is_default, delivery_request) VALUES
   ('jiwoo01', 1, '집', '김지우', 'ENC(AES256:jiwoo01-phone)', '04779', '서울 성동구 왕십리로 50', '101동 1203호', 'Y', '문 앞에 놓아 주세요'),
   ('jiwoo01', 2, '회사', '김지우', 'ENC(AES256:jiwoo01-phone)', '06236', '서울 강남구 테헤란로 152', '12층', 'N', '경비실에 맡겨 주세요'),
-  ('minseo22', 1, '집', '이민서', 'ENC(AES256:minseo22-phone)', '13529', '경기 성남시 분당구 판교역로 166', 'B동 702호', 'Y', DEFAULT);
+  ('minseo22', 1, '집', '이민서', 'ENC(AES256:minseo22-phone)', '13529', '경기 성남시 분당구 판교역로 166', 'B동 702호', 'Y', DEFAULT),
+  ('hyunwoo88', 1, '집', '정현우', 'ENC(AES256:hyunwoo88-phone)', '06035', '서울 강남구 도산대로 318', '5층', 'Y', DEFAULT),
+  ('yerink', 1, '집', '김예린', 'ENC(AES256:yerink-phone)', '21554', '인천 남동구 인하로 501', '1103호', 'Y', DEFAULT),
+  ('seojun7', 1, '집', '박서준', 'ENC(AES256:seojun7-phone)', '35233', '대전 서구 대덕대로 241', '702호', 'Y', DEFAULT),
+  ('haeun21', 1, '집', '최하은', 'ENC(AES256:haeun21-phone)', '61945', '광주 서구 상무중앙로 110', '305호', 'Y', DEFAULT),
+  ('doha90', 1, '집', '윤도하', 'ENC(AES256:doha90-phone)', '04524', '서울 중구 세종대로 110', '2001호', 'Y', DEFAULT),
+  ('minjae5', 1, '집', '이민재', 'ENC(AES256:minjae5-phone)', '42071', '대구 수성구 동대구로 330', '903호', 'Y', DEFAULT),
+  ('sumin03', 1, '집', '한수민', 'ENC(AES256:sumin03-phone)', '03187', '서울 종로구 종로 51', '17층', 'Y', DEFAULT);
 
 -- 스타일 (6행)
 INSERT INTO style (style_code, style_name, image_url, sort_order, created_by) VALUES
@@ -55,11 +85,22 @@ INSERT INTO style (style_code, style_name, image_url, sort_order, created_by) VA
   ('FEMININE', '페미닌', 'https://cdn.example.com/style/feminine.jpg', 5, 'admin01'),
   ('SPORTY', '스포티', 'https://cdn.example.com/style/sporty.jpg', 6, 'admin01');
 
--- 회원 선호 스타일 (3행)
+-- 회원 선호 스타일 (14행)
 INSERT INTO member_style (member_id, style_code) VALUES
   ('jiwoo01', 'MINIMAL'),
   ('jiwoo01', 'CLASSIC'),
-  ('minseo22', 'CASUAL');
+  ('minseo22', 'CASUAL'),
+  ('hyunwoo88', 'CLASSIC'),
+  ('hyunwoo88', 'MINIMAL'),
+  ('yerink', 'FEMININE'),
+  ('seojun7', 'STREET'),
+  ('seojun7', 'CASUAL'),
+  ('haeun21', 'CASUAL'),
+  ('doha90', 'MINIMAL'),
+  ('doha90', 'CLASSIC'),
+  ('doha90', 'FEMININE'),
+  ('minjae5', 'SPORTY'),
+  ('sumin03', 'STREET');
 
 -- 회원 등급 혜택 (10행)
 INSERT INTO member_grade_benefit (grade_code, benefit_no, benefit_type, title, description, sort_order, created_by) VALUES
@@ -74,30 +115,61 @@ INSERT INTO member_grade_benefit (grade_code, benefit_no, benefit_type, title, d
   ('BLACK', 3, 'EXCHANGE', '무료 교환 무제한', DEFAULT, 3, 'admin01'),
   ('BLACK', 4, 'CS', '전담 고객센터', DEFAULT, 4, 'admin01');
 
--- 회원 등급 이력 (4행)
+-- 회원 등급 이력 (14행)
 INSERT INTO member_grade_history (member_id, history_no, prev_grade_code, grade_code, change_type, purchase_score, activity_score, total_score, score_from, score_to, applied_at) VALUES
   ('jiwoo01', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-03-02 10:00:00'),
   ('jiwoo01', 2, 'GREEN', 'BLUE', 'MONTHLY', 236000, 14000, 250000, '2026-05-01', '2026-10-31', '2026-11-01 00:00:00'),
   ('minseo22', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-06-15 21:10:00'),
-  ('olduser9', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-04-01 12:00:00');
+  ('olduser9', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-04-01 12:00:00'),
+  ('hyunwoo88', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-03-05 20:00:00'),
+  ('hyunwoo88', 2, 'GREEN', 'GOLD', 'MONTHLY', 700000, 20000, 720000, '2026-05-01', '2026-10-31', '2026-11-01 00:00:00'),
+  ('yerink', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-07-02 13:20:00'),
+  ('seojun7', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-04-11 09:10:00'),
+  ('seojun7', 2, 'GREEN', 'BLUE', 'MONTHLY', 240000, 20000, 260000, '2026-05-01', '2026-10-31', '2026-11-01 00:00:00'),
+  ('haeun21', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-08-19 22:05:00'),
+  ('doha90', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-03-01 11:00:00'),
+  ('doha90', 2, 'GREEN', 'BLACK', 'MONTHLY', 1660000, 20000, 1680000, '2026-05-01', '2026-10-31', '2026-11-01 00:00:00'),
+  ('minjae5', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-05-23 18:40:00'),
+  ('sumin03', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-28 15:00:00');
 
--- 회원 상태 이력 (4행)
-INSERT INTO member_status_history (member_id, history_no, prev_status, status, actor_type, reason, created_at) VALUES
-  ('jiwoo01', 1, DEFAULT, 'ACTIVE', 'CUSTOMER', '회원 가입', '2026-03-02 10:00:00'),
-  ('minseo22', 1, DEFAULT, 'ACTIVE', 'CUSTOMER', '회원 가입', '2026-06-15 21:10:00'),
-  ('olduser9', 1, DEFAULT, 'ACTIVE', 'CUSTOMER', '회원 가입', '2026-04-01 12:00:00'),
-  ('olduser9', 2, 'ACTIVE', 'WITHDRAWN', 'CUSTOMER', '회원 탈퇴', '2026-10-10 09:00:00');
+-- 회원 상태 이력 (12행)
+INSERT INTO member_status_history (member_id, history_no, prev_status, status, suspended_until, actor_type, reason, created_by, created_at) VALUES
+  ('jiwoo01', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-03-02 10:00:00'),
+  ('minseo22', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-06-15 21:10:00'),
+  ('olduser9', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-04-01 12:00:00'),
+  ('olduser9', 2, 'ACTIVE', 'WITHDRAWN', DEFAULT, 'CUSTOMER', '회원 탈퇴', DEFAULT, '2026-10-10 09:00:00'),
+  ('hyunwoo88', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-03-05 20:00:00'),
+  ('yerink', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-07-02 13:20:00'),
+  ('seojun7', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-04-11 09:10:00'),
+  ('haeun21', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-08-19 22:05:00'),
+  ('doha90', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-03-01 11:00:00'),
+  ('minjae5', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-05-23 18:40:00'),
+  ('minjae5', 2, 'ACTIVE', 'SUSPENDED', '2026-12-15 00:00:00', 'ADMIN', '리뷰 도배(같은 문장 반복 작성) 신고 누적', 'admin01', '2026-11-15 10:00:00'),
+  ('sumin03', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-10-28 15:00:00');
 
--- 로그인 기록 (3행)
+-- 로그인 기록 (10행)
 INSERT INTO member_login_history (member_id, login_no, login_method, login_result_type, login_channel, ip_address, user_agent, created_at) VALUES
   ('jiwoo01', 1, 'PASSWORD', 'WRONG_PASSWORD', 'PC_WEB', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', '2026-11-30 09:11:30'),
   ('jiwoo01', 2, 'PASSWORD', 'SUCCESS', 'PC_WEB', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', '2026-11-30 09:12:00'),
-  ('minseo22', 1, 'KAKAO', 'SUCCESS', 'APP_IOS', '198.51.100.24', 'FashionMall/2.4 (iPhone; iOS 19.1)', '2026-11-29 22:40:00');
+  ('minseo22', 1, 'KAKAO', 'SUCCESS', 'APP_IOS', '198.51.100.24', 'FashionMall/2.4 (iPhone; iOS 19.1)', '2026-11-29 22:40:00'),
+  ('hyunwoo88', 1, 'PASSWORD', 'SUCCESS', 'PC_WEB', '198.51.100.40', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', '2026-11-29 21:00:00'),
+  ('yerink', 1, 'NAVER', 'SUCCESS', 'MOBILE_WEB', '198.51.100.41', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-29 21:00:00'),
+  ('seojun7', 1, 'KAKAO', 'SUCCESS', 'APP_ANDROID', '198.51.100.42', 'FashionMall/2.4 (Android 15)', '2026-11-29 21:00:00'),
+  ('haeun21', 1, 'PASSWORD', 'SUCCESS', 'APP_IOS', '198.51.100.43', 'FashionMall/2.4 (iPhone; iOS 19.1)', '2026-11-29 21:00:00'),
+  ('doha90', 1, 'GOOGLE', 'SUCCESS', 'PC_WEB', '198.51.100.44', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', '2026-11-29 21:00:00'),
+  ('minjae5', 1, 'APPLE', 'SUSPENDED', 'APP_IOS', '198.51.100.45', 'FashionMall/2.4 (iPhone; iOS 19.1)', '2026-11-29 21:00:00'),
+  ('sumin03', 1, 'PASSWORD', 'SUCCESS', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-29 21:00:00');
 
--- 회원 세션 (2행)
+-- 회원 세션 (8행)
 INSERT INTO member_session (member_id, session_no, refresh_token_hash, login_channel, device_name, ip_address, last_used_at, expires_at) VALUES
   ('jiwoo01', 1, 'sha256-refresh-jiwoo01-pc', 'PC_WEB', 'Windows Chrome', '203.0.113.10', '2026-11-30 09:12:00', '2026-12-30 09:12:00'),
-  ('minseo22', 1, 'sha256-refresh-minseo22-ios', 'APP_IOS', 'iPhone', '198.51.100.24', '2026-11-29 22:40:00', '2026-12-29 22:40:00');
+  ('minseo22', 1, 'sha256-refresh-minseo22-ios', 'APP_IOS', 'iPhone', '198.51.100.24', '2026-11-29 22:40:00', '2026-12-29 22:40:00'),
+  ('hyunwoo88', 1, 'sha256-refresh-hyunwoo88', 'PC_WEB', 'Windows Chrome', '198.51.100.40', '2026-11-29 21:00:00', '2026-12-29 21:00:00'),
+  ('yerink', 1, 'sha256-refresh-yerink', 'MOBILE_WEB', 'Android Chrome', '198.51.100.41', '2026-11-29 21:00:00', '2026-12-29 21:00:00'),
+  ('seojun7', 1, 'sha256-refresh-seojun7', 'APP_ANDROID', 'Galaxy', '198.51.100.42', '2026-11-29 21:00:00', '2026-12-29 21:00:00'),
+  ('haeun21', 1, 'sha256-refresh-haeun21', 'APP_IOS', 'iPhone', '198.51.100.43', '2026-11-29 21:00:00', '2026-12-29 21:00:00'),
+  ('doha90', 1, 'sha256-refresh-doha90', 'PC_WEB', 'Windows Chrome', '198.51.100.44', '2026-11-29 21:00:00', '2026-12-29 21:00:00'),
+  ('sumin03', 1, 'sha256-refresh-sumin03', 'MOBILE_WEB', 'Android Chrome', '198.51.100.46', '2026-11-29 21:00:00', '2026-12-29 21:00:00');
 
 -- 회원 인증 토큰 (1행)
 INSERT INTO member_token (member_id, token_no, token_type, token_hash, expires_at, used_at, created_at) VALUES
@@ -118,7 +190,7 @@ INSERT INTO terms (terms_type, version, terms_name, agree_point_type, is_require
   ('ORDER_SELLER_PRIVACY', 1, '판매자 개인정보 제공 동의', 'ORDER', 'Y', '<p>제공받는 자: 주문 상품의 브랜드 ...</p>', DEFAULT, '2026-03-01 00:00:00', 'admin01'),
   ('ORDER_GUEST_PRIVACY', 1, '비회원 개인정보 수집 동의', 'GUEST_ORDER', 'Y', '<p>비회원 주문을 위해 이름·연락처를 수집합니다.</p>', DEFAULT, '2026-03-01 00:00:00', 'admin01');
 
--- 회원 약관 동의 (7행)
+-- 회원 약관 동의 (31행)
 INSERT INTO member_terms_agreement (member_id, agreement_no, terms_type, version, is_agreed, ip_address, created_at) VALUES
   ('jiwoo01', 1, 'SERVICE', 1, 'Y', '203.0.113.10', '2026-03-02 10:00:00'),
   ('jiwoo01', 2, 'PRIVACY', 1, 'Y', '203.0.113.10', '2026-03-02 10:00:00'),
@@ -126,24 +198,61 @@ INSERT INTO member_terms_agreement (member_id, agreement_no, terms_type, version
   ('jiwoo01', 4, 'MARKETING', 1, 'Y', '203.0.113.10', '2026-03-02 10:00:00'),
   ('minseo22', 1, 'SERVICE', 1, 'Y', '198.51.100.24', '2026-06-15 21:10:00'),
   ('minseo22', 2, 'PRIVACY', 1, 'Y', '198.51.100.24', '2026-06-15 21:10:00'),
-  ('minseo22', 3, 'AGE_14', 1, 'Y', '198.51.100.24', '2026-06-15 21:10:00');
+  ('minseo22', 3, 'AGE_14', 1, 'Y', '198.51.100.24', '2026-06-15 21:10:00'),
+  ('hyunwoo88', 1, 'SERVICE', 1, 'Y', '198.51.100.40', '2026-03-05 20:00:00'),
+  ('hyunwoo88', 2, 'PRIVACY', 1, 'Y', '198.51.100.40', '2026-03-05 20:00:00'),
+  ('hyunwoo88', 3, 'AGE_14', 1, 'Y', '198.51.100.40', '2026-03-05 20:00:00'),
+  ('hyunwoo88', 4, 'MARKETING', 1, 'Y', '198.51.100.40', '2026-03-05 20:00:00'),
+  ('yerink', 1, 'SERVICE', 1, 'Y', '198.51.100.41', '2026-07-02 13:20:00'),
+  ('yerink', 2, 'PRIVACY', 1, 'Y', '198.51.100.41', '2026-07-02 13:20:00'),
+  ('yerink', 3, 'AGE_14', 1, 'Y', '198.51.100.41', '2026-07-02 13:20:00'),
+  ('seojun7', 1, 'SERVICE', 1, 'Y', '198.51.100.42', '2026-04-11 09:10:00'),
+  ('seojun7', 2, 'PRIVACY', 1, 'Y', '198.51.100.42', '2026-04-11 09:10:00'),
+  ('seojun7', 3, 'AGE_14', 1, 'Y', '198.51.100.42', '2026-04-11 09:10:00'),
+  ('seojun7', 4, 'MARKETING', 1, 'Y', '198.51.100.42', '2026-04-11 09:10:00'),
+  ('haeun21', 1, 'SERVICE', 1, 'Y', '198.51.100.43', '2026-08-19 22:05:00'),
+  ('haeun21', 2, 'PRIVACY', 1, 'Y', '198.51.100.43', '2026-08-19 22:05:00'),
+  ('haeun21', 3, 'AGE_14', 1, 'Y', '198.51.100.43', '2026-08-19 22:05:00'),
+  ('doha90', 1, 'SERVICE', 1, 'Y', '198.51.100.44', '2026-03-01 11:00:00'),
+  ('doha90', 2, 'PRIVACY', 1, 'Y', '198.51.100.44', '2026-03-01 11:00:00'),
+  ('doha90', 3, 'AGE_14', 1, 'Y', '198.51.100.44', '2026-03-01 11:00:00'),
+  ('doha90', 4, 'MARKETING', 1, 'Y', '198.51.100.44', '2026-03-01 11:00:00'),
+  ('minjae5', 1, 'SERVICE', 1, 'Y', '198.51.100.45', '2026-05-23 18:40:00'),
+  ('minjae5', 2, 'PRIVACY', 1, 'Y', '198.51.100.45', '2026-05-23 18:40:00'),
+  ('minjae5', 3, 'AGE_14', 1, 'Y', '198.51.100.45', '2026-05-23 18:40:00'),
+  ('sumin03', 1, 'SERVICE', 1, 'Y', '198.51.100.46', '2026-10-28 15:00:00'),
+  ('sumin03', 2, 'PRIVACY', 1, 'Y', '198.51.100.46', '2026-10-28 15:00:00'),
+  ('sumin03', 3, 'AGE_14', 1, 'Y', '198.51.100.46', '2026-10-28 15:00:00');
 
--- 회원 알림 설정 (2행)
+-- 회원 알림 설정 (9행)
 INSERT INTO member_notification_setting (member_id, is_sms_marketing, is_email_marketing, is_push_marketing, is_night_push_marketing, marketing_agreed_at, is_like_alert) VALUES
   ('jiwoo01', 'Y', 'Y', 'Y', 'N', '2026-03-02 10:00:00', 'Y'),
-  ('minseo22', 'N', 'N', 'N', 'N', DEFAULT, 'Y');
+  ('minseo22', 'N', 'N', 'N', 'N', DEFAULT, 'Y'),
+  ('hyunwoo88', 'Y', 'Y', 'Y', 'N', '2026-03-05 20:00:00', 'Y'),
+  ('yerink', 'N', 'N', 'N', 'N', DEFAULT, 'Y'),
+  ('seojun7', 'Y', 'Y', 'Y', 'N', '2026-04-11 09:10:00', 'Y'),
+  ('haeun21', 'N', 'N', 'N', 'N', DEFAULT, 'Y'),
+  ('doha90', 'Y', 'Y', 'Y', 'N', '2026-03-01 11:00:00', 'Y'),
+  ('minjae5', 'N', 'N', 'N', 'N', DEFAULT, 'Y'),
+  ('sumin03', 'N', 'N', 'N', 'N', DEFAULT, 'Y');
 
--- 브랜드 (3행)
+-- 브랜드 (6행)
 INSERT INTO brand (brand_id, brand_name_ko, brand_name_en, brand_type, logo_url, description, status, created_by) VALUES
   ('atelier-noon', '아뜰리에 눈', 'ATELIER NOON', 'DESIGNER', 'https://cdn.example.com/brand/atelier-noon.png', '손바느질 마감의 울 코트와 니트를 만드는 디자이너 브랜드', 'ACTIVE', 'admin01'),
   ('mono-shoes', '모노 슈즈', 'MONO SHOES', 'DESIGNER', 'https://cdn.example.com/brand/mono-shoes.png', '군더더기 없는 가죽 스니커즈', 'ACTIVE', 'admin01'),
-  ('haru-bag', '하루 백', 'HARU BAG', 'IMPORT', 'https://cdn.example.com/brand/haru-bag.png', '이탈리아 공방에서 만든 카프스킨 가방', 'ACTIVE', 'admin01');
+  ('haru-bag', '하루 백', 'HARU BAG', 'IMPORT', 'https://cdn.example.com/brand/haru-bag.png', '이탈리아 공방에서 만든 카프스킨 가방', 'ACTIVE', 'admin01'),
+  ('sora-studio', '소라 스튜디오', 'SORA STUDIO', 'DESIGNER', 'https://cdn.example.com/brand/sora-studio.png', '일상에 맞춘 테일러링 팬츠와 원피스', 'ACTIVE', 'admin01'),
+  ('tread-lab', '트레드 랩', 'TREAD LAB', 'DESIGNER', 'https://cdn.example.com/brand/tread-lab.png', '굿이어 웰트 공법의 가죽 부츠', 'ACTIVE', 'admin01'),
+  ('maison-pori', '메종 포리', 'MAISON PORI', 'OWN', 'https://cdn.example.com/brand/maison-pori.png', '플랫폼 자체 기획 가방 라인', 'ACTIVE', 'admin01');
 
--- 브랜드 배송 정책 (3행)
+-- 브랜드 배송 정책 (6행)
 INSERT INTO brand_shipping_policy (brand_id, base_shipping_fee, free_shipping_min_amount, jeju_extra_fee, remote_extra_fee, return_shipping_fee, exchange_shipping_fee, return_zipcode, return_address1, return_address2, created_by) VALUES
   ('atelier-noon', 3000, 50000, 3000, 5000, 3000, 6000, '10881', '경기 파주시 회동길 100', '아뜰리에 눈 물류센터', 'an_admin'),
   ('mono-shoes', 3000, 100000, 3000, 5000, 3000, 6000, '17012', '경기 용인시 처인구 백옥대로 200', '모노 슈즈 물류', 'ms_admin'),
-  ('haru-bag', 0, DEFAULT, 3000, 5000, 5000, 10000, '07299', '서울 영등포구 경인로 775', '하루 백 코리아 3층', 'hb_admin');
+  ('haru-bag', 0, DEFAULT, 3000, 5000, 5000, 10000, '07299', '서울 영등포구 경인로 775', '하루 백 코리아 3층', 'hb_admin'),
+  ('sora-studio', 3000, 70000, 3000, 5000, 3000, 6000, '04043', '서울 마포구 양화로 45', '소라 스튜디오 물류', 'ss_admin'),
+  ('tread-lab', 3000, 300000, 4000, 6000, 4000, 8000, '15850', '경기 군포시 공단로 140', '트레드 랩 출고센터', 'tl_admin'),
+  ('maison-pori', 3000, 50000, 3000, 5000, 3000, 6000, '10881', '경기 파주시 회동길 120', '플랫폼 통합 물류센터', 'admin01');
 
 -- 추가 배송비 지역 우편번호 (4행)
 INSERT INTO shipping_extra_zipcode (zipcode, area_type, area_name, created_by) VALUES
@@ -152,7 +261,7 @@ INSERT INTO shipping_extra_zipcode (zipcode, area_type, area_name, created_by) V
   ('23100', 'REMOTE', '인천 옹진군 덕적면', 'admin01'),
   ('40200', 'REMOTE', '경북 울릉군', 'admin01');
 
--- 카테고리 (11행)
+-- 카테고리 (21행)
 INSERT INTO product_category (category_code, parent_code, category_name, depth, sort_order, item_type, default_notice_type, created_by) VALUES
   ('CLOTHING', DEFAULT, '의류', 1, 1, 'CLOTHING', 'CLOTHING', 'admin01'),
   ('OUTER', 'CLOTHING', '아우터', 2, 1, 'CLOTHING', 'CLOTHING', 'admin01'),
@@ -164,47 +273,107 @@ INSERT INTO product_category (category_code, parent_code, category_name, depth, 
   ('LOW_SNEAKERS', 'SNEAKERS', '로우탑 스니커즈', 3, 1, 'SHOES', 'SHOES', 'admin01'),
   ('BAG', DEFAULT, '가방', 1, 3, 'BAG', 'BAG', 'admin01'),
   ('SHOULDER_BAG', 'BAG', '숄더백', 2, 1, 'BAG', 'BAG', 'admin01'),
-  ('MINI_SHOULDER', 'SHOULDER_BAG', '미니 숄더백', 3, 1, 'BAG', 'BAG', 'admin01');
+  ('MINI_SHOULDER', 'SHOULDER_BAG', '미니 숄더백', 3, 1, 'BAG', 'BAG', 'admin01'),
+  ('JACKET', 'OUTER', '재킷', 3, 2, 'CLOTHING', 'CLOTHING', 'admin01'),
+  ('SHIRT', 'TOP', '셔츠', 3, 2, 'CLOTHING', 'CLOTHING', 'admin01'),
+  ('BOTTOM', 'CLOTHING', '하의', 2, 3, 'CLOTHING', 'CLOTHING', 'admin01'),
+  ('SLACKS', 'BOTTOM', '슬랙스', 3, 1, 'CLOTHING', 'CLOTHING', 'admin01'),
+  ('DRESS', 'CLOTHING', '원피스', 2, 4, 'CLOTHING', 'CLOTHING', 'admin01'),
+  ('MIDI_DRESS', 'DRESS', '미디 원피스', 3, 1, 'CLOTHING', 'CLOTHING', 'admin01'),
+  ('BOOTS', 'SHOES', '부츠', 2, 2, 'SHOES', 'SHOES', 'admin01'),
+  ('ANKLE_BOOTS', 'BOOTS', '앵클부츠', 3, 1, 'SHOES', 'SHOES', 'admin01'),
+  ('TOTE_BAG', 'BAG', '토트백', 2, 2, 'BAG', 'BAG', 'admin01'),
+  ('LEATHER_TOTE', 'TOTE_BAG', '레더 토트백', 3, 1, 'BAG', 'BAG', 'admin01');
 
--- 상품 (4행)
+-- 상품 (14행)
 INSERT INTO product (product_code, brand_id, category_code, style_no, gender, list_image_url, product_name, list_price, sale_price, is_exclusive, status, sale_started_at, created_by, created_at) VALUES
   ('1000123', 'atelier-noon', 'COAT', 'AN26FW-CT01', 'WOMEN', DEFAULT, '울 캐시미어 핸드메이드 코트', 498000, 398000, 'Y', 'ACTIVE', '2026-09-01 10:00:00', 'an_admin', '2026-08-25 15:00:00'),
   ('1000124', 'atelier-noon', 'KNIT', 'AN26FW-KN03', 'WOMEN', DEFAULT, '라운드넥 울 니트', 129000, 99000, 'N', 'ACTIVE', '2026-09-01 10:00:00', 'an_admin', '2026-08-25 15:10:00'),
   ('1000201', 'mono-shoes', 'LOW_SNEAKERS', 'MS-SN-001', 'UNISEX', DEFAULT, '레더 로우탑 스니커즈', 189000, 169000, 'N', 'ACTIVE', '2026-09-15 10:00:00', 'ms_admin', '2026-09-10 11:00:00'),
-  ('1000301', 'haru-bag', 'MINI_SHOULDER', 'HB-MS-02', 'WOMEN', 'https://cdn.example.com/product/1000301/list.jpg', '카프스킨 미니 숄더백', 259000, 219000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'hb_admin', '2026-09-28 16:00:00');
+  ('1000301', 'haru-bag', 'MINI_SHOULDER', 'HB-MS-02', 'WOMEN', 'https://cdn.example.com/product/1000301/list.jpg', '카프스킨 미니 숄더백', 259000, 219000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'hb_admin', '2026-09-28 16:00:00'),
+  ('1000125', 'atelier-noon', 'JACKET', 'AN26FW-JK02', 'WOMEN', DEFAULT, '울 블렌드 테일러드 재킷', 289000, 259000, 'N', 'ACTIVE', '2026-09-20 10:00:00', 'an_admin', '2026-09-17 10:00:00'),
+  ('1000126', 'atelier-noon', 'SHIRT', 'AN26FW-SH05', 'UNISEX', DEFAULT, '코튼 오버핏 셔츠', 89000, 79000, 'N', 'ACTIVE', '2026-09-20 10:00:00', 'an_admin', '2026-09-17 10:00:00'),
+  ('1000401', 'sora-studio', 'SLACKS', 'SS-PT-101', 'WOMEN', DEFAULT, '와이드 울 슬랙스', 159000, 139000, 'N', 'ACTIVE', '2026-09-10 10:00:00', 'ss_admin', '2026-09-07 10:00:00'),
+  ('1000402', 'sora-studio', 'MIDI_DRESS', 'SS-DR-201', 'WOMEN', DEFAULT, '셔링 미디 원피스', 199000, 169000, 'N', 'ACTIVE', '2026-09-10 10:00:00', 'ss_admin', '2026-09-07 10:00:00'),
+  ('1000403', 'sora-studio', 'SLACKS', 'SS-PT-305', 'MEN', DEFAULT, '세미 와이드 슬랙스', 149000, 129000, 'N', 'ACTIVE', '2026-09-25 10:00:00', 'ss_admin', '2026-09-22 10:00:00'),
+  ('1000202', 'mono-shoes', 'LOW_SNEAKERS', 'MS-SN-002', 'UNISEX', DEFAULT, '스웨이드 로우탑 스니커즈', 199000, 179000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'ms_admin', '2026-09-28 10:00:00'),
+  ('1000501', 'tread-lab', 'ANKLE_BOOTS', 'TL-BT-01', 'WOMEN', DEFAULT, '첼시 앵클부츠', 269000, 239000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'tl_admin', '2026-09-28 10:00:00'),
+  ('1000502', 'tread-lab', 'ANKLE_BOOTS', 'TL-BT-07', 'MEN', DEFAULT, '레이스업 워커 부츠', 299000, 269000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'tl_admin', '2026-09-28 10:00:00'),
+  ('1000302', 'haru-bag', 'MINI_SHOULDER', 'HB-QT-05', 'WOMEN', DEFAULT, '퀼팅 체인 숄더백', 329000, 289000, 'N', 'ACTIVE', '2026-10-10 10:00:00', 'hb_admin', '2026-10-07 10:00:00'),
+  ('1000601', 'maison-pori', 'LEATHER_TOTE', 'MP-TT-01', 'WOMEN', DEFAULT, '소프트 레더 토트백', 189000, 159000, 'N', 'ACTIVE', '2026-10-15 10:00:00', 'admin01', '2026-10-12 10:00:00');
 
--- 상품 상세 (4행)
+-- 상품 상세 (14행)
 INSERT INTO product_detail (product_code, detail_html) VALUES
   ('1000123', '<img src="https://cdn.example.com/product/1000123/detail-01.jpg"><p>울 90%, 캐시미어 10%. 모델 168cm, S 착용</p>'),
   ('1000124', '<img src="https://cdn.example.com/product/1000124/detail-01.jpg"><p>부드러운 메리노 울 니트</p>'),
   ('1000201', '<img src="https://cdn.example.com/product/1000201/detail-01.jpg"><p>정사이즈로 주문하세요</p>'),
-  ('1000301', '<img src="https://cdn.example.com/product/1000301/detail-01.jpg"><p>이탈리아산 카프스킨</p>');
+  ('1000301', '<img src="https://cdn.example.com/product/1000301/detail-01.jpg"><p>이탈리아산 카프스킨</p>'),
+  ('1000125', '<img src="https://cdn.example.com/product/1000125/detail-01.jpg"><p>울 블렌드 테일러드 재킷</p>'),
+  ('1000126', '<img src="https://cdn.example.com/product/1000126/detail-01.jpg"><p>코튼 오버핏 셔츠</p>'),
+  ('1000401', '<img src="https://cdn.example.com/product/1000401/detail-01.jpg"><p>와이드 울 슬랙스</p>'),
+  ('1000402', '<img src="https://cdn.example.com/product/1000402/detail-01.jpg"><p>셔링 미디 원피스</p>'),
+  ('1000403', '<img src="https://cdn.example.com/product/1000403/detail-01.jpg"><p>세미 와이드 슬랙스</p>'),
+  ('1000202', '<img src="https://cdn.example.com/product/1000202/detail-01.jpg"><p>스웨이드 로우탑 스니커즈</p>'),
+  ('1000501', '<img src="https://cdn.example.com/product/1000501/detail-01.jpg"><p>첼시 앵클부츠</p>'),
+  ('1000502', '<img src="https://cdn.example.com/product/1000502/detail-01.jpg"><p>레이스업 워커 부츠</p>'),
+  ('1000302', '<img src="https://cdn.example.com/product/1000302/detail-01.jpg"><p>퀼팅 체인 숄더백</p>'),
+  ('1000601', '<img src="https://cdn.example.com/product/1000601/detail-01.jpg"><p>소프트 레더 토트백</p>');
 
--- 상품 집계 (4행)
+-- 상품 집계 (14행)
 INSERT INTO product_stat (product_code, like_count, review_count, rating_sum, rating_avg, size_small_count, size_true_count, size_large_count) VALUES
   ('1000123', 2, 1, 5, 5, 0, 1, 0),
-  ('1000124', 0, 0, 0, 0, DEFAULT, DEFAULT, DEFAULT),
+  ('1000124', 0, 1, 5, 5, DEFAULT, 1, DEFAULT),
   ('1000201', 0, 1, 4, 4, 1, 0, 0),
-  ('1000301', 1, 0, 0, 0, DEFAULT, DEFAULT, DEFAULT);
+  ('1000301', 2, 0, 0, 0, DEFAULT, DEFAULT, DEFAULT),
+  ('1000125', 2, 1, 5, 5, 0, 1, 0),
+  ('1000126', 0, 1, 3, 3, 0, 0, 1),
+  ('1000401', 0, 1, 4, 4, 0, 0, 1),
+  ('1000402', 2, 1, 5, 5, 0, 1, 0),
+  ('1000403', 0, 1, 4, 4, 0, 1, 0),
+  ('1000202', 1, 1, 4, 4, 1, 0, 0),
+  ('1000501', 2, 0, 0, 0, 0, 0, 0),
+  ('1000502', 1, 1, 5, 5, 0, 1, 0),
+  ('1000302', 1, 0, 0, 0, 0, 0, 0),
+  ('1000601', 1, 1, 5, 5, 0, 0, 0);
 
--- 표준 색상 (6행)
+-- 표준 색상 (9행)
 INSERT INTO product_std_color (color_code, color_name, hex_code, sort_order, created_by) VALUES
   ('BLACK', '블랙', '#000000', 1, 'admin01'),
   ('WHITE', '화이트', '#FFFFFF', 2, 'admin01'),
   ('IVORY', '아이보리', '#F4EFE3', 3, 'admin01'),
   ('BEIGE', '베이지', '#D8C3A5', 4, 'admin01'),
   ('GRAY', '그레이', '#8C8C8C', 5, 'admin01'),
-  ('NAVY', '네이비', '#1F2A44', 6, 'admin01');
+  ('NAVY', '네이비', '#1F2A44', 6, 'admin01'),
+  ('BLUE', '블루', '#5B7DB1', 7, 'admin01'),
+  ('BROWN', '브라운', '#7A5236', 8, 'admin01'),
+  ('KHAKI', '카키', '#7D7A4F', 9, 'admin01');
 
--- 상품 컬러 (5행)
+-- 상품 컬러 (22행)
 INSERT INTO product_color (product_code, color_no, brand_color_name, color_code, sort_order) VALUES
   ('1000123', 1, '블랙', 'BLACK', 1),
   ('1000123', 2, '크림 베이지', 'BEIGE', 2),
   ('1000124', 1, '아이보리', 'IVORY', 1),
   ('1000201', 1, '퓨어 화이트', 'WHITE', 1),
-  ('1000301', 1, '블랙', 'BLACK', 1);
+  ('1000301', 1, '블랙', 'BLACK', 1),
+  ('1000125', 1, '차콜', 'GRAY', 1),
+  ('1000125', 2, '네이비', 'NAVY', 2),
+  ('1000126', 1, '화이트', 'WHITE', 1),
+  ('1000126', 2, '라이트 블루', 'BLUE', 2),
+  ('1000401', 1, '블랙', 'BLACK', 1),
+  ('1000401', 2, '멜란지 그레이', 'GRAY', 2),
+  ('1000402', 1, '딥 네이비', 'NAVY', 1),
+  ('1000403', 1, '카키', 'KHAKI', 1),
+  ('1000403', 2, '블랙', 'BLACK', 2),
+  ('1000202', 1, '샌드 베이지', 'BEIGE', 1),
+  ('1000501', 1, '블랙', 'BLACK', 1),
+  ('1000501', 2, '다크 브라운', 'BROWN', 2),
+  ('1000502', 1, '코냑 브라운', 'BROWN', 1),
+  ('1000302', 1, '블랙', 'BLACK', 1),
+  ('1000302', 2, '아이보리', 'IVORY', 2),
+  ('1000601', 1, '초코 브라운', 'BROWN', 1),
+  ('1000601', 2, '블랙', 'BLACK', 2);
 
--- 상품 사이즈 (8행)
+-- 상품 사이즈 (39행)
 INSERT INTO product_size (product_code, size_no, size_label, sort_order) VALUES
   ('1000123', 1, 'S', 1),
   ('1000123', 2, 'M', 2),
@@ -213,9 +382,40 @@ INSERT INTO product_size (product_code, size_no, size_label, sort_order) VALUES
   ('1000201', 1, '230', 1),
   ('1000201', 2, '240', 2),
   ('1000201', 3, '250', 3),
-  ('1000301', 1, 'FREE', 1);
+  ('1000301', 1, 'FREE', 1),
+  ('1000125', 1, 'S', 1),
+  ('1000125', 2, 'M', 2),
+  ('1000125', 3, 'L', 3),
+  ('1000126', 1, 'M', 1),
+  ('1000126', 2, 'L', 2),
+  ('1000401', 1, '25', 1),
+  ('1000401', 2, '26', 2),
+  ('1000401', 3, '27', 3),
+  ('1000401', 4, '28', 4),
+  ('1000402', 1, 'S', 1),
+  ('1000402', 2, 'M', 2),
+  ('1000403', 1, '30', 1),
+  ('1000403', 2, '32', 2),
+  ('1000403', 3, '34', 3),
+  ('1000202', 1, '230', 1),
+  ('1000202', 2, '240', 2),
+  ('1000202', 3, '250', 3),
+  ('1000202', 4, '260', 4),
+  ('1000202', 5, '270', 5),
+  ('1000501', 1, '225', 1),
+  ('1000501', 2, '230', 2),
+  ('1000501', 3, '235', 3),
+  ('1000501', 4, '240', 4),
+  ('1000501', 5, '245', 5),
+  ('1000502', 1, '255', 1),
+  ('1000502', 2, '260', 2),
+  ('1000502', 3, '265', 3),
+  ('1000502', 4, '270', 4),
+  ('1000502', 5, '275', 5),
+  ('1000302', 1, 'FREE', 1),
+  ('1000601', 1, 'FREE', 1);
 
--- 상품 옵션 (11행)
+-- 상품 옵션 (61행)
 INSERT INTO product_option (product_code, option_no, color_no, size_no) VALUES
   ('1000123', 1, 1, 1),
   ('1000123', 2, 1, 2),
@@ -227,27 +427,106 @@ INSERT INTO product_option (product_code, option_no, color_no, size_no) VALUES
   ('1000201', 1, 1, 1),
   ('1000201', 2, 1, 2),
   ('1000201', 3, 1, 3),
-  ('1000301', 1, 1, 1);
+  ('1000301', 1, 1, 1),
+  ('1000125', 1, 1, 1),
+  ('1000125', 2, 1, 2),
+  ('1000125', 3, 1, 3),
+  ('1000125', 4, 2, 1),
+  ('1000125', 5, 2, 2),
+  ('1000125', 6, 2, 3),
+  ('1000126', 1, 1, 1),
+  ('1000126', 2, 1, 2),
+  ('1000126', 3, 2, 1),
+  ('1000126', 4, 2, 2),
+  ('1000401', 1, 1, 1),
+  ('1000401', 2, 1, 2),
+  ('1000401', 3, 1, 3),
+  ('1000401', 4, 1, 4),
+  ('1000401', 5, 2, 1),
+  ('1000401', 6, 2, 2),
+  ('1000401', 7, 2, 3),
+  ('1000401', 8, 2, 4),
+  ('1000402', 1, 1, 1),
+  ('1000402', 2, 1, 2),
+  ('1000403', 1, 1, 1),
+  ('1000403', 2, 1, 2),
+  ('1000403', 3, 1, 3),
+  ('1000403', 4, 2, 1),
+  ('1000403', 5, 2, 2),
+  ('1000403', 6, 2, 3),
+  ('1000202', 1, 1, 1),
+  ('1000202', 2, 1, 2),
+  ('1000202', 3, 1, 3),
+  ('1000202', 4, 1, 4),
+  ('1000202', 5, 1, 5),
+  ('1000501', 1, 1, 1),
+  ('1000501', 2, 1, 2),
+  ('1000501', 3, 1, 3),
+  ('1000501', 4, 1, 4),
+  ('1000501', 5, 1, 5),
+  ('1000501', 6, 2, 1),
+  ('1000501', 7, 2, 2),
+  ('1000501', 8, 2, 3),
+  ('1000501', 9, 2, 4),
+  ('1000501', 10, 2, 5),
+  ('1000502', 1, 1, 1),
+  ('1000502', 2, 1, 2),
+  ('1000502', 3, 1, 3),
+  ('1000502', 4, 1, 4),
+  ('1000502', 5, 1, 5),
+  ('1000302', 1, 1, 1),
+  ('1000302', 2, 2, 1),
+  ('1000601', 1, 1, 1),
+  ('1000601', 2, 2, 1);
 
--- 상품 갤러리 이미지 (6행)
+-- 상품 갤러리 이미지 (33행)
 INSERT INTO product_image (product_code, image_no, color_no, image_type, image_url, sort_order) VALUES
   ('1000123', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000123/main.jpg', 1),
   ('1000123', 2, 1, 'SUB', 'https://cdn.example.com/product/1000123/black-01.jpg', 2),
   ('1000123', 3, 2, 'SUB', 'https://cdn.example.com/product/1000123/beige-01.jpg', 3),
   ('1000124', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000124/main.jpg', 1),
   ('1000201', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000201/main.jpg', 1),
-  ('1000301', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000301/main.jpg', 1);
+  ('1000301', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000301/main.jpg', 1),
+  ('1000125', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000125/main.jpg', 1),
+  ('1000125', 2, 1, 'SUB', 'https://cdn.example.com/product/1000125/color-1.jpg', 2),
+  ('1000125', 3, 2, 'SUB', 'https://cdn.example.com/product/1000125/color-2.jpg', 3),
+  ('1000126', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000126/main.jpg', 1),
+  ('1000126', 2, 1, 'SUB', 'https://cdn.example.com/product/1000126/color-1.jpg', 2),
+  ('1000126', 3, 2, 'SUB', 'https://cdn.example.com/product/1000126/color-2.jpg', 3),
+  ('1000401', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000401/main.jpg', 1),
+  ('1000401', 2, 1, 'SUB', 'https://cdn.example.com/product/1000401/color-1.jpg', 2),
+  ('1000401', 3, 2, 'SUB', 'https://cdn.example.com/product/1000401/color-2.jpg', 3),
+  ('1000402', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000402/main.jpg', 1),
+  ('1000402', 2, 1, 'SUB', 'https://cdn.example.com/product/1000402/color-1.jpg', 2),
+  ('1000403', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000403/main.jpg', 1),
+  ('1000403', 2, 1, 'SUB', 'https://cdn.example.com/product/1000403/color-1.jpg', 2),
+  ('1000403', 3, 2, 'SUB', 'https://cdn.example.com/product/1000403/color-2.jpg', 3),
+  ('1000202', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000202/main.jpg', 1),
+  ('1000202', 2, 1, 'SUB', 'https://cdn.example.com/product/1000202/color-1.jpg', 2),
+  ('1000501', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000501/main.jpg', 1),
+  ('1000501', 2, 1, 'SUB', 'https://cdn.example.com/product/1000501/color-1.jpg', 2),
+  ('1000501', 3, 2, 'SUB', 'https://cdn.example.com/product/1000501/color-2.jpg', 3),
+  ('1000502', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000502/main.jpg', 1),
+  ('1000502', 2, 1, 'SUB', 'https://cdn.example.com/product/1000502/color-1.jpg', 2),
+  ('1000302', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000302/main.jpg', 1),
+  ('1000302', 2, 1, 'SUB', 'https://cdn.example.com/product/1000302/color-1.jpg', 2),
+  ('1000302', 3, 2, 'SUB', 'https://cdn.example.com/product/1000302/color-2.jpg', 3),
+  ('1000601', 1, DEFAULT, 'MAIN', 'https://cdn.example.com/product/1000601/main.jpg', 1),
+  ('1000601', 2, 1, 'SUB', 'https://cdn.example.com/product/1000601/color-1.jpg', 2),
+  ('1000601', 3, 2, 'SUB', 'https://cdn.example.com/product/1000601/color-2.jpg', 3);
 
--- 표준 소재 (6행)
+-- 표준 소재 (8행)
 INSERT INTO product_std_material (material_code, material_name, sort_order, created_by) VALUES
   ('WOOL', '울', 1, 'admin01'),
   ('CASHMERE', '캐시미어', 2, 'admin01'),
   ('COTTON', '면', 3, 'admin01'),
   ('POLYESTER', '폴리에스터', 4, 'admin01'),
   ('COW_LEATHER', '소가죽', 5, 'admin01'),
-  ('RUBBER', '고무', 6, 'admin01');
+  ('RUBBER', '고무', 6, 'admin01'),
+  ('SUEDE', '스웨이드', 7, 'admin01'),
+  ('LINEN', '린넨', 8, 'admin01');
 
--- 상품 소재 (7행)
+-- 상품 소재 (26행)
 INSERT INTO product_material (product_code, part_type, material_code, ratio, sort_order) VALUES
   ('1000123', 'OUTER', 'WOOL', 90, 1),
   ('1000123', 'OUTER', 'CASHMERE', 10, 2),
@@ -255,7 +534,26 @@ INSERT INTO product_material (product_code, part_type, material_code, ratio, sor
   ('1000124', 'OUTER', 'WOOL', 100, 1),
   ('1000201', 'UPPER', 'COW_LEATHER', DEFAULT, 1),
   ('1000201', 'SOLE', 'RUBBER', DEFAULT, 2),
-  ('1000301', 'OUTER', 'COW_LEATHER', DEFAULT, 1);
+  ('1000301', 'OUTER', 'COW_LEATHER', DEFAULT, 1),
+  ('1000125', 'OUTER', 'WOOL', 60, 1),
+  ('1000125', 'OUTER', 'POLYESTER', 40, 2),
+  ('1000125', 'LINING', 'POLYESTER', 100, 3),
+  ('1000126', 'OUTER', 'COTTON', 100, 1),
+  ('1000401', 'OUTER', 'WOOL', 70, 1),
+  ('1000401', 'OUTER', 'POLYESTER', 30, 2),
+  ('1000402', 'OUTER', 'POLYESTER', 100, 1),
+  ('1000402', 'LINING', 'POLYESTER', 100, 2),
+  ('1000403', 'OUTER', 'WOOL', 50, 1),
+  ('1000403', 'OUTER', 'POLYESTER', 50, 2),
+  ('1000202', 'UPPER', 'SUEDE', DEFAULT, 1),
+  ('1000202', 'SOLE', 'RUBBER', DEFAULT, 2),
+  ('1000501', 'UPPER', 'COW_LEATHER', DEFAULT, 1),
+  ('1000501', 'SOLE', 'RUBBER', DEFAULT, 2),
+  ('1000502', 'UPPER', 'COW_LEATHER', DEFAULT, 1),
+  ('1000502', 'SOLE', 'RUBBER', DEFAULT, 2),
+  ('1000302', 'OUTER', 'COW_LEATHER', DEFAULT, 1),
+  ('1000601', 'OUTER', 'COW_LEATHER', DEFAULT, 1),
+  ('1000601', 'LINING', 'COTTON', 100, 2);
 
 -- 표준 세탁 기호 (41행)
 INSERT INTO product_std_care (care_code, care_group_type, care_name, icon_url, sort_order, created_by) VALUES
@@ -301,7 +599,7 @@ INSERT INTO product_std_care (care_code, care_group_type, care_name, icon_url, s
   ('WETCLEAN_W_VERY_MILD', 'WETCLEAN', '매우 약하게 웨트클리닝', 'https://cdn.example.com/care/wetclean_w_very_mild.svg', 3, 'admin01'),
   ('WETCLEAN_NO', 'WETCLEAN', '웨트클리닝 금지', 'https://cdn.example.com/care/wetclean_no.svg', 4, 'admin01');
 
--- 상품 세탁 방법 (11행)
+-- 상품 세탁 방법 (34행)
 INSERT INTO product_care (product_code, care_group_type, care_code) VALUES
   ('1000123', 'WASH', 'WASH_NO'),
   ('1000123', 'BLEACH', 'BLEACH_NO'),
@@ -313,7 +611,30 @@ INSERT INTO product_care (product_code, care_group_type, care_code) VALUES
   ('1000124', 'TUMBLE_DRY', 'TUMBLE_DRY_NO'),
   ('1000124', 'NATURAL_DRY', 'FLAT_DRY_SHADE'),
   ('1000124', 'IRON', 'IRON_LOW'),
-  ('1000124', 'DRYCLEAN', 'DRYCLEAN_P');
+  ('1000124', 'DRYCLEAN', 'DRYCLEAN_P'),
+  ('1000125', 'WASH', 'WASH_NO'),
+  ('1000125', 'BLEACH', 'BLEACH_NO'),
+  ('1000125', 'TUMBLE_DRY', 'TUMBLE_DRY_NO'),
+  ('1000125', 'IRON', 'IRON_LOW'),
+  ('1000125', 'DRYCLEAN', 'DRYCLEAN_P'),
+  ('1000126', 'WASH', 'WASH_30_MILD'),
+  ('1000126', 'BLEACH', 'BLEACH_NO'),
+  ('1000126', 'TUMBLE_DRY', 'TUMBLE_DRY_NO'),
+  ('1000126', 'NATURAL_DRY', 'LINE_DRY_SHADE'),
+  ('1000126', 'IRON', 'IRON_MEDIUM'),
+  ('1000401', 'WASH', 'WASH_NO'),
+  ('1000401', 'BLEACH', 'BLEACH_NO'),
+  ('1000401', 'IRON', 'IRON_LOW'),
+  ('1000401', 'DRYCLEAN', 'DRYCLEAN_P'),
+  ('1000402', 'WASH', 'WASH_30_VERY_MILD'),
+  ('1000402', 'BLEACH', 'BLEACH_NO'),
+  ('1000402', 'TUMBLE_DRY', 'TUMBLE_DRY_NO'),
+  ('1000402', 'NATURAL_DRY', 'FLAT_DRY_SHADE'),
+  ('1000402', 'IRON', 'IRON_LOW'),
+  ('1000403', 'WASH', 'WASH_NO'),
+  ('1000403', 'BLEACH', 'BLEACH_NO'),
+  ('1000403', 'IRON', 'IRON_LOW'),
+  ('1000403', 'DRYCLEAN', 'DRYCLEAN_P');
 
 -- 실측 항목 (14행)
 INSERT INTO product_measure_item (measure_item_code, measure_item_name, item_type, measure_guide, sort_order, created_by) VALUES
@@ -332,7 +653,7 @@ INSERT INTO product_measure_item (measure_item_code, measure_item_name, item_typ
   ('BAG_DEPTH', '폭', 'BAG', DEFAULT, 3, 'admin01'),
   ('STRAP_LENGTH', '끈 길이', 'BAG', '가장 길게 했을 때', 4, 'admin01');
 
--- 상품 실측 (23행)
+-- 상품 실측 (116행)
 INSERT INTO product_size_measure (product_code, size_no, measure_item_code, measure_value) VALUES
   ('1000123', 1, 'TOTAL_LENGTH', 110),
   ('1000123', 1, 'SHOULDER', 40),
@@ -356,9 +677,102 @@ INSERT INTO product_size_measure (product_code, size_no, measure_item_code, meas
   ('1000301', 1, 'BAG_WIDTH', 22),
   ('1000301', 1, 'BAG_HEIGHT', 14),
   ('1000301', 1, 'BAG_DEPTH', 7),
-  ('1000301', 1, 'STRAP_LENGTH', 120);
+  ('1000301', 1, 'STRAP_LENGTH', 120),
+  ('1000125', 1, 'TOTAL_LENGTH', 68),
+  ('1000125', 1, 'SHOULDER', 42),
+  ('1000125', 1, 'CHEST', 50),
+  ('1000125', 1, 'SLEEVE', 60),
+  ('1000125', 2, 'TOTAL_LENGTH', 70),
+  ('1000125', 2, 'SHOULDER', 43.5),
+  ('1000125', 2, 'CHEST', 52),
+  ('1000125', 2, 'SLEEVE', 61),
+  ('1000125', 3, 'TOTAL_LENGTH', 72),
+  ('1000125', 3, 'SHOULDER', 45),
+  ('1000125', 3, 'CHEST', 54),
+  ('1000125', 3, 'SLEEVE', 62),
+  ('1000126', 1, 'TOTAL_LENGTH', 74),
+  ('1000126', 1, 'SHOULDER', 52),
+  ('1000126', 1, 'CHEST', 60),
+  ('1000126', 1, 'SLEEVE', 58),
+  ('1000126', 2, 'TOTAL_LENGTH', 76),
+  ('1000126', 2, 'SHOULDER', 53.5),
+  ('1000126', 2, 'CHEST', 62),
+  ('1000126', 2, 'SLEEVE', 59),
+  ('1000401', 1, 'TOTAL_LENGTH', 100),
+  ('1000401', 1, 'WAIST', 33),
+  ('1000401', 1, 'HIP', 48),
+  ('1000401', 1, 'THIGH', 31),
+  ('1000401', 1, 'RISE', 30),
+  ('1000401', 1, 'HEM', 24),
+  ('1000401', 2, 'TOTAL_LENGTH', 101),
+  ('1000401', 2, 'WAIST', 34.3),
+  ('1000401', 2, 'HIP', 49.3),
+  ('1000401', 2, 'THIGH', 31.8),
+  ('1000401', 2, 'RISE', 30.5),
+  ('1000401', 2, 'HEM', 24.5),
+  ('1000401', 3, 'TOTAL_LENGTH', 102),
+  ('1000401', 3, 'WAIST', 35.6),
+  ('1000401', 3, 'HIP', 50.6),
+  ('1000401', 3, 'THIGH', 32.6),
+  ('1000401', 3, 'RISE', 31),
+  ('1000401', 3, 'HEM', 25),
+  ('1000401', 4, 'TOTAL_LENGTH', 103),
+  ('1000401', 4, 'WAIST', 36.9),
+  ('1000401', 4, 'HIP', 51.9),
+  ('1000401', 4, 'THIGH', 33.4),
+  ('1000401', 4, 'RISE', 31.5),
+  ('1000401', 4, 'HEM', 25.5),
+  ('1000402', 1, 'TOTAL_LENGTH', 118),
+  ('1000402', 1, 'SHOULDER', 36),
+  ('1000402', 1, 'CHEST', 44),
+  ('1000402', 1, 'WAIST', 36),
+  ('1000402', 2, 'TOTAL_LENGTH', 120),
+  ('1000402', 2, 'SHOULDER', 37),
+  ('1000402', 2, 'CHEST', 46),
+  ('1000402', 2, 'WAIST', 38),
+  ('1000403', 1, 'TOTAL_LENGTH', 100),
+  ('1000403', 1, 'WAIST', 33),
+  ('1000403', 1, 'HIP', 48),
+  ('1000403', 1, 'THIGH', 31),
+  ('1000403', 1, 'RISE', 30),
+  ('1000403', 1, 'HEM', 24),
+  ('1000403', 2, 'TOTAL_LENGTH', 101),
+  ('1000403', 2, 'WAIST', 34.3),
+  ('1000403', 2, 'HIP', 49.3),
+  ('1000403', 2, 'THIGH', 31.8),
+  ('1000403', 2, 'RISE', 30.5),
+  ('1000403', 2, 'HEM', 24.5),
+  ('1000403', 3, 'TOTAL_LENGTH', 102),
+  ('1000403', 3, 'WAIST', 35.6),
+  ('1000403', 3, 'HIP', 50.6),
+  ('1000403', 3, 'THIGH', 32.6),
+  ('1000403', 3, 'RISE', 31),
+  ('1000403', 3, 'HEM', 25),
+  ('1000202', 1, 'HEEL_HEIGHT', 3),
+  ('1000202', 2, 'HEEL_HEIGHT', 3),
+  ('1000202', 3, 'HEEL_HEIGHT', 3),
+  ('1000202', 4, 'HEEL_HEIGHT', 3),
+  ('1000202', 5, 'HEEL_HEIGHT', 3),
+  ('1000501', 1, 'HEEL_HEIGHT', 4.5),
+  ('1000501', 2, 'HEEL_HEIGHT', 4.5),
+  ('1000501', 3, 'HEEL_HEIGHT', 4.5),
+  ('1000501', 4, 'HEEL_HEIGHT', 4.5),
+  ('1000501', 5, 'HEEL_HEIGHT', 4.5),
+  ('1000502', 1, 'HEEL_HEIGHT', 4.5),
+  ('1000502', 2, 'HEEL_HEIGHT', 4.5),
+  ('1000502', 3, 'HEEL_HEIGHT', 4.5),
+  ('1000502', 4, 'HEEL_HEIGHT', 4.5),
+  ('1000502', 5, 'HEEL_HEIGHT', 4.5),
+  ('1000302', 1, 'BAG_WIDTH', 24),
+  ('1000302', 1, 'BAG_HEIGHT', 15),
+  ('1000302', 1, 'BAG_DEPTH', 8),
+  ('1000302', 1, 'STRAP_LENGTH', 110),
+  ('1000601', 1, 'BAG_WIDTH', 38),
+  ('1000601', 1, 'BAG_HEIGHT', 30),
+  ('1000601', 1, 'BAG_DEPTH', 14),
+  ('1000601', 1, 'STRAP_LENGTH', 60);
 
--- 카테고리 실측 항목 (13행)
+-- 카테고리 실측 항목 (23행)
 INSERT INTO product_category_measure_item (category_code, measure_item_code, sort_order, created_by) VALUES
   ('OUTER', 'TOTAL_LENGTH', 1, 'admin01'),
   ('OUTER', 'SHOULDER', 2, 'admin01'),
@@ -372,49 +786,164 @@ INSERT INTO product_category_measure_item (category_code, measure_item_code, sor
   ('BAG', 'BAG_WIDTH', 1, 'admin01'),
   ('BAG', 'BAG_HEIGHT', 2, 'admin01'),
   ('BAG', 'BAG_DEPTH', 3, 'admin01'),
-  ('BAG', 'STRAP_LENGTH', 4, 'admin01');
+  ('BAG', 'STRAP_LENGTH', 4, 'admin01'),
+  ('BOTTOM', 'TOTAL_LENGTH', 1, 'admin01'),
+  ('BOTTOM', 'WAIST', 2, 'admin01'),
+  ('BOTTOM', 'HIP', 3, 'admin01'),
+  ('BOTTOM', 'THIGH', 4, 'admin01'),
+  ('BOTTOM', 'RISE', 5, 'admin01'),
+  ('BOTTOM', 'HEM', 6, 'admin01'),
+  ('DRESS', 'TOTAL_LENGTH', 1, 'admin01'),
+  ('DRESS', 'SHOULDER', 2, 'admin01'),
+  ('DRESS', 'CHEST', 3, 'admin01'),
+  ('DRESS', 'WAIST', 4, 'admin01');
 
--- 상품 정보 고시 (4행)
+-- 상품 정보 고시 (14행)
 INSERT INTO product_notice (product_code, notice_type, item_kind, material_text, color_text, size_text, manufacturer_name, importer_name, made_in, care_text, manufactured_ym, quality_warranty, as_manager_name, as_phone, created_by) VALUES
   ('1000123', 'CLOTHING', DEFAULT, '겉감: 울 90%, 캐시미어 10% / 안감: 폴리에스터 100%', '블랙, 크림 베이지', 'S, M, L (상세 사이즈 표 참고)', '아뜰리에 눈', DEFAULT, '대한민국', '드라이클리닝 전용. 물세탁·표백·건조기 금지, 120도 이하 다림질', '2026년 8월', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '아뜰리에 눈 고객센터', '02-1234-5678', 'an_admin'),
   ('1000124', 'CLOTHING', DEFAULT, '울 100%', '아이보리', 'FREE', '아뜰리에 눈', DEFAULT, '대한민국', '40도 이하 손세탁 또는 드라이클리닝, 그늘에 뉘어서 건조', '2026년 8월', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '아뜰리에 눈 고객센터', '02-1234-5678', 'an_admin'),
   ('1000201', 'SHOES', DEFAULT, '겉감: 소가죽 / 밑창: 고무', '퓨어 화이트', '230~250mm, 굽 높이 3cm', '모노 슈즈', DEFAULT, '대한민국', '가죽 전용 클리너 사용, 물에 담그지 마세요', DEFAULT, '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '모노 슈즈 고객센터', '031-987-6543', 'ms_admin'),
-  ('1000301', 'BAG', '숄더백', '카프스킨(소가죽)', '블랙', '가로 22 x 세로 14 x 폭 7cm', 'Haru Pelletteria', '하루 백 코리아', '이탈리아', '직사광선·습기를 피해 보관, 오염 시 마른 천으로 닦기', DEFAULT, '구입 후 1년 이내 제조 결함 무상 수선', '하루 백 코리아', '02-555-0101', 'hb_admin');
+  ('1000301', 'BAG', '숄더백', '카프스킨(소가죽)', '블랙', '가로 22 x 세로 14 x 폭 7cm', 'Haru Pelletteria', '하루 백 코리아', '이탈리아', '직사광선·습기를 피해 보관, 오염 시 마른 천으로 닦기', DEFAULT, '구입 후 1년 이내 제조 결함 무상 수선', '하루 백 코리아', '02-555-0101', 'hb_admin'),
+  ('1000125', 'CLOTHING', DEFAULT, '겉감: 울 60% / 겉감: 폴리에스터 40% / 안감: 폴리에스터 100%', '차콜, 네이비', 'S, M, L', '아뜰리에 눈', DEFAULT, '대한민국', '드라이클리닝 전용, 120도 이하 다림질', '2026년 8월', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '아뜰리에 눈 고객센터', '02-6000-0125', 'an_admin'),
+  ('1000126', 'CLOTHING', DEFAULT, '겉감: 면 100%', '화이트, 라이트 블루', 'M, L', '아뜰리에 눈', DEFAULT, '대한민국', '30도 이하 약하게 물세탁, 그늘에 걸어 건조', '2026년 8월', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '아뜰리에 눈 고객센터', '02-6000-0126', 'an_admin'),
+  ('1000401', 'CLOTHING', DEFAULT, '겉감: 울 70% / 겉감: 폴리에스터 30%', '블랙, 멜란지 그레이', '25, 26, 27, 28', '소라 스튜디오', DEFAULT, '대한민국', '드라이클리닝 전용', '2026년 8월', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '소라 스튜디오 고객센터', '02-6000-0401', 'ss_admin'),
+  ('1000402', 'CLOTHING', DEFAULT, '겉감: 폴리에스터 100% / 안감: 폴리에스터 100%', '딥 네이비', 'S, M', '소라 스튜디오', DEFAULT, '대한민국', '30도 이하 매우 약하게 물세탁, 그늘에 뉘어서 건조', '2026년 8월', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '소라 스튜디오 고객센터', '02-6000-0402', 'ss_admin'),
+  ('1000403', 'CLOTHING', DEFAULT, '겉감: 울 50% / 겉감: 폴리에스터 50%', '카키, 블랙', '30, 32, 34', '소라 스튜디오', DEFAULT, '대한민국', '드라이클리닝 전용', '2026년 8월', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '소라 스튜디오 고객센터', '02-6000-0403', 'ss_admin'),
+  ('1000202', 'SHOES', DEFAULT, '갑피: 스웨이드 / 밑창: 고무', '샌드 베이지', '230, 240, 250, 260, 270', '모노 슈즈', DEFAULT, '대한민국', '스웨이드 전용 브러시 사용, 물에 젖지 않게', DEFAULT, '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '모노 슈즈 고객센터', '02-6000-0202', 'ms_admin'),
+  ('1000501', 'SHOES', DEFAULT, '갑피: 소가죽 / 밑창: 고무', '블랙, 다크 브라운', '225, 230, 235, 240, 245', '트레드 랩', DEFAULT, '대한민국', '가죽 전용 크림으로 관리', DEFAULT, '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '트레드 랩 고객센터', '02-6000-0501', 'tl_admin'),
+  ('1000502', 'SHOES', DEFAULT, '갑피: 소가죽 / 밑창: 고무', '코냑 브라운', '255, 260, 265, 270, 275', '트레드 랩', DEFAULT, '대한민국', '가죽 전용 크림으로 관리, 젖으면 그늘에서 건조', DEFAULT, '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '트레드 랩 고객센터', '02-6000-0502', 'tl_admin'),
+  ('1000302', 'BAG', '숄더백', '겉감: 소가죽', '블랙, 아이보리', 'FREE', 'Haru Pelletteria', '하루 백 코리아', '이탈리아', '직사광선·습기를 피해 보관', DEFAULT, '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '하루 백 고객센터', '02-6000-0302', 'hb_admin'),
+  ('1000601', 'BAG', '토트백', '겉감: 소가죽 / 안감: 면 100%', '초코 브라운, 블랙', 'FREE', '메종 포리', DEFAULT, '대한민국', '오염 시 마른 천으로 닦기', DEFAULT, '소비자분쟁해결기준(공정거래위원회 고시)에 따름', '메종 포리 고객센터', '02-6000-0601', 'admin01');
 
--- 옵션 재고 (11행)
+-- 옵션 재고 (61행)
 INSERT INTO product_option_stock (product_code, option_no, stock_qty) VALUES
   ('1000123', 1, 10),
   ('1000123', 2, 9),
   ('1000123', 3, 10),
   ('1000123', 4, 10),
-  ('1000123', 5, 10),
+  ('1000123', 5, 9),
   ('1000123', 6, 10),
-  ('1000124', 1, 20),
+  ('1000124', 1, 19),
   ('1000201', 1, 14),
   ('1000201', 2, 14),
   ('1000201', 3, 15),
-  ('1000301', 1, 5);
+  ('1000301', 1, 5),
+  ('1000125', 1, 8),
+  ('1000125', 2, 8),
+  ('1000125', 3, 8),
+  ('1000125', 4, 8),
+  ('1000125', 5, 7),
+  ('1000125', 6, 8),
+  ('1000126', 1, 13),
+  ('1000126', 2, 15),
+  ('1000126', 3, 15),
+  ('1000126', 4, 14),
+  ('1000401', 1, 10),
+  ('1000401', 2, 10),
+  ('1000401', 3, 9),
+  ('1000401', 4, 10),
+  ('1000401', 5, 10),
+  ('1000401', 6, 9),
+  ('1000401', 7, 10),
+  ('1000401', 8, 10),
+  ('1000402', 1, 11),
+  ('1000402', 2, 12),
+  ('1000403', 1, 10),
+  ('1000403', 2, 9),
+  ('1000403', 3, 10),
+  ('1000403', 4, 10),
+  ('1000403', 5, 10),
+  ('1000403', 6, 9),
+  ('1000202', 1, 10),
+  ('1000202', 2, 9),
+  ('1000202', 3, 10),
+  ('1000202', 4, 10),
+  ('1000202', 5, 9),
+  ('1000501', 1, 6),
+  ('1000501', 2, 6),
+  ('1000501', 3, 6),
+  ('1000501', 4, 6),
+  ('1000501', 5, 6),
+  ('1000501', 6, 6),
+  ('1000501', 7, 6),
+  ('1000501', 8, 5),
+  ('1000501', 9, 6),
+  ('1000501', 10, 6),
+  ('1000502', 1, 6),
+  ('1000502', 2, 6),
+  ('1000502', 3, 6),
+  ('1000502', 4, 5),
+  ('1000502', 5, 6),
+  ('1000302', 1, 5),
+  ('1000302', 2, 4),
+  ('1000601', 1, 7),
+  ('1000601', 2, 7);
 
--- 주문 (3행)
+-- 주문 (15행)
 INSERT INTO orders (order_no, order_sheet_key, member_id, guest_password_hash, order_type, order_channel, orderer_name, orderer_phone_enc, orderer_phone_hash, orderer_email, orderer_verified_at, product_amount, discount_amount, point_amount, shipping_fee, pay_amount, status, paid_at, created_at) VALUES
   ('20261120000001', '6f1c2a9e-3b7d-4c11-9a52-0d8e4f7b2c10', 'jiwoo01', DEFAULT, 'NORMAL', 'PC_WEB', '김지우', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', 'jiwoo01@example.com', DEFAULT, 666000, 10000, 3000, 0, 653000, 'PAID', '2026-11-20 14:02:00', '2026-11-20 14:00:00'),
   ('20261125000001', 'a83d51f0-7e2c-4b9a-8d14-5c6f0e9b3a27', 'minseo22', DEFAULT, 'NORMAL', 'APP_IOS', '이민서', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', 'minseo22@example.com', DEFAULT, 219000, 0, 0, 0, 219000, 'PAID', '2026-11-25 18:30:00', '2026-11-25 09:30:00'),
-  ('20261128000001', 'd2e7b6c4-1f3a-4e58-b9c0-7a1d2e3f4b56', DEFAULT, '$2b$10$GuestOrderPasswordHashOnlyForSeedData000000000000000', 'NORMAL', 'MOBILE_WEB', '박도윤', 'ENC(AES256:guest-phone)', 'hmac-phone-guest-doyun', 'doyun@example.com', '2026-11-28 10:58:00', 169000, 0, 0, 0, 169000, 'PAID', '2026-11-28 11:03:00', '2026-11-28 11:00:00');
+  ('20261128000001', 'd2e7b6c4-1f3a-4e58-b9c0-7a1d2e3f4b56', DEFAULT, '$2b$10$GuestOrderPasswordHashOnlyForSeedData000000000000000', 'NORMAL', 'MOBILE_WEB', '박도윤', 'ENC(AES256:guest-phone)', 'hmac-phone-guest-doyun', 'doyun@example.com', '2026-11-28 10:58:00', 169000, 0, 0, 0, 169000, 'PAID', '2026-11-28 11:03:00', '2026-11-28 11:00:00'),
+  ('20261006000001', 'a9a9bc42-835d-4b63-a1ff-55edf872ab26', 'doha90', DEFAULT, 'NORMAL', 'PC_WEB', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-10-06 10:00:40', '2026-10-06 10:00:00'),
+  ('20261009000001', '0045f74f-715d-44c2-a172-3fee9fec15bb', 'hyunwoo88', DEFAULT, 'NORMAL', 'PC_WEB', '정현우', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', 'hyunwoo88@example.com', DEFAULT, 398000, 0, 0, 3000, 401000, 'PAID', '2026-10-09 11:07:40', '2026-10-09 11:07:00'),
+  ('20261014000001', '217d13a6-9c83-4c89-aa9d-522874e87d44', 'seojun7', DEFAULT, 'NORMAL', 'APP_ANDROID', '박서준', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', 'seojun7@example.com', DEFAULT, 179000, 0, 0, 0, 179000, 'PAID', '2026-10-14 12:14:40', '2026-10-14 12:14:00'),
+  ('20261018000001', '8701319f-e09c-4021-a4c4-510b8931740b', 'yerink', DEFAULT, 'NORMAL', 'MOBILE_WEB', '김예린', 'ENC(AES256:yerink-phone)', 'hmac-phone-yerink', 'yerink@example.com', DEFAULT, 169000, 0, 0, 0, 169000, 'PAID', '2026-10-18 13:21:40', '2026-10-18 13:21:00'),
+  ('20261023000001', 'fdb0b7f4-5c9e-4d35-a981-d5d7689ff14a', 'doha90', DEFAULT, 'NORMAL', 'APP_IOS', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 289000, 0, 0, 0, 289000, 'PAID', '2026-10-23 14:28:40', '2026-10-23 14:28:00'),
+  ('20261030000001', 'e33ae18f-4ba6-42a8-ad5b-99dc69a5e70b', 'haeun21', DEFAULT, 'NORMAL', 'APP_IOS', '최하은', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', 'haeun21@example.com', DEFAULT, 257000, 0, 0, 0, 257000, 'PAID', '2026-10-30 15:35:40', '2026-10-30 15:35:00'),
+  ('20261104000001', 'd2ad200e-7c42-438f-aa59-3e88bc2c3532', 'hyunwoo88', DEFAULT, 'NORMAL', 'PC_WEB', '정현우', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', 'hyunwoo88@example.com', DEFAULT, 79000, 0, 0, 0, 79000, 'PAID', '2026-11-04 16:42:40', '2026-11-04 16:42:00'),
+  ('20261108000001', 'cfd96b51-4930-42c6-a864-a6260ab23094', 'seojun7', DEFAULT, 'NORMAL', 'APP_ANDROID', '박서준', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', 'seojun7@example.com', DEFAULT, 288000, 0, 0, 0, 288000, 'PAID', '2026-11-08 17:49:40', '2026-11-08 17:49:00'),
+  ('20261113000001', '01a6bc94-b545-4e28-a937-4e25e71f6bbc', 'minseo22', DEFAULT, 'NORMAL', 'APP_IOS', '이민서', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', 'minseo22@example.com', DEFAULT, 239000, 0, 0, 3000, 242000, 'PAID', '2026-11-13 18:56:40', '2026-11-13 18:56:00'),
+  ('20261117000001', '658e8f27-0e36-4636-ac2d-a3b56176cfbc', 'doha90', DEFAULT, 'NORMAL', 'PC_WEB', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-17 19:03:40', '2026-11-17 19:03:00'),
+  ('20261126000001', 'e63b6f2b-c294-4288-a1d9-a3dcd54c4d94', 'sumin03', DEFAULT, 'NORMAL', 'MOBILE_WEB', '한수민', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', 'sumin03@example.com', DEFAULT, 318000, 0, 0, 0, 318000, 'PAID', '2026-11-26 10:10:40', '2026-11-26 10:10:00'),
+  ('20261129000001', 'a0228054-687d-49e1-a90a-659390f34031', 'haeun21', DEFAULT, 'NORMAL', 'APP_IOS', '최하은', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', 'haeun21@example.com', DEFAULT, 159000, 0, 0, 0, 159000, 'PAID', '2026-11-29 11:17:40', '2026-11-29 11:17:00');
 
--- 주문 브랜드 (4행)
+-- 주문 브랜드 (20행)
 INSERT INTO order_brand (order_no, brand_id, product_amount, shipping_fee, extra_shipping_fee) VALUES
   ('20261120000001', 'atelier-noon', 497000, 0, 0),
   ('20261120000001', 'mono-shoes', 169000, 0, 0),
   ('20261125000001', 'haru-bag', 219000, 0, 0),
-  ('20261128000001', 'mono-shoes', 169000, 0, 0);
+  ('20261128000001', 'mono-shoes', 169000, 0, 0),
+  ('20261006000001', 'atelier-noon', 259000, 0, 0),
+  ('20261006000001', 'sora-studio', 139000, 0, 0),
+  ('20261009000001', 'tread-lab', 269000, 3000, 0),
+  ('20261009000001', 'sora-studio', 129000, 0, 0),
+  ('20261014000001', 'mono-shoes', 179000, 0, 0),
+  ('20261018000001', 'sora-studio', 169000, 0, 0),
+  ('20261023000001', 'haru-bag', 289000, 0, 0),
+  ('20261030000001', 'atelier-noon', 257000, 0, 0),
+  ('20261104000001', 'atelier-noon', 79000, 0, 0),
+  ('20261108000001', 'sora-studio', 129000, 0, 0),
+  ('20261108000001', 'maison-pori', 159000, 0, 0),
+  ('20261113000001', 'tread-lab', 239000, 3000, 0),
+  ('20261117000001', 'atelier-noon', 398000, 0, 0),
+  ('20261126000001', 'mono-shoes', 179000, 0, 0),
+  ('20261126000001', 'sora-studio', 139000, 0, 0),
+  ('20261129000001', 'maison-pori', 159000, 0, 0);
 
--- 주문 상세 (5행)
+-- 주문 상세 (22행)
 INSERT INTO order_item (order_no, item_no, brand_id, product_code, option_no, product_name, brand_color_name, size_label, list_price, sale_price, extra_price, quantity, discount_amount, point_amount, earn_point, status, confirmed_at) VALUES
   ('20261120000001', 1, 'atelier-noon', '1000123', 2, '울 캐시미어 핸드메이드 코트', '블랙', 'M', 498000, 398000, 0, 1, 5977, 1794, 3902, 'CONFIRMED', '2026-11-30 09:20:00'),
   ('20261120000001', 2, 'atelier-noon', '1000124', 1, '라운드넥 울 니트', '아이보리', 'FREE', 129000, 99000, 0, 1, 1486, 445, 970, 'CANCELLED', DEFAULT),
   ('20261120000001', 3, 'mono-shoes', '1000201', 2, '레더 로우탑 스니커즈', '퓨어 화이트', '240', 189000, 169000, 0, 1, 2537, 761, 1657, 'CONFIRMED', '2026-11-30 09:20:00'),
   ('20261125000001', 1, 'haru-bag', '1000301', 1, '카프스킨 미니 숄더백', '블랙', 'FREE', 259000, 219000, 0, 1, 0, 0, 1095, 'RETURNED', DEFAULT),
-  ('20261128000001', 1, 'mono-shoes', '1000201', 1, '레더 로우탑 스니커즈', '퓨어 화이트', '230', 189000, 169000, 0, 1, 0, 0, 0, 'PREPARING', DEFAULT);
+  ('20261128000001', 1, 'mono-shoes', '1000201', 1, '레더 로우탑 스니커즈', '퓨어 화이트', '230', 189000, 169000, 0, 1, 0, 0, 0, 'PREPARING', DEFAULT),
+  ('20261006000001', 1, 'atelier-noon', '1000125', 5, '울 블렌드 테일러드 재킷', '네이비', 'M', 289000, 259000, 0, 1, 0, 0, 5180, 'CONFIRMED', '2026-10-16 00:10:00'),
+  ('20261006000001', 2, 'sora-studio', '1000401', 3, '와이드 울 슬랙스', '블랙', '27', 159000, 139000, 0, 1, 0, 0, 2780, 'CONFIRMED', '2026-10-16 00:10:00'),
+  ('20261009000001', 1, 'tread-lab', '1000502', 4, '레이스업 워커 부츠', '코냑 브라운', '270', 299000, 269000, 0, 1, 0, 0, 4035, 'CONFIRMED', '2026-10-19 00:10:00'),
+  ('20261009000001', 2, 'sora-studio', '1000403', 2, '세미 와이드 슬랙스', '카키', '32', 149000, 129000, 0, 1, 0, 0, 1935, 'CONFIRMED', '2026-10-19 00:10:00'),
+  ('20261014000001', 1, 'mono-shoes', '1000202', 5, '스웨이드 로우탑 스니커즈', '샌드 베이지', '270', 199000, 179000, 0, 1, 0, 0, 1790, 'CONFIRMED', '2026-10-24 00:10:00'),
+  ('20261018000001', 1, 'sora-studio', '1000402', 1, '셔링 미디 원피스', '딥 네이비', 'S', 199000, 169000, 0, 1, 0, 0, 845, 'CONFIRMED', '2026-10-28 00:10:00'),
+  ('20261023000001', 1, 'haru-bag', '1000302', 2, '퀼팅 체인 숄더백', '아이보리', 'FREE', 329000, 289000, 0, 1, 0, 0, 5780, 'CONFIRMED', '2026-11-02 00:10:00'),
+  ('20261030000001', 1, 'atelier-noon', '1000126', 1, '코튼 오버핏 셔츠', '화이트', 'M', 89000, 79000, 0, 2, 0, 0, 790, 'CONFIRMED', '2026-11-09 00:10:00'),
+  ('20261030000001', 2, 'atelier-noon', '1000124', 1, '라운드넥 울 니트', '아이보리', 'FREE', 129000, 99000, 0, 1, 0, 0, 495, 'CONFIRMED', '2026-11-09 00:10:00'),
+  ('20261104000001', 1, 'atelier-noon', '1000126', 4, '코튼 오버핏 셔츠', '라이트 블루', 'L', 89000, 79000, 0, 1, 0, 0, 1185, 'CONFIRMED', '2026-11-14 00:10:00'),
+  ('20261108000001', 1, 'sora-studio', '1000403', 6, '세미 와이드 슬랙스', '블랙', '34', 149000, 129000, 0, 1, 0, 0, 1290, 'CONFIRMED', '2026-11-18 00:10:00'),
+  ('20261108000001', 2, 'maison-pori', '1000601', 2, '소프트 레더 토트백', '블랙', 'FREE', 189000, 159000, 0, 1, 0, 0, 1590, 'CONFIRMED', '2026-11-18 00:10:00'),
+  ('20261113000001', 1, 'tread-lab', '1000501', 8, '첼시 앵클부츠', '다크 브라운', '235', 269000, 239000, 0, 1, 0, 0, 1195, 'DELIVERED', DEFAULT),
+  ('20261117000001', 1, 'atelier-noon', '1000123', 5, '울 캐시미어 핸드메이드 코트', '크림 베이지', 'M', 498000, 398000, 0, 1, 0, 0, 7960, 'DELIVERED', DEFAULT),
+  ('20261126000001', 1, 'mono-shoes', '1000202', 2, '스웨이드 로우탑 스니커즈', '샌드 베이지', '240', 199000, 179000, 0, 1, 0, 0, 895, 'SHIPPING', DEFAULT),
+  ('20261126000001', 2, 'sora-studio', '1000401', 6, '와이드 울 슬랙스', '멜란지 그레이', '26', 159000, 139000, 0, 1, 0, 0, 695, 'SHIPPING', DEFAULT),
+  ('20261129000001', 1, 'maison-pori', '1000601', 1, '소프트 레더 토트백', '초코 브라운', 'FREE', 189000, 159000, 0, 1, 0, 0, 795, 'PREPARING', DEFAULT);
 
 -- 반품·교환 신청 (1행)
 INSERT INTO delivery_claim (order_no, claim_no, brand_id, claim_type, claim_reason_type, claim_reason, fault_type, claim_shipping_fee, fee_pay_method, status, approved_at, collected_at, closed_at, created_by, created_at) VALUES
@@ -424,14 +953,26 @@ INSERT INTO delivery_claim (order_no, claim_no, brand_id, claim_type, claim_reas
 INSERT INTO delivery_claim_item (order_no, claim_no, item_no, brand_id, quantity, accepted_quantity, restock_qty) VALUES
   ('20261125000001', 1, 1, 'haru-bag', 1, 1, 1);
 
--- 결제 (6행)
-INSERT INTO payment (order_no, payment_no, tx_type, payment_type, orig_payment_no, pay_method, easy_pay_provider, pg_provider, pg_tx_id, amount, cancelled_amount, status, fail_reason, completed_at, failed_at, created_at) VALUES
-  ('20261120000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tviva20261120140155a1b2', 653000, 97069, 'COMPLETED', DEFAULT, '2026-11-20 14:02:00', DEFAULT, '2026-11-20 14:00:30'),
-  ('20261120000001', 2, 'CANCEL', 'ORDER', 1, 'CARD', DEFAULT, 'TOSS', 'tcan20261120201005c3d4', -97069, DEFAULT, 'COMPLETED', DEFAULT, '2026-11-20 20:10:05', DEFAULT, '2026-11-20 20:10:00'),
-  ('20261125000001', 1, 'PAY', 'ORDER', DEFAULT, 'VIRTUAL_ACCOUNT', DEFAULT, 'TOSS', 'tviva20261125093100e5f6', 219000, 214000, 'COMPLETED', DEFAULT, '2026-11-25 18:30:00', DEFAULT, '2026-11-25 09:30:30'),
-  ('20261125000001', 2, 'CANCEL', 'ORDER', 1, 'VIRTUAL_ACCOUNT', DEFAULT, 'TOSS', 'tcan20261130150500g7h8', -214000, DEFAULT, 'COMPLETED', DEFAULT, '2026-11-30 15:05:00', DEFAULT, '2026-11-30 15:00:00'),
-  ('20261128000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'TOSS', DEFAULT, 169000, DEFAULT, 'FAILED', '사용자가 결제를 취소했습니다(PAY_PROCESS_CANCELED)', DEFAULT, '2026-11-28 11:01:10', '2026-11-28 11:00:30'),
-  ('20261128000001', 2, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'TOSS', 'tviva20261128110250i9j0', 169000, DEFAULT, 'COMPLETED', DEFAULT, '2026-11-28 11:03:00', DEFAULT, '2026-11-28 11:02:00');
+-- 결제 (18행)
+INSERT INTO payment (order_no, payment_no, tx_type, payment_type, orig_payment_no, pay_method, easy_pay_provider, pg_provider, pg_tx_id, amount, cancelled_amount, status, fail_reason, bank_code, completed_at, failed_at, created_at) VALUES
+  ('20261120000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tviva20261120140155a1b2', 653000, 97069, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-20 14:02:00', DEFAULT, '2026-11-20 14:00:30'),
+  ('20261120000001', 2, 'CANCEL', 'ORDER', 1, 'CARD', DEFAULT, 'TOSS', 'tcan20261120201005c3d4', -97069, DEFAULT, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-20 20:10:05', DEFAULT, '2026-11-20 20:10:00'),
+  ('20261125000001', 1, 'PAY', 'ORDER', DEFAULT, 'VIRTUAL_ACCOUNT', DEFAULT, 'TOSS', 'tviva20261125093100e5f6', 219000, 214000, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-25 18:30:00', DEFAULT, '2026-11-25 09:30:30'),
+  ('20261125000001', 2, 'CANCEL', 'ORDER', 1, 'VIRTUAL_ACCOUNT', DEFAULT, 'TOSS', 'tcan20261130150500g7h8', -214000, DEFAULT, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-30 15:05:00', DEFAULT, '2026-11-30 15:00:00'),
+  ('20261128000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'TOSS', DEFAULT, 169000, DEFAULT, 'FAILED', '사용자가 결제를 취소했습니다(PAY_PROCESS_CANCELED)', DEFAULT, DEFAULT, '2026-11-28 11:01:10', '2026-11-28 11:00:30'),
+  ('20261128000001', 2, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'TOSS', 'tviva20261128110250i9j0', 169000, DEFAULT, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-28 11:03:00', DEFAULT, '2026-11-28 11:02:00'),
+  ('20261006000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx20261006000001540421', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-06 10:00:40', DEFAULT, '2026-10-06 10:00:00'),
+  ('20261009000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx20261009000001ac098c', 401000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-09 11:07:40', DEFAULT, '2026-10-09 11:07:00'),
+  ('20261014000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'NAVERPAY', 'TOSS', 'tx202610140000016d7cae', 179000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-14 12:14:40', DEFAULT, '2026-10-14 12:14:00'),
+  ('20261018000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'INICIS', 'tx20261018000001068372', 169000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-18 13:21:40', DEFAULT, '2026-10-18 13:21:00'),
+  ('20261023000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx20261023000001937a29', 289000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-23 14:28:40', DEFAULT, '2026-10-23 14:28:00'),
+  ('20261030000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'TOSSPAY', 'TOSS', 'tx202610300000012689ed', 257000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-30 15:35:40', DEFAULT, '2026-10-30 15:35:00'),
+  ('20261104000001', 1, 'PAY', 'ORDER', DEFAULT, 'BANK_TRANSFER', DEFAULT, 'INICIS', 'tx20261104000001b35001', 79000, 0, 'COMPLETED', DEFAULT, '004', '2026-11-04 16:42:40', DEFAULT, '2026-11-04 16:42:00'),
+  ('20261108000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx202611080000016d89f8', 288000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-08 17:49:40', DEFAULT, '2026-11-08 17:49:00'),
+  ('20261113000001', 1, 'PAY', 'ORDER', DEFAULT, 'MOBILE', DEFAULT, 'TOSS', 'tx202611130000013d4017', 242000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-13 18:56:40', DEFAULT, '2026-11-13 18:56:00'),
+  ('20261117000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx202611170000015a2760', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-17 19:03:40', DEFAULT, '2026-11-17 19:03:00'),
+  ('20261126000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'NAVERPAY', 'TOSS', 'tx202611260000011f63b1', 318000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-26 10:10:40', DEFAULT, '2026-11-26 10:10:00'),
+  ('20261129000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx2026112900000103ebd0', 159000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-29 11:17:40', DEFAULT, '2026-11-29 11:17:00');
 
 -- 주문 취소 신청 (1행)
 INSERT INTO order_cancel_request (order_no, cancel_request_no, brand_id, requester_type, cancel_reason_type, cancel_reason, is_approval_required, status, closed_at, created_at) VALUES
@@ -447,7 +988,7 @@ INSERT INTO payment_cancel_item (order_no, payment_no, item_no, quantity, cancel
   ('20261120000001', 2, 2, 1, 97069, 445, 0, 0, 0),
   ('20261125000001', 2, 1, 1, 214000, 0, 0, 5000, 0);
 
--- 상품 재고 이력 (18행)
+-- 상품 재고 이력 (85행)
 INSERT INTO product_stock_history (product_code, option_no, history_no, change_type, change_qty, after_stock_qty, order_no, item_no, claim_no, cancel_payment_no, actor_type, reason, created_by, created_at) VALUES
   ('1000123', 1, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-08-30 10:00:00'),
   ('1000123', 2, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-08-30 10:00:00'),
@@ -466,29 +1007,122 @@ INSERT INTO product_stock_history (product_code, option_no, history_no, change_t
   ('1000201', 3, 1, 'INBOUND', 15, 15, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ms_admin', '2026-09-14 10:00:00'),
   ('1000301', 1, 1, 'INBOUND', 5, 5, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'hb_admin', '2026-09-30 10:00:00'),
   ('1000301', 1, 2, 'ORDER', -1, 4, '20261125000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-25 09:30:00'),
-  ('1000301', 1, 3, 'CLAIM_RESTOCK', 1, 5, '20261125000001', 1, 1, DEFAULT, 'BRAND', '반품 검수 후 재입고', 'hb_admin', '2026-11-30 15:00:00');
+  ('1000301', 1, 3, 'CLAIM_RESTOCK', 1, 5, '20261125000001', 1, 1, DEFAULT, 'BRAND', '반품 검수 후 재입고', 'hb_admin', '2026-11-30 15:00:00'),
+  ('1000125', 1, 1, 'INBOUND', 8, 8, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000125', 2, 1, 'INBOUND', 8, 8, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000125', 3, 1, 'INBOUND', 8, 8, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000125', 4, 1, 'INBOUND', 8, 8, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000125', 5, 1, 'INBOUND', 8, 8, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000125', 6, 1, 'INBOUND', 8, 8, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000126', 1, 1, 'INBOUND', 15, 15, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000126', 2, 1, 'INBOUND', 15, 15, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000126', 3, 1, 'INBOUND', 15, 15, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000126', 4, 1, 'INBOUND', 15, 15, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'an_admin', '2026-09-19 10:00:00'),
+  ('1000401', 1, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000401', 2, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000401', 3, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000401', 4, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000401', 5, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000401', 6, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000401', 7, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000401', 8, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000402', 1, 1, 'INBOUND', 12, 12, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000402', 2, 1, 'INBOUND', 12, 12, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-09 10:00:00'),
+  ('1000403', 1, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-24 10:00:00'),
+  ('1000403', 2, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-24 10:00:00'),
+  ('1000403', 3, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-24 10:00:00'),
+  ('1000403', 4, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-24 10:00:00'),
+  ('1000403', 5, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-24 10:00:00'),
+  ('1000403', 6, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ss_admin', '2026-09-24 10:00:00'),
+  ('1000202', 1, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ms_admin', '2026-09-30 10:00:00'),
+  ('1000202', 2, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ms_admin', '2026-09-30 10:00:00'),
+  ('1000202', 3, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ms_admin', '2026-09-30 10:00:00'),
+  ('1000202', 4, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ms_admin', '2026-09-30 10:00:00'),
+  ('1000202', 5, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'ms_admin', '2026-09-30 10:00:00'),
+  ('1000501', 1, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 2, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 3, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 4, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 5, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 6, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 7, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 8, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 9, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000501', 10, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000502', 1, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000502', 2, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000502', 3, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000502', 4, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000502', 5, 1, 'INBOUND', 6, 6, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'tl_admin', '2026-09-30 10:00:00'),
+  ('1000302', 1, 1, 'INBOUND', 5, 5, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'hb_admin', '2026-10-09 10:00:00'),
+  ('1000302', 2, 1, 'INBOUND', 5, 5, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'hb_admin', '2026-10-09 10:00:00'),
+  ('1000601', 1, 1, 'INBOUND', 8, 8, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'admin01', '2026-10-14 10:00:00'),
+  ('1000601', 2, 1, 'INBOUND', 8, 8, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'admin01', '2026-10-14 10:00:00'),
+  ('1000125', 5, 2, 'ORDER', -1, 7, '20261006000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-06 10:00:00'),
+  ('1000401', 3, 2, 'ORDER', -1, 9, '20261006000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-06 10:00:00'),
+  ('1000502', 4, 2, 'ORDER', -1, 5, '20261009000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-09 11:07:00'),
+  ('1000403', 2, 2, 'ORDER', -1, 9, '20261009000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-09 11:07:00'),
+  ('1000202', 5, 2, 'ORDER', -1, 9, '20261014000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-14 12:14:00'),
+  ('1000402', 1, 2, 'ORDER', -1, 11, '20261018000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-18 13:21:00'),
+  ('1000302', 2, 2, 'ORDER', -1, 4, '20261023000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-23 14:28:00'),
+  ('1000126', 1, 2, 'ORDER', -2, 13, '20261030000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-30 15:35:00'),
+  ('1000124', 1, 4, 'ORDER', -1, 19, '20261030000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-30 15:35:00'),
+  ('1000126', 4, 2, 'ORDER', -1, 14, '20261104000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-04 16:42:00'),
+  ('1000403', 6, 2, 'ORDER', -1, 9, '20261108000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-08 17:49:00'),
+  ('1000601', 2, 2, 'ORDER', -1, 7, '20261108000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-08 17:49:00'),
+  ('1000501', 8, 2, 'ORDER', -1, 5, '20261113000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-13 18:56:00'),
+  ('1000123', 5, 2, 'ORDER', -1, 9, '20261117000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-17 19:03:00'),
+  ('1000202', 2, 2, 'ORDER', -1, 9, '20261126000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-26 10:10:00'),
+  ('1000401', 6, 2, 'ORDER', -1, 9, '20261126000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-26 10:10:00'),
+  ('1000601', 1, 2, 'ORDER', -1, 7, '20261129000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-29 11:17:00');
 
--- 상품 찜 (3행)
+-- 상품 찜 (14행)
 INSERT INTO product_like (member_id, product_code, liked_price, created_at) VALUES
   ('jiwoo01', '1000123', 398000, '2026-11-10 21:00:00'),
   ('minseo22', '1000123', 398000, '2026-11-18 23:10:00'),
-  ('minseo22', '1000301', 239000, '2026-10-20 22:00:00');
+  ('minseo22', '1000301', 239000, '2026-10-20 22:00:00'),
+  ('doha90', '1000302', 289000, '2026-11-01 21:00:00'),
+  ('doha90', '1000501', 239000, '2026-11-03 21:05:00'),
+  ('hyunwoo88', '1000125', 259000, '2026-11-05 21:10:00'),
+  ('yerink', '1000402', 169000, '2026-11-07 21:15:00'),
+  ('yerink', '1000301', 219000, '2026-11-09 21:20:00'),
+  ('seojun7', '1000502', 269000, '2026-11-11 21:25:00'),
+  ('haeun21', '1000402', 169000, '2026-11-13 21:30:00'),
+  ('sumin03', '1000202', 179000, '2026-11-15 21:35:00'),
+  ('sumin03', '1000601', 159000, '2026-11-17 21:40:00'),
+  ('minseo22', '1000501', 239000, '2026-11-19 21:45:00'),
+  ('jiwoo01', '1000125', 259000, '2026-11-21 21:50:00');
 
--- 장바구니 상품 (1행)
+-- 장바구니 상품 (4행)
 INSERT INTO cart_item (member_id, product_code, option_no, quantity, created_at) VALUES
-  ('minseo22', '1000123', 4, 1, '2026-11-29 22:45:00');
+  ('minseo22', '1000123', 4, 1, '2026-11-29 22:45:00'),
+  ('doha90', '1000501', 3, 1, '2026-11-28 23:00:00'),
+  ('yerink', '1000301', 1, 1, '2026-11-27 12:10:00'),
+  ('seojun7', '1000126', 4, 2, '2026-11-29 08:30:00');
 
--- 주문 배송지 (3행)
+-- 주문 배송지 (15행)
 INSERT INTO order_delivery (order_no, recipient_name, recipient_phone_enc, zipcode, address1, address2, delivery_request) VALUES
   ('20261120000001', '김지우', 'ENC(AES256:jiwoo01-phone)', '04779', '서울 성동구 왕십리로 50', '101동 1203호', '문 앞에 놓아 주세요'),
   ('20261125000001', '이민서', 'ENC(AES256:minseo22-phone)', '13529', '경기 성남시 분당구 판교역로 166', 'B동 702호', DEFAULT),
-  ('20261128000001', '박도윤', 'ENC(AES256:guest-phone)', '48058', '부산 해운대구 센텀중앙로 79', '1502호', '배송 전 연락 주세요');
+  ('20261128000001', '박도윤', 'ENC(AES256:guest-phone)', '48058', '부산 해운대구 센텀중앙로 79', '1502호', '배송 전 연락 주세요'),
+  ('20261006000001', '윤도하', 'ENC(AES256:doha90-phone)', '04524', '서울 중구 세종대로 110', '2001호', DEFAULT),
+  ('20261009000001', '정현우', 'ENC(AES256:hyunwoo88-phone)', '06035', '서울 강남구 도산대로 318', '5층', DEFAULT),
+  ('20261014000001', '박서준', 'ENC(AES256:seojun7-phone)', '35233', '대전 서구 대덕대로 241', '702호', DEFAULT),
+  ('20261018000001', '김예린', 'ENC(AES256:yerink-phone)', '21554', '인천 남동구 인하로 501', '1103호', DEFAULT),
+  ('20261023000001', '윤도하', 'ENC(AES256:doha90-phone)', '04524', '서울 중구 세종대로 110', '2001호', DEFAULT),
+  ('20261030000001', '최하은', 'ENC(AES256:haeun21-phone)', '61945', '광주 서구 상무중앙로 110', '305호', DEFAULT),
+  ('20261104000001', '정현우', 'ENC(AES256:hyunwoo88-phone)', '06035', '서울 강남구 도산대로 318', '5층', DEFAULT),
+  ('20261108000001', '박서준', 'ENC(AES256:seojun7-phone)', '35233', '대전 서구 대덕대로 241', '702호', DEFAULT),
+  ('20261113000001', '이민서', 'ENC(AES256:minseo22-phone)', '13529', '경기 성남시 분당구 판교역로 166', 'B동 702호', DEFAULT),
+  ('20261117000001', '윤도하', 'ENC(AES256:doha90-phone)', '04524', '서울 중구 세종대로 110', '2001호', DEFAULT),
+  ('20261126000001', '한수민', 'ENC(AES256:sumin03-phone)', '03187', '서울 종로구 종로 51', '17층', DEFAULT),
+  ('20261129000001', '최하은', 'ENC(AES256:haeun21-phone)', '61945', '광주 서구 상무중앙로 110', '305호', DEFAULT);
 
 -- 주문 배송지 변경 이력 (1행)
 INSERT INTO order_delivery_history (order_no, history_no, recipient_name, recipient_phone_enc, zipcode, address1, address2, delivery_request, actor_type, reason, created_at) VALUES
   ('20261120000001', 1, '김지우', 'ENC(AES256:jiwoo01-phone)', '06236', '서울 강남구 테헤란로 152', '12층', '경비실에 맡겨 주세요', 'CUSTOMER', '회사 대신 집으로 받기', '2026-11-20 16:00:00');
 
--- 주문 상세 상태 이력 (19행)
+-- 주문 상세 상태 이력 (95행)
 INSERT INTO order_item_history (order_no, item_no, history_no, prev_status, status, actor_type, reason, created_by, created_at) VALUES
   ('20261120000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-20 14:02:00'),
   ('20261120000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'an_admin', '2026-11-21 09:00:00'),
@@ -508,15 +1142,103 @@ INSERT INTO order_item_history (order_no, item_no, history_no, prev_status, stat
   ('20261125000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-27 12:00:00'),
   ('20261125000001', 1, 5, 'DELIVERED', 'RETURNED', 'SYSTEM', '반품·교환 신청 1 반품 완료', DEFAULT, '2026-11-30 15:10:00'),
   ('20261128000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-28 11:03:00'),
-  ('20261128000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ms_admin', '2026-11-29 10:00:00');
+  ('20261128000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ms_admin', '2026-11-29 10:00:00'),
+  ('20261006000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-06 10:00:40'),
+  ('20261006000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'an_admin', '2026-10-07 09:30:00'),
+  ('20261006000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-07 17:00:00'),
+  ('20261006000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-09 14:20:00'),
+  ('20261006000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-10-16 00:10:00'),
+  ('20261006000001', 2, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-06 10:00:40'),
+  ('20261006000001', 2, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ss_admin', '2026-10-07 09:30:00'),
+  ('20261006000001', 2, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-07 17:00:00'),
+  ('20261006000001', 2, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-09 14:20:00'),
+  ('20261006000001', 2, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-10-16 00:10:00'),
+  ('20261009000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-09 11:07:40'),
+  ('20261009000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'tl_admin', '2026-10-10 09:30:00'),
+  ('20261009000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-10 17:00:00'),
+  ('20261009000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-12 14:20:00'),
+  ('20261009000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-10-19 00:10:00'),
+  ('20261009000001', 2, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-09 11:07:40'),
+  ('20261009000001', 2, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ss_admin', '2026-10-10 09:30:00'),
+  ('20261009000001', 2, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-10 17:00:00'),
+  ('20261009000001', 2, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-12 14:20:00'),
+  ('20261009000001', 2, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-10-19 00:10:00'),
+  ('20261014000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-14 12:14:40'),
+  ('20261014000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ms_admin', '2026-10-15 09:30:00'),
+  ('20261014000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-15 17:00:00'),
+  ('20261014000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-17 14:20:00'),
+  ('20261014000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-10-24 00:10:00'),
+  ('20261018000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-18 13:21:40'),
+  ('20261018000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ss_admin', '2026-10-19 09:30:00'),
+  ('20261018000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-19 17:00:00'),
+  ('20261018000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-21 14:20:00'),
+  ('20261018000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-10-28 00:10:00'),
+  ('20261023000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-23 14:28:40'),
+  ('20261023000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'hb_admin', '2026-10-24 09:30:00'),
+  ('20261023000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-24 17:00:00'),
+  ('20261023000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-26 14:20:00'),
+  ('20261023000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-11-02 00:10:00'),
+  ('20261030000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-30 15:35:40'),
+  ('20261030000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'an_admin', '2026-10-31 09:30:00'),
+  ('20261030000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-31 17:00:00'),
+  ('20261030000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-02 14:20:00'),
+  ('20261030000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-11-09 00:10:00'),
+  ('20261030000001', 2, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-10-30 15:35:40'),
+  ('20261030000001', 2, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'an_admin', '2026-10-31 09:30:00'),
+  ('20261030000001', 2, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-10-31 17:00:00'),
+  ('20261030000001', 2, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-02 14:20:00'),
+  ('20261030000001', 2, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-11-09 00:10:00'),
+  ('20261104000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-04 16:42:40'),
+  ('20261104000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'an_admin', '2026-11-05 09:30:00'),
+  ('20261104000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-05 17:00:00'),
+  ('20261104000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-07 14:20:00'),
+  ('20261104000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-11-14 00:10:00'),
+  ('20261108000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-08 17:49:40'),
+  ('20261108000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ss_admin', '2026-11-09 09:30:00'),
+  ('20261108000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-09 17:00:00'),
+  ('20261108000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-11 14:20:00'),
+  ('20261108000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-11-18 00:10:00'),
+  ('20261108000001', 2, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-08 17:49:40'),
+  ('20261108000001', 2, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'admin01', '2026-11-09 09:30:00'),
+  ('20261108000001', 2, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-09 17:00:00'),
+  ('20261108000001', 2, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-11 14:20:00'),
+  ('20261108000001', 2, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', '배송 완료 후 구매 확정', DEFAULT, '2026-11-18 00:10:00'),
+  ('20261113000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-13 18:56:40'),
+  ('20261113000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'tl_admin', '2026-11-14 09:30:00'),
+  ('20261113000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-14 17:00:00'),
+  ('20261113000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-16 14:20:00'),
+  ('20261117000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-17 19:03:40'),
+  ('20261117000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'an_admin', '2026-11-18 09:30:00'),
+  ('20261117000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-18 17:00:00'),
+  ('20261117000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-20 14:20:00'),
+  ('20261126000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-26 10:10:40'),
+  ('20261126000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ms_admin', '2026-11-27 09:30:00'),
+  ('20261126000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-27 17:00:00'),
+  ('20261126000001', 2, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-26 10:10:40'),
+  ('20261126000001', 2, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'ss_admin', '2026-11-27 09:30:00'),
+  ('20261126000001', 2, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, DEFAULT, '2026-11-27 17:00:00'),
+  ('20261129000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, DEFAULT, '2026-11-29 11:17:40'),
+  ('20261129000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'admin01', '2026-11-30 09:30:00');
 
--- 주문 번호 채번 (3행)
+-- 주문 번호 채번 (15행)
 INSERT INTO order_no_counter (counter_date, last_no) VALUES
+  ('2026-10-06', 1),
+  ('2026-10-09', 1),
+  ('2026-10-14', 1),
+  ('2026-10-18', 1),
+  ('2026-10-23', 1),
+  ('2026-10-30', 1),
+  ('2026-11-04', 1),
+  ('2026-11-08', 1),
+  ('2026-11-13', 1),
+  ('2026-11-17', 1),
   ('2026-11-20', 1),
   ('2026-11-25', 1),
-  ('2026-11-28', 1);
+  ('2026-11-26', 1),
+  ('2026-11-28', 1),
+  ('2026-11-29', 1);
 
--- 주문 약관 동의 (7행)
+-- 주문 약관 동의 (31행)
 INSERT INTO order_terms_agreement (order_no, terms_type, version, ip_address) VALUES
   ('20261120000001', 'ORDER_PURCHASE', 1, '203.0.113.10'),
   ('20261120000001', 'ORDER_SELLER_PRIVACY', 1, '203.0.113.10'),
@@ -524,7 +1246,31 @@ INSERT INTO order_terms_agreement (order_no, terms_type, version, ip_address) VA
   ('20261125000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.24'),
   ('20261128000001', 'ORDER_PURCHASE', 1, '192.0.2.77'),
   ('20261128000001', 'ORDER_SELLER_PRIVACY', 1, '192.0.2.77'),
-  ('20261128000001', 'ORDER_GUEST_PRIVACY', 1, '192.0.2.77');
+  ('20261128000001', 'ORDER_GUEST_PRIVACY', 1, '192.0.2.77'),
+  ('20261006000001', 'ORDER_PURCHASE', 1, '198.51.100.60'),
+  ('20261006000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.60'),
+  ('20261009000001', 'ORDER_PURCHASE', 1, '198.51.100.61'),
+  ('20261009000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.61'),
+  ('20261014000001', 'ORDER_PURCHASE', 1, '198.51.100.62'),
+  ('20261014000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.62'),
+  ('20261018000001', 'ORDER_PURCHASE', 1, '198.51.100.63'),
+  ('20261018000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.63'),
+  ('20261023000001', 'ORDER_PURCHASE', 1, '198.51.100.64'),
+  ('20261023000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.64'),
+  ('20261030000001', 'ORDER_PURCHASE', 1, '198.51.100.65'),
+  ('20261030000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.65'),
+  ('20261104000001', 'ORDER_PURCHASE', 1, '198.51.100.66'),
+  ('20261104000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.66'),
+  ('20261108000001', 'ORDER_PURCHASE', 1, '198.51.100.67'),
+  ('20261108000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.67'),
+  ('20261113000001', 'ORDER_PURCHASE', 1, '198.51.100.68'),
+  ('20261113000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.68'),
+  ('20261117000001', 'ORDER_PURCHASE', 1, '198.51.100.69'),
+  ('20261117000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.69'),
+  ('20261126000001', 'ORDER_PURCHASE', 1, '198.51.100.70'),
+  ('20261126000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.70'),
+  ('20261129000001', 'ORDER_PURCHASE', 1, '198.51.100.71'),
+  ('20261129000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.71');
 
 -- 주문 취소 신청 상세 (1행)
 INSERT INTO order_cancel_request_item (order_no, cancel_request_no, item_no, brand_id, quantity) VALUES
@@ -537,18 +1283,25 @@ INSERT INTO order_cancel_request_history (order_no, cancel_request_no, history_n
   ('20261120000001', 1, 3, 'REFUND_COMPLETE', 'COMPLETED', 'COMPLETED', 'SYSTEM', DEFAULT, 2, '2026-11-20 20:10:05'),
   ('20261120000001', 1, 4, 'STOCK_RESTORE', 'COMPLETED', 'COMPLETED', 'SYSTEM', DEFAULT, 2, '2026-11-20 20:10:05');
 
--- 결제 카드 정보 (1행)
+-- 결제 카드 정보 (7행)
 INSERT INTO payment_card (order_no, payment_no, card_company_code, card_no_masked, installment_months, approval_no) VALUES
-  ('20261120000001', 1, 'SHINHAN', '5409-12**-****-3456', 3, '30012345');
+  ('20261120000001', 1, 'SHINHAN', '5409-12**-****-3456', 3, '30012345'),
+  ('20261006000001', 1, 'SHINHAN', '4000-00**-****-1000', 3, '30020000'),
+  ('20261009000001', 1, 'KB', '4037-03**-****-1091', 3, '30021311'),
+  ('20261023000001', 1, 'LOTTE', '4148-12**-****-1364', 0, '30025244'),
+  ('20261108000001', 1, 'KB', '4259-21**-****-1637', 0, '30029177'),
+  ('20261117000001', 1, 'SAMSUNG', '4333-27**-****-1819', 3, '30031799'),
+  ('20261129000001', 1, 'HANA', '4407-33**-****-2001', 0, '30034421');
 
 -- 결제 가상계좌 정보 (1행)
 INSERT INTO payment_vaccount (order_no, payment_no, bank_code, vaccount_no, deposit_due_at) VALUES
   ('20261125000001', 1, '004', '27990204123456', '2026-11-28 23:59:59');
 
--- 현금영수증 (2행)
+-- 현금영수증 (3행)
 INSERT INTO payment_cash_receipt (order_no, receipt_no, payment_no, cancel_payment_no, issue_type, usage_type, id_no_type, id_no_enc, receipt_amount, supply_amount, vat_amount, status, pg_receipt_key, nts_approval_no, receipt_url, issued_at) VALUES
   ('20261125000001', 1, 1, DEFAULT, 'ISSUE', 'INCOME_DEDUCTION', 'PHONE', 'ENC(AES256:minseo22-phone)', 219000, 199091, 19909, 'ISSUED', 'rcpt20261125183100a', 'N2611250001', 'https://receipt.example.com/r/20261125183100a', '2026-11-25 18:31:00'),
-  ('20261125000001', 2, 1, 2, 'CANCEL', 'INCOME_DEDUCTION', 'PHONE', 'ENC(AES256:minseo22-phone)', 214000, 194545, 19455, 'ISSUED', 'rcpt20261130150600b', 'N2611300002', 'https://receipt.example.com/r/20261130150600b', '2026-11-30 15:06:00');
+  ('20261125000001', 2, 1, 2, 'CANCEL', 'INCOME_DEDUCTION', 'PHONE', 'ENC(AES256:minseo22-phone)', 214000, 194545, 19455, 'ISSUED', 'rcpt20261130150600b', 'N2611300002', 'https://receipt.example.com/r/20261130150600b', '2026-11-30 15:06:00'),
+  ('20261104000001', 1, 1, DEFAULT, 'ISSUE', 'INCOME_DEDUCTION', 'PHONE', 'ENC(AES256:hyunwoo88-phone)', 79000, 71818, 7182, 'ISSUED', 'rcpt20261104000001', 'N2611040006', 'https://receipt.example.com/r/20261104000001', '2026-11-04 16:42:40');
 
 -- 택배사 (5행)
 INSERT INTO delivery_carrier (carrier_code, carrier_name, tracking_url, sort_order, created_by) VALUES
@@ -558,21 +1311,54 @@ INSERT INTO delivery_carrier (carrier_code, carrier_name, tracking_url, sort_ord
   ('POST', '우체국택배', 'https://tracker.example.com/post?invoice={invoice_no}', 4, 'admin01'),
   ('LOGEN', '로젠택배', 'https://tracker.example.com/logen?invoice={invoice_no}', 5, 'admin01');
 
--- 출고 (4행)
+-- 출고 (20행)
 INSERT INTO delivery_shipment (order_no, shipment_no, brand_id, status, carrier_code, invoice_no, planned_ship_date, invoiced_at, shipped_at, delivered_at, created_by, created_at) VALUES
   ('20261120000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '612345678901', DEFAULT, '2026-11-21 11:00:00', '2026-11-21 17:00:00', '2026-11-23 13:40:00', 'an_admin', '2026-11-21 09:00:00'),
   ('20261120000001', 2, 'mono-shoes', 'DELIVERED', 'HANJIN', '520987654321', DEFAULT, '2026-11-21 12:00:00', '2026-11-21 18:00:00', '2026-11-22 15:10:00', 'ms_admin', '2026-11-21 10:00:00'),
   ('20261125000001', 1, 'haru-bag', 'DELIVERED', 'LOTTE', '409876543210', DEFAULT, '2026-11-26 13:00:00', '2026-11-26 16:00:00', '2026-11-27 12:00:00', 'hb_admin', '2026-11-26 09:00:00'),
-  ('20261128000001', 1, 'mono-shoes', 'READY', DEFAULT, DEFAULT, '2026-12-02', DEFAULT, DEFAULT, DEFAULT, 'ms_admin', '2026-11-29 10:00:00');
+  ('20261128000001', 1, 'mono-shoes', 'READY', DEFAULT, DEFAULT, '2026-12-02', DEFAULT, DEFAULT, DEFAULT, 'ms_admin', '2026-11-29 10:00:00'),
+  ('20261006000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '600000000000', DEFAULT, '2026-10-07 13:00:00', '2026-10-07 17:00:00', '2026-10-09 14:20:00', 'an_admin', '2026-10-07 09:30:00'),
+  ('20261006000001', 2, 'sora-studio', 'DELIVERED', 'HANJIN', '600000000017', DEFAULT, '2026-10-07 13:00:00', '2026-10-07 17:00:00', '2026-10-09 14:20:00', 'ss_admin', '2026-10-07 09:30:00'),
+  ('20261009000001', 1, 'tread-lab', 'DELIVERED', 'HANJIN', '600001000003', DEFAULT, '2026-10-10 13:00:00', '2026-10-10 17:00:00', '2026-10-12 14:20:00', 'tl_admin', '2026-10-10 09:30:00'),
+  ('20261009000001', 2, 'sora-studio', 'DELIVERED', 'LOTTE', '600001000020', DEFAULT, '2026-10-10 13:00:00', '2026-10-10 17:00:00', '2026-10-12 14:20:00', 'ss_admin', '2026-10-10 09:30:00'),
+  ('20261014000001', 1, 'mono-shoes', 'DELIVERED', 'LOTTE', '600002000006', DEFAULT, '2026-10-15 13:00:00', '2026-10-15 17:00:00', '2026-10-17 14:20:00', 'ms_admin', '2026-10-15 09:30:00'),
+  ('20261018000001', 1, 'sora-studio', 'DELIVERED', 'POST', '600003000009', DEFAULT, '2026-10-19 13:00:00', '2026-10-19 17:00:00', '2026-10-21 14:20:00', 'ss_admin', '2026-10-19 09:30:00'),
+  ('20261023000001', 1, 'haru-bag', 'DELIVERED', 'LOGEN', '600004000012', DEFAULT, '2026-10-24 13:00:00', '2026-10-24 17:00:00', '2026-10-26 14:20:00', 'hb_admin', '2026-10-24 09:30:00'),
+  ('20261030000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '600005000015', DEFAULT, '2026-10-31 13:00:00', '2026-10-31 17:00:00', '2026-11-02 14:20:00', 'an_admin', '2026-10-31 09:30:00'),
+  ('20261104000001', 1, 'atelier-noon', 'DELIVERED', 'HANJIN', '600006000018', DEFAULT, '2026-11-05 13:00:00', '2026-11-05 17:00:00', '2026-11-07 14:20:00', 'an_admin', '2026-11-05 09:30:00'),
+  ('20261108000001', 1, 'sora-studio', 'DELIVERED', 'LOTTE', '600007000021', DEFAULT, '2026-11-09 13:00:00', '2026-11-09 17:00:00', '2026-11-11 14:20:00', 'ss_admin', '2026-11-09 09:30:00'),
+  ('20261108000001', 2, 'maison-pori', 'DELIVERED', 'POST', '600007000038', DEFAULT, '2026-11-09 13:00:00', '2026-11-09 17:00:00', '2026-11-11 14:20:00', 'admin01', '2026-11-09 09:30:00'),
+  ('20261113000001', 1, 'tread-lab', 'DELIVERED', 'POST', '600008000024', DEFAULT, '2026-11-14 13:00:00', '2026-11-14 17:00:00', '2026-11-16 14:20:00', 'tl_admin', '2026-11-14 09:30:00'),
+  ('20261117000001', 1, 'atelier-noon', 'DELIVERED', 'LOGEN', '600009000027', DEFAULT, '2026-11-18 13:00:00', '2026-11-18 17:00:00', '2026-11-20 14:20:00', 'an_admin', '2026-11-18 09:30:00'),
+  ('20261126000001', 1, 'mono-shoes', 'SHIPPING', 'CJ', '600010000030', DEFAULT, '2026-11-27 13:00:00', '2026-11-27 17:00:00', DEFAULT, 'ms_admin', '2026-11-27 09:30:00'),
+  ('20261126000001', 2, 'sora-studio', 'SHIPPING', 'HANJIN', '600010000047', DEFAULT, '2026-11-27 13:00:00', '2026-11-27 17:00:00', DEFAULT, 'ss_admin', '2026-11-27 09:30:00'),
+  ('20261129000001', 1, 'maison-pori', 'READY', DEFAULT, DEFAULT, '2026-12-01', DEFAULT, DEFAULT, DEFAULT, 'admin01', '2026-11-30 09:30:00');
 
--- 출고 상세 (4행)
+-- 출고 상세 (21행)
 INSERT INTO delivery_shipment_item (order_no, item_no, shipment_no, brand_id, quantity) VALUES
   ('20261120000001', 1, 1, 'atelier-noon', 1),
   ('20261120000001', 3, 2, 'mono-shoes', 1),
   ('20261125000001', 1, 1, 'haru-bag', 1),
-  ('20261128000001', 1, 1, 'mono-shoes', 1);
+  ('20261128000001', 1, 1, 'mono-shoes', 1),
+  ('20261006000001', 1, 1, 'atelier-noon', 1),
+  ('20261006000001', 2, 2, 'sora-studio', 1),
+  ('20261009000001', 1, 1, 'tread-lab', 1),
+  ('20261009000001', 2, 2, 'sora-studio', 1),
+  ('20261014000001', 1, 1, 'mono-shoes', 1),
+  ('20261018000001', 1, 1, 'sora-studio', 1),
+  ('20261023000001', 1, 1, 'haru-bag', 1),
+  ('20261030000001', 1, 1, 'atelier-noon', 2),
+  ('20261030000001', 2, 1, 'atelier-noon', 1),
+  ('20261104000001', 1, 1, 'atelier-noon', 1),
+  ('20261108000001', 1, 1, 'sora-studio', 1),
+  ('20261108000001', 2, 2, 'maison-pori', 1),
+  ('20261113000001', 1, 1, 'tread-lab', 1),
+  ('20261117000001', 1, 1, 'atelier-noon', 1),
+  ('20261126000001', 1, 1, 'mono-shoes', 1),
+  ('20261126000001', 2, 2, 'sora-studio', 1),
+  ('20261129000001', 1, 1, 'maison-pori', 1);
 
--- 배송 추적 이력 (8행)
+-- 배송 추적 이력 (51행)
 INSERT INTO delivery_tracking (order_no, shipment_no, tracking_no, event_type, event_location, event_message, event_at) VALUES
   ('20261120000001', 1, 1, 'PICKED_UP', '파주 집배점', '상품을 인수했습니다', '2026-11-21 17:00:00'),
   ('20261120000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-22 02:10:00'),
@@ -581,7 +1367,50 @@ INSERT INTO delivery_tracking (order_no, shipment_no, tracking_no, event_type, e
   ('20261120000001', 2, 1, 'PICKED_UP', '용인 집배점', DEFAULT, '2026-11-21 18:00:00'),
   ('20261120000001', 2, 2, 'DELIVERED', '성동 집배점', '배송 완료', '2026-11-22 15:10:00'),
   ('20261125000001', 1, 1, 'PICKED_UP', '영등포 집배점', DEFAULT, '2026-11-26 16:00:00'),
-  ('20261125000001', 1, 2, 'DELIVERED', '분당 집배점', '배송 완료', '2026-11-27 12:00:00');
+  ('20261125000001', 1, 2, 'DELIVERED', '분당 집배점', '배송 완료', '2026-11-27 12:00:00'),
+  ('20261006000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-10-07 17:00:00'),
+  ('20261006000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-10-08 02:00:00'),
+  ('20261006000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-10-09 14:20:00'),
+  ('20261006000001', 2, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-10-07 17:00:00'),
+  ('20261006000001', 2, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-10-08 02:00:00'),
+  ('20261006000001', 2, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-10-09 14:20:00'),
+  ('20261009000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-10-10 17:00:00'),
+  ('20261009000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-10-11 02:00:00'),
+  ('20261009000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-10-12 14:20:00'),
+  ('20261009000001', 2, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-10-10 17:00:00'),
+  ('20261009000001', 2, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-10-11 02:00:00'),
+  ('20261009000001', 2, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-10-12 14:20:00'),
+  ('20261014000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-10-15 17:00:00'),
+  ('20261014000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-10-16 02:00:00'),
+  ('20261014000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-10-17 14:20:00'),
+  ('20261018000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-10-19 17:00:00'),
+  ('20261018000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-10-20 02:00:00'),
+  ('20261018000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-10-21 14:20:00'),
+  ('20261023000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-10-24 17:00:00'),
+  ('20261023000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-10-25 02:00:00'),
+  ('20261023000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-10-26 14:20:00'),
+  ('20261030000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-10-31 17:00:00'),
+  ('20261030000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-01 02:00:00'),
+  ('20261030000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-02 14:20:00'),
+  ('20261104000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-05 17:00:00'),
+  ('20261104000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-06 02:00:00'),
+  ('20261104000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-07 14:20:00'),
+  ('20261108000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-09 17:00:00'),
+  ('20261108000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-10 02:00:00'),
+  ('20261108000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-11 14:20:00'),
+  ('20261108000001', 2, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-09 17:00:00'),
+  ('20261108000001', 2, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-10 02:00:00'),
+  ('20261108000001', 2, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-11 14:20:00'),
+  ('20261113000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-14 17:00:00'),
+  ('20261113000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-15 02:00:00'),
+  ('20261113000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-16 14:20:00'),
+  ('20261117000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-18 17:00:00'),
+  ('20261117000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-19 02:00:00'),
+  ('20261117000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-20 14:20:00'),
+  ('20261126000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-27 17:00:00'),
+  ('20261126000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-28 02:00:00'),
+  ('20261126000001', 2, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-27 17:00:00'),
+  ('20261126000001', 2, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-28 02:00:00');
 
 -- 반품·교환 회수 정보 (1행)
 INSERT INTO delivery_claim_pickup (order_no, claim_no, pickup_method, pickup_name, pickup_phone_enc, pickup_zipcode, pickup_address1, pickup_address2, carrier_code, invoice_no) VALUES
@@ -619,35 +1448,74 @@ INSERT INTO order_item_coupon (order_no, item_no, use_no, discount_amount, brand
   ('20261120000001', 2, 1, 1486, 0),
   ('20261120000001', 3, 1, 2537, 0);
 
--- 회원 포인트 (2행)
+-- 회원 포인트 (9행)
 INSERT INTO member_point (member_id, point_balance) VALUES
   ('jiwoo01', 13004),
-  ('minseo22', 0);
+  ('minseo22', 0),
+  ('doha90', 13740),
+  ('hyunwoo88', 7155),
+  ('seojun7', 4670),
+  ('yerink', 845),
+  ('haeun21', 1285),
+  ('minjae5', 0),
+  ('sumin03', 0);
 
--- 포인트 내역 (5행)
+-- 포인트 내역 (17행)
 INSERT INTO member_point_history (member_id, history_no, change_type, change_point, after_point_balance, remaining_point, expires_at, order_no, item_no, reason, created_by, created_at) VALUES
   ('jiwoo01', 1, 'EARN_EVENT', 10000, 10000, 7445, '2027-10-01 00:00:00', DEFAULT, DEFAULT, '가을 첫 구매 이벤트', 'admin01', '2026-10-01 10:00:00'),
   ('jiwoo01', 2, 'USE', -3000, 7000, DEFAULT, DEFAULT, '20261120000001', DEFAULT, DEFAULT, DEFAULT, '2026-11-20 14:00:00'),
   ('jiwoo01', 3, 'USE_CANCEL', 445, 7445, DEFAULT, DEFAULT, '20261120000001', 2, '니트 부분 취소 포인트 환원', DEFAULT, '2026-11-20 20:10:05'),
   ('jiwoo01', 4, 'EARN_ORDER', 3902, 11347, 3902, '2027-11-30 09:20:00', '20261120000001', 1, DEFAULT, DEFAULT, '2026-11-30 09:20:00'),
-  ('jiwoo01', 5, 'EARN_ORDER', 1657, 13004, 1657, '2027-11-30 09:20:00', '20261120000001', 3, DEFAULT, DEFAULT, '2026-11-30 09:20:00');
+  ('jiwoo01', 5, 'EARN_ORDER', 1657, 13004, 1657, '2027-11-30 09:20:00', '20261120000001', 3, DEFAULT, DEFAULT, '2026-11-30 09:20:00'),
+  ('doha90', 1, 'EARN_ORDER', 5180, 5180, 5180, '2027-10-16 00:10:00', '20261006000001', 1, DEFAULT, DEFAULT, '2026-10-16 00:10:00'),
+  ('doha90', 2, 'EARN_ORDER', 2780, 7960, 2780, '2027-10-16 00:10:00', '20261006000001', 2, DEFAULT, DEFAULT, '2026-10-16 00:10:00'),
+  ('hyunwoo88', 1, 'EARN_ORDER', 4035, 4035, 4035, '2027-10-19 00:10:00', '20261009000001', 1, DEFAULT, DEFAULT, '2026-10-19 00:10:00'),
+  ('hyunwoo88', 2, 'EARN_ORDER', 1935, 5970, 1935, '2027-10-19 00:10:00', '20261009000001', 2, DEFAULT, DEFAULT, '2026-10-19 00:10:00'),
+  ('seojun7', 1, 'EARN_ORDER', 1790, 1790, 1790, '2027-10-24 00:10:00', '20261014000001', 1, DEFAULT, DEFAULT, '2026-10-24 00:10:00'),
+  ('yerink', 1, 'EARN_ORDER', 845, 845, 845, '2027-10-28 00:10:00', '20261018000001', 1, DEFAULT, DEFAULT, '2026-10-28 00:10:00'),
+  ('doha90', 3, 'EARN_ORDER', 5780, 13740, 5780, '2027-11-02 00:10:00', '20261023000001', 1, DEFAULT, DEFAULT, '2026-11-02 00:10:00'),
+  ('haeun21', 1, 'EARN_ORDER', 790, 790, 790, '2027-11-09 00:10:00', '20261030000001', 1, DEFAULT, DEFAULT, '2026-11-09 00:10:00'),
+  ('haeun21', 2, 'EARN_ORDER', 495, 1285, 495, '2027-11-09 00:10:00', '20261030000001', 2, DEFAULT, DEFAULT, '2026-11-09 00:10:00'),
+  ('hyunwoo88', 3, 'EARN_ORDER', 1185, 7155, 1185, '2027-11-14 00:10:00', '20261104000001', 1, DEFAULT, DEFAULT, '2026-11-14 00:10:00'),
+  ('seojun7', 2, 'EARN_ORDER', 1290, 3080, 1290, '2027-11-18 00:10:00', '20261108000001', 1, DEFAULT, DEFAULT, '2026-11-18 00:10:00'),
+  ('seojun7', 3, 'EARN_ORDER', 1590, 4670, 1590, '2027-11-18 00:10:00', '20261108000001', 2, DEFAULT, DEFAULT, '2026-11-18 00:10:00');
 
--- 상품 리뷰 (2행)
+-- 상품 리뷰 (11행)
 INSERT INTO product_review (order_no, item_no, member_id, product_code, rating, content, size_fit_type, width_fit_type, height_cm, weight_kg, top_size, bottom_size, shoe_size_mm, is_body_public, is_photo_review, helpful_count, status, created_at) VALUES
-  ('20261120000001', 1, 'jiwoo01', '1000123', 5, '어깨선이 예쁘게 떨어지고 생각보다 가벼워요. 평소 S인데 M도 여유 있게 맞아요.', 'TRUE_TO_SIZE', DEFAULT, 165, 52, 'S', '26', DEFAULT, 'Y', 'Y', 1, 'ACTIVE', '2026-11-30 10:00:00'),
-  ('20261120000001', 3, 'jiwoo01', '1000201', 4, '가죽이 부드러운데 반 치수 작게 나왔어요.', 'SMALL', 'NORMAL', DEFAULT, DEFAULT, DEFAULT, DEFAULT, 240, 'N', 'N', 0, 'ACTIVE', '2026-11-30 10:05:00');
+  ('20261120000001', 1, 'jiwoo01', '1000123', 5, '어깨선이 예쁘게 떨어지고 생각보다 가벼워요. 평소 S인데 M도 여유 있게 맞아요.', 'TRUE_TO_SIZE', DEFAULT, 165, 52, 'S', '26', DEFAULT, 'Y', 'Y', 2, 'ACTIVE', '2026-11-30 10:00:00'),
+  ('20261120000001', 3, 'jiwoo01', '1000201', 4, '가죽이 부드러운데 반 치수 작게 나왔어요.', 'SMALL', 'NORMAL', DEFAULT, DEFAULT, DEFAULT, DEFAULT, 240, 'N', 'N', 0, 'ACTIVE', '2026-11-30 10:05:00'),
+  ('20261006000001', 1, 'doha90', '1000125', 5, '어깨 핏이 정확하고 소재가 탄탄해요.', 'TRUE_TO_SIZE', DEFAULT, 168, 55, 'M', '27', 240, 'Y', 'Y', 2, 'ACTIVE', '2026-10-17 00:10:00'),
+  ('20261006000001', 2, 'doha90', '1000401', 4, '허리가 조금 커서 벨트와 입어요.', 'LARGE', DEFAULT, 168, 55, 'M', '27', 240, 'Y', 'N', 0, 'ACTIVE', '2026-10-17 00:10:00'),
+  ('20261009000001', 1, 'hyunwoo88', '1000502', 5, '길들이기 전인데도 편해요.', 'TRUE_TO_SIZE', 'NORMAL', 178, 72, 'L', '32', 270, 'Y', 'Y', 0, 'ACTIVE', '2026-10-20 00:10:00'),
+  ('20261014000001', 1, 'seojun7', '1000202', 4, '반 치수 크게 사세요.', 'SMALL', 'NORMAL', 181, 75, 'XL', '34', 275, 'Y', 'N', 0, 'ACTIVE', '2026-10-25 00:10:00'),
+  ('20261018000001', 1, 'yerink', '1000402', 5, '셔링 덕분에 체형 커버가 잘 돼요.', 'TRUE_TO_SIZE', DEFAULT, 162, 48, 'S', '25', 230, 'N', 'Y', 1, 'ACTIVE', '2026-10-29 00:10:00'),
+  ('20261030000001', 1, 'haeun21', '1000126', 3, '오버핏이라 생각보다 많이 커요.', 'LARGE', DEFAULT, 158, DEFAULT, 'S', '26', 235, 'N', 'N', 0, 'ACTIVE', '2026-11-10 00:10:00'),
+  ('20261030000001', 2, 'haeun21', '1000124', 5, '포근하고 보풀이 적어요.', 'TRUE_TO_SIZE', DEFAULT, 158, DEFAULT, 'S', '26', 235, 'N', 'Y', 0, 'ACTIVE', '2026-11-10 00:10:00'),
+  ('20261108000001', 1, 'seojun7', '1000403', 4, '기장 수선 없이 딱 맞아요.', 'TRUE_TO_SIZE', DEFAULT, 181, 75, 'XL', '34', 275, 'Y', 'N', 0, 'ACTIVE', '2026-11-19 00:10:00'),
+  ('20261108000001', 2, 'seojun7', '1000601', 5, '수납이 넉넉해요.', DEFAULT, DEFAULT, 181, 75, 'XL', '34', 275, 'Y', 'Y', 0, 'ACTIVE', '2026-11-19 00:10:00');
 
--- 리뷰 사진 (1행)
+-- 리뷰 사진 (6행)
 INSERT INTO product_review_image (order_no, item_no, image_no, image_url, sort_order) VALUES
-  ('20261120000001', 1, 1, 'https://cdn.example.com/review/20261120000001-1-1.jpg', 1);
+  ('20261120000001', 1, 1, 'https://cdn.example.com/review/20261120000001-1-1.jpg', 1),
+  ('20261006000001', 1, 1, 'https://cdn.example.com/review/20261006000001-1-1.jpg', 1),
+  ('20261009000001', 1, 1, 'https://cdn.example.com/review/20261009000001-1-1.jpg', 1),
+  ('20261018000001', 1, 1, 'https://cdn.example.com/review/20261018000001-1-1.jpg', 1),
+  ('20261030000001', 2, 1, 'https://cdn.example.com/review/20261030000001-2-1.jpg', 1),
+  ('20261108000001', 2, 1, 'https://cdn.example.com/review/20261108000001-2-1.jpg', 1);
 
--- 리뷰 브랜드 답글 (1행)
+-- 리뷰 브랜드 답글 (3행)
 INSERT INTO product_review_reply (order_no, item_no, reply_content, created_by, created_at) VALUES
-  ('20261120000001', 1, '따뜻한 후기 감사합니다. 겨울 내내 잘 입어 주세요!', 'an_admin', '2026-11-30 14:00:00');
+  ('20261120000001', 1, '따뜻한 후기 감사합니다. 겨울 내내 잘 입어 주세요!', 'an_admin', '2026-11-30 14:00:00'),
+  ('20261006000001', 1, '정성스러운 후기 감사합니다. 재킷과 슬랙스 셋업으로도 추천드려요!', 'an_admin', '2026-10-18 10:00:00'),
+  ('20261030000001', 1, '오버핏 설계라 평소보다 한 치수 작게 고르시면 좋아요. 사이즈 안내를 보강할게요.', 'an_admin', '2026-11-11 11:00:00');
 
--- 리뷰 도움돼요 (1행)
+-- 리뷰 도움돼요 (5행)
 INSERT INTO product_review_helpful (order_no, item_no, member_id, created_at) VALUES
-  ('20261120000001', 1, 'minseo22', '2026-11-30 21:00:00');
+  ('20261120000001', 1, 'minseo22', '2026-11-30 21:00:00'),
+  ('20261006000001', 1, 'hyunwoo88', '2026-11-25 20:00:00'),
+  ('20261006000001', 1, 'yerink', '2026-11-25 20:00:00'),
+  ('20261018000001', 1, 'haeun21', '2026-11-25 20:00:00'),
+  ('20261120000001', 1, 'doha90', '2026-11-25 20:00:00');
 
 -- 공통 코드 그룹 (66행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active) VALUES
