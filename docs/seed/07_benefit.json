@@ -1,0 +1,36 @@
+{
+  "_설명": "혜택 영역 기초 데이터. 쿠폰 3종(플랫폼 장바구니 쿠폰·브랜드 상품 쿠폰·등급 자동 쿠폰), 회원 쿠폰, 주문 1의 쿠폰 사용·상품 줄 배분(10,000원을 금액 비율로), jiwoo01 포인트 내역(이벤트 적립 → 주문 사용 → 부분 취소 환원 → 구매 확정 적립)",
+  "tables": {
+    "coupon": [
+      { "coupon_code": "CP2026110001", "coupon_name": "11월 장바구니 10,000원 할인", "coupon_type": "CART", "discount_type": "AMOUNT", "discount_value": 10000, "min_order_amount": 100000, "burden_type": "PLATFORM", "brand_burden_rate": 0, "issue_type": "DOWNLOAD", "issue_limit_count": 1000, "issued_count": 1, "per_member_limit": 1, "issue_start_at": "2026-11-01 00:00:00", "issue_end_at": "2026-11-30 23:59:59", "valid_end_at": "2026-12-07 23:59:59", "status": "ACTIVE", "created_by": "admin01" },
+      { "coupon_code": "CP2026110002", "brand_id": "haru-bag", "coupon_name": "하루 백 가방 10% 할인", "coupon_type": "PRODUCT", "discount_type": "RATE", "discount_value": 10, "max_discount_amount": 30000, "min_order_amount": 0, "burden_type": "BRAND", "brand_burden_rate": 100, "issue_type": "DOWNLOAD", "issued_count": 0, "per_member_limit": 1, "issue_start_at": "2026-11-15 00:00:00", "issue_end_at": "2026-12-15 23:59:59", "valid_days": 14, "status": "ACTIVE", "created_by": "hb_admin" },
+      { "coupon_code": "CP2026110003", "coupon_name": "BLUE 등급 3,000원 쿠폰", "coupon_type": "CART", "discount_type": "AMOUNT", "discount_value": 3000, "min_order_amount": 30000, "burden_type": "PLATFORM", "brand_burden_rate": 0, "issue_type": "AUTO", "auto_issue_type": "GRADE", "grade_code": "BLUE", "issued_count": 1, "per_member_limit": 1, "issue_start_at": "2026-11-01 00:00:00", "valid_days": 30, "status": "ACTIVE", "created_by": "admin01" }
+    ],
+    "coupon_target": [
+      { "coupon_code": "CP2026110002", "target_no": 1, "category_code": "BAG", "is_excluded": "N" }
+    ],
+    "member_coupon": [
+      { "member_id": "jiwoo01", "member_coupon_no": 1, "coupon_code": "CP2026110001", "expires_at": "2026-12-07 23:59:59", "status": "USED", "used_at": "2026-11-20 14:00:00", "created_at": "2026-11-18 20:00:00" },
+      { "member_id": "jiwoo01", "member_coupon_no": 2, "coupon_code": "CP2026110003", "expires_at": "2026-12-01 00:00:00", "status": "ACTIVE", "created_at": "2026-11-01 00:00:00" }
+    ],
+    "order_coupon": [
+      { "order_no": "20261120000001", "use_no": 1, "member_id": "jiwoo01", "member_coupon_no": 1, "discount_amount": 10000, "brand_burden_amount": 0, "created_at": "2026-11-20 14:00:00" }
+    ],
+    "order_item_coupon": [
+      { "order_no": "20261120000001", "item_no": 1, "use_no": 1, "discount_amount": 5977, "brand_burden_amount": 0 },
+      { "order_no": "20261120000001", "item_no": 2, "use_no": 1, "discount_amount": 1486, "brand_burden_amount": 0 },
+      { "order_no": "20261120000001", "item_no": 3, "use_no": 1, "discount_amount": 2537, "brand_burden_amount": 0 }
+    ],
+    "member_point": [
+      { "member_id": "jiwoo01", "point_balance": 13004 },
+      { "member_id": "minseo22", "point_balance": 0 }
+    ],
+    "member_point_history": [
+      { "member_id": "jiwoo01", "history_no": 1, "change_type": "EARN_EVENT", "change_point": 10000, "after_point_balance": 10000, "remaining_point": 7445, "expires_at": "2027-10-01 00:00:00", "reason": "가을 첫 구매 이벤트", "created_by": "admin01", "created_at": "2026-10-01 10:00:00" },
+      { "member_id": "jiwoo01", "history_no": 2, "change_type": "USE", "change_point": -3000, "after_point_balance": 7000, "order_no": "20261120000001", "created_at": "2026-11-20 14:00:00" },
+      { "member_id": "jiwoo01", "history_no": 3, "change_type": "USE_CANCEL", "change_point": 445, "after_point_balance": 7445, "order_no": "20261120000001", "item_no": 2, "reason": "니트 부분 취소 포인트 환원", "created_at": "2026-11-20 20:10:05" },
+      { "member_id": "jiwoo01", "history_no": 4, "change_type": "EARN_ORDER", "change_point": 3902, "after_point_balance": 11347, "remaining_point": 3902, "expires_at": "2027-11-30 09:20:00", "order_no": "20261120000001", "item_no": 1, "created_at": "2026-11-30 09:20:00" },
+      { "member_id": "jiwoo01", "history_no": 5, "change_type": "EARN_ORDER", "change_point": 1657, "after_point_balance": 13004, "remaining_point": 1657, "expires_at": "2027-11-30 09:20:00", "order_no": "20261120000001", "item_no": 3, "created_at": "2026-11-30 09:20:00" }
+    ]
+  }
+}

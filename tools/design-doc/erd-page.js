@@ -6,6 +6,8 @@
 const fs = require('fs');
 const path = require('path');
 const { ROOT, esc, noteOf, logicalOf, areaSvg, load, initViz, erSvg, dotSvg, AUDIT, isAdminAudit, groupDesc, AREAS, areaOf } = require('./lib');
+const { buildCodes } = require('./codes');
+const { loadSeed, check: checkSeed } = require('./seed');
 
 const EDIT = process.argv.includes('--edit'); // 편집 버튼은 로컬 편집 모드에서만 (공개 페이지에는 넣지 않음)
 const args = process.argv.slice(2).filter((a) => a !== '--edit');
@@ -110,52 +112,21 @@ function overallSvg() {
     .replace(/<title>ALL<\/title>/, '');
 }
 
-// ---------- 코드 사전 (공통 코드) ----------
-// 그룹 목록·이름은 docs/common-code.json, 코드 값은 컬럼 note의 값 목록(A/B/C)과 끝의 '공통 코드 {그룹}' 표시에서 읽는다.
-// 코드 이름은 note 괄호 '(가/나/다)'에서, 없으면 json의 names. 어긋나면 페이지를 만들지 않고 멈춘다.
-const CODE_TAG = /\.?\s*공통 코드 ([A-Z0-9_]+)$/;
-function parseCodeList(note) {
-  const m = note.match(/([A-Z0-9][A-Z0-9_]*(?:\/[A-Z0-9][A-Z0-9_]*)+)(?:\s*\(([^)]*)\))?/);
-  if (!m) return [];
-  const codes = m[1].split('/');
-  const parts = m[2] ? m[2].split(/\s*\/\s*/) : [];
-  const labels = parts.length === codes.length ? parts.map((p) => p.replace(/:.*$/, '').trim()) : [];
-  return codes.map((code, i) => ({ code, name: labels[i] || '' }));
+// ---------- 코드 사전 (공통 코드, codes.js) ----------
+function buildCodePage() {
+  const r = buildCodes(S);
+  if (!r) return null;
+  if (r.errs.length) { console.error('공통 코드 오류:\n  ' + r.errs.join('\n  ')); process.exit(1); }
+  return r.groups;
 }
-function buildCodes() {
-  const f = path.join(ROOT, 'docs', 'common-code.json');
-  if (!fs.existsSync(f)) return null;
-  const def = JSON.parse(fs.readFileSync(f, 'utf8')).groups;
-  const cols = {};
-  S.tables.forEach((t) => t.fields.forEach((c) => {
-    const m = noteOf(c.note).match(CODE_TAG);
-    if (m) (cols[m[1]] = cols[m[1]] || []).push({ t: t.name, c: c.name, note: noteOf(c.note) });
-  }));
-  const errs = [];
-  Object.keys(cols).forEach((g) => { if (!def.some((d) => d.code === g)) errs.push(`common-code.json에 없는 그룹: ${g}`); });
-  const groups = def.map((d) => {
-    const used = cols[d.code] || [];
-    if (!used.length) errs.push(`어느 컬럼도 쓰지 않는 그룹: ${d.code}`);
-    let codes = [];
-    if (!d.external) {
-      used.forEach((u) => parseCodeList(u.note).forEach((v) => {
-        const o = codes.find((x) => x.code === v.code);
-        if (!o) codes.push({ ...v });
-        else if (!o.name && v.name) o.name = v.name;
-      }));
-      if (d.names) {
-        const keys = Object.keys(d.names);
-        const miss = codes.filter((c) => !keys.includes(c.code)).map((c) => c.code);
-        const extra = keys.filter((k) => !codes.some((c) => c.code === k));
-        if (miss.length || extra.length) errs.push(`${d.code}: names와 note 값 목록이 다름 (note에만 ${miss.join(',') || '-'} / names에만 ${extra.join(',') || '-'})`);
-        codes = keys.map((k) => ({ code: k, name: d.names[k] }));
-      }
-      codes.forEach((c) => { if (!c.name) errs.push(`${d.code}.${c.code}: 코드 이름 없음 (note 괄호나 names에 추가)`); });
-    }
-    return { code: d.code, name: d.name, external: d.external || '', codes, cols: used.map((u) => `${u.t}.${u.c}`) };
-  });
-  if (errs.length) { console.error('공통 코드 오류:\n  ' + errs.join('\n  ')); process.exit(1); }
-  return groups;
+
+// ---------- 기초 데이터 (seed.js): docs/seed/*.json + 공통 코드. 검사에 실패하면 페이지를 만들지 않음 ----------
+function buildSeedPage() {
+  const { seed, files, errs } = loadSeed(ctx);
+  if (!files.length) return null;
+  const all = [...errs, ...checkSeed(ctx, seed)];
+  if (all.length) { console.error(`기초 데이터 오류 ${all.length}개:\n  ` + all.join('\n  ')); process.exit(1); }
+  return seed;
 }
 
 async function main() {
@@ -210,7 +181,8 @@ async function main() {
     svgs.push(`<template id="svg-${key}">${clean}</template>`);
   });
   S.tables.forEach((t) => (data.tables[t.name] = tableData(t)));
-  data.codes = buildCodes();
+  data.codes = buildCodePage();
+  data.seed = buildSeedPage();
   svgs.push(`<template id="svg-__all">${overallSvg()}</template>`);
 
   // 영역 포인트 색(--s1…)은 화면에 나오는 영역 순서대로 lib.AREAS 색을 넣는다 (erd.css의 고정값을 덮어씀)
@@ -244,6 +216,7 @@ async function main() {
   <a class="brand" href="#" aria-label="개요로 이동"><span>Fashion Mall</span><small>ERD</small></a>
   ${EDIT ? '<span class="ed-mode" title="저장하면 docs/erd.dbml이 바로 바뀝니다. 커밋·푸시는 따로">편집 모드</span>' : ''}
   <span class="meta">MySQL 8.0 · 테이블 ${data.counts.tables} · 관계 ${data.counts.refs}</span>
+  ${data.seed ? '<a class="icon-btn codes-btn" id="seedBtn" href="#seed" title="기준표와 예시 데이터 (docs/sql/seed.sql과 같은 내용)">기초 데이터</a>' : ''}
   ${data.codes ? '<a class="icon-btn codes-btn" id="codesBtn" href="#codes" title="상태·유형 코드와 화면 표시 이름 (공통 코드)">코드 사전</a>' : ''}
   <div class="search">
     <input id="q" type="search" placeholder="테이블·컬럼 검색 (예: 옵션, 재고, 소재)" autocomplete="off" aria-label="테이블·컬럼 검색">

@@ -1,0 +1,81 @@
+{
+  "_설명": "주문 영역 예시 데이터. 주문 1(jiwoo01: 코트·니트·스니커즈, 장바구니 쿠폰 10,000원 + 포인트 3,000원, 니트만 출고 전 부분 취소), 주문 2(minseo22: 숄더백 가상계좌, 배송 후 반품), 주문 3(비회원: 스니커즈 간편결제, 첫 시도 실패 후 성공)",
+  "tables": {
+    "cart_item": [
+      { "member_id": "minseo22", "product_code": "1000123", "option_no": 4, "quantity": 1, "created_at": "2026-11-29 22:45:00" }
+    ],
+    "orders": [
+      { "order_no": "20261120000001", "order_sheet_key": "6f1c2a9e-3b7d-4c11-9a52-0d8e4f7b2c10", "member_id": "jiwoo01", "order_type": "NORMAL", "order_channel": "PC_WEB", "orderer_name": "김지우", "orderer_phone_enc": "ENC(AES256:jiwoo01-phone)", "orderer_phone_hash": "hmac-phone-jiwoo01", "orderer_email": "jiwoo01@example.com", "product_amount": 666000, "discount_amount": 10000, "point_amount": 3000, "shipping_fee": 0, "pay_amount": 653000, "status": "PAID", "paid_at": "2026-11-20 14:02:00", "created_at": "2026-11-20 14:00:00" },
+      { "order_no": "20261125000001", "order_sheet_key": "a83d51f0-7e2c-4b9a-8d14-5c6f0e9b3a27", "member_id": "minseo22", "order_type": "NORMAL", "order_channel": "APP_IOS", "orderer_name": "이민서", "orderer_phone_enc": "ENC(AES256:minseo22-phone)", "orderer_phone_hash": "hmac-phone-minseo22", "orderer_email": "minseo22@example.com", "product_amount": 219000, "discount_amount": 0, "point_amount": 0, "shipping_fee": 0, "pay_amount": 219000, "status": "PAID", "paid_at": "2026-11-25 18:30:00", "created_at": "2026-11-25 09:30:00" },
+      { "order_no": "20261128000001", "order_sheet_key": "d2e7b6c4-1f3a-4e58-b9c0-7a1d2e3f4b56", "guest_password_hash": "$2b$10$GuestOrderPasswordHashOnlyForSeedData000000000000000", "order_type": "NORMAL", "order_channel": "MOBILE_WEB", "orderer_name": "박도윤", "orderer_phone_enc": "ENC(AES256:guest-phone)", "orderer_phone_hash": "hmac-phone-guest-doyun", "orderer_email": "doyun@example.com", "orderer_verified_at": "2026-11-28 10:58:00", "product_amount": 169000, "discount_amount": 0, "point_amount": 0, "shipping_fee": 0, "pay_amount": 169000, "status": "PAID", "paid_at": "2026-11-28 11:03:00", "created_at": "2026-11-28 11:00:00" }
+    ],
+    "order_brand": [
+      { "order_no": "20261120000001", "brand_id": "atelier-noon", "product_amount": 497000, "shipping_fee": 0, "extra_shipping_fee": 0 },
+      { "order_no": "20261120000001", "brand_id": "mono-shoes", "product_amount": 169000, "shipping_fee": 0, "extra_shipping_fee": 0 },
+      { "order_no": "20261125000001", "brand_id": "haru-bag", "product_amount": 219000, "shipping_fee": 0, "extra_shipping_fee": 0 },
+      { "order_no": "20261128000001", "brand_id": "mono-shoes", "product_amount": 169000, "shipping_fee": 0, "extra_shipping_fee": 0 }
+    ],
+    "order_item": [
+      { "order_no": "20261120000001", "item_no": 1, "brand_id": "atelier-noon", "product_code": "1000123", "option_no": 2, "product_name": "울 캐시미어 핸드메이드 코트", "brand_color_name": "블랙", "size_label": "M", "list_price": 498000, "sale_price": 398000, "extra_price": 0, "quantity": 1, "discount_amount": 5977, "point_amount": 1794, "earn_point": 3902, "status": "CONFIRMED", "confirmed_at": "2026-11-30 09:20:00" },
+      { "order_no": "20261120000001", "item_no": 2, "brand_id": "atelier-noon", "product_code": "1000124", "option_no": 1, "product_name": "라운드넥 울 니트", "brand_color_name": "아이보리", "size_label": "FREE", "list_price": 129000, "sale_price": 99000, "extra_price": 0, "quantity": 1, "discount_amount": 1486, "point_amount": 445, "earn_point": 970, "status": "CANCELLED" },
+      { "order_no": "20261120000001", "item_no": 3, "brand_id": "mono-shoes", "product_code": "1000201", "option_no": 2, "product_name": "레더 로우탑 스니커즈", "brand_color_name": "퓨어 화이트", "size_label": "240", "list_price": 189000, "sale_price": 169000, "extra_price": 0, "quantity": 1, "discount_amount": 2537, "point_amount": 761, "earn_point": 1657, "status": "CONFIRMED", "confirmed_at": "2026-11-30 09:20:00" },
+      { "order_no": "20261125000001", "item_no": 1, "brand_id": "haru-bag", "product_code": "1000301", "option_no": 1, "product_name": "카프스킨 미니 숄더백", "brand_color_name": "블랙", "size_label": "FREE", "list_price": 259000, "sale_price": 219000, "extra_price": 0, "quantity": 1, "discount_amount": 0, "point_amount": 0, "earn_point": 1095, "status": "RETURNED" },
+      { "order_no": "20261128000001", "item_no": 1, "brand_id": "mono-shoes", "product_code": "1000201", "option_no": 1, "product_name": "레더 로우탑 스니커즈", "brand_color_name": "퓨어 화이트", "size_label": "230", "list_price": 189000, "sale_price": 169000, "extra_price": 0, "quantity": 1, "discount_amount": 0, "point_amount": 0, "earn_point": 0, "status": "PREPARING" }
+    ],
+    "order_delivery": [
+      { "order_no": "20261120000001", "recipient_name": "김지우", "recipient_phone_enc": "ENC(AES256:jiwoo01-phone)", "zipcode": "04779", "address1": "서울 성동구 왕십리로 50", "address2": "101동 1203호", "delivery_request": "문 앞에 놓아 주세요" },
+      { "order_no": "20261125000001", "recipient_name": "이민서", "recipient_phone_enc": "ENC(AES256:minseo22-phone)", "zipcode": "13529", "address1": "경기 성남시 분당구 판교역로 166", "address2": "B동 702호" },
+      { "order_no": "20261128000001", "recipient_name": "박도윤", "recipient_phone_enc": "ENC(AES256:guest-phone)", "zipcode": "48058", "address1": "부산 해운대구 센텀중앙로 79", "address2": "1502호", "delivery_request": "배송 전 연락 주세요" }
+    ],
+    "order_delivery_history": [
+      { "order_no": "20261120000001", "history_no": 1, "recipient_name": "김지우", "recipient_phone_enc": "ENC(AES256:jiwoo01-phone)", "zipcode": "06236", "address1": "서울 강남구 테헤란로 152", "address2": "12층", "delivery_request": "경비실에 맡겨 주세요", "actor_type": "CUSTOMER", "reason": "회사 대신 집으로 받기", "created_at": "2026-11-20 16:00:00" }
+    ],
+    "order_item_history": [
+      { "order_no": "20261120000001", "item_no": 1, "history_no": 1, "status": "ORDERED", "actor_type": "CUSTOMER", "created_at": "2026-11-20 14:02:00" },
+      { "order_no": "20261120000001", "item_no": 1, "history_no": 2, "prev_status": "ORDERED", "status": "PREPARING", "actor_type": "BRAND", "created_by": "an_admin", "created_at": "2026-11-21 09:00:00" },
+      { "order_no": "20261120000001", "item_no": 1, "history_no": 3, "prev_status": "PREPARING", "status": "SHIPPING", "actor_type": "SYSTEM", "created_at": "2026-11-21 17:00:00" },
+      { "order_no": "20261120000001", "item_no": 1, "history_no": 4, "prev_status": "SHIPPING", "status": "DELIVERED", "actor_type": "SYSTEM", "created_at": "2026-11-23 13:40:00" },
+      { "order_no": "20261120000001", "item_no": 1, "history_no": 5, "prev_status": "DELIVERED", "status": "CONFIRMED", "actor_type": "CUSTOMER", "created_at": "2026-11-30 09:20:00" },
+      { "order_no": "20261120000001", "item_no": 2, "history_no": 1, "status": "ORDERED", "actor_type": "CUSTOMER", "created_at": "2026-11-20 14:02:00" },
+      { "order_no": "20261120000001", "item_no": 2, "history_no": 2, "prev_status": "ORDERED", "status": "CANCELLED", "actor_type": "CUSTOMER", "reason": "주문 취소 신청 1 취소 완료", "created_at": "2026-11-20 20:10:00" },
+      { "order_no": "20261120000001", "item_no": 3, "history_no": 1, "status": "ORDERED", "actor_type": "CUSTOMER", "created_at": "2026-11-20 14:02:00" },
+      { "order_no": "20261120000001", "item_no": 3, "history_no": 2, "prev_status": "ORDERED", "status": "PREPARING", "actor_type": "BRAND", "created_by": "ms_admin", "created_at": "2026-11-21 10:00:00" },
+      { "order_no": "20261120000001", "item_no": 3, "history_no": 3, "prev_status": "PREPARING", "status": "SHIPPING", "actor_type": "SYSTEM", "created_at": "2026-11-21 18:00:00" },
+      { "order_no": "20261120000001", "item_no": 3, "history_no": 4, "prev_status": "SHIPPING", "status": "DELIVERED", "actor_type": "SYSTEM", "created_at": "2026-11-22 15:10:00" },
+      { "order_no": "20261120000001", "item_no": 3, "history_no": 5, "prev_status": "DELIVERED", "status": "CONFIRMED", "actor_type": "CUSTOMER", "created_at": "2026-11-30 09:20:00" },
+      { "order_no": "20261125000001", "item_no": 1, "history_no": 1, "status": "ORDERED", "actor_type": "SYSTEM", "reason": "가상계좌 입금 확인", "created_at": "2026-11-25 18:30:00" },
+      { "order_no": "20261125000001", "item_no": 1, "history_no": 2, "prev_status": "ORDERED", "status": "PREPARING", "actor_type": "BRAND", "created_by": "hb_admin", "created_at": "2026-11-26 09:00:00" },
+      { "order_no": "20261125000001", "item_no": 1, "history_no": 3, "prev_status": "PREPARING", "status": "SHIPPING", "actor_type": "SYSTEM", "created_at": "2026-11-26 16:00:00" },
+      { "order_no": "20261125000001", "item_no": 1, "history_no": 4, "prev_status": "SHIPPING", "status": "DELIVERED", "actor_type": "SYSTEM", "created_at": "2026-11-27 12:00:00" },
+      { "order_no": "20261125000001", "item_no": 1, "history_no": 5, "prev_status": "DELIVERED", "status": "RETURNED", "actor_type": "SYSTEM", "reason": "반품·교환 신청 1 반품 완료", "created_at": "2026-11-30 15:10:00" },
+      { "order_no": "20261128000001", "item_no": 1, "history_no": 1, "status": "ORDERED", "actor_type": "CUSTOMER", "created_at": "2026-11-28 11:03:00" },
+      { "order_no": "20261128000001", "item_no": 1, "history_no": 2, "prev_status": "ORDERED", "status": "PREPARING", "actor_type": "BRAND", "created_by": "ms_admin", "created_at": "2026-11-29 10:00:00" }
+    ],
+    "order_no_counter": [
+      { "counter_date": "2026-11-20", "last_no": 1 },
+      { "counter_date": "2026-11-25", "last_no": 1 },
+      { "counter_date": "2026-11-28", "last_no": 1 }
+    ],
+    "order_terms_agreement": [
+      { "order_no": "20261120000001", "terms_type": "ORDER_PURCHASE", "version": 1, "ip_address": "203.0.113.10" },
+      { "order_no": "20261120000001", "terms_type": "ORDER_SELLER_PRIVACY", "version": 1, "ip_address": "203.0.113.10" },
+      { "order_no": "20261125000001", "terms_type": "ORDER_PURCHASE", "version": 1, "ip_address": "198.51.100.24" },
+      { "order_no": "20261125000001", "terms_type": "ORDER_SELLER_PRIVACY", "version": 1, "ip_address": "198.51.100.24" },
+      { "order_no": "20261128000001", "terms_type": "ORDER_PURCHASE", "version": 1, "ip_address": "192.0.2.77" },
+      { "order_no": "20261128000001", "terms_type": "ORDER_SELLER_PRIVACY", "version": 1, "ip_address": "192.0.2.77" },
+      { "order_no": "20261128000001", "terms_type": "ORDER_GUEST_PRIVACY", "version": 1, "ip_address": "192.0.2.77" }
+    ],
+    "order_cancel_request": [
+      { "order_no": "20261120000001", "cancel_request_no": 1, "brand_id": "atelier-noon", "requester_type": "CUSTOMER", "cancel_reason_type": "CHANGE_MIND", "cancel_reason": "니트는 다른 색으로 다시 주문할게요", "is_approval_required": "N", "status": "COMPLETED", "closed_at": "2026-11-20 20:10:00", "created_at": "2026-11-20 20:09:00" }
+    ],
+    "order_cancel_request_item": [
+      { "order_no": "20261120000001", "cancel_request_no": 1, "item_no": 2, "brand_id": "atelier-noon", "quantity": 1 }
+    ],
+    "order_cancel_request_history": [
+      { "order_no": "20261120000001", "cancel_request_no": 1, "history_no": 1, "action_type": "REQUEST", "status": "REQUESTED", "actor_type": "CUSTOMER", "created_at": "2026-11-20 20:09:00" },
+      { "order_no": "20261120000001", "cancel_request_no": 1, "history_no": 2, "action_type": "COMPLETE", "prev_status": "REQUESTED", "status": "COMPLETED", "actor_type": "SYSTEM", "reason": "주문 접수 상품만이라 바로 취소 완료", "created_at": "2026-11-20 20:10:00" },
+      { "order_no": "20261120000001", "cancel_request_no": 1, "history_no": 3, "action_type": "REFUND_COMPLETE", "prev_status": "COMPLETED", "status": "COMPLETED", "actor_type": "SYSTEM", "cancel_payment_no": 2, "created_at": "2026-11-20 20:10:05" },
+      { "order_no": "20261120000001", "cancel_request_no": 1, "history_no": 4, "action_type": "STOCK_RESTORE", "prev_status": "COMPLETED", "status": "COMPLETED", "actor_type": "SYSTEM", "cancel_payment_no": 2, "created_at": "2026-11-20 20:10:05" }
+    ]
+  }
+}

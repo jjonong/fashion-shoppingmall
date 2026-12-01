@@ -1,0 +1,21 @@
+{
+  "_설명": "브랜드 영역 기초 데이터. 가상의 입점 브랜드 3곳(디자이너 의류·디자이너 신발·수입 가방)과 배송 정책, 추가 배송비 지역 우편번호 예시",
+  "tables": {
+    "brand": [
+      { "brand_id": "atelier-noon", "brand_name_ko": "아뜰리에 눈", "brand_name_en": "ATELIER NOON", "brand_type": "DESIGNER", "logo_url": "https://cdn.example.com/brand/atelier-noon.png", "description": "손바느질 마감의 울 코트와 니트를 만드는 디자이너 브랜드", "status": "ACTIVE", "created_by": "admin01" },
+      { "brand_id": "mono-shoes", "brand_name_ko": "모노 슈즈", "brand_name_en": "MONO SHOES", "brand_type": "DESIGNER", "logo_url": "https://cdn.example.com/brand/mono-shoes.png", "description": "군더더기 없는 가죽 스니커즈", "status": "ACTIVE", "created_by": "admin01" },
+      { "brand_id": "haru-bag", "brand_name_ko": "하루 백", "brand_name_en": "HARU BAG", "brand_type": "IMPORT", "logo_url": "https://cdn.example.com/brand/haru-bag.png", "description": "이탈리아 공방에서 만든 카프스킨 가방", "status": "ACTIVE", "created_by": "admin01" }
+    ],
+    "brand_shipping_policy": [
+      { "brand_id": "atelier-noon", "base_shipping_fee": 3000, "free_shipping_min_amount": 50000, "jeju_extra_fee": 3000, "remote_extra_fee": 5000, "return_shipping_fee": 3000, "exchange_shipping_fee": 6000, "return_zipcode": "10881", "return_address1": "경기 파주시 회동길 100", "return_address2": "아뜰리에 눈 물류센터", "created_by": "an_admin" },
+      { "brand_id": "mono-shoes", "base_shipping_fee": 3000, "free_shipping_min_amount": 100000, "jeju_extra_fee": 3000, "remote_extra_fee": 5000, "return_shipping_fee": 3000, "exchange_shipping_fee": 6000, "return_zipcode": "17012", "return_address1": "경기 용인시 처인구 백옥대로 200", "return_address2": "모노 슈즈 물류", "created_by": "ms_admin" },
+      { "brand_id": "haru-bag", "base_shipping_fee": 0, "jeju_extra_fee": 3000, "remote_extra_fee": 5000, "return_shipping_fee": 5000, "exchange_shipping_fee": 10000, "return_zipcode": "07299", "return_address1": "서울 영등포구 경인로 775", "return_address2": "하루 백 코리아 3층", "created_by": "hb_admin" }
+    ],
+    "shipping_extra_zipcode": [
+      { "zipcode": "63002", "area_type": "JEJU", "area_name": "제주 제주시", "created_by": "admin01" },
+      { "zipcode": "63534", "area_type": "JEJU", "area_name": "제주 서귀포시", "created_by": "admin01" },
+      { "zipcode": "23100", "area_type": "REMOTE", "area_name": "인천 옹진군 덕적면", "created_by": "admin01" },
+      { "zipcode": "40200", "area_type": "REMOTE", "area_name": "경북 울릉군", "created_by": "admin01" }
+    ]
+  }
+}
