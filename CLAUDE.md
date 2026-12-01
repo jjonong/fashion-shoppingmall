@@ -37,6 +37,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 10-1 | 커뮤니티 · 리뷰 `community_review` | `product_review`, `product_review_image`, `product_review_reply`, `product_review_helpful` (+ 상품 기본 `product_stat`) | 반영 (2026-11-30) |
 | 11-1 | 혜택 · 쿠폰 `benefit_coupon` | `coupon`, `coupon_target`, `member_coupon`, `order_coupon`, `order_item_coupon` | 반영 (2026-11-30) |
 | 11-2 | 혜택 · 포인트 `benefit_point` | `member_point`, `member_point_history` (+ `order_item.earn_point`) | 반영 (2026-11-30) |
+| 12-1 | 공통 · 공통 코드 `common_code` | `common_code_group`, `common_code` | 반영 (2026-12-01) |
 
 상품 상세페이지 항목 중 상품 영역 밖: 판매자 정보·배송비·교환/반품 기준은 브랜드, 청약철회·환불지연 배상 등 법정 문구는 플랫폼 공통, 리뷰·Q&A는 커뮤니티, 쿠폰·기획전(더블유위크)은 혜택, 카드 혜택가·무이자·장바구니·바로구매·선물하기는 주문·결제, 함께 본 상품·맞춤 추천·스타일링은 추천(나중). 별점·리뷰 수·찜 수는 상품 캐시 컬럼, 할인율·선택 상품 총액은 계산값.
 
@@ -72,7 +73,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 **로컬 편집 모드** (`edit-server.js`, 사용자 요청 2026-11-24: 페이지에서 직접 설계 수정): 사용자는 프로젝트를 USB에 두고 집·학원 PC(둘 다 Node·git 있음)에서 쓴다. 편집 화면은 ERD 페이지와 같고 `--edit`로 만든 버전에만 버튼이 있다(공개 페이지에는 없음, `window.ERD_EDIT`). **빠른 입력 표**(사용자 요청: 지금은 논리명·키 설정에 집중, 나머지는 선택): 컬럼·테이블·묶음 추가는 한 줄에 컬럼 하나, 논리명·물리명만 필수이고 키(PK/FK/PK+FK/UK)는 고르기만 한다. 타입을 비우면 PK varchar(20), FK는 부모 PK 타입, 그 외 varchar(50). 물리명이 다른 테이블의 단일 PK와 같으면 FK로 자동 선택. Enter 다음 줄, Ctrl+Enter 저장. 저장 응답은 편집 화면만 바로 만들고 공개 페이지·draw.io는 뒤에서 만든다. 할 수 있는 것: 컬럼 추가·수정(이름 바꾸면 같은 테이블 인덱스·인덱스 이름·Ref도 같이)·삭제·**순서 바꾸기**(명세 표에서 손잡이 ⠿를 끌어 다른 컬럼 위/아래에 놓음, `created_by`~`updated_at` 시간·감사 컬럼은 맨 끝 고정), PK 변경(복합 PK 포함, 체크 순서대로), FK 추가(타입 일치·부모는 단일 PK/UNIQUE, N:1/1:1, ON DELETE, FK 인덱스 자동)·삭제, 인덱스 추가(`ix_`/`uk_`, 이름 자동)·삭제, 테이블 추가(단일/복합 PK + `created_at`/`updated_at` 자동)·삭제, 묶음 추가(영역 접두사 필수, 첫 테이블과 함께, 설명은 `lib.js` `groupDesc`에 기록). 서버가 매 요청마다 `erd.dbml`을 새로 읽어 줄 단위로 고치고(주석·서식 보존), snake_case·`[논리명]`·예약어·중복을 검사하고, PK·참조 중인 컬럼/테이블 삭제, FK로 이어진 컬럼 타입 변경, 참조받는 PK 변경은 거부한다. 파서 검증에 실패하면 저장하지 않고, 저장하면 공개 페이지·draw.io·편집 화면을 다시 만든다. 커밋·푸시는 하지 않는다. 사용자가 편집 모드로 고친 뒤 검토를 요청하면 설계 규칙(같은 물리명은 같은 논리명, 상단 주석 영역별 개수, 섹션 주석, CLAUDE.md 확정 설계·로드맵 동기화)에 맞는지 확인하고 정리한다.
 
 - 파일 구성: `lib.js`(DBML 로드, Graphviz ERD, 공통), `erd-page.js`(ERD 웹페이지, 화면은 `web/erd.css`·`web/erd.js` 인라인), `edit-server.js`(로컬 편집 모드), `drawio.js`, 그리고 아직 인테리어 내용인 `build.js`·`summary.js`·`slides.js`·`diagrams.js`. Chrome 경로가 다르면 `CHROME_PATH`.
-- 영역 목록·이름·색은 `lib.js`의 `AREAS` 한 곳에서 관리한다: `member_` 회원(2026-11-30 사용자 요청으로 고객 → 회원), `brand_` 브랜드, `product_` 상품, `order_` 주문, `payment_` 결제, `delivery_` 배송, `benefit_` 혜택, `community_` 커뮤니티(둘 다 2026-11-30 추가), `admin_` 운영. 감사 컬럼(`created_by` 등) → `admin_user` 선은 운영 영역 밖 ERD에서 그리지 않는다(`lib.isAdminAudit`). 영역 구분은 `TableGroup` 이름 접두사 기준. 세부 영역 설명은 `lib.js`의 `groupDesc`(묶음을 추가하면 같이 쓴다). 테이블이 아직 없는 영역은 ERD 웹페이지·draw.io에서 건너뛴다.
+- 영역 목록·이름·색은 `lib.js`의 `AREAS` 한 곳에서 관리한다: `member_` 회원(2026-11-30 사용자 요청으로 고객 → 회원), `brand_` 브랜드, `product_` 상품, `order_` 주문, `payment_` 결제, `delivery_` 배송, `benefit_` 혜택, `community_` 커뮤니티(둘 다 2026-11-30 추가), `common_` 공통(공통 코드, 2026-12-01), `admin_` 운영. 감사 컬럼(`created_by` 등) → `admin_user` 선은 운영 영역 밖 ERD에서 그리지 않는다(`lib.isAdminAudit`). 영역 구분은 `TableGroup` 이름 접두사 기준. 세부 영역 설명은 `lib.js`의 `groupDesc`(묶음을 추가하면 같이 쓴다). 테이블이 아직 없는 영역은 ERD 웹페이지·draw.io에서 건너뛴다.
 - Windows 환경에서 `python`은 스토어 스텁이라 실행되지 않는다. 스크립트는 `node`로.
 
 ## 설계 규칙 (DBML 전반에 일관되게 적용)
@@ -92,6 +93,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
   | 여부 | `is_○○` / `can_○○` | ○○ 여부 | Y/N |
   | 사용 여부(기준 데이터 켜고 끄기) | `is_active` | 사용 여부 | Y/N |
   성별·소셜 제공자·가입 수단·가입 경로처럼 값 자체가 속성인 컬럼은 자연스러운 이름(`gender`, `provider`, `join_method`, `join_channel`)을 쓴다.
+  분류·상태·수단 컬럼의 값 목록은 **공통 코드**(코드 그룹 + 코드)에 코드 사전으로 모은다(2026-12-01). 컬럼 note 끝에 `공통 코드 {그룹}`을 적고, 값 검사는 CHECK가 그대로 맡는다.
 - **시간 (시스템 컬럼)**: **모든 테이블에 `created_at`·`updated_at` 둘 다** 맨 끝에 둔다(사용자 확정, 예외 없음). `created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP`, `updated_at`은 DDL에서 `ON UPDATE CURRENT_TIMESTAMP` (DBML로는 표현 불가). 논리명은 모든 테이블에서 `등록일시`/`수정일시`(관리자 컬럼은 `등록 관리자`/`수정 관리자`, `is_active`는 `사용 여부`)로 같게 하고, 테이블별 의미(예: 회원 가입일시, 탈퇴 신청일시)는 설명에 적는다. `created_by`/`updated_by`는 관리자가 수정하는 테이블에만.
 - **변경 빈도 분리**: 로그인할 때마다 바뀌는 값처럼 자주 바뀌는 값은 1:1 테이블로 분리해서, 본 테이블의 `updated_at`이 의미 없이 바뀌지 않게 한다(예: `member_login`).
 - **FK 컬럼에는 인덱스**를 둔다 (복합 UK의 선두 컬럼이면 겸용).
@@ -270,6 +272,15 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `product_review_image` [리뷰 사진] 최대 5장, `product_review_reply` [리뷰 브랜드 답글] 1:1(브랜드 관리자 `created_by`/`updated_by`), `product_review_helpful` [리뷰 도움돼요] PK (order_no, item_no, member_id), 자기 리뷰 불가(앱).
 - `product_stat` [상품 집계] (상품 기본 묶음, 상품 상세 다음): 상품 1:1, 찜 수·리뷰 수·**별점 합계**(± 연산으로 평균 재계산)·평균 별점·사이즈 평가 수(작아요/정사이즈/커요). 상품 행에서 캐시를 뺀 이유는 옵션 재고 분리와 같음(찜·리뷰 저장의 FK 부모 읽기 잠금, 상품 수정일시). 게시 상태 리뷰만 집계.
 - 나중: 리뷰 포인트·쿠폰(혜택), 상품 Q&A, 신고·블라인드 사유, 리뷰 정렬용 인덱스(도움순·별점순).
+
+### 공통 · 공통 코드 (`common_code`, 2026-12-01)
+- 사용자 요청 2026-12-01: 데이터 표준화의 코드 사전(코드 유형 ID·코드 유형명·코드·코드명·정렬 순서·사용 여부)처럼 모든 코드를 담은 코드 테이블. 한 표로 두면 코드 그룹 이름이 행마다 반복돼 **코드 그룹 + 코드 두 표로 나눔**(사용자 결정). 새 영역 공통 `common_`.
+- `common_code_group` [공통 코드 그룹]: PK 코드 그룹 코드 `group_code`(영문 대문자), 코드 그룹 이름 UK, 설명(쓰는 테이블·컬럼), 사용 여부, 관리자 감사 컬럼.
+- `common_code` [공통 코드]: PK (group_code, code), 코드 이름(그룹 안 UK), 정렬 순서, 사용 여부(N이면 새로 고를 수 없고 저장된 데이터의 이름 표시는 계속), 관리자 감사 컬럼.
+- **기존 컬럼은 varchar + CHECK 유지, FK 없음**: FK를 걸려면 모든 테이블에 코드 그룹 컬럼을 더해야 함. 코드를 추가하면 CHECK도 함께 고침. **코드 값은 지금 영문 코드 그대로**(PAID 등, 숫자 01·02로 바꾸지 않음). 은행은 금융결제원 3자리, 카드사는 PG 코드.
+- **그룹 규칙**: 물리명이 같은 컬럼은 한 그룹(값 전체를 담고 테이블마다 CHECK로 좁힘, 예: 처리 주체 유형, 주문 취소 신청은 취소 사유 유형에서 RETURN 제외), 상태·변경 유형·발급 유형처럼 테이블마다 값이 다르면 테이블 이름을 붙임(`ORDER_STATUS`, `STOCK_CHANGE_TYPE`), 이력의 이전 상태·상태는 원래 테이블 상태 그룹, 가입·로그인·주문 경로는 값이 같아 `CHANNEL` 하나. 성별은 회원(F/M)과 상품(WOMEN/MEN/UNISEX)이 달라 둘. 제외: Y/N 여부, 기준표 FK 코드(카테고리·표준 색상·표준 소재·표준 세탁 기호·실측 항목·택배사·회원 등급·스타일).
+- 코드 컬럼 note 끝에 `공통 코드 {그룹}` 표시(92개 컬럼). 그룹 66개: `JOIN_METHOD` 회원 가입 수단, `CHANNEL` 접속 경로(4개 컬럼), `MEMBER_STATUS` 회원 상태(3개 컬럼), `MEMBER_GENDER` 회원 성별, `TOP_SIZE` 회원 평소 상의 사이즈(2개 컬럼), `WITHDRAW_REASON_TYPE` 탈퇴 사유 유형, `PROVIDER` 소셜 제공자, `BENEFIT_TYPE` 등급 혜택 유형, `GRADE_CHANGE_TYPE` 등급 변경 유형, `ACTOR_TYPE` 처리 주체 유형(6개 컬럼), `LOGIN_METHOD` 로그인 수단, `LOGIN_RESULT_TYPE` 로그인 결과 유형, `TOKEN_TYPE` 토큰 유형, `TERMS_TYPE` 약관 유형(3개 컬럼), `AGREE_POINT_TYPE` 동의 시점 유형, `BRAND_TYPE` 브랜드 유형, `BRAND_STATUS` 브랜드 상태, `AREA_TYPE` 지역 유형, `PRODUCT_GENDER` 상품 성별, `PRODUCT_STATUS` 상품 상태, `PRODUCT_OPTION_STATUS` 옵션 상태, `IMAGE_TYPE` 이미지 유형, `PART_TYPE` 부위 유형, `CARE_GROUP_TYPE` 세탁 분류 유형(2개 컬럼), `ITEM_TYPE` 품목 유형(2개 컬럼), `NOTICE_TYPE` 고시 유형(2개 컬럼), `STOCK_CHANGE_TYPE` 재고 변경 유형, `ORDER_TYPE` 주문 유형, `ORDER_STATUS` 주문 상태, `ORDER_ITEM_STATUS` 주문 상세 상태(3개 컬럼), `REQUESTER_TYPE` 신청 주체 유형, `CANCEL_REASON_TYPE` 취소 사유 유형(2개 컬럼), `CANCEL_REQUEST_STATUS` 주문 취소 신청 상태(3개 컬럼), `CANCEL_ACTION_TYPE` 주문 취소 처리 유형, `TX_TYPE` 거래 유형, `PAYMENT_TYPE` 결제 유형, `PAY_METHOD` 결제 수단, `EASY_PAY_PROVIDER` 간편결제 종류, `PG_PROVIDER` PG사, `PAYMENT_STATUS` 결제 상태, `BANK_CODE` 은행(4개 컬럼), `CARD_COMPANY_CODE` 카드사, `REFUND_METHOD` 환불 방법, `RECEIPT_ISSUE_TYPE` 현금영수증 발급 유형, `USAGE_TYPE` 현금영수증 용도 유형, `ID_NO_TYPE` 현금영수증 발급 번호 유형, `RECEIPT_STATUS` 현금영수증 상태, `SHIPMENT_STATUS` 출고 상태, `EVENT_TYPE` 추적 이벤트 유형, `CLAIM_TYPE` 반품·교환 신청 유형, `CLAIM_REASON_TYPE` 반품·교환 신청 사유 유형, `FAULT_TYPE` 귀책 유형, `FEE_PAY_METHOD` 배송비 결제 방식, `CLAIM_STATUS` 반품·교환 신청 상태(3개 컬럼), `PICKUP_METHOD` 회수 방법, `COUPON_TYPE` 쿠폰 유형, `DISCOUNT_TYPE` 할인 방식 유형, `BURDEN_TYPE` 비용 부담 유형, `COUPON_ISSUE_TYPE` 쿠폰 발급 방식 유형, `AUTO_ISSUE_TYPE` 자동 발급 유형, `COUPON_STATUS` 쿠폰 상태, `MEMBER_COUPON_STATUS` 회원 쿠폰 상태, `POINT_CHANGE_TYPE` 포인트 변경 유형, `SIZE_FIT_TYPE` 사이즈 평가 유형, `WIDTH_FIT_TYPE` 발볼 평가 유형, `REVIEW_STATUS` 리뷰 상태.
+- 코드 행 데이터(약 300행)는 dbml 밖. 컬럼 note의 값 목록에서 뽑아 더미 데이터 시트 탭 또는 INSERT SQL로 만들 예정(사용자 확인 후).
 
 ### 나중에 재검토
 - **운영 영역 (운영자 기본 `admin_basic`)**: 2026-11-24 사용자 요청으로 ERD에서 뺐다("아직 거기까지 다루고 싶지 않다"). 사용자가 다시 꺼내기 전에는 제안하지 않는다. 빼기 전 설계(`admin_user`·`admin_login`·`admin_role`·`admin_role_history`·`admin_access_log`, 개인정보 안전성 확보조치 기준 반영)는 커밋 `8692840`~`ad4d30d`에 있다. 지금 `created_by`/`updated_by` 컬럼(등급 기준표·혜택·등급 이력)은 FK 없이 운영자 아이디 `varchar(20)`만 두고, 운영자 테이블을 만들 때 `admin_user.admin_id` FK로 연결한다.
