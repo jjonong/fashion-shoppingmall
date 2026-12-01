@@ -48,7 +48,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 파일 | 역할 |
 |---|---|
 | `docs/erd.dbml` | **기준 원본(source of truth)**. 상단 주석에 테이블 개수, 하단에 `Ref`·`TableGroup`. https://dbdiagram.io/d 에 붙여넣어 확인 |
-| `docs/erd/index.html` | ERD 웹페이지 (GitHub Pages: https://jjonong.github.io/fashion-shoppingmall/erd/). 상단 영역 메뉴(GNB: 영역에 올리면 묶음별 열 + 테이블 전체가 보이는 메가 메뉴, 좁은 화면은 ☰ 왼쪽 패널) + 묶음 화면 테이블 탭 줄 + 왼쪽 여백 고정 리모컨(테이블 바로가기·스크롤 위치 표시, 1840px 이상 화면). 콘텐츠 폭 1440px. 테이블 명세의 시스템 컬럼(created_by·updated_by·created_at·updated_at) 행은 연한 회색(#666/#999). 영역 전체 ERD + 세부 영역별 ERD + 테이블 클릭 시 전체 컬럼·인덱스·관계, 검색, 테이블 드래그 배치(localStorage `erd-layout-v1`). 직접 수정 불가, `npm run erd`로 생성. Pages 소스는 main 브랜치 `/docs` (`docs/.nojekyll`) |
+| `docs/erd/index.html` | ERD 웹페이지 (GitHub Pages: https://jjonong.github.io/fashion-shoppingmall/erd/). 상단 영역 메뉴(검색창 왼쪽 [코드 사전] 버튼 → 공통 코드 사전 화면 `#codes`, GNB: 영역에 올리면 묶음별 열 + 테이블 전체가 보이는 메가 메뉴, 좁은 화면은 ☰ 왼쪽 패널) + 묶음 화면 테이블 탭 줄 + 왼쪽 여백 고정 리모컨(테이블 바로가기·스크롤 위치 표시, 1840px 이상 화면). 콘텐츠 폭 1440px. 테이블 명세의 시스템 컬럼(created_by·updated_by·created_at·updated_at) 행은 연한 회색(#666/#999). 영역 전체 ERD + 세부 영역별 ERD + 테이블 클릭 시 전체 컬럼·인덱스·관계, 검색, 테이블 드래그 배치(localStorage `erd-layout-v1`). 직접 수정 불가, `npm run erd`로 생성. Pages 소스는 main 브랜치 `/docs` (`docs/.nojekyll`) |
 | `docs/common-code.json` | 공통 코드 그룹 목록(그룹 코드·이름, 필요할 때 코드 이름). ERD 페이지 코드 사전이 컬럼 note 값과 합쳐 보여 줌 |
 | `docs/erd-layout.json` | (선택) 웹페이지 "배치 내보내기"로 받은 공유 배치. 두고 `npm run erd`하면 모든 사람에게 같은 배치 |
 | `docs/erd.drawio` | draw.io 파일 (전체 + 영역별 페이지). 직접 수정 불가, `npm run drawio`로 생성. 한 방향(원본은 dbml) |
@@ -281,7 +281,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - **기존 컬럼은 varchar + CHECK 유지, FK 없음**: FK를 걸려면 모든 테이블에 코드 그룹 컬럼을 더해야 함. 코드를 추가하면 CHECK도 함께 고침. **코드 값은 지금 영문 코드 그대로**(PAID 등, 숫자 01·02로 바꾸지 않음). 은행은 금융결제원 3자리, 카드사는 PG 코드.
 - **그룹 규칙**: 물리명이 같은 컬럼은 한 그룹(값 전체를 담고 테이블마다 CHECK로 좁힘, 예: 처리 주체 유형, 주문 취소 신청은 취소 사유 유형에서 RETURN 제외), 상태·변경 유형·발급 유형처럼 테이블마다 값이 다르면 테이블 이름을 붙임(`ORDER_STATUS`, `STOCK_CHANGE_TYPE`), 이력의 이전 상태·상태는 원래 테이블 상태 그룹, 가입·로그인·주문 경로는 값이 같아 `CHANNEL` 하나. 성별은 회원(F/M)과 상품(WOMEN/MEN/UNISEX)이 달라 둘. 제외: Y/N 여부, 기준표 FK 코드(카테고리·표준 색상·표준 소재·표준 세탁 기호·실측 항목·택배사·회원 등급·스타일).
 - 코드 컬럼 note 끝에 `공통 코드 {그룹}` 표시(92개 컬럼, 그룹 66개). **그룹 목록은 `docs/common-code.json`** (그룹 코드·그룹 이름, note에 코드 이름이 없거나 순서를 바꿀 그룹만 `names`, 은행·카드사처럼 외부 표준이면 `external`). 코드 값은 컬럼 note의 값 목록에서 읽어 `npm run erd`가 json과 대조(어긋나면 멈춤).
-- **ERD 페이지 코드 사전** (사용자 요청 2026-12-01: 그룹 목록을 테이블 설명에 넣었더니 지저분함): 공통 영역 화면 아래에 그룹마다 1줄(코드 그룹 / 코드·코드 이름 / 쓰는 컬럼) + 거르기 입력. 컬럼 명세 설명의 `공통 코드 X` 글은 `코드 · 그룹 이름` 링크로 바꿔 보여 주고 `#g=common_code&c=그룹`으로 이동. 이 json + note 값이 공통 코드 행 데이터의 원본(시트 탭·INSERT SQL은 사용자 확인 후).
+- **ERD 페이지 코드 사전** (사용자 요청 2026-12-01: 그룹 목록을 테이블 설명에 넣었더니 지저분함 → 공통 영역 화면에서 빼서 따로): 상단 검색창 왼쪽 [코드 사전] 버튼 → `#codes` 화면. 그룹마다 1줄(코드 그룹 / 코드·코드 이름 / 쓰는 컬럼) + 거르기 입력. 컬럼 명세 설명의 `공통 코드 X` 글은 `코드 · 그룹 이름` 링크로 바꿔 보여 주고 `#codes&c=그룹`으로 이동. 공통 영역에는 두 테이블의 ERD·명세만(테이블은 유지, 사용자 결정 2026-12-01: 코드 테이블이 요구 사항이고 관리자가 이름·순서·숨김을 배포 없이 바꿈). 이 json + note 값이 공통 코드 행 데이터의 원본(시트 탭·INSERT SQL은 사용자 확인 후).
 
 ### 나중에 재검토
 - **운영 영역 (운영자 기본 `admin_basic`)**: 2026-11-24 사용자 요청으로 ERD에서 뺐다("아직 거기까지 다루고 싶지 않다"). 사용자가 다시 꺼내기 전에는 제안하지 않는다. 빼기 전 설계(`admin_user`·`admin_login`·`admin_role`·`admin_role_history`·`admin_access_log`, 개인정보 안전성 확보조치 기준 반영)는 커밋 `8692840`~`ad4d30d`에 있다. 지금 `created_by`/`updated_by` 컬럼(등급 기준표·혜택·등급 이력)은 FK 없이 운영자 아이디 `varchar(20)`만 두고, 운영자 테이블을 만들 때 `admin_user.admin_id` FK로 연결한다.

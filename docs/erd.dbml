@@ -1585,7 +1585,7 @@ Table product_review_helpful [note: '[리뷰 도움돼요] 회원이 리뷰에 �
 // 속성이 많거나 계층이 있는 코드(카테고리·표준 색상·표준 소재·표준 세탁 기호·실측 항목·택배사·회원 등급·스타일)는 따로 기준표
 // =====================================================================
 
-Table common_code_group [note: '[공통 코드 그룹] 코드 묶음 1개 = 1행(예: 주문 상태, 결제 수단). 물리명이 같은 컬럼은 한 그룹, 상태처럼 테이블마다 값이 다르면 테이블 이름을 붙임(ORDER_STATUS). 그룹·코드 목록은 ERD 페이지 공통 영역의 코드 사전(docs/common-code.json + 컬럼 note)'] {
+Table common_code_group [note: '[공통 코드 그룹] 코드 묶음 1개 = 1행(예: 주문 상태, 결제 수단). 물리명이 같은 컬럼은 한 그룹, 상태처럼 테이블마다 값이 다르면 테이블 이름을 붙임(ORDER_STATUS). 그룹·코드 목록은 ERD 페이지 코드 사전 화면(docs/common-code.json + 컬럼 note)'] {
   group_code varchar(40) [pk, note: '[코드 그룹 코드] 영문 대문자(예: ORDER_STATUS). 앱이 정함, 변경 불가']
   group_name varchar(50) [not null, note: '[코드 그룹 이름] 화면 표시 이름 (예: 주문 상태)']
   description varchar(200) [note: '[설명] 코드 그룹을 쓰는 테이블·컬럼 (예: orders.status)']
