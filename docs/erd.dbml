@@ -578,8 +578,8 @@ Table product_material [note: '[상품 소재] 부위별 소재와 혼용률. �
 
 Table product_care [note: '[상품 세탁 방법] 상품에 붙는 세탁 기호. 세탁 분류마다 기호 1개(PK). 상품 단위(컬러별 아님), 의류가 주 대상(신발·가방은 없어도 됨). 상세페이지 아이콘·세탁 필터용이고, 법정 고시 문구는 상품 정보 고시의 취급 시 주의사항에 브랜드 문구 그대로(이 표로 초안 생성)'] {
   product_code varchar(20) [not null, note: '[상품 코드] 세탁 방법의 상품']
-  care_group_type varchar(20) [not null, note: '[세탁 분류 유형] WASH/BLEACH/DRY/IRON/DRYCLEAN (물세탁/표백/건조/다림질/드라이클리닝). 표시 순서도 이 순서(앱). 표준 세탁 기호의 분류와 같아야 함(복합 FK)']
-  care_code varchar(30) [not null, note: '[표준 세탁 기호 코드] 이 분류에서 고른 세탁 기호 (예: WASH_30)']
+  care_group_type varchar(20) [not null, note: '[세탁 분류 유형] WASH/BLEACH/TUMBLE_DRY/NATURAL_DRY/IRON/DRYCLEAN/WETCLEAN (물세탁/표백/건조기/자연 건조/다림질/드라이클리닝/웨트클리닝). 표시 순서도 이 순서(ISO 3758 라벨 순서, 앱). 건조기·자연 건조, 드라이클리닝·웨트클리닝은 라벨에 함께 달 수 있어 분류를 나눔. 표준 세탁 기호의 분류와 같아야 함(복합 FK)']
+  care_code varchar(30) [not null, note: '[표준 세탁 기호 코드] 이 분류에서 고른 세탁 기호 (예: WASH_30_MILD)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 세탁 방법 등록일시']
   updated_at datetime [note: '[수정일시] 세탁 방법 수정일시']
 
@@ -639,11 +639,11 @@ Table product_std_material [note: '[표준 소재] 소재 필터·혼용률 입�
   }
 }
 
-Table product_std_care [note: '[표준 세탁 기호] 세탁 기호 기준표(물세탁·표백·건조·다림질·드라이클리닝). 상품별 기호는 상품 세탁 방법에서 이 표를 참조. 기호 목록은 KS K ISO 3758 취급 표시 기호 원문과 대조 전(원문 확인 후 보정)'] {
-  care_code varchar(30) [pk, note: '[표준 세탁 기호 코드] WASH_30/WASH_HAND/WASH_NO/BLEACH_NO/DRY_TUMBLE_NO/IRON_LOW/DRYCLEAN_P/DRYCLEAN_NO 등 영문 대문자. 앱이 정함, 변경 불가']
-  care_group_type varchar(20) [not null, note: '[세탁 분류 유형] WASH/BLEACH/DRY/IRON/DRYCLEAN (물세탁/표백/건조/다림질/드라이클리닝)']
-  care_name varchar(50) [not null, note: '[세탁 기호 이름] 화면 표시 이름 (예: 30도 이하 물세탁)']
-  icon_url varchar(500) [not null, note: '[세탁 기호 아이콘 주소] 상세페이지 세탁 기호 아이콘']
+Table product_std_care [note: '[표준 세탁 기호] 세탁 기호 기준표. ISO 3758:2023 기호 41개(GINETEX 기호 목록 기준, 2026-12-01 확인). 상품별 기호는 상품 세탁 방법에서 이 표를 참조. 국내 표시 기준(가정용 섬유제품 안전기준)은 KS K 0021에 따라 한글 또는 기호로 쓰게 하고, KS K 0021 원문(유료)과는 아직 대조하지 않음'] {
+  care_code varchar(30) [pk, note: '[표준 세탁 기호 코드] 물세탁 13: WASH_95/WASH_70/WASH_60/WASH_60_MILD/WASH_40/WASH_40_MILD/WASH_40_VERY_MILD/WASH_30/WASH_30_MILD/WASH_30_VERY_MILD/WASH_HAND_40/WASH_HAND_AMBIENT/WASH_NO (숫자는 최고 온도, MILD 밑줄 1개 약하게, VERY_MILD 밑줄 2개 매우 약하게, HAND_AMBIENT 상온 손세탁). 표백 3: BLEACH_ANY/BLEACH_OXYGEN/BLEACH_NO. 건조기 3: TUMBLE_DRY_NORMAL(80도)/TUMBLE_DRY_LOW(60도)/TUMBLE_DRY_NO. 자연 건조 8: LINE_DRY/DRIP_LINE_DRY/FLAT_DRY/DRIP_FLAT_DRY와 각 _SHADE(그늘). 다림질 5: IRON_HIGH(210도)/IRON_MEDIUM(160도)/IRON_LOW(120도)/IRON_LOW_NO_STEAM/IRON_NO. 드라이클리닝 5: DRYCLEAN_P/DRYCLEAN_P_MILD(퍼클로로에틸렌·석유계)/DRYCLEAN_F/DRYCLEAN_F_MILD(석유계만)/DRYCLEAN_NO. 웨트클리닝 4: WETCLEAN_W/WETCLEAN_W_MILD/WETCLEAN_W_VERY_MILD/WETCLEAN_NO. 앱이 정함, 변경 불가']
+  care_group_type varchar(20) [not null, note: '[세탁 분류 유형] WASH/BLEACH/TUMBLE_DRY/NATURAL_DRY/IRON/DRYCLEAN/WETCLEAN (물세탁/표백/건조기/자연 건조/다림질/드라이클리닝/웨트클리닝)']
+  care_name varchar(50) [not null, note: '[세탁 기호 이름] 화면 표시 이름 (예: 30도 이하 약하게 물세탁)']
+  icon_url varchar(500) [not null, note: '[세탁 기호 아이콘 주소] 상세페이지 세탁 기호 아이콘. ISO 기호 그림은 GINETEX 등록 상표라 실서비스는 사용 허락 확인']
   sort_order smallint [not null, default: 0, note: '[정렬 순서] 분류 안에서 표시 순서']
   is_active char(1) [not null, default: 'Y', note: '[사용 여부] 표준 세탁 기호 사용 여부. Y/N']
   created_by varchar(20) [note: '[등록 관리자] 표준 세탁 기호 등록 관리자 (운영자 테이블을 만들 때 FK 연결)']
