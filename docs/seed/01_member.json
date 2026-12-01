@@ -1,0 +1,113 @@
+{
+  "_설명": "회원 영역 기초 데이터. 기준표(회원 등급·등급 혜택·스타일·약관) + 예시 회원 3명(jiwoo01 일반 가입 BLUE, minseo22 카카오 가입, olduser9 탈퇴 회원)",
+  "tables": {
+    "member_grade": [
+      { "grade_code": "GREEN", "grade_name": "GREEN", "grade_level": 1, "min_score": 0, "point_rate": 0.50, "slogan": "처음 발견한 나만의 컨셉", "is_active": "Y", "created_by": "admin01" },
+      { "grade_code": "BLUE", "grade_name": "BLUE", "grade_level": 2, "min_score": 200000, "point_rate": 1.00, "slogan": "취향이 쌓이는 중", "is_active": "Y", "created_by": "admin01" },
+      { "grade_code": "GOLD", "grade_name": "GOLD", "grade_level": 3, "min_score": 600000, "point_rate": 1.50, "slogan": "스타일을 아는 사람", "is_active": "Y", "created_by": "admin01" },
+      { "grade_code": "BLACK", "grade_name": "BLACK", "grade_level": 4, "min_score": 1500000, "point_rate": 2.00, "slogan": "가장 먼저 만나는 컬렉션", "is_active": "Y", "created_by": "admin01" }
+    ],
+    "member_grade_benefit": [
+      { "grade_code": "GREEN", "benefit_no": 1, "benefit_type": "POINT", "title": "구매 금액 0.5% 적립", "sort_order": 1, "created_by": "admin01" },
+      { "grade_code": "BLUE", "benefit_no": 1, "benefit_type": "POINT", "title": "구매 금액 1% 적립", "sort_order": 1, "created_by": "admin01" },
+      { "grade_code": "BLUE", "benefit_no": 2, "benefit_type": "COUPON", "title": "매월 3,000원 장바구니 쿠폰", "description": "3만 원 이상 구매 시, 매월 1일 자동 발급", "sort_order": 2, "created_by": "admin01" },
+      { "grade_code": "GOLD", "benefit_no": 1, "benefit_type": "POINT", "title": "구매 금액 1.5% 적립", "sort_order": 1, "created_by": "admin01" },
+      { "grade_code": "GOLD", "benefit_no": 2, "benefit_type": "COUPON", "title": "매월 10,000원 장바구니 쿠폰", "sort_order": 2, "created_by": "admin01" },
+      { "grade_code": "GOLD", "benefit_no": 3, "benefit_type": "EXCHANGE", "title": "월 1회 무료 교환", "sort_order": 3, "created_by": "admin01" },
+      { "grade_code": "BLACK", "benefit_no": 1, "benefit_type": "POINT", "title": "구매 금액 2% 적립", "sort_order": 1, "created_by": "admin01" },
+      { "grade_code": "BLACK", "benefit_no": 2, "benefit_type": "COUPON", "title": "매월 20,000원 장바구니 쿠폰", "sort_order": 2, "created_by": "admin01" },
+      { "grade_code": "BLACK", "benefit_no": 3, "benefit_type": "EXCHANGE", "title": "무료 교환 무제한", "sort_order": 3, "created_by": "admin01" },
+      { "grade_code": "BLACK", "benefit_no": 4, "benefit_type": "CS", "title": "전담 고객센터", "sort_order": 4, "created_by": "admin01" }
+    ],
+    "style": [
+      { "style_code": "MINIMAL", "style_name": "미니멀", "image_url": "https://cdn.example.com/style/minimal.jpg", "sort_order": 1, "created_by": "admin01" },
+      { "style_code": "CASUAL", "style_name": "캐주얼", "image_url": "https://cdn.example.com/style/casual.jpg", "sort_order": 2, "created_by": "admin01" },
+      { "style_code": "CLASSIC", "style_name": "클래식", "image_url": "https://cdn.example.com/style/classic.jpg", "sort_order": 3, "created_by": "admin01" },
+      { "style_code": "STREET", "style_name": "스트릿", "image_url": "https://cdn.example.com/style/street.jpg", "sort_order": 4, "created_by": "admin01" },
+      { "style_code": "FEMININE", "style_name": "페미닌", "image_url": "https://cdn.example.com/style/feminine.jpg", "sort_order": 5, "created_by": "admin01" },
+      { "style_code": "SPORTY", "style_name": "스포티", "image_url": "https://cdn.example.com/style/sporty.jpg", "sort_order": 6, "created_by": "admin01" }
+    ],
+    "terms": [
+      { "terms_type": "SERVICE", "version": 1, "terms_name": "이용약관", "agree_point_type": "JOIN", "is_required": "Y", "terms_content": "<h1>이용약관</h1><p>제1조(목적) ...</p>", "announced_at": "2026-02-20 10:00:00", "effective_at": "2026-03-01 00:00:00", "created_by": "admin01" },
+      { "terms_type": "PRIVACY", "version": 1, "terms_name": "개인정보 수집·이용 동의", "agree_point_type": "JOIN", "is_required": "Y", "terms_content": "<h1>개인정보 수집·이용</h1><p>수집 항목: 이름, 휴대폰 번호 ...</p>", "announced_at": "2026-02-20 10:00:00", "effective_at": "2026-03-01 00:00:00", "created_by": "admin01" },
+      { "terms_type": "AGE_14", "version": 1, "terms_name": "만 14세 이상 확인", "agree_point_type": "JOIN", "is_required": "Y", "terms_content": "<p>만 14세 이상입니다.</p>", "effective_at": "2026-03-01 00:00:00", "created_by": "admin01" },
+      { "terms_type": "MARKETING", "version": 1, "terms_name": "마케팅 정보 수신 동의", "agree_point_type": "JOIN", "is_required": "N", "terms_content": "<p>이벤트·혜택 정보를 문자·이메일·앱 푸시로 받습니다.</p>", "effective_at": "2026-03-01 00:00:00", "created_by": "admin01" },
+      { "terms_type": "SIZE_RECOMMEND", "version": 1, "terms_name": "사이즈 정보 추천 동의", "agree_point_type": "JOIN", "is_required": "N", "terms_content": "<p>키·몸무게·평소 사이즈로 사이즈를 추천합니다.</p>", "effective_at": "2026-03-01 00:00:00", "created_by": "admin01" },
+      { "terms_type": "ORDER_PURCHASE", "version": 1, "terms_name": "구매 조건 확인 및 결제 진행 동의", "agree_point_type": "ORDER", "is_required": "Y", "terms_content": "<p>주문 상품 정보와 결제 금액을 확인했습니다.</p>", "effective_at": "2026-03-01 00:00:00", "created_by": "admin01" },
+      { "terms_type": "ORDER_SELLER_PRIVACY", "version": 1, "terms_name": "판매자 개인정보 제공 동의", "agree_point_type": "ORDER", "is_required": "Y", "terms_content": "<p>제공받는 자: 주문 상품의 브랜드 ...</p>", "effective_at": "2026-03-01 00:00:00", "created_by": "admin01" },
+      { "terms_type": "ORDER_GUEST_PRIVACY", "version": 1, "terms_name": "비회원 개인정보 수집 동의", "agree_point_type": "GUEST_ORDER", "is_required": "Y", "terms_content": "<p>비회원 주문을 위해 이름·연락처를 수집합니다.</p>", "effective_at": "2026-03-01 00:00:00", "created_by": "admin01" }
+    ],
+    "member_account": [
+      { "member_id": "jiwoo01", "password_hash": "$2b$10$J1wooExampleHashOnlyForSeedData0000000000000000000000", "member_name": "김지우", "nickname": "지우의옷장", "email": "jiwoo01@example.com", "phone_enc": "ENC(AES256:jiwoo01-phone)", "phone_hash": "hmac-phone-jiwoo01", "birth_date": "1996-04-12", "gender": "F", "profile_image_url": "https://cdn.example.com/profile/jiwoo01.jpg", "ci_hash": "hmac-ci-jiwoo01", "join_method": "EMAIL", "join_channel": "PC_WEB", "verified_at": "2026-03-02 10:00:00", "email_verified_at": "2026-03-02 10:05:00", "grade_code": "BLUE", "status": "ACTIVE", "created_at": "2026-03-02 10:00:00" },
+      { "member_id": "minseo22", "member_name": "이민서", "nickname": "민서", "email": "minseo22@example.com", "phone_enc": "ENC(AES256:minseo22-phone)", "phone_hash": "hmac-phone-minseo22", "birth_date": "2001-09-30", "gender": "F", "ci_hash": "hmac-ci-minseo22", "join_method": "KAKAO", "join_channel": "APP_IOS", "verified_at": "2026-06-15 21:10:00", "email_verified_at": "2026-06-15 21:10:00", "grade_code": "GREEN", "status": "ACTIVE", "created_at": "2026-06-15 21:10:00" },
+      { "member_id": "olduser9", "member_name": "탈퇴회원", "nickname": "deleted_olduser9", "email": "withdrawn_olduser9@deleted.local", "birth_date": "1990-01-05", "gender": "M", "join_method": "EMAIL", "join_channel": "MOBILE_WEB", "verified_at": "2026-04-01 12:00:00", "grade_code": "GREEN", "status": "WITHDRAWN", "withdrawn_at": "2026-10-10 09:00:00", "created_at": "2026-04-01 12:00:00" }
+    ],
+    "member_login": [
+      { "member_id": "jiwoo01", "last_login_at": "2026-11-30 09:12:00", "login_fail_count": 0 },
+      { "member_id": "minseo22", "last_login_at": "2026-11-29 22:40:00", "login_fail_count": 0 }
+    ],
+    "member_body": [
+      { "member_id": "jiwoo01", "height_cm": 165, "weight_kg": 52, "top_size": "S", "bottom_size": "26", "shoe_size_mm": 240, "is_review_public": "Y" },
+      { "member_id": "minseo22", "height_cm": 160, "top_size": "M", "shoe_size_mm": 235, "is_review_public": "N" }
+    ],
+    "member_refund_account": [
+      { "member_id": "minseo22", "bank_code": "088", "account_no_enc": "ENC(AES256:minseo22-account)", "account_holder": "이민서", "holder_verified_at": "2026-11-27 10:00:00" }
+    ],
+    "member_withdrawal": [
+      { "member_id": "olduser9", "withdraw_reason_type": "LOW_USAGE", "withdraw_free_text": "자주 안 쓰게 돼서요", "ci_hash": "hmac-ci-olduser9", "created_at": "2026-10-10 09:00:00" }
+    ],
+    "member_social_account": [
+      { "member_id": "minseo22", "provider": "KAKAO", "provider_user_id": "kakao-3021458876", "provider_email": "minseo22@example.com", "refresh_token_enc": "ENC(AES256:kakao-refresh-token)" }
+    ],
+    "member_address": [
+      { "member_id": "jiwoo01", "address_no": 1, "address_name": "집", "recipient_name": "김지우", "recipient_phone_enc": "ENC(AES256:jiwoo01-phone)", "zipcode": "04779", "address1": "서울 성동구 왕십리로 50", "address2": "101동 1203호", "is_default": "Y", "delivery_request": "문 앞에 놓아 주세요" },
+      { "member_id": "jiwoo01", "address_no": 2, "address_name": "회사", "recipient_name": "김지우", "recipient_phone_enc": "ENC(AES256:jiwoo01-phone)", "zipcode": "06236", "address1": "서울 강남구 테헤란로 152", "address2": "12층", "is_default": "N", "delivery_request": "경비실에 맡겨 주세요" },
+      { "member_id": "minseo22", "address_no": 1, "address_name": "집", "recipient_name": "이민서", "recipient_phone_enc": "ENC(AES256:minseo22-phone)", "zipcode": "13529", "address1": "경기 성남시 분당구 판교역로 166", "address2": "B동 702호", "is_default": "Y" }
+    ],
+    "member_style": [
+      { "member_id": "jiwoo01", "style_code": "MINIMAL" },
+      { "member_id": "jiwoo01", "style_code": "CLASSIC" },
+      { "member_id": "minseo22", "style_code": "CASUAL" }
+    ],
+    "member_grade_history": [
+      { "member_id": "jiwoo01", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-03-02 10:00:00" },
+      { "member_id": "jiwoo01", "history_no": 2, "prev_grade_code": "GREEN", "grade_code": "BLUE", "change_type": "MONTHLY", "purchase_score": 236000, "activity_score": 14000, "total_score": 250000, "score_from": "2026-05-01", "score_to": "2026-10-31", "applied_at": "2026-11-01 00:00:00" },
+      { "member_id": "minseo22", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-06-15 21:10:00" },
+      { "member_id": "olduser9", "history_no": 1, "grade_code": "GREEN", "change_type": "JOIN", "applied_at": "2026-04-01 12:00:00" }
+    ],
+    "member_status_history": [
+      { "member_id": "jiwoo01", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-03-02 10:00:00" },
+      { "member_id": "minseo22", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-06-15 21:10:00" },
+      { "member_id": "olduser9", "history_no": 1, "status": "ACTIVE", "actor_type": "CUSTOMER", "reason": "회원 가입", "created_at": "2026-04-01 12:00:00" },
+      { "member_id": "olduser9", "history_no": 2, "prev_status": "ACTIVE", "status": "WITHDRAWN", "actor_type": "CUSTOMER", "reason": "회원 탈퇴", "created_at": "2026-10-10 09:00:00" }
+    ],
+    "member_login_history": [
+      { "member_id": "jiwoo01", "login_no": 1, "login_method": "PASSWORD", "login_result_type": "WRONG_PASSWORD", "login_channel": "PC_WEB", "ip_address": "203.0.113.10", "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0", "created_at": "2026-11-30 09:11:30" },
+      { "member_id": "jiwoo01", "login_no": 2, "login_method": "PASSWORD", "login_result_type": "SUCCESS", "login_channel": "PC_WEB", "ip_address": "203.0.113.10", "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0", "created_at": "2026-11-30 09:12:00" },
+      { "member_id": "minseo22", "login_no": 1, "login_method": "KAKAO", "login_result_type": "SUCCESS", "login_channel": "APP_IOS", "ip_address": "198.51.100.24", "user_agent": "FashionMall/2.4 (iPhone; iOS 19.1)", "created_at": "2026-11-29 22:40:00" }
+    ],
+    "member_session": [
+      { "member_id": "jiwoo01", "session_no": 1, "refresh_token_hash": "sha256-refresh-jiwoo01-pc", "login_channel": "PC_WEB", "device_name": "Windows Chrome", "ip_address": "203.0.113.10", "last_used_at": "2026-11-30 09:12:00", "expires_at": "2026-12-30 09:12:00" },
+      { "member_id": "minseo22", "session_no": 1, "refresh_token_hash": "sha256-refresh-minseo22-ios", "login_channel": "APP_IOS", "device_name": "iPhone", "ip_address": "198.51.100.24", "last_used_at": "2026-11-29 22:40:00", "expires_at": "2026-12-29 22:40:00" }
+    ],
+    "member_token": [
+      { "member_id": "jiwoo01", "token_no": 1, "token_type": "EMAIL_VERIFY", "token_hash": "sha256-token-jiwoo01-verify", "expires_at": "2026-03-03 10:00:00", "used_at": "2026-03-02 10:05:00", "created_at": "2026-03-02 10:00:00" }
+    ],
+    "member_password_history": [
+      { "member_id": "jiwoo01", "history_no": 1, "password_hash": "$2b$10$J1wooOldPasswordHashOnlyForSeedData000000000000000000", "created_at": "2026-08-01 11:00:00" }
+    ],
+    "member_terms_agreement": [
+      { "member_id": "jiwoo01", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "203.0.113.10", "created_at": "2026-03-02 10:00:00" },
+      { "member_id": "jiwoo01", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "203.0.113.10", "created_at": "2026-03-02 10:00:00" },
+      { "member_id": "jiwoo01", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "203.0.113.10", "created_at": "2026-03-02 10:00:00" },
+      { "member_id": "jiwoo01", "agreement_no": 4, "terms_type": "MARKETING", "version": 1, "is_agreed": "Y", "ip_address": "203.0.113.10", "created_at": "2026-03-02 10:00:00" },
+      { "member_id": "minseo22", "agreement_no": 1, "terms_type": "SERVICE", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.24", "created_at": "2026-06-15 21:10:00" },
+      { "member_id": "minseo22", "agreement_no": 2, "terms_type": "PRIVACY", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.24", "created_at": "2026-06-15 21:10:00" },
+      { "member_id": "minseo22", "agreement_no": 3, "terms_type": "AGE_14", "version": 1, "is_agreed": "Y", "ip_address": "198.51.100.24", "created_at": "2026-06-15 21:10:00" }
+    ],
+    "member_notification_setting": [
+      { "member_id": "jiwoo01", "is_sms_marketing": "Y", "is_email_marketing": "Y", "is_push_marketing": "Y", "is_night_push_marketing": "N", "marketing_agreed_at": "2026-03-02 10:00:00", "is_like_alert": "Y" },
+      { "member_id": "minseo22", "is_sms_marketing": "N", "is_email_marketing": "N", "is_push_marketing": "N", "is_night_push_marketing": "N", "is_like_alert": "Y" }
+    ]
+  }
+}

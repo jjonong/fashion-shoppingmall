@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 판매 방식: **브랜드 입점형 (W컨셉식)** (사용자 확정). 상품은 브랜드에 속한다. 지금 단계의 판매자 범위는 **브랜드 기본만**(브랜드 정보·브랜드 관리자 계정·입점 상태·브랜드 좋아요). 브랜드 유형(입점 디자이너 브랜드·자체 브랜드 등)은 브랜드 묶음에서 정한다. 수수료·정산은 주문/결제 단계에서 다룬다.
 - 품목: **의류 + 신발 + 가방·잡화** (사용자 확정). 뷰티는 제외(W컨셉에는 있지만 범위 밖, 회원 뷰티 정보도 두지 않음). 품목군마다 사이즈 체계·실측 항목·상품정보제공고시 유형이 다르다.
 - **진행 방식** (사용자 요청: "너무 광범위하지 않게, 상세하게"): 회원 → 브랜드 기본 → 상품 순서로, **묶음(TableGroup) 단위로 컬럼까지 확정**하며 하나씩 추가한다. 사용자가 확인하기 전에 다음 묶음 테이블을 미리 넣지 않는다. 주문은 장바구니·주문 기본까지(2026-11-25). 결제·배송·혜택은 나중에 **각각 별도 영역**으로 만들고(주문 영역의 하위 묶음 아님, 사용자 결정), 커뮤니티는 2026-11-30 리뷰부터 시작(Q&A·신고는 나중).
-- 작업 방식: 사용자는 **설계를 먼저 확정한 뒤 파일(DDL SQL 등)을 만들기**를 원한다. 요청 없이 SQL 파일을 만들지 않는다.
+- 작업 방식: 사용자는 **설계를 먼저 확정한 뒤 파일(DDL SQL 등)을 만들기**를 원한다. DDL·기초 데이터 SQL은 2026-12-01 사용자 요청으로 `docs/sql/`에 **dbml에서 자동 생성**(`npm run sql`, 손으로 고치지 않음). 그 밖의 SQL 파일은 요청 없이 만들지 않는다.
 
 ### 로드맵 (목록만, 컬럼은 묶음마다 확정)
 | 순서 | 묶음 | 후보 테이블 | 상태 |
@@ -48,8 +48,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 파일 | 역할 |
 |---|---|
 | `docs/erd.dbml` | **기준 원본(source of truth)**. 상단 주석에 테이블 개수, 하단에 `Ref`·`TableGroup`. https://dbdiagram.io/d 에 붙여넣어 확인 |
-| `docs/erd/index.html` | ERD 웹페이지 (GitHub Pages: https://jjonong.github.io/fashion-shoppingmall/erd/). 상단 영역 메뉴(검색창 왼쪽 [코드 사전] 버튼 → 공통 코드 사전 화면 `#codes`, GNB: 영역에 올리면 묶음별 열 + 테이블 전체가 보이는 메가 메뉴, 좁은 화면은 ☰ 왼쪽 패널) + 묶음 화면 테이블 탭 줄 + 왼쪽 여백 고정 리모컨(테이블 바로가기·스크롤 위치 표시, 1840px 이상 화면). 콘텐츠 폭 1440px. 테이블 명세의 시스템 컬럼(created_by·updated_by·created_at·updated_at) 행은 연한 회색(#666/#999). 영역 전체 ERD + 세부 영역별 ERD + 테이블 클릭 시 전체 컬럼·인덱스·관계, 검색, 테이블 드래그 배치(localStorage `erd-layout-v1`). 직접 수정 불가, `npm run erd`로 생성. Pages 소스는 main 브랜치 `/docs` (`docs/.nojekyll`) |
+| `docs/erd/index.html` | ERD 웹페이지 (GitHub Pages: https://jjonong.github.io/fashion-shoppingmall/erd/). 상단 영역 메뉴(검색창 왼쪽 [기초 데이터] 버튼 → 테이블별 행 표 `#seed&s=테이블`(영역별, 거르기, 명세 카드의 "기초 데이터 N행" 링크) · [코드 사전] 버튼 → 공통 코드 사전 화면 `#codes`, GNB: 영역에 올리면 묶음별 열 + 테이블 전체가 보이는 메가 메뉴, 좁은 화면은 ☰ 왼쪽 패널) + 묶음 화면 테이블 탭 줄 + 왼쪽 여백 고정 리모컨(테이블 바로가기·스크롤 위치 표시, 1840px 이상 화면). 콘텐츠 폭 1440px. 테이블 명세의 시스템 컬럼(created_by·updated_by·created_at·updated_at) 행은 연한 회색(#666/#999). 영역 전체 ERD + 세부 영역별 ERD + 테이블 클릭 시 전체 컬럼·인덱스·관계, 검색, 테이블 드래그 배치(localStorage `erd-layout-v1`). 직접 수정 불가, `npm run erd`로 생성. Pages 소스는 main 브랜치 `/docs` (`docs/.nojekyll`) |
 | `docs/common-code.json` | 공통 코드 그룹 목록(그룹 코드·이름, 필요할 때 코드 이름). ERD 페이지 코드 사전이 컬럼 note 값과 합쳐 보여 줌 |
+| `docs/seed/*.json` | **기초 데이터 원본** (사용자 요청 2026-12-01: 기준표 + 예시 데이터를 ERD 페이지에서 보고 SQL로도). 영역별 파일(`01_member` … `08_community`), `{ "tables": { 테이블: [행] } }`, 빠진 컬럼은 기본값/NULL. 공통 코드 행은 코드 사전에서 자동. 예시 시나리오: 회원 3명(jiwoo01 일반·BLUE / minseo22 카카오 / olduser9 탈퇴), 가상 브랜드 3곳(atelier-noon·mono-shoes·haru-bag), 상품 4개, 주문 3건(쿠폰·포인트 + 니트 부분 취소 / 가상계좌 + 반품 계좌 환불·현금영수증 / 비회원 간편결제 실패 후 성공). 금액·재고·포인트 잔액이 서로 맞게 작성 |
+| `docs/sql/schema.sql`, `docs/sql/seed.sql` | MySQL 8.0 DDL(테이블·PK·UK·함수 기반 UK·인덱스·CHECK·FK)과 기초 데이터 INSERT. 직접 수정 불가, `npm run sql`(또는 `npm run erd`)로 생성. CHECK는 note 속 `CHECK (...)` 식(SQL로 써야 함) + 코드 컬럼 허용 값 + Y/N, FK는 마지막에 ALTER TABLE, `updated_at`은 ON UPDATE CURRENT_TIMESTAMP |
 | `docs/erd-layout.json` | (선택) 웹페이지 "배치 내보내기"로 받은 공유 배치. 두고 `npm run erd`하면 모든 사람에게 같은 배치 |
 | `docs/erd.drawio` | draw.io 파일 (전체 + 영역별 페이지). 직접 수정 불가, `npm run drawio`로 생성. 한 방향(원본은 dbml) |
 | `docs/archive_interior/` | 직전 인테리어 가구몰 설계 (MySQL, 92개 테이블, PDF·ERD 웹페이지·draw.io 포함). 참고용, 갱신하지 않음 |
@@ -66,14 +68,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 cd tools/design-doc
 npm install            # 최초 1회 (PUPPETEER_SKIP_DOWNLOAD=true 권장: 브라우저는 로컬 Chrome 사용)
 npm run check          # docs/erd.dbml 문법 검증 (dbdiagram.io와 같은 파서) → OK tables= refs= groups=
-npm run erd            # 검증 후 docs/erd/index.html (ERD 웹페이지) 재생성
+npm run erd            # 검증 후 docs/erd/index.html (ERD 웹페이지) + docs/sql/ 재생성
+npm run sql            # 검증 후 docs/sql/schema.sql (DDL) + seed.sql (기초 데이터 INSERT). 기초 데이터 PK·FK·NOT NULL·코드 값 검사
 npm run drawio         # 검증 후 docs/erd.drawio (draw.io 파일) 재생성
 npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 루트 편집.bat 더블클릭과 같음)
 ```
 
 **로컬 편집 모드** (`edit-server.js`, 사용자 요청 2026-11-24: 페이지에서 직접 설계 수정): 사용자는 프로젝트를 USB에 두고 집·학원 PC(둘 다 Node·git 있음)에서 쓴다. 편집 화면은 ERD 페이지와 같고 `--edit`로 만든 버전에만 버튼이 있다(공개 페이지에는 없음, `window.ERD_EDIT`). **빠른 입력 표**(사용자 요청: 지금은 논리명·키 설정에 집중, 나머지는 선택): 컬럼·테이블·묶음 추가는 한 줄에 컬럼 하나, 논리명·물리명만 필수이고 키(PK/FK/PK+FK/UK)는 고르기만 한다. 타입을 비우면 PK varchar(20), FK는 부모 PK 타입, 그 외 varchar(50). 물리명이 다른 테이블의 단일 PK와 같으면 FK로 자동 선택. Enter 다음 줄, Ctrl+Enter 저장. 저장 응답은 편집 화면만 바로 만들고 공개 페이지·draw.io는 뒤에서 만든다. 할 수 있는 것: 컬럼 추가·수정(이름 바꾸면 같은 테이블 인덱스·인덱스 이름·Ref도 같이)·삭제·**순서 바꾸기**(명세 표에서 손잡이 ⠿를 끌어 다른 컬럼 위/아래에 놓음, `created_by`~`updated_at` 시간·감사 컬럼은 맨 끝 고정), PK 변경(복합 PK 포함, 체크 순서대로), FK 추가(타입 일치·부모는 단일 PK/UNIQUE, N:1/1:1, ON DELETE, FK 인덱스 자동)·삭제, 인덱스 추가(`ix_`/`uk_`, 이름 자동)·삭제, 테이블 추가(단일/복합 PK + `created_at`/`updated_at` 자동)·삭제, 묶음 추가(영역 접두사 필수, 첫 테이블과 함께, 설명은 `lib.js` `groupDesc`에 기록). 서버가 매 요청마다 `erd.dbml`을 새로 읽어 줄 단위로 고치고(주석·서식 보존), snake_case·`[논리명]`·예약어·중복을 검사하고, PK·참조 중인 컬럼/테이블 삭제, FK로 이어진 컬럼 타입 변경, 참조받는 PK 변경은 거부한다. 파서 검증에 실패하면 저장하지 않고, 저장하면 공개 페이지·draw.io·편집 화면을 다시 만든다. 커밋·푸시는 하지 않는다. 사용자가 편집 모드로 고친 뒤 검토를 요청하면 설계 규칙(같은 물리명은 같은 논리명, 상단 주석 영역별 개수, 섹션 주석, CLAUDE.md 확정 설계·로드맵 동기화)에 맞는지 확인하고 정리한다.
 
-- 파일 구성: `lib.js`(DBML 로드, Graphviz ERD, 공통), `erd-page.js`(ERD 웹페이지, 화면은 `web/erd.css`·`web/erd.js` 인라인), `edit-server.js`(로컬 편집 모드), `drawio.js`, 그리고 아직 인테리어 내용인 `build.js`·`summary.js`·`slides.js`·`diagrams.js`. Chrome 경로가 다르면 `CHROME_PATH`.
+- 파일 구성: `lib.js`(DBML 로드, Graphviz ERD, 공통), `erd-page.js`(ERD 웹페이지, 화면은 `web/erd.css`·`web/erd.js` 인라인), `edit-server.js`(로컬 편집 모드), `drawio.js`, `codes.js`(코드 사전: 페이지·SQL 공용), `seed.js`(기초 데이터 읽기·검사·INSERT 순서), `sql.js`(DDL·INSERT 생성), 그리고 아직 인테리어 내용인 `build.js`·`summary.js`·`slides.js`·`diagrams.js`. Chrome 경로가 다르면 `CHROME_PATH`.
 - 영역 목록·이름·색은 `lib.js`의 `AREAS` 한 곳에서 관리한다: `member_` 회원(2026-11-30 사용자 요청으로 고객 → 회원), `brand_` 브랜드, `product_` 상품, `order_` 주문, `payment_` 결제, `delivery_` 배송, `benefit_` 혜택, `community_` 커뮤니티(둘 다 2026-11-30 추가), `common_` 공통(공통 코드, 2026-12-01), `admin_` 운영. 감사 컬럼(`created_by` 등) → `admin_user` 선은 운영 영역 밖 ERD에서 그리지 않는다(`lib.isAdminAudit`). 영역 구분은 `TableGroup` 이름 접두사 기준. 세부 영역 설명은 `lib.js`의 `groupDesc`(묶음을 추가하면 같이 쓴다). 테이블이 아직 없는 영역은 ERD 웹페이지·draw.io에서 건너뛴다.
 - Windows 환경에서 `python`은 스토어 스텁이라 실행되지 않는다. 스크립트는 `node`로.
 

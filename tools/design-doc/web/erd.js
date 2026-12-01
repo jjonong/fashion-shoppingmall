@@ -19,7 +19,7 @@
   const zoomOf = {}; // 영역별 확대 비율 유지
   const manual = {}; // 사용자가 직접 확대/축소한 영역 (아니면 창 크기·상세 패널에 맞춰 다시 맞춤)
 
-  // ---------- 라우팅: #g=영역&t=테이블 / #t=테이블 / #codes&c=코드 그룹 / (없음)=개요 ----------
+  // ---------- 라우팅: #g=영역&t=테이블 / #t=테이블 / #codes&c=코드 그룹 / #seed&s=테이블 / (없음)=개요 ----------
   function parseHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     let g = p.get('g'), t = p.get('t'), c = p.get('c');
@@ -28,8 +28,11 @@
     if (t && !g) g = D.tables[t].group;
     if (c && !(D.codes || []).some((x) => x.code === c)) c = null;
     const codes = p.has('codes') && !!D.codes;
-    if (codes) { g = null; t = null; }
-    return { g, t, c, codes };
+    const seed = p.has('seed') && !!D.seed;
+    let s = p.get('s');
+    if (s && !(D.seed || {})[s]) s = null;
+    if (codes || seed) { g = null; t = null; }
+    return { g, t, c, codes, seed, s };
   }
   function go(g, t) {
     const h = g ? `#g=${g}${t ? `&t=${t}` : ''}` : t ? `#t=${t}` : '#';
@@ -38,15 +41,18 @@
   }
   function route() {
     const next = parseHash();
-    const groupChanged = next.g !== cur.g || !!next.codes !== !!cur.codes || !main.firstChild;
+    const groupChanged = next.g !== cur.g || !!next.codes !== !!cur.codes || !!next.seed !== !!cur.seed || !main.firstChild;
     cur = next;
-    if (groupChanged) next.codes ? renderCodes() : next.g ? renderGroup(next.g) : renderOverview();
+    if (groupChanged) next.codes ? renderCodes() : next.seed ? renderSeed() : next.g ? renderGroup(next.g) : renderOverview();
     const cb = document.getElementById('codesBtn');
     if (cb) cb.classList.toggle('on', !!next.codes);
+    const sb = document.getElementById('seedBtn');
+    if (sb) sb.classList.toggle('on', !!next.seed);
     renderGnb();
     if (groupChanged) renderRemote();
     selectTable(next.t);
     selectCode(next.c);
+    selectSeed(next.s);
     document.body.classList.remove('side-open');
     syncMenu();
   }
@@ -54,7 +60,7 @@
   // ---------- 상단 영역 메뉴 (GNB): 영역 → 묶음 드롭다운. 테이블은 묶음 화면의 탭 줄(.jump) ----------
   function renderGnb() {
     const curStage = cur.g ? stageOf(cur.g) : -1;
-    let h = `<a class="gnb-home${cur.g || cur.codes ? '' : ' on'}" href="#">전체 개요</a>`;
+    let h = `<a class="gnb-home${cur.g || cur.codes || cur.seed ? '' : ' on'}" href="#">전체 개요</a>`;
     D.stages.forEach((s, i) => {
       const n = s.groups.reduce((a, g) => a + D.groups[g].tables.length, 0);
       h += `<div class="gnb-item${i === curStage ? ' on' : ''}">
@@ -253,6 +259,7 @@
         <span class="no">${no}</span>
         <h3>${esc(tLg(t))} ${phys(t)}</h3>
         <span class="cnt">컬럼 ${T.fields.length}</span>
+        ${D.seed && D.seed[t] && D.seed[t].length ? `<a class="seed-link" href="#seed&s=${t}">기초 데이터 ${D.seed[t].length}행</a>` : ''}
         ${EDIT ? `<span class="ed-bar"><button class="icon-btn ed-btn" data-ed="col-add" data-t="${t}">+ 컬럼</button><button class="icon-btn ed-btn" data-ed="pk-set" data-t="${t}">PK 변경</button><button class="icon-btn ed-btn" data-ed="fk-add" data-t="${t}">+ FK</button><button class="icon-btn ed-btn" data-ed="idx-add" data-t="${t}">+ 인덱스</button><button class="icon-btn ed-btn" data-ed="tbl-del" data-t="${t}">테이블 삭제</button></span>` : ''}
         <button class="icon-btn to-erd" data-erd="${t}">ERD에서 보기 ↑</button>
       </header>
@@ -317,6 +324,69 @@
       <div class="spec"><div class="tbl-wrap"><table class="cols cb"><thead><tr><th>코드 그룹 코드</th><th>코드 그룹 이름</th><th>코드</th><th>코드 이름</th><th>정렬 순서</th><th>사용 여부</th></tr></thead>${rows}</table></div></div>
       <p class="cb-empty" hidden>맞는 코드가 없습니다.</p>
     </div></div>`;
+  }
+  // ---------- 기초 데이터: 테이블마다 행 표 (docs/seed/*.json + 공통 코드). 영역별로 묶고, 값이 하나도 없는 컬럼은 숨김 ----------
+  const SYS_COLS = ['created_by', 'updated_by', 'created_at', 'updated_at'];
+  function seedTableHtml(t) {
+    const T = D.tables[t];
+    const rows = D.seed[t] || [];
+    const cols = T.fields.filter((f) => rows.some((r) => r[f.name] !== undefined && r[f.name] !== null));
+    const cell = (v) => (v === undefined || v === null ? '<span class="sd-null">NULL</span>' : esc(typeof v === 'number' ? v.toLocaleString('ko-KR') : String(v)));
+    const head = cols.map((f) => `<th class="${SYS_COLS.includes(f.name) ? 'is-sys' : ''}" title="${esc(f.name)}"><span>${esc(f.logical || f.name)}</span><code>${esc(f.name)}</code></th>`).join('');
+    const body = rows.map((r) => `<tr>${cols.map((f) => `<td class="${f.keys.includes('PK') ? 'sd-pk' : ''}${SYS_COLS.includes(f.name) ? ' is-sys' : ''}${typeof r[f.name] === 'number' ? ' sd-num' : ''}">${cell(r[f.name])}</td>`).join('')}</tr>`).join('');
+    return `<section class="spec sd-card" id="seed-${t}" data-q="${esc((t + ' ' + tLg(t)).toLowerCase())}">
+      <header class="spec-h">
+        <h3>${esc(tLg(t))} ${phys(t)}</h3>
+        <span class="cnt">${rows.length}행</span>
+        <a class="icon-btn to-spec" href="#g=${T.group}&t=${t}">테이블 명세 →</a>
+      </header>
+      <div class="tbl-wrap"><table class="cols sd"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
+    </section>`;
+  }
+  function renderSeed() {
+    view = null;
+    const n = Object.values(D.seed).reduce((a, r) => a + r.length, 0);
+    const nt = Object.keys(D.seed).filter((t) => D.seed[t].length).length;
+    const areas = D.stages.map((st, i) => {
+      const ts = st.groups.flatMap((g) => D.groups[g].tables).filter((t) => D.seed[t] && D.seed[t].length);
+      if (!ts.length) return '';
+      return `<div class="sd-area" style="--c:var(--s${i + 1})" id="seed-area-${st.prefix}"><h2 class="specs-h"><span class="dot" style="background:var(--s${i + 1})"></span>${esc(st.name)} <span class="cnt">${ts.length}개 테이블</span></h2>${ts.map(seedTableHtml).join('')}</div>`;
+    }).join('');
+    main.innerHTML = `<div class="g-view seedbook" style="--c:var(--accent)">
+      <div class="g-head">
+        <div class="crumb">기초 데이터</div>
+        <h1>기초 데이터 <span style="color:var(--muted);font-weight:400;font-size:15px">테이블 ${nt} · ${n.toLocaleString('ko-KR')}행</span></h1>
+        <p>기준표(등급·카테고리·표준 색상·세탁 기호·택배사·약관·공통 코드 등)와, 흐름을 보여 주는 예시 데이터입니다. 예시: 회원 3명(일반·카카오 가입·탈퇴), 가상 브랜드 3곳, 상품 4개, 주문 3건(쿠폰·포인트를 쓰고 니트만 부분 취소 / 가상계좌 결제 후 반품 환불 / 비회원 간편결제 첫 시도 실패 후 성공). 같은 내용이 docs/sql/seed.sql(INSERT)이고, 표 구조는 docs/sql/schema.sql(DDL)입니다. 값이 모두 비어 있는 컬럼은 숨겼습니다.</p>
+        <nav class="jump" aria-label="영역 바로가기">${D.stages.filter((st) => st.groups.some((g) => D.groups[g].tables.some((t) => D.seed[t] && D.seed[t].length))).map((st) => `<a href="#seed" data-sd-area="${st.prefix}">${esc(st.name)}</a>`).join('')}</nav>
+      </div>
+      <div class="specs">
+        <input class="cb-filter sd-filter" type="search" placeholder="테이블 이름으로 거르기 (예: 결제, order_item)" aria-label="기초 데이터 거르기">
+        ${areas}
+        <p class="cb-empty" hidden>맞는 테이블이 없습니다.</p>
+      </div>
+    </div>`;
+    const inp = main.querySelector('.sd-filter');
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      let shown = 0;
+      main.querySelectorAll('.sd-card').forEach((c) => { const on = !q || c.dataset.q.includes(q); c.hidden = !on; shown += on; });
+      main.querySelectorAll('.sd-area').forEach((a) => { a.hidden = ![...a.querySelectorAll('.sd-card')].some((c) => !c.hidden); });
+      main.querySelector('.cb-empty').hidden = shown > 0;
+    });
+    main.querySelectorAll('[data-sd-area]').forEach((a) => a.addEventListener('click', (e) => {
+      e.preventDefault();
+      const el = document.getElementById('seed-area-' + a.dataset.sdArea);
+      if (el) main.scrollTo({ top: el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 12, behavior: 'smooth' });
+    }));
+    main.scrollTop = 0;
+  }
+  function selectSeed(s) {
+    main.querySelectorAll('.sd-card.sel').forEach((el) => el.classList.remove('sel'));
+    if (!s) return;
+    const el = document.getElementById(`seed-${s}`);
+    if (!el) return;
+    el.classList.add('sel');
+    main.scrollTo({ top: el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 12, behavior: 'smooth' });
   }
   function renderCodes() {
     view = null;
