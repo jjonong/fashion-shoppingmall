@@ -50,7 +50,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `docs/erd.dbml` | **기준 원본(source of truth)**. 상단 주석에 테이블 개수, 하단에 `Ref`·`TableGroup`. https://dbdiagram.io/d 에 붙여넣어 확인 |
 | `docs/erd/index.html` | ERD 웹페이지 (GitHub Pages: https://jjonong.github.io/fashion-shoppingmall/erd/). 상단 영역 메뉴(검색창 왼쪽 [기초 데이터] 버튼 → 테이블별 행 표 `#seed&s=테이블`(영역 → 묶음 → 테이블, 카드는 테이블 명세와 같은 모양, 거르기, 넓은 화면 리모컨은 지금 영역의 테이블만 펼침(상단 고정 탭은 두지 않음, 사용자 결정 2026-12-01: 둘 중 리모컨만), 명세 카드의 "기초 데이터 N행" 링크, 모든 컬럼 표시: 값을 안 넣은 컬럼은 기본값을 흐리게·등록일시는 "입력 시각"·그 외 NULL) · [코드 사전] 버튼 → 공통 코드 사전 화면 `#codes`, GNB: 영역에 올리면 묶음별 열 + 테이블 전체가 보이는 메가 메뉴, 좁은 화면(760px 이하)만 오른쪽 끝 ☰ → 오른쪽 패널, 패널 맨 아래에 기초 데이터·코드 사전 링크, PC에서는 ☰ 없음(사용자 요청 2026-12-01)) + 묶음 화면 테이블 탭 줄 + 왼쪽 여백 고정 리모컨(테이블 바로가기·스크롤 위치 표시, 1840px 이상 화면). 콘텐츠 폭 1440px. 테이블 명세의 시스템 컬럼(created_by·updated_by·created_at·updated_at) 행은 연한 회색(#666/#999). 영역 전체 ERD + 세부 영역별 ERD + 테이블 클릭 시 전체 컬럼·인덱스·관계, 검색, 테이블 드래그 배치(localStorage `erd-layout-v1`). 직접 수정 불가, `npm run erd`로 생성. Pages 소스는 main 브랜치 `/docs` (`docs/.nojekyll`) |
 | `docs/common-code.json` | 공통 코드 그룹 목록(그룹 코드·이름, 필요할 때 코드 이름). ERD 페이지 코드 사전이 컬럼 note 값과 합쳐 보여 줌 |
-| `docs/seed/*.json` | **기초 데이터 원본** (사용자 요청 2026-12-01: 기준표 + 예시 데이터를 ERD 페이지에서 보고 SQL로도). 영역별 파일(`01_member` … `08_community`), `{ "tables": { 테이블: [행] } }`, 빠진 컬럼은 기본값/NULL. 공통 코드 행은 코드 사전에서 자동. 예시: 회원 10명(일반·소셜 가입·탈퇴·이용 정지, 등급 4종), 가상 브랜드 6곳, 상품 14개, 주문 15건(핵심 3건: 쿠폰·포인트 + 니트 부분 취소 / 가상계좌 + 반품 계좌 환불·현금영수증 / 비회원 간편결제 실패 후 성공, 나머지 12건은 상태·결제 수단별 일반 주문), 리뷰 11개. 2026-12-01 사용자 요청으로 늘림(처음 735행 → 1,602행, 표가 가로로 길어 행이 적으면 읽기 어려움). 금액·재고 이력·포인트 잔액·상품 집계(찜·리뷰·별점)·도움돼요 수가 서로 맞음(MySQL 대조 쿼리로 확인) |
+| `docs/seed/*.json` | **기초 데이터 원본** (사용자 요청 2026-12-01: 기준표 + 예시 데이터를 ERD 페이지에서 보고 SQL로도). 영역별 파일(`01_member` … `08_community`), `{ "tables": { 테이블: [행] } }`, 빠진 컬럼은 기본값/NULL. 공통 코드 행은 코드 사전에서 자동. 예시: 회원 10명(일반·소셜 연동·탈퇴·이용 정지, 등급 4종), 모든 행에 실제 등록자·수정자(회원·브랜드 관리자·운영자·GUEST·SYSTEM), 가상 브랜드 6곳, 상품 14개, 주문 15건(핵심 3건: 쿠폰·포인트 + 니트 부분 취소 / 가상계좌 + 반품 계좌 환불·현금영수증 / 비회원 간편결제 실패 후 성공, 나머지 12건은 상태·결제 수단별 일반 주문), 리뷰 11개. 2026-12-01 사용자 요청으로 늘림(처음 735행 → 1,602행, 표가 가로로 길어 행이 적으면 읽기 어려움). 금액·재고 이력·포인트 잔액·상품 집계(찜·리뷰·별점)·도움돼요 수가 서로 맞음(MySQL 대조 쿼리로 확인) |
 | `docs/sql/schema.sql`, `docs/sql/seed.sql` | MySQL 8.0 DDL(테이블·PK·UK·함수 기반 UK·인덱스·CHECK·FK)과 기초 데이터 INSERT. 직접 수정 불가, `npm run sql`(또는 `npm run erd`)로 생성. CHECK는 note 속 `CHECK (...)` 식(SQL로 써야 함) + 코드 컬럼 허용 값 + Y/N, FK는 마지막에 ALTER TABLE, `updated_at`은 ON UPDATE CURRENT_TIMESTAMP. **로컬 MySQL 8.0.46에서 실행 확인 2026-12-01**(`npm run sql:test`: 테이블 82·CHECK 189·FK 118·1,602행 오류 없음, 위반 값·중복 완료 승인·참조 중 브랜드 삭제는 거부됨). 접속은 사용자가 등록한 `mysql_config_editor` 로그인 경로 `fm`(root@localhost, 비밀번호는 암호화 파일에만), 테스트 DB `fashion_mall_test`만 사용 |
 | `docs/erd-layout.json` | (선택) 웹페이지 "배치 내보내기"로 받은 공유 배치. 두고 `npm run erd`하면 모든 사람에게 같은 배치 |
 | `docs/erd.drawio` | draw.io 파일 (전체 + 영역별 페이지). 직접 수정 불가, `npm run drawio`로 생성. 한 방향(원본은 dbml) |
@@ -67,7 +67,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ```
 cd tools/design-doc
 npm install            # 최초 1회 (PUPPETEER_SKIP_DOWNLOAD=true 권장: 브라우저는 로컬 Chrome 사용)
-npm run check          # docs/erd.dbml 문법 검증 (dbdiagram.io와 같은 파서) → OK tables= refs= groups=
+npm run check          # docs/erd.dbml 문법 검증 (dbdiagram.io와 같은 파서) + 모든 테이블 끝 네 시스템 컬럼 검사 → OK tables= refs= groups=
 npm run erd            # 검증 후 docs/erd/index.html (ERD 웹페이지) + docs/sql/ 재생성
 npm run sql            # 검증 후 docs/sql/schema.sql (DDL) + seed.sql (기초 데이터 INSERT). 기초 데이터 PK·FK·NOT NULL·코드 값 검사
 npm run sql:test       # sql 생성 후 로컬 MySQL 테스트 DB fashion_mall_test를 지우고 다시 만들어 두 파일을 실제로 실행 (로그인 경로 fm 필요)
@@ -75,7 +75,7 @@ npm run drawio         # 검증 후 docs/erd.drawio (draw.io 파일) 재생성
 npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 루트 편집.bat 더블클릭과 같음)
 ```
 
-**로컬 편집 모드** (`edit-server.js`, 사용자 요청 2026-11-24: 페이지에서 직접 설계 수정): 사용자는 프로젝트를 USB에 두고 집·학원 PC(둘 다 Node·git 있음)에서 쓴다. 편집 화면은 ERD 페이지와 같고 `--edit`로 만든 버전에만 버튼이 있다(공개 페이지에는 없음, `window.ERD_EDIT`). **빠른 입력 표**(사용자 요청: 지금은 논리명·키 설정에 집중, 나머지는 선택): 컬럼·테이블·묶음 추가는 한 줄에 컬럼 하나, 논리명·물리명만 필수이고 키(PK/FK/PK+FK/UK)는 고르기만 한다. 타입을 비우면 PK varchar(20), FK는 부모 PK 타입, 그 외 varchar(50). 물리명이 다른 테이블의 단일 PK와 같으면 FK로 자동 선택. Enter 다음 줄, Ctrl+Enter 저장. 저장 응답은 편집 화면만 바로 만들고 공개 페이지·draw.io는 뒤에서 만든다. 할 수 있는 것: 컬럼 추가·수정(이름 바꾸면 같은 테이블 인덱스·인덱스 이름·Ref도 같이)·삭제·**순서 바꾸기**(명세 표에서 손잡이 ⠿를 끌어 다른 컬럼 위/아래에 놓음, `created_by`~`updated_at` 시간·감사 컬럼은 맨 끝 고정), PK 변경(복합 PK 포함, 체크 순서대로), FK 추가(타입 일치·부모는 단일 PK/UNIQUE, N:1/1:1, ON DELETE, FK 인덱스 자동)·삭제, 인덱스 추가(`ix_`/`uk_`, 이름 자동)·삭제, 테이블 추가(단일/복합 PK + `created_at`/`updated_at` 자동)·삭제, 묶음 추가(영역 접두사 필수, 첫 테이블과 함께, 설명은 `lib.js` `groupDesc`에 기록). 서버가 매 요청마다 `erd.dbml`을 새로 읽어 줄 단위로 고치고(주석·서식 보존), snake_case·`[논리명]`·예약어·중복을 검사하고, PK·참조 중인 컬럼/테이블 삭제, FK로 이어진 컬럼 타입 변경, 참조받는 PK 변경은 거부한다. 파서 검증에 실패하면 저장하지 않고, 저장하면 공개 페이지·draw.io·편집 화면을 다시 만든다. 커밋·푸시는 하지 않는다. 사용자가 편집 모드로 고친 뒤 검토를 요청하면 설계 규칙(같은 물리명은 같은 논리명, 상단 주석 영역별 개수, 섹션 주석, CLAUDE.md 확정 설계·로드맵 동기화)에 맞는지 확인하고 정리한다.
+**로컬 편집 모드** (`edit-server.js`, 사용자 요청 2026-11-24: 페이지에서 직접 설계 수정): 사용자는 프로젝트를 USB에 두고 집·학원 PC(둘 다 Node·git 있음)에서 쓴다. 편집 화면은 ERD 페이지와 같고 `--edit`로 만든 버전에만 버튼이 있다(공개 페이지에는 없음, `window.ERD_EDIT`). **빠른 입력 표**(사용자 요청: 지금은 논리명·키 설정에 집중, 나머지는 선택): 컬럼·테이블·묶음 추가는 한 줄에 컬럼 하나, 논리명·물리명만 필수이고 키(PK/FK/PK+FK/UK)는 고르기만 한다. 타입을 비우면 PK varchar(20), FK는 부모 PK 타입, 그 외 varchar(50). 물리명이 다른 테이블의 단일 PK와 같으면 FK로 자동 선택. Enter 다음 줄, Ctrl+Enter 저장. 저장 응답은 편집 화면만 바로 만들고 공개 페이지·draw.io는 뒤에서 만든다. 할 수 있는 것: 컬럼 추가·수정(이름 바꾸면 같은 테이블 인덱스·인덱스 이름·Ref도 같이)·삭제·**순서 바꾸기**(명세 표에서 손잡이 ⠿를 끌어 다른 컬럼 위/아래에 놓음, `created_by`~`updated_at` 시간·감사 컬럼은 맨 끝 고정), PK 변경(복합 PK 포함, 체크 순서대로), FK 추가(타입 일치·부모는 단일 PK/UNIQUE, N:1/1:1, ON DELETE, FK 인덱스 자동)·삭제, 인덱스 추가(`ix_`/`uk_`, 이름 자동)·삭제, 테이블 추가(단일/복합 PK + `created_by`·`updated_by`·`created_at`·`updated_at` 자동)·삭제, 묶음 추가(영역 접두사 필수, 첫 테이블과 함께, 설명은 `lib.js` `groupDesc`에 기록). 서버가 매 요청마다 `erd.dbml`을 새로 읽어 줄 단위로 고치고(주석·서식 보존), snake_case·`[논리명]`·예약어·중복을 검사하고, PK·참조 중인 컬럼/테이블 삭제, FK로 이어진 컬럼 타입 변경, 참조받는 PK 변경은 거부한다. 파서 검증에 실패하면 저장하지 않고, 저장하면 공개 페이지·draw.io·편집 화면을 다시 만든다. 커밋·푸시는 하지 않는다. 사용자가 편집 모드로 고친 뒤 검토를 요청하면 설계 규칙(같은 물리명은 같은 논리명, 상단 주석 영역별 개수, 섹션 주석, CLAUDE.md 확정 설계·로드맵 동기화)에 맞는지 확인하고 정리한다.
 
 - 파일 구성: `lib.js`(DBML 로드, Graphviz ERD, 공통), `erd-page.js`(ERD 웹페이지, 화면은 `web/erd.css`·`web/erd.js` 인라인), `edit-server.js`(로컬 편집 모드), `drawio.js`, `codes.js`(코드 사전: 페이지·SQL 공용), `seed.js`(기초 데이터 읽기·검사·INSERT 순서), `sql.js`(DDL·INSERT 생성), 그리고 아직 인테리어 내용인 `build.js`·`summary.js`·`slides.js`·`diagrams.js`. Chrome 경로가 다르면 `CHROME_PATH`.
 - 영역 목록·이름·색은 `lib.js`의 `AREAS` 한 곳에서 관리한다: `member_` 회원(2026-11-30 사용자 요청으로 고객 → 회원), `brand_` 브랜드, `product_` 상품, `order_` 주문, `payment_` 결제, `delivery_` 배송, `benefit_` 혜택, `community_` 커뮤니티(둘 다 2026-11-30 추가), `common_` 공통(공통 코드, 2026-12-01), `admin_` 운영. 감사 컬럼(`created_by` 등) → `admin_user` 선은 운영 영역 밖 ERD에서 그리지 않는다(`lib.isAdminAudit`). 영역 구분은 `TableGroup` 이름 접두사 기준. 세부 영역 설명은 `lib.js`의 `groupDesc`(묶음을 추가하면 같이 쓴다). 테이블이 아직 없는 영역은 ERD 웹페이지·draw.io에서 건너뛴다.
@@ -99,7 +99,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
   | 사용 여부(기준 데이터 켜고 끄기) | `is_active` | 사용 여부 | Y/N |
   성별·소셜 제공자·가입 경로처럼 값 자체가 속성인 컬럼은 자연스러운 이름(`gender`, `provider`, `join_channel`)을 쓴다.
   분류·상태·수단 컬럼의 값 목록은 **공통 코드**(코드 그룹 + 코드)에 코드 사전으로 모은다(2026-12-01). 컬럼 note 끝에 `공통 코드 {그룹}`을 적고, 값 검사는 CHECK가 그대로 맡는다.
-- **시간 (시스템 컬럼)**: **모든 테이블에 `created_at`·`updated_at` 둘 다** 맨 끝에 둔다(사용자 확정, 예외 없음). `created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP`, `updated_at`은 DDL에서 `ON UPDATE CURRENT_TIMESTAMP` (DBML로는 표현 불가). 논리명은 모든 테이블에서 `등록일시`/`수정일시`(관리자 컬럼은 `등록 관리자`/`수정 관리자`, `is_active`는 `사용 여부`)로 같게 하고, 테이블별 의미(예: 회원 가입일시, 탈퇴 신청일시)는 설명에 적는다. `created_by`/`updated_by`는 관리자가 수정하는 테이블에만.
+- **시스템 컬럼**: **모든 테이블 맨 끝에 `created_by`·`updated_by`·`created_at`·`updated_at` 네 개** (사용자 확정, 예외 없음. 등록자·수정자도 모든 테이블에, 2026-12-01 사용자 요청 "빠지는 것 없이"). **등록자·수정자는 실제로 한 주체를 `varchar(30) NOT NULL`로** (사용자 결정 2026-12-01): 회원이면 회원 아이디, 브랜드 관리자는 `B:아이디`, 운영자는 `A:아이디`(접두사로 회원 아이디와 구분, 각 계정 테이블을 만들 때 규칙 확정), 비회원 주문은 `GUEST`, 배치·PG·택배사 웹훅 같은 자동 처리는 `SYSTEM`. 여러 주체를 담는 값이라 FK 없음, 수정자는 등록만 하고 고치지 않았으면 등록자와 같음(이력도). `npm run check`가 끝 네 컬럼을 검사. `created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP`, `updated_at`은 DDL에서 `ON UPDATE CURRENT_TIMESTAMP` (DBML로는 표현 불가). 논리명은 모든 테이블에서 `등록일시`/`수정일시`(`created_by`/`updated_by`는 `등록자`/`수정자`, `is_active`는 `사용 여부`)로 같게 하고, 테이블별 의미(예: 회원 가입일시, 탈퇴 신청일시)는 설명에 적는다.
 - **변경 빈도 분리**: 로그인할 때마다 바뀌는 값처럼 자주 바뀌는 값은 1:1 테이블로 분리해서, 본 테이블의 `updated_at`이 의미 없이 바뀌지 않게 한다(예: `member_login`).
 - **FK 컬럼에는 인덱스**를 둔다 (복합 UK의 선두 컬럼이면 겸용).
 - **UNIQUE (MySQL 특성)**: 이메일은 대소문자 무시 콜레이션이라 일반 UNIQUE로 충분. 회원당 기본 배송지 1개는 함수 기반 `ux_member_address_default ((CASE WHEN is_default='Y' THEN member_id END))`. MySQL UNIQUE는 NULL 포함 행을 중복으로 보지 않는다.
@@ -114,7 +114,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
   - 리뷰·게시글: 작성자를 탈퇴회원으로 표시하고 내용은 유지(약관에 명시). 상품 리뷰의 작성 당시 체형 스냅샷은 NULL, 리뷰 도움돼요 행은 삭제(도움돼요 수 캐시 감소).
   - 관리자가 마스킹을 풀어 개인정보를 보면 조회 기록을 남긴다(`admin_access_log`).
 - **캐시 컬럼**: 찜·리뷰 수, 평점 등은 note에 `캐시`로 표시하고 원본과 같은 트랜잭션에서 갱신.
-- **이력 테이블 패턴**: 상태·가격·재고 변경은 이력 테이블에 남기고, 처리한 관리자는 `created_by`(시스템 변경이면 NULL). 이력은 수정하지 않으므로 `updated_by`는 두지 않는다. 처리일시는 `created_at`(별도 `changed_at` 없음, 효력 시점이 다르면 `applied_at`처럼 따로).
+- **이력 테이블 패턴**: 상태·가격·재고 변경은 이력 테이블에 남기고, 처리 주체는 처리 주체 유형 `actor_type` + 등록자 `created_by`(자동 처리면 SYSTEM). 이력은 고치지 않아 수정자는 등록자와 같다. 처리일시는 `created_at`(별도 `changed_at` 없음, 효력 시점이 다르면 `applied_at`처럼 따로).
 - **감사 컬럼은 `created_by`/`updated_by`만** 쓴다(사용자 확정: `changed_by` 같은 별도 이름 금지).
 
 ## 확정된 설계 (묶음별)
@@ -131,7 +131,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 
 ### 1-2. 회원 · 회원 등급 (`member_grading`)
 - W컨셉 등급 체계 벤치마킹(W FRIEND/BEST/VIP/SIGNATURE), 이름은 자체 **GREEN/BLUE/GOLD/BLACK** (사용자 결정). 기준: 최근 6개월 누적 회원등급점수 0 / 20만 / 60만 / 150만 점 이상, 구매 적립 0.5 / 1 / 1.5 / 2%. 회원등급점수 = 배송완료 금액 + 활동포인트, 매월 1일 재산정. 예외 승급(제휴 카드 결제 시 자동 승급 등) 있음.
-- `member_grade`: 기준표. 코드와 화면 이름 분리(리브랜딩 대비). 관리자 수정 데이터라 `created_by`/`updated_by`.
+- `member_grade`: 기준표. 코드와 화면 이름 분리(리브랜딩 대비)..
 - `member_grade_benefit`: 등급별 혜택 목록(쿠폰/포인트/무료 교환/제휴/전담 고객센터/이벤트). 혜택이 자주 바뀌어 Y/N 컬럼 대신 행으로. 실제 쿠폰 지급은 혜택 단계에서 연결.
 - `member_grade_history`: PK (member_id, history_no). 가입·월 산정·예외 승급·관리자 조정마다 1행(**변경 유형** `change_type` 코드 + **변경 사유** `reason` 자유 입력, 운영자 권한 이력의 `action_type` + `reason`과 같은 구조로 나란히 배치), 산정 당시 구매 금액 점수·활동포인트·합계와 산정 기간.
 - `member_account.grade_code`: 현재 등급(신규 GREEN), 월 1회 갱신.
@@ -288,7 +288,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - **ERD 페이지 코드 사전** (사용자 요청 2026-12-01: 그룹 목록을 테이블 설명에 넣었더니 지저분함 → 공통 영역 화면에서 빼서 따로): 상단 검색창 왼쪽 [코드 사전] 버튼 → `#codes` 화면. **책의 코드 사전 표와 같은 모양** (사용자 요청 2026-12-01: 그룹별 칩 모양이 헷갈림): 코드 1개 = 1줄, 열은 코드 그룹 코드 / 코드 그룹 이름 / 코드 / 코드 이름 / 정렬 순서 / 사용 여부(= 공통 코드 행 그대로). 같은 그룹의 코드 그룹 코드·이름 칸은 하나로 합침(rowspan, 사용자 요청 2026-12-01: 첫 줄만 굵으면 제목처럼 보여 헷갈림), 그룹 경계 선 + 그룹마다 배경을 번갈아, 이름 아래 코드 수. 거르기는 그룹 단위(맞는 코드 줄 강조). 쓰는 컬럼은 코드 그룹 이름에 마우스를 올리면 보임. 거르기 입력. 컬럼 명세 설명의 `공통 코드 X` 글은 `코드 · 그룹 이름` 링크로 바꿔 보여 주고 `#codes&c=그룹`으로 이동. 공통 영역에는 두 테이블의 ERD·명세만(테이블은 유지, 사용자 결정 2026-12-01: 코드 테이블이 요구 사항이고 관리자가 이름·순서·숨김을 배포 없이 바꿈). 이 json + note 값이 공통 코드 행 데이터의 원본(시트 탭·INSERT SQL은 사용자 확인 후).
 
 ### 나중에 재검토
-- **운영 영역 (운영자 기본 `admin_basic`)**: 2026-11-24 사용자 요청으로 ERD에서 뺐다("아직 거기까지 다루고 싶지 않다"). 사용자가 다시 꺼내기 전에는 제안하지 않는다. 빼기 전 설계(`admin_user`·`admin_login`·`admin_role`·`admin_role_history`·`admin_access_log`, 개인정보 안전성 확보조치 기준 반영)는 커밋 `8692840`~`ad4d30d`에 있다. 지금 `created_by`/`updated_by` 컬럼(등급 기준표·혜택·등급 이력)은 FK 없이 운영자 아이디 `varchar(20)`만 두고, 운영자 테이블을 만들 때 `admin_user.admin_id` FK로 연결한다.
+- **운영 영역 (운영자 기본 `admin_basic`)**: 2026-11-24 사용자 요청으로 ERD에서 뺐다("아직 거기까지 다루고 싶지 않다"). 사용자가 다시 꺼내기 전에는 제안하지 않는다. 빼기 전 설계(`admin_user`·`admin_login`·`admin_role`·`admin_role_history`·`admin_access_log`, 개인정보 안전성 확보조치 기준 반영)는 커밋 `8692840`~`ad4d30d`에 있다. 등록자·수정자는 여러 주체(회원·브랜드 관리자·운영자·SYSTEM)를 담아 운영자 테이블을 만들어도 FK로 잇지 않는다(운영자 아이디는 `A:` 접두사).
 - **Involved Party 패턴** (사람·회사를 상위 `party`로 묶고 고객·운영자·브랜드 관리자를 역할로): 사용자가 나중에 다시 검토하기로 함. 고객·운영자 계정은 보안상 분리 유지가 기본안이고, 적용한다면 브랜드(사업자·정산 주체) 쪽이 유력. 도입 시 자연키가 없어 ULID 같은 앱 생성 키가 필요(AUTO_INCREMENT 금지 규칙과 함께 검토).
 
 ## 저장소 메모
