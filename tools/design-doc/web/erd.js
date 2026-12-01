@@ -380,7 +380,7 @@
       <div class="g-head">
         <div class="crumb">기초 데이터</div>
         <h1>기초 데이터 <span style="color:var(--muted);font-weight:400;font-size:15px">테이블 ${nt} · ${n.toLocaleString('ko-KR')}행</span></h1>
-        <p>기준표(등급·카테고리·표준 색상·세탁 기호·택배사·약관·공통 코드 등)와, 흐름을 보여 주는 예시 데이터입니다. 예시: 회원 3명(일반·카카오 가입·탈퇴), 가상 브랜드 3곳, 상품 4개, 주문 3건(쿠폰·포인트를 쓰고 니트만 부분 취소 / 가상계좌 결제 후 반품 환불 / 비회원 간편결제 첫 시도 실패 후 성공). 같은 내용이 docs/sql/seed.sql(INSERT)이고, 표 구조는 docs/sql/schema.sql(DDL)입니다. 값이 모두 비어 있는 컬럼은 숨겼습니다.</p>
+        <p>기준표(등급·카테고리·표준 색상·세탁 기호·택배사·약관·공통 코드 등)와, 흐름을 보여 주는 예시 데이터입니다. 예시: 회원 10명, 가상 브랜드 6곳, 상품 14개, 주문 15건(쿠폰·포인트를 쓰고 니트만 부분 취소 / 가상계좌 결제 후 반품 환불 / 비회원 간편결제 첫 시도 실패 후 성공 + 상태·결제 수단별 일반 주문), 리뷰 11개. 같은 내용이 docs/sql/seed.sql(INSERT)이고, 표 구조는 docs/sql/schema.sql(DDL)입니다. 값이 모두 비어 있는 컬럼은 숨겼습니다.</p>
         <input class="cb-filter sd-filter" type="search" placeholder="테이블 이름으로 거르기 (예: 결제, order_item)" aria-label="기초 데이터 거르기">
       </div>
       <div class="specs">
