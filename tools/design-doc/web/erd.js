@@ -19,7 +19,7 @@
   const zoomOf = {}; // 영역별 확대 비율 유지
   const manual = {}; // 사용자가 직접 확대/축소한 영역 (아니면 창 크기·상세 패널에 맞춰 다시 맞춤)
 
-  // ---------- 라우팅: #g=영역&t=테이블 / #t=테이블 / (없음)=개요 ----------
+  // ---------- 라우팅: #g=영역&t=테이블 / #t=테이블 / #codes&c=코드 그룹 / (없음)=개요 ----------
   function parseHash() {
     const p = new URLSearchParams(location.hash.slice(1));
     let g = p.get('g'), t = p.get('t'), c = p.get('c');
@@ -27,8 +27,9 @@
     if (g && !D.groups[g]) g = null;
     if (t && !g) g = D.tables[t].group;
     if (c && !(D.codes || []).some((x) => x.code === c)) c = null;
-    if (c && !g) g = 'common_code';
-    return { g, t, c };
+    const codes = p.has('codes') && !!D.codes;
+    if (codes) { g = null; t = null; }
+    return { g, t, c, codes };
   }
   function go(g, t) {
     const h = g ? `#g=${g}${t ? `&t=${t}` : ''}` : t ? `#t=${t}` : '#';
@@ -37,9 +38,11 @@
   }
   function route() {
     const next = parseHash();
-    const groupChanged = next.g !== cur.g || !main.firstChild;
+    const groupChanged = next.g !== cur.g || !!next.codes !== !!cur.codes || !main.firstChild;
     cur = next;
-    if (groupChanged) next.g ? renderGroup(next.g) : renderOverview();
+    if (groupChanged) next.codes ? renderCodes() : next.g ? renderGroup(next.g) : renderOverview();
+    const cb = document.getElementById('codesBtn');
+    if (cb) cb.classList.toggle('on', !!next.codes);
     renderGnb();
     if (groupChanged) renderRemote();
     selectTable(next.t);
@@ -51,7 +54,7 @@
   // ---------- 상단 영역 메뉴 (GNB): 영역 → 묶음 드롭다운. 테이블은 묶음 화면의 탭 줄(.jump) ----------
   function renderGnb() {
     const curStage = cur.g ? stageOf(cur.g) : -1;
-    let h = `<a class="gnb-home${cur.g ? '' : ' on'}" href="#">전체 개요</a>`;
+    let h = `<a class="gnb-home${cur.g || cur.codes ? '' : ' on'}" href="#">전체 개요</a>`;
     D.stages.forEach((s, i) => {
       const n = s.groups.reduce((a, g) => a + D.groups[g].tables.length, 0);
       h += `<div class="gnb-item${i === curStage ? ' on' : ''}">
@@ -227,7 +230,7 @@
     const m = note.match(CODE_TAG);
     if (!m || !codeOf(m[1])) return esc(note);
     const G = codeOf(m[1]);
-    return `${esc(note.replace(CODE_TAG, ''))} <a class="code-link" href="#g=common_code&c=${G.code}" title="코드 사전에서 ${esc(G.name)} 코드 보기">코드 · ${esc(G.name)}</a>`;
+    return `${esc(note.replace(CODE_TAG, ''))} <a class="code-link" href="#codes&c=${G.code}" title="코드 사전에서 ${esc(G.name)} 코드 보기">코드 · ${esc(G.name)}</a>`;
   }
   const AUDIT_TAIL_COLS = ['created_by', 'updated_by', 'created_at', 'updated_at']; // 맨 끝 고정 (편집 서버와 같음)
   function specCard(t, no) {
@@ -273,15 +276,14 @@
         <div class="crumb">${esc(s.name)}</div>
         <h1>${esc(G.title)} <span style="color:var(--muted);font-weight:400;font-size:15px">${G.tables.length}개 테이블</span>${EDIT ? `${G.area ? '' : ` <button class="icon-btn ed-btn" data-ed="tbl-add" data-g="${g}">+ 테이블</button>`} <button class="icon-btn ed-btn" data-ed="grp-add" data-a="${s.prefix}">+ 묶음</button>` : ''}</h1>
         <p>${esc(G.desc)}</p>
+        ${g.startsWith('common') && D.codes ? '<p class="to-codes"><a href="#codes">코드 목록은 코드 사전 →</a></p>' : ''}
         ${G.ext.length ? `<p class="ext">다른 영역 참조(회색): ${G.ext.map((t) => link(t)).join(', ')}${G.hideAudit ? ' · 관리자 감사 컬럼 → 운영자 선 생략' : ''}</p>` : ''}
-        <nav class="jump" aria-label="테이블 명세 바로가기">${G.tables.map((t) => `<a href="#g=${g}&t=${t}" title="${t}">${esc(tLg(t))}</a>`).join('')}${g.startsWith('common') && D.codes ? '<button class="jump-cb" data-cb>코드 사전 ↓</button>' : ''}</nav>
+        <nav class="jump" aria-label="테이블 명세 바로가기">${G.tables.map((t) => `<a href="#g=${g}&t=${t}" title="${t}">${esc(tLg(t))}</a>`).join('')}</nav>
       </div>
       ${toolbarHtml('테이블을 끌어 옮기기 · 빈 곳을 끌어 화면 이동 · 누르면 아래 명세로 · Ctrl + 휠로 확대')}
       <div class="canvas" id="canvas"><div class="pad"></div></div>
       <div class="specs"><h2 class="specs-h">테이블 명세</h2>${G.tables.map((t, i) => specCard(t, i + 1)).join('')}</div>
-      ${g.startsWith('common') ? codebookHtml() : ''}
     </div>`;
-    if (g.startsWith('common')) mountCodebook();
     mountDiagram(g);
     main.scrollTop = 0;
   }
@@ -295,13 +297,23 @@
       const codes = G.external ? `<p class="cb-ext">${esc(G.external)}</p>` : `<ol class="cb-codes">${G.codes.map((c) => `<li><code>${esc(c.code)}</code><span>${esc(c.name)}</span></li>`).join('')}</ol>`;
       return `<tr id="code-${G.code}" data-q="${esc(q)}"><td class="cb-g"><b>${esc(G.name)}</b><code class="phys">${esc(G.code)}</code></td><td>${codes}</td><td class="cb-cols">${G.cols.map(colLink).join('')}</td></tr>`;
     }).join('');
-    return `<div class="specs codebook" id="codebook">
-      <h2 class="specs-h">코드 사전 <span class="cnt">그룹 ${D.codes.length} · 코드 ${n}</span></h2>
-      <p class="cb-help">상태·유형 컬럼에 저장되는 코드와 화면 표시 이름(공통 코드 행)입니다. 코드는 정렬 순서대로이고, 값 검사는 각 컬럼의 CHECK가 합니다. 컬럼 설명의 <span class="code-link">코드 · 이름</span>을 누르면 여기로 옵니다.</p>
+    return `<div class="g-view codebook" style="--c:var(--accent)">
+      <div class="g-head">
+        <div class="crumb">공통 코드</div>
+        <h1>코드 사전 <span style="color:var(--muted);font-weight:400;font-size:15px">그룹 ${D.codes.length} · 코드 ${n}</span></h1>
+        <p>상태·유형 컬럼에 저장되는 코드와 화면 표시 이름입니다. ${link('common_code_group')} · ${link('common_code')} 테이블에 들어갈 행이고, 코드는 정렬 순서대로입니다. 값 검사는 각 컬럼의 CHECK가 합니다. 테이블 명세 설명의 <span class="code-link">코드 · 이름</span>을 누르면 이 화면의 해당 줄로 옵니다.</p>
+      </div>
+      <div class="specs">
       <input class="cb-filter" type="search" placeholder="그룹·코드·이름·컬럼으로 거르기 (예: 주문, PAID, 환불)" aria-label="코드 사전 거르기">
       <div class="spec"><div class="tbl-wrap"><table class="cols cb"><thead><tr><th>코드 그룹</th><th>코드 · 코드 이름</th><th>쓰는 컬럼</th></tr></thead><tbody>${rows}</tbody></table></div></div>
       <p class="cb-empty" hidden>맞는 코드가 없습니다.</p>
-    </div>`;
+    </div></div>`;
+  }
+  function renderCodes() {
+    view = null;
+    main.innerHTML = codebookHtml();
+    mountCodebook();
+    main.scrollTop = 0;
   }
   function mountCodebook() {
     const inp = main.querySelector('.cb-filter');
@@ -518,7 +530,6 @@
   }
 
   main.addEventListener('click', (e) => {
-    if (e.target.closest('[data-cb]')) { const cb = document.getElementById('codebook'); if (cb) main.scrollTo({ top: cb.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 12, behavior: 'smooth' }); return; }
     const toErd = e.target.closest('[data-erd]');
     if (toErd) {
       main.scrollTo({ top: 0, behavior: 'smooth' });
