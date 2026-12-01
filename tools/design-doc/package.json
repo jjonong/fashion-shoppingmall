@@ -12,7 +12,8 @@
     "drawio": "node check.js && node drawio.js",
     "slides": "node check.js && node slides.js",
     "edit": "node check.js && node edit-server.js",
-    "sql": "node check.js && node sql.js"
+    "sql": "node check.js && node sql.js",
+    "sql:test": "node check.js && node sql.js && node sql-test.js"
   },
   "dependencies": {
     "@dbml/core": "12.0.0",

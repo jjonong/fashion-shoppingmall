@@ -51,7 +51,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `docs/erd/index.html` | ERD 웹페이지 (GitHub Pages: https://jjonong.github.io/fashion-shoppingmall/erd/). 상단 영역 메뉴(검색창 왼쪽 [기초 데이터] 버튼 → 테이블별 행 표 `#seed&s=테이블`(영역별, 거르기, 명세 카드의 "기초 데이터 N행" 링크) · [코드 사전] 버튼 → 공통 코드 사전 화면 `#codes`, GNB: 영역에 올리면 묶음별 열 + 테이블 전체가 보이는 메가 메뉴, 좁은 화면은 ☰ 왼쪽 패널) + 묶음 화면 테이블 탭 줄 + 왼쪽 여백 고정 리모컨(테이블 바로가기·스크롤 위치 표시, 1840px 이상 화면). 콘텐츠 폭 1440px. 테이블 명세의 시스템 컬럼(created_by·updated_by·created_at·updated_at) 행은 연한 회색(#666/#999). 영역 전체 ERD + 세부 영역별 ERD + 테이블 클릭 시 전체 컬럼·인덱스·관계, 검색, 테이블 드래그 배치(localStorage `erd-layout-v1`). 직접 수정 불가, `npm run erd`로 생성. Pages 소스는 main 브랜치 `/docs` (`docs/.nojekyll`) |
 | `docs/common-code.json` | 공통 코드 그룹 목록(그룹 코드·이름, 필요할 때 코드 이름). ERD 페이지 코드 사전이 컬럼 note 값과 합쳐 보여 줌 |
 | `docs/seed/*.json` | **기초 데이터 원본** (사용자 요청 2026-12-01: 기준표 + 예시 데이터를 ERD 페이지에서 보고 SQL로도). 영역별 파일(`01_member` … `08_community`), `{ "tables": { 테이블: [행] } }`, 빠진 컬럼은 기본값/NULL. 공통 코드 행은 코드 사전에서 자동. 예시 시나리오: 회원 3명(jiwoo01 일반·BLUE / minseo22 카카오 / olduser9 탈퇴), 가상 브랜드 3곳(atelier-noon·mono-shoes·haru-bag), 상품 4개, 주문 3건(쿠폰·포인트 + 니트 부분 취소 / 가상계좌 + 반품 계좌 환불·현금영수증 / 비회원 간편결제 실패 후 성공). 금액·재고·포인트 잔액이 서로 맞게 작성 |
-| `docs/sql/schema.sql`, `docs/sql/seed.sql` | MySQL 8.0 DDL(테이블·PK·UK·함수 기반 UK·인덱스·CHECK·FK)과 기초 데이터 INSERT. 직접 수정 불가, `npm run sql`(또는 `npm run erd`)로 생성. CHECK는 note 속 `CHECK (...)` 식(SQL로 써야 함) + 코드 컬럼 허용 값 + Y/N, FK는 마지막에 ALTER TABLE, `updated_at`은 ON UPDATE CURRENT_TIMESTAMP |
+| `docs/sql/schema.sql`, `docs/sql/seed.sql` | MySQL 8.0 DDL(테이블·PK·UK·함수 기반 UK·인덱스·CHECK·FK)과 기초 데이터 INSERT. 직접 수정 불가, `npm run sql`(또는 `npm run erd`)로 생성. CHECK는 note 속 `CHECK (...)` 식(SQL로 써야 함) + 코드 컬럼 허용 값 + Y/N, FK는 마지막에 ALTER TABLE, `updated_at`은 ON UPDATE CURRENT_TIMESTAMP. **로컬 MySQL 8.0.46에서 실행 확인 2026-12-01**(`npm run sql:test`: 테이블 82·CHECK 189·FK 118·735행 오류 없음, 위반 값·중복 완료 승인·참조 중 브랜드 삭제는 거부됨). 접속은 사용자가 등록한 `mysql_config_editor` 로그인 경로 `fm`(root@localhost, 비밀번호는 암호화 파일에만), 테스트 DB `fashion_mall_test`만 사용 |
 | `docs/erd-layout.json` | (선택) 웹페이지 "배치 내보내기"로 받은 공유 배치. 두고 `npm run erd`하면 모든 사람에게 같은 배치 |
 | `docs/erd.drawio` | draw.io 파일 (전체 + 영역별 페이지). 직접 수정 불가, `npm run drawio`로 생성. 한 방향(원본은 dbml) |
 | `docs/archive_interior/` | 직전 인테리어 가구몰 설계 (MySQL, 92개 테이블, PDF·ERD 웹페이지·draw.io 포함). 참고용, 갱신하지 않음 |
@@ -70,6 +70,7 @@ npm install            # 최초 1회 (PUPPETEER_SKIP_DOWNLOAD=true 권장: 브�
 npm run check          # docs/erd.dbml 문법 검증 (dbdiagram.io와 같은 파서) → OK tables= refs= groups=
 npm run erd            # 검증 후 docs/erd/index.html (ERD 웹페이지) + docs/sql/ 재생성
 npm run sql            # 검증 후 docs/sql/schema.sql (DDL) + seed.sql (기초 데이터 INSERT). 기초 데이터 PK·FK·NOT NULL·코드 값 검사
+npm run sql:test       # sql 생성 후 로컬 MySQL 테스트 DB fashion_mall_test를 지우고 다시 만들어 두 파일을 실제로 실행 (로그인 경로 fm 필요)
 npm run drawio         # 검증 후 docs/erd.drawio (draw.io 파일) 재생성
 npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 루트 편집.bat 더블클릭과 같음)
 ```
