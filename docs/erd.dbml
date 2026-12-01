@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 20개(상품 기본 9 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 1) + 주문 11개(장바구니 1 + 주문 기본 8 + 취소 신청 2) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) = 79개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 3개(브랜드 기본 1 + 배송 정책 2) + 상품 20개(상품 기본 9 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 1) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 6개(결제 기본 6) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) = 80개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // 이전 설계 보관: docs/archive_interior/ (인테리어몰), docs/archive_fashion/ (패션몰 Oracle), docs/archive_oracle/
@@ -949,7 +949,7 @@ Table order_item_history [note: '[주문 상세 상태 이력] 주문 상세 상
   }
 }
 
-Table order_no_counter [note: '[주문 번호 채번] 주문일자별 마지막 일련번호 1행. MySQL에는 시퀀스가 없어 이 표로 동시 주문에도 겹치지 않는 주문 번호를 발급. 한 문장으로 번호를 받음: INSERT INTO order_no_counter (counter_date, last_no) VALUES (주문일자, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE last_no = LAST_INSERT_ID(last_no + 1) → SELECT LAST_INSERT_ID(). 그날 첫 주문이 행을 만들고, 동시 요청은 이 행 잠금으로 한 줄씩 처리. 주문 트랜잭션과 분리해 바로 커밋하므로 잠금이 짧음(주문이 실패하면 번호가 건너뛸 수 있음, 문제없음). 주문일자는 한국 시간 기준(앱). 시퀀스 검토(강사 의견 2026-12-01): MySQL 8.0에는 CREATE SEQUENCE가 없어 이 표가 시퀀스 역할을 함. 중복이 안 생기는 이유는 UPDATE가 행 잠금 안에서 값을 올리고 LAST_INSERT_ID 값은 연결(세션)마다 따로 저장돼 다른 요청과 섞이지 않기 때문. Oracle·MariaDB로 옮기면 시퀀스로 바꿀 수 있지만, 시퀀스는 날짜별로 1부터 다시 시작하기 어려워 주문일자 + 시퀀스 값(전체 일련번호)이 되고 이 표는 필요 없음'] {
+Table order_no_counter [note: '[주문 번호 채번] 주문일자별 마지막 일련번호 1행. MySQL에는 시퀀스가 없어 이 표로 동시 주문에도 겹치지 않는 주문 번호를 발급. 한 문장으로 번호를 받음: INSERT INTO order_no_counter (counter_date, last_no) VALUES (주문일자, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE last_no = LAST_INSERT_ID(last_no + 1) → SELECT LAST_INSERT_ID(). 그날 첫 주문이 행을 만들고, 동시 요청은 이 행 잠금으로 한 줄씩 처리. 주문 트랜잭션과 분리해 바로 커밋하므로 잠금이 짧음(주문이 실패하면 번호가 건너뛸 수 있음, 문제없음). 주문일자는 한국 시간 기준(앱). 시퀀스 검토: MySQL 8.0에는 CREATE SEQUENCE가 없어 이 표가 시퀀스 역할을 함. 중복이 안 생기는 이유는 UPDATE가 행 잠금 안에서 값을 올리고 LAST_INSERT_ID 값은 연결(세션)마다 따로 저장돼 다른 요청과 섞이지 않기 때문. Oracle·MariaDB로 옮기면 시퀀스로 바꿀 수 있지만, 시퀀스는 날짜별로 1부터 다시 시작하기 어려워 주문일자 + 시퀀스 값(전체 일련번호)이 되고 이 표는 필요 없음'] {
   counter_date date [pk, note: '[채번 일자] 주문 번호 앞 8자리가 되는 주문일자']
   last_no int [not null, note: '[마지막 번호] 그날 마지막으로 발급한 일련번호. 주문 번호 뒤 6자리(앞을 0으로 채움). CHECK (last_no BETWEEN 1 AND 999999)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 그날 첫 주문 번호 발급일시']
@@ -988,7 +988,7 @@ Table order_cancel_request [note: '[주문 취소 신청] 결제 완료 후 출�
   reject_reason varchar(200) [note: '[거부 사유] status = REJECTED일 때 고객에게 보여 줄 사유(예: 이미 출고되어 취소할 수 없습니다). CHECK ((status = \'REJECTED\') = (reject_reason IS NOT NULL))']
   closed_at datetime [note: '[종료일시] 신청이 끝난 시각. 취소 완료·거부·철회 중 하나로만 끝나서 한 컬럼에 두고, 어떻게 끝났는지는 상태로 구분(바로 취소면 신청일시와 같음). 진행 중(신청)이면 NULL. CHECK ((status = \'REQUESTED\') = (closed_at IS NULL))']
   created_by varchar(20) [note: '[등록 관리자] 브랜드 관리자·운영자가 신청했으면 그 아이디, 고객 신청이면 NULL (브랜드 관리자·운영자 테이블을 만들 때 연결)']
-  updated_by varchar(20) [note: '[수정 관리자] 승인·거부를 처리한 브랜드 관리자 또는 운영자']
+  updated_by varchar(20) [note: '[수정 관리자] 승인·거부를 처리한 브랜드 관리자 또는 운영자 (처리마다 누가 했는지는 주문 취소 처리 이력)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 취소 신청일시']
   updated_at datetime [note: '[수정일시] 신청 수정일시']
 
@@ -1013,6 +1013,26 @@ Table order_cancel_request_item [note: '[주문 취소 신청 상세] 취소 신
     (order_no, cancel_request_no, item_no) [pk, note: '신청 기준 순서. 주문 상세만으로 PK를 두지 않는 이유: 같은 주문 상세가 여러 신청에 담길 수 있음(거부·철회 후 재신청, 수량을 나눠 취소). 반품·교환 신청 상세·결제 취소 상세와 같은 모양']
     (order_no, cancel_request_no, brand_id) [name: 'ix_order_cancel_request_item_request', note: '신청 복합 FK 인덱스']
     (order_no, item_no, brand_id) [name: 'ix_order_cancel_request_item_order_item', note: '주문 상세 복합 FK 인덱스, 주문 상세별 취소 신청 수량 합계']
+  }
+}
+Table order_cancel_request_history [note: '[주문 취소 처리 이력] 취소 신청의 처리 과정 1단계마다 1행. 신청·취소 완료·거부·철회 같은 상태 변경과, 취소 완료 뒤 사후 처리(환불 완료·환불 실패·재고 복원)를 한 타임라인으로 남김. 누가(처리 주체 유형·등록 관리자) 언제(등록일시) 왜(변경 사유) 처리했는지가 분쟁 근거. 환불 결과의 원본은 결제 취소 내역, 재고 원본은 상품 재고 이력이고 이 표는 고객센터용 기록(같은 트랜잭션에서 함께 기록). 반품·교환 처리 이력과 같은 구조. 이력이라 수정하지 않음, 주문과 같이 5년 보관'] {
+  order_no varchar(20) [not null, note: '[주문 번호] 처리한 신청의 주문']
+  cancel_request_no smallint [not null, note: '[취소 신청 번호] 처리한 신청']
+  history_no smallint [not null, note: '[이력 번호] 신청별 1부터. 앱이 부여']
+  action_type varchar(20) [not null, note: '[처리 유형] REQUEST/COMPLETE/REJECT/WITHDRAW/REFUND_COMPLETE/REFUND_FAIL/STOCK_RESTORE (신청/취소 완료/거부/철회/환불 완료/환불 실패/재고 복원). 환불 실패 후 재시도해 성공하면 환불 실패 행 다음에 환불 완료 행이 쌓임']
+  prev_status varchar(20) [note: '[이전 상태] 처리 전 신청 상태. 처음 신청 행이면 NULL']
+  status varchar(20) [not null, note: '[상태] 처리 후 신청 상태(주문 취소 신청의 상태와 같은 값 목록). 사후 처리 행(환불·재고)은 취소 완료 그대로']
+  actor_type varchar(20) [not null, note: '[처리 주체 유형] CUSTOMER/BRAND/ADMIN/SYSTEM (고객: 신청·철회 / 브랜드 관리자: 승인·거부·품절 신청 / 운영자: 대리 접수·처리 / 자동: 바로 취소 완료·PG 환불 결과·재고 복원)']
+  reason varchar(200) [note: '[변경 사유] 처리를 보충하는 자유 입력 문장. 거부·환불 실패면 필수: CHECK (action_type NOT IN (\'REJECT\', \'REFUND_FAIL\') OR reason IS NOT NULL). 운영자 처리면 필수(앱 검증). 거부면 내부 판단 근거까지(예: 11/30 14시 송장 입력, 이미 집하), 고객에게 보여 줄 문장은 신청의 거부 사유']
+  cancel_no smallint [note: '[취소 번호] 환불 완료·환불 실패·재고 복원 행이 가리키는 결제 취소 내역(PG 환불 회차). 그 밖의 행은 NULL: CHECK ((action_type IN (\'REFUND_COMPLETE\', \'REFUND_FAIL\', \'STOCK_RESTORE\')) = (cancel_no IS NOT NULL)). CHECK에 쓰여 FK는 참조 동작 없이']
+  created_by varchar(20) [note: '[등록 관리자] 처리한 브랜드 관리자 또는 운영자 아이디. 고객·자동 처리면 NULL (브랜드 관리자·운영자 테이블을 만들 때 연결). 이력이라 updated_by 없음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 처리일시(거부 시점 등)']
+  updated_at datetime [note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음)']
+
+  indexes {
+    (order_no, cancel_request_no, history_no) [pk, note: '(order_no, cancel_request_no) 선두라 신청 FK 인덱스 겸용, 신청별 타임라인']
+    (order_no, cancel_no) [name: 'ix_order_cancel_request_history_cancel', note: '결제 취소 내역 FK 인덱스']
+    (action_type, created_at) [name: 'ix_order_cancel_request_history_action', note: '기간별 처리 집계(일별 거부·환불 실패 건수 등)']
   }
 }
 
@@ -1660,6 +1680,8 @@ Ref: order_cancel_request.(order_no, brand_id) > order_brand.(order_no, brand_id
 Ref: order_cancel_request_item.(order_no, cancel_request_no, brand_id) > order_cancel_request.(order_no, cancel_request_no, brand_id)
 Ref: order_cancel_request_item.(order_no, item_no, brand_id) > order_item.(order_no, item_no, brand_id)
 Ref: payment_cancel.(order_no, cancel_request_no) > order_cancel_request.(order_no, cancel_request_no)
+Ref: order_cancel_request_history.(order_no, cancel_request_no) > order_cancel_request.(order_no, cancel_request_no)
+Ref: order_cancel_request_history.(order_no, cancel_no) > payment_cancel.(order_no, cancel_no)
 Ref: product_review.(order_no, item_no) - order_item.(order_no, item_no)
 Ref: product_review.member_id > member_account.member_id
 Ref: product_review.product_code > product.product_code
@@ -1789,6 +1811,7 @@ TableGroup order_basic [note: '주문 - 주문 기본'] {
 TableGroup order_cancel [note: '주문 - 취소 신청'] {
   order_cancel_request
   order_cancel_request_item
+  order_cancel_request_history
 }
 
 TableGroup payment_basic [note: '결제 - 결제 기본'] {
