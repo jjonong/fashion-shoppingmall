@@ -1132,10 +1132,11 @@ Table payment_cancel_item [note: '[결제 취소 상세] 결제 취소 1회(결�
   payment_no smallint [not null, note: '[결제 번호] 이 상품이 포함된 결제 취소 행(결제 취소 정보)']
   item_no smallint [not null, note: '[주문 상세 번호] 취소한 주문 상세']
   quantity smallint [not null, note: '[수량] 이번에 취소한 수량. CHECK (quantity >= 1). 같은 주문 상세의 취소 수량 합계는 주문 수량 이하(앱 검증)']
-  cancel_amount bigint [not null, note: '[취소 금액] 이 상품 몫의 환불액(양수) = (판매가 + 추가 금액) × 취소 수량 - 배분된 할인 - 배분된 포인트 + 배송비 환불 금액 - 배송비 차감 금액. 이 값의 합계 = 결제 취소 행 거래 금액의 절댓값(앱)']
+  cancel_amount bigint [not null, note: '[취소 금액] 이 상품 몫의 환불액(양수) = (판매가 + 추가 금액) × 취소 수량 - 배분된 할인 - 배분된 포인트 + 배송비 환불 금액 - 배송비 차감 금액 - 쿠폰 차감 금액. 이 값의 합계 = 결제 취소 행 거래 금액의 절댓값(앱). 회차 합계가 0 미만이 되는 부분 취소는 받지 않음(앱)']
   point_refund_amount bigint [not null, default: 0, note: '[포인트 환원 금액] 이 상품 몫으로 포인트로 돌려준 금액']
   shipping_refund_amount bigint [not null, default: 0, note: '[배송비 환불 금액] 이 상품 줄에 배분한 돌려주는 배송비. 브랜드별 환불액을 그 브랜드의 취소 상품 줄에 나눠 담음(앱, 배송비 차감 금액과 같은 방식). 주문 상세의 브랜드로 모으면 브랜드별 배송비 환불액(정산 근거)']
   shipping_deduct_amount bigint [not null, default: 0, note: '[배송비 차감 금액] 이 상품 줄에 배분한 배송비 차감. 브랜드별 차감액을 그 브랜드의 취소 상품 줄에 나눠 담음(앱). 주문 상세의 브랜드로 모으면 브랜드별 차감액(브랜드 정산 근거). 회차 전체는 이 값의 합계']
+  coupon_deduct_amount bigint [not null, default: 0, note: '[쿠폰 차감 금액] 부분 취소로 남은 금액이 장바구니·배송비 쿠폰의 최소 주문 금액 아래로 떨어져 회수하는 쿠폰 할인(남은 상품 몫 배분 할인)을 이 회차 취소 상품 줄에 나눠 담음(앱, 배송비 차감 금액과 같은 방식). 회수한 쿠폰은 주문 쿠폰 사용의 취소 결제 번호. CHECK (coupon_deduct_amount >= 0)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 취소 요청일시']
   updated_at datetime [note: '[수정일시] 결제 취소 상세 수정일시']
 
@@ -1355,7 +1356,8 @@ Table delivery_claim_history [note: '[반품·교환 처리 이력] 반품·교�
 // =====================================================================
 // 혜택 - 쿠폰 (쿠폰 정의 → 적용 대상 → 회원 쿠폰(발급 1장) → 주문 쿠폰 사용 → 주문 상세 쿠폰 배분)
 // 사용: 결제 요청 때 재고 차감과 같은 트랜잭션에서 회원 쿠폰을 사용으로 바꿈. 결제 실패·이탈·입금 기한 초과·결제 후 전체 취소면 복원(기한이 남았을 때)
-// 부분 취소는 쿠폰을 그대로 쓴 것으로 두고 취소한 상품 몫 배분 할인만 환불에서 빼지 않음(결제 취소 상세 취소 금액이 이미 할인 차감)
+// 부분 취소: 취소한 상품 몫 배분 할인은 결제 취소 상세 취소 금액에서 이미 빠짐. 쿠폰 조건이 깨지면 회수(사용자 결정 2026-12-01)
+// 부분 취소로 남은 금액이 장바구니·배송비 쿠폰의 최소 주문 금액 아래로 떨어지면 남은 상품 몫 쿠폰 할인을 그 회차 환불에서 차감(결제 취소 상세 쿠폰 차감 금액)하고, 회원 쿠폰은 기한이 남았으면 복원. 차감이 그 회차 환불액보다 크면 부분 취소를 받지 않고 전체 취소 안내(앱)
 // 한 주문에 상품 쿠폰(상품마다 1장) + 장바구니 쿠폰 1장 + 배송비 쿠폰 1장까지(앱)
 // =====================================================================
 
@@ -1431,20 +1433,22 @@ Table member_coupon [note: '[회원 쿠폰] 회원에게 발급된 쿠폰 1장. 
   }
 }
 
-Table order_coupon [note: '[주문 쿠폰 사용] 주문에 쓴 회원 쿠폰 1장. 주문의 할인 금액 = 주문 쿠폰 사용 할인 금액 합계. 결제 실패·이탈·입금 기한 초과·전체 취소로 회원 쿠폰을 돌려주면 복원일시를 채움(행은 남김). 주문과 같이 5년 보관이라 FK 참조 동작 없음'] {
+Table order_coupon [note: '[주문 쿠폰 사용] 주문에 쓴 회원 쿠폰 1장. 주문의 할인 금액 = 주문 쿠폰 사용 할인 금액 합계. 결제 실패·이탈·입금 기한 초과·전체 취소, 또는 부분 취소로 쿠폰 조건이 깨져 할인을 회수하면 회원 쿠폰을 돌려주고 복원일시를 채움(기한이 남았을 때, 행은 남김). 주문의 할인 금액·배분은 주문 당시 값 그대로. 주문과 같이 5년 보관이라 FK 참조 동작 없음'] {
   order_no varchar(20) [not null, note: '[주문 번호] 쿠폰을 쓴 주문(회원 주문만)']
   use_no smallint [not null, note: '[사용 번호] 주문별 1부터. 앱이 부여']
   member_id varchar(20) [not null, note: '[회원 아이디] 쿠폰 주인(주문 회원과 같음, 앱 검증)']
   member_coupon_no int [not null, note: '[회원 쿠폰 번호] 쓴 회원 쿠폰']
   discount_amount bigint [not null, note: '[할인 금액] 이 쿠폰으로 깎은 금액(원). 주문 상세 쿠폰 배분의 할인 금액 합계. CHECK (discount_amount > 0)']
   brand_burden_amount bigint [not null, default: 0, note: '[브랜드 부담 금액] 할인 금액 중 브랜드가 부담하는 금액(쿠폰의 브랜드 부담 비율로 주문 때 계산해 고정). 브랜드 정산 근거']
-  restored_at datetime [note: '[복원일시] 회원 쿠폰을 돌려준 시각. NULL이면 사용 유지']
+  cancel_payment_no smallint [note: '[취소 결제 번호] 부분 취소로 쿠폰 조건(최소 주문 금액)이 깨져 할인을 회수한 결제 취소 행. 회수 금액은 그 회차 결제 취소 상세의 쿠폰 차감 금액 합계. 브랜드 정산은 회수한 할인의 브랜드 부담분(남은 주문 상세 쿠폰 배분의 브랜드 부담 금액)을 되돌림. NULL이면 회수 없음']
+  restored_at datetime [note: '[복원일시] 회원 쿠폰을 돌려준 시각. NULL이면 사용 유지(회수했어도 기한이 지났으면 NULL)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 쿠폰 사용일시(주문 생성과 같음)']
   updated_at datetime [note: '[수정일시] 사용 내역 수정일시(복원)']
 
   indexes {
     (order_no, use_no) [pk, note: 'order_no 선두라 주문 FK 인덱스 겸용']
     (member_id, member_coupon_no) [name: 'ix_order_coupon_member_coupon', note: '회원 쿠폰 복합 FK 인덱스, 쿠폰을 쓴 주문 찾기']
+    (order_no, cancel_payment_no) [name: 'ix_order_coupon_cancel', note: '결제 취소 정보 복합 FK 인덱스']
   }
 }
 
@@ -1737,6 +1741,7 @@ Ref: member_coupon.member_id > member_account.member_id [delete: cascade]
 Ref: member_coupon.coupon_code > coupon.coupon_code
 Ref: order_coupon.order_no > orders.order_no
 Ref: order_coupon.(member_id, member_coupon_no) > member_coupon.(member_id, member_coupon_no)
+Ref: order_coupon.(order_no, cancel_payment_no) > payment_cancel.(order_no, payment_no)
 Ref: order_item_coupon.(order_no, item_no) > order_item.(order_no, item_no)
 Ref: order_item_coupon.(order_no, use_no) > order_coupon.(order_no, use_no)
 Ref: member_point.member_id - member_account.member_id [delete: cascade]
