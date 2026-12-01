@@ -104,6 +104,7 @@
 
   // ---------- 리모컨: 넓은 화면에서 콘텐츠 왼쪽 여백에 떠 있는 테이블 바로가기 (사용자 요청) ----------
   function renderRemote() {
+    if (cur.seed && D.seed) return renderSeedRemote();
     const G = cur.g && D.groups[cur.g];
     if (!G) { remote.hidden = true; remote.innerHTML = ''; return; }
     const item = (t) => `<a class="rm-t" href="#g=${cur.g}&t=${t}" data-t="${t}" title="${t}">${esc(tLg(t))}</a>`;
@@ -122,9 +123,15 @@
   }
   remote.addEventListener('click', (e) => {
     const a = e.target.closest('a.rm-t');
-    if (a) { e.preventDefault(); go(cur.g, a.dataset.t); return; }
+    if (a) {
+      e.preventDefault();
+      if (cur.seed) { const h = `#seed&s=${a.dataset.t}`; if (location.hash === h) selectSeed(a.dataset.t); else location.hash = h; return; }
+      go(cur.g, a.dataset.t);
+      return;
+    }
     const b = e.target.closest('[data-rm]');
     if (!b) return;
+    if (cur.seed && b.dataset.rm === 'area') { scrollSeedArea(b.dataset.a); return; }
     const canvas = $('.canvas', main);
     main.scrollTo({ top: b.dataset.rm === 'erd' && canvas ? Math.max(0, canvas.offsetTop - 120) : 0, behavior: 'smooth' });
   });
@@ -133,10 +140,11 @@
     if (remote.hidden) return;
     const top = main.getBoundingClientRect().top + 140;
     let on = null;
-    main.querySelectorAll('.spec').forEach((c) => { if (c.getBoundingClientRect().top <= top) on = c.id.replace(/^spec-/, ''); });
+    main.querySelectorAll('.spec:not([hidden])').forEach((c) => { if (c.getBoundingClientRect().top <= top) on = c.id.replace(/^(spec|seed)-/, ''); });
     remote.querySelectorAll('.rm-t').forEach((a) => a.classList.toggle('on', a.dataset.t === on));
     const erd = remote.querySelector('.rm-erd');
     if (erd) erd.classList.toggle('on', !on);
+    if (cur.seed) seedSpy();
   }
   let spyRaf = 0;
   main.addEventListener('scroll', () => { if (!spyRaf) spyRaf = requestAnimationFrame(() => { spyRaf = 0; spy(); }); });
@@ -343,24 +351,44 @@
       <div class="tbl-wrap"><table class="cols sd"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>
     </section>`;
   }
+  // 영역 → 묶음 → 테이블 (기초 데이터가 있는 것만). 화면·리모컨·상단 탭이 같은 목록을 씀
+  function seedTree() {
+    return D.stages.map((st, i) => ({
+      st, i,
+      groups: st.groups.map((g) => ({ g, tables: D.groups[g].tables.filter((t) => D.seed[t] && D.seed[t].length) })).filter((x) => x.tables.length),
+    })).filter((a) => a.groups.length);
+  }
+  // 상단 고정 탭 높이만큼 덜 올려서 제목이 탭 밑에 가리지 않게
+  const seedOffset = () => { const nav = main.querySelector('.sd-nav'); return (nav ? nav.offsetHeight : 0) + 10; };
+  const scrollSeedTo = (el) => main.scrollTo({ top: el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - seedOffset(), behavior: 'smooth' });
+  function scrollSeedArea(prefix) { const el = document.getElementById('seed-area-' + prefix); if (el) scrollSeedTo(el); }
   function renderSeed() {
     view = null;
+    const tree = seedTree();
     const n = Object.values(D.seed).reduce((a, r) => a + r.length, 0);
-    const nt = Object.keys(D.seed).filter((t) => D.seed[t].length).length;
-    const areas = D.stages.map((st, i) => {
-      const ts = st.groups.flatMap((g) => D.groups[g].tables).filter((t) => D.seed[t] && D.seed[t].length);
-      if (!ts.length) return '';
-      return `<div class="sd-area" style="--c:var(--s${i + 1})" id="seed-area-${st.prefix}"><h2 class="specs-h"><span class="dot" style="background:var(--s${i + 1})"></span>${esc(st.name)} <span class="cnt">${ts.length}개 테이블</span></h2>${ts.map(seedTableHtml).join('')}</div>`;
+    const nt = tree.reduce((a, x) => a + x.groups.reduce((b, g) => b + g.tables.length, 0), 0);
+    const areas = tree.map(({ st, i, groups }) => {
+      const cnt = groups.reduce((a, g) => a + g.tables.length, 0);
+      const rows = groups.reduce((a, g) => a + g.tables.reduce((b, t) => b + D.seed[t].length, 0), 0);
+      return `<section class="sd-area" style="--c:var(--s${i + 1})" id="seed-area-${st.prefix}" data-a="${st.prefix}">
+        <h2 class="sd-area-h"><span class="dot"></span>${esc(st.name)}<span class="cnt">테이블 ${cnt} · ${rows.toLocaleString('ko-KR')}행</span></h2>
+        ${groups.map(({ g, tables }) => `<div class="sd-group" data-g="${g}">
+          <h3 class="sd-group-h">${esc(D.groups[g].title)}<span class="cnt">${tables.map((t) => `<a href="#seed&s=${t}">${esc(tLg(t))}</a>`).join('')}</span></h3>
+          ${tables.map(seedTableHtml).join('')}
+        </div>`).join('')}
+      </section>`;
     }).join('');
     main.innerHTML = `<div class="g-view seedbook" style="--c:var(--accent)">
       <div class="g-head">
         <div class="crumb">기초 데이터</div>
         <h1>기초 데이터 <span style="color:var(--muted);font-weight:400;font-size:15px">테이블 ${nt} · ${n.toLocaleString('ko-KR')}행</span></h1>
         <p>기준표(등급·카테고리·표준 색상·세탁 기호·택배사·약관·공통 코드 등)와, 흐름을 보여 주는 예시 데이터입니다. 예시: 회원 3명(일반·카카오 가입·탈퇴), 가상 브랜드 3곳, 상품 4개, 주문 3건(쿠폰·포인트를 쓰고 니트만 부분 취소 / 가상계좌 결제 후 반품 환불 / 비회원 간편결제 첫 시도 실패 후 성공). 같은 내용이 docs/sql/seed.sql(INSERT)이고, 표 구조는 docs/sql/schema.sql(DDL)입니다. 값이 모두 비어 있는 컬럼은 숨겼습니다.</p>
-        <nav class="jump" aria-label="영역 바로가기">${D.stages.filter((st) => st.groups.some((g) => D.groups[g].tables.some((t) => D.seed[t] && D.seed[t].length))).map((st) => `<a href="#seed" data-sd-area="${st.prefix}">${esc(st.name)}</a>`).join('')}</nav>
+      </div>
+      <div class="sd-nav" role="navigation" aria-label="기초 데이터 영역 바로가기">
+        <div class="sd-tabs">${tree.map(({ st, i, groups }) => `<button type="button" class="sd-tab" data-sd-area="${st.prefix}" style="--c:var(--s${i + 1})"><span class="dot"></span>${esc(st.name)}<span class="n">${groups.reduce((a, g) => a + g.tables.length, 0)}</span></button>`).join('')}</div>
+        <input class="cb-filter sd-filter" type="search" placeholder="테이블 이름으로 거르기 (예: 결제, order_item)" aria-label="기초 데이터 거르기">
       </div>
       <div class="specs">
-        <input class="cb-filter sd-filter" type="search" placeholder="테이블 이름으로 거르기 (예: 결제, order_item)" aria-label="기초 데이터 거르기">
         ${areas}
         <p class="cb-empty" hidden>맞는 테이블이 없습니다.</p>
       </div>
@@ -370,15 +398,35 @@
       const q = inp.value.trim().toLowerCase();
       let shown = 0;
       main.querySelectorAll('.sd-card').forEach((c) => { const on = !q || c.dataset.q.includes(q); c.hidden = !on; shown += on; });
+      main.querySelectorAll('.sd-group').forEach((g) => { g.hidden = ![...g.querySelectorAll('.sd-card')].some((c) => !c.hidden); });
       main.querySelectorAll('.sd-area').forEach((a) => { a.hidden = ![...a.querySelectorAll('.sd-card')].some((c) => !c.hidden); });
       main.querySelector('.cb-empty').hidden = shown > 0;
+      spy();
     });
-    main.querySelectorAll('[data-sd-area]').forEach((a) => a.addEventListener('click', (e) => {
-      e.preventDefault();
-      const el = document.getElementById('seed-area-' + a.dataset.sdArea);
-      if (el) main.scrollTo({ top: el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 12, behavior: 'smooth' });
-    }));
+    main.querySelectorAll('[data-sd-area]').forEach((a) => a.addEventListener('click', () => scrollSeedArea(a.dataset.sdArea)));
     main.scrollTop = 0;
+  }
+  // 리모컨: 영역 제목(누르면 그 영역으로) 아래 테이블 목록, 지금 보는 테이블 표시
+  function renderSeedRemote() {
+    const tree = seedTree();
+    remote.innerHTML = `<div class="rm-h" style="--c:var(--accent)">기초 데이터</div>
+      <div class="rm-list">${tree.map(({ st, i, groups }) => `<button type="button" class="rm-area" data-rm="area" data-a="${st.prefix}" style="--c:var(--s${i + 1})"><span class="dot"></span>${esc(st.name)}</button>
+        <div class="rm-sub" data-a="${st.prefix}">${groups.flatMap((x) => x.tables).map((t) => `<a class="rm-t" href="#seed&s=${t}" data-t="${t}" title="${t}">${esc(tLg(t))}</a>`).join('')}</div>`).join('')}</div>
+      <button type="button" class="rm-top" data-rm="top">맨 위로 ↑</button>`;
+    remote.hidden = false;
+    spy();
+  }
+  // 스크롤 위치의 영역을 상단 탭·리모컨에 표시 (리모컨은 지금 영역의 테이블만 펼침)
+  function seedSpy() {
+    const top = main.getBoundingClientRect().top + seedOffset() + 20;
+    let area = null;
+    main.querySelectorAll('.sd-area:not([hidden])').forEach((a) => { if (a.getBoundingClientRect().top <= top) area = a.dataset.a; });
+    if (!area) { const first = main.querySelector('.sd-area:not([hidden])'); area = first && first.dataset.a; }
+    main.querySelectorAll('.sd-tab').forEach((b) => b.classList.toggle('on', b.dataset.sdArea === area));
+    remote.querySelectorAll('.rm-area').forEach((b) => b.classList.toggle('on', b.dataset.a === area));
+    remote.querySelectorAll('.rm-sub').forEach((s) => (s.hidden = s.dataset.a !== area));
+    const nav = main.querySelector('.sd-nav');
+    if (nav) nav.classList.toggle('stuck', main.scrollTop > nav.offsetTop - 1);
   }
   function selectSeed(s) {
     main.querySelectorAll('.sd-card.sel').forEach((el) => el.classList.remove('sel'));
@@ -386,7 +434,7 @@
     const el = document.getElementById(`seed-${s}`);
     if (!el) return;
     el.classList.add('sel');
-    main.scrollTo({ top: el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 12, behavior: 'smooth' });
+    scrollSeedTo(el);
   }
   function renderCodes() {
     view = null;
