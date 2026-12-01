@@ -13,17 +13,17 @@ INSERT INTO member_grade (grade_code, grade_name, grade_level, min_score, point_
   ('BLACK', 'BLACK', 4, 1500000, 2, '가장 먼저 만나는 컬렉션', 'Y', 'admin01');
 
 -- 회원 (10행)
-INSERT INTO member_account (member_id, password_hash, member_name, nickname, email, phone_enc, phone_hash, birth_date, gender, profile_image_url, ci_hash, join_method, join_channel, verified_at, email_verified_at, grade_code, status, suspended_until, withdrawn_at, created_at) VALUES
-  ('jiwoo01', '$2b$10$J1wooExampleHashOnlyForSeedData0000000000000000000000', '김지우', '지우의옷장', 'jiwoo01@example.com', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', '1996-04-12', 'F', 'https://cdn.example.com/profile/jiwoo01.jpg', 'hmac-ci-jiwoo01', 'EMAIL', 'PC_WEB', '2026-03-02 10:00:00', '2026-03-02 10:05:00', 'BLUE', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-02 10:00:00'),
-  ('minseo22', DEFAULT, '이민서', '민서', 'minseo22@example.com', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', '2001-09-30', 'F', DEFAULT, 'hmac-ci-minseo22', 'KAKAO', 'APP_IOS', '2026-06-15 21:10:00', '2026-06-15 21:10:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-06-15 21:10:00'),
-  ('olduser9', DEFAULT, '탈퇴회원', 'deleted_olduser9', 'withdrawn_olduser9@deleted.local', DEFAULT, DEFAULT, '1990-01-05', 'M', DEFAULT, DEFAULT, 'EMAIL', 'MOBILE_WEB', '2026-04-01 12:00:00', DEFAULT, 'GREEN', 'WITHDRAWN', DEFAULT, '2026-10-10 09:00:00', '2026-04-01 12:00:00'),
-  ('hyunwoo88', '$2b$10$hyunwoo88ExampleHashOnlyForSeed0000000000000000000000', '정현우', '현우스타일', 'hyunwoo88@example.com', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', '1988-02-14', 'M', DEFAULT, 'hmac-ci-hyunwoo88', 'EMAIL', 'PC_WEB', '2026-03-05 20:00:00', '2026-03-05 20:00:00', 'GOLD', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-05 20:00:00'),
-  ('yerink', DEFAULT, '김예린', '예린', 'yerink@example.com', 'ENC(AES256:yerink-phone)', 'hmac-phone-yerink', '1999-07-21', 'F', DEFAULT, 'hmac-ci-yerink', 'NAVER', 'MOBILE_WEB', '2026-07-02 13:20:00', '2026-07-02 13:20:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-07-02 13:20:00'),
-  ('seojun7', DEFAULT, '박서준', '서준', 'seojun7@example.com', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', '1994-11-02', 'M', DEFAULT, 'hmac-ci-seojun7', 'KAKAO', 'APP_ANDROID', '2026-04-11 09:10:00', '2026-04-11 09:10:00', 'BLUE', 'ACTIVE', DEFAULT, DEFAULT, '2026-04-11 09:10:00'),
-  ('haeun21', '$2b$10$haeun21ExampleHashOnlyForSeed000000000000000000000000', '최하은', '하은의하루', 'haeun21@example.com', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', '2002-03-09', 'F', DEFAULT, 'hmac-ci-haeun21', 'EMAIL', 'APP_IOS', '2026-08-19 22:05:00', '2026-08-19 22:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-08-19 22:05:00'),
-  ('doha90', DEFAULT, '윤도하', '도하', 'doha90@example.com', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', '1990-08-30', 'F', DEFAULT, 'hmac-ci-doha90', 'GOOGLE', 'PC_WEB', '2026-03-01 11:00:00', '2026-03-01 11:00:00', 'BLACK', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-01 11:00:00'),
-  ('minjae5', DEFAULT, '이민재', '민재', 'minjae5@example.com', 'ENC(AES256:minjae5-phone)', 'hmac-phone-minjae5', '1997-05-17', 'M', DEFAULT, 'hmac-ci-minjae5', 'APPLE', 'APP_IOS', '2026-05-23 18:40:00', '2026-05-23 18:40:00', 'GREEN', 'SUSPENDED', '2026-12-15 00:00:00', DEFAULT, '2026-05-23 18:40:00'),
-  ('sumin03', '$2b$10$sumin03ExampleHashOnlyForSeed000000000000000000000000', '한수민', '수민', 'sumin03@example.com', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', '2003-12-01', 'F', DEFAULT, 'hmac-ci-sumin03', 'EMAIL', 'MOBILE_WEB', '2026-10-28 15:00:00', '2026-10-28 15:00:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-10-28 15:00:00');
+INSERT INTO member_account (member_id, password_hash, member_name, nickname, email, phone_enc, phone_hash, birth_date, gender, profile_image_url, ci_hash, join_channel, verified_at, email_verified_at, grade_code, status, suspended_until, withdrawn_at, created_at) VALUES
+  ('jiwoo01', '$2b$10$J1wooExampleHashOnlyForSeedData0000000000000000000000', '김지우', '지우의옷장', 'jiwoo01@example.com', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', '1996-04-12', 'F', 'https://cdn.example.com/profile/jiwoo01.jpg', 'hmac-ci-jiwoo01', 'PC_WEB', '2026-03-02 10:00:00', '2026-03-02 10:05:00', 'BLUE', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-02 10:00:00'),
+  ('minseo22', '$2b$10$minseo22ExampleHashOnlyForSeed00000000000000000000000', '이민서', '민서', 'minseo22@example.com', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', '2001-09-30', 'F', DEFAULT, 'hmac-ci-minseo22', 'APP_IOS', '2026-06-15 21:10:00', '2026-06-15 21:10:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-06-15 21:10:00'),
+  ('olduser9', '$2b$10$OldUser9ExampleHashOnlyForSeedData00000000000000000000', '탈퇴회원', 'deleted_olduser9', 'withdrawn_olduser9@deleted.local', DEFAULT, DEFAULT, '1990-01-05', 'M', DEFAULT, DEFAULT, 'MOBILE_WEB', '2026-04-01 12:00:00', DEFAULT, 'GREEN', 'WITHDRAWN', DEFAULT, '2026-10-10 09:00:00', '2026-04-01 12:00:00'),
+  ('hyunwoo88', '$2b$10$hyunwoo88ExampleHashOnlyForSeed0000000000000000000000', '정현우', '현우스타일', 'hyunwoo88@example.com', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', '1988-02-14', 'M', DEFAULT, 'hmac-ci-hyunwoo88', 'PC_WEB', '2026-03-05 20:00:00', '2026-03-05 20:00:00', 'GOLD', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-05 20:00:00'),
+  ('yerink', '$2b$10$yerinkExampleHashOnlyForSeed0000000000000000000000000', '김예린', '예린', 'yerink@example.com', 'ENC(AES256:yerink-phone)', 'hmac-phone-yerink', '1999-07-21', 'F', DEFAULT, 'hmac-ci-yerink', 'MOBILE_WEB', '2026-07-02 13:20:00', '2026-07-02 13:20:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-07-02 13:20:00'),
+  ('seojun7', '$2b$10$seojun7ExampleHashOnlyForSeed000000000000000000000000', '박서준', '서준', 'seojun7@example.com', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', '1994-11-02', 'M', DEFAULT, 'hmac-ci-seojun7', 'APP_ANDROID', '2026-04-11 09:10:00', '2026-04-11 09:10:00', 'BLUE', 'ACTIVE', DEFAULT, DEFAULT, '2026-04-11 09:10:00'),
+  ('haeun21', '$2b$10$haeun21ExampleHashOnlyForSeed000000000000000000000000', '최하은', '하은의하루', 'haeun21@example.com', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', '2002-03-09', 'F', DEFAULT, 'hmac-ci-haeun21', 'APP_IOS', '2026-08-19 22:05:00', '2026-08-19 22:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-08-19 22:05:00'),
+  ('doha90', '$2b$10$doha90ExampleHashOnlyForSeed0000000000000000000000000', '윤도하', '도하', 'doha90@example.com', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', '1990-08-30', 'F', DEFAULT, 'hmac-ci-doha90', 'PC_WEB', '2026-03-01 11:00:00', '2026-03-01 11:00:00', 'BLACK', 'ACTIVE', DEFAULT, DEFAULT, '2026-03-01 11:00:00'),
+  ('minjae5', '$2b$10$minjae5ExampleHashOnlyForSeed000000000000000000000000', '이민재', '민재', 'minjae5@example.com', 'ENC(AES256:minjae5-phone)', 'hmac-phone-minjae5', '1997-05-17', 'M', DEFAULT, 'hmac-ci-minjae5', 'APP_IOS', '2026-05-23 18:40:00', '2026-05-23 18:40:00', 'GREEN', 'SUSPENDED', '2026-12-15 00:00:00', DEFAULT, '2026-05-23 18:40:00'),
+  ('sumin03', '$2b$10$sumin03ExampleHashOnlyForSeed000000000000000000000000', '한수민', '수민', 'sumin03@example.com', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', '2003-12-01', 'F', DEFAULT, 'hmac-ci-sumin03', 'MOBILE_WEB', '2026-10-28 15:00:00', '2026-10-28 15:00:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-10-28 15:00:00');
 
 -- 회원 로그인 상태 (9행)
 INSERT INTO member_login (member_id, last_login_at, login_fail_count, locked_until) VALUES
@@ -1524,9 +1524,8 @@ INSERT INTO product_review_helpful (order_no, item_no, member_id, created_at) VA
   ('20261018000001', 1, 'haeun21', '2026-11-25 20:00:00'),
   ('20261120000001', 1, 'doha90', '2026-11-25 20:00:00');
 
--- 공통 코드 그룹 (66행)
+-- 공통 코드 그룹 (65행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active) VALUES
-  ('JOIN_METHOD', '회원 가입 수단', 'member_account.join_method', 'Y'),
   ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, orders.order_channel', 'Y'),
   ('MEMBER_STATUS', '회원 상태', 'member_account.status, member_status_history.prev_status, member_status_history.status', 'Y'),
   ('MEMBER_GENDER', '회원 성별', 'member_account.gender', 'Y'),
@@ -1593,15 +1592,8 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active) V
   ('WIDTH_FIT_TYPE', '발볼 평가 유형', 'product_review.width_fit_type', 'Y'),
   ('REVIEW_STATUS', '리뷰 상태', 'product_review.status', 'Y');
 
--- 공통 코드 (265행)
+-- 공통 코드 (258행)
 INSERT INTO common_code (group_code, code, code_name, sort_order, is_active) VALUES
-  ('JOIN_METHOD', 'EMAIL', '이메일', 1, 'Y'),
-  ('JOIN_METHOD', 'KAKAO', '카카오', 2, 'Y'),
-  ('JOIN_METHOD', 'NAVER', '네이버', 3, 'Y'),
-  ('JOIN_METHOD', 'FACEBOOK', '페이스북', 4, 'Y'),
-  ('JOIN_METHOD', 'INSTAGRAM', '인스타그램', 5, 'Y'),
-  ('JOIN_METHOD', 'GOOGLE', '구글', 6, 'Y'),
-  ('JOIN_METHOD', 'APPLE', '애플', 7, 'Y'),
   ('CHANNEL', 'PC_WEB', 'PC 웹', 1, 'Y'),
   ('CHANNEL', 'MOBILE_WEB', '모바일 웹', 2, 'Y'),
   ('CHANNEL', 'APP_IOS', 'iOS 앱', 3, 'Y'),

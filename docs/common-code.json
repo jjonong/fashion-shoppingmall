@@ -1,7 +1,6 @@
 {
   "_설명": "공통 코드 그룹 목록(공통 코드 그룹 행). 코드 값은 erd.dbml 컬럼 note의 값 목록과 '공통 코드 {그룹}' 표시에서 읽고, 코드 이름도 note 괄호에서 읽는다. names는 note에 이름이 없거나 순서를 바꿀 때만(키 = 코드, 순서 = 정렬 순서). external은 코드 값이 외부 표준이라 note에 목록이 없는 그룹. npm run erd가 note와 대조해 어긋나면 멈춘다.",
   "groups": [
-    { "code": "JOIN_METHOD", "name": "회원 가입 수단", "names": { "EMAIL": "이메일", "KAKAO": "카카오", "NAVER": "네이버", "FACEBOOK": "페이스북", "INSTAGRAM": "인스타그램", "GOOGLE": "구글", "APPLE": "애플" } },
     { "code": "CHANNEL", "name": "접속 경로", "names": { "PC_WEB": "PC 웹", "MOBILE_WEB": "모바일 웹", "APP_IOS": "iOS 앱", "APP_ANDROID": "안드로이드 앱" } },
     { "code": "MEMBER_STATUS", "name": "회원 상태", "names": { "ACTIVE": "정상", "DORMANT": "휴면", "SUSPENDED": "이용 정지", "WITHDRAWN": "탈퇴" } },
     { "code": "MEMBER_GENDER", "name": "회원 성별", "names": { "F": "여성", "M": "남성" } },
