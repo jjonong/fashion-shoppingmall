@@ -800,3 +800,28 @@ tr.ed-drop-after td { box-shadow: inset 0 -2px 0 var(--text); }
 
 /* 툴바 버튼 글자 세로 가운데: <a>(draw.io에서 열기)도 <button>과 같게 */
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; vertical-align: middle; }
+
+/* ---------- 코드 사전 (공통 영역) ---------- */
+.jump .jump-cb { margin-left: auto; font: inherit; font-size: 12.5px; padding: 5px 12px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--text); cursor: pointer; border-radius: 0; }
+.jump .jump-cb:hover { background: var(--accent-soft); }
+.codebook { padding-bottom: 40px; }
+.codebook .specs-h .cnt { color: var(--muted); font-size: 12.5px; font-weight: 400; margin-left: 6px; }
+.cb-help { color: var(--muted); font-size: 12.5px; margin: 4px 0 10px; }
+.cb-filter { width: 420px; max-width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; }
+.cb-filter:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+.codebook .spec { margin-top: 10px; }
+.cols.cb td { padding: 10px 12px; }
+.cols.cb th:nth-child(1), .cols.cb td:nth-child(1) { width: 210px; }
+.cols.cb th:nth-child(3), .cols.cb td:nth-child(3) { width: 300px; }
+.cb-g b { display: block; font-size: 13px; }
+.cb-g code.phys { display: block; margin-top: 2px; font-size: 11px; }
+.cb-codes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
+.cb-codes li { display: inline-flex; align-items: baseline; gap: 6px; border: 1px solid var(--line); padding: 2px 8px; background: var(--panel); white-space: nowrap; }
+.cb-codes code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.cb-codes span { font-size: 12.5px; }
+.cb-ext { margin: 0; color: var(--muted); font-size: 12.5px; }
+.cb-cols a { display: block; font-size: 12px; line-height: 1.7; }
+.cols.cb tr.sel td { background: color-mix(in srgb, var(--hl) 12%, transparent); }
+.cb-empty { color: var(--muted); margin: 12px 2px; }
+.code-link { display: inline-block; margin-left: 4px; padding: 0 6px; border: 1px solid var(--line-strong); font-size: 11px; line-height: 18px; color: var(--text); white-space: nowrap; }
+a.code-link:hover { background: var(--accent-soft); text-decoration: none; }

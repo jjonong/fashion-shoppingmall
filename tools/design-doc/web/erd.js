@@ -22,11 +22,13 @@
   // ---------- 라우팅: #g=영역&t=테이블 / #t=테이블 / (없음)=개요 ----------
   function parseHash() {
     const p = new URLSearchParams(location.hash.slice(1));
-    let g = p.get('g'), t = p.get('t');
+    let g = p.get('g'), t = p.get('t'), c = p.get('c');
     if (t && !D.tables[t]) t = null;
     if (g && !D.groups[g]) g = null;
     if (t && !g) g = D.tables[t].group;
-    return { g, t };
+    if (c && !(D.codes || []).some((x) => x.code === c)) c = null;
+    if (c && !g) g = 'common_code';
+    return { g, t, c };
   }
   function go(g, t) {
     const h = g ? `#g=${g}${t ? `&t=${t}` : ''}` : t ? `#t=${t}` : '#';
@@ -41,6 +43,7 @@
     renderGnb();
     if (groupChanged) renderRemote();
     selectTable(next.t);
+    selectCode(next.c);
     document.body.classList.remove('side-open');
     syncMenu();
   }
@@ -217,6 +220,15 @@
   const link = (name, col) => `<a href="#g=${D.tables[name].group}&t=${name}">${esc(tLg(name))}${col ? '.' + esc(fLg(name, col)) : ''}</a> ${phys(name + (col ? '.' + col : ''))}`;
   const keyBadges = (f) => f.keys.map((k) => `<span class="badge ${k}">${k}</span>`).join('') + (f.inc ? '<span class="badge AI">AI</span>' : '');
 
+  // 컬럼 note 끝 '공통 코드 {그룹}' → 글에서 빼고 코드 사전 링크로 (erd-page.js CODE_TAG와 같음)
+  const CODE_TAG = /.?s*공통 코드 ([A-Z0-9_]+)$/;
+  const codeOf = (c) => (D.codes || []).find((x) => x.code === c);
+  function descHtml(note) {
+    const m = note.match(CODE_TAG);
+    if (!m || !codeOf(m[1])) return esc(note);
+    const G = codeOf(m[1]);
+    return `${esc(note.replace(CODE_TAG, ''))} <a class="code-link" href="#g=common_code&c=${G.code}" title="코드 사전에서 ${esc(G.name)} 코드 보기">코드 · ${esc(G.name)}</a>`;
+  }
   const AUDIT_TAIL_COLS = ['created_by', 'updated_by', 'created_at', 'updated_at']; // 맨 끝 고정 (편집 서버와 같음)
   function specCard(t, no) {
     const T = D.tables[t];
@@ -228,7 +240,7 @@
         <td class="c-key">${keyBadges(f)}</td>
         <td class="c-nn">${f.nn ? 'Y' : ''}</td>
         <td class="c-def">${esc(f.def)}</td>
-        <td class="c-desc">${f.ref ? `<div class="c-ref">→ ${link(f.ref.split('.')[0], f.ref.split('.')[1])}</div>` : ''}${esc(f.note)}</td></tr>`).join('');
+        <td class="c-desc">${f.ref ? `<div class="c-ref">→ ${link(f.ref.split('.')[0], f.ref.split('.')[1])}</div>` : ''}${descHtml(f.note)}</td></tr>`).join('');
     const idx = T.indexes.map((i) => `<li><code>${esc(i.pk ? 'PRIMARY' : i.name)}</code> ${i.pk ? '<span class="badge PK">PK</span>' : i.unique ? '<span class="badge UK">UNIQUE</span>' : ''}
         <code class="cols-of">(${esc(i.cols)})</code>${i.note ? ` <span class="i-note">${esc(i.note)}</span>` : ''}${EDIT && !i.pk && i.name ? `<button class="ed-x on" data-ed="idx-del" data-t="${t}" data-i="${esc(i.name)}" title="이 인덱스 삭제" aria-label="${esc(i.name)} 인덱스 삭제">×</button>` : ''}</li>`).join('');
     const outs = T.out.map((r) => `<li><code>${esc(r.col)}</code> → ${link(r.table, r.pcol)}${r.one ? ' <span class="i-note">1:1</span>' : ''}${EDIT ? `<button class="ed-x on" data-ed="fk-del" data-t="${t}" data-c="${esc(r.col)}" title="이 관계 삭제" aria-label="${esc(r.col)} 관계 삭제">×</button>` : ''}</li>`).join('');
@@ -262,14 +274,54 @@
         <h1>${esc(G.title)} <span style="color:var(--muted);font-weight:400;font-size:15px">${G.tables.length}개 테이블</span>${EDIT ? `${G.area ? '' : ` <button class="icon-btn ed-btn" data-ed="tbl-add" data-g="${g}">+ 테이블</button>`} <button class="icon-btn ed-btn" data-ed="grp-add" data-a="${s.prefix}">+ 묶음</button>` : ''}</h1>
         <p>${esc(G.desc)}</p>
         ${G.ext.length ? `<p class="ext">다른 영역 참조(회색): ${G.ext.map((t) => link(t)).join(', ')}${G.hideAudit ? ' · 관리자 감사 컬럼 → 운영자 선 생략' : ''}</p>` : ''}
-        <nav class="jump" aria-label="테이블 명세 바로가기">${G.tables.map((t) => `<a href="#g=${g}&t=${t}" title="${t}">${esc(tLg(t))}</a>`).join('')}</nav>
+        <nav class="jump" aria-label="테이블 명세 바로가기">${G.tables.map((t) => `<a href="#g=${g}&t=${t}" title="${t}">${esc(tLg(t))}</a>`).join('')}${g.startsWith('common') && D.codes ? '<button class="jump-cb" data-cb>코드 사전 ↓</button>' : ''}</nav>
       </div>
       ${toolbarHtml('테이블을 끌어 옮기기 · 빈 곳을 끌어 화면 이동 · 누르면 아래 명세로 · Ctrl + 휠로 확대')}
       <div class="canvas" id="canvas"><div class="pad"></div></div>
       <div class="specs"><h2 class="specs-h">테이블 명세</h2>${G.tables.map((t, i) => specCard(t, i + 1)).join('')}</div>
+      ${g.startsWith('common') ? codebookHtml() : ''}
     </div>`;
+    if (g.startsWith('common')) mountCodebook();
     mountDiagram(g);
     main.scrollTop = 0;
+  }
+  // ---------- 코드 사전: 공통 코드 그룹마다 1줄 (코드·코드 이름은 정렬 순서대로, 쓰는 컬럼은 명세로 이동) ----------
+  function codebookHtml() {
+    if (!D.codes) return '';
+    const n = D.codes.reduce((a, G) => a + G.codes.length, 0);
+    const colLink = (tc) => { const [t, c] = tc.split('.'); return `<a href="#g=${D.tables[t].group}&t=${t}" title="${esc(tc)}">${esc(tLg(t))}.${esc(fLg(t, c))}</a>`; };
+    const rows = D.codes.map((G) => {
+      const q = [G.code, G.name, G.external, ...G.codes.flatMap((c) => [c.code, c.name]), ...G.cols, ...G.cols.map((tc) => tLg(tc.split('.')[0]) + ' ' + fLg(...tc.split('.')))].join(' ').toLowerCase();
+      const codes = G.external ? `<p class="cb-ext">${esc(G.external)}</p>` : `<ol class="cb-codes">${G.codes.map((c) => `<li><code>${esc(c.code)}</code><span>${esc(c.name)}</span></li>`).join('')}</ol>`;
+      return `<tr id="code-${G.code}" data-q="${esc(q)}"><td class="cb-g"><b>${esc(G.name)}</b><code class="phys">${esc(G.code)}</code></td><td>${codes}</td><td class="cb-cols">${G.cols.map(colLink).join('')}</td></tr>`;
+    }).join('');
+    return `<div class="specs codebook" id="codebook">
+      <h2 class="specs-h">코드 사전 <span class="cnt">그룹 ${D.codes.length} · 코드 ${n}</span></h2>
+      <p class="cb-help">상태·유형 컬럼에 저장되는 코드와 화면 표시 이름(공통 코드 행)입니다. 코드는 정렬 순서대로이고, 값 검사는 각 컬럼의 CHECK가 합니다. 컬럼 설명의 <span class="code-link">코드 · 이름</span>을 누르면 여기로 옵니다.</p>
+      <input class="cb-filter" type="search" placeholder="그룹·코드·이름·컬럼으로 거르기 (예: 주문, PAID, 환불)" aria-label="코드 사전 거르기">
+      <div class="spec"><div class="tbl-wrap"><table class="cols cb"><thead><tr><th>코드 그룹</th><th>코드 · 코드 이름</th><th>쓰는 컬럼</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <p class="cb-empty" hidden>맞는 코드가 없습니다.</p>
+    </div>`;
+  }
+  function mountCodebook() {
+    const inp = main.querySelector('.cb-filter');
+    if (!inp) return;
+    inp.addEventListener('input', () => {
+      const q = inp.value.trim().toLowerCase();
+      let shown = 0;
+      main.querySelectorAll('.cb tbody tr').forEach((tr) => { const on = !q || tr.dataset.q.includes(q); tr.hidden = !on; shown += on; });
+      main.querySelector('.cb-empty').hidden = shown > 0;
+    });
+  }
+  function selectCode(c) {
+    main.querySelectorAll('.cb tr.sel').forEach((el) => el.classList.remove('sel'));
+    if (!c) return;
+    const inp = main.querySelector('.cb-filter');
+    if (inp && inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input')); }
+    const tr = document.getElementById(`code-${c}`);
+    if (!tr) return;
+    tr.classList.add('sel');
+    main.scrollTo({ top: tr.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 80, behavior: 'smooth' });
   }
   function toolbarHtml(hint) {
     return `<div class="toolbar">
@@ -466,6 +518,7 @@
   }
 
   main.addEventListener('click', (e) => {
+    if (e.target.closest('[data-cb]')) { const cb = document.getElementById('codebook'); if (cb) main.scrollTo({ top: cb.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 12, behavior: 'smooth' }); return; }
     const toErd = e.target.closest('[data-erd]');
     if (toErd) {
       main.scrollTo({ top: 0, behavior: 'smooth' });
