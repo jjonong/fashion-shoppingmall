@@ -224,7 +224,7 @@
   const keyBadges = (f) => f.keys.map((k) => `<span class="badge ${k}">${k}</span>`).join('') + (f.inc ? '<span class="badge AI">AI</span>' : '');
 
   // 컬럼 note 끝 '공통 코드 {그룹}' → 글에서 빼고 코드 사전 링크로 (erd-page.js CODE_TAG와 같음)
-  const CODE_TAG = /.?s*공통 코드 ([A-Z0-9_]+)$/;
+  const CODE_TAG = /\.?\s*공통 코드 ([A-Z0-9_]+)$/;
   const codeOf = (c) => (D.codes || []).find((x) => x.code === c);
   function descHtml(note) {
     const m = note.match(CODE_TAG);
