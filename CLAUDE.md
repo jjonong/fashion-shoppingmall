@@ -21,8 +21,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 3 | 회원 · 보안·상태 `member_security` | `member_status_history`, `member_login_history`, `member_session`, `member_token`, `member_password_history` (운영자 계정·접속 기록은 운영 영역으로 이동) | 반영 (2026-11-30) |
 | 4 | 회원 · 취향 → 회원 기본에 합침 | `member_style`, `style` | 반영 (2026-11-30, 사용자 결정: 묶음을 따로 두지 않고 회원 기본에) |
 | 5 | 브랜드 기본 `brand_basic` + 배송 정책 `brand_shipping` | `brand`, `brand_shipping_policy`, `shipping_extra_zipcode` / 나중에: 사업자 정보(판매자 정보 고시), 교환/반품 정책, `brand_user`, `brand_status_history`, `brand_like` | `brand`·배송 정책 반영 (상품 FK용, 2026-11-24 사용자 결정: 상품 설계를 위해 브랜드는 포괄적으로만) |
-| 6-1 | 상품 · 기준 데이터 `product_master` | `product_category`, `product_std_color`, `product_std_material` | 반영 |
-| 6-2 | 상품 · 상품 기본 `product_basic` | `product`, `product_color`, `product_size`, `product_option`, `product_image`, `product_material`, `product_detail` | 반영 |
+| 6-1 | 상품 · 기준 데이터 `product_master` | `product_category`, `product_std_color`, `product_std_material`, `product_std_care` | 반영 (표준 세탁 기호 2026-12-01) |
+| 6-2 | 상품 · 상품 기본 `product_basic` | `product`, `product_color`, `product_size`, `product_option`, `product_image`, `product_material`, `product_care`, `product_detail` | 반영 (세탁 방법 2026-12-01) |
 | 6-3 | 상품 · 실측 `product_measure` | `product_measure_item`, `product_category_measure_item`, `product_size_measure` (`product_size`는 상품 기본으로 옮김, 옵션 사이즈는 `size_no`) | 반영 |
 | 6-4 | 상품 · 정보 고시 `product_notice` | `product_notice` (상품 1:1, 공통 항목 컬럼 + 유형별 항목 NULL 가능 컬럼 + CHECK) | 반영 |
 | 6-5 | 상품 · 재고 `product_stock` | `product_option_stock`, `product_stock_history` (+ 반품·교환 신청 상세 `restock_qty`) / 나중에: 가격 이력 | 재고 이력 반영 (2026-11-30) |
@@ -160,6 +160,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `product_category`: PK 카테고리 코드 `category_code varchar(30)`(앱이 정함, 변경 불가), 상위 코드 자기 참조, 단계 1~3(상위에서 계산되는 값을 조회용으로 저장, 카테고리 이동 시 하위까지 갱신), 정렬 순서. **품목 유형** `item_type`(CLOTHING/SHOES/BAG/ACC, 실측 결정)과 **고시 유형 기본값** `default_notice_type`(CLOTHING/SHOES/BAG/FASHION_ACC/JEWELRY_WATCH)을 따로 둠. 고시 유형은 카테고리에 기본값만 두고(상품 등록 시 고시 폼 자동 선택) 실제 유형은 상품 고시(6-4)에 저장(사용자 결정 A안, 2026-11-24: 액세서리 중 귀금속처럼 카테고리로 안 갈리는 상품 대응). UK (parent_code, name).
 - `product_std_color`: 필터용 표준 색상(코드·이름·`hex_code`). 브랜드 색 이름은 6-2 `product_color`가 이 표를 참조(브랜드가 붙인 컬러명은 표준 `color_name`과 다른 물리명, 예: `brand_color_name` 브랜드 색상 이름).
 - `product_std_material`: 표준 소재(코드·이름 UK·정렬·사용 여부). **소재 B안** (사용자 결정, 2026-11-24): 소재를 데이터로 구조화해 필터·혼용률 표에 쓰고, 상품별 부위·비율은 6-2 `product_material`. 법정 고시 소재 문구는 6-4에 브랜드 문구 그대로 저장(`product_material`로 초안 생성).
+- `product_std_care` [표준 세탁 기호] (사용자 요청 2026-12-01, 소재 B안과 같은 구조): 세탁 기호 기준표. 코드(WASH_30/WASH_NO/IRON_LOW/DRYCLEAN_P 등)·세탁 분류 유형 `care_group_type` WASH/BLEACH/DRY/IRON/DRYCLEAN(물세탁/표백/건조/다림질/드라이클리닝)·이름 UK·아이콘 주소·정렬·사용 여부·관리자 감사 컬럼. 복합 FK 대상 `uk_product_std_care_group (care_code, care_group_type)`. 기호 목록은 KS K ISO 3758 원문과 대조 전.
 
 ### 6-2. 상품 · 상품 기본 (`product_basic`)
 - 구조: 상품 1행 + 컬러 N + 옵션(컬러 × 사이즈) N. 예: 울 코트(상품 1000123) → 컬러 2(블랙·크림 베이지) × 사이즈 3 = 옵션 6행, 재고는 옵션마다.
@@ -169,6 +170,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `product_option`: PK (product_code, option_no). **SKU라는 용어 대신 옵션**(사용자 요청). 컬러 번호(복합 FK → product_color) + 사이즈 번호(복합 FK → 6-3 `product_size`, 사용자 결정 2026-11-25: 실측이 사이즈마다 있어 사이즈를 분리), 추가 금액, 재고는 옵션 재고(1:1, 재고 묶음)로 분리, 상태 ACTIVE/PAUSED. UK (product_code, color_no, size_no).
 - `product_image` [상품 갤러리 이미지]: PK (product_code, image_no). 상세페이지 최상단 갤러리(썸네일 포함). 컬러 번호 선택(NULL이면 공통, 복합 FK), 유형 MAIN/SUB, URL, 정렬.
 - `product_material`: PK (product_code, part_type, material_code). 소재는 **상품 단위**(컬러별 아님). 부위 OUTER/LINING/FILLING/UPPER/SOLE, 혼용률 `ratio decimal(5,2)`(신발·가방은 NULL 가능, 부위별 합계 100%는 앱 검증). 법정 고시 소재 문구는 6-4에 브랜드 문구 그대로.
+- `product_care` [상품 세탁 방법] (2026-12-01): PK (product_code, care_group_type) = **분류마다 기호 1개를 DB가 보장** (사용자 결정 2026-12-01), 표준 세탁 기호 복합 FK (care_code, care_group_type)로 기호와 분류가 어긋나지 않게(출고 상세의 브랜드 아이디와 같은 방식). 상품 단위, 정렬 컬럼 없음(분류 순서로 표시). 상세페이지 아이콘·세탁 필터용, 법정 고시 문구는 6-4 취급 시 주의사항에 브랜드 문구 그대로(이 표로 초안).
 - 복합 FK(옵션·이미지 → 컬러)는 ERD에서 `color_no` 선으로 그린다(`lib.load`가 마지막 컬럼을 대표로). 편집 모드에서 복합 FK 삭제는 채팅으로.
 
 ### 6-3. 상품 · 실측 (`product_measure`)
