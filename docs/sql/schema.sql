@@ -90,7 +90,7 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 회원
 CREATE TABLE member_account (
   member_id varchar(20) NOT NULL COMMENT '회원 아이디',
-  password_hash varchar(255) NOT NULL COMMENT '비밀번호(해시)',
+  password_hash varchar(255) NULL COMMENT '비밀번호(해시)',
   member_name varchar(50) NOT NULL COMMENT '회원 이름',
   nickname varchar(20) NOT NULL COMMENT '회원 닉네임',
   email varchar(100) NOT NULL COMMENT '이메일',
@@ -117,6 +117,7 @@ CREATE TABLE member_account (
   UNIQUE KEY uk_member_ci (ci_hash),
   KEY ix_member_phone_hash (phone_hash),
   KEY ix_member_grade_code (grade_code),
+  CONSTRAINT ck_member_account_password_hash CHECK (status = 'WITHDRAWN' OR password_hash IS NOT NULL),
   CONSTRAINT ck_member_account_gender_in CHECK (gender IN ('F', 'M')),
   CONSTRAINT ck_member_account_join_channel_in CHECK (join_channel IN ('PC_WEB', 'MOBILE_WEB', 'APP_IOS', 'APP_ANDROID')),
   CONSTRAINT ck_member_account_status_in CHECK (status IN ('ACTIVE', 'DORMANT', 'SUSPENDED', 'WITHDRAWN'))
