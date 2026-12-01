@@ -949,7 +949,7 @@ Table order_item_history [note: '[주문 상세 상태 이력] 주문 상세 상
   }
 }
 
-Table order_no_counter [note: '[주문 번호 채번] 주문일자별 마지막 일련번호 1행. MySQL에는 시퀀스가 없어 이 표로 동시 주문에도 겹치지 않는 주문 번호를 발급. 한 문장으로 번호를 받음: INSERT INTO order_no_counter (counter_date, last_no) VALUES (주문일자, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE last_no = LAST_INSERT_ID(last_no + 1) → SELECT LAST_INSERT_ID(). 그날 첫 주문이 행을 만들고, 동시 요청은 이 행 잠금으로 한 줄씩 처리. 주문 트랜잭션과 분리해 바로 커밋하므로 잠금이 짧음(주문이 실패하면 번호가 건너뛸 수 있음, 문제없음). 주문일자는 한국 시간 기준(앱)'] {
+Table order_no_counter [note: '[주문 번호 채번] 주문일자별 마지막 일련번호 1행. MySQL에는 시퀀스가 없어 이 표로 동시 주문에도 겹치지 않는 주문 번호를 발급. 한 문장으로 번호를 받음: INSERT INTO order_no_counter (counter_date, last_no) VALUES (주문일자, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE last_no = LAST_INSERT_ID(last_no + 1) → SELECT LAST_INSERT_ID(). 그날 첫 주문이 행을 만들고, 동시 요청은 이 행 잠금으로 한 줄씩 처리. 주문 트랜잭션과 분리해 바로 커밋하므로 잠금이 짧음(주문이 실패하면 번호가 건너뛸 수 있음, 문제없음). 주문일자는 한국 시간 기준(앱). 시퀀스 검토(강사 의견 2026-12-01): MySQL 8.0에는 CREATE SEQUENCE가 없어 이 표가 시퀀스 역할을 함. 중복이 안 생기는 이유는 UPDATE가 행 잠금 안에서 값을 올리고 LAST_INSERT_ID 값은 연결(세션)마다 따로 저장돼 다른 요청과 섞이지 않기 때문. Oracle·MariaDB로 옮기면 시퀀스로 바꿀 수 있지만, 시퀀스는 날짜별로 1부터 다시 시작하기 어려워 주문일자 + 시퀀스 값(전체 일련번호)이 되고 이 표는 필요 없음'] {
   counter_date date [pk, note: '[채번 일자] 주문 번호 앞 8자리가 되는 주문일자']
   last_no int [not null, note: '[마지막 번호] 그날 마지막으로 발급한 일련번호. 주문 번호 뒤 6자리(앞을 0으로 채움). CHECK (last_no BETWEEN 1 AND 999999)']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 그날 첫 주문 번호 발급일시']
