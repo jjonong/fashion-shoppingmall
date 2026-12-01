@@ -35,6 +35,11 @@ const RESERVED = new Set(('add all alter and as asc before between bigint both b
   + 'rows schema select set show signal smallint spatial sql table terminated then time timestamp to trailing trigger true union unique unlock unsigned update usage use using '
   + 'values varchar when where while window with write year zerofill').split(/\s+/));
 const AUDIT_TAIL = ['created_by', 'updated_by', 'created_at', 'updated_at']; // 시간·감사 컬럼은 맨 끝
+// 등록자·수정자는 모든 테이블에 (사용자 결정 2026-12-01). 문구는 erd.dbml과 같게
+const AUDIT_BY = [
+  "  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']",
+  "  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']",
+];
 
 class UserError extends Error {}
 const fail = (msg) => { throw new UserError(msg); };
@@ -219,6 +224,7 @@ function tableBlock(p) {
   const body = [
     `Table ${p.name} [note: '[${q(lg)}]${has(p.note) ? ' ' + q(String(p.note).trim()) : ''}'] {`,
     ...pks.map((k) => columnLine({ ...k, pk: !composite, notNull: composite })),
+    ...AUDIT_BY,
     `  created_at datetime [not null, default: \`CURRENT_TIMESTAMP\`, note: '[등록일시] ${q(lg)} 등록일시']`,
     `  updated_at datetime [note: '[수정일시] ${q(lg)} 수정일시']`,
   ];

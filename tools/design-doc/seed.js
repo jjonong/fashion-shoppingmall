@@ -25,8 +25,8 @@ function loadSeed(ctx) {
   // 공통 코드: 코드 사전 그대로 (외부 표준 그룹은 코드 행 없음)
   const codes = buildCodes(ctx.S);
   if (codes) {
-    seed.common_code_group = codes.groups.map((g) => ({ group_code: g.code, group_name: g.name, description: g.cols.join(', ').slice(0, 200), is_active: 'Y' }));
-    seed.common_code = codes.groups.flatMap((g) => g.codes.map((c, i) => ({ group_code: g.code, code: c.code, code_name: c.name, sort_order: i + 1, is_active: 'Y' })));
+    seed.common_code_group = codes.groups.map((g) => ({ group_code: g.code, group_name: g.name, description: g.cols.join(', ').slice(0, 200), is_active: 'Y', created_by: 'A:admin01', updated_by: 'A:admin01' }));
+    seed.common_code = codes.groups.flatMap((g) => g.codes.map((c, i) => ({ group_code: g.code, code: c.code, code_name: c.name, sort_order: i + 1, is_active: 'Y', created_by: 'A:admin01', updated_by: 'A:admin01' })));
   }
   return { seed, files, errs };
 }
