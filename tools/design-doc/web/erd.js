@@ -287,25 +287,33 @@
     mountDiagram(g);
     main.scrollTop = 0;
   }
-  // ---------- 코드 사전: 공통 코드 그룹마다 1줄 (코드·코드 이름은 정렬 순서대로, 쓰는 컬럼은 명세로 이동) ----------
+  // ---------- 코드 사전: 코드 1개 = 1줄 (공통 코드 행 그대로: 코드 그룹 코드·코드 그룹 이름·코드·코드 이름·정렬 순서·사용 여부) ----------
+  // 사용자 요청 2026-12-01: 데이터 표준화 책의 코드 사전 표(코드유형ID·코드유형명·코드·코드명·정렬순서·사용여부)와 같은 모양
   function codebookHtml() {
     if (!D.codes) return '';
     const n = D.codes.reduce((a, G) => a + G.codes.length, 0);
-    const colLink = (tc) => { const [t, c] = tc.split('.'); return `<a href="#g=${D.tables[t].group}&t=${t}" title="${esc(tc)}">${esc(tLg(t))}.${esc(fLg(t, c))}</a>`; };
+    const colText = (tc) => { const [t, c] = tc.split('.'); return `${tLg(t)}.${fLg(t, c)} (${tc})`; };
     const rows = D.codes.map((G) => {
-      const q = [G.code, G.name, G.external, ...G.codes.flatMap((c) => [c.code, c.name]), ...G.cols, ...G.cols.map((tc) => tLg(tc.split('.')[0]) + ' ' + fLg(...tc.split('.')))].join(' ').toLowerCase();
-      const codes = G.external ? `<p class="cb-ext">${esc(G.external)}</p>` : `<ol class="cb-codes">${G.codes.map((c) => `<li><code>${esc(c.code)}</code><span>${esc(c.name)}</span></li>`).join('')}</ol>`;
-      return `<tr id="code-${G.code}" data-q="${esc(q)}"><td class="cb-g"><b>${esc(G.name)}</b><code class="phys">${esc(G.code)}</code></td><td>${codes}</td><td class="cb-cols">${G.cols.map(colLink).join('')}</td></tr>`;
+      const gq = [G.code, G.name].join(' ');
+      const used = `쓰는 컬럼: ${G.cols.map(colText).join(', ')}`;
+      const list = G.external ? [{ code: '—', name: G.external, ext: true }] : G.codes;
+      return list.map((c, i) => `<tr class="${i === 0 ? 'cb-first' : ''}" ${i === 0 ? `id="code-${G.code}"` : ''} data-g="${G.code}" data-q="${esc((gq + ' ' + c.code + ' ' + c.name).toLowerCase())}">
+        <td class="cb-gc"><code>${esc(G.code)}</code></td>
+        <td class="cb-gn" title="${esc(used)}">${esc(G.name)}</td>
+        <td class="cb-c"><code>${esc(c.code)}</code></td>
+        <td class="cb-n${c.ext ? ' cb-ext' : ''}">${esc(c.name)}</td>
+        <td class="cb-o">${c.ext ? '' : i + 1}</td>
+        <td class="cb-y">Y</td></tr>`).join('');
     }).join('');
     return `<div class="g-view codebook" style="--c:var(--accent)">
       <div class="g-head">
         <div class="crumb">공통 코드</div>
         <h1>코드 사전 <span style="color:var(--muted);font-weight:400;font-size:15px">그룹 ${D.codes.length} · 코드 ${n}</span></h1>
-        <p>상태·유형 컬럼에 저장되는 코드와 화면 표시 이름입니다. ${link('common_code_group')} · ${link('common_code')} 테이블에 들어갈 행이고, 코드는 정렬 순서대로입니다. 값 검사는 각 컬럼의 CHECK가 합니다. 테이블 명세 설명의 <span class="code-link">코드 · 이름</span>을 누르면 이 화면의 해당 줄로 옵니다.</p>
+        <p>상태·유형 컬럼에 저장되는 코드입니다. 한 줄이 ${link('common_code')} 테이블의 행 1개이고, 코드 그룹 코드·이름은 ${link('common_code_group')} 테이블의 행입니다. 값 검사는 각 컬럼의 CHECK가 합니다. 코드 그룹 이름에 마우스를 올리면 쓰는 컬럼이 보이고, 테이블 명세 설명의 <span class="code-link">코드 · 이름</span>을 누르면 이 화면의 해당 그룹으로 옵니다.</p>
       </div>
       <div class="specs">
-      <input class="cb-filter" type="search" placeholder="그룹·코드·이름·컬럼으로 거르기 (예: 주문, PAID, 환불)" aria-label="코드 사전 거르기">
-      <div class="spec"><div class="tbl-wrap"><table class="cols cb"><thead><tr><th>코드 그룹</th><th>코드 · 코드 이름</th><th>쓰는 컬럼</th></tr></thead><tbody>${rows}</tbody></table></div></div>
+      <input class="cb-filter" type="search" placeholder="코드 그룹·코드·코드 이름으로 거르기 (예: 주문, PAID, 환불)" aria-label="코드 사전 거르기">
+      <div class="spec"><div class="tbl-wrap"><table class="cols cb"><thead><tr><th>코드 그룹 코드</th><th>코드 그룹 이름</th><th>코드</th><th>코드 이름</th><th>정렬 순서</th><th>사용 여부</th></tr></thead><tbody>${rows}</tbody></table></div></div>
       <p class="cb-empty" hidden>맞는 코드가 없습니다.</p>
     </div></div>`;
   }
@@ -332,7 +340,7 @@
     if (inp && inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input')); }
     const tr = document.getElementById(`code-${c}`);
     if (!tr) return;
-    tr.classList.add('sel');
+    main.querySelectorAll(`.cb tr[data-g="${c}"]`).forEach((el) => el.classList.add('sel'));
     main.scrollTo({ top: tr.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop - 80, behavior: 'smooth' });
   }
   function toolbarHtml(hint) {
