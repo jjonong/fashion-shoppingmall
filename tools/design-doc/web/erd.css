@@ -813,17 +813,20 @@ tr.ed-drop-after td { box-shadow: inset 0 -2px 0 var(--text); }
 .cb-filter { width: 420px; max-width: 100%; height: 34px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 0; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; }
 .cb-filter:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .codebook .spec { margin-top: 10px; }
-.cols.cb td { padding: 10px 12px; }
-.cols.cb th:nth-child(1), .cols.cb td:nth-child(1) { width: 210px; }
-.cols.cb th:nth-child(3), .cols.cb td:nth-child(3) { width: 300px; }
-.cb-g b { display: block; font-size: 13px; }
-.cb-g code.phys { display: block; margin-top: 2px; font-size: 11px; }
-.cb-codes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 6px; }
-.cb-codes li { display: inline-flex; align-items: baseline; gap: 6px; border: 1px solid var(--line); padding: 2px 8px; background: var(--panel); white-space: nowrap; }
-.cb-codes code { font-family: var(--mono); font-size: 11px; color: var(--muted); }
-.cb-codes span { font-size: 12.5px; }
-.cb-ext { margin: 0; color: var(--muted); font-size: 12.5px; }
-.cb-cols a { display: block; font-size: 12px; line-height: 1.7; }
+/* 책의 코드 사전 표 모양: 코드 1개 = 1줄, 그룹이 바뀌는 줄에 진한 선 */
+.cols.cb { font-size: 13px; }
+.cols.cb th, .cols.cb td { padding: 8px 14px; text-align: left; }
+.cols.cb th.cb-o, .cols.cb td.cb-o, .cols.cb th:nth-child(5), .cols.cb th:nth-child(6), .cols.cb td.cb-y { text-align: center; }
+.cols.cb th:nth-child(1) { width: 240px; }
+.cols.cb th:nth-child(2) { width: 220px; }
+.cols.cb th:nth-child(3) { width: 220px; }
+.cols.cb th:nth-child(5), .cols.cb th:nth-child(6) { width: 90px; }
+.cols.cb code { font-family: var(--mono); font-size: 12px; background: none; padding: 0; }
+.cols.cb td.cb-gc code, .cols.cb td.cb-gn { color: var(--muted); }
+.cols.cb tr.cb-first td { border-top: 1px solid var(--line-strong); }
+.cols.cb tr.cb-first td.cb-gc code, .cols.cb tr.cb-first td.cb-gn { color: var(--text); font-weight: 600; }
+.cols.cb td.cb-gn { cursor: help; }
+.cb-ext { color: var(--muted); }
 .cols.cb tr.sel td { background: color-mix(in srgb, var(--hl) 12%, transparent); }
 .cb-empty { color: var(--muted); margin: 12px 2px; }
 .code-link { display: inline-block; margin-left: 4px; padding: 0 6px; border: 1px solid var(--line-strong); font-size: 11px; line-height: 18px; color: var(--text); white-space: nowrap; }
