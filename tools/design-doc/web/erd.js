@@ -336,15 +336,17 @@
       <p class="cb-empty" hidden>맞는 코드가 없습니다.</p>
     </div></div>`;
   }
-  // ---------- 기초 데이터: 테이블마다 행 표 (docs/seed/*.json + 공통 코드). 영역별로 묶고, 값이 하나도 없는 컬럼은 숨김 ----------
+  // ---------- 기초 데이터: 테이블마다 행 표 (docs/seed/*.json + 공통 코드). 영역 → 묶음 → 테이블 ----------
   const SYS_COLS = ['created_by', 'updated_by', 'created_at', 'updated_at'];
   function seedTableHtml(t) {
     const T = D.tables[t];
     const rows = D.seed[t] || [];
-    const cols = T.fields.filter((f) => rows.some((r) => r[f.name] !== undefined && r[f.name] !== null));
-    const cell = (v) => (v === undefined || v === null ? '<span class="sd-null">NULL</span>' : esc(typeof v === 'number' ? v.toLocaleString('ko-KR') : String(v)));
+    // 모든 컬럼을 보여 줌(사용자 요청 2026-12-01: 빈 컬럼을 숨기니 컬럼이 빠진 것처럼 보임). 값을 안 넣은 컬럼은 기본값(흐리게) 또는 NULL
+    const cols = T.fields;
+    const defText = (f) => (f.def === 'CURRENT_TIMESTAMP' ? '입력 시각' : f.def.replace(/^'|'$/g, ''));
+    const cell = (v, f) => (v === undefined && f.def ? `<span class="sd-def" title="값을 넣지 않아 기본값 ${esc(f.def)}">${esc(defText(f))}</span>` : v === undefined || v === null ? '<span class="sd-null">NULL</span>' : esc(typeof v === 'number' ? v.toLocaleString('ko-KR') : String(v)));
     const head = cols.map((f) => `<th class="${SYS_COLS.includes(f.name) ? 'is-sys' : ''}" title="${esc(f.name)}"><span>${esc(f.logical || f.name)}</span><code>${esc(f.name)}</code></th>`).join('');
-    const body = rows.map((r) => `<tr>${cols.map((f) => `<td class="${f.keys.includes('PK') ? 'sd-pk' : ''}${SYS_COLS.includes(f.name) ? ' is-sys' : ''}${typeof r[f.name] === 'number' ? ' sd-num' : ''}">${cell(r[f.name])}</td>`).join('')}</tr>`).join('');
+    const body = rows.map((r) => `<tr>${cols.map((f) => `<td class="${f.keys.includes('PK') ? 'sd-pk' : ''}${SYS_COLS.includes(f.name) ? ' is-sys' : ''}${typeof r[f.name] === 'number' ? ' sd-num' : ''}">${cell(r[f.name], f)}</td>`).join('')}</tr>`).join('');
     return `<section class="spec sd-card" id="seed-${t}" data-q="${esc((t + ' ' + tLg(t)).toLowerCase())}">
       <header class="spec-h">
         <h3>${esc(tLg(t))} ${phys(t)}</h3>
@@ -383,7 +385,7 @@
       <div class="g-head">
         <div class="crumb">기초 데이터</div>
         <h1>기초 데이터 <span style="color:var(--muted);font-weight:400;font-size:15px">테이블 ${nt} · ${n.toLocaleString('ko-KR')}행</span></h1>
-        <p>기준표(등급·카테고리·표준 색상·세탁 기호·택배사·약관·공통 코드 등)와, 흐름을 보여 주는 예시 데이터입니다. 예시: 회원 10명, 가상 브랜드 6곳, 상품 14개, 주문 15건(쿠폰·포인트를 쓰고 니트만 부분 취소 / 가상계좌 결제 후 반품 환불 / 비회원 간편결제 첫 시도 실패 후 성공 + 상태·결제 수단별 일반 주문), 리뷰 11개. 같은 내용이 docs/sql/seed.sql(INSERT)이고, 표 구조는 docs/sql/schema.sql(DDL)입니다. 값이 모두 비어 있는 컬럼은 숨겼습니다.</p>
+        <p>기준표(등급·카테고리·표준 색상·세탁 기호·택배사·약관·공통 코드 등)와, 흐름을 보여 주는 예시 데이터입니다. 예시: 회원 10명, 가상 브랜드 6곳, 상품 14개, 주문 15건(쿠폰·포인트를 쓰고 니트만 부분 취소 / 가상계좌 결제 후 반품 환불 / 비회원 간편결제 첫 시도 실패 후 성공 + 상태·결제 수단별 일반 주문), 리뷰 11개. 같은 내용이 docs/sql/seed.sql(INSERT)이고, 표 구조는 docs/sql/schema.sql(DDL)입니다. 모든 컬럼을 보여 주고, 값을 넣지 않은 컬럼은 기본값을 흐리게(등록일시는 "입력 시각") 또는 NULL로 표시합니다.</p>
         <input class="cb-filter sd-filter" type="search" placeholder="테이블 이름으로 거르기 (예: 결제, order_item)" aria-label="기초 데이터 거르기">
       </div>
       <div class="specs">

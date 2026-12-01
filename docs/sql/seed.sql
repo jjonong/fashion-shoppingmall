@@ -26,16 +26,16 @@ INSERT INTO member_account (member_id, password_hash, member_name, nickname, ema
   ('sumin03', '$2b$10$sumin03ExampleHashOnlyForSeed000000000000000000000000', '한수민', '수민', 'sumin03@example.com', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', '2003-12-01', 'F', DEFAULT, 'hmac-ci-sumin03', 'EMAIL', 'MOBILE_WEB', '2026-10-28 15:00:00', '2026-10-28 15:00:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, '2026-10-28 15:00:00');
 
 -- 회원 로그인 상태 (9행)
-INSERT INTO member_login (member_id, last_login_at, login_fail_count) VALUES
-  ('jiwoo01', '2026-11-30 09:12:00', 0),
-  ('minseo22', '2026-11-29 22:40:00', 0),
-  ('hyunwoo88', '2026-11-21 20:00:00', 0),
-  ('yerink', '2026-11-22 21:01:00', 0),
-  ('seojun7', '2026-11-23 22:02:00', 0),
-  ('haeun21', '2026-11-24 23:03:00', 0),
-  ('doha90', '2026-11-25 20:04:00', 0),
-  ('minjae5', '2026-11-26 21:05:00', 0),
-  ('sumin03', '2026-11-27 22:06:00', 0);
+INSERT INTO member_login (member_id, last_login_at, login_fail_count, locked_until) VALUES
+  ('jiwoo01', '2026-11-30 09:12:00', 0, DEFAULT),
+  ('minseo22', '2026-11-29 22:40:00', 0, DEFAULT),
+  ('hyunwoo88', '2026-11-29 21:00:00', 0, DEFAULT),
+  ('yerink', '2026-11-29 21:00:00', 0, DEFAULT),
+  ('seojun7', '2026-11-29 21:00:00', 0, DEFAULT),
+  ('haeun21', '2026-11-29 21:00:00', 2, DEFAULT),
+  ('doha90', '2026-11-29 21:00:00', 0, DEFAULT),
+  ('minjae5', '2026-11-26 21:05:00', 0, DEFAULT),
+  ('sumin03', '2026-11-29 21:00:00', 5, '2026-11-30 21:35:00');
 
 -- 회원 체형 (7행)
 INSERT INTO member_body (member_id, height_cm, weight_kg, top_size, bottom_size, shoe_size_mm, is_review_public) VALUES
@@ -147,7 +147,7 @@ INSERT INTO member_status_history (member_id, history_no, prev_status, status, s
   ('minjae5', 2, 'ACTIVE', 'SUSPENDED', '2026-12-15 00:00:00', 'ADMIN', '리뷰 도배(같은 문장 반복 작성) 신고 누적', 'admin01', '2026-11-15 10:00:00'),
   ('sumin03', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', DEFAULT, '2026-10-28 15:00:00');
 
--- 로그인 기록 (10행)
+-- 로그인 기록 (17행)
 INSERT INTO member_login_history (member_id, login_no, login_method, login_result_type, login_channel, ip_address, user_agent, created_at) VALUES
   ('jiwoo01', 1, 'PASSWORD', 'WRONG_PASSWORD', 'PC_WEB', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', '2026-11-30 09:11:30'),
   ('jiwoo01', 2, 'PASSWORD', 'SUCCESS', 'PC_WEB', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', '2026-11-30 09:12:00'),
@@ -156,9 +156,16 @@ INSERT INTO member_login_history (member_id, login_no, login_method, login_resul
   ('yerink', 1, 'NAVER', 'SUCCESS', 'MOBILE_WEB', '198.51.100.41', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-29 21:00:00'),
   ('seojun7', 1, 'KAKAO', 'SUCCESS', 'APP_ANDROID', '198.51.100.42', 'FashionMall/2.4 (Android 15)', '2026-11-29 21:00:00'),
   ('haeun21', 1, 'PASSWORD', 'SUCCESS', 'APP_IOS', '198.51.100.43', 'FashionMall/2.4 (iPhone; iOS 19.1)', '2026-11-29 21:00:00'),
+  ('haeun21', 2, 'PASSWORD', 'WRONG_PASSWORD', 'APP_IOS', '198.51.100.43', 'FashionMall/2.4 (iPhone; iOS 19.1)', '2026-11-30 08:10:00'),
+  ('haeun21', 3, 'PASSWORD', 'WRONG_PASSWORD', 'APP_IOS', '198.51.100.43', 'FashionMall/2.4 (iPhone; iOS 19.1)', '2026-11-30 08:11:00'),
   ('doha90', 1, 'GOOGLE', 'SUCCESS', 'PC_WEB', '198.51.100.44', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', '2026-11-29 21:00:00'),
   ('minjae5', 1, 'APPLE', 'SUSPENDED', 'APP_IOS', '198.51.100.45', 'FashionMall/2.4 (iPhone; iOS 19.1)', '2026-11-29 21:00:00'),
-  ('sumin03', 1, 'PASSWORD', 'SUCCESS', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-29 21:00:00');
+  ('sumin03', 1, 'PASSWORD', 'SUCCESS', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-29 21:00:00'),
+  ('sumin03', 2, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-30 21:01:00'),
+  ('sumin03', 3, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-30 21:02:00'),
+  ('sumin03', 4, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-30 21:03:00'),
+  ('sumin03', 5, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-30 21:04:00'),
+  ('sumin03', 6, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', '2026-11-30 21:05:00');
 
 -- 회원 세션 (8행)
 INSERT INTO member_session (member_id, session_no, refresh_token_hash, login_channel, device_name, ip_address, last_used_at, expires_at) VALUES
