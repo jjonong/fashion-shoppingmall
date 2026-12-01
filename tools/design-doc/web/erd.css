@@ -354,7 +354,6 @@ button { font: inherit; color: inherit; }
 .canvas svg text[font-family="Consolas"] { font-family: Consolas, Menlo, "DejaVu Sans Mono", monospace; }
 .canvas svg text[font-family="Malgun Gothic"] { font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
 .canvas g.node { cursor: pointer; }
-.canvas g.node text { cursor: help; }
 .canvas g.node:hover rect.box { stroke: #999999; }
 .canvas g.node.sel rect.box { stroke: #111111; }
 .canvas g.node:hover rect.hd, .canvas g.node.sel rect.hd { filter: brightness(.78); }
