@@ -22,6 +22,8 @@
     { "code": "BRAND_USER_ROLE_TYPE", "name": "브랜드 관리자 권한 유형" },
     { "code": "BRAND_USER_STATUS", "name": "브랜드 관리자 상태" },
     { "code": "BRAND_ACCESS_TYPE", "name": "브랜드 관리자 수행 업무 유형" },
+    { "code": "SETTLEMENT_STATUS", "name": "정산 상태" },
+    { "code": "SETTLE_ITEM_TYPE", "name": "정산 상세 유형" },
     { "code": "AREA_TYPE", "name": "지역 유형" },
     { "code": "PRODUCT_GENDER", "name": "상품 성별" },
     { "code": "PRODUCT_STATUS", "name": "상품 상태" },
