@@ -17,6 +17,8 @@
     { "code": "AGREE_POINT_TYPE", "name": "동의 시점 유형", "names": { "JOIN": "회원가입", "ORDER": "주문", "GUEST_ORDER": "비회원 주문" } },
     { "code": "BRAND_TYPE", "name": "브랜드 유형" },
     { "code": "BRAND_STATUS", "name": "브랜드 상태" },
+    { "code": "SELLER_STATUS", "name": "입점사 상태" },
+    { "code": "TAX_TYPE", "name": "과세 유형" },
     { "code": "AREA_TYPE", "name": "지역 유형" },
     { "code": "PRODUCT_GENDER", "name": "상품 성별" },
     { "code": "PRODUCT_STATUS", "name": "상품 상태" },

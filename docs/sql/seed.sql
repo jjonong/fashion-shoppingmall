@@ -243,14 +243,69 @@ INSERT INTO member_notification_setting (member_id, is_sms_marketing, is_email_m
   ('minjae5', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'minjae5', 'minjae5'),
   ('sumin03', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'sumin03', 'sumin03');
 
+-- 입점사 (4행)
+INSERT INTO seller (seller_id, seller_name, ceo_name, biz_reg_no, mail_order_no, tax_type, biz_zipcode, biz_address1, biz_address2, cs_phone, cs_email, contract_start_date, status, created_by, updated_by, created_at, updated_at) VALUES
+  ('noon-company', '주식회사 눈컴퍼니', '김하늘', '2148812345', '2025-서울성동-01123', 'GENERAL', '04790', '서울특별시 성동구 성수이로 113', '4층', '02-1234-5678', 'cs@nooncompany.example.com', '2026-08-01', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-07-28 14:00:00', '2026-07-28 14:00:00'),
+  ('mono-works', '모노웍스 주식회사', '박도윤', '1358867890', '2024-경기성남-02210', 'GENERAL', '13487', '경기도 성남시 분당구 판교역로 166', '2층 201호', '031-987-6543', 'help@monoworks.example.com', '2026-09-01', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-08-27 10:30:00', '2026-08-27 10:30:00'),
+  ('haru-trading', '하루트레이딩', '이서연', '6070511223', NULL, 'SIMPLE', '06035', '서울특별시 강남구 가로수길 21', NULL, '02-555-0101', 'haru@harutrading.example.com', '2026-09-15', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-09-12 16:00:00', '2026-09-26 11:00:00'),
+  ('fashionmall', '주식회사 패션몰', '정우진', '1208899001', '2023-서울강남-04567', 'GENERAL', '06164', '서울특별시 강남구 테헤란로 521', '20층', '1588-0000', 'partner@fashionmall.example.com', '2026-01-01', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-01-02 09:00:00', '2026-01-02 09:00:00');
+
 -- 브랜드 (6행)
-INSERT INTO brand (brand_id, brand_name_ko, brand_name_en, brand_type, logo_url, description, status, created_by, updated_by) VALUES
-  ('atelier-noon', '아뜰리에 눈', 'ATELIER NOON', 'DESIGNER', 'https://cdn.example.com/brand/atelier-noon.png', '손바느질 마감의 울 코트와 니트를 만드는 디자이너 브랜드', 'ACTIVE', 'A:admin01', 'A:admin01'),
-  ('mono-shoes', '모노 슈즈', 'MONO SHOES', 'DESIGNER', 'https://cdn.example.com/brand/mono-shoes.png', '군더더기 없는 가죽 스니커즈', 'ACTIVE', 'A:admin01', 'A:admin01'),
-  ('haru-bag', '하루 백', 'HARU BAG', 'IMPORT', 'https://cdn.example.com/brand/haru-bag.png', '이탈리아 공방에서 만든 카프스킨 가방', 'ACTIVE', 'A:admin01', 'A:admin01'),
-  ('sora-studio', '소라 스튜디오', 'SORA STUDIO', 'DESIGNER', 'https://cdn.example.com/brand/sora-studio.png', '일상에 맞춘 테일러링 팬츠와 원피스', 'ACTIVE', 'A:admin01', 'A:admin01'),
-  ('tread-lab', '트레드 랩', 'TREAD LAB', 'DESIGNER', 'https://cdn.example.com/brand/tread-lab.png', '굿이어 웰트 공법의 가죽 부츠', 'ACTIVE', 'A:admin01', 'A:admin01'),
-  ('maison-pori', '메종 포리', 'MAISON PORI', 'OWN', 'https://cdn.example.com/brand/maison-pori.png', '플랫폼 자체 기획 가방 라인', 'ACTIVE', 'A:admin01', 'A:admin01');
+INSERT INTO brand (brand_id, seller_id, brand_name_ko, brand_name_en, brand_type, logo_url, description, as_manager_name, as_phone, quality_warranty, status, created_by, updated_by, created_at, updated_at) VALUES
+  ('atelier-noon', 'noon-company', '아뜰리에 눈', 'ATELIER NOON', 'DESIGNER', 'https://cdn.example.com/brand/atelier-noon.png', '손바느질 마감의 울 코트와 니트를 만드는 디자이너 브랜드', '아뜰리에 눈 고객센터', '02-1234-5678', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-08-10 10:00:00', '2026-08-10 10:00:00'),
+  ('mono-shoes', 'mono-works', '모노 슈즈', 'MONO SHOES', 'DESIGNER', 'https://cdn.example.com/brand/mono-shoes.png', '군더더기 없는 가죽 스니커즈', '모노 슈즈 고객센터', '031-987-6543', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-09-03 10:00:00', '2026-09-03 10:00:00'),
+  ('haru-bag', 'haru-trading', '하루 백', 'HARU BAG', 'IMPORT', 'https://cdn.example.com/brand/haru-bag.png', '이탈리아 공방에서 만든 카프스킨 가방', '하루 백 코리아', '02-555-0101', '구입 후 1년 이내 제조 결함 무상 수선', 'ACTIVE', 'A:admin01', 'SYSTEM', '2026-09-16 10:00:00', '2026-09-26 11:00:00'),
+  ('sora-studio', 'noon-company', '소라 스튜디오', 'SORA STUDIO', 'DESIGNER', 'https://cdn.example.com/brand/sora-studio.png', '일상에 맞춘 테일러링 팬츠와 원피스', '소라 스튜디오 고객센터', '02-1234-5679', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
+  ('tread-lab', 'mono-works', '트레드 랩', 'TREAD LAB', 'DESIGNER', 'https://cdn.example.com/brand/tread-lab.png', '굿이어 웰트 공법의 가죽 부츠', '트레드 랩 고객센터', '031-987-6544', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-09-20 10:00:00', '2026-09-20 10:00:00'),
+  ('maison-pori', 'fashionmall', '메종 포리', 'MAISON PORI', 'OWN', 'https://cdn.example.com/brand/maison-pori.png', '플랫폼 자체 기획 가방 라인', '메종 포리 고객센터', '1588-0000', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-10-05 10:00:00', '2026-10-05 10:00:00');
+
+-- 브랜드 집계 (6행)
+INSERT INTO brand_stat (brand_id, like_count, created_by, updated_by, created_at, updated_at) VALUES
+  ('atelier-noon', 5, 'SYSTEM', 'SYSTEM', '2026-08-10 10:00:00', '2026-10-29 11:00:00'),
+  ('mono-shoes', 3, 'SYSTEM', 'SYSTEM', '2026-09-03 10:00:00', '2026-09-30 08:20:00'),
+  ('haru-bag', 2, 'SYSTEM', 'SYSTEM', '2026-09-16 10:00:00', '2026-10-08 21:30:00'),
+  ('sora-studio', 2, 'SYSTEM', 'SYSTEM', '2026-08-30 10:00:00', '2026-09-09 23:00:00'),
+  ('tread-lab', 2, 'SYSTEM', 'SYSTEM', '2026-09-20 10:00:00', '2026-10-02 18:00:00'),
+  ('maison-pori', 2, 'SYSTEM', 'SYSTEM', '2026-10-05 10:00:00', '2026-10-14 09:30:00');
+
+-- 브랜드 상태 이력 (8행)
+INSERT INTO brand_status_history (brand_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
+  ('atelier-noon', 1, NULL, 'ACTIVE', 'ADMIN', '브랜드 입점', 'A:admin01', 'A:admin01', '2026-08-10 10:00:00', '2026-08-10 10:00:00'),
+  ('mono-shoes', 1, NULL, 'ACTIVE', 'ADMIN', '브랜드 입점', 'A:admin01', 'A:admin01', '2026-09-03 10:00:00', '2026-09-03 10:00:00'),
+  ('haru-bag', 1, NULL, 'ACTIVE', 'ADMIN', '브랜드 입점', 'A:admin01', 'A:admin01', '2026-09-16 10:00:00', '2026-09-16 10:00:00'),
+  ('sora-studio', 1, NULL, 'ACTIVE', 'ADMIN', '브랜드 입점', 'A:admin01', 'A:admin01', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
+  ('tread-lab', 1, NULL, 'ACTIVE', 'ADMIN', '브랜드 입점', 'A:admin01', 'A:admin01', '2026-09-20 10:00:00', '2026-09-20 10:00:00'),
+  ('maison-pori', 1, NULL, 'ACTIVE', 'ADMIN', '브랜드 입점', 'A:admin01', 'A:admin01', '2026-10-05 10:00:00', '2026-10-05 10:00:00'),
+  ('haru-bag', 2, 'ACTIVE', 'PAUSED', 'SYSTEM', '입점사 거래 정지', 'SYSTEM', 'SYSTEM', '2026-09-20 15:00:00', '2026-09-20 15:00:00'),
+  ('haru-bag', 3, 'PAUSED', 'ACTIVE', 'SYSTEM', '입점사 거래 재개', 'SYSTEM', 'SYSTEM', '2026-09-26 11:00:00', '2026-09-26 11:00:00');
+
+-- 브랜드 좋아요 (16행)
+INSERT INTO brand_like (member_id, brand_id, created_by, updated_by, created_at, updated_at) VALUES
+  ('jiwoo01', 'atelier-noon', 'jiwoo01', 'jiwoo01', '2026-09-02 21:00:00', '2026-09-02 21:00:00'),
+  ('jiwoo01', 'sora-studio', 'jiwoo01', 'jiwoo01', '2026-09-08 22:10:00', '2026-09-08 22:10:00'),
+  ('jiwoo01', 'haru-bag', 'jiwoo01', 'jiwoo01', '2026-10-01 20:30:00', '2026-10-01 20:30:00'),
+  ('minseo22', 'atelier-noon', 'minseo22', 'minseo22', '2026-09-05 12:00:00', '2026-09-05 12:00:00'),
+  ('minseo22', 'mono-shoes', 'minseo22', 'minseo22', '2026-09-12 13:40:00', '2026-09-12 13:40:00'),
+  ('hyunwoo88', 'tread-lab', 'hyunwoo88', 'hyunwoo88', '2026-09-29 19:00:00', '2026-09-29 19:00:00'),
+  ('hyunwoo88', 'mono-shoes', 'hyunwoo88', 'hyunwoo88', '2026-09-30 08:20:00', '2026-09-30 08:20:00'),
+  ('yerink', 'sora-studio', 'yerink', 'yerink', '2026-09-09 23:00:00', '2026-09-09 23:00:00'),
+  ('yerink', 'atelier-noon', 'yerink', 'yerink', '2026-09-10 23:05:00', '2026-09-10 23:05:00'),
+  ('yerink', 'maison-pori', 'yerink', 'yerink', '2026-10-13 10:00:00', '2026-10-13 10:00:00'),
+  ('seojun7', 'tread-lab', 'seojun7', 'seojun7', '2026-10-02 18:00:00', '2026-10-02 18:00:00'),
+  ('haeun21', 'atelier-noon', 'haeun21', 'haeun21', '2026-09-18 22:00:00', '2026-09-18 22:00:00'),
+  ('haeun21', 'haru-bag', 'haeun21', 'haeun21', '2026-10-08 21:30:00', '2026-10-08 21:30:00'),
+  ('doha90', 'maison-pori', 'doha90', 'doha90', '2026-10-14 09:30:00', '2026-10-14 09:30:00'),
+  ('minjae5', 'mono-shoes', 'minjae5', 'minjae5', '2026-09-15 17:00:00', '2026-09-15 17:00:00'),
+  ('sumin03', 'atelier-noon', 'sumin03', 'sumin03', '2026-10-29 11:00:00', '2026-10-29 11:00:00');
+
+-- 입점사 상태 이력 (6행)
+INSERT INTO seller_status_history (seller_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
+  ('noon-company', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-07-28 14:00:00', '2026-07-28 14:00:00'),
+  ('mono-works', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-08-27 10:30:00', '2026-08-27 10:30:00'),
+  ('haru-trading', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-09-12 16:00:00', '2026-09-12 16:00:00'),
+  ('fashionmall', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-01-02 09:00:00', '2026-01-02 09:00:00'),
+  ('haru-trading', 2, 'ACTIVE', 'SUSPENDED', 'ADMIN', '정산 계좌 예금주가 사업자와 달라 거래 정지', 'A:admin01', 'A:admin01', '2026-09-20 15:00:00', '2026-09-20 15:00:00'),
+  ('haru-trading', 3, 'SUSPENDED', 'ACTIVE', 'ADMIN', '사업자 명의 계좌로 변경 확인, 거래 재개', 'A:admin01', 'A:admin01', '2026-09-26 11:00:00', '2026-09-26 11:00:00');
 
 -- 브랜드 배송 정책 (6행)
 INSERT INTO brand_shipping_policy (brand_id, base_shipping_fee, free_shipping_min_amount, jeju_extra_fee, remote_extra_fee, return_shipping_fee, exchange_shipping_fee, return_zipcode, return_address1, return_address2, created_by, updated_by) VALUES
@@ -1524,7 +1579,7 @@ INSERT INTO product_review_helpful (order_no, item_no, member_id, created_by, up
   ('20261018000001', 1, 'haeun21', 'yerink', 'yerink', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
   ('20261120000001', 1, 'doha90', 'jiwoo01', 'jiwoo01', '2026-11-25 20:00:00', '2026-11-25 20:00:00');
 
--- 공통 코드 그룹 (65행)
+-- 공통 코드 그룹 (67행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active, created_by, updated_by) VALUES
   ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, orders.order_channel', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_STATUS', '회원 상태', 'member_account.status, member_status_history.prev_status, member_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
@@ -1534,14 +1589,16 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('PROVIDER', '소셜 제공자', 'member_social_account.provider', 'Y', 'A:admin01', 'A:admin01'),
   ('BENEFIT_TYPE', '등급 혜택 유형', 'member_grade_benefit.benefit_type', 'Y', 'A:admin01', 'A:admin01'),
   ('GRADE_CHANGE_TYPE', '등급 변경 유형', 'member_grade_history.change_type', 'Y', 'A:admin01', 'A:admin01'),
-  ('ACTOR_TYPE', '처리 주체 유형', 'member_status_history.actor_type, product_stock_history.actor_type, order_delivery_history.actor_type, order_item_history.actor_type, order_cancel_request_history.actor_type, delivery_claim_history.ac', 'Y', 'A:admin01', 'A:admin01'),
+  ('ACTOR_TYPE', '처리 주체 유형', 'member_status_history.actor_type, brand_status_history.actor_type, seller_status_history.actor_type, product_stock_history.actor_type, order_delivery_history.actor_type, order_item_history.actor_type,', 'Y', 'A:admin01', 'A:admin01'),
   ('LOGIN_METHOD', '로그인 수단', 'member_login_history.login_method', 'Y', 'A:admin01', 'A:admin01'),
   ('LOGIN_RESULT_TYPE', '로그인 결과 유형', 'member_login_history.login_result_type', 'Y', 'A:admin01', 'A:admin01'),
   ('TOKEN_TYPE', '토큰 유형', 'member_token.token_type', 'Y', 'A:admin01', 'A:admin01'),
   ('TERMS_TYPE', '약관 유형', 'terms.terms_type, member_terms_agreement.terms_type, order_terms_agreement.terms_type', 'Y', 'A:admin01', 'A:admin01'),
   ('AGREE_POINT_TYPE', '동의 시점 유형', 'terms.agree_point_type', 'Y', 'A:admin01', 'A:admin01'),
   ('BRAND_TYPE', '브랜드 유형', 'brand.brand_type', 'Y', 'A:admin01', 'A:admin01'),
-  ('BRAND_STATUS', '브랜드 상태', 'brand.status', 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_STATUS', '브랜드 상태', 'brand.status, brand_status_history.prev_status, brand_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
+  ('SELLER_STATUS', '입점사 상태', 'seller.status, seller_status_history.prev_status, seller_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
+  ('TAX_TYPE', '과세 유형', 'seller.tax_type', 'Y', 'A:admin01', 'A:admin01'),
   ('AREA_TYPE', '지역 유형', 'shipping_extra_zipcode.area_type', 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_GENDER', '상품 성별', 'product.gender', 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_STATUS', '상품 상태', 'product.status', 'Y', 'A:admin01', 'A:admin01'),
@@ -1592,7 +1649,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('WIDTH_FIT_TYPE', '발볼 평가 유형', 'product_review.width_fit_type', 'Y', 'A:admin01', 'A:admin01'),
   ('REVIEW_STATUS', '리뷰 상태', 'product_review.status', 'Y', 'A:admin01', 'A:admin01');
 
--- 공통 코드 (258행)
+-- 공통 코드 (264행)
 INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, created_by, updated_by) VALUES
   ('CHANNEL', 'PC_WEB', 'PC 웹', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('CHANNEL', 'MOBILE_WEB', '모바일 웹', 2, 'Y', 'A:admin01', 'A:admin01'),
@@ -1673,6 +1730,12 @@ INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, cre
   ('BRAND_STATUS', 'ACTIVE', '판매중', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('BRAND_STATUS', 'PAUSED', '일시 중지', 2, 'Y', 'A:admin01', 'A:admin01'),
   ('BRAND_STATUS', 'CLOSED', '퇴점', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('SELLER_STATUS', 'ACTIVE', '거래중', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('SELLER_STATUS', 'SUSPENDED', '거래 정지', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('SELLER_STATUS', 'TERMINATED', '계약 해지', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('TAX_TYPE', 'GENERAL', '일반 과세자', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('TAX_TYPE', 'SIMPLE', '간이 과세자', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('TAX_TYPE', 'EXEMPT', '면세 사업자', 3, 'Y', 'A:admin01', 'A:admin01'),
   ('AREA_TYPE', 'JEJU', '제주', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('AREA_TYPE', 'REMOTE', '도서산간', 2, 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_GENDER', 'WOMEN', '여성', 1, 'Y', 'A:admin01', 'A:admin01'),
