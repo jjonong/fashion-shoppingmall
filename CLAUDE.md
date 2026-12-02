@@ -52,6 +52,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | `docs/common-code.json` | 공통 코드 그룹 목록(그룹 코드·이름, 필요할 때 코드 이름). ERD 페이지 코드 사전이 컬럼 note 값과 합쳐 보여 줌 |
 | `docs/seed/*.json` | **기초 데이터 원본** (사용자 요청 2026-12-01: 기준표 + 예시 데이터를 ERD 페이지에서 보고 SQL로도). 영역별 파일(`01_member` … `08_community`), `{ "tables": { 테이블: [행] } }`, 빠진 컬럼은 기본값/NULL(수정일시를 비우면 등록일시와 행 안의 처리 시각 중 가장 늦은 값). 공통 코드 행은 코드 사전에서 자동. 예시: 회원 10명(일반·소셜 연동·탈퇴·이용 정지, 등급 4종), 모든 행에 실제 등록자·수정자(회원·브랜드 관리자·운영자·GUEST·SYSTEM), 가상 브랜드 6곳, 상품 14개, 주문 15건(핵심 3건: 쿠폰·포인트 + 니트 부분 취소 / 가상계좌 + 반품 계좌 환불·현금영수증 / 비회원 간편결제 실패 후 성공, 나머지 12건은 상태·결제 수단별 일반 주문), 리뷰 11개. 2026-12-01 사용자 요청으로 늘림(처음 735행 → 1,602행, 표가 가로로 길어 행이 적으면 읽기 어려움). 금액·재고 이력·포인트 잔액·상품 집계(찜·리뷰·별점)·도움돼요 수가 서로 맞음(MySQL 대조 쿼리로 확인) |
 | `docs/sql/schema.sql`, `docs/sql/seed.sql` | MySQL 8.0 DDL(테이블·PK·UK·함수 기반 UK·인덱스·CHECK·FK)과 기초 데이터 INSERT. 직접 수정 불가, `npm run sql`(또는 `npm run erd`)로 생성. CHECK는 note 속 `CHECK (...)` 식(SQL로 써야 함) + 코드 컬럼 허용 값 + Y/N, FK는 마지막에 ALTER TABLE, `updated_at`은 ON UPDATE CURRENT_TIMESTAMP. **로컬 MySQL 8.0.46에서 실행 확인 2026-12-01**(`npm run sql:test`: 테이블 82·CHECK 189·FK 118·1,602행 오류 없음, 위반 값·중복 완료 승인·참조 중 브랜드 삭제는 거부됨). 접속은 사용자가 등록한 `mysql_config_editor` 로그인 경로 `fm`(root@localhost, 비밀번호는 암호화 파일에만), 테스트 DB `fashion_mall_test`만 사용 |
+| `docs/DB_설계서.pdf` | 설계서 PDF (A4 세로, 아래 **설계서 PDF** 참고). 직접 수정 불가, `npm run pdf`로 생성 |
 | `docs/erd-layout.json` | (선택) 웹페이지 "배치 내보내기"로 받은 공유 배치. 두고 `npm run erd`하면 모든 사람에게 같은 배치 |
 | `docs/erd.drawio` | draw.io 파일 (전체 + 영역별 페이지). 직접 수정 불가, `npm run drawio`로 생성. 한 방향(원본은 dbml) |
 | `docs/archive_interior/` | 직전 인테리어 가구몰 설계 (MySQL, 92개 테이블, PDF·ERD 웹페이지·draw.io 포함). 참고용, 갱신하지 않음 |
@@ -60,7 +61,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 테이블/컬럼을 바꿀 때는 `erd.dbml`을 고치고, 상단 주석의 테이블 개수와 하단 `Ref`/`TableGroup`도 함께 맞춘 뒤 `npm run erd`, `npm run drawio`로 다시 만든다.
 
-**PDF(설계서·요약본·발표자료)는 지금 만들지 않는다.** `build.js`/`summary.js`/`slides.js`에 인테리어몰 문장(표지·설계 원칙·흐름도 `diagrams.js`·`DECKS`)이 직접 들어 있으므로, 회원 영역이 끝난 뒤 패션몰 내용으로 고쳐서 다시 쓴다. 그 전에는 `npm run pdf`/`summary`/`slides`/`all`을 실행하지 않는다.
+**설계서 PDF** `docs/DB_설계서.pdf` (사용자 요청 2026-12-02: 인테리어몰 내용을 지우고 새로 만듦): `npm run pdf`로 생성, 직접 수정 불가. 표지·목차·개요와 범위·전체 구조·공통 설계 원칙·개인정보와 법정 보관·영역별 장(설계 판단 표 + Mermaid 흐름도/상태도 + 세부 영역 ERD)·테이블 명세(시스템 컬럼 회색)·관계 목록·공통 코드 사전. 테이블·명세·ERD·코드 사전은 dbml에서 자동, **영역별 설계 판단 문장은 `build.js`의 `CH`, 흐름도는 `diagrams.js`에 직접 쓴 것이라 설계를 바꾸면 같이 고친다**. 디자인은 모노톤(모서리 0, 그림자 없음, 영역 포인트 색만). 요약본·발표자료(`summary.js`·`slides.js`·`slides.css`, 인테리어 내용)는 쓰지 않음: npm 스크립트에서 뺐고 파일 삭제는 사용자가 직접(2026-12-02 자동 삭제가 안전 검사에 막힘).
 
 ## 설계서 생성 도구 (`tools/design-doc/`)
 
@@ -72,12 +73,14 @@ npm run erd            # 검증 후 docs/erd/index.html (ERD 웹페이지) + doc
 npm run sql            # 검증 후 docs/sql/schema.sql (DDL) + seed.sql (기초 데이터 INSERT). 기초 데이터 PK·FK·NOT NULL·코드 값 검사
 npm run sql:test       # sql 생성 후 로컬 MySQL 테스트 DB fashion_mall_test를 지우고 다시 만들어 두 파일을 실제로 실행 (로그인 경로 fm 필요)
 npm run drawio         # 검증 후 docs/erd.drawio (draw.io 파일) 재생성
+npm run pdf            # 검증 후 docs/DB_설계서.pdf (설계서) 재생성. node build.js <dbml> <pdf> <폴더>면 도식 미리보기 PNG
+npm run all            # 설계서 PDF + ERD 웹페이지 + SQL + draw.io 모두
 npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 루트 편집.bat 더블클릭과 같음)
 ```
 
 **로컬 편집 모드** (`edit-server.js`, 사용자 요청 2026-11-24: 페이지에서 직접 설계 수정): 사용자는 프로젝트를 USB에 두고 집·학원 PC(둘 다 Node·git 있음)에서 쓴다. 편집 화면은 ERD 페이지와 같고 `--edit`로 만든 버전에만 버튼이 있다(공개 페이지에는 없음, `window.ERD_EDIT`). **빠른 입력 표**(사용자 요청: 지금은 논리명·키 설정에 집중, 나머지는 선택): 컬럼·테이블·묶음 추가는 한 줄에 컬럼 하나, 논리명·물리명만 필수이고 키(PK/FK/PK+FK/UK)는 고르기만 한다. 타입을 비우면 PK varchar(20), FK는 부모 PK 타입, 그 외 varchar(50). 물리명이 다른 테이블의 단일 PK와 같으면 FK로 자동 선택. Enter 다음 줄, Ctrl+Enter 저장. 저장 응답은 편집 화면만 바로 만들고 공개 페이지·draw.io는 뒤에서 만든다. 할 수 있는 것: 컬럼 추가·수정(이름 바꾸면 같은 테이블 인덱스·인덱스 이름·Ref도 같이)·삭제·**순서 바꾸기**(명세 표에서 손잡이 ⠿를 끌어 다른 컬럼 위/아래에 놓음, `created_by`~`updated_at` 시간·감사 컬럼은 맨 끝 고정), PK 변경(복합 PK 포함, 체크 순서대로), FK 추가(타입 일치·부모는 단일 PK/UNIQUE, N:1/1:1, ON DELETE, FK 인덱스 자동)·삭제, 인덱스 추가(`ix_`/`uk_`, 이름 자동)·삭제, 테이블 추가(단일/복합 PK + `created_by`·`updated_by`·`created_at`·`updated_at` 자동)·삭제, 묶음 추가(영역 접두사 필수, 첫 테이블과 함께, 설명은 `lib.js` `groupDesc`에 기록). 서버가 매 요청마다 `erd.dbml`을 새로 읽어 줄 단위로 고치고(주석·서식 보존), snake_case·`[논리명]`·예약어·중복을 검사하고, PK·참조 중인 컬럼/테이블 삭제, FK로 이어진 컬럼 타입 변경, 참조받는 PK 변경은 거부한다. 파서 검증에 실패하면 저장하지 않고, 저장하면 공개 페이지·draw.io·편집 화면을 다시 만든다. 커밋·푸시는 하지 않는다. 사용자가 편집 모드로 고친 뒤 검토를 요청하면 설계 규칙(같은 물리명은 같은 논리명, 상단 주석 영역별 개수, 섹션 주석, CLAUDE.md 확정 설계·로드맵 동기화)에 맞는지 확인하고 정리한다.
 
-- 파일 구성: `lib.js`(DBML 로드, Graphviz ERD, 공통), `erd-page.js`(ERD 웹페이지, 화면은 `web/erd.css`·`web/erd.js` 인라인), `edit-server.js`(로컬 편집 모드), `drawio.js`, `codes.js`(코드 사전: 페이지·SQL 공용), `seed.js`(기초 데이터 읽기·검사·INSERT 순서), `sql.js`(DDL·INSERT 생성), 그리고 아직 인테리어 내용인 `build.js`·`summary.js`·`slides.js`·`diagrams.js`. Chrome 경로가 다르면 `CHROME_PATH`.
+- 파일 구성: `lib.js`(DBML 로드, Graphviz ERD, 공통), `erd-page.js`(ERD 웹페이지, 화면은 `web/erd.css`·`web/erd.js` 인라인), `edit-server.js`(로컬 편집 모드), `drawio.js`, `codes.js`(코드 사전: 페이지·SQL 공용), `seed.js`(기초 데이터 읽기·검사·INSERT 순서), `sql.js`(DDL·INSERT 생성), `build.js`(설계서 PDF, 화면 `style.css`)·`diagrams.js`(설계서 Mermaid 도식). Chrome 경로가 다르면 `CHROME_PATH`.
 - 영역 목록·이름·색은 `lib.js`의 `AREAS` 한 곳에서 관리한다: `member_` 회원(2026-11-30 사용자 요청으로 고객 → 회원), `brand_` 브랜드, `product_` 상품, `order_` 주문, `payment_` 결제, `delivery_` 배송, `benefit_` 혜택, `community_` 커뮤니티(둘 다 2026-11-30 추가), `common_` 공통(공통 코드, 2026-12-01), `admin_` 운영. 감사 컬럼(`created_by` 등) → `admin_user` 선은 운영 영역 밖 ERD에서 그리지 않는다(`lib.isAdminAudit`). 영역 구분은 `TableGroup` 이름 접두사 기준. 세부 영역 설명은 `lib.js`의 `groupDesc`(묶음을 추가하면 같이 쓴다). 테이블이 아직 없는 영역은 ERD 웹페이지·draw.io에서 건너뛴다.
 - Windows 환경에서 `python`은 스토어 스텁이라 실행되지 않는다. 스크립트는 `node`로.
 
@@ -192,7 +195,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 ### 6-4. 상품 · 정보 고시 (`product_notice`)
 - 전자상거래법 상품정보제공 고시. **A안: 한 테이블** (사용자 결정 2026-11-25). 고시 유형 5개(의류/구두·신발/가방/패션잡화/귀금속·시계)의 항목 절반 이상이 공통이라 공통 항목은 NOT NULL 컬럼, 유형별 항목(종류·색상·중량·제조연월·주요 사양·보증서)은 NULL 가능 컬럼 + 유형별 CHECK로 필수 강제(B안 항목 기준표 + 값 행은 DB가 누락을 못 잡아 제외). 화면 라벨 차이(신발 "제품 주소재" 등)는 앱.
 - `product_notice`: PK `product_code`. `notice_type`(카테고리 `default_notice_type`에서 시작, 예외 상품은 변경), 종류 `item_kind`(가방·잡화 필수), 소재 `material_text`(브랜드 문구 그대로, 초안은 `product_material`), 색상 `color_text`(의류·신발·가방 필수), 치수 `size_text`, 중량 `weight_text`, 제조자 이름·수입자 이름(수입품만), 제조국 `made_in`, 취급 시 주의사항 `care_text`(의류는 세탁 방법), 제조연월 `manufactured_ym`(의류 필수, 문구), 주요 사양 `spec_text`·보증서 제공 여부 `is_warranty_card`(귀금속·시계 필수), 품질보증기준, A/S 책임자 이름·전화번호(사업장 번호라 평문). 감사 컬럼은 상품처럼 FK 없이.
-- 항목 목록은 고시 원문 별표와 대조하지 않은 상태(검색으로 별표를 찾지 못함) → 원문 확인 후 보정. 나중: A/S·품질보증기준 브랜드 기본값(브랜드 정책 묶음에서 복사), 고시 변경 이력(표시·광고 기록 6개월 보관, 이력 묶음에서 검토).
+- **고시 원문 대조 완료** (사용자 요청 2026-12-02): 공정거래위원회고시 제2022-15호(2022-08-03 일부개정, 2023-01-01 시행, 법령정보센터 연혁상 최신) 원문 PDF의 별표 (1) 의류 (2) 구두/신발 (3) 가방 (4) 패션잡화 (19) 귀금속/보석/시계류와 대조. 가방 표만 2022년본 PDF에서 글자가 추출되지 않아 2012 제정 원문(종류·소재·색상·크기)으로 확인. 항목·필수 CHECK는 맞음(패션잡화·귀금속에는 색상 항목 없음, 다섯 품목에 KC 인증 항목 없음). 세부 표기 규칙은 컬럼 note에 보정: 의류 소재 혼용률 %·기능성 성적서, 신발 운동화 겉감·안감 구분·해외 사이즈 국내 병행·굽높이는 여성화만, 귀금속 원산지·가공지, 제조연월 대체 표기(가장 빠른 날짜·범위·주문일 기준, 일반원칙 4), 품질보증기준 문구(일반원칙 5), 제공할 수 없는 항목은 사유를 문구로(일반원칙 3). **남은 결정**: 병행수입이면 제조자 대신 병행수입 여부로 대체 가능 → 지금은 제조자 문구에 적음(컬럼 추가는 사용자 확인 대기). 나중: A/S·품질보증기준 브랜드 기본값(브랜드 정책 묶음에서 복사), 고시 변경 이력(표시·광고 기록 6개월 보관, 이력 묶음에서 검토).
 
 ### 6-5. 상품 · 재고 (`product_stock`, 2026-11-30)
 - 사용자 결정 2026-11-30: **재고는 결제 요청 시 차감**(주문 생성·결제 대기 시점, 가상계좌 입금 대기 중 초과 판매 방지), **반품·교환 회수 상품은 브랜드 검수 후 재입고**, 이번 묶음은 재고 이력만(가격 이력·상품 품절 여부 캐시·재입고 알림은 나중).

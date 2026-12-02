@@ -1,5 +1,5 @@
 // 설계서 생성 공통 모듈: DBML 로드, Graphviz ERD, Mermaid/PDF 출력
-// build.js(전체 설계서)와 summary.js(영역 요약본)가 함께 쓴다.
+// build.js(설계서 PDF)·erd-page.js·drawio.js·sql.js가 함께 쓴다.
 const fs = require('fs');
 const path = require('path');
 const { Parser } = require('@dbml/core');
@@ -309,8 +309,9 @@ const mermaidInit = `<script>
     startOnLoad: false, securityLevel: 'loose', theme: 'base',
     themeVariables: {
       fontFamily: 'Malgun Gothic, sans-serif', fontSize: '13px',
-      primaryColor: '#EEF4FA', primaryBorderColor: '#4A7FB5', primaryTextColor: '#1d2733',
-      lineColor: '#6B7B8C', secondaryColor: '#F4F6F8', tertiaryColor: '#FFFFFF'
+      primaryColor: '#FFFFFF', primaryBorderColor: '#111111', primaryTextColor: '#111111',
+      lineColor: '#555555', secondaryColor: '#F5F5F5', tertiaryColor: '#FFFFFF',
+      noteBkgColor: '#F5F5F5', noteBorderColor: '#999999', actorBkg: '#FFFFFF', actorBorder: '#111111'
     },
     flowchart: { useMaxWidth: true, curve: 'basis', htmlLabels: true },
     state: { useMaxWidth: true }
@@ -348,7 +349,7 @@ async function renderPdf({ html, name, outPdf, footer, previewDir }) {
     await page.setViewport({ width: 703, height: 1000, deviceScaleFactor: 1 });
     await new Promise((r) => setTimeout(r, 500));
     let n = 0;
-    for (const el of await page.$$('.cover, .toc, .fig, .sum-sheet, table.sum-tables, table.process')) await el.screenshot({ path: path.join(previewDir, `fig${String(n++).padStart(2, '0')}.png`) });
+    for (const el of await page.$$('.cover, .toc, .fig')) await el.screenshot({ path: path.join(previewDir, `fig${String(n++).padStart(2, '0')}.png`) });
     console.log('previews', n);
   }
   await browser.close();

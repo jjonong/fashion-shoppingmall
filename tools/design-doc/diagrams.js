@@ -1,317 +1,142 @@
-// Mermaid 흐름도·상태도 원본 (build.js, summary.js 공용)
+// 설계서(build.js) Mermaid 흐름도·상태도 원본. 패션 브랜드 입점형 쇼핑몰
+// 상태 값·흐름은 docs/erd.dbml의 컬럼 note와 CLAUDE.md 확정 설계를 따른다. 컬럼이 바뀌면 함께 고친다
 module.exports = {
-  login: `flowchart TD
-  A["로그인 시도"] --> B{"계정 존재?"}
-  B -- 없음 --> F1["FAIL_NOT_FOUND"]
-  B -- 있음 --> C{"locked_until<br/>지났나?"}
-  C -- 잠김 --> F2["FAIL_LOCKED"]
-  C -- 지남 --> D{"비밀번호<br/>bcrypt 일치?"}
-  D -- 불일치 --> E["login_fail_count + 1<br/>5회면 30분 잠금"] --> F3["FAIL_PASSWORD"]
-  D -- 일치 --> G["실패 횟수 초기화<br/>member_session 발급"] --> OK["SUCCESS"]
-  F1 & F2 & F3 & OK -.-> H[("login_history")]
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  class F1,F2,F3 bad
-  class OK good`,
-  mstatus: `stateDiagram-v2
+  // 전체 흐름: 회원 → 장바구니 → 주문 → 결제 → 출고 → 구매 확정 → 리뷰
+  main: `flowchart TD
+  M["회원 가입<br/>휴대폰 본인인증"] --> C["장바구니<br/>옵션 · 수량"]
+  C --> O["결제하기<br/>주문 생성 · 재고 차감 · 쿠폰 · 포인트 사용"]
+  O --> P["결제 승인<br/>카드 · 가상계좌 입금"]
+  P --> S["브랜드 출고<br/>송장 입력 · 배송 추적"]
+  S --> D["배송 완료"]
+  D --> F["구매 확정<br/>7일 후 자동 · 포인트 지급"]
+  F --> R["리뷰<br/>주문 상세 1줄에 1개"]
+  P -.-> X["취소 신청<br/>출고 전"]
+  D -.-> Y["반품 · 교환<br/>회수 · 검수"]`,
+
+  memberStatus: `stateDiagram-v2
   direction LR
-  [*] --> ACTIVE: 가입
+  [*] --> ACTIVE: 가입 (본인인증)
   ACTIVE --> DORMANT: 1년 미접속 배치 (11개월에 안내)
-  DORMANT --> ACTIVE: 로그인 + 본인 확인
-  ACTIVE --> SUSPENDED: 신고 승인 · 관리자 제재
-  SUSPENDED --> ACTIVE: 기한 만료 배치
+  DORMANT --> ACTIVE: 휴면 해제 인증
+  ACTIVE --> SUSPENDED: 운영자 이용 정지
+  SUSPENDED --> ACTIVE: 정지 기한 만료
   ACTIVE --> WITHDRAWN: 탈퇴
   DORMANT --> WITHDRAWN: 탈퇴
   WITHDRAWN --> [*]`,
-  withdraw: `flowchart TB
-  W(["탈퇴 요청"]) --> M["member_account 마스킹<br/>email → withdrawn_ID 마스킹 주소<br/>(도메인 deleted.local)<br/>name → 탈퇴회원 · nickname → deleted_ID<br/>PHONE · BIRTH · CI · DI → NULL"]
-  W --> R["CI 해시만 옮김<br/><b>withdrawn_identity</b><br/>30일 재가입 제한<br/>member_id 없이 보관 → 기한 후 파기"]
-  W --> X["행 삭제<br/>member_home · member_room · address<br/>member_social · member_session"]
-  W --> C["커뮤니티<br/>글 → HIDDEN<br/>댓글 작성자 → 탈퇴한 회원"]
-  W --> K["기록 유지<br/>status = WITHDRAWN<br/>withdrawn_at · 사유"]
-  classDef keep fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  class R keep`,
-  option: `flowchart LR
-  P["<b>product</b><br/>원목 수납 침대 프레임"]
-  P --> G1["<b>OPTION_GROUP</b><br/>색상"]
-  P --> G2["<b>OPTION_GROUP</b><br/>사이즈"]
-  G1 --> V1(["화이트오크 · 11"])
-  G1 --> V2(["월넛 · 12"])
-  G2 --> V3(["SS · 21"])
-  G2 --> V4(["Q · 22 · +50,000원"])
-  V1 & V3 -.-> S1["<b>SKU</b> 11-21<br/>재고 8"]
-  V1 & V4 -.-> S2["<b>SKU</b> 11-22<br/>재고 3"]
-  V2 & V3 -.-> S3["<b>SKU</b> 12-21<br/>재고 0 · 품절"]
-  V2 & V4 -.-> S4["<b>SKU</b> 12-22<br/>재고 5"]
-  classDef sku fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  classDef val fill:#F4F6F8,stroke:#8795A1,color:#1d2733
-  class S1,S2,S3,S4 sku
-  class V1,V2,V3,V4 val`,
+
+  login: `flowchart TD
+  A["로그인 시도<br/>아이디 · 비밀번호 또는 소셜"] --> B{"회원 있음?"}
+  B -- 없음 --> N["기록하지 않음"]
+  B -- 있음 --> C{"잠금 해제일시<br/>지났나?"}
+  C -- 잠김 --> F1["LOCKED"]
+  C -- 지남 --> E{"비밀번호<br/>bcrypt 일치?"}
+  E -- 불일치 --> G["연속 실패 + 1<br/>5회면 잠금 해제일시 설정"] --> F4["WRONG_PASSWORD"]
+  E -- 일치 --> D{"회원 상태"}
+  D -- 휴면 --> F2["DORMANT<br/>휴면 해제 안내"]
+  D -- 정지 --> F3["SUSPENDED"]
+  D -- 정상 --> H["실패 횟수 초기화<br/>마지막 로그인일시 · 자동 로그인 세션"] --> OK["SUCCESS"]
+  F1 & F2 & F3 & F4 & OK -.-> L[("로그인 기록<br/>3개월 보관")]`,
+
+  withdraw: `flowchart LR
+  W(["탈퇴"]) --> A["회원 행 유지 + 마스킹<br/>이메일 · 이름 · 닉네임 대체값<br/>비밀번호 · 휴대폰 · CI · 프로필 NULL"]
+  W --> B["행 삭제<br/>로그인 상태 · 체형 · 배송지 · 환불 계좌<br/>찜 · 장바구니 · 세션 · 토큰 · 선호 스타일<br/>약관 동의 · 알림 설정 · 미사용 쿠폰 · 포인트"]
+  W --> S["소셜 연동 해제 API 호출 후 삭제"]
+  W --> T["탈퇴 정보 행 생성<br/>사유 통계 · 의견(1년 후 NULL)<br/>CI 검색값(30일 재가입 제한 후 NULL)"]
+  W --> K["법정 보관 기록은 유지<br/>주문 · 결제 · 배송 스냅샷 5년<br/>로그인 기록 3개월 · 상태 이력"]
+  W --> R["리뷰는 유지, 작성자 탈퇴회원 표시<br/>작성 당시 체형 NULL · 도움돼요 삭제"]`,
+
+  product: `flowchart LR
+  P["상품<br/>울 코트 1000123<br/>브랜드 · 말단 카테고리 · 성별 · 판매가"]
+  P --> C1["컬러 1<br/>블랙"]
+  P --> C2["컬러 2<br/>크림 베이지"]
+  P --> Z["사이즈<br/>S · M · L"]
+  C1 & C2 --> O["옵션 = 컬러 × 사이즈<br/>6행 · 추가 금액 · 판매 상태"]
+  Z --> O
+  O --> K["옵션 재고 (1:1)<br/>판매 가능 수량"]
+  K --> H["상품 재고 이력<br/>입고 · 조정 · 주문 · 복원 · 재입고 · 교환"]
+  Z --> MS["상품 실측<br/>사이즈 × 실측 항목 (cm)"]
+  P --> E["1:1 확장<br/>상세 본문 · 정보 고시 · 상품 집계"]`,
+
   stock: `flowchart LR
-  IN(["입고"]) --> STK["<b>product_sku.stock</b><br/>판매 가능 재고"]
-  ORD(["주문"]) -->|"WHERE stock >= :qty<br/>0건이면 품절"| STK
-  CAN(["취소 · 반품"]) --> STK
-  STK -.->|"같은 트랜잭션"| HIS[("<b>stock_history</b><br/>재고 원장")]
-  STK -->|"0 → 양수"| RS["<b>restock_request</b><br/>WAITING 신청자"]
-  RS --> NT["재입고 알림 발송<br/>NOTIFIED"]
-  classDef main fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  class STK main`,
-  pstatus: `stateDiagram-v2
+  A["결제하기"] -->|"조건부 UPDATE<br/>재고 ≥ 주문 수량일 때만"| B["차감 ORDER"]
+  B --> C{"결제 결과"}
+  C -- 성공 --> D["유지"]
+  C -- "실패 · 이탈 30분<br/>입금 기한 초과" --> E["복원 ORDER_RESTORE"]
+  D --> F["결제 취소<br/>(부분 취소 포함)"] --> E
+  D --> G["반품 회수 · 브랜드 검수"] --> H["재입고 수량만큼<br/>CLAIM_RESTOCK"]
+  D --> I["교환 승인"] --> J["교환 옵션 차감<br/>EXCHANGE"]`,
+
+  orderCreate: `sequenceDiagram
+  autonumber
+  participant U as 고객
+  participant A as 쇼핑몰 서버
+  participant N as 주문 번호 채번
+  participant DB as 주문 트랜잭션
+  participant PG as PG사
+  U->>A: 주문서 열기
+  A-->>U: 주문서 키(UUID) 발급
+  U->>A: 결제하기 (주문서 키)
+  A->>N: 오늘 일련번호 +1 (따로 바로 커밋)
+  N-->>A: 20261202 000123
+  A->>DB: 주문 · 주문 브랜드 · 주문 상세 · 배송지 저장
+  Note over DB: 주문서 키 UNIQUE로 중복 제출 거부<br/>옵션 재고 차감 · 쿠폰 사용 · 포인트 차감
+  A->>PG: 결제창 (주문 번호 · 결제 금액)
+  PG-->>A: 승인 결과
+  A->>DB: 결제 원장 승인 행 · 주문 결제 완료`,
+
+  orderItemStatus: `stateDiagram-v2
   direction LR
-  [*] --> DRAFT: 등록
-  DRAFT --> ON_SALE: 판매 시작
-  ON_SALE --> SOLD_OUT: 전 SKU 재고 0 (자동)
-  SOLD_OUT --> ON_SALE: 재입고 (자동)
-  ON_SALE --> STOPPED: 판매 중지
-  SOLD_OUT --> STOPPED: 판매 중지
-  STOPPED --> ON_SALE: 재개`,
-  shipfee: `flowchart TB
-  A(["배송지 zipcode"]) --> B["<b>delivery_zone_zipcode</b><br/>가장 좁은 범위의 권역"]
-  B --> C{"<b>shipping_policy_zone</b><br/>is_available?"}
-  C -- N --> X["배송 불가 안내<br/>(설치배송 제주 · 도서산간 등)"]
-  C -- "Y 또는 행 없음" --> D["기본 배송비<br/>free_threshold 이상이면 0 (THRESHOLD)<br/>등급 무료배송 · 일반택배면 0 (GRADE)<br/>사유는 shipment.free_reason"]
-  D --> E["권역 extra_fee 추가"]
-  E --> T["배송비 합계 shipment.fee_total<br/>= 기본 배송비 + 권역 추가비"]
-  T --> R["출고 예정 = lead_days<br/>+ 권역 extra_lead_days<br/>(주문제작은 + make_days)"]
-  E -.-> F{"엘리베이터 없음 · 고층?<br/>address.has_elevator · floor_no"}
-  F -- 예 --> Q["현장 추가 비용 안내<br/>shipping_policy.onsite_fee_notice<br/>사다리차 · 계단 운반비는 고객 현장 정산<br/>(결제 금액에 포함 안 함)"]
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  classDef warn fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  class X bad
-  class Q warn
-  class T,R good`,
-  post: `flowchart LR
-  post(("<b>post</b><br/>공통"))
-  subgraph TYPES["유형별 상세 (1:1)"]
-    direction TB
-    PH["PHOTO 집사진<br/>(상세 없음)"]
-    HW["housewarming_detail<br/>평수 · 주거형태 · 시공 · 예산"]
-    KH["magazine_detail<br/>운영자 작성 · 주제 · 부제"]
-  end
-  subgraph BODY["본문"]
-    direction TB
-    IMG["post_image<br/>사진 · 공간 유형"]
-    BLK["post_block<br/>블록 에디터"]
-    TAG["post_product_tag<br/>사진 속 상품 위치"]
-  end
-  subgraph REACT["반응 · 분류 (모든 유형 공통)"]
-    direction TB
-    RX["<b>반응</b><br/>post_comment · post_like<br/>scrap"]
-    CL["<b>분류 · 운영</b><br/>post_style · report"]
-  end
-  post --- PH & HW & KH
-  post --- IMG & BLK
-  IMG --- TAG
-  post --- RX & CL
-  TAG ==>|"구매 연결"| PROD["<b>product</b><br/>스토어 상품"]
-  BLK ==>|"상품 카드"| PROD
-  classDef store fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  classDef core fill:#3C9A63,stroke:#2b7049,color:#ffffff
-  class PROD store
-  class post core
-  style TYPES fill:#F6FBF8,stroke:#3C9A63
-  style BODY fill:#F6FBF8,stroke:#3C9A63
-  style REACT fill:#F6FBF8,stroke:#3C9A63`,
-  verify: `flowchart LR
-  T(["상품 태그 저장"]) --> A{"product_id<br/>있음?"}
-  A -- "외부 제품" --> N1["purchase_verified = N<br/>(인증 불가)"]
-  A -- 있음 --> B{"글 작성자의<br/>구매 확정 주문 상품?"}
-  B -- 없음 --> N2["N<br/>나중에 구매 확정되면 재확인"]
-  B -- 있음 --> Y["purchase_verified = Y<br/>verified_order_item_id<br/>verified_at"]
-  Y -->|"반품 · 취소"| N3["N으로 되돌림"]
-  Y ==> P["상품 상세<br/>구매 인증 사진 먼저 노출"]
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  class Y,P good
-  class N1,N2,N3 bad`,
-  recommend: `flowchart LR
-  subgraph IN["회원 정보 (고객)"]
-    direction TB
-    H["<b>member_home</b><br/>주거형태 · 평수 · 가족 · 반려동물"]
-    R["<b>member_room</b> · <b>address</b><br/>방 치수 · 방문 폭<br/>현관문 · 엘리베이터 치수"]
-    ST["<b>member_style</b><br/>취향 스타일"]
-  end
-  subgraph SC["점수 계산"]
-    direction TB
-    S1["주거 조건 일치<br/>product_home_fit"]
-    S2["스타일 일치<br/>product_style"]
-    S3["집에 들어가는지<br/>SKU 치수 ≤ 방 치수<br/>sku_package ≤ 현관문 · 엘리베이터<br/>(address 반입 경로) · 방문 폭"]
-    S4["비슷한 집의 집들이<br/>housewarming_detail<br/>→ post_product_tag<br/>(구매 인증 가중치)"]
-  end
-  H --> S1
-  H --> S4
-  ST --> S2
-  R --> S3
-  S1 & S2 & S3 & S4 ==> OUT["<b>맞춤 추천 상품</b><br/>추천 이유 함께 표시"]
-  classDef out fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  classDef comm fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  class OUT out
-  class S4 comm
-  style IN fill:#F4F6F8,stroke:#8795A1
-  style SC fill:#F6FBF8,stroke:#3C9A63`,
-  orderflow: `flowchart TB
-  C(["장바구니<br/>cart_item"]) --> O["주문서<br/>배송비 계산 · 반입 확인<br/>함께 받기 · 설치 희망일 선택"]
-  O --> R["주문 생성 PENDING<br/>orders · order_item · shipment<br/>재고 조건부 차감 + stock_history<br/>설치 슬롯 booked_count + 1"]
-  R --> P{"PG 결제<br/>카드 · 간편 · 이체는 30분<br/>가상계좌는 입금 기한까지"}
-  P -- 승인 --> OK["payment PAID<br/>order_item PAID"]
-  P -- "실패 · 기한 초과" --> X["EXPIRED<br/>재고 · 슬롯 복구"]
-  OK --> D["출고 · 배송 · 설치"] --> CF["구매 확정<br/>sales_count · 누적 구매액"]
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  classDef main fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  class X bad
-  class OK,CF good
-  class R main`,
-  itemstatus: `stateDiagram-v2
+  [*] --> ORDERED: 결제 완료
+  ORDERED --> PREPARING: 브랜드 상품 준비
+  PREPARING --> SHIPPING: 출고 집하
+  SHIPPING --> DELIVERED: 배송 완료
+  DELIVERED --> CONFIRMED: 구매 확정 (7일 후 자동)
+  ORDERED --> CANCELLED: 취소 (바로)
+  PREPARING --> CANCELLED: 취소 (브랜드 승인)
+  DELIVERED --> RETURNED: 반품 승인 수량이 다 참
+  CONFIRMED --> [*]`,
+
+  cancel: `flowchart TD
+  R(["고객 취소 신청<br/>주문 브랜드 1개 단위"]) --> Q{"상품 준비중이<br/>있나?"}
+  Q -- 없음 --> C["바로 취소 완료"]
+  Q -- 있음 --> B{"브랜드 처리"}
+  B -- 승인 --> C
+  B -- "거부 (이미 출고)" --> J["거부 사유 안내<br/>→ 반품으로"]
+  C --> P["결제 원장 취소 행 + 결제 취소 정보<br/>결제 취소 상세 (주문 상세 × 수량)"]
+  P --> S["재고 복원 · 포인트 환원<br/>쿠폰 복원 또는 회수"]
+  P -.-> H[("취소 처리 이력<br/>신청 · 완료 · 거부 · 환불 완료/실패 · 재고 복원")]`,
+
+  shipment: `stateDiagram-v2
   direction LR
-  [*] --> PENDING: 주문 생성
-  PENDING --> PAID: 결제 승인
-  PENDING --> CANCELED: 결제 기한 초과
-  PAID --> PREPARING: 출고 준비 · 제작 시작
-  PAID --> CANCELED: 즉시 취소 (환불)
-  PREPARING --> CANCEL_REQUESTED: 취소 요청
-  CANCEL_REQUESTED --> CANCELED: 관리자 승인
-  CANCEL_REQUESTED --> PREPARING: 거절
-  PREPARING --> SHIPPED: 출고
-  SHIPPED --> DELIVERED: 배송 · 설치 완료
-  DELIVERED --> CONFIRMED: 7일 후 자동 · 직접 확정
-  DELIVERED --> RETURNED: 반품 완료 (order_claim)
-  CONFIRMED --> RETURNED: 하자 반품 (3개월 이내)`,
-  claim: `flowchart TB
-  A(["반품 · 교환 접수<br/>order_claim REQUESTED<br/>대상 주문 상품 order_claim_item"]) --> B{"관리자 확인<br/>기한 · 주문제작 · 리퍼 규정"}
-  B -- 불가 --> RJ["REJECTED<br/>reject_reason"]
-  B -- 승인 --> C["APPROVED<br/>귀책 fault_party 확정<br/>고객 귀책이면 회수 배송비 return_fee_amount"]
-  C --> D["COLLECTING<br/>회수 일정 · 송장<br/>화물 · 설치배송은 기사 회수"]
-  D --> E{"검수 inspect_result"}
-  E -- "DAMAGED_BY_CUSTOMER" --> RJ
-  E -- PASS --> F{"claim_type"}
-  F -- RETURN --> G["환불 payment_cancel<br/>final_amount 합 - 회수 배송비<br/>재고 복구 · order_item RETURNED"]
-  F -- EXCHANGE --> H["교환품 발송<br/>exchange_sku_id 재고 차감 · 회수 SKU 복구<br/>reship 송장"]
-  G --> Z["COMPLETED"]
-  H --> Z
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  class RJ bad
-  class Z good`,
-  install: `flowchart TB
-  A(["설치배송 상품 주문서"]) --> B["출고 가능일<br/>= 오늘 + lead_days + 권역 extra_lead_days<br/>(주문제작은 + make_days)"]
-  B --> C["<b>install_slot</b> 조회<br/>배송지 권역 · 날짜 ≥ 출고 가능일<br/>is_closed = N · booked_count < capacity"]
-  C --> D["고객이 희망일 · 오전/오후 선택<br/>shipment.desired_date"]
-  D --> E{"슬롯 예약<br/>조건부 UPDATE"}
-  E -- "0건 (그 사이 마감)" --> C
-  E -- "성공: booked_count + 1" --> F["shipment.install_slot_id"]
-  F --> G["일정 확정 · 기사 배정<br/>install_date · installer<br/>SCHEDULED"]
-  G --> H["설치 완료 DELIVERED<br/>공동현관 비밀번호 파기"]
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  classDef main fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  class H good
-  class E main`,
-  cartcheck: `flowchart TB
-  CI(["<b>cart_item</b><br/>담은 상품"]) --> R0{"⓪ SKU 상태 · 가격"}
-  R0 -- SOLD_OUT --> SO["주문 제외<br/>재입고 알림 신청 · restock_request"]
-  R0 -- STOPPED --> ST["주문 제외<br/>비슷한 상품 · product_relation SIMILAR"]
-  R0 -- 판매 중 --> PR["added_price와 비교<br/>가격 인하 · 인상 표시"]
-  PR --> R1["① 방별로 묶기 · room_id<br/>바닥 면적 점유율<br/>SKU 치수 ≤ member_room 치수"]
-  R1 --> R2["② 반입 확인 (화물 · 설치배송만)<br/>입력값 없으면 주거형태 기본값 · 애매하면 기사 확인"]
-  R2 -- "통과 · 정보 없음" --> R3["③ 배송 묶음 미리보기<br/>배송 정책 · 묶음배송별 그룹<br/>예상 배송비 · 출고 예정일"]
-  R2 -- 불가 --> W["반입 어려움 경고<br/>사다리차 · 계단 운반 필요 가능<br/>(고객 부담 · 현장 정산 안내)"] --> R3
-  R3 --> R4["함께 받기면<br/>모든 묶음 수령일 맞춤<br/>(이사 예정일 기본값)"]
-  R4 --> R5["④ 제안<br/>함께 사면 좋은 상품 · product_relation ADDON<br/>조립 어려움 · 2인 조립이면 미리 안내"]
-  R5 ==> OUT["주문서로"]
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  class W,SO,ST bad
-  class OUT good`,
-  plan: `flowchart TB
-  A(["<b>interior_plan</b><br/>방 · 스타일 · 예산"]) --> B["후보 담기<br/>상품 상세 · 집들이 글에서<br/>CANDIDATE"]
-  B --> C["비교 · 확정<br/>자리마다 하나를 CHOSEN"]
-  C --> D["계산 (저장 안 함)<br/>합계 vs 예산<br/>방 치수 · 반입 확인"]
-  D --> E["공유 링크<br/>가족과 함께 보기"]
-  E --> F["장바구니로 담기<br/>cart_item · plan_id · room_id<br/>source_post_id 유지"]
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  classDef main fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  class A main
-  class F good`,
-  carry: `flowchart TB
-  A(["배송 묶음 shipment"]) --> B{"배송 방식"}
-  B -- "택배 (조립식 · 소형)" --> N["NOT_REQUIRED<br/>판단 안 함"]
-  B -- "화물 · 설치배송" --> C["치수 = 고객 입력값<br/>없으면 carry_default_spec<br/>(address.building_type)"]
-  C --> D["박스의 짧은 두 변 vs 현관문 폭<br/>엘리베이터는 깊이 · 높이 대각선까지"]
-  D --> E{"엘리베이터 · 계단<br/>통과?"}
-  E -- "통과 (고객 입력값)" --> OK["OK"]
-  E -- "통과 (기본값만 · 여유 작음)" --> NC["NEEDS_CHECK<br/>출고 전 기사 확인 전화"]
-  E -- 불가 --> W["주문 전 경고<br/>사다리차 · 계단 운반 필요 가능<br/>(고객 부담 · 현장 정산)"] --> NC
-  NC --> M["해피콜로 carry_method 확정<br/>ELEVATOR · STAIRS · LADDER<br/>현장 정산 예상 금액 onsite_fee_estimate"]
-  M -- 사다리차로도 불가 --> CS["CONSULT<br/>배송 상담 · 취소"]
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  classDef main fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  class CS bad
-  class OK,N good
-  class NC main`,
-  partreq: `flowchart LR
-  A(["조립 설명서<br/>assembly_step"]) --> B["단계별 부품 확인<br/>assembly_step_part"]
-  B --> C{"부품 문제?"}
-  C -- "누락 · 파손" --> D["part_request<br/>MISSING · DAMAGED<br/>요청 내용 · 파손은 사진 첨부<br/>받는 주소(기본값 주문 배송지)"]
-  C -- "추가로 필요" --> E["part_request PURCHASE<br/>is_orderable 부품만 유료<br/>PAYMENT_PENDING"]
-  D --> F["관리자 승인 APPROVED<br/>구매 확정 후 30일까지 무료"]
-  E --> P["결제 payment<br/>payment_target = PART_REQUEST"]
-  P -- 승인 --> F2["APPROVED<br/>관리자 승인 없이 발송 준비"]
-  P -- 기한 초과 --> X["CANCELED"]
-  F2 --> G
-  F --> G["부품 발송<br/>송장 · SHIPPED"]
-  G --> H["배송 완료<br/>DELIVERED"]
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  class H good`,
-  vbank: `flowchart TB
-  A(["가상계좌 선택<br/>현금영수증 정보 · 에스크로 여부 입력"]) --> B["PG 가상계좌 발급<br/>payment WAITING_DEPOSIT<br/>vbank_account_no · deposit_due_at"]
-  B --> C["orders.expires_at = deposit_due_at<br/>재고 · 설치 슬롯 유지"]
-  C --> D{"입금 기한 안에<br/>입금 통보(웹훅)?"}
-  D -- 예 --> E["payment PAID<br/>deposited_at · depositor_name"]
-  D -- 아니오 --> X["payment · orders EXPIRED<br/>재고 · 슬롯 복구"]
-  E --> F{"현금영수증<br/>요청 정보 있음?"}
-  F -- 있음 --> G["<b>cash_receipt</b> ISSUE<br/>소득공제 · 지출증빙"]
-  F -- "없음 · 10만 원 이상" --> H["<b>cash_receipt</b> ISSUE<br/>SELF_ISSUED (010-000-1234)"]
-  F -- "없음 · 10만 원 미만" --> N["발급 안 함"]
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  class X bad
-  class E,G,H good`,
-  poststatus: `stateDiagram-v2
+  [*] --> READY: 출고 생성
+  READY --> INVOICED: 송장 입력 (브랜드 관리자)
+  INVOICED --> SHIPPING: 집하 이벤트 (택배사 웹훅)
+  SHIPPING --> DELIVERED: 배송 완료 이벤트
+  DELIVERED --> [*]`,
+
+  claim: `stateDiagram-v2
   direction LR
-  [*] --> DRAFT: 작성 시작
-  DRAFT --> DRAFT: 자동 임시저장
-  DRAFT --> PUBLISHED: 발행 (published_at 기록)
-  PUBLISHED --> HIDDEN: 작성자 숨김
-  HIDDEN --> PUBLISHED: 다시 공개
-  PUBLISHED --> BLINDED: 신고 누적 · 관리자
-  BLINDED --> PUBLISHED: 신고 기각
-  PUBLISHED --> DELETED: 삭제
-  HIDDEN --> DELETED: 삭제`,
-  coupon: `flowchart TB
-  subgraph ISSUE["발급 (coupon.issue_type)"]
-    direction LR
-    D1["DOWNLOAD<br/>상품 상세 · 이벤트에서 받기"]
-    D2["AUTO<br/>가입(본인인증) · 생일 · 등급 달성"]
-    D3["CODE<br/>coupon_code 입력"]
-    D4["REWARD<br/>집들이 · 구매 인증 사진 발행<br/>(글마다 1장)"]
-  end
-  ISSUE --> LIM{"발급 한도<br/>issued_count &lt; total_issue_limit<br/>1인 한도 per_member_limit"}
-  LIM -- 통과 --> MC["<b>member_coupon</b> AVAILABLE<br/>사용 기간 계산해 저장"]
-  LIM -- 초과 --> NO["발급 불가 (소진)"]
-  MC --> PICK["주문서: 종류별 1장씩 선택<br/>상품 쿠폰(줄마다) · 주문 쿠폰 · 배송비 쿠폰"]
-  PICK --> USE["<b>coupon_use</b> 기록 · member_coupon USED"]
-  USE --> SPLIT["할인 안분<br/>상품·주문 쿠폰 → order_item.coupon_discount_amount<br/>배송비 쿠폰 → shipment.coupon_discount_amount"]
-  SPLIT --> C{"주문 결과"}
-  C -- "주문 상품 전체 취소<br/>또는 결제 기한 초과" --> RS["복원: coupon_use.restored_at<br/>member_coupon AVAILABLE<br/>(기간 지났으면 EXPIRED)"]
-  C -- 부분 취소 --> PART["복원 안 함<br/>final_amount(쿠폰 안분 반영)만 환불"]
-  MC -. 기간 만료 배치 .-> EX["EXPIRED"]
-  MC -. 보상 글 블라인드 · 삭제 .-> RV["REVOKED"]
-  classDef good fill:#EAF7EF,stroke:#3C9A63,color:#1d5a37
-  classDef bad fill:#FDECEC,stroke:#C0392B,color:#7b1d14
-  classDef main fill:#FFF3E3,stroke:#D98A2B,color:#1d2733
-  class MC,RS good
-  class NO,EX,RV bad
-  class D4 main`,
+  [*] --> REQUESTED: 반품 · 교환 신청
+  REQUESTED --> COLLECTING: 브랜드 승인 · 회수 접수
+  REQUESTED --> REJECTED: 거부
+  REQUESTED --> WITHDRAWN: 고객 철회
+  COLLECTING --> COLLECTED: 회수 완료 · 검수
+  COLLECTED --> COMPLETED: 반품 환불 (결제 취소)
+  COLLECTED --> RESHIPPING: 교환 재배송 출고
+  RESHIPPING --> COMPLETED: 재배송 배송 완료
+  COMPLETED --> [*]`,
+
+  coupon: `flowchart LR
+  A["쿠폰<br/>상품 · 장바구니 · 배송비<br/>플랫폼 · 브랜드 부담"] -->|"내려받기 · 자동 · 번호 · 지급<br/>선착순은 조건부 UPDATE"| B["회원 쿠폰<br/>만료일시 고정"]
+  B -->|"결제하기"| C["주문 쿠폰 사용<br/>할인 금액 · 브랜드 부담 금액"]
+  C --> D["주문 상세 쿠폰 배분<br/>금액 비율, 끝수는 큰 줄"]
+  D --> E{"취소"}
+  E -- 전체 취소 --> F["회원 쿠폰 복원<br/>(기한 남았으면)"]
+  E -- "부분 취소로<br/>최소 주문 금액 미달" --> G["남은 상품 몫 할인을<br/>그 회차 환불에서 차감 + 쿠폰 복원"]`,
+
+  point: `flowchart LR
+  E1["구매 적립 +3,000<br/>남은 3,000 · 만료 2027-03"] --> U["사용 −4,000"]
+  E2["리뷰 적립 +2,000<br/>남은 2,000 · 만료 2027-06"] --> U
+  U --> R1["만료 빠른 적립분부터<br/>3,000 → 0, 2,000 → 1,000"]
+  R1 --> B["회원 포인트 잔액<br/>조건부 UPDATE"]`,
 };

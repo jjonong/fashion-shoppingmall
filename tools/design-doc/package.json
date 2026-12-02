@@ -6,11 +6,9 @@
   "scripts": {
     "check": "node check.js",
     "pdf": "node check.js && node build.js",
-    "summary": "node check.js && node summary.js",
-    "all": "node check.js && node build.js && node summary.js && node slides.js && node erd-page.js && node drawio.js",
+    "all": "node check.js && node build.js && node erd-page.js && node sql.js && node drawio.js",
     "erd": "node check.js && node erd-page.js && node sql.js",
     "drawio": "node check.js && node drawio.js",
-    "slides": "node check.js && node slides.js",
     "edit": "node check.js && node edit-server.js",
     "sql": "node check.js && node sql.js",
     "sql:test": "node check.js && node sql.js && node sql-test.js"
