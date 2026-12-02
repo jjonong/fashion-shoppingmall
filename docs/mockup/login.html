@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>로그인 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#lt-m:checked ~ .wrap label[for="lt-m"],
+#lt-g:checked ~ .wrap label[for="lt-g"]{border-bottom:2px solid #111;color:#111}
+#lt-m:checked ~ .wrap .t-m,#lt-g:checked ~ .wrap .t-g{display:block}
+</style></head>
+<body>
+<div class="demo-bar"><div class="db-r"><b>고객 화면</b><a href="index.html">메인</a><a href="list.html">상품 목록</a><a href="product.html">상품 상세</a><a href="cart.html">장바구니</a><a href="order.html">주문서</a><a href="complete.html">주문 완료</a><a href="mypage-order.html">주문 상세</a><a href="brand.html">브랜드관</a><a href="login.html" class="on">로그인</a><a href="join.html">회원가입</a><a href="mypage-orders.html">주문 내역</a><a href="claim.html">반품 신청</a><a href="review-write.html">리뷰 쓰기</a><a href="mypage-benefit.html">찜·쿠폰·포인트</a><a href="mypage-info.html">회원 정보</a><a href="brands.html">브랜드 목록</a><a href="search.html">검색</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터 그대로 · 사진 Unsplash</span></div><div class="db-r"><b>브랜드 관리자</b><a href="partner-index.html">대시보드</a><a href="partner-products.html">상품 관리</a><a href="partner-product-new.html">상품 등록</a><a href="partner-orders.html">주문·출고</a><a href="partner-claims.html">반품·교환</a><a href="partner-reviews.html">리뷰</a><a href="partner-settlement.html">정산</a></div></div>
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="index.html">FASHION MALL</a>
+  <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brands.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="search.html">검색</a><a href="login.html">로그인</a><a href="mypage-orders.html">MY</a><a href="mypage-benefit.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+</div></header>
+<main><input type="radio" class="tg" name="lt" id="lt-m" checked><input type="radio" class="tg" name="lt" id="lt-g"><div class="wrap auth"><h1 class="pt c">LOGIN</h1>
+    <div class="auth-tabs"><label for="lt-m" class="at">회원 로그인</label><label for="lt-g" class="at">비회원 주문 조회</label></div>
+    <form class="t-pane t-m"><input class="in" placeholder="아이디 (영문 소문자·숫자 4~20자)" value="jiwoo01"><input class="in" type="password" placeholder="비밀번호" value="password">
+      <div class="auth-row"><input type="checkbox" class="tg ckb" id="auto"><label for="auto" class="ck"></label><label for="auto">자동 로그인</label><span class="r"><a class="lnk">아이디 찾기</a> · <a class="lnk">비밀번호 재설정</a></span></div>
+      <a class="btn blk full" href="mypage-orders.html">로그인</a><a class="btn full" href="join.html">회원가입</a>
+      <p class="sub">5회 연속 틀리면 30분 동안 잠깁니다(회원 로그인 상태의 잠금 해제일시). 로그인 시도는 성공·실패 모두 로그인 기록에 3개월 보관합니다.</p>
+      <div class="soc-h">소셜 계정으로 로그인 <small>가입 후 회원 정보에서 연동한 계정만</small></div>
+      <div class="soc"><span class="chip">카카오</span><span class="chip">네이버</span><span class="chip">Google</span><span class="chip">Apple</span><span class="chip">Facebook</span><span class="chip">Instagram</span></div></form>
+    <form class="t-pane t-g"><input class="in" placeholder="주문 번호 (예: 20261128000001)"><input class="in" type="password" placeholder="주문 비밀번호">
+      <a class="btn blk full">주문 조회</a><p class="sub">비회원 주문은 주문 번호 + 주문할 때 정한 비밀번호(해시로 저장)로 조회합니다. 주문할 때 휴대폰 인증을 거칩니다.</p></form>
+  </div></main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>member_account</code> <code>member_login</code> <code>member_login_history</code> <code>member_session</code> <code>member_social_account</code> <code>orders</code></div>
+  
+  <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
+</div></footer>
+</body></html>

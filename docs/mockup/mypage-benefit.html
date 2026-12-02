@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>찜 · 쿠폰 · 포인트 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#bt2-lk:checked ~ .wrap label[for="bt2-lk"],
+#bt2-bl:checked ~ .wrap label[for="bt2-bl"],
+#bt2-ra:checked ~ .wrap label[for="bt2-ra"],
+#bt2-cp:checked ~ .wrap label[for="bt2-cp"],
+#bt2-pt:checked ~ .wrap label[for="bt2-pt"]{border-bottom:2px solid #111;color:#111}
+#bt2-lk:checked ~ .wrap .tp-lk,#bt2-bl:checked ~ .wrap .tp-bl,#bt2-ra:checked ~ .wrap .tp-ra,#bt2-cp:checked ~ .wrap .tp-cp,#bt2-pt:checked ~ .wrap .tp-pt{display:block}
+</style></head>
+<body>
+<div class="demo-bar"><div class="db-r"><b>고객 화면</b><a href="index.html">메인</a><a href="list.html">상품 목록</a><a href="product.html">상품 상세</a><a href="cart.html">장바구니</a><a href="order.html">주문서</a><a href="complete.html">주문 완료</a><a href="mypage-order.html">주문 상세</a><a href="brand.html">브랜드관</a><a href="login.html">로그인</a><a href="join.html">회원가입</a><a href="mypage-orders.html">주문 내역</a><a href="claim.html">반품 신청</a><a href="review-write.html">리뷰 쓰기</a><a href="mypage-benefit.html" class="on">찜·쿠폰·포인트</a><a href="mypage-info.html">회원 정보</a><a href="brands.html">브랜드 목록</a><a href="search.html">검색</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터 그대로 · 사진 Unsplash</span></div><div class="db-r"><b>브랜드 관리자</b><a href="partner-index.html">대시보드</a><a href="partner-products.html">상품 관리</a><a href="partner-product-new.html">상품 등록</a><a href="partner-orders.html">주문·출고</a><a href="partner-claims.html">반품·교환</a><a href="partner-reviews.html">리뷰</a><a href="partner-settlement.html">정산</a></div></div>
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="index.html">FASHION MALL</a>
+  <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brands.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="search.html">검색</a><a href="login.html">로그인</a><a href="mypage-orders.html">MY</a><a href="mypage-benefit.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+</div></header>
+<main><input type="radio" class="tg" name="bt2" id="bt2-lk" checked><input type="radio" class="tg" name="bt2" id="bt2-bl"><input type="radio" class="tg" name="bt2" id="bt2-ra"><input type="radio" class="tg" name="bt2" id="bt2-cp"><input type="radio" class="tg" name="bt2" id="bt2-pt"><div class="wrap my"><aside class="lnb my-lnb"><div class="me"><b>김지우님</b><span class="grade">BLUE</span><small>취향이 쌓이는 중</small></div>
+    <dl class="my-kv"><dt>포인트</dt><dd>13,004P</dd><dt>쿠폰</dt><dd>1장</dd></dl>
+    <h3>쇼핑</h3><ul><li><a href="mypage-orders.html">주문 내역</a></li><li><a href="claim.html">취소 · 반품 · 교환</a></li><li><a href="review-write.html">리뷰 쓰기</a></li></ul>
+    <h3>혜택 · 관심</h3><ul><li class="on"><a href="mypage-benefit.html">찜 · 재입고 알림 · 쿠폰 · 포인트</a></li></ul>
+    <h3>정보</h3><ul><li><a href="mypage-info.html">회원 정보 · 배송지 · 알림</a></li></ul></aside>
+    <section class="my-main"><h1 class="pt">찜 · 재입고 알림 · 쿠폰 · 포인트</h1><div class="auth-tabs l"><label for="bt2-lk" class="at">찜한 상품</label><label for="bt2-bl" class="at">찜한 브랜드</label><label for="bt2-ra" class="at">재입고 알림</label><label for="bt2-cp" class="at">쿠폰</label><label for="bt2-pt" class="at">포인트</label></div>
+      <div class="t-pane tp-lk"><div class="grid g4"><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="COAT" style="--o-n:-17882;--o-l:-2398;--o-pa:398;--o-pd:-398;--o-r:-105" >
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=600&h=800" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk40"><label for="lk40" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 캐시미어 핸드메이드 코트</div>
+    <div class="c-price"><b class="rate">20%</b><b>398,000</b><s>498,000</s></div>
+    <div class="c-meta">찜할 때 398,000원 · 가격 변동 없음 · <span class="tag">단독</span>★ 5.0 (1) · ♡ 2</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="JACKET" style="--o-n:-17898;--o-l:-2259;--o-pa:259;--o-pd:-259;--o-r:-105" >
+    <a href="product.html"><div class="im " style="background:#8C8C8C"><img src="https://images.unsplash.com/photo-1616065297556-f05bc00c9a3e?auto=format&fit=crop&q=75&w=600&h=800" alt="울 블렌드 테일러드 재킷" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk41"><label for="lk41" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 블렌드 테일러드 재킷</div>
+    <div class="c-price"><b class="rate">10%</b><b>259,000</b><s>289,000</s></div>
+    <div class="c-meta">찜할 때 259,000원 · 가격 변동 없음 · ★ 5.0 (1) · ♡ 2</div></a>
+  </div></div><p class="sub">찜 당시 판매가를 저장해 두고 가격이 내리면 알림(회원 알림 설정의 찜 알림).</p></div>
+      <div class="t-pane tp-bl"><div class="brands b3"><div class="brand-tile"><a href="brand.html"><b>ATELIER NOON</b><span>아뜰리에 눈</span></a><input type="checkbox" class="tg" id="bl-atelier-noon" checked><label for="bl-atelier-noon" class="like"><i></i><span>5</span></label></div><div class="brand-tile"><a href="brand.html"><b>SORA STUDIO</b><span>소라 스튜디오</span></a><input type="checkbox" class="tg" id="bl-sora-studio" checked><label for="bl-sora-studio" class="like"><i></i><span>2</span></label></div><div class="brand-tile"><a href="brand.html"><b>HARU BAG</b><span>하루 백</span></a><input type="checkbox" class="tg" id="bl-haru-bag" checked><label for="bl-haru-bag" class="like"><i></i><span>2</span></label></div></div></div>
+      <div class="t-pane tp-ra"><div class="row"><a href="product.html" class="thumb"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1677182820164-98dab74d6fa7?auto=format&fit=crop&q=75&w=180&h=240" alt="퀼팅 체인 숄더백" loading="lazy"></div></a><div class="row-tx"><div class="c-brand">HARU BAG</div><a>퀼팅 체인 숄더백</a><div class="opt-tx">블랙 / FREE · 신청 2026-11-08</div></div><div class="row-st"><b>알림 보냄</b><br><small>2026-11-20 10:05 재입고</small><br><span class="btn sm">다시 신청</span></div></div><p class="sub">품절 옵션에만 신청 · 재고가 0에서 다시 생기면 한 번 알림.</p></div>
+      <div class="t-pane tp-cp"><div class="cps"><div class="cpn off"><b>10,000원</b><span>11월 장바구니 10,000원 할인</span><small>100,000원 이상 · ~2026-12-07</small><em>사용 완료</em></div><div class="cpn"><b>3,000원</b><span>BLUE 등급 3,000원 쿠폰</span><small>30,000원 이상 · ~2026-12-01</small><em>사용 가능</em></div></div>
+        <div class="cp-in"><input class="in" placeholder="쿠폰 번호 입력"><span class="btn">등록</span></div></div>
+      <div class="t-pane tp-pt"><div class="pt-bal"><span>사용 가능 포인트</span><b>13,004P</b><small>30일 안에 소멸 예정 0P</small></div>
+        <table class="tb"><tr><th>일시</th><th>내용</th><th class="r">변경</th><th class="r">잔액</th><th>남은 포인트 · 만료</th></tr>
+        <tr><td>2026-11-30 09:20</td><td>구매 적립<br><small>20261120000001</small></td><td class="r">+1,657</td><td class="r">13,004</td><td>1,657P · 2027-11-30</td></tr><tr><td>2026-11-30 09:20</td><td>구매 적립<br><small>20261120000001</small></td><td class="r">+3,902</td><td class="r">11,347</td><td>3,902P · 2027-11-30</td></tr><tr><td>2026-11-20 20:10</td><td>사용 취소 · 니트 부분 취소 포인트 환원<br><small>20261120000001</small></td><td class="r">+445</td><td class="r">7,445</td><td>-</td></tr><tr><td>2026-11-20 14:00</td><td>사용<br><small>20261120000001</small></td><td class="r">-3,000</td><td class="r">7,000</td><td>-</td></tr><tr><td>2026-10-01 10:00</td><td>이벤트 적립 · 가을 첫 구매 이벤트</td><td class="r">+10,000</td><td class="r">10,000</td><td>7,445P · 2027-10-01</td></tr></table>
+        <p class="sub">적립 후 1년 소멸, 만료가 빠른 적립분부터 사용.</p></div>
+    </section></div></main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>product_like</code> <code>brand_like</code> <code>product_restock_alert</code> <code>member_coupon</code> <code>coupon</code> <code>member_point</code> <code>member_point_history</code></div>
+  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Adele Shafiee, Olga Zhuravleva, Yves Cedric Schulze (Unsplash License)</p>
+  <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
+</div></footer>
+</body></html>

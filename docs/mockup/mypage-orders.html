@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>주문 내역 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#sf-all:checked ~ .wrap label[for="sf-all"],
+#sf-SHIPPING:checked ~ .wrap label[for="sf-SHIPPING"],
+#sf-DELIVERED:checked ~ .wrap label[for="sf-DELIVERED"],
+#sf-CONFIRMED:checked ~ .wrap label[for="sf-CONFIRMED"],
+#sf-CANCELLED:checked ~ .wrap label[for="sf-CANCELLED"],#pf-1:checked ~ .wrap label[for="pf-1"],
+#pf-3:checked ~ .wrap label[for="pf-3"],
+#pf-6:checked ~ .wrap label[for="pf-6"],
+#pf-12:checked ~ .wrap label[for="pf-12"]{background:#111;color:#fff;border-color:#111}
+#sf-SHIPPING:checked ~ .wrap .orow:not([data-st~="SHIPPING"]),#sf-DELIVERED:checked ~ .wrap .orow:not([data-st~="DELIVERED"]),#sf-CONFIRMED:checked ~ .wrap .orow:not([data-st~="CONFIRMED"]),#sf-CANCELLED:checked ~ .wrap .orow:not([data-st~="CANCELLED"]){display:none}
+</style></head>
+<body>
+<div class="demo-bar"><div class="db-r"><b>고객 화면</b><a href="index.html">메인</a><a href="list.html">상품 목록</a><a href="product.html">상품 상세</a><a href="cart.html">장바구니</a><a href="order.html">주문서</a><a href="complete.html">주문 완료</a><a href="mypage-order.html">주문 상세</a><a href="brand.html">브랜드관</a><a href="login.html">로그인</a><a href="join.html">회원가입</a><a href="mypage-orders.html" class="on">주문 내역</a><a href="claim.html">반품 신청</a><a href="review-write.html">리뷰 쓰기</a><a href="mypage-benefit.html">찜·쿠폰·포인트</a><a href="mypage-info.html">회원 정보</a><a href="brands.html">브랜드 목록</a><a href="search.html">검색</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터 그대로 · 사진 Unsplash</span></div><div class="db-r"><b>브랜드 관리자</b><a href="partner-index.html">대시보드</a><a href="partner-products.html">상품 관리</a><a href="partner-product-new.html">상품 등록</a><a href="partner-orders.html">주문·출고</a><a href="partner-claims.html">반품·교환</a><a href="partner-reviews.html">리뷰</a><a href="partner-settlement.html">정산</a></div></div>
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="index.html">FASHION MALL</a>
+  <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brands.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="search.html">검색</a><a href="login.html">로그인</a><a href="mypage-orders.html">MY</a><a href="mypage-benefit.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+</div></header>
+<main><input type="radio" class="tg" name="pf" id="pf-1"><input type="radio" class="tg" name="pf" id="pf-3" checked><input type="radio" class="tg" name="pf" id="pf-6"><input type="radio" class="tg" name="pf" id="pf-12"><input type="radio" class="tg" name="sf" id="sf-all" checked><input type="radio" class="tg" name="sf" id="sf-SHIPPING"><input type="radio" class="tg" name="sf" id="sf-DELIVERED"><input type="radio" class="tg" name="sf" id="sf-CONFIRMED"><input type="radio" class="tg" name="sf" id="sf-CANCELLED"><div class="wrap my"><aside class="lnb my-lnb"><div class="me"><b>윤도하님</b><span class="grade">BLACK</span><small>가장 먼저 만나는 컬렉션</small></div>
+    <dl class="my-kv"><dt>포인트</dt><dd>13,740P</dd><dt>쿠폰</dt><dd>0장</dd></dl>
+    <h3>쇼핑</h3><ul><li class="on"><a href="mypage-orders.html">주문 내역</a></li><li><a href="claim.html">취소 · 반품 · 교환</a></li><li><a href="review-write.html">리뷰 쓰기</a></li></ul>
+    <h3>혜택 · 관심</h3><ul><li><a href="mypage-benefit.html">찜 · 재입고 알림 · 쿠폰 · 포인트</a></li></ul>
+    <h3>정보</h3><ul><li><a href="mypage-info.html">회원 정보 · 배송지 · 알림</a></li></ul></aside>
+    <section class="my-main"><h1 class="pt">주문 내역 <small>윤도하님 · 3건</small></h1>
+      <div class="flt"><div class="chips"><label for="pf-1" class="chip">1개월</label><label for="pf-3" class="chip">3개월</label><label for="pf-6" class="chip">6개월</label><label for="pf-12" class="chip">1년</label></div><div class="chips"><label for="sf-all" class="chip">전체</label><label for="sf-SHIPPING" class="chip">배송중</label><label for="sf-DELIVERED" class="chip">배송 완료</label><label for="sf-CONFIRMED" class="chip">구매 확정</label><label for="sf-CANCELLED" class="chip">취소 · 반품</label></div></div>
+      <div class="orow" data-st="DELIVERED"><div class="orow-h"><b>2026-11-17</b> <a href="mypage-order.html">20261117000001</a> <span class="r">결제 398,000원 · <a class="lnk" href="mypage-order.html">주문 상세 ›</a></span></div>
+      <div class="row">
+    <a href="product.html" class="thumb"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=180&h=240" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></a>
+    <div class="row-tx"><div class="c-brand">ATELIER NOON</div><a href="product.html">울 캐시미어 핸드메이드 코트</a><div class="opt-tx">크림 베이지 / M · 1개</div>
+      </div>
+    
+    <div class="row-st"><b>배송 완료</b><div class="acts"><span class="btn sm blk">구매 확정</span><a class="btn sm" href="claim.html">반품 · 교환 신청</a></div></div>
+    <div class="row-pr"><s>498,000</s><b>398,000원</b></div>
+    </div></div><div class="orow" data-st="CONFIRMED"><div class="orow-h"><b>2026-10-23</b> <a href="mypage-order.html">20261023000001</a> <span class="r">결제 289,000원 · <a class="lnk" href="mypage-order.html">주문 상세 ›</a></span></div>
+      <div class="row">
+    <a href="product.html" class="thumb"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1677182820164-98dab74d6fa7?auto=format&fit=crop&q=75&w=180&h=240" alt="퀼팅 체인 숄더백" loading="lazy"></div></a>
+    <div class="row-tx"><div class="c-brand">HARU BAG</div><a href="product.html">퀼팅 체인 숄더백</a><div class="opt-tx">아이보리 / FREE · 1개</div>
+      </div>
+    
+    <div class="row-st"><b>구매 확정</b><br><small>2026-11-02 확정</small><div class="acts"><a class="btn sm blk" href="review-write.html">리뷰 쓰기</a></div></div>
+    <div class="row-pr"><s>329,000</s><b>289,000원</b></div>
+    </div></div><div class="orow" data-st="CONFIRMED"><div class="orow-h"><b>2026-10-06</b> <a href="mypage-order.html">20261006000001</a> <span class="r">결제 398,000원 · <a class="lnk" href="mypage-order.html">주문 상세 ›</a></span></div>
+      <div class="row">
+    <a href="product.html" class="thumb"><div class="im " style="background:#8C8C8C"><img src="https://images.unsplash.com/photo-1616065297556-f05bc00c9a3e?auto=format&fit=crop&q=75&w=180&h=240" alt="울 블렌드 테일러드 재킷" loading="lazy"></div></a>
+    <div class="row-tx"><div class="c-brand">ATELIER NOON</div><a href="product.html">울 블렌드 테일러드 재킷</a><div class="opt-tx">네이비 / M · 1개</div>
+      </div>
+    
+    <div class="row-st"><b>구매 확정</b><br><small>2026-10-16 확정</small><div class="acts"><a class="btn sm" href="product.html#review">리뷰 보기</a></div></div>
+    <div class="row-pr"><s>289,000</s><b>259,000원</b></div>
+    </div><div class="row">
+    <a href="product.html" class="thumb"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1789110853687-71692f0e86be?auto=format&fit=crop&q=75&w=180&h=240" alt="와이드 울 슬랙스" loading="lazy"></div></a>
+    <div class="row-tx"><div class="c-brand">SORA STUDIO</div><a href="product.html">와이드 울 슬랙스</a><div class="opt-tx">블랙 / 27 · 1개</div>
+      </div>
+    
+    <div class="row-st"><b>구매 확정</b><br><small>2026-10-16 확정</small><div class="acts"><a class="btn sm" href="product.html#review">리뷰 보기</a></div></div>
+    <div class="row-pr"><s>159,000</s><b>139,000원</b></div>
+    </div></div><p class="sub">배송 완료 7일 뒤 자동 구매 확정(진행 중인 반품·교환이 있으면 건너뜀). 구매 확정 때 적립 예정 포인트 지급.</p></section></div></main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>orders</code> <code>order_item</code> <code>product_review</code> <code>delivery_shipment</code> <code>member_account</code> <code>member_point</code> <code>member_coupon</code></div>
+  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Adele Shafiee, Yves Cedric Schulze, Olga Zhuravleva, engin akyurt (Unsplash License)</p>
+  <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
+</div></footer>
+</body></html>

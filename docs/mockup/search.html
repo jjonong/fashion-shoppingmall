@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>검색 결과 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#sso-n:checked ~ .wrap label[for="sso-n"],
+#sso-l:checked ~ .wrap label[for="sso-l"],
+#sso-pa:checked ~ .wrap label[for="sso-pa"],
+#sso-pd:checked ~ .wrap label[for="sso-pd"]{color:#111;font-weight:700}
+#sso-n:checked ~ .wrap .card{order:var(--o-n)}
+#sso-l:checked ~ .wrap .card{order:var(--o-l)}
+#sso-pa:checked ~ .wrap .card{order:var(--o-pa)}
+#sso-pd:checked ~ .wrap .card{order:var(--o-pd)}
+</style></head>
+<body>
+<div class="demo-bar"><div class="db-r"><b>고객 화면</b><a href="index.html">메인</a><a href="list.html">상품 목록</a><a href="product.html">상품 상세</a><a href="cart.html">장바구니</a><a href="order.html">주문서</a><a href="complete.html">주문 완료</a><a href="mypage-order.html">주문 상세</a><a href="brand.html">브랜드관</a><a href="login.html">로그인</a><a href="join.html">회원가입</a><a href="mypage-orders.html">주문 내역</a><a href="claim.html">반품 신청</a><a href="review-write.html">리뷰 쓰기</a><a href="mypage-benefit.html">찜·쿠폰·포인트</a><a href="mypage-info.html">회원 정보</a><a href="brands.html">브랜드 목록</a><a href="search.html" class="on">검색</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터 그대로 · 사진 Unsplash</span></div><div class="db-r"><b>브랜드 관리자</b><a href="partner-index.html">대시보드</a><a href="partner-products.html">상품 관리</a><a href="partner-product-new.html">상품 등록</a><a href="partner-orders.html">주문·출고</a><a href="partner-claims.html">반품·교환</a><a href="partner-reviews.html">리뷰</a><a href="partner-settlement.html">정산</a></div></div>
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="index.html">FASHION MALL</a>
+  <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brands.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="search.html">검색</a><a href="login.html">로그인</a><a href="mypage-orders.html">MY</a><a href="mypage-benefit.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+</div></header>
+<main><input type="radio" class="tg" name="sso" id="sso-n" checked><input type="radio" class="tg" name="sso" id="sso-l"><input type="radio" class="tg" name="sso" id="sso-pa"><input type="radio" class="tg" name="sso" id="sso-pd"><div class="wrap"><div class="sq"><input type="search" value="울"><span class="btn blk">검색</span></div>
+    <div class="flt"><span class="sub">연관 검색어</span><span class="chip">울 코트</span><span class="chip">캐시미어</span><span class="chip">울 니트</span><span class="chip">울 슬랙스</span></div>
+    <h1 class="pt">'울' 검색 결과 <small>상품 5개 · 상품 이름과 소재(표준 소재 울)에서 찾음</small></h1>
+    <div class="sortbar"><label for="sso-n" class="srt">신상품순</label><label for="sso-l" class="srt">인기순</label><label for="sso-pa" class="srt">낮은 가격순</label><label for="sso-pd" class="srt">높은 가격순</label></div><div class="grid g5"><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="COAT" style="--o-n:-17882;--o-l:-2398;--o-pa:398;--o-pd:-398;--o-r:-105" >
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=600&h=800" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk48"><label for="lk48" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 캐시미어 핸드메이드 코트</div>
+    <div class="c-price"><b class="rate">20%</b><b>398,000</b><s>498,000</s></div>
+    <div class="c-meta"><span class="tag">단독</span>★ 5.0 (1) · ♡ 2</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="TOP" data-c3="KNIT" style="--o-n:-17882;--o-l:-99;--o-pa:99;--o-pd:-99;--o-r:-105" >
+    <a href="product.html"><div class="im " style="background:#F4EFE3"><img src="https://images.unsplash.com/photo-1773747310674-b42a55d72003?auto=format&fit=crop&q=75&w=600&h=800" alt="라운드넥 울 니트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk49"><label for="lk49" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">라운드넥 울 니트</div>
+    <div class="c-price"><b class="rate">23%</b><b>99,000</b><s>129,000</s></div>
+    <div class="c-meta">★ 5.0 (1)</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="JACKET" style="--o-n:-17898;--o-l:-2259;--o-pa:259;--o-pd:-259;--o-r:-105" >
+    <a href="product.html"><div class="im " style="background:#8C8C8C"><img src="https://images.unsplash.com/photo-1616065297556-f05bc00c9a3e?auto=format&fit=crop&q=75&w=600&h=800" alt="울 블렌드 테일러드 재킷" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk50"><label for="lk50" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 블렌드 테일러드 재킷</div>
+    <div class="c-price"><b class="rate">10%</b><b>259,000</b><s>289,000</s></div>
+    <div class="c-meta">★ 5.0 (1) · ♡ 2</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="BOTTOM" data-c3="SLACKS" style="--o-n:-17890;--o-l:-139;--o-pa:139;--o-pd:-139;--o-r:-104" >
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1789110853687-71692f0e86be?auto=format&fit=crop&q=75&w=600&h=800" alt="와이드 울 슬랙스" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk51"><label for="lk51" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">SORA STUDIO</div><div class="c-name">와이드 울 슬랙스</div>
+    <div class="c-price"><b class="rate">13%</b><b>139,000</b><s>159,000</s></div>
+    <div class="c-meta">★ 4.0 (1)</div></a>
+  </div><div class="card" data-g="MEN" data-c1="CLOTHING" data-c2="BOTTOM" data-c3="SLACKS" style="--o-n:-17902;--o-l:-129;--o-pa:129;--o-pd:-129;--o-r:-104" >
+    <a href="product.html"><div class="im " style="background:#7D7A4F"><img src="https://images.unsplash.com/photo-1780396378407-07411c56389c?auto=format&fit=crop&q=75&w=600&h=800" alt="세미 와이드 슬랙스" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk52"><label for="lk52" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">SORA STUDIO</div><div class="c-name">세미 와이드 슬랙스</div>
+    <div class="c-price"><b class="rate">13%</b><b>129,000</b><s>149,000</s></div>
+    <div class="c-meta">★ 4.0 (1)</div></a>
+  </div></div></div></main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>product</code> <code>product_material</code> <code>product_std_material</code> <code>product_stat</code> <code>brand</code></div>
+  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Adele Shafiee, Yuliia Pakhomova, Olga Zhuravleva, engin akyurt, Rodrigo Rodrigues (Unsplash License)</p>
+  <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
+</div></footer>
+</body></html>
