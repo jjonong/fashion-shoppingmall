@@ -27,6 +27,8 @@
     { "code": "AREA_TYPE", "name": "지역 유형" },
     { "code": "PRODUCT_GENDER", "name": "상품 성별" },
     { "code": "PRODUCT_STATUS", "name": "상품 상태" },
+    { "code": "INSPECT_STATUS", "name": "상품 검수 상태" },
+    { "code": "INSPECT_ACTION_TYPE", "name": "상품 검수 처리 유형" },
     { "code": "PRODUCT_OPTION_STATUS", "name": "옵션 상태" },
     { "code": "IMAGE_TYPE", "name": "이미지 유형" },
     { "code": "PART_TYPE", "name": "부위 유형" },
