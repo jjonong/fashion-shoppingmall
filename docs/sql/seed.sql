@@ -250,6 +250,15 @@ INSERT INTO seller (seller_id, seller_name, ceo_name, biz_reg_no, mail_order_no,
   ('haru-trading', '하루트레이딩', '이서연', '6070511223', NULL, 'SIMPLE', '06035', '서울특별시 강남구 가로수길 21', NULL, '02-555-0101', 'haru@harutrading.example.com', '2026-09-15', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-09-12 16:00:00', '2026-09-26 11:00:00'),
   ('fashionmall', '주식회사 패션몰', '정우진', '1208899001', '2023-서울강남-04567', 'GENERAL', '06164', '서울특별시 강남구 테헤란로 521', '20층', '1588-0000', 'partner@fashionmall.example.com', '2026-01-01', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-01-02 09:00:00', '2026-01-02 09:00:00');
 
+-- 입점사 상태 이력 (6행)
+INSERT INTO seller_status_history (seller_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
+  ('noon-company', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-07-28 14:00:00', '2026-07-28 14:00:00'),
+  ('mono-works', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-08-27 10:30:00', '2026-08-27 10:30:00'),
+  ('haru-trading', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-09-12 16:00:00', '2026-09-12 16:00:00'),
+  ('fashionmall', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-01-02 09:00:00', '2026-01-02 09:00:00'),
+  ('haru-trading', 2, 'ACTIVE', 'SUSPENDED', 'ADMIN', '정산 계좌 예금주가 사업자와 달라 거래 정지', 'A:admin01', 'A:admin01', '2026-09-20 15:00:00', '2026-09-20 15:00:00'),
+  ('haru-trading', 3, 'SUSPENDED', 'ACTIVE', 'ADMIN', '사업자 명의 계좌로 변경 확인, 거래 재개', 'A:admin01', 'A:admin01', '2026-09-26 11:00:00', '2026-09-26 11:00:00');
+
 -- 브랜드 (6행)
 INSERT INTO brand (brand_id, seller_id, brand_name_ko, brand_name_en, brand_type, logo_url, description, as_manager_name, as_phone, quality_warranty, status, like_count, created_by, updated_by, created_at, updated_at) VALUES
   ('atelier-noon', 'noon-company', '아뜰리에 눈', 'ATELIER NOON', 'DESIGNER', 'https://cdn.example.com/brand/atelier-noon.png', '손바느질 마감의 울 코트와 니트를 만드는 디자이너 브랜드', '아뜰리에 눈 고객센터', '02-1234-5678', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 5, 'A:admin01', 'A:admin01', '2026-08-10 10:00:00', '2026-08-10 10:00:00'),
@@ -288,15 +297,6 @@ INSERT INTO brand_like (member_id, brand_id, created_by, updated_by, created_at,
   ('doha90', 'maison-pori', 'doha90', 'doha90', '2026-10-14 09:30:00', '2026-10-14 09:30:00'),
   ('minjae5', 'mono-shoes', 'minjae5', 'minjae5', '2026-09-15 17:00:00', '2026-09-15 17:00:00'),
   ('sumin03', 'atelier-noon', 'sumin03', 'sumin03', '2026-10-29 11:00:00', '2026-10-29 11:00:00');
-
--- 입점사 상태 이력 (6행)
-INSERT INTO seller_status_history (seller_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
-  ('noon-company', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-07-28 14:00:00', '2026-07-28 14:00:00'),
-  ('mono-works', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-08-27 10:30:00', '2026-08-27 10:30:00'),
-  ('haru-trading', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-09-12 16:00:00', '2026-09-12 16:00:00'),
-  ('fashionmall', 1, NULL, 'ACTIVE', 'ADMIN', '입점 계약 체결', 'A:admin01', 'A:admin01', '2026-01-02 09:00:00', '2026-01-02 09:00:00'),
-  ('haru-trading', 2, 'ACTIVE', 'SUSPENDED', 'ADMIN', '정산 계좌 예금주가 사업자와 달라 거래 정지', 'A:admin01', 'A:admin01', '2026-09-20 15:00:00', '2026-09-20 15:00:00'),
-  ('haru-trading', 3, 'SUSPENDED', 'ACTIVE', 'ADMIN', '사업자 명의 계좌로 변경 확인, 거래 재개', 'A:admin01', 'A:admin01', '2026-09-26 11:00:00', '2026-09-26 11:00:00');
 
 -- 브랜드 배송 정책 (6행)
 INSERT INTO brand_shipping_policy (brand_id, base_shipping_fee, free_shipping_min_amount, jeju_extra_fee, remote_extra_fee, return_shipping_fee, exchange_shipping_fee, return_zipcode, return_address1, return_address2, created_by, updated_by) VALUES
@@ -1580,7 +1580,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('PROVIDER', '소셜 제공자', 'member_social_account.provider', 'Y', 'A:admin01', 'A:admin01'),
   ('BENEFIT_TYPE', '등급 혜택 유형', 'member_grade_benefit.benefit_type', 'Y', 'A:admin01', 'A:admin01'),
   ('GRADE_CHANGE_TYPE', '등급 변경 유형', 'member_grade_history.change_type', 'Y', 'A:admin01', 'A:admin01'),
-  ('ACTOR_TYPE', '처리 주체 유형', 'member_status_history.actor_type, brand_status_history.actor_type, seller_status_history.actor_type, product_stock_history.actor_type, order_delivery_history.actor_type, order_item_history.actor_type,', 'Y', 'A:admin01', 'A:admin01'),
+  ('ACTOR_TYPE', '처리 주체 유형', 'member_status_history.actor_type, seller_status_history.actor_type, brand_status_history.actor_type, product_stock_history.actor_type, order_delivery_history.actor_type, order_item_history.actor_type,', 'Y', 'A:admin01', 'A:admin01'),
   ('LOGIN_METHOD', '로그인 수단', 'member_login_history.login_method', 'Y', 'A:admin01', 'A:admin01'),
   ('LOGIN_RESULT_TYPE', '로그인 결과 유형', 'member_login_history.login_result_type', 'Y', 'A:admin01', 'A:admin01'),
   ('TOKEN_TYPE', '토큰 유형', 'member_token.token_type', 'Y', 'A:admin01', 'A:admin01'),

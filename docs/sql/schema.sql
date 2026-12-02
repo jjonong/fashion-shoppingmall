@@ -64,11 +64,11 @@ DROP TABLE IF EXISTS product_detail;
 DROP TABLE IF EXISTS product;
 DROP TABLE IF EXISTS shipping_extra_zipcode;
 DROP TABLE IF EXISTS brand_shipping_policy;
-DROP TABLE IF EXISTS seller_status_history;
-DROP TABLE IF EXISTS seller;
 DROP TABLE IF EXISTS brand_like;
 DROP TABLE IF EXISTS brand_status_history;
 DROP TABLE IF EXISTS brand;
+DROP TABLE IF EXISTS seller_status_history;
+DROP TABLE IF EXISTS seller;
 DROP TABLE IF EXISTS member_notification_setting;
 DROP TABLE IF EXISTS member_terms_agreement;
 DROP TABLE IF EXISTS terms;
@@ -478,6 +478,53 @@ CREATE TABLE member_notification_setting (
   CONSTRAINT ck_member_notification_setting_is_like_alert_yn CHECK (is_like_alert IN ('Y', 'N'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='회원 알림 설정';
 
+-- 입점사
+CREATE TABLE seller (
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  seller_name varchar(100) NOT NULL COMMENT '입점사 이름',
+  ceo_name varchar(50) NOT NULL COMMENT '대표자 이름',
+  biz_reg_no char(10) NOT NULL COMMENT '사업자등록번호',
+  mail_order_no varchar(30) NULL COMMENT '통신판매업 신고번호',
+  tax_type varchar(10) NOT NULL COMMENT '과세 유형',
+  biz_zipcode char(5) NOT NULL COMMENT '사업장 우편번호',
+  biz_address1 varchar(200) NOT NULL COMMENT '사업장 기본 주소',
+  biz_address2 varchar(200) NULL COMMENT '사업장 상세 주소',
+  cs_phone varchar(30) NOT NULL COMMENT '고객센터 전화번호',
+  cs_email varchar(100) NOT NULL COMMENT '고객센터 이메일',
+  contract_start_date date NOT NULL COMMENT '계약 시작일',
+  status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
+  terminated_at datetime NULL COMMENT '계약 해지일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (seller_id),
+  UNIQUE KEY uk_seller_biz_reg_no (biz_reg_no),
+  KEY ix_seller_status (status),
+  CONSTRAINT ck_seller_tax_type_in CHECK (tax_type IN ('GENERAL', 'SIMPLE', 'EXEMPT')),
+  CONSTRAINT ck_seller_status_in CHECK (status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
+  CONSTRAINT ck_seller_terminated_at CHECK ((status = 'TERMINATED') = (terminated_at IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사';
+
+-- 입점사 상태 이력
+CREATE TABLE seller_status_history (
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  history_no smallint NOT NULL COMMENT '이력 번호',
+  prev_status varchar(20) NULL COMMENT '이전 상태',
+  status varchar(20) NOT NULL COMMENT '상태',
+  actor_type varchar(20) NOT NULL COMMENT '처리 주체 유형',
+  reason varchar(200) NULL COMMENT '변경 사유',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (seller_id, history_no),
+  CONSTRAINT ck_seller_status_history_prev_status_in CHECK (prev_status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
+  CONSTRAINT ck_seller_status_history_status_in CHECK (status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
+  CONSTRAINT ck_seller_status_history_actor_type_in CHECK (actor_type IN ('ADMIN', 'SYSTEM')),
+  CONSTRAINT ck_seller_status_history_reason CHECK (actor_type <> 'ADMIN' OR reason IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사 상태 이력';
+
 -- 브랜드
 CREATE TABLE brand (
   brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
@@ -537,53 +584,6 @@ CREATE TABLE brand_like (
   KEY ix_brand_like_member (member_id, created_at),
   KEY ix_brand_like_brand (brand_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 찜';
-
--- 입점사
-CREATE TABLE seller (
-  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
-  seller_name varchar(100) NOT NULL COMMENT '입점사 이름',
-  ceo_name varchar(50) NOT NULL COMMENT '대표자 이름',
-  biz_reg_no char(10) NOT NULL COMMENT '사업자등록번호',
-  mail_order_no varchar(30) NULL COMMENT '통신판매업 신고번호',
-  tax_type varchar(10) NOT NULL COMMENT '과세 유형',
-  biz_zipcode char(5) NOT NULL COMMENT '사업장 우편번호',
-  biz_address1 varchar(200) NOT NULL COMMENT '사업장 기본 주소',
-  biz_address2 varchar(200) NULL COMMENT '사업장 상세 주소',
-  cs_phone varchar(30) NOT NULL COMMENT '고객센터 전화번호',
-  cs_email varchar(100) NOT NULL COMMENT '고객센터 이메일',
-  contract_start_date date NOT NULL COMMENT '계약 시작일',
-  status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
-  terminated_at datetime NULL COMMENT '계약 해지일시',
-  created_by varchar(30) NOT NULL COMMENT '등록자',
-  updated_by varchar(30) NOT NULL COMMENT '수정자',
-  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
-  PRIMARY KEY (seller_id),
-  UNIQUE KEY uk_seller_biz_reg_no (biz_reg_no),
-  KEY ix_seller_status (status),
-  CONSTRAINT ck_seller_tax_type_in CHECK (tax_type IN ('GENERAL', 'SIMPLE', 'EXEMPT')),
-  CONSTRAINT ck_seller_status_in CHECK (status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
-  CONSTRAINT ck_seller_terminated_at CHECK ((status = 'TERMINATED') = (terminated_at IS NOT NULL))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사';
-
--- 입점사 상태 이력
-CREATE TABLE seller_status_history (
-  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
-  history_no smallint NOT NULL COMMENT '이력 번호',
-  prev_status varchar(20) NULL COMMENT '이전 상태',
-  status varchar(20) NOT NULL COMMENT '상태',
-  actor_type varchar(20) NOT NULL COMMENT '처리 주체 유형',
-  reason varchar(200) NULL COMMENT '변경 사유',
-  created_by varchar(30) NOT NULL COMMENT '등록자',
-  updated_by varchar(30) NOT NULL COMMENT '수정자',
-  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
-  PRIMARY KEY (seller_id, history_no),
-  CONSTRAINT ck_seller_status_history_prev_status_in CHECK (prev_status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
-  CONSTRAINT ck_seller_status_history_status_in CHECK (status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
-  CONSTRAINT ck_seller_status_history_actor_type_in CHECK (actor_type IN ('ADMIN', 'SYSTEM')),
-  CONSTRAINT ck_seller_status_history_reason CHECK (actor_type <> 'ADMIN' OR reason IS NOT NULL)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사 상태 이력';
 
 -- 브랜드 배송 정책
 CREATE TABLE brand_shipping_policy (
