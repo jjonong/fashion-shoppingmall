@@ -61,6 +61,10 @@ DROP TABLE IF EXISTS product_color;
 DROP TABLE IF EXISTS product_stat;
 DROP TABLE IF EXISTS product_detail;
 DROP TABLE IF EXISTS product;
+DROP TABLE IF EXISTS seller_settle_account;
+DROP TABLE IF EXISTS seller_commission;
+DROP TABLE IF EXISTS settlement_item;
+DROP TABLE IF EXISTS settlement;
 DROP TABLE IF EXISTS shipping_extra_zipcode;
 DROP TABLE IF EXISTS brand_shipping_policy;
 DROP TABLE IF EXISTS brand_user_access_log;
@@ -706,6 +710,112 @@ CREATE TABLE shipping_extra_zipcode (
   CONSTRAINT ck_shipping_extra_zipcode_area_type_in CHECK (area_type IN ('JEJU', 'REMOTE'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='추가 배송비 지역 우편번호';
 
+-- 정산
+CREATE TABLE settlement (
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  settle_ym char(6) NOT NULL COMMENT '정산 월',
+  product_amount bigint NOT NULL DEFAULT 0 COMMENT '상품 금액',
+  brand_burden_amount bigint NOT NULL DEFAULT 0 COMMENT '브랜드 부담 금액',
+  commission_amount bigint NOT NULL DEFAULT 0 COMMENT '수수료',
+  commission_vat_amount bigint NOT NULL DEFAULT 0 COMMENT '수수료 부가세',
+  shipping_fee bigint NOT NULL DEFAULT 0 COMMENT '배송비',
+  adjust_amount bigint NOT NULL DEFAULT 0 COMMENT '조정 금액',
+  settle_amount bigint NOT NULL COMMENT '정산 금액',
+  status varchar(20) NOT NULL DEFAULT 'CALCULATED' COMMENT '상태',
+  settle_confirmed_at datetime NULL COMMENT '정산 확정일시',
+  hold_reason varchar(200) NULL COMMENT '보류 사유',
+  pay_due_date date NOT NULL COMMENT '지급 예정일',
+  payout_at datetime NULL COMMENT '지급일시',
+  bank_code char(3) NULL COMMENT '은행 코드',
+  settle_account_no_enc varchar(255) NULL COMMENT '정산 계좌번호(암호화)',
+  settle_account_holder varchar(50) NULL COMMENT '정산 계좌 예금주',
+  tax_invoice_no varchar(30) NULL COMMENT '세금계산서 승인번호',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (seller_id, settle_ym),
+  KEY ix_settlement_ym (settle_ym, status),
+  KEY ix_settlement_pay (status, pay_due_date),
+  CONSTRAINT ck_settlement_settle_ym CHECK (settle_ym REGEXP '^[0-9]{4}(0[1-9]|1[0-2])$'),
+  CONSTRAINT ck_settlement_settle_amount CHECK (settle_amount = product_amount - brand_burden_amount - commission_amount - commission_vat_amount + shipping_fee + adjust_amount),
+  CONSTRAINT ck_settlement_status_in CHECK (status IN ('CALCULATED', 'CONFIRMED', 'PAID', 'HELD')),
+  CONSTRAINT ck_settlement_settle_confirmed_at CHECK (status IN ('CALCULATED', 'HELD') OR settle_confirmed_at IS NOT NULL),
+  CONSTRAINT ck_settlement_hold_reason CHECK (status <> 'HELD' OR hold_reason IS NOT NULL),
+  CONSTRAINT ck_settlement_payout_at CHECK ((status = 'PAID') = (payout_at IS NOT NULL)),
+  CONSTRAINT ck_settlement_bank_code CHECK (status <> 'PAID' OR (bank_code IS NOT NULL AND settle_account_no_enc IS NOT NULL AND settle_account_holder IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='정산';
+
+-- 정산 상세
+CREATE TABLE settlement_item (
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  settle_ym char(6) NOT NULL COMMENT '정산 월',
+  settle_item_no int NOT NULL COMMENT '정산 상세 번호',
+  settle_item_type varchar(20) NOT NULL COMMENT '정산 상세 유형',
+  brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
+  order_no varchar(20) NULL COMMENT '주문 번호',
+  item_no smallint NULL COMMENT '주문 상세 번호',
+  claim_no smallint NULL COMMENT '반품·교환 신청 번호',
+  cancel_payment_no smallint NULL COMMENT '취소 결제 번호',
+  quantity smallint NULL COMMENT '수량',
+  commission_rate decimal(5,2) NULL COMMENT '수수료율',
+  product_amount bigint NOT NULL DEFAULT 0 COMMENT '상품 금액',
+  brand_burden_amount bigint NOT NULL DEFAULT 0 COMMENT '브랜드 부담 금액',
+  commission_amount bigint NOT NULL DEFAULT 0 COMMENT '수수료',
+  commission_vat_amount bigint NOT NULL DEFAULT 0 COMMENT '수수료 부가세',
+  shipping_fee bigint NOT NULL DEFAULT 0 COMMENT '배송비',
+  adjust_amount bigint NOT NULL DEFAULT 0 COMMENT '조정 금액',
+  settle_amount bigint NOT NULL COMMENT '정산 금액',
+  reason varchar(200) NULL COMMENT '변경 사유',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (seller_id, settle_ym, settle_item_no),
+  UNIQUE KEY ux_settlement_item_once ((CASE WHEN settle_item_type IN ('SALE', 'SHIPPING') THEN CONCAT(settle_item_type, ':', order_no, ':', COALESCE(item_no, brand_id)) END)),
+  KEY ix_settlement_item_brand (brand_id, seller_id),
+  KEY ix_settlement_item_order_item (order_no, item_no, brand_id),
+  KEY ix_settlement_item_order_brand (order_no, brand_id),
+  KEY ix_settlement_item_claim (order_no, claim_no, brand_id),
+  KEY ix_settlement_item_cancel (order_no, cancel_payment_no),
+  CONSTRAINT ck_settlement_item_settle_item_type_in CHECK (settle_item_type IN ('SALE', 'REFUND', 'SHIPPING', 'CLAIM_FEE', 'ADJUST')),
+  CONSTRAINT ck_settlement_item_item_no CHECK ((settle_item_type IN ('SALE', 'REFUND')) = (item_no IS NOT NULL)),
+  CONSTRAINT ck_settlement_item_claim_no CHECK ((settle_item_type = 'CLAIM_FEE') = (claim_no IS NOT NULL)),
+  CONSTRAINT ck_settlement_item_cancel_payment_no CHECK ((settle_item_type = 'REFUND') = (cancel_payment_no IS NOT NULL)),
+  CONSTRAINT ck_settlement_item_commission_rate CHECK (commission_rate BETWEEN 0 AND 100),
+  CONSTRAINT ck_settlement_item_settle_amount CHECK (settle_amount = product_amount - brand_burden_amount - commission_amount - commission_vat_amount + shipping_fee + adjust_amount),
+  CONSTRAINT ck_settlement_item_reason CHECK (settle_item_type <> 'ADJUST' OR reason IS NOT NULL),
+  CONSTRAINT ck_settlement_item_t CHECK (settle_item_type = 'ADJUST' OR order_no IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='정산 상세';
+
+-- 입점사 수수료율
+CREATE TABLE seller_commission (
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  applied_from date NOT NULL COMMENT '적용 시작일',
+  commission_rate decimal(5,2) NOT NULL COMMENT '수수료율',
+  reason varchar(200) NULL COMMENT '변경 사유',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (seller_id, applied_from),
+  CONSTRAINT ck_seller_commission_commission_rate CHECK (commission_rate BETWEEN 0 AND 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사 수수료율';
+
+-- 입점사 정산 계좌
+CREATE TABLE seller_settle_account (
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  bank_code char(3) NOT NULL COMMENT '은행 코드',
+  settle_account_no_enc varchar(255) NOT NULL COMMENT '정산 계좌번호(암호화)',
+  settle_account_holder varchar(50) NOT NULL COMMENT '정산 계좌 예금주',
+  settle_holder_verified_at datetime NULL COMMENT '정산 계좌 예금주 확인일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (seller_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사 정산 계좌';
+
 -- 상품
 CREATE TABLE product (
   product_code varchar(20) NOT NULL COMMENT '상품 코드',
@@ -1150,6 +1260,7 @@ CREATE TABLE order_item (
   discount_amount bigint NOT NULL DEFAULT 0 COMMENT '할인 금액',
   point_amount bigint NOT NULL DEFAULT 0 COMMENT '포인트 사용 금액',
   earn_point int NOT NULL DEFAULT 0 COMMENT '적립 예정 포인트',
+  commission_rate decimal(5,2) NOT NULL COMMENT '수수료율',
   status varchar(20) NOT NULL DEFAULT 'ORDERED' COMMENT '상태',
   confirmed_at datetime NULL COMMENT '구매확정일시',
   created_by varchar(30) NOT NULL COMMENT '등록자',
@@ -1162,6 +1273,7 @@ CREATE TABLE order_item (
   KEY ix_order_item_option (product_code, option_no),
   CONSTRAINT ck_order_item_sale_price CHECK (sale_price <= list_price),
   CONSTRAINT ck_order_item_quantity CHECK (quantity >= 1),
+  CONSTRAINT ck_order_item_commission_rate CHECK (commission_rate BETWEEN 0 AND 100),
   CONSTRAINT ck_order_item_status_in CHECK (status IN ('ORDERED', 'PREPARING', 'SHIPPING', 'DELIVERED', 'CONFIRMED', 'CANCELLED', 'RETURNED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='주문 상세';
 
@@ -1952,6 +2064,15 @@ ALTER TABLE brand_user_brand ADD CONSTRAINT fk_brand_user_brand_brand FOREIGN KE
 ALTER TABLE brand_user_access_log ADD CONSTRAINT fk_brand_user_access_log_brand_user FOREIGN KEY (brand_user_id) REFERENCES brand_user (brand_user_id);
 ALTER TABLE brand_user_access_log ADD CONSTRAINT fk_brand_user_access_log_orders FOREIGN KEY (order_no) REFERENCES orders (order_no);
 ALTER TABLE brand_shipping_policy ADD CONSTRAINT fk_brand_shipping_policy_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
+ALTER TABLE settlement ADD CONSTRAINT fk_settlement_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id);
+ALTER TABLE settlement_item ADD CONSTRAINT fk_settlement_item_settlement FOREIGN KEY (seller_id, settle_ym) REFERENCES settlement (seller_id, settle_ym);
+ALTER TABLE settlement_item ADD CONSTRAINT fk_settlement_item_brand FOREIGN KEY (brand_id, seller_id) REFERENCES brand (brand_id, seller_id);
+ALTER TABLE settlement_item ADD CONSTRAINT fk_settlement_item_order_item FOREIGN KEY (order_no, item_no, brand_id) REFERENCES order_item (order_no, item_no, brand_id);
+ALTER TABLE settlement_item ADD CONSTRAINT fk_settlement_item_order_brand FOREIGN KEY (order_no, brand_id) REFERENCES order_brand (order_no, brand_id);
+ALTER TABLE settlement_item ADD CONSTRAINT fk_settlement_item_delivery_claim FOREIGN KEY (order_no, claim_no, brand_id) REFERENCES delivery_claim (order_no, claim_no, brand_id);
+ALTER TABLE settlement_item ADD CONSTRAINT fk_settlement_item_payment FOREIGN KEY (order_no, cancel_payment_no) REFERENCES payment (order_no, payment_no);
+ALTER TABLE seller_commission ADD CONSTRAINT fk_seller_commission_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id);
+ALTER TABLE seller_settle_account ADD CONSTRAINT fk_seller_settle_account_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id) ON DELETE CASCADE;
 ALTER TABLE product ADD CONSTRAINT fk_product_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id);
 ALTER TABLE product ADD CONSTRAINT fk_product_product_category FOREIGN KEY (category_code) REFERENCES product_category (category_code);
 ALTER TABLE product_color ADD CONSTRAINT fk_product_color_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
