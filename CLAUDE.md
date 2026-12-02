@@ -169,6 +169,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `brand_shipping_policy` [브랜드 배송 정책]: PK `brand_id`. 기본 배송비 `base_shipping_fee`(0이면 항상 무료), 무료 배송 기준 금액 `free_shipping_min_amount`(NULL이면 기준 없음), 제주 추가 배송비 `jeju_extra_fee`, 도서산간 추가 배송비 `remote_extra_fee`, 반품 배송비 `return_shipping_fee`(편도, 고객 귀책), 교환 배송비 `exchange_shipping_fee`(왕복, 고객 귀책), 반품 주소 `return_zipcode`·`return_address1`·`return_address2`(브랜드 물류센터). 계산: 기본(브랜드 상품 합계가 기준 이상이면 0) + 지역 추가(**무료 배송이어도 부과**, 업계 관행).
 - `shipping_extra_zipcode` [추가 배송비 지역 우편번호]: PK `zipcode`(배송지 우편번호와 같은 물리명·논리명), 지역 유형 JEJU/REMOTE, 지역 이름. 운영자 관리 기준표, 목록에 없으면 추가비 없음.
 - **규칙은 브랜드, 결과는 주문**: 주문 때 계산한 배송비는 `order_brand.shipping_fee`(지역 추가 포함, 고정)와 그중 지역분 `extra_shipping_fee`, `orders.shipping_fee`는 그 합계 캐시. 정책이 바뀌어도 과거 주문은 그대로(상품 판매가 ↔ 주문 상세 판매가 스냅샷과 같은 원리).
+- **출고 시점 컬럼은 두지 않음** (사용자 결정 2026-12-02: 기본 출고 소요일·당일 출고 마감 시각을 검토했다가 복잡해지기만 한다고 뺌). 출고 안내는 상품 상세 본문 글, 예약 상품은 출고의 발송 예정일.
 
 ### 6-1. 상품 · 기준 데이터 (`product_master`)
 - 표시 순서: 만든 순서는 기준 데이터가 먼저지만 dbml·ERD 페이지에서는 **상품 기본 → 기준 데이터 → 실측** 순(사용자 결정 2026-11-25: 핵심인 상품을 먼저 보이게).
