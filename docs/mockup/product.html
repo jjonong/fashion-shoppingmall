@@ -1,60 +1,77 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
-<title>상품 상세 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"></head>
+<title>상품 상세 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#gl-1:checked ~ .wrap .pd-main .im:nth-child(1){display:block}
+#gl-2:checked ~ .wrap .pd-main .im:nth-child(2){display:block}
+#gl-3:checked ~ .wrap .pd-main .im:nth-child(3){display:block}
+#gl-1:checked ~ .wrap label[for="gl-1"],
+#gl-2:checked ~ .wrap label[for="gl-2"],
+#gl-3:checked ~ .wrap label[for="gl-3"]{outline:2px solid #111;outline-offset:-2px}
+#cl-1:checked ~ .wrap label[for="cl-1"],
+#cl-2:checked ~ .wrap label[for="cl-2"]{border-color:#111;box-shadow:inset 0 0 0 1px #111}
+#sz-1:checked ~ .wrap label[for="sz-1"],
+#sz-2:checked ~ .wrap label[for="sz-2"],
+#sz-3:checked ~ .wrap label[for="sz-3"]{background:#111;color:#fff;border-color:#111}
+#cl-1:checked ~ .wrap .v-cl-1,#cl-2:checked ~ .wrap .v-cl-2,#sz-1:checked ~ .wrap .v-sz-1,#sz-2:checked ~ .wrap .v-sz-2,#sz-3:checked ~ .wrap .v-sz-3{display:inline}
+#cl-1:checked ~ #sz-1:checked ~ .wrap .v-st-1-1,#cl-1:checked ~ #sz-2:checked ~ .wrap .v-st-1-2,#cl-1:checked ~ #sz-3:checked ~ .wrap .v-st-1-3,#cl-2:checked ~ #sz-1:checked ~ .wrap .v-st-2-1,#cl-2:checked ~ #sz-2:checked ~ .wrap .v-st-2-2,#cl-2:checked ~ #sz-3:checked ~ .wrap .v-st-2-3{display:inline}
+</style></head>
 <body>
-<div class="demo-bar"><b>화면 시안</b><a href="index.html">1. 메인</a><a href="list.html">2. 상품 목록</a><a href="product.html" class="on">3. 상품 상세</a><a href="cart.html">4. 장바구니</a><a href="order.html">5. 주문서</a><a href="complete.html">6. 주문 완료</a><a href="mypage-order.html">7. 주문 상세</a><a href="brand.html">8. 브랜드관</a><span class="demo-note">정적 HTML · 기초 데이터(docs/seed) 그대로 · 이미지는 대표 컬러 색칸</span></div>
+<div class="demo-bar"><b>화면 시안</b><a href="index.html">1. 메인</a><a href="list.html">2. 상품 목록</a><a href="product.html" class="on">3. 상품 상세</a><a href="cart.html">4. 장바구니</a><a href="order.html">5. 주문서</a><a href="complete.html">6. 주문 완료</a><a href="mypage-order.html">7. 주문 상세</a><a href="brand.html">8. 브랜드관</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터(docs/seed) 그대로 · 사진 Unsplash</span></div>
 <header class="hd"><div class="wrap hd-in">
   <a class="logo" href="index.html">FASHION MALL</a>
   <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brand.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
-  <div class="hd-r"><span class="search">검색어를 입력하세요</span><a href="mypage-order.html">MY</a><a href="mypage-order.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="mypage-order.html">MY</a><a href="mypage-order.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
 </div></header>
-<main><div class="wrap">
-    <div class="crumb">HOME › 의류 › 아우터 › 코트</div>
+<main><input type="radio" class="tg" name="gl" id="gl-1" checked><input type="radio" class="tg" name="gl" id="gl-2"><input type="radio" class="tg" name="gl" id="gl-3"><input type="radio" class="tg" name="cl" id="cl-1" checked><input type="radio" class="tg" name="cl" id="cl-2"><input type="radio" class="tg" name="sz" id="sz-1"><input type="radio" class="tg" name="sz" id="sz-2" checked><input type="radio" class="tg" name="sz" id="sz-3">
+  <div class="wrap"><div class="crumb">HOME › 의류 › 아우터 › 코트</div>
     <div class="pd">
-      <div class="pd-gal"><div class="ph main" style="background:#000000;color:#ffffff99"><span>MAIN</span></div><div class="ph sub" style="background:#000000;color:#ffffff99"><span>블랙</span></div><div class="ph sub" style="background:#D8C3A5;color:#00000066"><span>크림 베이지</span></div></div>
+      <div class="pd-gal"><div class="thumbs"><label for="gl-1"><div class="im " style="background:#eee"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=160&h=213" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></label><label for="gl-2"><div class="im " style="background:#eee"><img src="https://images.unsplash.com/photo-1762605135012-56a59a059e60?auto=format&fit=crop&q=75&w=160&h=213" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></label><label for="gl-3"><div class="im " style="background:#eee"><img src="https://images.unsplash.com/photo-1539533113208-f6df8cc8b543?auto=format&fit=crop&q=75&w=160&h=213" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></label></div>
+        <div class="pd-main"><div class="im " style="background:#eee"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=1000&h=1333" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div><div class="im " style="background:#eee"><img src="https://images.unsplash.com/photo-1762605135012-56a59a059e60?auto=format&fit=crop&q=75&w=1000&h=1333" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div><div class="im " style="background:#eee"><img src="https://images.unsplash.com/photo-1539533113208-f6df8cc8b543?auto=format&fit=crop&q=75&w=1000&h=1333" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></div></div>
       <div class="pd-info">
         <a class="pd-brand" href="brand.html">ATELIER NOON <small>아뜰리에 눈 ›</small></a>
         <h1>울 캐시미어 핸드메이드 코트</h1>
         <div class="pd-rv">★ 5.0 <a href="#review">리뷰 1</a> · 상품 코드 1000123 · 품번 AN26FW-CT01</div>
         <div class="pd-price"><s>498,000</s><div><b class="rate">20%</b><b class="big">398,000</b><span>원</span></div></div>
         <div class="tag-line"><span class="tag">단독</span> FASHION MALL에서만 판매</div>
-        <dl class="pd-dl">
-          <dt>적립</dt><dd>최대 7,960P <small>(BLUE 등급 1%: 3,980P, 구매 확정 때)</small></dd>
-          <dt>배송</dt><dd>3,000원 · 이 브랜드 50,000원 이상 무료<br><small>제주 +3,000원 · 도서산간 +5,000원</small></dd>
-        </dl>
-        <div class="opt"><div class="opt-h">컬러 <b>블랙</b></div><div class="sw big"><span class="on"><i style="background:#000000"></i>블랙</span><span class=""><i style="background:#D8C3A5"></i>크림 베이지</span></div></div>
-        <div class="opt"><div class="opt-h">사이즈</div><div class="sizes"><span class="">S</span><span class="on">M</span><span class="">L</span></div></div>
-        <div class="sel"><span>블랙 / M</span><span class="qty">− 1 +</span><b>398,000원</b></div>
+        <dl class="pd-dl"><dt>적립</dt><dd>3,980P <small>BLUE 등급 1% · 구매 확정 때</small></dd>
+          <dt>배송</dt><dd>3,000원 · 이 브랜드 50,000원 이상 무료<br><small>제주 +3,000원 · 도서산간 +5,000원</small></dd></dl>
+        <div class="opt"><div class="opt-h">컬러 <b class="v v-cl-1">블랙</b><b class="v v-cl-2">크림 베이지</b></div><div class="sw big"><label for="cl-1"><i style="background:#000000"></i>블랙</label><label for="cl-2"><i style="background:#D8C3A5"></i>크림 베이지</label></div></div>
+        <div class="opt"><div class="opt-h">사이즈 <a class="lnk" href="#size">사이즈 정보</a></div><div class="sizes"><label for="sz-1">S</label><label for="sz-2">M</label><label for="sz-3">L</label></div></div>
+        <div class="sel"><span><span class="v v-cl-1">블랙</span><span class="v v-cl-2">크림 베이지</span> / <span class="v v-sz-1">S</span><span class="v v-sz-2">M</span><span class="v v-sz-3">L</span><small class="stk"><span class="v v-st-1-1"> · 재고 10개</span><span class="v v-st-1-2"> · 재고 9개</span><span class="v v-st-1-3"> · 재고 10개</span><span class="v v-st-2-1"> · 재고 10개</span><span class="v v-st-2-2"> · 재고 9개</span><span class="v v-st-2-3"> · 재고 10개</span></small></span>
+          <input class="qty" type="number" min="1" max="10" value="1" aria-label="수량"><b>398,000원</b></div>
         <div class="tot">총 상품 금액 <b>398,000</b>원</div>
-        <div class="btns"><span class="btn like">♡ 2</span><a class="btn" href="cart.html">장바구니</a><a class="btn blk" href="order.html">바로 구매</a></div>
+        <div class="btns"><input type="checkbox" class="tg" id="lk33"><label for="lk33" class="like btn-like" title="찜"><i></i><span>2</span></label><a class="btn" href="cart.html">장바구니</a><a class="btn blk" href="order.html">바로 구매</a></div>
+        <details class="acc"><summary>쿠폰 · 카드 혜택</summary><p>이 상품에 쓸 수 있는 브랜드 쿠폰이 없습니다. 장바구니 쿠폰은 주문서에서 적용합니다.</p></details>
       </div>
     </div>
-    <nav class="tabs"><a class="on">상품 정보</a><a>사이즈</a><a href="#review">리뷰 (1)</a><a>판매자·배송·교환/반품</a></nav>
-    <section class="pd-sec"><h3>상품 정보</h3><div class="detail"><div class="ph tall" style="background:#e8e8e8;color:#00000066"><span>브랜드 상세 이미지 (상품 상세 본문 HTML)</span></div><p>울 90%, 캐시미어 10%. 모델 168cm, S 착용</p></div></section>
-    <section class="pd-sec"><h3>사이즈 정보 <small>단위 cm</small></h3>
+    <nav class="tabs"><a href="#info">상품 정보</a><a href="#size">사이즈</a><a href="#review">리뷰 (1)</a><a href="#seller">판매자 · 배송 · 교환/반품</a></nav>
+    <section class="pd-sec" id="info"><h3>상품 정보</h3><div class="detail"><div class="im det" style="background:#eee"><img src="https://images.unsplash.com/photo-1762605135012-56a59a059e60?auto=format&fit=crop&q=75&w=1100&h=1400" alt="상세 이미지" loading="lazy"></div><p>울 90%, 캐시미어 10%. 모델 168cm, S 착용</p></div></section>
+    <section class="pd-sec" id="size"><h3>사이즈 정보 <small>단위 cm</small></h3>
       <table class="tb"><tr><th>사이즈</th><th>총장</th><th>어깨너비</th><th>가슴단면</th><th>소매길이</th></tr>
       <tr><th>S</th><td>110</td><td>40</td><td>52</td><td>60</td></tr><tr><th>M</th><td>112</td><td>42</td><td>54</td><td>61</td></tr><tr><th>L</th><td>114</td><td>44</td><td>56</td><td>62</td></tr></table>
-      <p class="sub">총장: 뒷목 중심에서 밑단까지 · 어깨너비: 어깨 끝점에서 반대쪽 끝점까지 · 가슴단면: 겨드랑이 아래 좌우 끝까지 · 소매길이: 어깨 끝점에서 소매 끝까지</p></section>
+      <details class="acc"><summary>측정 방법</summary><p><b>총장</b> 뒷목 중심에서 밑단까지<br><b>어깨너비</b> 어깨 끝점에서 반대쪽 끝점까지<br><b>가슴단면</b> 겨드랑이 아래 좌우 끝까지<br><b>소매길이</b> 어깨 끝점에서 소매 끝까지</p></details></section>
     <section class="pd-sec two"><div><h3>소재</h3><table class="tb"><tr><th>겉감</th><td>울</td><td>90%</td></tr><tr><th>겉감</th><td>캐시미어</td><td>10%</td></tr><tr><th>안감</th><td>폴리에스터</td><td>100%</td></tr></table></div>
       <div><h3>세탁 방법</h3><div class="care"><span><i>WA</i>물세탁 금지</span><span><i>BL</i>표백 금지</span><span><i>TU</i>건조기 금지</span><span><i>IR</i>120도 이하 다림질</span><span><i>DR</i>드라이클리닝(퍼클로로에틸렌·석유계)</span></div></div></section>
-    <section class="pd-sec"><h3>상품정보제공 고시 <small>의류</small></h3><table class="tb kv">
-      <tr><th>소재</th><td>겉감: 울 90%, 캐시미어 10% / 안감: 폴리에스터 100%</td></tr><tr><th>색상</th><td>블랙, 크림 베이지</td></tr><tr><th>치수</th><td>S, M, L (상세 사이즈 표 참고)</td></tr><tr><th>제조자</th><td>아뜰리에 눈</td></tr><tr><th>제조국</th><td>대한민국</td></tr><tr><th>세탁 방법 및 취급 시 주의사항</th><td>드라이클리닝 전용. 물세탁·표백·건조기 금지, 120도 이하 다림질</td></tr><tr><th>제조연월</th><td>2026년 8월</td></tr><tr><th>품질보증기준</th><td>소비자분쟁해결기준(공정거래위원회 고시)에 따름</td></tr><tr><th>A/S 책임자와 전화번호</th><td>아뜰리에 눈 고객센터 02-1234-5678</td></tr></table></section>
+    <section class="pd-sec"><details class="acc big" open><summary>상품정보제공 고시 <small>의류</small></summary><table class="tb kv">
+      <tr><th>소재</th><td>겉감: 울 90%, 캐시미어 10% / 안감: 폴리에스터 100%</td></tr><tr><th>색상</th><td>블랙, 크림 베이지</td></tr><tr><th>치수</th><td>S, M, L (상세 사이즈 표 참고)</td></tr><tr><th>제조자</th><td>아뜰리에 눈</td></tr><tr><th>제조국</th><td>대한민국</td></tr><tr><th>세탁 방법 및 취급 시 주의사항</th><td>드라이클리닝 전용. 물세탁·표백·건조기 금지, 120도 이하 다림질</td></tr><tr><th>제조연월</th><td>2026년 8월</td></tr><tr><th>품질보증기준</th><td>소비자분쟁해결기준(공정거래위원회 고시)에 따름</td></tr><tr><th>A/S 책임자와 전화번호</th><td>아뜰리에 눈 고객센터 02-1234-5678</td></tr></table></details></section>
     <section class="pd-sec" id="review"><h3>리뷰 <small>1개</small></h3>
       <div class="rv-sum"><div><b>★ 5.0</b><span>1개 리뷰</span></div>
-        <div class="fit"><div><span>작아요</span><i><em style="width:0%"></em></i><b>0%</b></div><div><span>정사이즈</span><i><em style="width:100%"></em></i><b>100%</b></div><div><span>커요</span><i><em style="width:0%"></em></i><b>0%</b></div></div></div>
+        <div class="fit"><div><span>작아요</span><i><em style="width:0%"></em></i><b>0%</b></div><div><span>정사이즈</span><i><em style="width:100%"></em></i><b>100%</b></div><div><span>커요</span><i><em style="width:0%"></em></i><b>0%</b></div></div>
+        <div class="rv-flt"><input type="checkbox" class="tg" id="rvf1"><label for="rvf1" class="chip">포토 리뷰</label><input type="checkbox" class="tg" id="rvf2"><label for="rvf2" class="chip">나와 비슷한 체형</label></div></div>
       <div class="rv">
         <div class="rv-h"><b>★★★★★</b> jiw*** · 2026-11-30 · 구매 옵션 블랙 / M</div>
         <div class="rv-body">165cm · 52kg · 평소 상의 S · 사이즈 <b>정사이즈</b></div>
-        <div class="rv-ph"><div class="ph " style="background:#3a3a3a;color:#ffffff99"><span>리뷰 사진</span></div></div>
-        <p>어깨선이 예쁘게 떨어지고 생각보다 가벼워요. 평소 S인데 M도 여유 있게 맞아요.</p><div class="rv-f">도움돼요 2</div>
+        <div class="rv-ph"><div class="im " style="background:#ddd"><img src="https://images.unsplash.com/photo-1608635680046-aebf91c1a9c8?auto=format&fit=crop&q=75&w=240&h=240" alt="리뷰 사진" loading="lazy"></div></div>
+        <p>어깨선이 예쁘게 떨어지고 생각보다 가벼워요. 평소 S인데 M도 여유 있게 맞아요.</p><div class="rv-f"><input type="checkbox" class="tg" id="lk34"><label for="lk34" class="like helpful" title="찜"><i></i><span>2</span></label></div>
         <div class="reply"><b>ATELIER NOON 답글</b><p>따뜻한 후기 감사합니다. 겨울 내내 잘 입어 주세요!</p></div></div></section>
-    <section class="pd-sec two"><div><h3>판매자 정보</h3><table class="tb kv">
+    <section class="pd-sec two" id="seller"><div><h3>판매자 정보</h3><table class="tb kv">
       <tr><th>상호</th><td>주식회사 눈컴퍼니</td></tr><tr><th>대표자</th><td>김하늘</td></tr><tr><th>사업자등록번호</th><td>214-88-12345</td></tr><tr><th>통신판매업 신고번호</th><td>2025-서울성동-01123</td></tr><tr><th>사업장 소재지</th><td>서울특별시 성동구 성수이로 113 4층</td></tr><tr><th>고객센터</th><td>02-1234-5678 · cs@nooncompany.example.com</td></tr></table></div>
       <div><h3>배송 · 교환/반품</h3><table class="tb kv">
       <tr><th>배송비</th><td>3,000원 (50,000원 이상 무료)</td></tr><tr><th>지역 추가 배송비</th><td>제주 3,000원 · 도서산간 5,000원 (무료 배송이어도 부과)</td></tr><tr><th>반품 배송비</th><td>3,000원 (편도, 단순 변심)</td></tr><tr><th>교환 배송비</th><td>6,000원 (왕복, 같은 상품 다른 옵션만)</td></tr><tr><th>반품 주소</th><td>(10881) 경기 파주시 회동길 100 아뜰리에 눈 물류센터</td></tr></table></div></section>
   </div></main>
 <footer class="ft"><div class="wrap">
   <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>product</code> <code>product_stat</code> <code>product_detail</code> <code>product_color</code> <code>product_size</code> <code>product_option</code> <code>product_option_stock</code> <code>product_image</code> <code>product_size_measure</code> <code>product_measure_item</code> <code>product_material</code> <code>product_care</code> <code>product_std_care</code> <code>product_notice</code> <code>product_review</code> <code>product_review_reply</code> <code>brand</code> <code>seller</code> <code>brand_shipping_policy</code></div>
+  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Adele Shafiee, Mina Rad, Bundo Kim, iam_os (Unsplash License)</p>
   <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
 </div></footer>
 </body></html>
