@@ -1,48 +1,77 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
-<title>주문서 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"></head>
+<title>주문서 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#ad-1:checked ~ .wrap label[for="ad-1"],
+#ad-2:checked ~ .wrap label[for="ad-2"],#pm-CARD:checked ~ .wrap label[for="pm-CARD"],
+#pm-EASY_PAY:checked ~ .wrap label[for="pm-EASY_PAY"],
+#pm-VIRTUAL_ACCOUNT:checked ~ .wrap label[for="pm-VIRTUAL_ACCOUNT"],
+#pm-BANK_TRANSFER:checked ~ .wrap label[for="pm-BANK_TRANSFER"],
+#pm-MOBILE:checked ~ .wrap label[for="pm-MOBILE"]{background:#111;color:#fff;border-color:#111}
+#ad-1:checked ~ .wrap .adr-1,#ad-2:checked ~ .wrap .adr-2,#pm-CARD:checked ~ .wrap .pay-CARD,#pm-EASY_PAY:checked ~ .wrap .pay-EASY_PAY,#pm-VIRTUAL_ACCOUNT:checked ~ .wrap .pay-VIRTUAL_ACCOUNT,#pm-BANK_TRANSFER:checked ~ .wrap .pay-BANK_TRANSFER,#pm-MOBILE:checked ~ .wrap .pay-MOBILE{display:block}
+#pm-VIRTUAL_ACCOUNT:checked ~ .wrap .cash,#pm-BANK_TRANSFER:checked ~ .wrap .cash{display:block}
+</style></head>
 <body>
-<div class="demo-bar"><b>화면 시안</b><a href="index.html">1. 메인</a><a href="list.html">2. 상품 목록</a><a href="product.html">3. 상품 상세</a><a href="cart.html">4. 장바구니</a><a href="order.html" class="on">5. 주문서</a><a href="complete.html">6. 주문 완료</a><a href="mypage-order.html">7. 주문 상세</a><a href="brand.html">8. 브랜드관</a><span class="demo-note">정적 HTML · 기초 데이터(docs/seed) 그대로 · 이미지는 대표 컬러 색칸</span></div>
+<div class="demo-bar"><b>화면 시안</b><a href="index.html">1. 메인</a><a href="list.html">2. 상품 목록</a><a href="product.html">3. 상품 상세</a><a href="cart.html">4. 장바구니</a><a href="order.html" class="on">5. 주문서</a><a href="complete.html">6. 주문 완료</a><a href="mypage-order.html">7. 주문 상세</a><a href="brand.html">8. 브랜드관</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터(docs/seed) 그대로 · 사진 Unsplash</span></div>
 <header class="hd"><div class="wrap hd-in">
   <a class="logo" href="index.html">FASHION MALL</a>
   <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brand.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
-  <div class="hd-r"><span class="search">검색어를 입력하세요</span><a href="mypage-order.html">MY</a><a href="mypage-order.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="mypage-order.html">MY</a><a href="mypage-order.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
 </div></header>
-<main><div class="wrap">
-    <h1 class="pt">주문서</h1>
+<main><input type="radio" class="tg" name="ad" id="ad-1" checked><input type="radio" class="tg" name="ad" id="ad-2"><input type="radio" class="tg" name="pm" id="pm-CARD" checked><input type="radio" class="tg" name="pm" id="pm-EASY_PAY"><input type="radio" class="tg" name="pm" id="pm-VIRTUAL_ACCOUNT"><input type="radio" class="tg" name="pm" id="pm-BANK_TRANSFER"><input type="radio" class="tg" name="pm" id="pm-MOBILE">
+  <div class="wrap"><h1 class="pt">주문서</h1>
     <div class="steps"><span>01 장바구니</span><b>02 주문서</b><span>03 주문 완료</span></div>
     <div class="two-col"><div>
-      <section class="box"><h3>주문자</h3><table class="tb kv"><tr><th>이름</th><td>김지우</td></tr><tr><th>휴대폰</th><td>010-****-5678 <small class="sub">(회원 정보에서 복사, 주문에는 암호화 저장)</small></td></tr><tr><th>이메일</th><td>jiwoo01@example.com</td></tr></table></section>
-      <section class="box"><h3>배송지 <span class="lnk">배송지 목록 (2)</span></h3>
-        <div class="chips"><span class="on">집 (기본)</span><span class="">회사</span></div>
-        <table class="tb kv"><tr><th>받는 분</th><td>김지우 · 010-****-5678</td></tr><tr><th>주소</th><td>(04779) 서울 성동구 왕십리로 50 101동 1203호</td></tr><tr><th>배송 요청사항</th><td>문 앞에 놓아 주세요</td></tr></table></section>
-      <section class="box"><h3>주문 상품 <small>3개</small></h3><div class="bgrp"><div class="bgrp-h"><b>ATELIER NOON</b> <span>아뜰리에 눈</span></div><div class="row"><div class="ph thumb" style="background:#000000;color:#ffffff99"><span></span></div>
-    <div class="row-tx"><div class="c-brand">ATELIER NOON</div><a href="product.html">울 캐시미어 핸드메이드 코트</a><div class="opt-tx">블랙 / M · 1개</div></div>
+      <section class="box"><h3>주문자</h3><table class="tb kv"><tr><th>이름</th><td>김지우</td></tr><tr><th>휴대폰</th><td>010-****-5678 <small class="sub">회원 정보에서 복사, 주문에는 암호화 저장</small></td></tr><tr><th>이메일</th><td>jiwoo01@example.com</td></tr></table></section>
+      <section class="box"><h3>배송지</h3><div class="chips"><label for="ad-1" class="chip">집 (기본)</label><label for="ad-2" class="chip">회사</label><span class="chip">+ 새 배송지</span></div>
+        <table class="tb kv adr adr-1"><tr><th>받는 분</th><td>김지우 · 010-****-5678</td></tr><tr><th>주소</th><td>(04779) 서울 성동구 왕십리로 50 101동 1203호</td></tr>
+          <tr><th>배송 요청사항</th><td><select><option selected>문 앞에 놓아 주세요</option><option>경비실에 맡겨 주세요</option><option>배송 전 연락 바랍니다</option><option>직접 입력</option></select></td></tr></table><table class="tb kv adr adr-2"><tr><th>받는 분</th><td>김지우 · 010-****-5678</td></tr><tr><th>주소</th><td>(06236) 서울 강남구 테헤란로 152 12층</td></tr>
+          <tr><th>배송 요청사항</th><td><select><option>문 앞에 놓아 주세요</option><option selected>경비실에 맡겨 주세요</option><option>배송 전 연락 바랍니다</option><option>직접 입력</option></select></td></tr></table></section>
+      <section class="box"><h3>주문 상품 <small>3개</small></h3><div class="bgrp"><div class="bgrp-h"><a href="brand.html"><b>ATELIER NOON</b> <span>아뜰리에 눈 ›</span></a></div><div class="row">
+    <a href="product.html" class="thumb"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=180&h=240" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></a>
+    <div class="row-tx"><div class="c-brand">ATELIER NOON</div><a href="product.html">울 캐시미어 핸드메이드 코트</a><div class="opt-tx">블랙 / M · 1개</div>
+      </div>
     
-    <div class="row-pr"><s>498,000</s><b>398,000원</b></div></div><div class="row"><div class="ph thumb" style="background:#F4EFE3;color:#00000066"><span></span></div>
-    <div class="row-tx"><div class="c-brand">ATELIER NOON</div><a href="product.html">라운드넥 울 니트</a><div class="opt-tx">아이보리 / FREE · 1개</div></div>
     
-    <div class="row-pr"><s>129,000</s><b>99,000원</b></div></div><div class="bgrp-f">배송비 무료</div></div><div class="bgrp"><div class="bgrp-h"><b>MONO SHOES</b> <span>모노 슈즈</span></div><div class="row"><div class="ph thumb" style="background:#FFFFFF;color:#00000066"><span></span></div>
-    <div class="row-tx"><div class="c-brand">MONO SHOES</div><a href="product.html">레더 로우탑 스니커즈</a><div class="opt-tx">퓨어 화이트 / 240 · 1개</div></div>
+    <div class="row-pr"><s>498,000</s><b>398,000원</b></div>
+    </div><div class="row">
+    <a href="product.html" class="thumb"><div class="im " style="background:#F4EFE3"><img src="https://images.unsplash.com/photo-1773747310674-b42a55d72003?auto=format&fit=crop&q=75&w=180&h=240" alt="라운드넥 울 니트" loading="lazy"></div></a>
+    <div class="row-tx"><div class="c-brand">ATELIER NOON</div><a href="product.html">라운드넥 울 니트</a><div class="opt-tx">아이보리 / FREE · 1개</div>
+      </div>
     
-    <div class="row-pr"><s>189,000</s><b>169,000원</b></div></div><div class="bgrp-f">배송비 무료</div></div></section>
+    
+    <div class="row-pr"><s>129,000</s><b>99,000원</b></div>
+    </div><div class="bgrp-f">배송비 무료</div></div><div class="bgrp"><div class="bgrp-h"><a href="brand.html"><b>MONO SHOES</b> <span>모노 슈즈 ›</span></a></div><div class="row">
+    <a href="product.html" class="thumb"><div class="im " style="background:#FFFFFF"><img src="https://images.unsplash.com/photo-1780824947013-dc7e01284025?auto=format&fit=crop&q=75&w=180&h=240" alt="레더 로우탑 스니커즈" loading="lazy"></div></a>
+    <div class="row-tx"><div class="c-brand">MONO SHOES</div><a href="product.html">레더 로우탑 스니커즈</a><div class="opt-tx">퓨어 화이트 / 240 · 1개</div>
+      </div>
+    
+    
+    <div class="row-pr"><s>189,000</s><b>169,000원</b></div>
+    </div><div class="bgrp-f">배송비 무료</div></div></section>
       <section class="box"><h3>쿠폰 · 포인트</h3><table class="tb kv">
-        <tr><th>장바구니 쿠폰</th><td><b>11월 장바구니 10,000원 할인</b> −10,000원 <small class="sub">(100,000원 이상, 상품 줄마다 금액 비율로 배분)</small><br><span class="sub">다른 쿠폰: BLUE 등급 3,000원 쿠폰 (한 주문에 장바구니 쿠폰 1장)</span></td></tr>
-        <tr><th>포인트</th><td><span class="inp">3,000</span> P 사용 <small class="sub">보유 13,004P · 만료 빠른 적립분부터 차감</small></td></tr></table></section>
-      <section class="box"><h3>결제 수단</h3><div class="chips pay"><span class="on">신용카드</span><span>간편결제</span><span>가상계좌</span><span>실시간 계좌이체</span><span>휴대폰</span></div>
-        <table class="tb kv"><tr><th>카드</th><td>신한카드 · 3개월 할부</td></tr></table>
-        <p class="sub">주문 1건 = 결제 수단 1개. 결제창에서 PG가 카드 정보를 받음(카드 번호는 저장하지 않고 PG 응답의 마스킹 번호만).</p></section>
-      <section class="box"><h3>약관 동의</h3><div class="agree"><span class="ck on"></span>[필수] 구매 조건 확인 및 결제 진행 동의</div><div class="agree"><span class="ck on"></span>[필수] 판매자 개인정보 제공 동의</div></section>
+        <tr><th>장바구니 쿠폰</th><td><select class="wide"><option selected>11월 장바구니 10,000원 할인 (−10,000원, 100,000원 이상)</option><option>BLUE 등급 3,000원 쿠폰 (−3,000원, 30,000원 이상)</option><option>사용 안 함</option></select><br><small class="sub">한 주문에 장바구니 쿠폰 1장 · 할인은 상품 줄마다 금액 비율로 배분</small></td></tr>
+        <tr><th>포인트</th><td><input class="num" type="number" value="3000" min="0" step="100"> P <span class="btn sm">전액 사용</span> <small class="sub">보유 13,004P · 만료 빠른 적립분부터 차감</small></td></tr></table></section>
+      <section class="box"><h3>결제 수단</h3><div class="chips"><label for="pm-CARD" class="chip">신용카드</label><label for="pm-EASY_PAY" class="chip">간편결제</label><label for="pm-VIRTUAL_ACCOUNT" class="chip">가상계좌</label><label for="pm-BANK_TRANSFER" class="chip">실시간 계좌이체</label><label for="pm-MOBILE" class="chip">휴대폰</label></div>
+        <div class="pay pay-CARD"><select><option selected>신한카드</option><option>KB국민카드</option><option>현대카드</option><option>삼성카드</option></select><select><option>일시불</option><option>2개월</option><option selected>3개월 (무이자)</option><option>6개월</option></select></div>
+        <div class="pay pay-EASY_PAY"><div class="chips"><input type="radio" class="tg" name="ep" id="ep0" checked><label for="ep0" class="chip">네이버페이</label><input type="radio" class="tg" name="ep" id="ep1"><label for="ep1" class="chip">카카오페이</label><input type="radio" class="tg" name="ep" id="ep2"><label for="ep2" class="chip">토스페이</label><input type="radio" class="tg" name="ep" id="ep3"><label for="ep3" class="chip">페이코</label><input type="radio" class="tg" name="ep" id="ep4"><label for="ep4" class="chip">SSG페이</label><input type="radio" class="tg" name="ep" id="ep5"><label for="ep5" class="chip">삼성페이</label><input type="radio" class="tg" name="ep" id="ep6"><label for="ep6" class="chip">스마일페이</label></div></div>
+        <div class="pay pay-VIRTUAL_ACCOUNT"><select><option>입금 은행 선택</option><option>국민은행</option><option>신한은행</option><option>우리은행</option></select> <small class="sub">발급 후 3일 안에 입금하지 않으면 주문이 자동 취소됩니다</small></div>
+        <div class="pay pay-BANK_TRANSFER"><small class="sub">결제창에서 은행을 고릅니다. 환불은 PG가 같은 계좌로 돌려줍니다.</small></div>
+        <div class="pay pay-MOBILE"><small class="sub">결제한 달이 지나면 취소가 아니라 계좌로 환불됩니다.</small></div>
+        <div class="cash"><b>현금영수증</b> <input type="radio" class="tg" name="cr" id="cr1" checked><label for="cr1" class="chip">소득공제</label><input type="radio" class="tg" name="cr" id="cr2"><label for="cr2" class="chip">지출증빙</label><input type="radio" class="tg" name="cr" id="cr3"><label for="cr3" class="chip">신청 안 함(자진발급)</label></div>
+        <p class="sub">주문 1건 = 결제 수단 1개. 카드 번호는 PG 결제창에서만 입력하고 우리는 마스킹 번호만 받습니다.</p></section>
+      <section class="box"><h3>약관 동의</h3><input type="checkbox" class="tg ckb" id="tall" checked><label for="tall" class="ck"></label> <b>주문 내용을 확인했으며 아래 약관에 모두 동의합니다</b>
+        <details class="acc agree"><summary><input type="checkbox" class="tg ckb" id="tm0" checked><label for="tm0" class="ck"></label> [필수] 구매 조건 확인 및 결제 진행 동의</summary><p>&lt;p&gt;주문 상품 정보와 결제 금액을 확인했습니다.&lt;/p&gt;</p></details><details class="acc agree"><summary><input type="checkbox" class="tg ckb" id="tm1" checked><label for="tm1" class="ck"></label> [필수] 판매자 개인정보 제공 동의</summary><p>&lt;p&gt;제공받는 자: 주문 상품의 브랜드 ...&lt;/p&gt;</p></details></section>
     </div>
     <aside class="sum-box"><h3>최종 결제 금액</h3>
       <dl><dt>상품 금액</dt><dd>666,000원</dd><dt>쿠폰 할인</dt><dd>−10,000원</dd><dt>포인트 사용</dt><dd>−3,000원</dd><dt>배송비</dt><dd>무료</dd></dl>
       <div class="sum-tot"><span>결제 금액</span><b>653,000원</b></div>
       <p class="sub">적립 예정 6,529P (BLUE 1%, 구매 확정 때 지급)</p>
       <a class="btn blk full" href="complete.html">653,000원 결제하기</a>
-      <p class="sub">결제하기를 누르면 주문 번호 발급(일자 + 일련번호) · 재고 차감 · 쿠폰 사용 · 포인트 차감을 한 트랜잭션에서 처리하고 PG 결제창을 엽니다.</p></aside></div>
+      <p class="sub">누르면 주문 번호 발급 · 재고 차감 · 쿠폰 사용 · 포인트 차감을 한 트랜잭션에서 처리하고 PG 결제창을 엽니다.</p></aside></div>
   </div></main>
 <footer class="ft"><div class="wrap">
-  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>member_account</code> <code>member_address</code> <code>member_coupon</code> <code>coupon</code> <code>member_point</code> <code>terms</code> <code>orders</code> <code>order_brand</code> <code>order_item</code> <code>order_delivery</code> <code>order_coupon</code> <code>order_terms_agreement</code> <code>payment</code> <code>payment_card</code></div>
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>member_account</code> <code>member_address</code> <code>member_coupon</code> <code>coupon</code> <code>member_point</code> <code>terms</code> <code>orders</code> <code>order_brand</code> <code>order_item</code> <code>order_delivery</code> <code>order_coupon</code> <code>order_terms_agreement</code> <code>payment</code> <code>payment_card</code> <code>payment_cash_receipt</code></div>
+  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Adele Shafiee, Yuliia Pakhomova, Jordan Hou (Unsplash License)</p>
   <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
 </div></footer>
 </body></html>

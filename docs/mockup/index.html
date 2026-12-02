@@ -1,82 +1,133 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
-<title>메인 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"></head>
+<title>메인 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#hs-1:checked ~ .hero .slides{transform:translateX(-0%)}
+#hs-2:checked ~ .hero .slides{transform:translateX(-100%)}
+#hs-3:checked ~ .hero .slides{transform:translateX(-200%)}
+#hs-1:checked ~ .hero label[for="hs-1"],
+#hs-2:checked ~ .hero label[for="hs-2"],
+#hs-3:checked ~ .hero label[for="hs-3"]{background:#fff}
+#bt-all:checked ~ .wrap label[for="bt-all"],
+#bt-CLOTHING:checked ~ .wrap label[for="bt-CLOTHING"],
+#bt-SHOES:checked ~ .wrap label[for="bt-SHOES"],
+#bt-BAG:checked ~ .wrap label[for="bt-BAG"]{background:#111;color:#fff;border-color:#111}
+#bt-CLOTHING:checked ~ .wrap .best .card:not([data-c1="CLOTHING"]){display:none}
+#bt-SHOES:checked ~ .wrap .best .card:not([data-c1="SHOES"]){display:none}
+#bt-BAG:checked ~ .wrap .best .card:not([data-c1="BAG"]){display:none}
+</style></head>
 <body>
-<div class="demo-bar"><b>화면 시안</b><a href="index.html" class="on">1. 메인</a><a href="list.html">2. 상품 목록</a><a href="product.html">3. 상품 상세</a><a href="cart.html">4. 장바구니</a><a href="order.html">5. 주문서</a><a href="complete.html">6. 주문 완료</a><a href="mypage-order.html">7. 주문 상세</a><a href="brand.html">8. 브랜드관</a><span class="demo-note">정적 HTML · 기초 데이터(docs/seed) 그대로 · 이미지는 대표 컬러 색칸</span></div>
+<div class="demo-bar"><b>화면 시안</b><a href="index.html" class="on">1. 메인</a><a href="list.html">2. 상품 목록</a><a href="product.html">3. 상품 상세</a><a href="cart.html">4. 장바구니</a><a href="order.html">5. 주문서</a><a href="complete.html">6. 주문 완료</a><a href="mypage-order.html">7. 주문 상세</a><a href="brand.html">8. 브랜드관</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터(docs/seed) 그대로 · 사진 Unsplash</span></div>
 <header class="hd"><div class="wrap hd-in">
   <a class="logo" href="index.html">FASHION MALL</a>
   <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brand.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
-  <div class="hd-r"><span class="search">검색어를 입력하세요</span><a href="mypage-order.html">MY</a><a href="mypage-order.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="mypage-order.html">MY</a><a href="mypage-order.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
 </div></header>
-<main>
-  <section class="hero"><div class="ph " style="background:#2b2b2b;color:#ffffff99"><span></span></div><div class="hero-tx"><p>2026 WINTER</p><h1>손으로 마감한 겨울 코트</h1><span>ATELIER NOON 단독 20% 할인</span></div></section>
+<main><input type="radio" class="tg" name="hs" id="hs-1" checked><input type="radio" class="tg" name="hs" id="hs-2"><input type="radio" class="tg" name="hs" id="hs-3"><input type="radio" class="tg" name="bt" id="bt-all" checked><input type="radio" class="tg" name="bt" id="bt-CLOTHING"><input type="radio" class="tg" name="bt" id="bt-SHOES"><input type="radio" class="tg" name="bt" id="bt-BAG">
+  <section class="hero"><div class="slides"><div class="slide"><div class="im hero-im" style="background:#2b2b2b"><img src="https://images.unsplash.com/photo-1765100935321-2c85dad6b6e6?auto=format&fit=crop&q=75&w=1920&h=720" alt="손으로 마감한 겨울 코트" loading="lazy"></div><div class="hero-tx"><p>2026 WINTER</p><h1>손으로 마감한 겨울 코트</h1><span>ATELIER NOON 단독 20%</span><a href="product.html" class="btn wht">보러 가기</a></div></div><div class="slide"><div class="im hero-im" style="background:#2b2b2b"><img src="https://images.unsplash.com/photo-1676716105765-e19fe6a01851?auto=format&fit=crop&q=75&w=1920&h=720" alt="트렌치와 롱코트" loading="lazy"></div><div class="hero-tx"><p>NEW IN</p><h1>트렌치와 롱코트</h1><span>이번 주 새로 들어온 아우터</span><a href="list.html" class="btn wht">보러 가기</a></div></div><div class="slide"><div class="im hero-im" style="background:#2b2b2b"><img src="https://images.unsplash.com/photo-1704967569554-d0f47e76c420?auto=format&fit=crop&q=75&w=1920&h=720" alt="눈 오는 날의 레이어드" loading="lazy"></div><div class="hero-tx"><p>WEEKEND</p><h1>눈 오는 날의 레이어드</h1><span>니트 · 부츠 · 가방</span><a href="list.html" class="btn wht">보러 가기</a></div></div></div>
+    <div class="dots"><label for="hs-1" class="dot"></label><label for="hs-2" class="dot"></label><label for="hs-3" class="dot"></label></div></section>
   <div class="wrap">
-    <section class="sec"><h2>NEW ARRIVALS <small>판매 시작일시 최신 순</small></h2><div class="grid g5"><a class="card" href="product.html">
-    <div class="ph " style="background:#7A5236;color:#00000066"><span>초코 브라운</span></div>
-    <div class="c-brand">MAISON PORI</div>
-    <div class="c-name">소프트 레더 토트백</div>
+    <section class="sec"><h2>NEW ARRIVALS <small>판매 시작일시 최신 순</small><a class="more" href="list.html">더보기 ›</a></h2><div class="grid g5"><div class="card" data-g="WOMEN" data-c1="BAG" data-c2="TOTE_BAG" data-c3="LEATHER_TOTE" style="--o-n:-17920;--o-l:-1159;--o-pa:159;--o-pd:-159;--o-r:-105" >
+    <a href="product.html"><div class="im " style="background:#7A5236"><img src="https://images.unsplash.com/photo-1624687943971-e86af76d57de?auto=format&fit=crop&q=75&w=600&h=800" alt="소프트 레더 토트백" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk1"><label for="lk1" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">MAISON PORI</div><div class="c-name">소프트 레더 토트백</div>
     <div class="c-price"><b class="rate">16%</b><b>159,000</b><s>189,000</s></div>
-    <div class="c-meta">★ 5.0 (1) · ♡ 1</div>
-  </a><a class="card" href="product.html">
-    <div class="ph " style="background:#000000;color:#ffffff99"><span>블랙</span></div>
-    <div class="c-brand">HARU BAG</div>
-    <div class="c-name">퀼팅 체인 숄더백</div>
+    <div class="c-meta">★ 5.0 (1) · ♡ 1</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="BAG" data-c2="SHOULDER_BAG" data-c3="MINI_SHOULDER" style="--o-n:-17915;--o-l:-1289;--o-pa:289;--o-pd:-289;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1677182820164-98dab74d6fa7?auto=format&fit=crop&q=75&w=600&h=800" alt="퀼팅 체인 숄더백" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk2"><label for="lk2" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">HARU BAG</div><div class="c-name">퀼팅 체인 숄더백</div>
     <div class="c-price"><b class="rate">12%</b><b>289,000</b><s>329,000</s></div>
-    <div class="c-meta"> · ♡ 1</div>
-  </a><a class="card" href="product.html">
-    <div class="ph " style="background:#7A5236;color:#00000066"><span>코냑 브라운</span></div>
-    <div class="c-brand">TREAD LAB</div>
-    <div class="c-name">레이스업 워커 부츠</div>
+    <div class="c-meta">♡ 1</div></a>
+  </div><div class="card" data-g="MEN" data-c1="SHOES" data-c2="BOOTS" data-c3="ANKLE_BOOTS" style="--o-n:-17908;--o-l:-1269;--o-pa:269;--o-pd:-269;--o-r:-105" >
+    <a href="product.html"><div class="im " style="background:#7A5236"><img src="https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&q=75&w=600&h=800" alt="레이스업 워커 부츠" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk3"><label for="lk3" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">TREAD LAB</div><div class="c-name">레이스업 워커 부츠</div>
     <div class="c-price"><b class="rate">10%</b><b>269,000</b><s>299,000</s></div>
-    <div class="c-meta">★ 5.0 (1) · ♡ 1</div>
-  </a><a class="card" href="product.html">
-    <div class="ph " style="background:#000000;color:#ffffff99"><span>블랙</span></div>
-    <div class="c-brand">TREAD LAB</div>
-    <div class="c-name">첼시 앵클부츠</div>
+    <div class="c-meta">★ 5.0 (1) · ♡ 1</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="SHOES" data-c2="BOOTS" data-c3="ANKLE_BOOTS" style="--o-n:-17908;--o-l:-2239;--o-pa:239;--o-pd:-239;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1788478963160-1c38139e2932?auto=format&fit=crop&q=75&w=600&h=800" alt="첼시 앵클부츠" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk4"><label for="lk4" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">TREAD LAB</div><div class="c-name">첼시 앵클부츠</div>
     <div class="c-price"><b class="rate">11%</b><b>239,000</b><s>269,000</s></div>
-    <div class="c-meta"> · ♡ 2</div>
-  </a><a class="card" href="product.html">
-    <div class="ph " style="background:#D8C3A5;color:#00000066"><span>샌드 베이지</span></div>
-    <div class="c-brand">MONO SHOES</div>
-    <div class="c-name">스웨이드 로우탑 스니커즈</div>
+    <div class="c-meta">♡ 2</div></a>
+  </div><div class="card" data-g="UNISEX" data-c1="SHOES" data-c2="SNEAKERS" data-c3="LOW_SNEAKERS" style="--o-n:-17908;--o-l:-1179;--o-pa:179;--o-pd:-179;--o-r:-104" >
+    <a href="product.html"><div class="im " style="background:#D8C3A5"><img src="https://images.unsplash.com/photo-1788029011405-b7e732ed6b44?auto=format&fit=crop&q=75&w=600&h=800" alt="스웨이드 로우탑 스니커즈" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk5"><label for="lk5" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">MONO SHOES</div><div class="c-name">스웨이드 로우탑 스니커즈</div>
     <div class="c-price"><b class="rate">10%</b><b>179,000</b><s>199,000</s></div>
-    <div class="c-meta">★ 4.0 (1) · ♡ 1</div>
-  </a></div></section>
-    <section class="sec"><h2>BEST <small>찜 수 순 (상품 집계)</small></h2><div class="grid g5"><a class="card" data-rank="1" href="product.html">
-    <div class="ph " style="background:#000000;color:#ffffff99"><span>블랙</span></div>
-    <div class="c-brand">ATELIER NOON</div>
-    <div class="c-name">울 캐시미어 핸드메이드 코트</div>
+    <div class="c-meta">★ 4.0 (1) · ♡ 1</div></a>
+  </div></div></section>
+    <section class="sec best"><h2>BEST <small>찜 수 순 (상품 집계)</small></h2><div class="tabs-r"><label for="bt-all" class="chip">전체</label><label for="bt-CLOTHING" class="chip">의류</label><label for="bt-SHOES" class="chip">신발</label><label for="bt-BAG" class="chip">가방</label></div><div class="grid g5"><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="COAT" style="--o-n:-17882;--o-l:-2398;--o-pa:398;--o-pd:-398;--o-r:-105" data-rank="1">
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=600&h=800" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk6"><label for="lk6" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 캐시미어 핸드메이드 코트</div>
     <div class="c-price"><b class="rate">20%</b><b>398,000</b><s>498,000</s></div>
-    <div class="c-meta"><span class="tag">단독</span>★ 5.0 (1) · ♡ 2</div>
-  </a><a class="card" data-rank="2" href="product.html">
-    <div class="ph " style="background:#8C8C8C;color:#00000066"><span>차콜</span></div>
-    <div class="c-brand">ATELIER NOON</div>
-    <div class="c-name">울 블렌드 테일러드 재킷</div>
+    <div class="c-meta"><span class="tag">단독</span>★ 5.0 (1) · ♡ 2</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="JACKET" style="--o-n:-17898;--o-l:-2259;--o-pa:259;--o-pd:-259;--o-r:-105" data-rank="2">
+    <a href="product.html"><div class="im " style="background:#8C8C8C"><img src="https://images.unsplash.com/photo-1616065297556-f05bc00c9a3e?auto=format&fit=crop&q=75&w=600&h=800" alt="울 블렌드 테일러드 재킷" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk7"><label for="lk7" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 블렌드 테일러드 재킷</div>
     <div class="c-price"><b class="rate">10%</b><b>259,000</b><s>289,000</s></div>
-    <div class="c-meta">★ 5.0 (1) · ♡ 2</div>
-  </a><a class="card" data-rank="3" href="product.html">
-    <div class="ph " style="background:#000000;color:#ffffff99"><span>블랙</span></div>
-    <div class="c-brand">TREAD LAB</div>
-    <div class="c-name">첼시 앵클부츠</div>
+    <div class="c-meta">★ 5.0 (1) · ♡ 2</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="SHOES" data-c2="BOOTS" data-c3="ANKLE_BOOTS" style="--o-n:-17908;--o-l:-2239;--o-pa:239;--o-pd:-239;--o-r:0" data-rank="3">
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1788478963160-1c38139e2932?auto=format&fit=crop&q=75&w=600&h=800" alt="첼시 앵클부츠" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk8"><label for="lk8" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">TREAD LAB</div><div class="c-name">첼시 앵클부츠</div>
     <div class="c-price"><b class="rate">11%</b><b>239,000</b><s>269,000</s></div>
-    <div class="c-meta"> · ♡ 2</div>
-  </a><a class="card" data-rank="4" href="product.html">
-    <div class="ph " style="background:#000000;color:#ffffff99"><span>블랙</span></div>
-    <div class="c-brand">HARU BAG</div>
-    <div class="c-name">카프스킨 미니 숄더백</div>
+    <div class="c-meta">♡ 2</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="BAG" data-c2="SHOULDER_BAG" data-c3="MINI_SHOULDER" style="--o-n:-17908;--o-l:-2219;--o-pa:219;--o-pd:-219;--o-r:0" data-rank="4">
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1705909237050-7a7625b47fac?auto=format&fit=crop&q=75&w=600&h=800" alt="카프스킨 미니 숄더백" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk9"><label for="lk9" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">HARU BAG</div><div class="c-name">카프스킨 미니 숄더백</div>
     <div class="c-price"><b class="rate">15%</b><b>219,000</b><s>259,000</s></div>
-    <div class="c-meta"> · ♡ 2</div>
-  </a><a class="card" data-rank="5" href="product.html">
-    <div class="ph " style="background:#1F2A44;color:#ffffff99"><span>딥 네이비</span></div>
-    <div class="c-brand">SORA STUDIO</div>
-    <div class="c-name">셔링 미디 원피스</div>
+    <div class="c-meta">♡ 2</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="DRESS" data-c3="MIDI_DRESS" style="--o-n:-17890;--o-l:-2169;--o-pa:169;--o-pd:-169;--o-r:-105" data-rank="5">
+    <a href="product.html"><div class="im " style="background:#1F2A44"><img src="https://images.unsplash.com/photo-1790502041531-5ee783ba1344?auto=format&fit=crop&q=75&w=600&h=800" alt="셔링 미디 원피스" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk10"><label for="lk10" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">SORA STUDIO</div><div class="c-name">셔링 미디 원피스</div>
     <div class="c-price"><b class="rate">15%</b><b>169,000</b><s>199,000</s></div>
-    <div class="c-meta">★ 5.0 (1) · ♡ 2</div>
-  </a></div></section>
-    <section class="sec"><h2>BRANDS <small>브랜드 찜 수 순</small></h2><div class="brands"><a href="brand.html" class="brand-tile"><b>ATELIER NOON</b><span>아뜰리에 눈</span><em>♡ 5</em></a><a href="brand.html" class="brand-tile"><b>MONO SHOES</b><span>모노 슈즈</span><em>♡ 3</em></a><a href="brand.html" class="brand-tile"><b>HARU BAG</b><span>하루 백</span><em>♡ 2</em></a><a href="brand.html" class="brand-tile"><b>SORA STUDIO</b><span>소라 스튜디오</span><em>♡ 2</em></a><a href="brand.html" class="brand-tile"><b>TREAD LAB</b><span>트레드 랩</span><em>♡ 2</em></a><a href="brand.html" class="brand-tile"><b>MAISON PORI</b><span>메종 포리</span><em>♡ 2</em></a></div></section>
+    <div class="c-meta">★ 5.0 (1) · ♡ 2</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="BAG" data-c2="SHOULDER_BAG" data-c3="MINI_SHOULDER" style="--o-n:-17915;--o-l:-1289;--o-pa:289;--o-pd:-289;--o-r:0" data-rank="6">
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1677182820164-98dab74d6fa7?auto=format&fit=crop&q=75&w=600&h=800" alt="퀼팅 체인 숄더백" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk11"><label for="lk11" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">HARU BAG</div><div class="c-name">퀼팅 체인 숄더백</div>
+    <div class="c-price"><b class="rate">12%</b><b>289,000</b><s>329,000</s></div>
+    <div class="c-meta">♡ 1</div></a>
+  </div><div class="card" data-g="MEN" data-c1="SHOES" data-c2="BOOTS" data-c3="ANKLE_BOOTS" style="--o-n:-17908;--o-l:-1269;--o-pa:269;--o-pd:-269;--o-r:-105" data-rank="7">
+    <a href="product.html"><div class="im " style="background:#7A5236"><img src="https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&q=75&w=600&h=800" alt="레이스업 워커 부츠" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk12"><label for="lk12" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">TREAD LAB</div><div class="c-name">레이스업 워커 부츠</div>
+    <div class="c-price"><b class="rate">10%</b><b>269,000</b><s>299,000</s></div>
+    <div class="c-meta">★ 5.0 (1) · ♡ 1</div></a>
+  </div><div class="card" data-g="UNISEX" data-c1="SHOES" data-c2="SNEAKERS" data-c3="LOW_SNEAKERS" style="--o-n:-17908;--o-l:-1179;--o-pa:179;--o-pd:-179;--o-r:-104" data-rank="8">
+    <a href="product.html"><div class="im " style="background:#D8C3A5"><img src="https://images.unsplash.com/photo-1788029011405-b7e732ed6b44?auto=format&fit=crop&q=75&w=600&h=800" alt="스웨이드 로우탑 스니커즈" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk13"><label for="lk13" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">MONO SHOES</div><div class="c-name">스웨이드 로우탑 스니커즈</div>
+    <div class="c-price"><b class="rate">10%</b><b>179,000</b><s>199,000</s></div>
+    <div class="c-meta">★ 4.0 (1) · ♡ 1</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="BAG" data-c2="TOTE_BAG" data-c3="LEATHER_TOTE" style="--o-n:-17920;--o-l:-1159;--o-pa:159;--o-pd:-159;--o-r:-105" data-rank="9">
+    <a href="product.html"><div class="im " style="background:#7A5236"><img src="https://images.unsplash.com/photo-1624687943971-e86af76d57de?auto=format&fit=crop&q=75&w=600&h=800" alt="소프트 레더 토트백" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk14"><label for="lk14" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">MAISON PORI</div><div class="c-name">소프트 레더 토트백</div>
+    <div class="c-price"><b class="rate">16%</b><b>159,000</b><s>189,000</s></div>
+    <div class="c-meta">★ 5.0 (1) · ♡ 1</div></a>
+  </div><div class="card" data-g="UNISEX" data-c1="SHOES" data-c2="SNEAKERS" data-c3="LOW_SNEAKERS" style="--o-n:-17894;--o-l:-169;--o-pa:169;--o-pd:-169;--o-r:-104" data-rank="10">
+    <a href="product.html"><div class="im " style="background:#FFFFFF"><img src="https://images.unsplash.com/photo-1780824947013-dc7e01284025?auto=format&fit=crop&q=75&w=600&h=800" alt="레더 로우탑 스니커즈" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk15"><label for="lk15" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">MONO SHOES</div><div class="c-name">레더 로우탑 스니커즈</div>
+    <div class="c-price"><b class="rate">11%</b><b>169,000</b><s>189,000</s></div>
+    <div class="c-meta">★ 4.0 (1)</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="BOTTOM" data-c3="SLACKS" style="--o-n:-17890;--o-l:-139;--o-pa:139;--o-pd:-139;--o-r:-104" data-rank="11">
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1789110853687-71692f0e86be?auto=format&fit=crop&q=75&w=600&h=800" alt="와이드 울 슬랙스" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk16"><label for="lk16" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">SORA STUDIO</div><div class="c-name">와이드 울 슬랙스</div>
+    <div class="c-price"><b class="rate">13%</b><b>139,000</b><s>159,000</s></div>
+    <div class="c-meta">★ 4.0 (1)</div></a>
+  </div><div class="card" data-g="MEN" data-c1="CLOTHING" data-c2="BOTTOM" data-c3="SLACKS" style="--o-n:-17902;--o-l:-129;--o-pa:129;--o-pd:-129;--o-r:-104" data-rank="12">
+    <a href="product.html"><div class="im " style="background:#7D7A4F"><img src="https://images.unsplash.com/photo-1780396378407-07411c56389c?auto=format&fit=crop&q=75&w=600&h=800" alt="세미 와이드 슬랙스" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk17"><label for="lk17" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">SORA STUDIO</div><div class="c-name">세미 와이드 슬랙스</div>
+    <div class="c-price"><b class="rate">13%</b><b>129,000</b><s>149,000</s></div>
+    <div class="c-meta">★ 4.0 (1)</div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="TOP" data-c3="KNIT" style="--o-n:-17882;--o-l:-99;--o-pa:99;--o-pd:-99;--o-r:-105" data-rank="13">
+    <a href="product.html"><div class="im " style="background:#F4EFE3"><img src="https://images.unsplash.com/photo-1773747310674-b42a55d72003?auto=format&fit=crop&q=75&w=600&h=800" alt="라운드넥 울 니트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk18"><label for="lk18" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">라운드넥 울 니트</div>
+    <div class="c-price"><b class="rate">23%</b><b>99,000</b><s>129,000</s></div>
+    <div class="c-meta">★ 5.0 (1)</div></a>
+  </div><div class="card" data-g="UNISEX" data-c1="CLOTHING" data-c2="TOP" data-c3="SHIRT" style="--o-n:-17898;--o-l:-79;--o-pa:79;--o-pd:-79;--o-r:-103" data-rank="14">
+    <a href="product.html"><div class="im " style="background:#FFFFFF"><img src="https://images.unsplash.com/photo-1556630184-066f7ac4e15f?auto=format&fit=crop&q=75&w=600&h=800" alt="코튼 오버핏 셔츠" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk19"><label for="lk19" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">코튼 오버핏 셔츠</div>
+    <div class="c-price"><b class="rate">11%</b><b>79,000</b><s>89,000</s></div>
+    <div class="c-meta">★ 3.0 (1)</div></a>
+  </div></div></section>
+    <section class="sec"><h2>BRANDS <small>브랜드 찜 수 순</small></h2><div class="brands"><div class="brand-tile"><a href="brand.html"><b>ATELIER NOON</b><span>아뜰리에 눈</span></a><input type="checkbox" class="tg" id="lk20"><label for="lk20" class="like " title="찜"><i></i><span>5</span></label></div><div class="brand-tile"><a href="brand.html"><b>MONO SHOES</b><span>모노 슈즈</span></a><input type="checkbox" class="tg" id="lk21"><label for="lk21" class="like " title="찜"><i></i><span>3</span></label></div><div class="brand-tile"><a href="brand.html"><b>HARU BAG</b><span>하루 백</span></a><input type="checkbox" class="tg" id="lk22"><label for="lk22" class="like " title="찜"><i></i><span>2</span></label></div><div class="brand-tile"><a href="brand.html"><b>SORA STUDIO</b><span>소라 스튜디오</span></a><input type="checkbox" class="tg" id="lk23"><label for="lk23" class="like " title="찜"><i></i><span>2</span></label></div><div class="brand-tile"><a href="brand.html"><b>TREAD LAB</b><span>트레드 랩</span></a><input type="checkbox" class="tg" id="lk24"><label for="lk24" class="like " title="찜"><i></i><span>2</span></label></div><div class="brand-tile"><a href="brand.html"><b>MAISON PORI</b><span>메종 포리</span></a><input type="checkbox" class="tg" id="lk25"><label for="lk25" class="like " title="찜"><i></i><span>2</span></label></div></div></section>
   </div></main>
 <footer class="ft"><div class="wrap">
-  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>product</code> <code>product_stat</code> <code>product_color</code> <code>product_std_color</code> <code>brand</code></div>
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>product</code> <code>product_stat</code> <code>product_category</code> <code>product_color</code> <code>brand</code></div>
+  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Navid Abedi, Amir Asghari, Samanta Sokolova, Ugluk Potroshitel, Yves Cedric Schulze, Zac Wolff, Lachlan Rennie, Maxim Tolchinskiy, Adele Shafiee, Olga Zhuravleva, Mobina Ghazazani, McFollis, Jordan Hou, engin akyurt, Rodrigo Rodrigues, Yuliia Pakhomova, Vanessa Rauer (Unsplash License)</p>
   <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
 </div></footer>
 </body></html>
