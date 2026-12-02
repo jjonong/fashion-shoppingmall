@@ -63,6 +63,10 @@ DROP TABLE IF EXISTS product_detail;
 DROP TABLE IF EXISTS product;
 DROP TABLE IF EXISTS shipping_extra_zipcode;
 DROP TABLE IF EXISTS brand_shipping_policy;
+DROP TABLE IF EXISTS brand_user_access_log;
+DROP TABLE IF EXISTS brand_user_brand;
+DROP TABLE IF EXISTS brand_user_login;
+DROP TABLE IF EXISTS brand_user;
 DROP TABLE IF EXISTS brand_like;
 DROP TABLE IF EXISTS brand_status_history;
 DROP TABLE IF EXISTS brand;
@@ -548,6 +552,7 @@ CREATE TABLE brand (
   UNIQUE KEY uk_brand_name_en (brand_name_en),
   KEY ix_brand_status (status),
   KEY ix_brand_seller (seller_id),
+  UNIQUE KEY uk_brand_seller (brand_id, seller_id),
   CONSTRAINT ck_brand_brand_type_in CHECK (brand_type IN ('DESIGNER', 'OWN', 'IMPORT')),
   CONSTRAINT ck_brand_status_in CHECK (status IN ('ACTIVE', 'PAUSED', 'CLOSED')),
   CONSTRAINT ck_brand_like_count CHECK (like_count >= 0)
@@ -584,6 +589,83 @@ CREATE TABLE brand_like (
   KEY ix_brand_like_member (member_id, created_at),
   KEY ix_brand_like_brand (brand_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 찜';
+
+-- 브랜드 관리자
+CREATE TABLE brand_user (
+  brand_user_id varchar(20) NOT NULL COMMENT '브랜드 관리자 아이디',
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  password_hash varchar(255) NULL COMMENT '비밀번호(해시)',
+  brand_user_name varchar(50) NOT NULL COMMENT '브랜드 관리자 이름',
+  email varchar(100) NOT NULL COMMENT '이메일',
+  brand_user_phone_enc varchar(255) NULL COMMENT '브랜드 관리자 휴대폰 번호(암호화)',
+  brand_user_phone_hash char(64) NULL COMMENT '브랜드 관리자 휴대폰 번호 검색값',
+  role_type varchar(20) NOT NULL DEFAULT 'STAFF' COMMENT '권한 유형',
+  status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
+  retired_at datetime NULL COMMENT '퇴사일시',
+  password_changed_at datetime NOT NULL COMMENT '비밀번호 변경일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (brand_user_id),
+  KEY ix_brand_user_seller (seller_id),
+  UNIQUE KEY uk_brand_user_email (email),
+  KEY ix_brand_user_phone_hash (brand_user_phone_hash),
+  UNIQUE KEY uk_brand_user_seller (brand_user_id, seller_id),
+  CONSTRAINT ck_brand_user_password_hash CHECK (status = 'RETIRED' OR (password_hash IS NOT NULL AND brand_user_phone_enc IS NOT NULL)),
+  CONSTRAINT ck_brand_user_role_type_in CHECK (role_type IN ('MASTER', 'STAFF')),
+  CONSTRAINT ck_brand_user_status_in CHECK (status IN ('ACTIVE', 'SUSPENDED', 'RETIRED')),
+  CONSTRAINT ck_brand_user_retired_at CHECK ((status = 'RETIRED') = (retired_at IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 관리자';
+
+-- 브랜드 관리자 로그인 상태
+CREATE TABLE brand_user_login (
+  brand_user_id varchar(20) NOT NULL COMMENT '브랜드 관리자 아이디',
+  last_login_at datetime NULL COMMENT '마지막 로그인일시',
+  login_fail_count tinyint NOT NULL DEFAULT 0 COMMENT '연속 로그인 실패 횟수',
+  locked_until datetime NULL COMMENT '로그인 잠금 해제일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (brand_user_id),
+  KEY ix_brand_user_login_last (last_login_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 관리자 로그인 상태';
+
+-- 브랜드 관리자 담당 브랜드
+CREATE TABLE brand_user_brand (
+  brand_user_id varchar(20) NOT NULL COMMENT '브랜드 관리자 아이디',
+  brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (brand_user_id, brand_id),
+  KEY ix_brand_user_brand_user (brand_user_id, seller_id),
+  KEY ix_brand_user_brand_brand (brand_id, seller_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 관리자 담당 브랜드';
+
+-- 브랜드 관리자 접속 기록
+CREATE TABLE brand_user_access_log (
+  brand_user_id varchar(20) NOT NULL COMMENT '브랜드 관리자 아이디',
+  log_no int NOT NULL COMMENT '기록 번호',
+  access_type varchar(20) NOT NULL COMMENT '수행 업무 유형',
+  order_no varchar(20) NULL COMMENT '주문 번호',
+  access_detail varchar(500) NULL COMMENT '수행 내용',
+  ip_address varchar(45) NOT NULL COMMENT '접속 IP',
+  user_agent varchar(500) NULL COMMENT '접속 환경',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (brand_user_id, log_no),
+  KEY ix_brand_user_access_log_order (order_no),
+  KEY ix_brand_user_access_log_created (created_at),
+  KEY ix_brand_user_access_log_type (access_type, created_at),
+  CONSTRAINT ck_brand_user_access_log_access_type_in CHECK (access_type IN ('LOGIN', 'LOGIN_FAIL', 'VIEW', 'DOWNLOAD', 'UPDATE')),
+  CONSTRAINT ck_brand_user_access_log_access_detail CHECK (access_type <> 'DOWNLOAD' OR access_detail IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 관리자 접속 기록';
 
 -- 브랜드 배송 정책
 CREATE TABLE brand_shipping_policy (
@@ -1863,6 +1945,12 @@ ALTER TABLE brand_status_history ADD CONSTRAINT fk_brand_status_history_brand FO
 ALTER TABLE brand_like ADD CONSTRAINT fk_brand_like_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE brand_like ADD CONSTRAINT fk_brand_like_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
 ALTER TABLE seller_status_history ADD CONSTRAINT fk_seller_status_history_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id) ON DELETE CASCADE;
+ALTER TABLE brand_user ADD CONSTRAINT fk_brand_user_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id);
+ALTER TABLE brand_user_login ADD CONSTRAINT fk_brand_user_login_brand_user FOREIGN KEY (brand_user_id) REFERENCES brand_user (brand_user_id) ON DELETE CASCADE;
+ALTER TABLE brand_user_brand ADD CONSTRAINT fk_brand_user_brand_brand_user FOREIGN KEY (brand_user_id, seller_id) REFERENCES brand_user (brand_user_id, seller_id) ON DELETE CASCADE;
+ALTER TABLE brand_user_brand ADD CONSTRAINT fk_brand_user_brand_brand FOREIGN KEY (brand_id, seller_id) REFERENCES brand (brand_id, seller_id);
+ALTER TABLE brand_user_access_log ADD CONSTRAINT fk_brand_user_access_log_brand_user FOREIGN KEY (brand_user_id) REFERENCES brand_user (brand_user_id);
+ALTER TABLE brand_user_access_log ADD CONSTRAINT fk_brand_user_access_log_orders FOREIGN KEY (order_no) REFERENCES orders (order_no);
 ALTER TABLE brand_shipping_policy ADD CONSTRAINT fk_brand_shipping_policy_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
 ALTER TABLE product ADD CONSTRAINT fk_product_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id);
 ALTER TABLE product ADD CONSTRAINT fk_product_product_category FOREIGN KEY (category_code) REFERENCES product_category (category_code);
