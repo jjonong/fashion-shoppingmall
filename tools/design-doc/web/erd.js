@@ -557,6 +557,7 @@
       const pts = ptsOf(path.getAttribute('d'));
       if (pts.length < 4) return;
       e._path = path;
+      e._d0 = path.getAttribute('d');
       e._pts = [pts[0], pts[1], pts[pts.length - 2], pts[pts.length - 1]];
       // 선의 시작점이 어느 테이블 쪽인지 (Graphviz가 방향을 뒤집어 그리는 경우 대비)
       const ca = center(na), cb = center(nb);
@@ -586,9 +587,16 @@
       e.setAttribute('transform', `translate(${s[0]} ${s[1]})`);
       return;
     }
-    const [p0, p1, p2, p3] = e._pts;
-    const f = (p, o) => `${(p[0] + o[0]).toFixed(1)},${(p[1] + o[1]).toFixed(1)}`;
-    e._path.setAttribute('d', `M${f(p0, s)}C${f(p1, s)} ${f(p2, t)} ${f(p3, t)}`);
+    // 처음 배치면 원래(레인을 나눈) 직각 선, 옮긴 뒤에는 직각 선을 다시 계산 (가로 → 세로 → 가로, 거꾸로면 바깥으로 돌아감)
+    if (!s[0] && !s[1] && !t[0] && !t[1]) {
+      e._path.setAttribute('d', e._d0);
+    } else {
+      const A = [e._pts[0][0] + s[0], e._pts[0][1] + s[1]], B = [e._pts[3][0] + t[0], e._pts[3][1] + t[1]];
+      const P = B[0] - A[0] > 24
+        ? [A, [(A[0] + B[0]) / 2, A[1]], [(A[0] + B[0]) / 2, B[1]], B]
+        : [A, [A[0] + 12, A[1]], [A[0] + 12, (A[1] + B[1]) / 2], [B[0] - 12, (A[1] + B[1]) / 2], [B[0] - 12, B[1]], B];
+      e._path.setAttribute('d', 'M' + P.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L'));
+    }
     e._parts.forEach(({ el, end }) => { const o = end === 's' ? s : t; el.setAttribute('transform', `translate(${o[0]} ${o[1]})`); });
   }
   // 옮긴 테이블이 그림 밖으로 나가면 viewBox를 넓혀 잘리지 않게

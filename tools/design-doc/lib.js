@@ -99,6 +99,132 @@ function pill(svg) {
       return `<g id="${id}" class="node">${body}${border}</g>`;
     });
 }
+// ---------- 직각 관계선 (사용자 요청 2026-12-02: 선이 겹치지 않게, 직선과 직각으로만) ----------
+// Graphviz(dot, 좌→우)가 정한 테이블 위치는 그대로 두고, 곡선 관계선을 가로·세로 선분으로 다시 그린다.
+// - 테이블을 x 범위로 묶어 열을 만들고, 세로 선분은 열 사이 빈 칸(통로)에만 둔다
+// - 같은 통로에서 세로 구간이 겹치는 선은 서로 다른 레인(x)에 놓아 겹치지 않게 한다(같은 시작점에서 갈라지는 선은 한 줄기를 공유)
+// - 두 열 이상 건너가는 선은 Graphviz 곡선이 중간 열을 지나는 높이(테이블 사이 빈 곳)를 따라 계단식으로
+// - 같은 열이거나 거꾸로 가는 선(자기 참조 등)은 열 바깥 통로로 돌아간다
+// - 끝 모양(까마귀발·세로줄·동그라미)은 Graphviz 화살표 대신 가로 방향으로 직접 그린다(끝이 비스듬해지지 않게)
+function ortho(svg) {
+  const nums = (s) => (s.match(/-?[\d.]+(?:e-?\d+)?/g) || []).map(Number);
+  const nodes = {};
+  svg.replace(/<g id="[^"]*" class="node">\s*<title>([^<]+)<\/title>([\s\S]*?)<\/g>/g, (m, name, body) => {
+    const xs = [], ys = [];
+    body.replace(/points="([^"]+)"/g, (mm, p) => { const v = nums(p); for (let i = 0; i < v.length; i += 2) { xs.push(v[i]); ys.push(v[i + 1]); } });
+    body.replace(/<rect[^>]*?x="([-\d.]+)" y="([-\d.]+)" width="([\d.]+)" height="([\d.]+)"/g, (mm, x, y, w, h) => { xs.push(+x, +x + +w); ys.push(+y, +y + +h); });
+    if (xs.length) nodes[name] = { x1: Math.min(...xs), x2: Math.max(...xs), y1: Math.min(...ys), y2: Math.max(...ys) };
+    return m;
+  });
+  const names = Object.keys(nodes);
+  if (!names.length) return svg;
+  // 열: x 범위가 겹치는 테이블끼리
+  const cols = [];
+  names.map((n) => nodes[n]).sort((a, b) => a.x1 - b.x1).forEach((b) => {
+    const c = cols[cols.length - 1];
+    if (c && b.x1 <= c.x2 + 1) c.x2 = Math.max(c.x2, b.x2); else cols.push({ x1: b.x1, x2: b.x2 });
+  });
+  names.forEach((n) => { const b = nodes[n]; b.col = cols.findIndex((c) => b.x1 >= c.x1 - 0.5 && b.x2 <= c.x2 + 0.5); });
+  const M = 12; // 끝 모양이 들어갈 여유
+  const gapOf = (i) => (i < 0 ? { g1: cols[0].x1 - 40, g2: cols[0].x1 - M } : i >= cols.length - 1 ? { g1: cols[cols.length - 1].x2 + M, g2: cols[cols.length - 1].x2 + 40 } : { g1: cols[i].x2 + M, g2: cols[i + 1].x1 - M });
+  const edges = [];
+  svg.replace(/<g id="([^"]*)" class="edge([^"]*)">\s*<title>([^<]+)<\/title>\s*<path[^>]*? d="([^"]+)"/g, (m, id, cls, title, d) => {
+    const [ta, tb] = title.replace(/&#45;&gt;/g, '->').split('->').map((s) => s.split(':')[0].trim());
+    const v = nums(d), pts = [];
+    for (let i = 0; i < v.length; i += 2) pts.push([v[i], v[i + 1]]);
+    if (!nodes[ta] || !nodes[tb] || pts.length < 2) return m;
+    const near = (p, b) => Math.hypot(Math.max(b.x1 - p[0], 0, p[0] - b.x2), Math.max(b.y1 - p[1], 0, p[1] - b.y2));
+    const a = pts[0], z = pts[pts.length - 1];
+    const swap = near(a, nodes[tb]) + near(z, nodes[ta]) < near(a, nodes[ta]) + near(z, nodes[tb]);
+    const mk = (cls.replace(/&#45;/g, '-').match(/mk-(\w+)-(\w+)/) || []).slice(1);
+    // 베지어 표본(중간 열을 지나는 높이 찾기)
+    const smp = [];
+    for (let i = 0; i + 3 < pts.length; i += 3) for (let t = 0; t <= 1.0001; t += 0.05) {
+      const u = 1 - t, P = [0, 1].map((k) => u * u * u * pts[i][k] + 3 * u * u * t * pts[i + 1][k] + 3 * u * t * t * pts[i + 2][k] + t * t * t * pts[i + 3][k]);
+      smp.push(P);
+    }
+    const yAt = (x) => smp.reduce((best, p) => (Math.abs(p[0] - x) < Math.abs(best[0] - x) ? p : best), smp[0] || a)[1];
+    const s = swap ? nodes[tb] : nodes[ta], t = swap ? nodes[ta] : nodes[tb];
+    edges.push({ id, a, z, s, t, same: s === t, yAt, mk: swap ? [mk[1], mk[0]] : mk, ka: `${a[0].toFixed(1)},${a[1].toFixed(1)}`, kz: `${z[0].toFixed(1)},${z[1].toFixed(1)}` });
+    return m;
+  });
+  // 세로 선분 계획
+  const vsegs = []; // { gap, y1, y2, key, e, i }
+  edges.forEach((e) => {
+    const sc = e.s.col, tc = e.t.col;
+    e.v = [];
+    if (!e.same && tc > sc) {
+      let y = e.a[1];
+      for (let g = sc; g < tc; g++) {
+        const ny = g === tc - 1 ? e.z[1] : e.yAt((cols[g + 1].x1 + cols[g + 1].x2) / 2);
+        e.v.push({ gap: g, y1: y, y2: ny });
+        y = ny;
+      }
+    } else {
+      // 열 바깥으로 돌아가기: 출발 열 오른쪽 통로 → 빈 가로 줄 → 도착 열 왼쪽 통로
+      const colNodes = (c) => Object.values(nodes).filter((b) => b.col === c);
+      let yr;
+      if (e.same) yr = e.s.y1 - 10;
+      else if (sc === tc) {
+        const tn = e.t;
+        if (e.s.y2 <= tn.y1) { const above = colNodes(tc).filter((b) => b.y2 <= tn.y1 + 0.5 && b !== tn); yr = ((above.length ? Math.max(...above.map((b) => b.y2)) : tn.y1 - 20) + tn.y1) / 2; }
+        else { const below = colNodes(tc).filter((b) => b.y1 >= tn.y2 - 0.5 && b !== tn); yr = (tn.y2 + (below.length ? Math.min(...below.map((b) => b.y1)) : tn.y2 + 20)) / 2; }
+      } else yr = Math.min(...Object.values(nodes).filter((b) => b.col >= tc && b.col <= sc).map((b) => b.y1)) - 10;
+      e.v.push({ gap: sc, y1: e.a[1], y2: yr }, { gap: tc - 1, y1: yr, y2: e.z[1] });
+    }
+    // 같은 시작점의 첫 선분, 같은 도착점의 마지막 선분은 한 줄기로 합친다(나란히 겹치지 않게)
+    e.v.forEach((v, i) => vsegs.push(Object.assign(v, { keys: [...(i === 0 ? ['s' + e.ka] : []), ...(i === e.v.length - 1 ? ['z' + e.kz] : []), e.id + '#' + i] })));
+  });
+  // 레인 배정: 통로마다 세로 구간이 겹치면 다른 레인(같은 시작점의 첫 선분은 같은 레인을 공유)
+  const byGap = {};
+  vsegs.forEach((v) => (byGap[v.gap] = byGap[v.gap] || []).push(v));
+  Object.entries(byGap).forEach(([g, list]) => {
+    // 열쇠(시작점·도착점)를 공유하는 선분끼리 한 무리(union-find), 무리마다 레인 하나
+    const par = list.map((_, i) => i);
+    const find = (i) => (par[i] === i ? i : (par[i] = find(par[i])));
+    const owner = {};
+    list.forEach((v, i) => v.keys.forEach((k) => { if (owner[k] === undefined) owner[k] = i; else par[find(i)] = find(owner[k]); }));
+    const grp = {};
+    list.forEach((v, i) => { const r = find(i); (grp[r] = grp[r] || { lo: Infinity, hi: -Infinity, segs: [] }).segs.push(v); grp[r].lo = Math.min(grp[r].lo, v.y1, v.y2) - 3; grp[r].hi = Math.max(grp[r].hi, v.y1, v.y2) + 3; });
+    const lanes = []; // 레인마다 차지한 세로 구간
+    Object.values(grp).sort((p, q) => p.lo - q.lo).forEach((G) => {
+      let li = lanes.findIndex((spans) => spans.every(([a, b]) => G.hi < a || G.lo > b));
+      if (li < 0) { lanes.push([]); li = lanes.length - 1; }
+      lanes[li].push([G.lo, G.hi]);
+      G.segs.forEach((v) => (v.lane = li));
+    });
+    const { g1, g2 } = gapOf(+g);
+    const n = lanes.length;
+    // 바깥 통로는 레인 수만큼 넓힘
+    list.forEach((v) => {
+      const left = +g < 0, right = +g >= cols.length - 1;
+      v.x = left ? g2 - 6 * (v.lane + 1) : right ? g1 + 6 * (v.lane + 1) : g1 + ((g2 - g1) * (v.lane + 1)) / (n + 1);
+    });
+  });
+  // 끝 모양: P에서 선 쪽으로 dir(+1 오른쪽, -1 왼쪽)
+  const C = '#555555';
+  const tee = (P, dir, o) => `<path fill="none" stroke="${C}" stroke-width="0.9" d="M${(P[0] + dir * o).toFixed(1)},${(P[1] - 4).toFixed(1)} L${(P[0] + dir * o).toFixed(1)},${(P[1] + 4).toFixed(1)}"/>`;
+  const odot = (P, dir, o) => `<ellipse fill="#ffffff" stroke="${C}" stroke-width="0.9" cx="${(P[0] + dir * o).toFixed(1)}" cy="${P[1].toFixed(1)}" rx="2.6" ry="2.6"/>`;
+  const crow = (P, dir) => `<path fill="none" stroke="${C}" stroke-width="0.9" d="M${P[0].toFixed(1)},${(P[1] - 4.5).toFixed(1)} L${(P[0] + dir * 7).toFixed(1)},${P[1].toFixed(1)} L${P[0].toFixed(1)},${(P[1] + 4.5).toFixed(1)}"/>`;
+  const marker = (type, P, dir) => ({
+    teetee: tee(P, dir, 3) + tee(P, dir, 6),
+    teeodot: tee(P, dir, 3) + odot(P, dir, 8.6),
+    crowodot: crow(P, dir) + odot(P, dir, 10.6),
+  }[type] || '');
+  const byId = Object.fromEntries(edges.map((e) => [e.id, e]));
+  return svg.replace(/(<g id="([^"]*)" class="edge[^"]*">\s*<title>[^<]+<\/title>\s*)<path([^>]*?) d="[^"]+"\s*\/>([\s\S]*?)<\/g>/g, (m, head, id, attrs, rest) => {
+    const e = byId[id];
+    if (!e) return m;
+    const P = [e.a];
+    let y = e.a[1];
+    e.v.forEach((v) => { P.push([v.x, y]); P.push([v.x, v.y2]); y = v.y2; });
+    P.push([e.z[0], y]);
+    const dd = 'M' + P.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' L');
+    // Graphviz 화살표(없음으로 그려 빈 요소)는 버리고 끝 모양을 직접
+    return `${head}<path${attrs} d="${dd}"/>${marker(e.mk[0], e.a, 1)}${marker(e.mk[1], e.z, -1)}</g>`;
+  });
+}
+
 function erDot(ctx, tables, { hideAudit = false, leftOf = null } = {}) {
   const { tableMap, refs, fieldOf, compositePk, baseType, keyFields, keyMark } = ctx;
   const inner = new Set(tables);
@@ -106,7 +232,7 @@ function erDot(ctx, tables, { hideAudit = false, leftOf = null } = {}) {
   const ext = [...new Set(rels.filter((r) => !inner.has(r.parent)).map((r) => r.parent))];
   const F = 'Malgun Gothic';
   let dot = `digraph G {
-  graph [rankdir=LR, nodesep=0.28, ranksep=0.75, splines=spline, bgcolor="transparent", fontname="${F}", pad=0.1];
+  graph [rankdir=LR, nodesep=0.28, ranksep=1.0, splines=spline, bgcolor="transparent", fontname="${F}", pad=0.1];
   node [shape=plain, fontname="${F}", fontsize=10];
   edge [color="#555555", penwidth=0.9, arrowsize=0.7, dir=both];\n`;
   // 제목줄 논리명 뒤 보정 (wide보다 작게: 물리명과 겹치지 않을 만큼만, 남는 폭은 물리명 뒤에)
@@ -130,9 +256,11 @@ function erDot(ctx, tables, { hideAudit = false, leftOf = null } = {}) {
     `<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="2" CELLPADDING="0">${head}` +
     `<TR><TD><TABLE BORDER="1" COLOR="#DDDDDD" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6">${rows}</TABLE></TD></TR></TABLE>`;
   const nodeDot = {};
+  const ports = {}; // 그림에 보이는 컬럼(포트). 없는 컬럼을 가리키는 선은 첫 키 컬럼에 붙인다
   for (const name of inner) {
     const t = tableMap[name];
     const kf = keyFields(t);
+    ports[name] = kf.map((f) => f.name);
     const others = t.fields.length - kf.length;
     let rows = kf.map((f, i) => row(f.name, f.name, baseType(f), keyMark(t, f).replace(/, /g, ' '), { b: keyMark(t, f).includes('PK'), bg: zebra(i), lg: logicalOf(f.note) })).join('');
     if (others > 0) rows += `<TR><TD COLSPAN="4" ALIGN="LEFT" BGCOLOR="${zebra(kf.length)}"><FONT POINT-SIZE="8" COLOR="#9a9a9a">+ ${others}개 컬럼 더 있음</FONT></TD></TR>`;
@@ -142,6 +270,7 @@ function erDot(ctx, tables, { hideAudit = false, leftOf = null } = {}) {
   for (const name of ext) {
     const t = tableMap[name];
     const pk = t.fields.filter((f) => f.pk || compositePk(t).includes(f.name));
+    ports[name] = pk.map((f) => f.name);
     dot += `  ${name} [label=<${table(title(t, name, PILL_EXT, '#f2f2f2'), pk.map((f, i) => row(f.name, f.name, baseType(f), 'PK', { bg: zebra(i), lg: logicalOf(f.note) })).join(''))}>];\n`;
   }
   for (const r of rels) {
@@ -149,11 +278,14 @@ function erDot(ctx, tables, { hideAudit = false, leftOf = null } = {}) {
     const nullable = !f.not_null && !f.pk && !compositePk(tableMap[r.child]).includes(r.ccol);
     const tail = nullable ? 'teeodot' : 'teetee';
     const head = r.oneToOne ? 'teeodot' : 'crowodot';
+    const pcol = (ports[r.parent] || []).includes(r.pcol) ? r.pcol : (ports[r.parent] || [r.pcol])[0];
+    const ccol = (ports[r.child] || []).includes(r.ccol) ? r.ccol : (ports[r.child] || [r.ccol])[0];
     if (leftOf && r.parent === leftOf.hub && leftOf.tables.includes(r.child)) {
       // 방향을 뒤집어 자식을 hub 왼쪽 열에 둔다 (끝 모양은 그대로: 자식 쪽 까마귀발, 부모 쪽 세로줄)
-      dot += `  ${r.child}:${r.ccol}_o:e -> ${r.parent}:${r.pcol}_i:w [arrowtail=${head}, arrowhead=${tail}];\n`;
+      dot += `  ${r.child}:${ccol}_o:e -> ${r.parent}:${pcol}_i:w [arrowtail=none, arrowhead=none, class="mk-${head}-${tail}"];\n`;
     } else {
-      dot += `  ${r.parent}:${r.pcol}_o:e -> ${r.child}:${r.ccol}_i:w [arrowtail=${tail}, arrowhead=${head}];\n`;
+      // 끝 모양은 ortho()가 직접 그린다 (class: mk-시작쪽-끝쪽)
+      dot += `  ${r.parent}:${pcol}_o:e -> ${r.child}:${ccol}_i:w [arrowtail=none, arrowhead=none, class="mk-${tail}-${head}"];\n`;
     }
   }
   return { dot: dot + '}\n', ext };
@@ -167,8 +299,8 @@ function dotSvg(dot, engine = 'dot') { return VIZ.renderString(dot, { format: 's
 function erSvg(ctx, tables, { hideAudit = false, W = 510, H = 600, leftOf = null } = {}) {
   const { dot, ext } = erDot(ctx, tables, { hideAudit, leftOf });
   let best = null;
-  for (const dir of leftOf ? ['LR'] : ['LR', 'TB']) {
-    const s = pill(VIZ.renderString(dot.replace('rankdir=LR', `rankdir=${dir}`), { format: 'svg', engine: 'dot' }).replace(/^[\s\S]*?(<svg)/, '$1'));
+  for (const dir of ['LR']) { // 직각 선은 좌→우 배치 기준 (위→아래는 쓰지 않음)
+    const s = ortho(pill(VIZ.renderString(dot.replace('rankdir=LR', `rankdir=${dir}`), { format: 'svg', engine: 'dot' }).replace(/^[\s\S]*?(<svg)/, '$1')));
     const w0 = parseFloat(s.match(/width="([\d.]+)pt"/)[1]);
     const h0 = parseFloat(s.match(/height="([\d.]+)pt"/)[1]);
     const k0 = Math.min(1.15, W / w0, H / h0);
@@ -216,8 +348,8 @@ function areaSvg(ctx, clusters, { hideAudit = false, W = 1100, H = 680 } = {}) {
     const { dot, ext: e } = erDot(ctx, c.tables, { hideAudit });
     e.filter((t) => !all.has(t)).forEach((t) => ext.add(t));
     // 각 묶음은 좌→우 / 위→아래 두 가지로 그려 두고, 아래에서 상자 배치와 함께 고른다
-    const cands = ['LR', 'TB'].map((dir) => {
-      const s = pill(VIZ.renderString(dot.replace('rankdir=LR', `rankdir=${dir}`), { format: 'svg', engine: 'dot' }).replace(/^[\s\S]*?(<svg)/, '$1'));
+    const cands = ['LR'].map((dir) => {
+      const s = ortho(pill(VIZ.renderString(dot.replace('rankdir=LR', `rankdir=${dir}`), { format: 'svg', engine: 'dot' }).replace(/^[\s\S]*?(<svg)/, '$1')));
       const w = parseFloat(s.match(/width="([\d.]+)pt"/)[1]);
       const h = parseFloat(s.match(/height="([\d.]+)pt"/)[1]);
       // 묶음마다 id 접두사를 달아 겹치지 않게 하고, 바깥 svg 안에 넣을 수 있도록 크기 속성을 뺀다
@@ -232,7 +364,7 @@ function areaSvg(ctx, clusters, { hideAudit = false, W = 1100, H = 680 } = {}) {
   // 묶음별 방향(좌→우/위→아래) 조합 × 열 수 중 W x H 화면에 가장 크게 들어가는 배치.
   // 크기가 비슷하면(5% 이내) 상자를 가로로 더 많이 늘어놓는 쪽 (사용자 요청: 세로로 길어지지 않게)
   let best = null;
-  for (let m = 0; m < 1 << cand.length; m++) {
+  for (let m = 0; m < 1 << (cand[0].length > 1 ? cand.length : 0); m++) { // 방향 후보가 하나(좌→우)면 한 번
     const ps = cand.map((cs, i) => cs[(m >> i) & 1]);
     const g = gridPlace(ps, { W, H, GAP });
     const k = Math.min(W / g.tw, H / g.th);
