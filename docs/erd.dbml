@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 15개(입점사 2 + 브랜드 기본 3 + 브랜드 관리자 4 + 배송 정책 2 + 정산 4) + 상품 20개(상품 기본 9 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 1) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 5개(결제 기본 5) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) + 공통 2개(공통 코드 2) = 93개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 15개(입점사 2 + 브랜드 기본 3 + 브랜드 관리자 4 + 배송 정책 2 + 정산 4) + 상품 22개(상품 기본 10 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 2) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 5개(결제 기본 5) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) + 공통 2개(공통 코드 2) = 95개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // 이전 설계 보관: docs/archive_interior/ (인테리어몰), docs/archive_fashion/ (패션몰 Oracle), docs/archive_oracle/
@@ -758,8 +758,10 @@ Table product [note: '[상품] 브랜드가 등록한 판매 상품. 말단(3단
   list_price bigint [not null, note: '[정가] 원 단위']
   sale_price bigint [not null, note: '[판매가] 원 단위. CHECK (sale_price <= list_price). 할인율은 계산값, 변경 이력은 가격 이력(나중 묶음)']
   is_exclusive char(1) [not null, default: 'N', note: '[단독 여부] W컨셉 단독 판매 상품. Y/N']
+  inspect_status varchar(20) [not null, default: 'PENDING', note: '[검수 상태] PENDING/APPROVED/REJECTED (검수 대기/승인/반려). 브랜드가 처음 등록한 상품을 운영자가 판매해도 되는지 확인(정보 고시 누락·금지 상품·이미지 품질). 승인 전에는 고객에게 보이지 않음. 처음 등록할 때만 검수하고 승인 뒤 수정은 바로 반영(운영자 사후 점검). 반려되면 브랜드가 고쳐 다시 요청. 바뀔 때마다 상품 검수 이력 1행. 판매 상태와 별개. 공통 코드 INSPECT_STATUS']
+  inspect_approved_at datetime [note: '[검수 승인일시] 처음 승인된 시각. CHECK ((inspect_status = \'APPROVED\') = (inspect_approved_at IS NOT NULL))']
   status varchar(20) [not null, default: 'ACTIVE', note: '[상태] ACTIVE/PAUSED/ENDED (판매중/판매 중지/판매 종료). 품절은 상태가 아니라 옵션 재고로 판단. 공통 코드 PRODUCT_STATUS']
-  sale_started_at datetime [not null, note: '[판매 시작일시] 고객에게 보이기 시작하는 시각. 노출 조건 status = ACTIVE AND sale_started_at <= NOW() (미래면 오픈 예정). 바로 판매하면 등록 시각을 넣음. 신상품 정렬 기준']
+  sale_started_at datetime [not null, note: '[판매 시작일시] 고객에게 보이기 시작하는 시각. 노출 조건 inspect_status = APPROVED AND status = ACTIVE AND sale_started_at <= NOW() (미래면 오픈 예정). 바로 판매하면 등록 시각을 넣음. 신상품 정렬 기준']
   ended_at datetime [note: '[판매 종료일시] status = ENDED 처리 시각']
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
@@ -769,6 +771,7 @@ Table product [note: '[상품] 브랜드가 등록한 판매 상품. 말단(3단
   indexes {
     (brand_id, status, sale_started_at) [name: 'ix_product_brand', note: 'FK 인덱스, 브랜드관 판매중 상품 조회·신상품 정렬']
     (category_code, status, sale_started_at) [name: 'ix_product_category', note: 'FK 인덱스, 카테고리 판매중 상품 조회·신상품 정렬']
+    (inspect_status, created_at) [name: 'ix_product_inspect', note: '운영자 검수 대기 목록(오래된 순)']
     (brand_id, style_no) [unique, name: 'uk_product_brand_style', note: '브랜드 안에서 품번 중복 금지. NULL은 중복 허용']
   }
 }
@@ -795,6 +798,22 @@ Table product_stat [note: '[상품 집계] 상품 1:1, 상품을 만들 때 함�
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 집계 등록일시(상품 등록과 같음)']
   updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 마지막 집계 변경일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+}
+
+Table product_inspect_history [note: '[상품 검수 이력] 검수 요청·승인·반려 1건마다 1행. 반려와 재요청이 여러 번 오갈 수 있어 이력으로 남김(브랜드 문의·운영자 처리 기간 확인). 상품의 검수 상태 변경과 같은 트랜잭션. 이력이라 수정하지 않음'] {
+  product_code varchar(20) [not null, note: '[상품 코드] 검수 대상 상품']
+  history_no smallint [not null, note: '[이력 번호] 상품별 1부터. 앱이 부여']
+  action_type varchar(20) [not null, note: '[처리 유형] REQUEST/APPROVE/REJECT (검수 요청/승인/반려). 첫 요청은 상품 등록 때. CHECK ((action_type = \'REQUEST\') = (actor_type = \'BRAND\')). 공통 코드 INSPECT_ACTION_TYPE']
+  actor_type varchar(20) [not null, note: '[처리 주체 유형] BRAND/ADMIN (브랜드 관리자: 검수 요청 / 운영자: 승인·반려). 공통 코드 ACTOR_TYPE']
+  reason varchar(200) [note: '[변경 사유] 반려면 필수(브랜드 관리자 화면에 그대로 보임, 예: 의류 소재 혼용률 누락). CHECK (action_type <> \'REJECT\' OR reason IS NOT NULL)']
+  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
+  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 이력은 고치지 않아 등록자와 같음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 처리일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 이력 수정일시 (이력은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+
+  indexes {
+    (product_code, history_no) [pk, note: 'product_code 선두라 상품 FK 인덱스 겸용, 상품별 검수 타임라인']
+  }
 }
 
 Table product_color [note: '[상품 컬러] 상품별 컬러. 브랜드가 붙인 색 이름 + 필터용 표준 색상'] {
@@ -1115,6 +1134,22 @@ Table product_like [note: '[상품 찜] 회원의 찜 목록(위시리스트). �
     (member_id, product_code) [pk, note: '같은 상품 중복 찜 금지']
     (member_id, created_at) [name: 'ix_product_like_member', note: '내 찜 목록 최근 찜한 순']
     product_code [name: 'ix_product_like_product', note: 'FK 인덱스, 가격 인하·재입고 알림 대상 회원 조회']
+  }
+}
+
+Table product_restock_alert [note: '[재입고 알림 신청] 회원이 품절 옵션에 신청한 재입고 알림. 품절(옵션 재고 0) 옵션에만 신청(앱), 회원만. 재고가 0에서 다시 생기면(입고·반품 재입고·재고 조정) 배치가 대기 중인 신청에 알림을 보내고 알림 발송일시를 기록(한 번만, 다시 받으려면 재신청으로 알림 발송일시를 비움). 회원이 직접 신청한 정보성 알림이라 광고 수신 동의와 무관(회원 알림 설정의 찜 알림과 별개). 탈퇴 시 삭제'] {
+  member_id varchar(20) [not null, note: '[회원 아이디] 신청한 회원']
+  product_code varchar(20) [not null, note: '[상품 코드] 신청한 상품']
+  option_no smallint [not null, note: '[옵션 번호] 신청한 옵션 (컬러 × 사이즈)']
+  notified_at datetime [note: '[알림 발송일시] 재입고 알림을 보낸 시각. NULL이면 대기 중. 마이페이지에 알림 받은 신청은 발송일시와 함께 보이고 90일 뒤 배치 삭제']
+  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
+  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 신청일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 신청 수정일시(재신청·발송). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+
+  indexes {
+    (member_id, product_code, option_no) [pk, note: 'member_id 선두라 회원 FK 인덱스 겸용, 같은 옵션 중복 신청 금지, 내 재입고 알림 목록']
+    (product_code, option_no, notified_at) [name: 'ix_product_restock_alert_option', note: '옵션 FK 인덱스, 재입고된 옵션의 대기 중 신청(notified_at IS NULL) 조회']
   }
 }
 
@@ -2039,6 +2074,9 @@ Ref: product_stat.product_code - product.product_code [delete: cascade]
 Ref: product_notice.product_code - product.product_code [delete: cascade]
 Ref: product_like.member_id > member_account.member_id [delete: cascade]
 Ref: product_like.product_code > product.product_code [delete: cascade]
+Ref: product_restock_alert.member_id > member_account.member_id [delete: cascade]
+Ref: product_restock_alert.(product_code, option_no) > product_option.(product_code, option_no) [delete: cascade]
+Ref: product_inspect_history.product_code > product.product_code [delete: cascade]
 
 Ref: product_size.product_code > product.product_code [delete: cascade]
 Ref: product_option.(product_code, size_no) > product_size.(product_code, size_no)
@@ -2194,6 +2232,7 @@ TableGroup product_basic [note: '상품 - 상품 기본'] {
   product
   product_detail
   product_stat
+  product_inspect_history
   product_color
   product_size
   product_option
@@ -2226,6 +2265,7 @@ TableGroup product_stock [note: '상품 - 재고'] {
 
 TableGroup product_customer [note: '상품 - 고객 연결'] {
   product_like
+  product_restock_alert
 }
 
 TableGroup order_cart [note: '주문 - 장바구니'] {

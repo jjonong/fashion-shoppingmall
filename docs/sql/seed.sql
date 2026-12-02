@@ -428,21 +428,21 @@ INSERT INTO product_category (category_code, parent_code, category_name, depth, 
   ('LEATHER_TOTE', 'TOTE_BAG', '레더 토트백', 3, 1, 'BAG', 'BAG', 'A:admin01', 'A:admin01');
 
 -- 상품 (14행)
-INSERT INTO product (product_code, brand_id, category_code, style_no, gender, list_image_url, product_name, list_price, sale_price, is_exclusive, status, sale_started_at, created_by, updated_by, created_at, updated_at) VALUES
-  ('1000123', 'atelier-noon', 'COAT', 'AN26FW-CT01', 'WOMEN', DEFAULT, '울 캐시미어 핸드메이드 코트', 498000, 398000, 'Y', 'ACTIVE', '2026-09-01 10:00:00', 'B:an_admin', 'B:an_admin', '2026-08-25 15:00:00', '2026-08-25 15:00:00'),
-  ('1000124', 'atelier-noon', 'KNIT', 'AN26FW-KN03', 'WOMEN', DEFAULT, '라운드넥 울 니트', 129000, 99000, 'N', 'ACTIVE', '2026-09-01 10:00:00', 'B:an_admin', 'B:an_admin', '2026-08-25 15:10:00', '2026-08-25 15:10:00'),
-  ('1000201', 'mono-shoes', 'LOW_SNEAKERS', 'MS-SN-001', 'UNISEX', DEFAULT, '레더 로우탑 스니커즈', 189000, 169000, 'N', 'ACTIVE', '2026-09-15 10:00:00', 'B:ms_admin', 'B:ms_admin', '2026-09-10 11:00:00', '2026-09-10 11:00:00'),
-  ('1000301', 'haru-bag', 'MINI_SHOULDER', 'HB-MS-02', 'WOMEN', 'https://cdn.example.com/product/1000301/list.jpg', '카프스킨 미니 숄더백', 259000, 219000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'B:hb_admin', 'B:hb_admin', '2026-09-28 16:00:00', '2026-09-28 16:00:00'),
-  ('1000125', 'atelier-noon', 'JACKET', 'AN26FW-JK02', 'WOMEN', DEFAULT, '울 블렌드 테일러드 재킷', 289000, 259000, 'N', 'ACTIVE', '2026-09-20 10:00:00', 'B:an_admin', 'B:an_admin', '2026-09-17 10:00:00', '2026-09-17 10:00:00'),
-  ('1000126', 'atelier-noon', 'SHIRT', 'AN26FW-SH05', 'UNISEX', DEFAULT, '코튼 오버핏 셔츠', 89000, 79000, 'N', 'ACTIVE', '2026-09-20 10:00:00', 'B:an_admin', 'B:an_admin', '2026-09-17 10:00:00', '2026-09-17 10:00:00'),
-  ('1000401', 'sora-studio', 'SLACKS', 'SS-PT-101', 'WOMEN', DEFAULT, '와이드 울 슬랙스', 159000, 139000, 'N', 'ACTIVE', '2026-09-10 10:00:00', 'B:ss_admin', 'B:ss_admin', '2026-09-07 10:00:00', '2026-09-07 10:00:00'),
-  ('1000402', 'sora-studio', 'MIDI_DRESS', 'SS-DR-201', 'WOMEN', DEFAULT, '셔링 미디 원피스', 199000, 169000, 'N', 'ACTIVE', '2026-09-10 10:00:00', 'B:ss_admin', 'B:ss_admin', '2026-09-07 10:00:00', '2026-09-07 10:00:00'),
-  ('1000403', 'sora-studio', 'SLACKS', 'SS-PT-305', 'MEN', DEFAULT, '세미 와이드 슬랙스', 149000, 129000, 'N', 'ACTIVE', '2026-09-25 10:00:00', 'B:ss_admin', 'B:ss_admin', '2026-09-22 10:00:00', '2026-09-22 10:00:00'),
-  ('1000202', 'mono-shoes', 'LOW_SNEAKERS', 'MS-SN-002', 'UNISEX', DEFAULT, '스웨이드 로우탑 스니커즈', 199000, 179000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'B:ms_admin', 'B:ms_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
-  ('1000501', 'tread-lab', 'ANKLE_BOOTS', 'TL-BT-01', 'WOMEN', DEFAULT, '첼시 앵클부츠', 269000, 239000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'B:tl_admin', 'B:tl_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
-  ('1000502', 'tread-lab', 'ANKLE_BOOTS', 'TL-BT-07', 'MEN', DEFAULT, '레이스업 워커 부츠', 299000, 269000, 'N', 'ACTIVE', '2026-10-01 10:00:00', 'B:tl_admin', 'B:tl_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
-  ('1000302', 'haru-bag', 'MINI_SHOULDER', 'HB-QT-05', 'WOMEN', DEFAULT, '퀼팅 체인 숄더백', 329000, 289000, 'N', 'ACTIVE', '2026-10-10 10:00:00', 'B:hb_admin', 'B:hb_admin', '2026-10-07 10:00:00', '2026-10-07 10:00:00'),
-  ('1000601', 'maison-pori', 'LEATHER_TOTE', 'MP-TT-01', 'WOMEN', DEFAULT, '소프트 레더 토트백', 189000, 159000, 'N', 'ACTIVE', '2026-10-15 10:00:00', 'A:admin01', 'A:admin01', '2026-10-12 10:00:00', '2026-10-12 10:00:00');
+INSERT INTO product (product_code, brand_id, category_code, style_no, gender, list_image_url, product_name, list_price, sale_price, is_exclusive, inspect_status, inspect_approved_at, status, sale_started_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('1000123', 'atelier-noon', 'COAT', 'AN26FW-CT01', 'WOMEN', DEFAULT, '울 캐시미어 핸드메이드 코트', 498000, 398000, 'Y', 'APPROVED', '2026-08-26 11:00:00', 'ACTIVE', '2026-09-01 10:00:00', 'B:an_admin', 'B:an_admin', '2026-08-25 15:00:00', '2026-08-25 15:00:00'),
+  ('1000124', 'atelier-noon', 'KNIT', 'AN26FW-KN03', 'WOMEN', DEFAULT, '라운드넥 울 니트', 129000, 99000, 'N', 'APPROVED', '2026-08-26 11:00:00', 'ACTIVE', '2026-09-01 10:00:00', 'B:an_admin', 'B:an_admin', '2026-08-25 15:10:00', '2026-08-25 15:10:00'),
+  ('1000201', 'mono-shoes', 'LOW_SNEAKERS', 'MS-SN-001', 'UNISEX', DEFAULT, '레더 로우탑 스니커즈', 189000, 169000, 'N', 'APPROVED', '2026-09-11 11:00:00', 'ACTIVE', '2026-09-15 10:00:00', 'B:ms_admin', 'B:ms_admin', '2026-09-10 11:00:00', '2026-09-10 11:00:00'),
+  ('1000301', 'haru-bag', 'MINI_SHOULDER', 'HB-MS-02', 'WOMEN', 'https://cdn.example.com/product/1000301/list.jpg', '카프스킨 미니 숄더백', 259000, 219000, 'N', 'APPROVED', '2026-09-29 11:00:00', 'ACTIVE', '2026-10-01 10:00:00', 'B:hb_admin', 'B:hb_admin', '2026-09-28 16:00:00', '2026-09-28 16:00:00'),
+  ('1000125', 'atelier-noon', 'JACKET', 'AN26FW-JK02', 'WOMEN', DEFAULT, '울 블렌드 테일러드 재킷', 289000, 259000, 'N', 'APPROVED', '2026-09-18 11:00:00', 'ACTIVE', '2026-09-20 10:00:00', 'B:an_admin', 'B:an_admin', '2026-09-17 10:00:00', '2026-09-17 10:00:00'),
+  ('1000126', 'atelier-noon', 'SHIRT', 'AN26FW-SH05', 'UNISEX', DEFAULT, '코튼 오버핏 셔츠', 89000, 79000, 'N', 'APPROVED', '2026-09-18 11:00:00', 'ACTIVE', '2026-09-20 10:00:00', 'B:an_admin', 'B:an_admin', '2026-09-17 10:00:00', '2026-09-17 10:00:00'),
+  ('1000401', 'sora-studio', 'SLACKS', 'SS-PT-101', 'WOMEN', DEFAULT, '와이드 울 슬랙스', 159000, 139000, 'N', 'APPROVED', '2026-09-08 11:00:00', 'ACTIVE', '2026-09-10 10:00:00', 'B:ss_admin', 'B:ss_admin', '2026-09-07 10:00:00', '2026-09-07 10:00:00'),
+  ('1000402', 'sora-studio', 'MIDI_DRESS', 'SS-DR-201', 'WOMEN', DEFAULT, '셔링 미디 원피스', 199000, 169000, 'N', 'APPROVED', '2026-09-08 11:00:00', 'ACTIVE', '2026-09-10 10:00:00', 'B:ss_admin', 'B:ss_admin', '2026-09-07 10:00:00', '2026-09-07 10:00:00'),
+  ('1000403', 'sora-studio', 'SLACKS', 'SS-PT-305', 'MEN', DEFAULT, '세미 와이드 슬랙스', 149000, 129000, 'N', 'APPROVED', '2026-09-24 11:00:00', 'ACTIVE', '2026-09-25 10:00:00', 'B:ss_admin', 'B:ss_admin', '2026-09-22 10:00:00', '2026-09-22 10:00:00'),
+  ('1000202', 'mono-shoes', 'LOW_SNEAKERS', 'MS-SN-002', 'UNISEX', DEFAULT, '스웨이드 로우탑 스니커즈', 199000, 179000, 'N', 'APPROVED', '2026-09-29 11:00:00', 'ACTIVE', '2026-10-01 10:00:00', 'B:ms_admin', 'B:ms_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
+  ('1000501', 'tread-lab', 'ANKLE_BOOTS', 'TL-BT-01', 'WOMEN', DEFAULT, '첼시 앵클부츠', 269000, 239000, 'N', 'APPROVED', '2026-09-29 11:00:00', 'ACTIVE', '2026-10-01 10:00:00', 'B:tl_admin', 'B:tl_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
+  ('1000502', 'tread-lab', 'ANKLE_BOOTS', 'TL-BT-07', 'MEN', DEFAULT, '레이스업 워커 부츠', 299000, 269000, 'N', 'APPROVED', '2026-09-29 11:00:00', 'ACTIVE', '2026-10-01 10:00:00', 'B:tl_admin', 'B:tl_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
+  ('1000302', 'haru-bag', 'MINI_SHOULDER', 'HB-QT-05', 'WOMEN', DEFAULT, '퀼팅 체인 숄더백', 329000, 289000, 'N', 'APPROVED', '2026-10-08 11:00:00', 'ACTIVE', '2026-10-10 10:00:00', 'B:hb_admin', 'B:hb_admin', '2026-10-07 10:00:00', '2026-10-07 10:00:00'),
+  ('1000601', 'maison-pori', 'LEATHER_TOTE', 'MP-TT-01', 'WOMEN', DEFAULT, '소프트 레더 토트백', 189000, 159000, 'N', 'APPROVED', '2026-10-13 11:00:00', 'ACTIVE', '2026-10-15 10:00:00', 'A:admin01', 'A:admin01', '2026-10-12 10:00:00', '2026-10-12 10:00:00');
 
 -- 표준 색상 (9행)
 INSERT INTO product_std_color (color_code, color_name, hex_code, sort_order, created_by, updated_by) VALUES
@@ -706,6 +706,39 @@ INSERT INTO product_stat (product_code, like_count, review_count, rating_sum, ra
   ('1000502', 1, 1, 5, 5, 0, 1, 0, 'SYSTEM', 'SYSTEM'),
   ('1000302', 1, 0, 0, 0, 0, 0, 0, 'SYSTEM', 'SYSTEM'),
   ('1000601', 1, 1, 5, 5, 0, 0, 0, 'SYSTEM', 'SYSTEM');
+
+-- 상품 검수 이력 (30행)
+INSERT INTO product_inspect_history (product_code, history_no, action_type, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
+  ('1000123', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-25 15:00:00', '2026-08-25 15:00:00'),
+  ('1000123', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-08-26 11:00:00', '2026-08-26 11:00:00'),
+  ('1000124', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-25 15:10:00', '2026-08-25 15:10:00'),
+  ('1000124', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-08-26 11:00:00', '2026-08-26 11:00:00'),
+  ('1000201', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:ms_admin', 'B:ms_admin', '2026-09-10 11:00:00', '2026-09-10 11:00:00'),
+  ('1000201', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-11 11:00:00', '2026-09-11 11:00:00'),
+  ('1000301', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:hb_admin', 'B:hb_admin', '2026-09-28 16:00:00', '2026-09-28 16:00:00'),
+  ('1000301', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-29 11:00:00', '2026-09-29 11:00:00'),
+  ('1000125', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-09-17 10:00:00', '2026-09-17 10:00:00'),
+  ('1000125', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-18 11:00:00', '2026-09-18 11:00:00'),
+  ('1000126', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-09-17 10:00:00', '2026-09-17 10:00:00'),
+  ('1000126', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-18 11:00:00', '2026-09-18 11:00:00'),
+  ('1000401', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:ss_admin', 'B:ss_admin', '2026-09-07 10:00:00', '2026-09-07 10:00:00'),
+  ('1000401', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-08 11:00:00', '2026-09-08 11:00:00'),
+  ('1000402', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:ss_admin', 'B:ss_admin', '2026-09-07 10:00:00', '2026-09-07 10:00:00'),
+  ('1000402', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-08 11:00:00', '2026-09-08 11:00:00'),
+  ('1000403', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:ss_admin', 'B:ss_admin', '2026-09-22 10:00:00', '2026-09-22 10:00:00'),
+  ('1000403', 2, 'REJECT', 'ADMIN', '의류 소재 혼용률(%) 누락, 정보 고시 소재 항목 보완 필요', 'A:admin01', 'A:admin01', '2026-09-23 10:00:00', '2026-09-23 10:00:00'),
+  ('1000403', 3, 'REQUEST', 'BRAND', DEFAULT, 'B:ss_admin', 'B:ss_admin', '2026-09-23 15:00:00', '2026-09-23 15:00:00'),
+  ('1000403', 4, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-24 11:00:00', '2026-09-24 11:00:00'),
+  ('1000202', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:ms_admin', 'B:ms_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
+  ('1000202', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-29 11:00:00', '2026-09-29 11:00:00'),
+  ('1000501', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:tl_admin', 'B:tl_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
+  ('1000501', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-29 11:00:00', '2026-09-29 11:00:00'),
+  ('1000502', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:tl_admin', 'B:tl_admin', '2026-09-28 10:00:00', '2026-09-28 10:00:00'),
+  ('1000502', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-09-29 11:00:00', '2026-09-29 11:00:00'),
+  ('1000302', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:hb_admin', 'B:hb_admin', '2026-10-07 10:00:00', '2026-10-07 10:00:00'),
+  ('1000302', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-10-08 11:00:00', '2026-10-08 11:00:00'),
+  ('1000601', 1, 'REQUEST', 'BRAND', DEFAULT, 'B:mp_admin', 'B:mp_admin', '2026-10-12 10:00:00', '2026-10-12 10:00:00'),
+  ('1000601', 2, 'APPROVE', 'ADMIN', DEFAULT, 'A:admin01', 'A:admin01', '2026-10-13 11:00:00', '2026-10-13 11:00:00');
 
 -- 상품 갤러리 이미지 (33행)
 INSERT INTO product_image (product_code, image_no, color_no, image_type, image_url, sort_order, created_by, updated_by) VALUES
@@ -1084,7 +1117,7 @@ INSERT INTO product_option_stock (product_code, option_no, stock_qty, created_by
   ('1000403', 6, 9, 'B:ss_admin', 'seojun7'),
   ('1000202', 1, 10, 'B:ms_admin', 'B:ms_admin'),
   ('1000202', 2, 9, 'B:ms_admin', 'sumin03'),
-  ('1000202', 3, 10, 'B:ms_admin', 'B:ms_admin'),
+  ('1000202', 3, 0, 'B:ms_admin', 'B:ms_admin'),
   ('1000202', 4, 10, 'B:ms_admin', 'B:ms_admin'),
   ('1000202', 5, 9, 'B:ms_admin', 'seojun7'),
   ('1000501', 1, 6, 'B:tl_admin', 'B:tl_admin'),
@@ -1116,7 +1149,7 @@ INSERT INTO payment_cancel_item (order_no, payment_no, item_no, quantity, cancel
   ('20261120000001', 2, 2, 1, 97069, 445, 0, 0, 0, 'SYSTEM', 'SYSTEM'),
   ('20261125000001', 2, 1, 1, 214000, 0, 0, 5000, 0, 'B:hb_admin', 'B:hb_admin');
 
--- 상품 재고 이력 (85행)
+-- 상품 재고 이력 (88행)
 INSERT INTO product_stock_history (product_code, option_no, history_no, change_type, change_qty, after_stock_qty, order_no, item_no, claim_no, cancel_payment_no, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
   ('1000123', 1, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
   ('1000123', 2, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
@@ -1202,7 +1235,10 @@ INSERT INTO product_stock_history (product_code, option_no, history_no, change_t
   ('1000123', 5, 2, 'ORDER', -1, 9, '20261117000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'doha90', 'doha90', '2026-11-17 19:03:00', '2026-11-17 19:03:00'),
   ('1000202', 2, 2, 'ORDER', -1, 9, '20261126000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:00'),
   ('1000401', 6, 2, 'ORDER', -1, 9, '20261126000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:00'),
-  ('1000601', 1, 2, 'ORDER', -1, 7, '20261129000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:00');
+  ('1000601', 1, 2, 'ORDER', -1, 7, '20261129000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:00'),
+  ('1000302', 1, 2, 'ADJUST', -5, 0, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', '입고 검사에서 오염 발견, 전량 공급사 반품', 'B:hb_admin', 'B:hb_admin', '2026-11-05 10:00:00', '2026-11-05 10:00:00'),
+  ('1000302', 1, 3, 'INBOUND', 5, 5, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:hb_admin', 'B:hb_admin', '2026-11-20 10:00:00', '2026-11-20 10:00:00'),
+  ('1000202', 3, 2, 'ADJUST', -10, 0, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', '밑창 접착 불량으로 전량 회수', 'B:ms_admin', 'B:ms_admin', '2026-11-28 10:00:00', '2026-11-28 10:00:00');
 
 -- 상품 찜 (14행)
 INSERT INTO product_like (member_id, product_code, liked_price, created_by, updated_by, created_at, updated_at) VALUES
@@ -1220,6 +1256,13 @@ INSERT INTO product_like (member_id, product_code, liked_price, created_by, upda
   ('sumin03', '1000601', 159000, 'sumin03', 'sumin03', '2026-11-17 21:40:00', '2026-11-17 21:40:00'),
   ('minseo22', '1000501', 239000, 'minseo22', 'minseo22', '2026-11-19 21:45:00', '2026-11-19 21:45:00'),
   ('jiwoo01', '1000125', 259000, 'jiwoo01', 'jiwoo01', '2026-11-21 21:50:00', '2026-11-21 21:50:00');
+
+-- 재입고 알림 신청 (4행)
+INSERT INTO product_restock_alert (member_id, product_code, option_no, notified_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('minseo22', '1000302', 1, '2026-11-20 10:05:00', 'minseo22', 'SYSTEM', '2026-11-06 21:10:00', '2026-11-20 10:05:00'),
+  ('jiwoo01', '1000302', 1, '2026-11-20 10:05:00', 'jiwoo01', 'SYSTEM', '2026-11-08 13:40:00', '2026-11-20 10:05:00'),
+  ('doha90', '1000202', 3, DEFAULT, 'doha90', 'doha90', '2026-11-29 22:15:00', '2026-11-29 22:15:00'),
+  ('haeun21', '1000202', 3, DEFAULT, 'haeun21', 'haeun21', '2026-11-30 08:30:00', '2026-11-30 08:30:00');
 
 -- 장바구니 상품 (4행)
 INSERT INTO cart_item (member_id, product_code, option_no, quantity, created_by, updated_by, created_at, updated_at) VALUES
@@ -1645,7 +1688,7 @@ INSERT INTO product_review_helpful (order_no, item_no, member_id, created_by, up
   ('20261018000001', 1, 'haeun21', 'yerink', 'yerink', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
   ('20261120000001', 1, 'doha90', 'jiwoo01', 'jiwoo01', '2026-11-25 20:00:00', '2026-11-25 20:00:00');
 
--- 공통 코드 그룹 (72행)
+-- 공통 코드 그룹 (74행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active, created_by, updated_by) VALUES
   ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, orders.order_channel', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_STATUS', '회원 상태', 'member_account.status, member_status_history.prev_status, member_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
@@ -1655,7 +1698,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('PROVIDER', '소셜 제공자', 'member_social_account.provider', 'Y', 'A:admin01', 'A:admin01'),
   ('BENEFIT_TYPE', '등급 혜택 유형', 'member_grade_benefit.benefit_type', 'Y', 'A:admin01', 'A:admin01'),
   ('GRADE_CHANGE_TYPE', '등급 변경 유형', 'member_grade_history.change_type', 'Y', 'A:admin01', 'A:admin01'),
-  ('ACTOR_TYPE', '처리 주체 유형', 'member_status_history.actor_type, seller_status_history.actor_type, brand_status_history.actor_type, product_stock_history.actor_type, order_delivery_history.actor_type, order_item_history.actor_type,', 'Y', 'A:admin01', 'A:admin01'),
+  ('ACTOR_TYPE', '처리 주체 유형', 'member_status_history.actor_type, seller_status_history.actor_type, brand_status_history.actor_type, product_inspect_history.actor_type, product_stock_history.actor_type, order_delivery_history.actor_', 'Y', 'A:admin01', 'A:admin01'),
   ('LOGIN_METHOD', '로그인 수단', 'member_login_history.login_method', 'Y', 'A:admin01', 'A:admin01'),
   ('LOGIN_RESULT_TYPE', '로그인 결과 유형', 'member_login_history.login_result_type', 'Y', 'A:admin01', 'A:admin01'),
   ('TOKEN_TYPE', '토큰 유형', 'member_token.token_type', 'Y', 'A:admin01', 'A:admin01'),
@@ -1673,6 +1716,8 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('AREA_TYPE', '지역 유형', 'shipping_extra_zipcode.area_type', 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_GENDER', '상품 성별', 'product.gender', 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_STATUS', '상품 상태', 'product.status', 'Y', 'A:admin01', 'A:admin01'),
+  ('INSPECT_STATUS', '상품 검수 상태', 'product.inspect_status', 'Y', 'A:admin01', 'A:admin01'),
+  ('INSPECT_ACTION_TYPE', '상품 검수 처리 유형', 'product_inspect_history.action_type', 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_OPTION_STATUS', '옵션 상태', 'product_option.status', 'Y', 'A:admin01', 'A:admin01'),
   ('IMAGE_TYPE', '이미지 유형', 'product_image.image_type', 'Y', 'A:admin01', 'A:admin01'),
   ('PART_TYPE', '부위 유형', 'product_material.part_type', 'Y', 'A:admin01', 'A:admin01'),
@@ -1720,7 +1765,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('WIDTH_FIT_TYPE', '발볼 평가 유형', 'product_review.width_fit_type', 'Y', 'A:admin01', 'A:admin01'),
   ('REVIEW_STATUS', '리뷰 상태', 'product_review.status', 'Y', 'A:admin01', 'A:admin01');
 
--- 공통 코드 (283행)
+-- 공통 코드 (289행)
 INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, created_by, updated_by) VALUES
   ('CHANNEL', 'PC_WEB', 'PC 웹', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('CHANNEL', 'MOBILE_WEB', '모바일 웹', 2, 'Y', 'A:admin01', 'A:admin01'),
@@ -1834,6 +1879,12 @@ INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, cre
   ('PRODUCT_STATUS', 'ACTIVE', '판매중', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_STATUS', 'PAUSED', '판매 중지', 2, 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_STATUS', 'ENDED', '판매 종료', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('INSPECT_STATUS', 'PENDING', '검수 대기', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('INSPECT_STATUS', 'APPROVED', '승인', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('INSPECT_STATUS', 'REJECTED', '반려', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('INSPECT_ACTION_TYPE', 'REQUEST', '검수 요청', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('INSPECT_ACTION_TYPE', 'APPROVE', '승인', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('INSPECT_ACTION_TYPE', 'REJECT', '반려', 3, 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_OPTION_STATUS', 'ACTIVE', '판매중', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_OPTION_STATUS', 'PAUSED', '판매 중지', 2, 'Y', 'A:admin01', 'A:admin01'),
   ('IMAGE_TYPE', 'MAIN', '대표', 1, 'Y', 'A:admin01', 'A:admin01'),

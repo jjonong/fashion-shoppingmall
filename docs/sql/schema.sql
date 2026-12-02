@@ -41,6 +41,7 @@ DROP TABLE IF EXISTS order_item;
 DROP TABLE IF EXISTS order_brand;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS cart_item;
+DROP TABLE IF EXISTS product_restock_alert;
 DROP TABLE IF EXISTS product_like;
 DROP TABLE IF EXISTS product_stock_history;
 DROP TABLE IF EXISTS product_option_stock;
@@ -58,6 +59,7 @@ DROP TABLE IF EXISTS product_image;
 DROP TABLE IF EXISTS product_option;
 DROP TABLE IF EXISTS product_size;
 DROP TABLE IF EXISTS product_color;
+DROP TABLE IF EXISTS product_inspect_history;
 DROP TABLE IF EXISTS product_stat;
 DROP TABLE IF EXISTS product_detail;
 DROP TABLE IF EXISTS product;
@@ -828,6 +830,8 @@ CREATE TABLE product (
   list_price bigint NOT NULL COMMENT '정가',
   sale_price bigint NOT NULL COMMENT '판매가',
   is_exclusive char(1) NOT NULL DEFAULT 'N' COMMENT '단독 여부',
+  inspect_status varchar(20) NOT NULL DEFAULT 'PENDING' COMMENT '검수 상태',
+  inspect_approved_at datetime NULL COMMENT '검수 승인일시',
   status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
   sale_started_at datetime NOT NULL COMMENT '판매 시작일시',
   ended_at datetime NULL COMMENT '판매 종료일시',
@@ -838,10 +842,13 @@ CREATE TABLE product (
   PRIMARY KEY (product_code),
   KEY ix_product_brand (brand_id, status, sale_started_at),
   KEY ix_product_category (category_code, status, sale_started_at),
+  KEY ix_product_inspect (inspect_status, created_at),
   UNIQUE KEY uk_product_brand_style (brand_id, style_no),
   CONSTRAINT ck_product_gender_in CHECK (gender IN ('WOMEN', 'MEN', 'UNISEX')),
   CONSTRAINT ck_product_sale_price CHECK (sale_price <= list_price),
   CONSTRAINT ck_product_is_exclusive_yn CHECK (is_exclusive IN ('Y', 'N')),
+  CONSTRAINT ck_product_inspect_status_in CHECK (inspect_status IN ('PENDING', 'APPROVED', 'REJECTED')),
+  CONSTRAINT ck_product_inspect_approved_at CHECK ((inspect_status = 'APPROVED') = (inspect_approved_at IS NOT NULL)),
   CONSTRAINT ck_product_status_in CHECK (status IN ('ACTIVE', 'PAUSED', 'ENDED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품';
 
@@ -872,6 +879,24 @@ CREATE TABLE product_stat (
   updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (product_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 집계';
+
+-- 상품 검수 이력
+CREATE TABLE product_inspect_history (
+  product_code varchar(20) NOT NULL COMMENT '상품 코드',
+  history_no smallint NOT NULL COMMENT '이력 번호',
+  action_type varchar(20) NOT NULL COMMENT '처리 유형',
+  actor_type varchar(20) NOT NULL COMMENT '처리 주체 유형',
+  reason varchar(200) NULL COMMENT '변경 사유',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (product_code, history_no),
+  CONSTRAINT ck_product_inspect_history_action_type_in CHECK (action_type IN ('REQUEST', 'APPROVE', 'REJECT')),
+  CONSTRAINT ck_product_inspect_history_action_type CHECK ((action_type = 'REQUEST') = (actor_type = 'BRAND')),
+  CONSTRAINT ck_product_inspect_history_actor_type_in CHECK (actor_type IN ('BRAND', 'ADMIN')),
+  CONSTRAINT ck_product_inspect_history_reason CHECK (action_type <> 'REJECT' OR reason IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 검수 이력';
 
 -- 상품 컬러
 CREATE TABLE product_color (
@@ -1173,6 +1198,20 @@ CREATE TABLE product_like (
   KEY ix_product_like_member (member_id, created_at),
   KEY ix_product_like_product (product_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 찜';
+
+-- 재입고 알림 신청
+CREATE TABLE product_restock_alert (
+  member_id varchar(20) NOT NULL COMMENT '회원 아이디',
+  product_code varchar(20) NOT NULL COMMENT '상품 코드',
+  option_no smallint NOT NULL COMMENT '옵션 번호',
+  notified_at datetime NULL COMMENT '알림 발송일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (member_id, product_code, option_no),
+  KEY ix_product_restock_alert_option (product_code, option_no, notified_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='재입고 알림 신청';
 
 -- 장바구니 상품
 CREATE TABLE cart_item (
@@ -2090,6 +2129,9 @@ ALTER TABLE product_stat ADD CONSTRAINT fk_product_stat_product FOREIGN KEY (pro
 ALTER TABLE product_notice ADD CONSTRAINT fk_product_notice_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_like ADD CONSTRAINT fk_product_like_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE product_like ADD CONSTRAINT fk_product_like_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
+ALTER TABLE product_restock_alert ADD CONSTRAINT fk_product_restock_alert_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
+ALTER TABLE product_restock_alert ADD CONSTRAINT fk_product_restock_alert_product_option FOREIGN KEY (product_code, option_no) REFERENCES product_option (product_code, option_no) ON DELETE CASCADE;
+ALTER TABLE product_inspect_history ADD CONSTRAINT fk_product_inspect_history_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_size ADD CONSTRAINT fk_product_size_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_option ADD CONSTRAINT fk_product_option_product_size FOREIGN KEY (product_code, size_no) REFERENCES product_size (product_code, size_no);
 ALTER TABLE product_category_measure_item ADD CONSTRAINT fk_product_category_measure_item_product_category FOREIGN KEY (category_code) REFERENCES product_category (category_code) ON DELETE CASCADE;
