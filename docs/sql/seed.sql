@@ -381,27 +381,27 @@ INSERT INTO settlement (seller_id, settle_ym, product_amount, brand_burden_amoun
   ('noon-company', '202611', 863000, 0, 203630, 20363, 0, 0, 639007, 'CONFIRMED', '2026-12-02 09:30:00', NULL, '2026-12-10', NULL, DEFAULT, DEFAULT, DEFAULT, NULL, 'SYSTEM', 'B:an_admin', '2026-12-01 02:00:00', '2026-12-01 02:00:00');
 
 -- 주문 브랜드 (20행)
-INSERT INTO order_brand (order_no, brand_id, product_amount, shipping_fee, extra_shipping_fee, created_by, updated_by) VALUES
-  ('20261120000001', 'atelier-noon', 497000, 0, 0, 'jiwoo01', 'jiwoo01'),
-  ('20261120000001', 'mono-shoes', 169000, 0, 0, 'jiwoo01', 'jiwoo01'),
-  ('20261125000001', 'haru-bag', 219000, 0, 0, 'minseo22', 'minseo22'),
-  ('20261128000001', 'mono-shoes', 169000, 0, 0, 'GUEST', 'GUEST'),
-  ('20261006000001', 'atelier-noon', 259000, 0, 0, 'doha90', 'doha90'),
-  ('20261006000001', 'sora-studio', 139000, 0, 0, 'doha90', 'doha90'),
-  ('20261009000001', 'tread-lab', 269000, 3000, 0, 'hyunwoo88', 'hyunwoo88'),
-  ('20261009000001', 'sora-studio', 129000, 0, 0, 'hyunwoo88', 'hyunwoo88'),
-  ('20261014000001', 'mono-shoes', 179000, 0, 0, 'seojun7', 'seojun7'),
-  ('20261018000001', 'sora-studio', 169000, 0, 0, 'yerink', 'yerink'),
-  ('20261023000001', 'haru-bag', 289000, 0, 0, 'doha90', 'doha90'),
-  ('20261030000001', 'atelier-noon', 257000, 0, 0, 'haeun21', 'haeun21'),
-  ('20261104000001', 'atelier-noon', 79000, 0, 0, 'hyunwoo88', 'hyunwoo88'),
-  ('20261108000001', 'sora-studio', 129000, 0, 0, 'seojun7', 'seojun7'),
-  ('20261108000001', 'maison-pori', 159000, 0, 0, 'seojun7', 'seojun7'),
-  ('20261113000001', 'tread-lab', 239000, 3000, 0, 'minseo22', 'minseo22'),
-  ('20261117000001', 'atelier-noon', 398000, 0, 0, 'doha90', 'doha90'),
-  ('20261126000001', 'mono-shoes', 179000, 0, 0, 'sumin03', 'sumin03'),
-  ('20261126000001', 'sora-studio', 139000, 0, 0, 'sumin03', 'sumin03'),
-  ('20261129000001', 'maison-pori', 159000, 0, 0, 'haeun21', 'haeun21');
+INSERT INTO order_brand (order_no, brand_id, brand_name_en, product_amount, shipping_fee, extra_shipping_fee, created_by, updated_by) VALUES
+  ('20261120000001', 'atelier-noon', 'ATELIER NOON', 497000, 0, 0, 'jiwoo01', 'jiwoo01'),
+  ('20261120000001', 'mono-shoes', 'MONO SHOES', 169000, 0, 0, 'jiwoo01', 'jiwoo01'),
+  ('20261125000001', 'haru-bag', 'HARU BAG', 219000, 0, 0, 'minseo22', 'minseo22'),
+  ('20261128000001', 'mono-shoes', 'MONO SHOES', 169000, 0, 0, 'GUEST', 'GUEST'),
+  ('20261006000001', 'atelier-noon', 'ATELIER NOON', 259000, 0, 0, 'doha90', 'doha90'),
+  ('20261006000001', 'sora-studio', 'SORA STUDIO', 139000, 0, 0, 'doha90', 'doha90'),
+  ('20261009000001', 'tread-lab', 'TREAD LAB', 269000, 3000, 0, 'hyunwoo88', 'hyunwoo88'),
+  ('20261009000001', 'sora-studio', 'SORA STUDIO', 129000, 0, 0, 'hyunwoo88', 'hyunwoo88'),
+  ('20261014000001', 'mono-shoes', 'MONO SHOES', 179000, 0, 0, 'seojun7', 'seojun7'),
+  ('20261018000001', 'sora-studio', 'SORA STUDIO', 169000, 0, 0, 'yerink', 'yerink'),
+  ('20261023000001', 'haru-bag', 'HARU BAG', 289000, 0, 0, 'doha90', 'doha90'),
+  ('20261030000001', 'atelier-noon', 'ATELIER NOON', 257000, 0, 0, 'haeun21', 'haeun21'),
+  ('20261104000001', 'atelier-noon', 'ATELIER NOON', 79000, 0, 0, 'hyunwoo88', 'hyunwoo88'),
+  ('20261108000001', 'sora-studio', 'SORA STUDIO', 129000, 0, 0, 'seojun7', 'seojun7'),
+  ('20261108000001', 'maison-pori', 'MAISON PORI', 159000, 0, 0, 'seojun7', 'seojun7'),
+  ('20261113000001', 'tread-lab', 'TREAD LAB', 239000, 3000, 0, 'minseo22', 'minseo22'),
+  ('20261117000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'doha90', 'doha90'),
+  ('20261126000001', 'mono-shoes', 'MONO SHOES', 179000, 0, 0, 'sumin03', 'sumin03'),
+  ('20261126000001', 'sora-studio', 'SORA STUDIO', 139000, 0, 0, 'sumin03', 'sumin03'),
+  ('20261129000001', 'maison-pori', 'MAISON PORI', 159000, 0, 0, 'haeun21', 'haeun21');
 
 -- 카테고리 (21행)
 INSERT INTO product_category (category_code, parent_code, category_name, depth, sort_order, item_type, default_notice_type, created_by, updated_by) VALUES
