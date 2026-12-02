@@ -26,7 +26,6 @@ DROP TABLE IF EXISTS delivery_shipment_item;
 DROP TABLE IF EXISTS delivery_shipment;
 DROP TABLE IF EXISTS payment_cash_receipt;
 DROP TABLE IF EXISTS payment_cancel_item;
-DROP TABLE IF EXISTS payment_cancel;
 DROP TABLE IF EXISTS payment_vaccount;
 DROP TABLE IF EXISTS payment_card;
 DROP TABLE IF EXISTS payment;
@@ -1247,6 +1246,7 @@ CREATE TABLE payment (
   tx_type varchar(20) NOT NULL DEFAULT 'PAY' COMMENT '거래 유형',
   payment_type varchar(20) NOT NULL DEFAULT 'ORDER' COMMENT '결제 유형',
   claim_no smallint NULL COMMENT '반품·교환 신청 번호',
+  cancel_request_no smallint NULL COMMENT '취소 신청 번호',
   orig_payment_no smallint NULL COMMENT '원결제 번호',
   pay_method varchar(20) NOT NULL COMMENT '결제 수단',
   easy_pay_provider varchar(20) NULL COMMENT '간편결제 종류',
@@ -1256,7 +1256,13 @@ CREATE TABLE payment (
   cancelled_amount bigint NOT NULL DEFAULT 0 COMMENT '누적 취소 금액',
   status varchar(20) NOT NULL DEFAULT 'WAITING' COMMENT '상태',
   fail_reason varchar(200) NULL COMMENT '실패 사유',
+  cancel_reason_type varchar(20) NULL COMMENT '취소 사유 유형',
+  cancel_reason varchar(200) NULL COMMENT '취소 사유',
+  refund_method varchar(20) NULL COMMENT '환불 방법',
   bank_code char(3) NULL COMMENT '은행 코드',
+  account_no_enc varchar(255) NULL COMMENT '환불 계좌번호(암호화)',
+  account_holder varchar(50) NULL COMMENT '환불 계좌 예금주',
+  holder_verified_at datetime NULL COMMENT '환불 계좌 예금주 확인일시',
   completed_at datetime NULL COMMENT '완료일시',
   failed_at datetime NULL COMMENT '실패일시',
   created_by varchar(30) NOT NULL COMMENT '등록자',
@@ -1268,17 +1274,26 @@ CREATE TABLE payment (
   UNIQUE KEY ux_payment_success ((CASE WHEN tx_type = 'PAY' AND payment_type = 'ORDER' AND status = 'COMPLETED' THEN order_no END)),
   KEY ix_payment_orig (order_no, orig_payment_no),
   KEY ix_payment_claim (order_no, claim_no),
+  KEY ix_payment_cancel_request (order_no, cancel_request_no),
+  KEY ix_payment_cancel_reason (cancel_reason_type, created_at),
   CONSTRAINT ck_payment_tx_type_in CHECK (tx_type IN ('PAY', 'CANCEL')),
   CONSTRAINT ck_payment_tx_type CHECK ((tx_type = 'CANCEL') = (orig_payment_no IS NOT NULL)),
   CONSTRAINT ck_payment_payment_type_in CHECK (payment_type IN ('ORDER', 'CLAIM_FEE')),
-  CONSTRAINT ck_payment_payment_type CHECK ((payment_type = 'CLAIM_FEE') = (claim_no IS NOT NULL)),
+  CONSTRAINT ck_payment_claim_no CHECK (tx_type = 'CANCEL' OR (payment_type = 'CLAIM_FEE') = (claim_no IS NOT NULL)),
+  CONSTRAINT ck_payment_cancel_request_no CHECK (tx_type = 'PAY' OR (cancel_request_no IS NULL) <> (claim_no IS NULL)),
   CONSTRAINT ck_payment_pay_method_in CHECK (pay_method IN ('CARD', 'EASY_PAY', 'VIRTUAL_ACCOUNT', 'BANK_TRANSFER', 'MOBILE')),
   CONSTRAINT ck_payment_easy_pay_provider_in CHECK (easy_pay_provider IN ('NAVERPAY', 'SSGPAY', 'SMILEPAY', 'KAKAOPAY', 'TOSSPAY', 'SAMSUNGPAY', 'PAYCO')),
   CONSTRAINT ck_payment_easy_pay_provider CHECK ((pay_method = 'EASY_PAY') = (easy_pay_provider IS NOT NULL)),
   CONSTRAINT ck_payment_pg_provider_in CHECK (pg_provider IN ('TOSS', 'INICIS', 'KCP', 'NICE')),
   CONSTRAINT ck_payment_amount CHECK ((tx_type = 'PAY' AND amount > 0) OR (tx_type = 'CANCEL' AND amount <= 0)),
   CONSTRAINT ck_payment_cancelled_amount CHECK (cancelled_amount >= 0 AND (tx_type = 'PAY' OR cancelled_amount = 0) AND (tx_type = 'CANCEL' OR cancelled_amount <= amount)),
-  CONSTRAINT ck_payment_status_in CHECK (status IN ('WAITING', 'COMPLETED', 'FAILED'))
+  CONSTRAINT ck_payment_status_in CHECK (status IN ('WAITING', 'COMPLETED', 'FAILED')),
+  CONSTRAINT ck_payment_cancel_reason_type_in CHECK (cancel_reason_type IN ('CHANGE_MIND', 'OUT_OF_STOCK', 'DELAY', 'RETURN', 'ADMIN', 'ETC')),
+  CONSTRAINT ck_payment_cancel_reason_type CHECK ((tx_type = 'CANCEL') = (cancel_reason_type IS NOT NULL AND refund_method IS NOT NULL)),
+  CONSTRAINT ck_payment_cancel_reason_type_2 CHECK (tx_type = 'PAY' OR payment_type = 'CLAIM_FEE' OR (cancel_reason_type = 'RETURN') = (claim_no IS NOT NULL)),
+  CONSTRAINT ck_payment_refund_method_in CHECK (refund_method IN ('PG_CANCEL', 'ACCOUNT_TRANSFER')),
+  CONSTRAINT ck_payment_bank_code CHECK (tx_type = 'PAY' OR (refund_method = 'ACCOUNT_TRANSFER') = (bank_code IS NOT NULL AND account_no_enc IS NOT NULL AND account_holder IS NOT NULL)),
+  CONSTRAINT ck_payment_t CHECK (tx_type = 'CANCEL' OR (cancel_request_no IS NULL AND cancel_reason IS NULL AND account_no_enc IS NULL AND account_holder IS NULL AND holder_verified_at IS NULL))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='결제';
 
 -- 결제 카드 정보
@@ -1311,34 +1326,6 @@ CREATE TABLE payment_vaccount (
   PRIMARY KEY (order_no, payment_no),
   KEY ix_payment_vaccount_due (deposit_due_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='결제 가상계좌 정보';
-
--- 결제 취소 정보
-CREATE TABLE payment_cancel (
-  order_no varchar(20) NOT NULL COMMENT '주문 번호',
-  payment_no smallint NOT NULL COMMENT '결제 번호',
-  claim_no smallint NULL COMMENT '반품·교환 신청 번호',
-  cancel_request_no smallint NULL COMMENT '취소 신청 번호',
-  cancel_reason_type varchar(20) NOT NULL COMMENT '취소 사유 유형',
-  cancel_reason varchar(200) NULL COMMENT '취소 사유',
-  refund_method varchar(20) NOT NULL DEFAULT 'PG_CANCEL' COMMENT '환불 방법',
-  bank_code char(3) NULL COMMENT '은행 코드',
-  account_no_enc varchar(255) NULL COMMENT '환불 계좌번호(암호화)',
-  account_holder varchar(50) NULL COMMENT '환불 계좌 예금주',
-  holder_verified_at datetime NULL COMMENT '환불 계좌 예금주 확인일시',
-  created_by varchar(30) NOT NULL COMMENT '등록자',
-  updated_by varchar(30) NOT NULL COMMENT '수정자',
-  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
-  PRIMARY KEY (order_no, payment_no),
-  KEY ix_payment_cancel_claim (order_no, claim_no),
-  KEY ix_payment_cancel_request (order_no, cancel_request_no),
-  KEY ix_payment_cancel_reason (cancel_reason_type, created_at),
-  CONSTRAINT ck_payment_cancel_claim_no CHECK ((cancel_reason_type = 'RETURN') = (claim_no IS NOT NULL)),
-  CONSTRAINT ck_payment_cancel_cancel_request_no CHECK ((cancel_request_no IS NULL) <> (claim_no IS NULL)),
-  CONSTRAINT ck_payment_cancel_cancel_reason_type_in CHECK (cancel_reason_type IN ('CHANGE_MIND', 'OUT_OF_STOCK', 'DELAY', 'RETURN', 'ADMIN', 'ETC')),
-  CONSTRAINT ck_payment_cancel_refund_method_in CHECK (refund_method IN ('PG_CANCEL', 'ACCOUNT_TRANSFER')),
-  CONSTRAINT ck_payment_cancel_bank_code CHECK ((refund_method = 'ACCOUNT_TRANSFER') = (bank_code IS NOT NULL AND account_no_enc IS NOT NULL AND account_holder IS NOT NULL))
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='결제 취소 정보';
 
 -- 결제 취소 상세
 CREATE TABLE payment_cancel_item (
@@ -1920,11 +1907,10 @@ ALTER TABLE payment ADD CONSTRAINT fk_payment_orders FOREIGN KEY (order_no) REFE
 ALTER TABLE payment_card ADD CONSTRAINT fk_payment_card_payment FOREIGN KEY (order_no, payment_no) REFERENCES payment (order_no, payment_no);
 ALTER TABLE payment_vaccount ADD CONSTRAINT fk_payment_vaccount_payment FOREIGN KEY (order_no, payment_no) REFERENCES payment (order_no, payment_no);
 ALTER TABLE payment ADD CONSTRAINT fk_payment_payment FOREIGN KEY (order_no, orig_payment_no) REFERENCES payment (order_no, payment_no);
-ALTER TABLE payment_cancel ADD CONSTRAINT fk_payment_cancel_payment FOREIGN KEY (order_no, payment_no) REFERENCES payment (order_no, payment_no);
-ALTER TABLE payment_cancel_item ADD CONSTRAINT fk_payment_cancel_item_payment_cancel FOREIGN KEY (order_no, payment_no) REFERENCES payment_cancel (order_no, payment_no);
+ALTER TABLE payment_cancel_item ADD CONSTRAINT fk_payment_cancel_item_payment FOREIGN KEY (order_no, payment_no) REFERENCES payment (order_no, payment_no);
 ALTER TABLE payment_cancel_item ADD CONSTRAINT fk_payment_cancel_item_order_item FOREIGN KEY (order_no, item_no) REFERENCES order_item (order_no, item_no);
 ALTER TABLE payment_cash_receipt ADD CONSTRAINT fk_payment_cash_receipt_payment FOREIGN KEY (order_no, payment_no) REFERENCES payment (order_no, payment_no);
-ALTER TABLE payment_cash_receipt ADD CONSTRAINT fk_payment_cash_receipt_payment_cancel FOREIGN KEY (order_no, cancel_payment_no) REFERENCES payment_cancel (order_no, payment_no);
+ALTER TABLE payment_cash_receipt ADD CONSTRAINT fk_payment_cash_receipt_payment_2 FOREIGN KEY (order_no, cancel_payment_no) REFERENCES payment (order_no, payment_no);
 ALTER TABLE delivery_shipment ADD CONSTRAINT fk_delivery_shipment_order_brand FOREIGN KEY (order_no, brand_id) REFERENCES order_brand (order_no, brand_id);
 ALTER TABLE delivery_shipment ADD CONSTRAINT fk_delivery_shipment_delivery_carrier FOREIGN KEY (carrier_code) REFERENCES delivery_carrier (carrier_code);
 ALTER TABLE delivery_shipment_item ADD CONSTRAINT fk_delivery_shipment_item_delivery_shipment FOREIGN KEY (order_no, shipment_no, brand_id) REFERENCES delivery_shipment (order_no, shipment_no, brand_id);
@@ -1939,13 +1925,12 @@ ALTER TABLE delivery_claim_item ADD CONSTRAINT fk_delivery_claim_item_order_item
 ALTER TABLE delivery_claim_item ADD CONSTRAINT fk_delivery_claim_item_product_option FOREIGN KEY (product_code, exchange_option_no) REFERENCES product_option (product_code, option_no);
 ALTER TABLE delivery_claim_history ADD CONSTRAINT fk_delivery_claim_history_delivery_claim FOREIGN KEY (order_no, claim_no) REFERENCES delivery_claim (order_no, claim_no);
 ALTER TABLE payment ADD CONSTRAINT fk_payment_delivery_claim FOREIGN KEY (order_no, claim_no) REFERENCES delivery_claim (order_no, claim_no);
-ALTER TABLE payment_cancel ADD CONSTRAINT fk_payment_cancel_delivery_claim FOREIGN KEY (order_no, claim_no) REFERENCES delivery_claim (order_no, claim_no);
 ALTER TABLE order_cancel_request ADD CONSTRAINT fk_order_cancel_request_order_brand FOREIGN KEY (order_no, brand_id) REFERENCES order_brand (order_no, brand_id);
 ALTER TABLE order_cancel_request_item ADD CONSTRAINT fk_order_cancel_request_item_order_cancel_request FOREIGN KEY (order_no, cancel_request_no, brand_id) REFERENCES order_cancel_request (order_no, cancel_request_no, brand_id);
 ALTER TABLE order_cancel_request_item ADD CONSTRAINT fk_order_cancel_request_item_order_item FOREIGN KEY (order_no, item_no, brand_id) REFERENCES order_item (order_no, item_no, brand_id);
-ALTER TABLE payment_cancel ADD CONSTRAINT fk_payment_cancel_order_cancel_request FOREIGN KEY (order_no, cancel_request_no) REFERENCES order_cancel_request (order_no, cancel_request_no);
+ALTER TABLE payment ADD CONSTRAINT fk_payment_order_cancel_request FOREIGN KEY (order_no, cancel_request_no) REFERENCES order_cancel_request (order_no, cancel_request_no);
 ALTER TABLE order_cancel_request_history ADD CONSTRAINT fk_order_cancel_request_history_order_cancel_request FOREIGN KEY (order_no, cancel_request_no) REFERENCES order_cancel_request (order_no, cancel_request_no);
-ALTER TABLE order_cancel_request_history ADD CONSTRAINT fk_order_cancel_request_history_payment_cancel FOREIGN KEY (order_no, cancel_payment_no) REFERENCES payment_cancel (order_no, payment_no);
+ALTER TABLE order_cancel_request_history ADD CONSTRAINT fk_order_cancel_request_history_payment FOREIGN KEY (order_no, cancel_payment_no) REFERENCES payment (order_no, payment_no);
 ALTER TABLE product_review ADD CONSTRAINT fk_product_review_order_item FOREIGN KEY (order_no, item_no) REFERENCES order_item (order_no, item_no);
 ALTER TABLE product_review ADD CONSTRAINT fk_product_review_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id);
 ALTER TABLE product_review ADD CONSTRAINT fk_product_review_product FOREIGN KEY (product_code) REFERENCES product (product_code);
@@ -1967,7 +1952,7 @@ ALTER TABLE member_coupon ADD CONSTRAINT fk_member_coupon_member_account FOREIGN
 ALTER TABLE member_coupon ADD CONSTRAINT fk_member_coupon_coupon FOREIGN KEY (coupon_code) REFERENCES coupon (coupon_code);
 ALTER TABLE order_coupon ADD CONSTRAINT fk_order_coupon_orders FOREIGN KEY (order_no) REFERENCES orders (order_no);
 ALTER TABLE order_coupon ADD CONSTRAINT fk_order_coupon_member_coupon FOREIGN KEY (member_id, member_coupon_no) REFERENCES member_coupon (member_id, member_coupon_no);
-ALTER TABLE order_coupon ADD CONSTRAINT fk_order_coupon_payment_cancel FOREIGN KEY (order_no, cancel_payment_no) REFERENCES payment_cancel (order_no, payment_no);
+ALTER TABLE order_coupon ADD CONSTRAINT fk_order_coupon_payment FOREIGN KEY (order_no, cancel_payment_no) REFERENCES payment (order_no, payment_no);
 ALTER TABLE order_item_coupon ADD CONSTRAINT fk_order_item_coupon_order_item FOREIGN KEY (order_no, item_no) REFERENCES order_item (order_no, item_no);
 ALTER TABLE order_item_coupon ADD CONSTRAINT fk_order_item_coupon_order_coupon FOREIGN KEY (order_no, use_no) REFERENCES order_coupon (order_no, use_no);
 ALTER TABLE member_point ADD CONSTRAINT fk_member_point_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
