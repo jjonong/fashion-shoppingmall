@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>회원 정보 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#it-me:checked ~ .wrap label[for="it-me"],
+#it-ad:checked ~ .wrap label[for="it-ad"],
+#it-ra:checked ~ .wrap label[for="it-ra"],
+#it-bd:checked ~ .wrap label[for="it-bd"],
+#it-nt:checked ~ .wrap label[for="it-nt"],
+#it-sc:checked ~ .wrap label[for="it-sc"],
+#it-gr:checked ~ .wrap label[for="it-gr"]{border-bottom:2px solid #111;color:#111}
+#it-me:checked ~ .wrap .ti-me,#it-ad:checked ~ .wrap .ti-ad,#it-ra:checked ~ .wrap .ti-ra,#it-bd:checked ~ .wrap .ti-bd,#it-nt:checked ~ .wrap .ti-nt,#it-sc:checked ~ .wrap .ti-sc,#it-gr:checked ~ .wrap .ti-gr{display:block}
+</style></head>
+<body>
+<div class="demo-bar"><div class="db-r"><b>고객 화면</b><a href="index.html">메인</a><a href="list.html">상품 목록</a><a href="product.html">상품 상세</a><a href="cart.html">장바구니</a><a href="order.html">주문서</a><a href="complete.html">주문 완료</a><a href="mypage-order.html">주문 상세</a><a href="brand.html">브랜드관</a><a href="login.html">로그인</a><a href="join.html">회원가입</a><a href="mypage-orders.html">주문 내역</a><a href="claim.html">반품 신청</a><a href="review-write.html">리뷰 쓰기</a><a href="mypage-benefit.html">찜·쿠폰·포인트</a><a href="mypage-info.html" class="on">회원 정보</a><a href="brands.html">브랜드 목록</a><a href="search.html">검색</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터 그대로 · 사진 Unsplash</span></div><div class="db-r"><b>브랜드 관리자</b><a href="partner-index.html">대시보드</a><a href="partner-products.html">상품 관리</a><a href="partner-product-new.html">상품 등록</a><a href="partner-orders.html">주문·출고</a><a href="partner-claims.html">반품·교환</a><a href="partner-reviews.html">리뷰</a><a href="partner-settlement.html">정산</a></div></div>
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="index.html">FASHION MALL</a>
+  <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brands.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="search.html">검색</a><a href="login.html">로그인</a><a href="mypage-orders.html">MY</a><a href="mypage-benefit.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+</div></header>
+<main><input type="radio" class="tg" name="it" id="it-me" checked><input type="radio" class="tg" name="it" id="it-ad"><input type="radio" class="tg" name="it" id="it-ra"><input type="radio" class="tg" name="it" id="it-bd"><input type="radio" class="tg" name="it" id="it-nt"><input type="radio" class="tg" name="it" id="it-sc"><input type="radio" class="tg" name="it" id="it-gr"><div class="wrap my"><aside class="lnb my-lnb"><div class="me"><b>김지우님</b><span class="grade">BLUE</span><small>취향이 쌓이는 중</small></div>
+    <dl class="my-kv"><dt>포인트</dt><dd>13,004P</dd><dt>쿠폰</dt><dd>1장</dd></dl>
+    <h3>쇼핑</h3><ul><li><a href="mypage-orders.html">주문 내역</a></li><li><a href="claim.html">취소 · 반품 · 교환</a></li><li><a href="review-write.html">리뷰 쓰기</a></li></ul>
+    <h3>혜택 · 관심</h3><ul><li><a href="mypage-benefit.html">찜 · 재입고 알림 · 쿠폰 · 포인트</a></li></ul>
+    <h3>정보</h3><ul><li class="on"><a href="mypage-info.html">회원 정보 · 배송지 · 알림</a></li></ul></aside>
+    <section class="my-main"><h1 class="pt">회원 정보</h1><div class="auth-tabs l"><label for="it-me" class="at">회원 정보</label><label for="it-ad" class="at">배송지</label><label for="it-ra" class="at">환불 계좌</label><label for="it-bd" class="at">체형</label><label for="it-nt" class="at">알림 설정</label><label for="it-sc" class="at">소셜 연동</label><label for="it-gr" class="at">등급</label></div>
+      <div class="t-pane ti-me"><table class="tb kv"><tr><th>아이디</th><td>jiwoo01 <small>변경 불가</small></td></tr><tr><th>이름</th><td>김지우 <small>본인인증 결과</small></td></tr><tr><th>휴대폰</th><td>010-****-5678 <span class="btn sm">재인증</span></td></tr>
+        <tr><th>이메일</th><td>jiwoo01@example.com <small>인증 완료 2026-03-02</small> <span class="btn sm">변경</span></td></tr><tr><th>닉네임</th><td><input class="in sm" value="지우의옷장"> <small>바꾼 뒤 30일 재변경 불가</small></td></tr>
+        <tr><th>비밀번호</th><td><span class="btn sm">비밀번호 변경</span> <small>최근 3개는 다시 쓸 수 없음 · 바꾸면 다른 기기 자동 로그인 해제</small></td></tr></table>
+        <details class="acc"><summary>회원 탈퇴</summary><p>탈퇴하면 개인정보는 바로 파기되고 주문·결제 기록만 법정 기간(5년) 보관됩니다. 남은 포인트는 소멸합니다.</p><select><option>이용 빈도 낮음</option><option>원하는 상품 없음</option><option>가격 불만</option><option>배송 불만</option><option>서비스 불만</option><option>개인정보 우려</option><option>재가입 예정</option><option>기타</option></select><span class="btn sm">탈퇴하기</span></details></div>
+      <div class="t-pane ti-ad"><div class="adr-card"><b>집</b> <span class="tag">기본</span><p>김지우 · 010-****-5678<br>(04779) 서울 성동구 왕십리로 50 101동 1203호<br><small>문 앞에 놓아 주세요</small></p><span class="lnk">수정</span> <span class="lnk">삭제</span></div><div class="adr-card"><b>회사</b><p>김지우 · 010-****-5678<br>(06236) 서울 강남구 테헤란로 152 12층<br><small>경비실에 맡겨 주세요</small></p><span class="lnk">수정</span> <span class="lnk">삭제</span></div><span class="btn">+ 배송지 추가 <small>(최대 20개)</small></span></div>
+      <div class="t-pane ti-ra"><p class="sub">등록된 환불 계좌가 없습니다. 가상계좌 결제 취소·비회원 환불 때 씁니다(계좌번호 암호화 저장, 예금주 조회 후 등록).</p><div class="cp-in"><select><option>은행 선택</option><option>KB국민은행</option><option>신한은행</option></select><input class="in" placeholder="계좌번호"><input class="in" placeholder="예금주" value="김지우"><span class="btn">예금주 확인</span></div></div>
+      <div class="t-pane ti-bd"><div class="body-in"><label class="fl">키<input class="in" value="165"> cm</label><label class="fl">몸무게<input class="in" value="52"> kg</label><label class="fl">상의<input class="in" value="S"></label><label class="fl">하의<input class="in" value="26"></label><label class="fl">신발<input class="in" value="240"> mm</label></div><div class="swr"><input type="checkbox" class="tg" id="rvp" checked><label for="rvp" class="sw-t"></label><label for="rvp">리뷰 쓸 때 체형 공개를 기본으로</label></div></div>
+      <div class="t-pane ti-nt"><div class="swr"><input type="checkbox" class="tg" id="n1" checked><label for="n1" class="sw-t"></label><label for="n1">문자 광고 수신</label></div><div class="swr"><input type="checkbox" class="tg" id="n2" checked><label for="n2" class="sw-t"></label><label for="n2">이메일 광고 수신 <small>이메일 인증 회원만</small></label></div><div class="swr"><input type="checkbox" class="tg" id="n3" checked><label for="n3" class="sw-t"></label><label for="n3">앱 푸시 광고 수신</label></div><div class="swr"><input type="checkbox" class="tg" id="n4"><label for="n4" class="sw-t"></label><label for="n4">야간(21~8시) 광고 푸시 <small>앱 푸시 동의가 있어야 함</small></label></div><div class="swr"><input type="checkbox" class="tg" id="n5" checked><label for="n5" class="sw-t"></label><label for="n5">찜 알림 <small>가격 인하·재입고, 정보성</small></label></div><p class="sub">수신 동의일 2026-03-02 · 2년마다 재확인 안내. 주문·배송 알림은 동의와 상관없이 보냅니다.</p></div>
+      <div class="t-pane ti-sc"><div class="swr"><b class="soc-n">카카오</b><span class="btn sm">연동하기</span></div><div class="swr"><b class="soc-n">네이버</b><span class="btn sm">연동하기</span></div><div class="swr"><b class="soc-n">Google</b><span class="btn sm">연동하기</span></div><div class="swr"><b class="soc-n">Apple</b><span class="btn sm">연동하기</span></div><div class="swr"><b class="soc-n">Facebook</b><span class="btn sm">연동하기</span></div><div class="swr"><b class="soc-n">Instagram</b><span class="btn sm">연동하기</span></div><p class="sub">가입은 아이디·비밀번호로, 소셜은 가입 후 연동만(연동한 계정으로 로그인). 비밀번호가 있어 언제든 해제할 수 있습니다.</p></div>
+      <div class="t-pane ti-gr"><div class="grades"><div class="gd"><b>GREEN</b><small>0점 이상</small><span>적립 0.5%</span><p>처음 발견한 나만의 컨셉</p></div><div class="gd on"><b>BLUE</b><small>200,000점 이상</small><span>적립 1%</span><p>취향이 쌓이는 중</p></div><div class="gd"><b>GOLD</b><small>600,000점 이상</small><span>적립 1.5%</span><p>스타일을 아는 사람</p></div><div class="gd"><b>BLACK</b><small>1,500,000점 이상</small><span>적립 2%</span><p>가장 먼저 만나는 컬렉션</p></div></div>
+        <table class="tb kv"><tr><th>BLUE 혜택</th><td>구매 금액 1% 적립<br>매월 3,000원 장바구니 쿠폰</td></tr><tr><th>산정 기준</th><td>최근 6개월 배송 완료 금액 + 활동 포인트, 매월 1일 재산정</td></tr></table></div>
+    </section></div></main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>member_account</code> <code>member_address</code> <code>member_refund_account</code> <code>member_body</code> <code>member_notification_setting</code> <code>member_social_account</code> <code>member_grade</code> <code>member_grade_benefit</code> <code>member_password_history</code> <code>member_withdrawal</code></div>
+  
+  <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
+</div></footer>
+</body></html>

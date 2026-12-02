@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920"><title>주문 · 출고 · FASHION MALL PARTNER 시안</title><link rel="stylesheet" href="style.css"><style>
+#ssf-all:checked ~ .p-tb-w label[for="ssf-all"],
+#ssf-READY:checked ~ .p-tb-w label[for="ssf-READY"],
+#ssf-INVOICED:checked ~ .p-tb-w label[for="ssf-INVOICED"],
+#ssf-SHIPPING:checked ~ .p-tb-w label[for="ssf-SHIPPING"],
+#ssf-DELIVERED:checked ~ .p-tb-w label[for="ssf-DELIVERED"]{background:#111;color:#fff;border-color:#111}
+#ssf-READY:checked ~ .p-tb-w .srow:not([data-s="READY"]),#ssf-INVOICED:checked ~ .p-tb-w .srow:not([data-s="INVOICED"]),#ssf-SHIPPING:checked ~ .p-tb-w .srow:not([data-s="SHIPPING"]),#ssf-DELIVERED:checked ~ .p-tb-w .srow:not([data-s="DELIVERED"]){display:none}
+</style></head>
+<body class="pt-body"><div class="demo-bar"><div class="db-r"><b>고객 화면</b><a href="index.html">메인</a><a href="list.html">상품 목록</a><a href="product.html">상품 상세</a><a href="cart.html">장바구니</a><a href="order.html">주문서</a><a href="complete.html">주문 완료</a><a href="mypage-order.html">주문 상세</a><a href="brand.html">브랜드관</a><a href="login.html">로그인</a><a href="join.html">회원가입</a><a href="mypage-orders.html">주문 내역</a><a href="claim.html">반품 신청</a><a href="review-write.html">리뷰 쓰기</a><a href="mypage-benefit.html">찜·쿠폰·포인트</a><a href="mypage-info.html">회원 정보</a><a href="brands.html">브랜드 목록</a><a href="search.html">검색</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터 그대로 · 사진 Unsplash</span></div><div class="db-r"><b>브랜드 관리자</b><a href="partner-index.html">대시보드</a><a href="partner-products.html">상품 관리</a><a href="partner-product-new.html">상품 등록</a><a href="partner-orders.html" class="on">주문·출고</a><a href="partner-claims.html">반품·교환</a><a href="partner-reviews.html">리뷰</a><a href="partner-settlement.html">정산</a></div></div>
+<div class="p-top"><a class="logo" href="partner-index.html">FASHION MALL <span>PARTNER</span></a><select class="p-brand"><option>전체 브랜드</option><option>MONO SHOES</option><option>TREAD LAB</option></select>
+  <span class="p-who">모노웍스 주식회사 · <b>최모노</b> (대표 관리자 · B:ms_admin)</span><a class="lnk" href="index.html">쇼핑몰 보기</a></div>
+<div class="p-wrap"><nav class="p-nav"><a href="partner-index.html">대시보드</a><a href="partner-products.html">상품 관리</a><a href="partner-product-new.html">상품 등록</a><a href="partner-orders.html" class="on">주문 · 출고</a><a href="partner-claims.html">취소 · 반품 · 교환</a><a href="partner-reviews.html">리뷰 관리</a><a href="partner-settlement.html">정산</a><div class="p-nav-f">고객 정보를 열면 접속 기록이 남습니다(2년 보관)</div></nav>
+<main class="p-main"><h1 class="pt">주문 · 출고</h1><input type="radio" class="tg" name="ssf" id="ssf-all" checked><input type="radio" class="tg" name="ssf" id="ssf-READY"><input type="radio" class="tg" name="ssf" id="ssf-INVOICED"><input type="radio" class="tg" name="ssf" id="ssf-SHIPPING"><input type="radio" class="tg" name="ssf" id="ssf-DELIVERED"><div class="p-tb-w"><div class="flt"><div class="chips"><label for="ssf-all" class="chip">전체</label><label for="ssf-READY" class="chip">출고 준비</label><label for="ssf-INVOICED" class="chip">송장 입력</label><label for="ssf-SHIPPING" class="chip">배송중</label><label for="ssf-DELIVERED" class="chip">배송 완료</label></div><span class="sub">출고 1건 = 송장 1개 · 한 주문을 나눠 출고할 수 있음(합포장 없음)</span></div>
+    <table class="tb p-tb"><tr><th>주문 번호 · 출고</th><th>상품</th><th>받는 분</th><th>상태</th><th>송장</th></tr>
+    <tr class="srow" data-s="READY"><td>20261128000001<br><small>출고 1 · 비회원</small></td><td style="text-align:left">레더 로우탑 스니커즈 (퓨어 화이트/230) × 1</td>
+        <td style="text-align:left">박도윤 · 010-****-5678<details class="acc sm"><summary>연락처·주소 보기</summary><p>010-4821-5678 · (48058) 부산 해운대구 센텀중앙로 79 1502호<br><small>배송 전 연락 주세요</small><br><small>열람하면 브랜드 관리자 접속 기록(VIEW, 주문 번호) 1행</small></p></details></td>
+        <td><span class="st st-READY">출고 준비</span></td>
+        <td><select><option>CJ대한통운</option><option>한진택배</option><option>롯데택배</option><option>우체국택배</option><option>로젠택배</option></select><input class="in sm" placeholder="송장 번호"><span class="btn sm blk">입력</span></td></tr><tr class="srow" data-s="SHIPPING"><td>20261126000001<br><small>출고 1 · 회원</small></td><td style="text-align:left">스웨이드 로우탑 스니커즈 (샌드 베이지/240) × 1</td>
+        <td style="text-align:left">한수민 · 010-****-5678<details class="acc sm"><summary>연락처·주소 보기</summary><p>010-4821-5678 · (03187) 서울 종로구 종로 51 17층<br><small></small><br><small>열람하면 브랜드 관리자 접속 기록(VIEW, 주문 번호) 1행</small></p></details></td>
+        <td><span class="st st-SHIPPING">배송중</span></td>
+        <td>CJ대한통운 600010000030</td></tr><tr class="srow" data-s="DELIVERED"><td>20261120000001<br><small>출고 2 · 회원</small></td><td style="text-align:left">레더 로우탑 스니커즈 (퓨어 화이트/240) × 1</td>
+        <td style="text-align:left">김지우 · 010-****-5678<details class="acc sm"><summary>연락처·주소 보기</summary><p>010-4821-5678 · (04779) 서울 성동구 왕십리로 50 101동 1203호<br><small>문 앞에 놓아 주세요</small><br><small>열람하면 브랜드 관리자 접속 기록(VIEW, 주문 번호) 1행</small></p></details></td>
+        <td><span class="st st-DELIVERED">배송 완료</span></td>
+        <td>한진택배 520987654321</td></tr><tr class="srow" data-s="DELIVERED"><td>20261113000001<br><small>출고 1 · 회원</small></td><td style="text-align:left">첼시 앵클부츠 (다크 브라운/235) × 1</td>
+        <td style="text-align:left">이민서 · 010-****-5678<details class="acc sm"><summary>연락처·주소 보기</summary><p>010-4821-5678 · (13529) 경기 성남시 분당구 판교역로 166 B동 702호<br><small></small><br><small>열람하면 브랜드 관리자 접속 기록(VIEW, 주문 번호) 1행</small></p></details></td>
+        <td><span class="st st-DELIVERED">배송 완료</span></td>
+        <td>우체국택배 600008000024</td></tr><tr class="srow" data-s="DELIVERED"><td>20261014000001<br><small>출고 1 · 회원</small></td><td style="text-align:left">스웨이드 로우탑 스니커즈 (샌드 베이지/270) × 1</td>
+        <td style="text-align:left">박서준 · 010-****-5678<details class="acc sm"><summary>연락처·주소 보기</summary><p>010-4821-5678 · (35233) 대전 서구 대덕대로 241 702호<br><small></small><br><small>열람하면 브랜드 관리자 접속 기록(VIEW, 주문 번호) 1행</small></p></details></td>
+        <td><span class="st st-DELIVERED">배송 완료</span></td>
+        <td>롯데택배 600002000006</td></tr><tr class="srow" data-s="DELIVERED"><td>20261009000001<br><small>출고 1 · 회원</small></td><td style="text-align:left">레이스업 워커 부츠 (코냑 브라운/270) × 1</td>
+        <td style="text-align:left">정현우 · 010-****-5678<details class="acc sm"><summary>연락처·주소 보기</summary><p>010-4821-5678 · (06035) 서울 강남구 도산대로 318 5층<br><small></small><br><small>열람하면 브랜드 관리자 접속 기록(VIEW, 주문 번호) 1행</small></p></details></td>
+        <td><span class="st st-DELIVERED">배송 완료</span></td>
+        <td>한진택배 600001000003</td></tr></table></div>
+    <section class="box"><h3>취소 요청 <small>상품 준비중인 상품의 취소는 브랜드가 승인 · 처리 기한 1영업일</small></h3><p class="sub">처리할 취소 요청이 없습니다. (요청이 오면 승인 → 결제 취소·재고 복원 / 거부 → 사유 입력, 주문 취소 처리 이력에 기록)</p>
+      <div class="acts"><span class="btn sm blk">승인</span><span class="btn sm">거부</span><select><option>거부 사유: 이미 출고됨(반품으로 안내)</option></select></div></section>
+<div class="ft-tables p"><b>이 화면이 쓰는 테이블</b> <code>delivery_shipment</code> <code>delivery_shipment_item</code> <code>delivery_carrier</code> <code>orders</code> <code>order_item</code> <code>order_delivery</code> <code>order_cancel_request</code> <code>brand_user_access_log</code></div></main></div></body></html>

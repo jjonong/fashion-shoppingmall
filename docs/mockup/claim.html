@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>반품 · 교환 신청 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
+#ct-RETURN:checked ~ .wrap label[for="ct-RETURN"],
+#ct-EXCHANGE:checked ~ .wrap label[for="ct-EXCHANGE"],#cr-CHANGE_MIND:checked ~ .wrap label[for="cr-CHANGE_MIND"],
+#cr-SIZE:checked ~ .wrap label[for="cr-SIZE"],
+#cr-COLOR:checked ~ .wrap label[for="cr-COLOR"],
+#cr-DEFECT:checked ~ .wrap label[for="cr-DEFECT"],
+#cr-DAMAGED:checked ~ .wrap label[for="cr-DAMAGED"],
+#cr-WRONG_ITEM:checked ~ .wrap label[for="cr-WRONG_ITEM"],
+#cr-DELAY:checked ~ .wrap label[for="cr-DELAY"],
+#cr-ETC:checked ~ .wrap label[for="cr-ETC"],#cp-PICKUP:checked ~ .wrap label[for="cp-PICKUP"],
+#cp-SELF_SEND:checked ~ .wrap label[for="cp-SELF_SEND"]{background:#111;color:#fff;border-color:#111}
+#ct-EXCHANGE:checked ~ .wrap .ex,#ct-RETURN:checked ~ .wrap .re{display:block}
+#cp-PICKUP:checked ~ .wrap .pk,#cp-SELF_SEND:checked ~ .wrap .ss{display:table}
+#cr-DEFECT:checked ~ .wrap .fee-c,#cr-DAMAGED:checked ~ .wrap .fee-c,#cr-WRONG_ITEM:checked ~ .wrap .fee-c,#cr-DELAY:checked ~ .wrap .fee-c{display:none}
+#cr-DEFECT:checked ~ .wrap .fee-s,#cr-DAMAGED:checked ~ .wrap .fee-s,#cr-WRONG_ITEM:checked ~ .wrap .fee-s,#cr-DELAY:checked ~ .wrap .fee-s{display:block}
+</style></head>
+<body>
+<div class="demo-bar"><div class="db-r"><b>고객 화면</b><a href="index.html">메인</a><a href="list.html">상품 목록</a><a href="product.html">상품 상세</a><a href="cart.html">장바구니</a><a href="order.html">주문서</a><a href="complete.html">주문 완료</a><a href="mypage-order.html">주문 상세</a><a href="brand.html">브랜드관</a><a href="login.html">로그인</a><a href="join.html">회원가입</a><a href="mypage-orders.html">주문 내역</a><a href="claim.html" class="on">반품 신청</a><a href="review-write.html">리뷰 쓰기</a><a href="mypage-benefit.html">찜·쿠폰·포인트</a><a href="mypage-info.html">회원 정보</a><a href="brands.html">브랜드 목록</a><a href="search.html">검색</a><span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터 그대로 · 사진 Unsplash</span></div><div class="db-r"><b>브랜드 관리자</b><a href="partner-index.html">대시보드</a><a href="partner-products.html">상품 관리</a><a href="partner-product-new.html">상품 등록</a><a href="partner-orders.html">주문·출고</a><a href="partner-claims.html">반품·교환</a><a href="partner-reviews.html">리뷰</a><a href="partner-settlement.html">정산</a></div></div>
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="index.html">FASHION MALL</a>
+  <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brands.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
+  <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="search.html">검색</a><a href="login.html">로그인</a><a href="mypage-orders.html">MY</a><a href="mypage-benefit.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+</div></header>
+<main><input type="radio" class="tg" name="ct" id="ct-RETURN" checked><input type="radio" class="tg" name="ct" id="ct-EXCHANGE"><input type="radio" class="tg" name="cr" id="cr-CHANGE_MIND" checked><input type="radio" class="tg" name="cr" id="cr-SIZE"><input type="radio" class="tg" name="cr" id="cr-COLOR"><input type="radio" class="tg" name="cr" id="cr-DEFECT"><input type="radio" class="tg" name="cr" id="cr-DAMAGED"><input type="radio" class="tg" name="cr" id="cr-WRONG_ITEM"><input type="radio" class="tg" name="cr" id="cr-DELAY"><input type="radio" class="tg" name="cr" id="cr-ETC"><input type="radio" class="tg" name="cp" id="cp-PICKUP" checked><input type="radio" class="tg" name="cp" id="cp-SELF_SEND"><div class="wrap my"><aside class="lnb my-lnb"><div class="me"><b>이민서님</b><span class="grade">GREEN</span><small>처음 발견한 나만의 컨셉</small></div>
+    <dl class="my-kv"><dt>포인트</dt><dd>0P</dd><dt>쿠폰</dt><dd>0장</dd></dl>
+    <h3>쇼핑</h3><ul><li><a href="mypage-orders.html">주문 내역</a></li><li class="on"><a href="claim.html">취소 · 반품 · 교환</a></li><li><a href="review-write.html">리뷰 쓰기</a></li></ul>
+    <h3>혜택 · 관심</h3><ul><li><a href="mypage-benefit.html">찜 · 재입고 알림 · 쿠폰 · 포인트</a></li></ul>
+    <h3>정보</h3><ul><li><a href="mypage-info.html">회원 정보 · 배송지 · 알림</a></li></ul></aside>
+    <section class="my-main"><h1 class="pt">반품 · 교환 신청 <small>20261125000001 · 이민서님</small></h1>
+      <div class="bgrp"><div class="bgrp-h"><a href="brand.html"><b>HARU BAG</b> <span>하루 백 ›</span></a></div><div class="row">
+    <a href="product.html" class="thumb"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1705909237050-7a7625b47fac?auto=format&fit=crop&q=75&w=180&h=240" alt="카프스킨 미니 숄더백" loading="lazy"></div></a>
+    <div class="row-tx"><div class="c-brand">HARU BAG</div><a href="product.html">카프스킨 미니 숄더백</a><div class="opt-tx">블랙 / FREE · 1개</div>
+      </div>
+    
+    <div class="row-st"><b>반품 완료</b></div>
+    <div class="row-pr"><s>259,000</s><b>219,000원</b></div>
+    </div><div class="bgrp-f">배송 완료 후 7일 안에 신청할 수 있습니다</div></div>
+      <div class="two-col"><div>
+        <section class="box"><h3>신청 유형</h3><div class="chips"><label for="ct-RETURN" class="chip">반품</label><label for="ct-EXCHANGE" class="chip">교환</label></div>
+          <div class="ex"><p class="sub">교환은 같은 상품의 다른 옵션만 가능합니다(다른 상품은 반품 후 다시 주문).</p><select><option>블랙 / FREE</option></select><span class="sub">교환 옵션 재고 있음 · 교환 승인 때 교환 옵션 재고 차감</span></div></section>
+        <section class="box"><h3>신청 사유</h3><div class="chips"><label for="cr-CHANGE_MIND" class="chip">단순 변심</label><label for="cr-SIZE" class="chip">사이즈 안 맞음</label><label for="cr-COLOR" class="chip">색상 다름</label><label for="cr-DEFECT" class="chip">상품 불량</label><label for="cr-DAMAGED" class="chip">배송 중 파손</label><label for="cr-WRONG_ITEM" class="chip">오배송</label><label for="cr-DELAY" class="chip">배송 지연</label><label for="cr-ETC" class="chip">기타</label></div>
+          <textarea class="ta" rows="3">생각보다 크기가 작아요</textarea>
+          <p class="fee fee-c">고객 사유: 반품 배송비 <b>5,000원</b>(편도)을 환불 금액에서 차감합니다. 교환이면 왕복 <b>10,000원</b>을 따로 결제합니다.</p>
+          <p class="fee fee-s">판매자 사유: 반품·교환 배송비를 받지 않습니다(브랜드가 검수 후 귀책을 바꿀 수 있음).</p></section>
+        <section class="box"><h3>회수 방법</h3><div class="chips"><label for="cp-PICKUP" class="chip">택배 회수 요청</label><label for="cp-SELF_SEND" class="chip">직접 보내기</label></div>
+          <table class="tb kv pk"><tr><th>회수지</th><td>이민서 · 010-****-5678<br>(13529) 경기 성남시 분당구 판교역로 166 B동 702호</td></tr><tr><th>회수 택배</th><td>브랜드 지정 택배사가 방문 회수(회수 송장 자동 등록)</td></tr></table>
+          <table class="tb kv ss"><tr><th>보낼 주소</th><td>(07299) 서울 영등포구 경인로 775 하루 백 코리아 3층</td></tr><tr><th>회수 송장</th><td><select><option>CJ대한통운</option><option>롯데택배</option></select><input class="in sm" placeholder="송장 번호"></td></tr></table></section>
+        <section class="box re"><h3>환불 계좌 <small>가상계좌 결제라 계좌로 환불</small></h3><table class="tb kv"><tr><th>환불 계좌</th><td>신한은행 ***-***-**1234 · 이민서 <small>예금주 확인 2026-11-27</small></td></tr></table></section>
+      </div>
+      <aside class="sum-box"><h3>예상 환불 금액</h3><dl><dt>상품 금액</dt><dd>219,000원</dd><dt>반품 배송비</dt><dd class="fee-c" style="display:block">−5,000원</dd></dl>
+        <div class="sum-tot"><span>환불 예정</span><b>214,000원</b></div><p class="sub">브랜드 검수 후 승인 수량만큼 환불. 다시 팔 수 있는 수량은 재고로 되돌림(재입고 수량).</p>
+        <a class="btn blk full" href="mypage-orders.html">신청하기</a>
+        <div class="tl"><b>기초 데이터의 실제 진행 기록</b><div><span>11-27 15:00</span><b>신청</b><small>고객</small></div><div><span>11-27 18:00</span><b>회수중</b><small>브랜드 · 반품 승인, 회수 요청</small></div><div><span>11-29 14:00</span><b>회수 완료</b><small>자동 · 회수 송장 배송 완료</small></div><div><span>11-30 15:05</span><b>완료</b><small>자동 · 검수 후 계좌 환불 완료</small></div></div></aside></div>
+    </section></div></main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>order_item</code> <code>delivery_claim</code> <code>delivery_claim_item</code> <code>delivery_claim_pickup</code> <code>delivery_claim_history</code> <code>brand_shipping_policy</code> <code>member_refund_account</code> <code>payment</code> <code>payment_cancel_item</code></div>
+  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Mobina Ghazazani (Unsplash License)</p>
+  <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
+</div></footer>
+</body></html>
