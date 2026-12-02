@@ -20,7 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 2 | 회원 · 약관·동의 `member_terms` | `terms`, `member_terms_agreement`, `member_notification_setting` (+ 주문 기본 `order_terms_agreement`) | 반영 (2026-11-30) |
 | 3 | 회원 · 보안·상태 `member_security` | `member_status_history`, `member_login_history`, `member_session`, `member_token`, `member_password_history` (운영자 계정·접속 기록은 운영 영역으로 이동) | 반영 (2026-11-30) |
 | 4 | 회원 · 취향 → 회원 기본에 합침 | `member_style`, `style` | 반영 (2026-11-30, 사용자 결정: 묶음을 따로 두지 않고 회원 기본에) |
-| 5 | 브랜드 기본 `brand_basic` + 입점사 `brand_seller` + 배송 정책 `brand_shipping` | `brand`, `brand_status_history`, `brand_like` / `seller`, `seller_status_history` / `brand_shipping_policy`, `shipping_extra_zipcode` / 다음: 브랜드 관리자(계정·로그인 상태·접속 기록) → 정산(수수료율·정산 계좌·정산·정산 상세) | 반영 (브랜드 기본 보강·입점사 2026-12-02, A안 입점사 → 브랜드 여러 개) |
+| 5 | 입점사 `brand_seller` + 브랜드 기본 `brand_basic` + 배송 정책 `brand_shipping` | `seller`, `seller_status_history` / `brand`, `brand_status_history`, `brand_like` / `brand_shipping_policy`, `shipping_extra_zipcode` / 다음: 브랜드 관리자(계정·로그인 상태·접속 기록) → 정산(수수료율·정산 계좌·정산·정산 상세) | 반영 (브랜드 기본 보강·입점사 2026-12-02, A안 입점사 → 브랜드 여러 개) |
 | 6-1 | 상품 · 기준 데이터 `product_master` | `product_category`, `product_std_color`, `product_std_material`, `product_std_care` | 반영 (표준 세탁 기호 2026-12-01) |
 | 6-2 | 상품 · 상품 기본 `product_basic` | `product`, `product_color`, `product_size`, `product_option`, `product_image`, `product_material`, `product_care`, `product_detail` | 반영 (세탁 방법 2026-12-01) |
 | 6-3 | 상품 · 실측 `product_measure` | `product_measure_item`, `product_category_measure_item`, `product_size_measure` (`product_size`는 상품 기본으로 옮김, 옵션 사이즈는 `size_no`) | 반영 |
@@ -108,7 +108,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - **UNIQUE (MySQL 특성)**: 이메일은 대소문자 무시 콜레이션이라 일반 UNIQUE로 충분. 회원당 기본 배송지 1개는 함수 기반 `ux_member_address_default ((CASE WHEN is_default='Y' THEN member_id END))`. MySQL UNIQUE는 NULL 포함 행을 중복으로 보지 않는다.
 - **CHECK + FK 주의 (DDL 작성 시)**: MySQL은 참조 동작(`ON DELETE CASCADE`/`SET NULL`)이 있는 FK 컬럼을 CHECK에서 쓸 수 없다. CHECK에 들어가는 FK는 참조 동작 없이 만든다.
 - **다형 참조**: `target_type + target_id` 대신 대상별 nullable FK 컬럼 + CHECK.
-- **테이블 순서** (사용자 요청 2026-11-25, dbml·ERD 페이지 표시 순서): 묶음 안에서 중심 테이블 → 1:1 확장(상세·로그인 상태 등) 바로 밑 → 1:N 자식은 참조 사슬 순(컬러 → 옵션) → 기준표·매핑은 뒤. 연관도 높은 테이블을 붙여 둔다. **예외: 주문 기본**은 영수증 금액이 쌓이는 줄기를 먼저 → 주문 → 주문 브랜드 → 주문 상세 → 주문 배송지(1:1 부가 정보는 뒤, 사용자 결정 2026-11-25). 영역 안 묶음도 핵심 묶음을 먼저(상품 기본 → 기준 데이터 → 실측).
+- **테이블 순서** (사용자 요청 2026-11-25, dbml·ERD 페이지 표시 순서): 묶음 안에서 중심 테이블 → 1:1 확장(상세·로그인 상태 등) 바로 밑 → 1:N 자식은 참조 사슬 순(컬러 → 옵션) → 기준표·매핑은 뒤. 연관도 높은 테이블을 붙여 둔다. **예외: 주문 기본**은 영수증 금액이 쌓이는 줄기를 먼저 → 주문 → 주문 브랜드 → 주문 상세 → 주문 배송지(1:1 부가 정보는 뒤, 사용자 결정 2026-11-25). 영역 안 묶음도 핵심 묶음을 먼저(상품 기본 → 기준 데이터 → 실측). **예외: 브랜드 영역은 입점사 → 브랜드 기본 → 배송 정책** (사용자 요청 2026-12-02: 입점사가 브랜드의 상위라 위계 순서로).
 - **컬럼 순서** (사용자 요청): 식별(PK) → 로그인(비밀번호 등) → 인적사항 → 연락처 → 선택 정보 → 인증·상태 → 시각(`created_at`, `updated_at`).
 - **개인정보**: 비밀번호는 bcrypt 단방향 해시(`password_hash`, 솔트 포함, 복원 불가 → 재설정만). 이메일은 **평문**(법적 암호화 대상 아님, UNIQUE·대소문자 무시·아이디 찾기 때문, 관리자 화면 마스킹). 휴대폰 번호는 법적 의무는 아니지만 추가 보호로 `_enc`(AES-256, 실제 번호가 필요할 때 복호화) + 검색용 `_hash`. 검색·비교용 `_hash`는 **HMAC-SHA256(서버 비밀 키)**(번호처럼 경우의 수가 적은 값은 단순 SHA-256이면 전부 대입해 풀림). CI·토큰은 해시만. 물리명은 `_enc`/`_hash`로 저장 방식을 드러내고, **논리명은 용도 중심**으로 쓴다(사용자 요청: `회원 휴대폰 번호 검색값`, `회원 중복 가입 확인값(CI)`). 단 복호화할 수 있는 `_enc` 컬럼은 논리명 끝에 `(암호화)`를 붙여 검색값과 구분하고, 비밀번호 해시(bcrypt, 일방향 암호화)는 `(해시)`를 붙인다(사용자 요청 2026-11-25, 예: `주문자 휴대폰 번호(암호화)`, `비밀번호(해시)`). 비밀번호 해시는 `varchar(255)`(bcrypt 60자지만 argon2 등 교체 대비). 탈퇴는 soft delete + 마스킹(`withdrawn_{아이디}@deleted.local`, 이름(`member_name`) `탈퇴회원`, 닉네임 `deleted_{아이디}`, 비밀번호 해시·휴대폰·`ci_hash`·프로필 NULL). 아이디(PK)는 남겨서 재사용을 막는다.
 - **탈퇴 회원 정보 관리** (사용자 확정): 탈퇴하면 개인정보는 바로 파기하고, 법이 보관을 요구하는 기록만 기간 동안 남긴다.
@@ -154,7 +154,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `member_style` [회원 선호 스타일]: PK (member_id, style_code), 최대 3개(앱), 가입 때 선택 또는 건너뛰고 마이페이지에서 변경(지우고 다시 넣음). 맞춤 추천 피드 기본값. 탈퇴 시 삭제.
 - `style` [스타일]: 기준표(스타일 코드·스타일 이름 UK·대표 이미지 주소·정렬·사용 여부·관리자 감사 컬럼). 나중에 상품 스타일 태그(추천)도 이 표를 참조. 관심 카테고리·관심 브랜드는 범위 밖(브랜드 찜·상품 찜으로 대신).
 
-### 5. 브랜드 · 브랜드 기본 (`brand_basic`) + 입점사 (`brand_seller`)
+### 5. 브랜드 · 입점사 (`brand_seller`) + 브랜드 기본 (`brand_basic`)
 - 구조: W컨셉(플랫폼) → 입점사 → 입점 브랜드 → 브랜드별 상품. 상품은 한 브랜드에, 브랜드는 한 입점사에 속한다.
 - **입점사 A안** (사용자 결정 2026-12-02): 사업자(계약·정산 주체)를 브랜드와 분리해 **입점사 → 브랜드 여러 개**. 입점사가 사업자 정보(판매자 정보 고시)·계약·정산 계좌·브랜드 관리자 계정을 갖는다(한 회사가 여러 브랜드 운영, 세금계산서·정산은 사업자 단위). 브랜드 영역 진행 순서: ① 브랜드 기본 보강(입점사·브랜드 상태 이력·브랜드 찜) → ② 브랜드 관리자(계정·로그인 상태·접속 기록) → ③ 정산(수수료율·정산 계좌·정산·정산 상세). 묶음마다 컬럼 확인 후 반영.
 - `brand`: PK **브랜드 아이디** `brand_id varchar(30)`(영문 소문자·숫자·하이픈, 변경·재사용 불가, 브랜드관 URL). 브랜드 한글명 `brand_name_ko`·브랜드 영문명 `brand_name_en`(UK, 대표 표기)·입점사 아이디 `seller_id`(FK)·브랜드 유형(DESIGNER/OWN/IMPORT)·로고·소개·**상품 정보 고시 기본값** A/S 책임자 이름·A/S 전화번호·품질보증기준(상품 고시와 같은 물리명, 상품 등록 때 복사)·상태(ACTIVE/PAUSED/CLOSED ↔ `closed_at`)·**찜 수 캐시** `like_count`.
