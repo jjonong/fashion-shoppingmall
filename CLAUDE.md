@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 순서 | 묶음 | 후보 테이블 | 상태 |
 |---|---|---|---|
 | 1 | 회원 · 회원 기본 `member_basic` | `member_account`, `member_login`, `member_social_account`, `member_body`, `member_address`, `member_refund_account`, `member_withdrawal` | 반영 |
-| 1-2 | 회원 · 회원 등급 `member_grading` | `member_grade`, `member_grade_benefit`, `member_grade_history` (+ `member_account.grade_code`) | 반영 (시험 반영, 사용자가 롤백할 수 있음) |
+| 1-2 | 회원 · 회원 등급 `member_grading` | `member_grade`, `member_grade_benefit`, `member_grade_history` (+ `member_account.grade_code`) | 확정 (2026-11-23 시험 반영 → 2026-12-02 사용자 확정) |
 | 2 | 회원 · 약관·동의 `member_terms` | `terms`, `member_terms_agreement`, `member_notification_setting` (+ 주문 기본 `order_terms_agreement`) | 반영 (2026-11-30) |
 | 3 | 회원 · 보안·상태 `member_security` | `member_status_history`, `member_login_history`, `member_session`, `member_token`, `member_password_history` (운영자 계정·접속 기록은 운영 영역으로 이동) | 반영 (2026-11-30) |
 | 4 | 회원 · 취향 → 회원 기본에 합침 | `member_style`, `style` | 반영 (2026-11-30, 사용자 결정: 묶음을 따로 두지 않고 회원 기본에) |
@@ -32,7 +32,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 7-2 | 주문 · 주문 기본 `order_basic` | `orders`, `order_delivery`, `order_delivery_history`, `order_brand`, `order_item`, `order_item_history`, `order_no_counter` | 반영 (상태 이력은 2026-11-27 배송 설계 때, 주문 번호 채번·주문서 키는 2026-11-30 동시 주문 대응으로 추가) |
 | 7-3 | 주문 · 취소 신청 `order_cancel` | `order_cancel_request`, `order_cancel_request_item`, `order_cancel_request_history` (+ `payment_cancel.cancel_request_no`) | 반영 (2026-11-30, 처리 이력 2026-12-01) |
 | - | 결제 · 배송 · 혜택 (각각 별도 영역) | 결제 수단·PG·현금영수증·카드 혜택 / 출고·송장 / 쿠폰·포인트 | 나중 (선물하기도 나중 묶음) |
-| 8-1 | 결제 · 결제 기본 `payment_basic` | `payment`(결제 원장: 승인 +·취소 −), `payment_card`, `payment_vaccount`, `payment_cancel_item`, `payment_cash_receipt` / 나중에: 카드 혜택, 회원 결제 설정 | 반영 (시험 반영 2026-11-26, 결제 수단 1개·부분 취소 회차별 기록, 결제 취소 정보를 결제에 합침 2026-12-02) |
+| 8-1 | 결제 · 결제 기본 `payment_basic` | `payment`(결제 원장: 승인 +·취소 −), `payment_card`, `payment_vaccount`, `payment_cancel_item`, `payment_cash_receipt` / 나중에: 카드 혜택, 회원 결제 설정 | 확정 (2026-11-26 시험 반영 → 2026-12-02 사용자 확정, 결제 수단 1개·부분 취소 회차별 기록, 결제 취소 정보를 결제에 합침 2026-12-02) |
 | 9-1 | 배송 · 출고 기본 `delivery_basic` | `delivery_shipment`, `delivery_shipment_item`, `delivery_tracking`, `delivery_carrier` | 반영 (2026-11-27) |
 | 9-2 | 배송 · 반품·교환 `delivery_claim` | `delivery_claim`, `delivery_claim_pickup`, `delivery_claim_item`, `delivery_claim_history` (+ 결제·결제 취소·출고의 `claim_no`, 결제 취소 배송비 환불, 브랜드 반품·교환 배송비) | 반영 (2026-11-27) |
 | 10-1 | 커뮤니티 · 리뷰 `community_review` | `product_review`, `product_review_image`, `product_review_reply`, `product_review_helpful` (+ 상품 기본 `product_stat`) | 반영 (2026-11-30) |
@@ -134,7 +134,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - `member_withdrawal` (1:1): 탈퇴 정보. 탈퇴한 회원만 행이 생김. 탈퇴 사유 유형(`withdraw_reason_type`, 보기 중 선택·필수, LOW_USAGE/NO_PRODUCT/PRICE/DELIVERY/SERVICE/PRIVACY/REJOIN/ETC, 사유별 통계 인덱스)·탈퇴 시 직접 쓴 의견(`withdraw_free_text`, 자유 입력·선택, 개인정보가 섞일 수 있어 탈퇴 1년 후 NULL)·신청일시.
 - W컨셉 고객 정보 중 나중 묶음으로 미룬 것: 사이즈 정보 추천 동의(약관), 새 기기 로그인 인증·알림·신뢰기기(보안), 등급·쿠폰·포인트·상품권(주문·혜택), 찜·장바구니·비회원 주문조회(상품·주문).
 
-### 1-2. 회원 · 회원 등급 (`member_grading`)
+### 1-2. 회원 · 회원 등급 (`member_grading`, 2026-12-02 확정)
 - W컨셉 등급 체계 벤치마킹(W FRIEND/BEST/VIP/SIGNATURE), 이름은 자체 **GREEN/BLUE/GOLD/BLACK** (사용자 결정). 기준: 최근 6개월 누적 회원등급점수 0 / 20만 / 60만 / 150만 점 이상, 구매 적립 0.5 / 1 / 1.5 / 2%. 회원등급점수 = 배송완료 금액 + 활동포인트, 매월 1일 재산정. 예외 승급(제휴 카드 결제 시 자동 승급 등) 있음.
 - `member_grade`: 기준표. 코드와 화면 이름 분리(리브랜딩 대비)..
 - `member_grade_benefit`: 등급별 혜택 목록(쿠폰/포인트/무료 교환/제휴/전담 고객센터/이벤트). 혜택이 자주 바뀌어 Y/N 컬럼 대신 행으로. 실제 쿠폰 지급은 혜택 단계에서 연결.
@@ -252,7 +252,7 @@ npm run edit           # 로컬 편집 모드 (http://localhost:3000, 저장소 
 - **취소 신청** `order_cancel` (사용자 요청 2026-11-30 "1번은 만들어보자", 구매 수량 제한은 보류, 배송지 변경 기록은 같은 날 주문 배송지 변경 이력으로 추가): 결제 완료 후 출고 전 취소. `order_cancel_request` [주문 취소 신청] PK (order_no, cancel_request_no), 신청 1건 = 주문 브랜드 1개(복합 FK + `uk_order_cancel_request_brand`). 신청 주체 유형 CUSTOMER/BRAND/ADMIN, 취소 사유 유형(결제 취소과 같은 값, RETURN 제외)·취소 사유, 브랜드 승인 필요 여부(고객 신청이고 상품 준비중이 있으면 Y), 상태 REQUESTED/COMPLETED/REJECTED/WITHDRAWN ↔ 종료일시 `closed_at`(완료·거부·철회 중 하나로만 끝나 한 컬럼, 사용자 결정 2026-11-30), 거부 사유. 주문 접수 상품만이면 바로 취소 완료, 상품 준비중이 있으면 브랜드가 승인(→ 결제 취소 생성, 환불·재고 복원)하거나 거부(이미 출고 → 반품 안내). 처리 기한(1영업일) 넘으면 운영자 화면 표시, 자동 승인 없음. 신청 중 상품은 송장 입력 불가(앱). 주문 상세 상태는 추가하지 않음(반품·교환과 같은 원칙). `order_cancel_request_item` [주문 취소 신청 상세] PK (order_no, cancel_request_no, item_no)(주문 상세만으로 PK를 두지 않음, 사용자 결정 2026-12-01: 거부·철회 후 재신청·수량을 나눠 취소하면 같은 주문 상세가 여러 신청에 담김, 반품·교환 신청 상세·결제 취소 상세와 같은 모양), 브랜드 아이디를 신청 FK·주문 상세 FK 양쪽에, 수량(승인·거부는 신청 단위). `order_cancel_request_history` [주문 취소 처리 이력] (사용자 요청 2026-12-01: 분쟁 대비로 거부 시점·주체·사유를 명확히, 취소 후 진행도 기록. 처음에는 이력 없이 갔던 결정을 바꿈): PK (order_no, cancel_request_no, history_no), **처리 유형** `action_type` REQUEST/COMPLETE/REJECT/WITHDRAW/REFUND_COMPLETE/REFUND_FAIL/STOCK_RESTORE로 상태 변경과 사후 처리를 한 타임라인으로(사용자 결정), 이전 상태·상태·처리 주체 유형 CUSTOMER/BRAND/ADMIN/SYSTEM·변경 사유(거부·환불 실패 CHECK 필수, 신청의 거부 사유는 고객에게 보이는 문장)·취소 번호(환불·재고 행만 결제 취소 FK, CHECK라 참조 동작 없음)·`created_by`. 환불·재고의 원본은 결제 취소·상품 재고 이력, 이 표는 같은 트랜잭션에서 함께 기록. 결제 전 취소(결제 실패·이탈·입금 기한 초과)는 신청 없이 주문 상태만.
 - 화면 항목 중 주문 밖: 함께 구매하면 좋을 상품(추천), 오늘 출발 예정 안내(브랜드 출고 기준), 본인인증(가입 시 완료).
 
-### 결제 · 결제 기본 (`payment_basic`, 시험 반영 2026-11-26, 결제 원장 2026-12-01)
+### 결제 · 결제 기본 (`payment_basic`, 2026-11-26 시험 반영 → 2026-12-02 확정, 결제 원장 2026-12-01)
 - **주문 1건 = 결제 수단 1개** (사용자 결정 2026-11-26): 카드 여러 장·카드 + 휴대폰 같은 복합 결제는 받지 않는다. 포인트는 주문의 `point_amount`로 처리. **예외: 교환 배송비** (사용자 결정 2026-11-27): 결제 유형 `payment_type` ORDER/CLAIM_FEE + `claim_no`(반품·교환 신청 FK, CHECK라 참조 동작 없음)로 같은 결제 표에 따로 결제하고, `ux_payment_success`는 주문 결제(ORDER)에만 적용.
 - **결제 원장** (사용자 결정 2026-12-01: 주문별 SUM으로 결제 금액·남은 금액을 맞추고 승인·취소를 한 표에): 결제 표 1행 = 돈이 오간 거래 1건. 거래 유형 `tx_type` PAY/CANCEL(승인/취소), 거래 금액 `amount`는 승인 +·취소 −. 주문별 완료 행 SUM = 남은 결제 금액(주문 결제 금액 − 환불액), 완료된 주문 결제 승인 금액 = 주문의 결제 금액. 이전 구조(결제 + 결제 취소 내역 별도 표, PK (order_no, cancel_no))는 대체. 결제 취소 내역에 있던 금액·상태·PG 취소 거래 번호·취소일시는 원장 행으로, 취소에만 있는 항목도 원장 취소 행에 둔다. **결제 취소 정보 합침** (사용자 결정 2026-12-02 B안, 강사 의견 "취소 정보를 따로 두면 조인해서 보기 불편"): 처음에는 1:1 `payment_cancel` [결제 취소 정보]로 나눴다가 결제 표에 합침(86 → 85개). 취소에만 쓰는 컬럼은 승인 행에서 NULL이고 CHECK로 보장(취소 행이면 취소 사유 유형·환불 방법 필수, 승인 행이면 취소 신청 번호·취소 사유·환불 계좌 NULL). 같은 칸 재사용: `claim_no`는 배송비 결제의 대상 신청 / 반품 환불 취소 행의 반품 신청, `bank_code`는 승인 행 계좌이체 은행 / 취소 행 환불 은행. 카드·가상계좌 정보는 1:1 유지.
 - **배송비 환불** (2026-11-27): 결제 취소 상세에 `shipping_refund_amount` [배송비 환불 금액](브랜드 전체 취소, 판매자 귀책 반품). 취소 금액 = (판매가 + 추가 금액) × 수량 − 할인 − 포인트 + 배송비 환불 − 배송비 차감 − 쿠폰 차감. 반품 환불이면 결제 취소 행의 `claim_no`(CHECK 취소 사유 유형 RETURN ↔ 신청 번호).
