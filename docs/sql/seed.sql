@@ -1006,35 +1006,30 @@ INSERT INTO delivery_claim (order_no, claim_no, brand_id, claim_type, claim_reas
 INSERT INTO delivery_claim_item (order_no, claim_no, item_no, brand_id, quantity, accepted_quantity, restock_qty, created_by, updated_by) VALUES
   ('20261125000001', 1, 1, 'haru-bag', 1, 1, 1, 'minseo22', 'minseo22');
 
--- 결제 (18행)
-INSERT INTO payment (order_no, payment_no, tx_type, payment_type, orig_payment_no, pay_method, easy_pay_provider, pg_provider, pg_tx_id, amount, cancelled_amount, status, fail_reason, bank_code, completed_at, failed_at, created_by, updated_by, created_at, updated_at) VALUES
-  ('20261120000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tviva20261120140155a1b2', 653000, 97069, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-20 14:02:00', DEFAULT, 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:30', '2026-11-20 14:02:00'),
-  ('20261120000001', 2, 'CANCEL', 'ORDER', 1, 'CARD', DEFAULT, 'TOSS', 'tcan20261120201005c3d4', -97069, DEFAULT, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-20 20:10:05', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-20 20:10:00', '2026-11-20 20:10:05'),
-  ('20261125000001', 1, 'PAY', 'ORDER', DEFAULT, 'VIRTUAL_ACCOUNT', DEFAULT, 'TOSS', 'tviva20261125093100e5f6', 219000, 214000, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-25 18:30:00', DEFAULT, 'minseo22', 'SYSTEM', '2026-11-25 09:30:30', '2026-11-25 18:30:00'),
-  ('20261125000001', 2, 'CANCEL', 'ORDER', 1, 'VIRTUAL_ACCOUNT', DEFAULT, 'TOSS', 'tcan20261130150500g7h8', -214000, DEFAULT, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-30 15:05:00', DEFAULT, 'B:hb_admin', 'B:hb_admin', '2026-11-30 15:00:00', '2026-11-30 15:05:00'),
-  ('20261128000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'TOSS', DEFAULT, 169000, DEFAULT, 'FAILED', '사용자가 결제를 취소했습니다(PAY_PROCESS_CANCELED)', DEFAULT, DEFAULT, '2026-11-28 11:01:10', 'GUEST', 'GUEST', '2026-11-28 11:00:30', '2026-11-28 11:01:10'),
-  ('20261128000001', 2, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'TOSS', 'tviva20261128110250i9j0', 169000, DEFAULT, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-28 11:03:00', DEFAULT, 'GUEST', 'GUEST', '2026-11-28 11:02:00', '2026-11-28 11:03:00'),
-  ('20261006000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx20261006000001540421', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-06 10:00:40', DEFAULT, 'doha90', 'doha90', '2026-10-06 10:00:00', '2026-10-06 10:00:40'),
-  ('20261009000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx20261009000001ac098c', 401000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-09 11:07:40', DEFAULT, 'hyunwoo88', 'hyunwoo88', '2026-10-09 11:07:00', '2026-10-09 11:07:40'),
-  ('20261014000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'NAVERPAY', 'TOSS', 'tx202610140000016d7cae', 179000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-14 12:14:40', DEFAULT, 'seojun7', 'seojun7', '2026-10-14 12:14:00', '2026-10-14 12:14:40'),
-  ('20261018000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'INICIS', 'tx20261018000001068372', 169000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-18 13:21:40', DEFAULT, 'yerink', 'yerink', '2026-10-18 13:21:00', '2026-10-18 13:21:40'),
-  ('20261023000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx20261023000001937a29', 289000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-23 14:28:40', DEFAULT, 'doha90', 'doha90', '2026-10-23 14:28:00', '2026-10-23 14:28:40'),
-  ('20261030000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'TOSSPAY', 'TOSS', 'tx202610300000012689ed', 257000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-10-30 15:35:40', DEFAULT, 'haeun21', 'haeun21', '2026-10-30 15:35:00', '2026-10-30 15:35:40'),
-  ('20261104000001', 1, 'PAY', 'ORDER', DEFAULT, 'BANK_TRANSFER', DEFAULT, 'INICIS', 'tx20261104000001b35001', 79000, 0, 'COMPLETED', DEFAULT, '004', '2026-11-04 16:42:40', DEFAULT, 'hyunwoo88', 'hyunwoo88', '2026-11-04 16:42:00', '2026-11-04 16:42:40'),
-  ('20261108000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx202611080000016d89f8', 288000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-08 17:49:40', DEFAULT, 'seojun7', 'seojun7', '2026-11-08 17:49:00', '2026-11-08 17:49:40'),
-  ('20261113000001', 1, 'PAY', 'ORDER', DEFAULT, 'MOBILE', DEFAULT, 'TOSS', 'tx202611130000013d4017', 242000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-13 18:56:40', DEFAULT, 'minseo22', 'minseo22', '2026-11-13 18:56:00', '2026-11-13 18:56:40'),
-  ('20261117000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx202611170000015a2760', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-17 19:03:40', DEFAULT, 'doha90', 'doha90', '2026-11-17 19:03:00', '2026-11-17 19:03:40'),
-  ('20261126000001', 1, 'PAY', 'ORDER', DEFAULT, 'EASY_PAY', 'NAVERPAY', 'TOSS', 'tx202611260000011f63b1', 318000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-26 10:10:40', DEFAULT, 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:40'),
-  ('20261129000001', 1, 'PAY', 'ORDER', DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx2026112900000103ebd0', 159000, 0, 'COMPLETED', DEFAULT, DEFAULT, '2026-11-29 11:17:40', DEFAULT, 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:40');
-
 -- 주문 취소 신청 (1행)
 INSERT INTO order_cancel_request (order_no, cancel_request_no, brand_id, requester_type, cancel_reason_type, cancel_reason, is_approval_required, status, closed_at, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', 1, 'atelier-noon', 'CUSTOMER', 'CHANGE_MIND', '니트는 다른 색으로 다시 주문할게요', 'N', 'COMPLETED', '2026-11-20 20:10:00', 'jiwoo01', 'SYSTEM', '2026-11-20 20:09:00', '2026-11-20 20:10:00');
 
--- 결제 취소 정보 (2행)
-INSERT INTO payment_cancel (order_no, payment_no, claim_no, cancel_request_no, cancel_reason_type, cancel_reason, refund_method, bank_code, account_no_enc, account_holder, holder_verified_at, created_by, updated_by) VALUES
-  ('20261120000001', 2, DEFAULT, 1, 'CHANGE_MIND', '니트는 다른 색으로 다시 주문할게요', 'PG_CANCEL', DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'SYSTEM', 'SYSTEM'),
-  ('20261125000001', 2, 1, DEFAULT, 'RETURN', '생각보다 크기가 작아요', 'ACCOUNT_TRANSFER', '088', 'ENC(AES256:minseo22-account)', '이민서', '2026-11-27 10:00:00', 'B:hb_admin', 'B:hb_admin');
+-- 결제 (18행)
+INSERT INTO payment (order_no, payment_no, tx_type, payment_type, claim_no, cancel_request_no, orig_payment_no, pay_method, easy_pay_provider, pg_provider, pg_tx_id, amount, cancelled_amount, status, fail_reason, cancel_reason_type, cancel_reason, refund_method, bank_code, account_no_enc, account_holder, holder_verified_at, completed_at, failed_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('20261120000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tviva20261120140155a1b2', 653000, 97069, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-20 14:02:00', DEFAULT, 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:30', '2026-11-20 14:02:00'),
+  ('20261120000001', 2, 'CANCEL', 'ORDER', DEFAULT, 1, 1, 'CARD', DEFAULT, 'TOSS', 'tcan20261120201005c3d4', -97069, DEFAULT, 'COMPLETED', DEFAULT, 'CHANGE_MIND', '니트는 다른 색으로 다시 주문할게요', 'PG_CANCEL', DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-20 20:10:05', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-20 20:10:00', '2026-11-20 20:10:05'),
+  ('20261125000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'VIRTUAL_ACCOUNT', DEFAULT, 'TOSS', 'tviva20261125093100e5f6', 219000, 214000, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-25 18:30:00', DEFAULT, 'minseo22', 'SYSTEM', '2026-11-25 09:30:30', '2026-11-25 18:30:00'),
+  ('20261125000001', 2, 'CANCEL', 'ORDER', 1, DEFAULT, 1, 'VIRTUAL_ACCOUNT', DEFAULT, 'TOSS', 'tcan20261130150500g7h8', -214000, DEFAULT, 'COMPLETED', DEFAULT, 'RETURN', '생각보다 크기가 작아요', 'ACCOUNT_TRANSFER', '088', 'ENC(AES256:minseo22-account)', '이민서', '2026-11-27 10:00:00', '2026-11-30 15:05:00', DEFAULT, 'B:hb_admin', 'B:hb_admin', '2026-11-30 15:00:00', '2026-11-30 15:05:00'),
+  ('20261128000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'TOSS', DEFAULT, 169000, DEFAULT, 'FAILED', '사용자가 결제를 취소했습니다(PAY_PROCESS_CANCELED)', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-28 11:01:10', 'GUEST', 'GUEST', '2026-11-28 11:00:30', '2026-11-28 11:01:10'),
+  ('20261128000001', 2, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'TOSS', 'tviva20261128110250i9j0', 169000, DEFAULT, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-28 11:03:00', DEFAULT, 'GUEST', 'GUEST', '2026-11-28 11:02:00', '2026-11-28 11:03:00'),
+  ('20261006000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx20261006000001540421', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-06 10:00:40', DEFAULT, 'doha90', 'doha90', '2026-10-06 10:00:00', '2026-10-06 10:00:40'),
+  ('20261009000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx20261009000001ac098c', 401000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-09 11:07:40', DEFAULT, 'hyunwoo88', 'hyunwoo88', '2026-10-09 11:07:00', '2026-10-09 11:07:40'),
+  ('20261014000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'NAVERPAY', 'TOSS', 'tx202610140000016d7cae', 179000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-14 12:14:40', DEFAULT, 'seojun7', 'seojun7', '2026-10-14 12:14:00', '2026-10-14 12:14:40'),
+  ('20261018000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'INICIS', 'tx20261018000001068372', 169000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-18 13:21:40', DEFAULT, 'yerink', 'yerink', '2026-10-18 13:21:00', '2026-10-18 13:21:40'),
+  ('20261023000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx20261023000001937a29', 289000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-23 14:28:40', DEFAULT, 'doha90', 'doha90', '2026-10-23 14:28:00', '2026-10-23 14:28:40'),
+  ('20261030000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'TOSSPAY', 'TOSS', 'tx202610300000012689ed', 257000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-30 15:35:40', DEFAULT, 'haeun21', 'haeun21', '2026-10-30 15:35:00', '2026-10-30 15:35:40'),
+  ('20261104000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'BANK_TRANSFER', DEFAULT, 'INICIS', 'tx20261104000001b35001', 79000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, '004', DEFAULT, DEFAULT, DEFAULT, '2026-11-04 16:42:40', DEFAULT, 'hyunwoo88', 'hyunwoo88', '2026-11-04 16:42:00', '2026-11-04 16:42:40'),
+  ('20261108000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx202611080000016d89f8', 288000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-08 17:49:40', DEFAULT, 'seojun7', 'seojun7', '2026-11-08 17:49:00', '2026-11-08 17:49:40'),
+  ('20261113000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'MOBILE', DEFAULT, 'TOSS', 'tx202611130000013d4017', 242000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-13 18:56:40', DEFAULT, 'minseo22', 'minseo22', '2026-11-13 18:56:00', '2026-11-13 18:56:40'),
+  ('20261117000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx202611170000015a2760', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-17 19:03:40', DEFAULT, 'doha90', 'doha90', '2026-11-17 19:03:00', '2026-11-17 19:03:40'),
+  ('20261126000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'NAVERPAY', 'TOSS', 'tx202611260000011f63b1', 318000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-26 10:10:40', DEFAULT, 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:40'),
+  ('20261129000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx2026112900000103ebd0', 159000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-29 11:17:40', DEFAULT, 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:40');
 
 -- 결제 취소 상세 (2행)
 INSERT INTO payment_cancel_item (order_no, payment_no, item_no, quantity, cancel_amount, point_refund_amount, shipping_refund_amount, shipping_deduct_amount, coupon_deduct_amount, created_by, updated_by) VALUES
@@ -1604,7 +1599,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('ORDER_STATUS', '주문 상태', 'orders.status', 'Y', 'A:admin01', 'A:admin01'),
   ('ORDER_ITEM_STATUS', '주문 상세 상태', 'order_item.status, order_item_history.prev_status, order_item_history.status', 'Y', 'A:admin01', 'A:admin01'),
   ('REQUESTER_TYPE', '신청 주체 유형', 'order_cancel_request.requester_type', 'Y', 'A:admin01', 'A:admin01'),
-  ('CANCEL_REASON_TYPE', '취소 사유 유형', 'order_cancel_request.cancel_reason_type, payment_cancel.cancel_reason_type', 'Y', 'A:admin01', 'A:admin01'),
+  ('CANCEL_REASON_TYPE', '취소 사유 유형', 'order_cancel_request.cancel_reason_type, payment.cancel_reason_type', 'Y', 'A:admin01', 'A:admin01'),
   ('CANCEL_REQUEST_STATUS', '주문 취소 신청 상태', 'order_cancel_request.status, order_cancel_request_history.prev_status, order_cancel_request_history.status', 'Y', 'A:admin01', 'A:admin01'),
   ('CANCEL_ACTION_TYPE', '주문 취소 처리 유형', 'order_cancel_request_history.action_type', 'Y', 'A:admin01', 'A:admin01'),
   ('TX_TYPE', '거래 유형', 'payment.tx_type', 'Y', 'A:admin01', 'A:admin01'),
@@ -1613,9 +1608,9 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('EASY_PAY_PROVIDER', '간편결제 종류', 'payment.easy_pay_provider', 'Y', 'A:admin01', 'A:admin01'),
   ('PG_PROVIDER', 'PG사', 'payment.pg_provider', 'Y', 'A:admin01', 'A:admin01'),
   ('PAYMENT_STATUS', '결제 상태', 'payment.status', 'Y', 'A:admin01', 'A:admin01'),
-  ('BANK_CODE', '은행', 'member_refund_account.bank_code, payment.bank_code, payment_vaccount.bank_code, payment_cancel.bank_code', 'Y', 'A:admin01', 'A:admin01'),
+  ('BANK_CODE', '은행', 'member_refund_account.bank_code, payment.bank_code, payment_vaccount.bank_code', 'Y', 'A:admin01', 'A:admin01'),
   ('CARD_COMPANY_CODE', '카드사', 'payment_card.card_company_code', 'Y', 'A:admin01', 'A:admin01'),
-  ('REFUND_METHOD', '환불 방법', 'payment_cancel.refund_method', 'Y', 'A:admin01', 'A:admin01'),
+  ('REFUND_METHOD', '환불 방법', 'payment.refund_method', 'Y', 'A:admin01', 'A:admin01'),
   ('RECEIPT_ISSUE_TYPE', '현금영수증 발급 유형', 'payment_cash_receipt.issue_type', 'Y', 'A:admin01', 'A:admin01'),
   ('USAGE_TYPE', '현금영수증 용도 유형', 'payment_cash_receipt.usage_type', 'Y', 'A:admin01', 'A:admin01'),
   ('ID_NO_TYPE', '현금영수증 발급 번호 유형', 'payment_cash_receipt.id_no_type', 'Y', 'A:admin01', 'A:admin01'),
