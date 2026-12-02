@@ -64,6 +64,11 @@ DROP TABLE IF EXISTS product_detail;
 DROP TABLE IF EXISTS product;
 DROP TABLE IF EXISTS shipping_extra_zipcode;
 DROP TABLE IF EXISTS brand_shipping_policy;
+DROP TABLE IF EXISTS seller_status_history;
+DROP TABLE IF EXISTS seller;
+DROP TABLE IF EXISTS brand_like;
+DROP TABLE IF EXISTS brand_status_history;
+DROP TABLE IF EXISTS brand_stat;
 DROP TABLE IF EXISTS brand;
 DROP TABLE IF EXISTS member_notification_setting;
 DROP TABLE IF EXISTS member_terms_agreement;
@@ -477,14 +482,17 @@ CREATE TABLE member_notification_setting (
 -- 브랜드
 CREATE TABLE brand (
   brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
   brand_name_ko varchar(100) NOT NULL COMMENT '브랜드 한글명',
   brand_name_en varchar(100) NOT NULL COMMENT '브랜드 영문명',
   brand_type varchar(20) NOT NULL COMMENT '브랜드 유형',
   logo_url varchar(500) NULL COMMENT '로고 이미지',
   description varchar(1000) NULL COMMENT '소개',
+  as_manager_name varchar(100) NOT NULL COMMENT 'A/S 책임자 이름',
+  as_phone varchar(30) NOT NULL COMMENT 'A/S 전화번호',
+  quality_warranty varchar(500) NOT NULL COMMENT '품질보증기준',
   status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
   closed_at datetime NULL COMMENT '퇴점일시',
-  like_count int NOT NULL DEFAULT 0 COMMENT '좋아요 수',
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
@@ -492,9 +500,101 @@ CREATE TABLE brand (
   PRIMARY KEY (brand_id),
   UNIQUE KEY uk_brand_name_en (brand_name_en),
   KEY ix_brand_status (status),
+  KEY ix_brand_seller (seller_id),
   CONSTRAINT ck_brand_brand_type_in CHECK (brand_type IN ('DESIGNER', 'OWN', 'IMPORT')),
   CONSTRAINT ck_brand_status_in CHECK (status IN ('ACTIVE', 'PAUSED', 'CLOSED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드';
+
+-- 브랜드 집계
+CREATE TABLE brand_stat (
+  brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
+  like_count int NOT NULL DEFAULT 0 COMMENT '좋아요 수',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (brand_id),
+  CONSTRAINT ck_brand_stat_like_count CHECK (like_count >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 집계';
+
+-- 브랜드 상태 이력
+CREATE TABLE brand_status_history (
+  brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
+  history_no smallint NOT NULL COMMENT '이력 번호',
+  prev_status varchar(20) NULL COMMENT '이전 상태',
+  status varchar(20) NOT NULL COMMENT '상태',
+  actor_type varchar(20) NOT NULL COMMENT '처리 주체 유형',
+  reason varchar(200) NULL COMMENT '변경 사유',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (brand_id, history_no),
+  CONSTRAINT ck_brand_status_history_prev_status_in CHECK (prev_status IN ('ACTIVE', 'PAUSED', 'CLOSED')),
+  CONSTRAINT ck_brand_status_history_status_in CHECK (status IN ('ACTIVE', 'PAUSED', 'CLOSED')),
+  CONSTRAINT ck_brand_status_history_actor_type_in CHECK (actor_type IN ('BRAND', 'ADMIN', 'SYSTEM')),
+  CONSTRAINT ck_brand_status_history_reason CHECK (actor_type <> 'ADMIN' OR reason IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 상태 이력';
+
+-- 브랜드 좋아요
+CREATE TABLE brand_like (
+  member_id varchar(20) NOT NULL COMMENT '회원 아이디',
+  brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (member_id, brand_id),
+  KEY ix_brand_like_member (member_id, created_at),
+  KEY ix_brand_like_brand (brand_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 좋아요';
+
+-- 입점사
+CREATE TABLE seller (
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  seller_name varchar(100) NOT NULL COMMENT '입점사 이름',
+  ceo_name varchar(50) NOT NULL COMMENT '대표자 이름',
+  biz_reg_no char(10) NOT NULL COMMENT '사업자등록번호',
+  mail_order_no varchar(30) NULL COMMENT '통신판매업 신고번호',
+  tax_type varchar(10) NOT NULL COMMENT '과세 유형',
+  biz_zipcode char(5) NOT NULL COMMENT '사업장 우편번호',
+  biz_address1 varchar(200) NOT NULL COMMENT '사업장 기본 주소',
+  biz_address2 varchar(200) NULL COMMENT '사업장 상세 주소',
+  cs_phone varchar(30) NOT NULL COMMENT '고객센터 전화번호',
+  cs_email varchar(100) NOT NULL COMMENT '고객센터 이메일',
+  contract_start_date date NOT NULL COMMENT '계약 시작일',
+  status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
+  terminated_at datetime NULL COMMENT '계약 해지일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (seller_id),
+  UNIQUE KEY uk_seller_biz_reg_no (biz_reg_no),
+  KEY ix_seller_status (status),
+  CONSTRAINT ck_seller_tax_type_in CHECK (tax_type IN ('GENERAL', 'SIMPLE', 'EXEMPT')),
+  CONSTRAINT ck_seller_status_in CHECK (status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
+  CONSTRAINT ck_seller_terminated_at CHECK ((status = 'TERMINATED') = (terminated_at IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사';
+
+-- 입점사 상태 이력
+CREATE TABLE seller_status_history (
+  seller_id varchar(30) NOT NULL COMMENT '입점사 아이디',
+  history_no smallint NOT NULL COMMENT '이력 번호',
+  prev_status varchar(20) NULL COMMENT '이전 상태',
+  status varchar(20) NOT NULL COMMENT '상태',
+  actor_type varchar(20) NOT NULL COMMENT '처리 주체 유형',
+  reason varchar(200) NULL COMMENT '변경 사유',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (seller_id, history_no),
+  CONSTRAINT ck_seller_status_history_prev_status_in CHECK (prev_status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
+  CONSTRAINT ck_seller_status_history_status_in CHECK (status IN ('ACTIVE', 'SUSPENDED', 'TERMINATED')),
+  CONSTRAINT ck_seller_status_history_actor_type_in CHECK (actor_type IN ('ADMIN', 'SYSTEM')),
+  CONSTRAINT ck_seller_status_history_reason CHECK (actor_type <> 'ADMIN' OR reason IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사 상태 이력';
 
 -- 브랜드 배송 정책
 CREATE TABLE brand_shipping_policy (
@@ -1781,6 +1881,12 @@ ALTER TABLE member_password_history ADD CONSTRAINT fk_member_password_history_me
 ALTER TABLE member_style ADD CONSTRAINT fk_member_style_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE member_style ADD CONSTRAINT fk_member_style_style FOREIGN KEY (style_code) REFERENCES style (style_code);
 ALTER TABLE product_category ADD CONSTRAINT fk_product_category_product_category FOREIGN KEY (parent_code) REFERENCES product_category (category_code);
+ALTER TABLE brand ADD CONSTRAINT fk_brand_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id);
+ALTER TABLE brand_stat ADD CONSTRAINT fk_brand_stat_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
+ALTER TABLE brand_status_history ADD CONSTRAINT fk_brand_status_history_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
+ALTER TABLE brand_like ADD CONSTRAINT fk_brand_like_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
+ALTER TABLE brand_like ADD CONSTRAINT fk_brand_like_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
+ALTER TABLE seller_status_history ADD CONSTRAINT fk_seller_status_history_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id) ON DELETE CASCADE;
 ALTER TABLE brand_shipping_policy ADD CONSTRAINT fk_brand_shipping_policy_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
 ALTER TABLE product ADD CONSTRAINT fk_product_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id);
 ALTER TABLE product ADD CONSTRAINT fk_product_product_category FOREIGN KEY (category_code) REFERENCES product_category (category_code);
