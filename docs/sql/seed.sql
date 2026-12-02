@@ -251,22 +251,13 @@ INSERT INTO seller (seller_id, seller_name, ceo_name, biz_reg_no, mail_order_no,
   ('fashionmall', '주식회사 패션몰', '정우진', '1208899001', '2023-서울강남-04567', 'GENERAL', '06164', '서울특별시 강남구 테헤란로 521', '20층', '1588-0000', 'partner@fashionmall.example.com', '2026-01-01', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-01-02 09:00:00', '2026-01-02 09:00:00');
 
 -- 브랜드 (6행)
-INSERT INTO brand (brand_id, seller_id, brand_name_ko, brand_name_en, brand_type, logo_url, description, as_manager_name, as_phone, quality_warranty, status, created_by, updated_by, created_at, updated_at) VALUES
-  ('atelier-noon', 'noon-company', '아뜰리에 눈', 'ATELIER NOON', 'DESIGNER', 'https://cdn.example.com/brand/atelier-noon.png', '손바느질 마감의 울 코트와 니트를 만드는 디자이너 브랜드', '아뜰리에 눈 고객센터', '02-1234-5678', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-08-10 10:00:00', '2026-08-10 10:00:00'),
-  ('mono-shoes', 'mono-works', '모노 슈즈', 'MONO SHOES', 'DESIGNER', 'https://cdn.example.com/brand/mono-shoes.png', '군더더기 없는 가죽 스니커즈', '모노 슈즈 고객센터', '031-987-6543', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-09-03 10:00:00', '2026-09-03 10:00:00'),
-  ('haru-bag', 'haru-trading', '하루 백', 'HARU BAG', 'IMPORT', 'https://cdn.example.com/brand/haru-bag.png', '이탈리아 공방에서 만든 카프스킨 가방', '하루 백 코리아', '02-555-0101', '구입 후 1년 이내 제조 결함 무상 수선', 'ACTIVE', 'A:admin01', 'SYSTEM', '2026-09-16 10:00:00', '2026-09-26 11:00:00'),
-  ('sora-studio', 'noon-company', '소라 스튜디오', 'SORA STUDIO', 'DESIGNER', 'https://cdn.example.com/brand/sora-studio.png', '일상에 맞춘 테일러링 팬츠와 원피스', '소라 스튜디오 고객센터', '02-1234-5679', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
-  ('tread-lab', 'mono-works', '트레드 랩', 'TREAD LAB', 'DESIGNER', 'https://cdn.example.com/brand/tread-lab.png', '굿이어 웰트 공법의 가죽 부츠', '트레드 랩 고객센터', '031-987-6544', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-09-20 10:00:00', '2026-09-20 10:00:00'),
-  ('maison-pori', 'fashionmall', '메종 포리', 'MAISON PORI', 'OWN', 'https://cdn.example.com/brand/maison-pori.png', '플랫폼 자체 기획 가방 라인', '메종 포리 고객센터', '1588-0000', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-10-05 10:00:00', '2026-10-05 10:00:00');
-
--- 브랜드 집계 (6행)
-INSERT INTO brand_stat (brand_id, like_count, created_by, updated_by, created_at, updated_at) VALUES
-  ('atelier-noon', 5, 'SYSTEM', 'SYSTEM', '2026-08-10 10:00:00', '2026-10-29 11:00:00'),
-  ('mono-shoes', 3, 'SYSTEM', 'SYSTEM', '2026-09-03 10:00:00', '2026-09-30 08:20:00'),
-  ('haru-bag', 2, 'SYSTEM', 'SYSTEM', '2026-09-16 10:00:00', '2026-10-08 21:30:00'),
-  ('sora-studio', 2, 'SYSTEM', 'SYSTEM', '2026-08-30 10:00:00', '2026-09-09 23:00:00'),
-  ('tread-lab', 2, 'SYSTEM', 'SYSTEM', '2026-09-20 10:00:00', '2026-10-02 18:00:00'),
-  ('maison-pori', 2, 'SYSTEM', 'SYSTEM', '2026-10-05 10:00:00', '2026-10-14 09:30:00');
+INSERT INTO brand (brand_id, seller_id, brand_name_ko, brand_name_en, brand_type, logo_url, description, as_manager_name, as_phone, quality_warranty, status, like_count, created_by, updated_by, created_at, updated_at) VALUES
+  ('atelier-noon', 'noon-company', '아뜰리에 눈', 'ATELIER NOON', 'DESIGNER', 'https://cdn.example.com/brand/atelier-noon.png', '손바느질 마감의 울 코트와 니트를 만드는 디자이너 브랜드', '아뜰리에 눈 고객센터', '02-1234-5678', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 5, 'A:admin01', 'A:admin01', '2026-08-10 10:00:00', '2026-08-10 10:00:00'),
+  ('mono-shoes', 'mono-works', '모노 슈즈', 'MONO SHOES', 'DESIGNER', 'https://cdn.example.com/brand/mono-shoes.png', '군더더기 없는 가죽 스니커즈', '모노 슈즈 고객센터', '031-987-6543', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 3, 'A:admin01', 'A:admin01', '2026-09-03 10:00:00', '2026-09-03 10:00:00'),
+  ('haru-bag', 'haru-trading', '하루 백', 'HARU BAG', 'IMPORT', 'https://cdn.example.com/brand/haru-bag.png', '이탈리아 공방에서 만든 카프스킨 가방', '하루 백 코리아', '02-555-0101', '구입 후 1년 이내 제조 결함 무상 수선', 'ACTIVE', 2, 'A:admin01', 'SYSTEM', '2026-09-16 10:00:00', '2026-09-26 11:00:00'),
+  ('sora-studio', 'noon-company', '소라 스튜디오', 'SORA STUDIO', 'DESIGNER', 'https://cdn.example.com/brand/sora-studio.png', '일상에 맞춘 테일러링 팬츠와 원피스', '소라 스튜디오 고객센터', '02-1234-5679', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 2, 'A:admin01', 'A:admin01', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
+  ('tread-lab', 'mono-works', '트레드 랩', 'TREAD LAB', 'DESIGNER', 'https://cdn.example.com/brand/tread-lab.png', '굿이어 웰트 공법의 가죽 부츠', '트레드 랩 고객센터', '031-987-6544', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 2, 'A:admin01', 'A:admin01', '2026-09-20 10:00:00', '2026-09-20 10:00:00'),
+  ('maison-pori', 'fashionmall', '메종 포리', 'MAISON PORI', 'OWN', 'https://cdn.example.com/brand/maison-pori.png', '플랫폼 자체 기획 가방 라인', '메종 포리 고객센터', '1588-0000', '소비자분쟁해결기준(공정거래위원회 고시)에 따름', 'ACTIVE', 2, 'A:admin01', 'A:admin01', '2026-10-05 10:00:00', '2026-10-05 10:00:00');
 
 -- 브랜드 상태 이력 (8행)
 INSERT INTO brand_status_history (brand_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
