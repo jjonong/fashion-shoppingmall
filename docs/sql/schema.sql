@@ -1270,6 +1270,7 @@ CREATE TABLE orders (
 CREATE TABLE order_brand (
   order_no varchar(20) NOT NULL COMMENT '주문 번호',
   brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
+  brand_name_en varchar(100) NOT NULL COMMENT '브랜드 영문명',
   product_amount bigint NOT NULL COMMENT '상품 금액',
   shipping_fee bigint NOT NULL DEFAULT 0 COMMENT '배송비',
   extra_shipping_fee bigint NOT NULL DEFAULT 0 COMMENT '지역 추가 배송비',

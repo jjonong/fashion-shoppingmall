@@ -1214,6 +1214,7 @@ Table orders [note: '[주문] 주문 1건 = 결제 1번(교환 배송비는 반�
 Table order_brand [note: '[주문 브랜드] 주문 안의 브랜드별 묶음. 브랜드별 상품 합계 + 배송비(장바구니·주문서의 브랜드별 합계). 브랜드가 따로 출고하므로 배송 영역의 출고(송장)가 이 단위에 붙음(분할 출고면 여러 번)'] {
   order_no varchar(20) [not null, note: '[주문 번호] 브랜드 묶음의 주문']
   brand_id varchar(30) [not null, note: '[브랜드 아이디] 상품을 판매·출고하는 브랜드']
+  brand_name_en varchar(100) [not null, note: '[브랜드 영문명] 주문 당시 스냅샷(브랜드의 같은 컬럼에서 복사). 브랜드가 나중에 이름을 바꾸거나 퇴점해도 주문 내역·주문서·영수증에는 산 당시 이름(주문 상세의 상품 이름 스냅샷과 같은 원리)']
   product_amount bigint [not null, note: '[상품 금액] 이 브랜드 주문 상세의 (판매가 + 추가 금액) × 수량 합계']
   shipping_fee bigint [not null, default: 0, note: '[배송비] 원본. 이 주문에서 이 브랜드에 매긴 배송비 = 기본 배송비(무료 배송 기준 반영) + 지역 추가 배송비. 주문 당시 브랜드 배송 정책으로 계산한 결과를 고정(정책이 바뀌어도 그대로, 반품·정산 근거)']
   extra_shipping_fee bigint [not null, default: 0, note: '[지역 추가 배송비] 배송비 중 제주·도서산간 추가분(주문서·주문 내역 표시용). CHECK (extra_shipping_fee <= shipping_fee)']
