@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title>상품 목록 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<div class="demo-bar"><b>화면 시안</b><a href="index.html">1. 메인</a><a href="list.html" class="on">2. 상품 목록</a><a href="product.html">3. 상품 상세</a><a href="cart.html">4. 장바구니</a><a href="order.html">5. 주문서</a><a href="complete.html">6. 주문 완료</a><a href="mypage-order.html">7. 주문 상세</a><a href="brand.html">8. 브랜드관</a><span class="demo-note">정적 HTML · 기초 데이터(docs/seed) 그대로 · 이미지는 대표 컬러 색칸</span></div>
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="index.html">FASHION MALL</a>
+  <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brand.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
+  <div class="hd-r"><span class="search">검색어를 입력하세요</span><a href="mypage-order.html">MY</a><a href="mypage-order.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
+</div></header>
+<main><div class="wrap list">
+    <aside class="lnb"><h3>CATEGORY</h3><ul class="tree"><li class="d1 on">의류<ul><li class="d2">아우터<ul><li class="d3">코트</li><li class="d3">재킷</li></ul></li><li class="d2">상의<ul><li class="d3">니트</li><li class="d3">셔츠</li></ul></li><li class="d2">하의<ul><li class="d3">슬랙스</li></ul></li><li class="d2">원피스<ul><li class="d3">미디 원피스</li></ul></li></ul></li><li class="d1">신발<ul><li class="d2">스니커즈<ul><li class="d3">로우탑 스니커즈</li></ul></li><li class="d2">부츠<ul><li class="d3">앵클부츠</li></ul></li></ul></li><li class="d1">가방<ul><li class="d2">숄더백<ul><li class="d3">미니 숄더백</li></ul></li><li class="d2">토트백<ul><li class="d3">레더 토트백</li></ul></li></ul></li></ul>
+      <h3>성별</h3><div class="chips"><span class="on">전체</span><span>WOMEN</span><span>MEN</span></div>
+      <h3>색상</h3><div class="sw"><i title="블랙" style="background:#000000"></i><i title="화이트" style="background:#FFFFFF"></i><i title="아이보리" style="background:#F4EFE3"></i><i title="베이지" style="background:#D8C3A5"></i><i title="그레이" style="background:#8C8C8C"></i><i title="네이비" style="background:#1F2A44"></i><i title="블루" style="background:#5B7DB1"></i><i title="브라운" style="background:#7A5236"></i><i title="카키" style="background:#7D7A4F"></i></div>
+      <h3>가격</h3><div class="chips col"><span>~ 50,000</span><span>50,000 ~ 100,000</span><span>100,000 ~ 300,000</span><span>300,000 ~</span></div>
+      <h3>소재</h3><div class="chips col"><span>울</span><span>캐시미어</span><span>면</span><span>폴리에스터</span><span>소가죽</span></div>
+    </aside>
+    <section class="list-main">
+      <div class="crumb">HOME › 의류</div>
+      <h1 class="pt">의류 <small>7개 상품</small></h1>
+      <div class="sortbar"><span class="on">신상품순</span><span>인기순</span><span>낮은 가격순</span><span>높은 가격순</span><span>리뷰 많은순</span></div>
+      <div class="grid g4"><a class="card" href="product.html">
+    <div class="ph " style="background:#7D7A4F;color:#00000066"><span>카키</span></div>
+    <div class="c-brand">SORA STUDIO</div>
+    <div class="c-name">세미 와이드 슬랙스</div>
+    <div class="c-price"><b class="rate">13%</b><b>129,000</b><s>149,000</s></div>
+    <div class="c-meta">★ 4.0 (1)</div>
+  </a><a class="card" href="product.html">
+    <div class="ph " style="background:#FFFFFF;color:#00000066"><span>화이트</span></div>
+    <div class="c-brand">ATELIER NOON</div>
+    <div class="c-name">코튼 오버핏 셔츠</div>
+    <div class="c-price"><b class="rate">11%</b><b>79,000</b><s>89,000</s></div>
+    <div class="c-meta">★ 3.0 (1)</div>
+  </a><a class="card" href="product.html">
+    <div class="ph " style="background:#8C8C8C;color:#00000066"><span>차콜</span></div>
+    <div class="c-brand">ATELIER NOON</div>
+    <div class="c-name">울 블렌드 테일러드 재킷</div>
+    <div class="c-price"><b class="rate">10%</b><b>259,000</b><s>289,000</s></div>
+    <div class="c-meta">★ 5.0 (1) · ♡ 2</div>
+  </a><a class="card" href="product.html">
+    <div class="ph " style="background:#1F2A44;color:#ffffff99"><span>딥 네이비</span></div>
+    <div class="c-brand">SORA STUDIO</div>
+    <div class="c-name">셔링 미디 원피스</div>
+    <div class="c-price"><b class="rate">15%</b><b>169,000</b><s>199,000</s></div>
+    <div class="c-meta">★ 5.0 (1) · ♡ 2</div>
+  </a><a class="card" href="product.html">
+    <div class="ph " style="background:#000000;color:#ffffff99"><span>블랙</span></div>
+    <div class="c-brand">SORA STUDIO</div>
+    <div class="c-name">와이드 울 슬랙스</div>
+    <div class="c-price"><b class="rate">13%</b><b>139,000</b><s>159,000</s></div>
+    <div class="c-meta">★ 4.0 (1)</div>
+  </a><a class="card" href="product.html">
+    <div class="ph " style="background:#F4EFE3;color:#00000066"><span>아이보리</span></div>
+    <div class="c-brand">ATELIER NOON</div>
+    <div class="c-name">라운드넥 울 니트</div>
+    <div class="c-price"><b class="rate">23%</b><b>99,000</b><s>129,000</s></div>
+    <div class="c-meta">★ 5.0 (1)</div>
+  </a><a class="card" href="product.html">
+    <div class="ph " style="background:#000000;color:#ffffff99"><span>블랙</span></div>
+    <div class="c-brand">ATELIER NOON</div>
+    <div class="c-name">울 캐시미어 핸드메이드 코트</div>
+    <div class="c-price"><b class="rate">20%</b><b>398,000</b><s>498,000</s></div>
+    <div class="c-meta"><span class="tag">단독</span>★ 5.0 (1) · ♡ 2</div>
+  </a></div>
+    </section></div></main>
+<footer class="ft"><div class="wrap">
+  <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>product_category</code> <code>product</code> <code>product_stat</code> <code>product_color</code> <code>product_std_color</code> <code>product_std_material</code> <code>brand</code></div>
+  <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
+</div></footer>
+</body></html>
