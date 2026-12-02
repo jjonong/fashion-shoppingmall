@@ -533,6 +533,7 @@ CREATE TABLE brand (
   brand_name_en varchar(100) NOT NULL COMMENT '브랜드 영문명',
   brand_type varchar(20) NOT NULL COMMENT '브랜드 유형',
   logo_url varchar(500) NULL COMMENT '로고 이미지',
+  banner_image_url varchar(500) NULL COMMENT '배너 이미지',
   description varchar(1000) NULL COMMENT '소개',
   as_manager_name varchar(100) NOT NULL COMMENT 'A/S 책임자 이름',
   as_phone varchar(30) NOT NULL COMMENT 'A/S 전화번호',
