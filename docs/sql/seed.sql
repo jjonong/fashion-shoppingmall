@@ -298,6 +298,64 @@ INSERT INTO brand_like (member_id, brand_id, created_by, updated_by, created_at,
   ('minjae5', 'mono-shoes', 'minjae5', 'minjae5', '2026-09-15 17:00:00', '2026-09-15 17:00:00'),
   ('sumin03', 'atelier-noon', 'sumin03', 'sumin03', '2026-10-29 11:00:00', '2026-10-29 11:00:00');
 
+-- 브랜드 관리자 (7행)
+INSERT INTO brand_user (brand_user_id, seller_id, password_hash, brand_user_name, email, brand_user_phone_enc, brand_user_phone_hash, role_type, status, retired_at, password_changed_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('an_admin', 'noon-company', '$2b$12$buan_admin', '김눈', 'an@noon-company.example', 'ENC(AES256:an_admin-phone)', 'an_adminphonehash00000000000000000000000000000000000000000000000', 'MASTER', 'ACTIVE', NULL, '2026-11-02 10:00:00', 'A:admin01', 'A:admin01', '2026-08-10 09:00:00', '2026-08-10 09:00:00'),
+  ('an_staff', 'noon-company', NULL, '박지원', 'jiwon@noon-company.example', NULL, NULL, 'STAFF', 'RETIRED', '2026-11-15 18:00:00', '2026-08-12 10:00:00', 'B:an_admin', 'B:an_admin', '2026-08-12 10:00:00', '2026-11-15 18:00:00'),
+  ('ss_admin', 'noon-company', '$2b$12$buss_admin', '이소라', 'sora@noon-company.example', 'ENC(AES256:ss_admin-phone)', 'ss_adminphonehash00000000000000000000000000000000000000000000000', 'STAFF', 'ACTIVE', NULL, '2026-11-20 09:30:00', 'B:an_admin', 'B:an_admin', '2026-08-30 11:00:00', '2026-08-30 11:00:00'),
+  ('ms_admin', 'mono-works', '$2b$12$bums_admin', '최모노', 'admin@mono-works.example', 'ENC(AES256:ms_admin-phone)', 'ms_adminphonehash00000000000000000000000000000000000000000000000', 'MASTER', 'ACTIVE', NULL, '2026-09-03 09:00:00', 'A:admin01', 'A:admin01', '2026-09-03 09:00:00', '2026-09-03 09:00:00'),
+  ('tl_admin', 'mono-works', '$2b$12$butl_admin', '정트레드', 'tread@mono-works.example', 'ENC(AES256:tl_admin-phone)', 'tl_adminphonehash00000000000000000000000000000000000000000000000', 'STAFF', 'ACTIVE', NULL, '2026-09-20 11:00:00', 'B:ms_admin', 'B:ms_admin', '2026-09-20 11:00:00', '2026-09-20 11:00:00'),
+  ('hb_admin', 'haru-trading', '$2b$12$buhb_admin', '한하루', 'cs@haru-trading.example', 'ENC(AES256:hb_admin-phone)', 'hb_adminphonehash00000000000000000000000000000000000000000000000', 'MASTER', 'ACTIVE', NULL, '2026-10-30 14:00:00', 'A:admin01', 'A:admin01', '2026-09-16 09:00:00', '2026-09-16 09:00:00'),
+  ('mp_admin', 'fashionmall', '$2b$12$bump_admin', '윤포리', 'pori@fashionmall.example', 'ENC(AES256:mp_admin-phone)', 'mp_adminphonehash00000000000000000000000000000000000000000000000', 'MASTER', 'ACTIVE', NULL, '2026-10-05 09:00:00', 'A:admin01', 'A:admin01', '2026-10-05 09:00:00', '2026-10-05 09:00:00');
+
+-- 브랜드 관리자 로그인 상태 (7행)
+INSERT INTO brand_user_login (brand_user_id, last_login_at, login_fail_count, locked_until, created_by, updated_by, created_at, updated_at) VALUES
+  ('an_admin', '2026-12-01 09:12:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-08-10 09:00:00', '2026-12-01 09:12:00'),
+  ('an_staff', '2026-11-14 17:40:00', 0, NULL, 'B:an_admin', 'SYSTEM', '2026-08-12 10:00:00', '2026-11-14 17:40:00'),
+  ('ss_admin', '2026-12-01 10:05:00', 0, NULL, 'B:an_admin', 'SYSTEM', '2026-08-30 11:00:00', '2026-12-01 10:05:00'),
+  ('ms_admin', '2026-11-30 09:30:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-09-03 09:00:00', '2026-11-30 09:30:00'),
+  ('tl_admin', '2026-11-29 14:20:00', 2, NULL, 'B:ms_admin', 'SYSTEM', '2026-09-20 11:00:00', '2026-11-29 14:20:00'),
+  ('hb_admin', '2026-12-01 08:55:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-09-16 09:00:00', '2026-12-01 08:55:00'),
+  ('mp_admin', '2026-11-30 11:00:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-10-05 09:00:00', '2026-11-30 11:00:00');
+
+-- 브랜드 관리자 담당 브랜드 (2행)
+INSERT INTO brand_user_brand (brand_user_id, brand_id, seller_id, created_by, updated_by, created_at, updated_at) VALUES
+  ('ss_admin', 'sora-studio', 'noon-company', 'B:an_admin', 'B:an_admin', '2026-08-30 11:05:00', '2026-08-30 11:05:00'),
+  ('tl_admin', 'tread-lab', 'mono-works', 'B:ms_admin', 'B:ms_admin', '2026-09-20 11:05:00', '2026-09-20 11:05:00');
+
+-- 주문 (15행)
+INSERT INTO orders (order_no, order_sheet_key, member_id, guest_password_hash, order_type, order_channel, orderer_name, orderer_phone_enc, orderer_phone_hash, orderer_email, orderer_verified_at, product_amount, discount_amount, point_amount, shipping_fee, pay_amount, status, paid_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('20261120000001', '6f1c2a9e-3b7d-4c11-9a52-0d8e4f7b2c10', 'jiwoo01', DEFAULT, 'NORMAL', 'PC_WEB', '김지우', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', 'jiwoo01@example.com', DEFAULT, 666000, 10000, 3000, 0, 653000, 'PAID', '2026-11-20 14:02:00', 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:00', '2026-11-20 14:02:00'),
+  ('20261125000001', 'a83d51f0-7e2c-4b9a-8d14-5c6f0e9b3a27', 'minseo22', DEFAULT, 'NORMAL', 'APP_IOS', '이민서', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', 'minseo22@example.com', DEFAULT, 219000, 0, 0, 0, 219000, 'PAID', '2026-11-25 18:30:00', 'minseo22', 'minseo22', '2026-11-25 09:30:00', '2026-11-25 18:30:00'),
+  ('20261128000001', 'd2e7b6c4-1f3a-4e58-b9c0-7a1d2e3f4b56', DEFAULT, '$2b$10$GuestOrderPasswordHashOnlyForSeedData000000000000000', 'NORMAL', 'MOBILE_WEB', '박도윤', 'ENC(AES256:guest-phone)', 'hmac-phone-guest-doyun', 'doyun@example.com', '2026-11-28 10:58:00', 169000, 0, 0, 0, 169000, 'PAID', '2026-11-28 11:03:00', 'GUEST', 'GUEST', '2026-11-28 11:00:00', '2026-11-28 11:03:00'),
+  ('20261006000001', 'a9a9bc42-835d-4b63-a1ff-55edf872ab26', 'doha90', DEFAULT, 'NORMAL', 'PC_WEB', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-10-06 10:00:40', 'doha90', 'doha90', '2026-10-06 10:00:00', '2026-10-06 10:00:40'),
+  ('20261009000001', '0045f74f-715d-44c2-a172-3fee9fec15bb', 'hyunwoo88', DEFAULT, 'NORMAL', 'PC_WEB', '정현우', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', 'hyunwoo88@example.com', DEFAULT, 398000, 0, 0, 3000, 401000, 'PAID', '2026-10-09 11:07:40', 'hyunwoo88', 'hyunwoo88', '2026-10-09 11:07:00', '2026-10-09 11:07:40'),
+  ('20261014000001', '217d13a6-9c83-4c89-aa9d-522874e87d44', 'seojun7', DEFAULT, 'NORMAL', 'APP_ANDROID', '박서준', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', 'seojun7@example.com', DEFAULT, 179000, 0, 0, 0, 179000, 'PAID', '2026-10-14 12:14:40', 'seojun7', 'seojun7', '2026-10-14 12:14:00', '2026-10-14 12:14:40'),
+  ('20261018000001', '8701319f-e09c-4021-a4c4-510b8931740b', 'yerink', DEFAULT, 'NORMAL', 'MOBILE_WEB', '김예린', 'ENC(AES256:yerink-phone)', 'hmac-phone-yerink', 'yerink@example.com', DEFAULT, 169000, 0, 0, 0, 169000, 'PAID', '2026-10-18 13:21:40', 'yerink', 'yerink', '2026-10-18 13:21:00', '2026-10-18 13:21:40'),
+  ('20261023000001', 'fdb0b7f4-5c9e-4d35-a981-d5d7689ff14a', 'doha90', DEFAULT, 'NORMAL', 'APP_IOS', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 289000, 0, 0, 0, 289000, 'PAID', '2026-10-23 14:28:40', 'doha90', 'doha90', '2026-10-23 14:28:00', '2026-10-23 14:28:40'),
+  ('20261030000001', 'e33ae18f-4ba6-42a8-ad5b-99dc69a5e70b', 'haeun21', DEFAULT, 'NORMAL', 'APP_IOS', '최하은', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', 'haeun21@example.com', DEFAULT, 257000, 0, 0, 0, 257000, 'PAID', '2026-10-30 15:35:40', 'haeun21', 'haeun21', '2026-10-30 15:35:00', '2026-10-30 15:35:40'),
+  ('20261104000001', 'd2ad200e-7c42-438f-aa59-3e88bc2c3532', 'hyunwoo88', DEFAULT, 'NORMAL', 'PC_WEB', '정현우', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', 'hyunwoo88@example.com', DEFAULT, 79000, 0, 0, 0, 79000, 'PAID', '2026-11-04 16:42:40', 'hyunwoo88', 'hyunwoo88', '2026-11-04 16:42:00', '2026-11-04 16:42:40'),
+  ('20261108000001', 'cfd96b51-4930-42c6-a864-a6260ab23094', 'seojun7', DEFAULT, 'NORMAL', 'APP_ANDROID', '박서준', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', 'seojun7@example.com', DEFAULT, 288000, 0, 0, 0, 288000, 'PAID', '2026-11-08 17:49:40', 'seojun7', 'seojun7', '2026-11-08 17:49:00', '2026-11-08 17:49:40'),
+  ('20261113000001', '01a6bc94-b545-4e28-a937-4e25e71f6bbc', 'minseo22', DEFAULT, 'NORMAL', 'APP_IOS', '이민서', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', 'minseo22@example.com', DEFAULT, 239000, 0, 0, 3000, 242000, 'PAID', '2026-11-13 18:56:40', 'minseo22', 'minseo22', '2026-11-13 18:56:00', '2026-11-13 18:56:40'),
+  ('20261117000001', '658e8f27-0e36-4636-ac2d-a3b56176cfbc', 'doha90', DEFAULT, 'NORMAL', 'PC_WEB', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-17 19:03:40', 'doha90', 'doha90', '2026-11-17 19:03:00', '2026-11-17 19:03:40'),
+  ('20261126000001', 'e63b6f2b-c294-4288-a1d9-a3dcd54c4d94', 'sumin03', DEFAULT, 'NORMAL', 'MOBILE_WEB', '한수민', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', 'sumin03@example.com', DEFAULT, 318000, 0, 0, 0, 318000, 'PAID', '2026-11-26 10:10:40', 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:40'),
+  ('20261129000001', 'a0228054-687d-49e1-a90a-659390f34031', 'haeun21', DEFAULT, 'NORMAL', 'APP_IOS', '최하은', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', 'haeun21@example.com', DEFAULT, 159000, 0, 0, 0, 159000, 'PAID', '2026-11-29 11:17:40', 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:40');
+
+-- 브랜드 관리자 접속 기록 (12행)
+INSERT INTO brand_user_access_log (brand_user_id, log_no, access_type, order_no, access_detail, ip_address, user_agent, created_by, updated_by, created_at, updated_at) VALUES
+  ('an_admin', 1, 'LOGIN', NULL, NULL, '211.36.142.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:an_admin', 'B:an_admin', '2026-11-20 09:00:00', '2026-11-20 09:00:00'),
+  ('an_admin', 2, 'VIEW', '20261120000001', '주문 상세 받는 분 연락처·주소 조회(출고 준비)', '211.36.142.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:an_admin', 'B:an_admin', '2026-11-20 09:05:00', '2026-11-20 09:05:00'),
+  ('an_admin', 3, 'DOWNLOAD', NULL, '주문 목록 엑셀 다운로드 2026-11-01~30 8건, 사유: 택배사 송장 일괄 등록', '211.36.142.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:an_admin', 'B:an_admin', '2026-12-01 09:20:00', '2026-12-01 09:20:00'),
+  ('ss_admin', 1, 'LOGIN_FAIL', NULL, '비밀번호 틀림', '58.120.33.7', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:ss_admin', 'B:ss_admin', '2026-11-26 09:58:00', '2026-11-26 09:58:00'),
+  ('ss_admin', 2, 'LOGIN', NULL, NULL, '58.120.33.7', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:ss_admin', 'B:ss_admin', '2026-11-26 10:00:00', '2026-11-26 10:00:00'),
+  ('ss_admin', 3, 'VIEW', '20261126000001', '주문 상세 받는 분 연락처·주소 조회(출고 준비)', '58.120.33.7', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:ss_admin', 'B:ss_admin', '2026-11-26 10:03:00', '2026-11-26 10:03:00'),
+  ('hb_admin', 1, 'LOGIN', NULL, NULL, '121.134.5.22', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:hb_admin', 'B:hb_admin', '2026-11-27 09:00:00', '2026-11-27 09:00:00'),
+  ('hb_admin', 2, 'VIEW', '20261125000001', '반품 회수지 보내는 분 연락처 조회(회수 접수)', '121.134.5.22', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:hb_admin', 'B:hb_admin', '2026-11-27 09:10:00', '2026-11-27 09:10:00'),
+  ('tl_admin', 1, 'LOGIN', NULL, NULL, '175.223.10.41', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:tl_admin', 'B:tl_admin', '2026-11-13 13:00:00', '2026-11-13 13:00:00'),
+  ('tl_admin', 2, 'UPDATE', '20261113000001', '주문 상세 배송 요청사항 수정(고객 전화 요청)', '175.223.10.41', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:tl_admin', 'B:tl_admin', '2026-11-13 13:10:00', '2026-11-13 13:10:00'),
+  ('ms_admin', 1, 'LOGIN', NULL, NULL, '106.101.2.90', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:ms_admin', 'B:ms_admin', '2026-11-28 11:00:00', '2026-11-28 11:00:00'),
+  ('ms_admin', 2, 'VIEW', '20261128000001', '주문 상세 주문자 연락처 조회(비회원 주문 문의)', '106.101.2.90', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'B:ms_admin', 'B:ms_admin', '2026-11-28 11:05:00', '2026-11-28 11:05:00');
+
 -- 브랜드 배송 정책 (6행)
 INSERT INTO brand_shipping_policy (brand_id, base_shipping_fee, free_shipping_min_amount, jeju_extra_fee, remote_extra_fee, return_shipping_fee, exchange_shipping_fee, return_zipcode, return_address1, return_address2, created_by, updated_by) VALUES
   ('atelier-noon', 3000, 50000, 3000, 5000, 3000, 6000, '10881', '경기 파주시 회동길 100', '아뜰리에 눈 물류센터', 'B:an_admin', 'B:an_admin'),
@@ -932,24 +990,6 @@ INSERT INTO product_option_stock (product_code, option_no, stock_qty, created_by
   ('1000601', 1, 7, 'A:admin01', 'haeun21'),
   ('1000601', 2, 7, 'A:admin01', 'seojun7');
 
--- 주문 (15행)
-INSERT INTO orders (order_no, order_sheet_key, member_id, guest_password_hash, order_type, order_channel, orderer_name, orderer_phone_enc, orderer_phone_hash, orderer_email, orderer_verified_at, product_amount, discount_amount, point_amount, shipping_fee, pay_amount, status, paid_at, created_by, updated_by, created_at, updated_at) VALUES
-  ('20261120000001', '6f1c2a9e-3b7d-4c11-9a52-0d8e4f7b2c10', 'jiwoo01', DEFAULT, 'NORMAL', 'PC_WEB', '김지우', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', 'jiwoo01@example.com', DEFAULT, 666000, 10000, 3000, 0, 653000, 'PAID', '2026-11-20 14:02:00', 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:00', '2026-11-20 14:02:00'),
-  ('20261125000001', 'a83d51f0-7e2c-4b9a-8d14-5c6f0e9b3a27', 'minseo22', DEFAULT, 'NORMAL', 'APP_IOS', '이민서', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', 'minseo22@example.com', DEFAULT, 219000, 0, 0, 0, 219000, 'PAID', '2026-11-25 18:30:00', 'minseo22', 'minseo22', '2026-11-25 09:30:00', '2026-11-25 18:30:00'),
-  ('20261128000001', 'd2e7b6c4-1f3a-4e58-b9c0-7a1d2e3f4b56', DEFAULT, '$2b$10$GuestOrderPasswordHashOnlyForSeedData000000000000000', 'NORMAL', 'MOBILE_WEB', '박도윤', 'ENC(AES256:guest-phone)', 'hmac-phone-guest-doyun', 'doyun@example.com', '2026-11-28 10:58:00', 169000, 0, 0, 0, 169000, 'PAID', '2026-11-28 11:03:00', 'GUEST', 'GUEST', '2026-11-28 11:00:00', '2026-11-28 11:03:00'),
-  ('20261006000001', 'a9a9bc42-835d-4b63-a1ff-55edf872ab26', 'doha90', DEFAULT, 'NORMAL', 'PC_WEB', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-10-06 10:00:40', 'doha90', 'doha90', '2026-10-06 10:00:00', '2026-10-06 10:00:40'),
-  ('20261009000001', '0045f74f-715d-44c2-a172-3fee9fec15bb', 'hyunwoo88', DEFAULT, 'NORMAL', 'PC_WEB', '정현우', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', 'hyunwoo88@example.com', DEFAULT, 398000, 0, 0, 3000, 401000, 'PAID', '2026-10-09 11:07:40', 'hyunwoo88', 'hyunwoo88', '2026-10-09 11:07:00', '2026-10-09 11:07:40'),
-  ('20261014000001', '217d13a6-9c83-4c89-aa9d-522874e87d44', 'seojun7', DEFAULT, 'NORMAL', 'APP_ANDROID', '박서준', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', 'seojun7@example.com', DEFAULT, 179000, 0, 0, 0, 179000, 'PAID', '2026-10-14 12:14:40', 'seojun7', 'seojun7', '2026-10-14 12:14:00', '2026-10-14 12:14:40'),
-  ('20261018000001', '8701319f-e09c-4021-a4c4-510b8931740b', 'yerink', DEFAULT, 'NORMAL', 'MOBILE_WEB', '김예린', 'ENC(AES256:yerink-phone)', 'hmac-phone-yerink', 'yerink@example.com', DEFAULT, 169000, 0, 0, 0, 169000, 'PAID', '2026-10-18 13:21:40', 'yerink', 'yerink', '2026-10-18 13:21:00', '2026-10-18 13:21:40'),
-  ('20261023000001', 'fdb0b7f4-5c9e-4d35-a981-d5d7689ff14a', 'doha90', DEFAULT, 'NORMAL', 'APP_IOS', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 289000, 0, 0, 0, 289000, 'PAID', '2026-10-23 14:28:40', 'doha90', 'doha90', '2026-10-23 14:28:00', '2026-10-23 14:28:40'),
-  ('20261030000001', 'e33ae18f-4ba6-42a8-ad5b-99dc69a5e70b', 'haeun21', DEFAULT, 'NORMAL', 'APP_IOS', '최하은', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', 'haeun21@example.com', DEFAULT, 257000, 0, 0, 0, 257000, 'PAID', '2026-10-30 15:35:40', 'haeun21', 'haeun21', '2026-10-30 15:35:00', '2026-10-30 15:35:40'),
-  ('20261104000001', 'd2ad200e-7c42-438f-aa59-3e88bc2c3532', 'hyunwoo88', DEFAULT, 'NORMAL', 'PC_WEB', '정현우', 'ENC(AES256:hyunwoo88-phone)', 'hmac-phone-hyunwoo88', 'hyunwoo88@example.com', DEFAULT, 79000, 0, 0, 0, 79000, 'PAID', '2026-11-04 16:42:40', 'hyunwoo88', 'hyunwoo88', '2026-11-04 16:42:00', '2026-11-04 16:42:40'),
-  ('20261108000001', 'cfd96b51-4930-42c6-a864-a6260ab23094', 'seojun7', DEFAULT, 'NORMAL', 'APP_ANDROID', '박서준', 'ENC(AES256:seojun7-phone)', 'hmac-phone-seojun7', 'seojun7@example.com', DEFAULT, 288000, 0, 0, 0, 288000, 'PAID', '2026-11-08 17:49:40', 'seojun7', 'seojun7', '2026-11-08 17:49:00', '2026-11-08 17:49:40'),
-  ('20261113000001', '01a6bc94-b545-4e28-a937-4e25e71f6bbc', 'minseo22', DEFAULT, 'NORMAL', 'APP_IOS', '이민서', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', 'minseo22@example.com', DEFAULT, 239000, 0, 0, 3000, 242000, 'PAID', '2026-11-13 18:56:40', 'minseo22', 'minseo22', '2026-11-13 18:56:00', '2026-11-13 18:56:40'),
-  ('20261117000001', '658e8f27-0e36-4636-ac2d-a3b56176cfbc', 'doha90', DEFAULT, 'NORMAL', 'PC_WEB', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-17 19:03:40', 'doha90', 'doha90', '2026-11-17 19:03:00', '2026-11-17 19:03:40'),
-  ('20261126000001', 'e63b6f2b-c294-4288-a1d9-a3dcd54c4d94', 'sumin03', DEFAULT, 'NORMAL', 'MOBILE_WEB', '한수민', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', 'sumin03@example.com', DEFAULT, 318000, 0, 0, 0, 318000, 'PAID', '2026-11-26 10:10:40', 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:40'),
-  ('20261129000001', 'a0228054-687d-49e1-a90a-659390f34031', 'haeun21', DEFAULT, 'NORMAL', 'APP_IOS', '최하은', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', 'haeun21@example.com', DEFAULT, 159000, 0, 0, 0, 159000, 'PAID', '2026-11-29 11:17:40', 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:40');
-
 -- 주문 브랜드 (20행)
 INSERT INTO order_brand (order_no, brand_id, product_amount, shipping_fee, extra_shipping_fee, created_by, updated_by) VALUES
   ('20261120000001', 'atelier-noon', 497000, 0, 0, 'jiwoo01', 'jiwoo01'),
@@ -1565,7 +1605,7 @@ INSERT INTO product_review_helpful (order_no, item_no, member_id, created_by, up
   ('20261018000001', 1, 'haeun21', 'yerink', 'yerink', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
   ('20261120000001', 1, 'doha90', 'jiwoo01', 'jiwoo01', '2026-11-25 20:00:00', '2026-11-25 20:00:00');
 
--- 공통 코드 그룹 (67행)
+-- 공통 코드 그룹 (70행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active, created_by, updated_by) VALUES
   ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, orders.order_channel', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_STATUS', '회원 상태', 'member_account.status, member_status_history.prev_status, member_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
@@ -1585,6 +1625,9 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('BRAND_STATUS', '브랜드 상태', 'brand.status, brand_status_history.prev_status, brand_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
   ('SELLER_STATUS', '입점사 상태', 'seller.status, seller_status_history.prev_status, seller_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
   ('TAX_TYPE', '과세 유형', 'seller.tax_type', 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_USER_ROLE_TYPE', '브랜드 관리자 권한 유형', 'brand_user.role_type', 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_USER_STATUS', '브랜드 관리자 상태', 'brand_user.status', 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_ACCESS_TYPE', '브랜드 관리자 수행 업무 유형', 'brand_user_access_log.access_type', 'Y', 'A:admin01', 'A:admin01'),
   ('AREA_TYPE', '지역 유형', 'shipping_extra_zipcode.area_type', 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_GENDER', '상품 성별', 'product.gender', 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_STATUS', '상품 상태', 'product.status', 'Y', 'A:admin01', 'A:admin01'),
@@ -1635,7 +1678,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('WIDTH_FIT_TYPE', '발볼 평가 유형', 'product_review.width_fit_type', 'Y', 'A:admin01', 'A:admin01'),
   ('REVIEW_STATUS', '리뷰 상태', 'product_review.status', 'Y', 'A:admin01', 'A:admin01');
 
--- 공통 코드 (264행)
+-- 공통 코드 (274행)
 INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, created_by, updated_by) VALUES
   ('CHANNEL', 'PC_WEB', 'PC 웹', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('CHANNEL', 'MOBILE_WEB', '모바일 웹', 2, 'Y', 'A:admin01', 'A:admin01'),
@@ -1722,6 +1765,16 @@ INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, cre
   ('TAX_TYPE', 'GENERAL', '일반 과세자', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('TAX_TYPE', 'SIMPLE', '간이 과세자', 2, 'Y', 'A:admin01', 'A:admin01'),
   ('TAX_TYPE', 'EXEMPT', '면세 사업자', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_USER_ROLE_TYPE', 'MASTER', '대표 관리자', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_USER_ROLE_TYPE', 'STAFF', '담당자', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_USER_STATUS', 'ACTIVE', '사용', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_USER_STATUS', 'SUSPENDED', '이용 정지', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_USER_STATUS', 'RETIRED', '퇴사', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_ACCESS_TYPE', 'LOGIN', '로그인', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_ACCESS_TYPE', 'LOGIN_FAIL', '로그인 실패', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_ACCESS_TYPE', 'VIEW', '조회', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_ACCESS_TYPE', 'DOWNLOAD', '다운로드', 4, 'Y', 'A:admin01', 'A:admin01'),
+  ('BRAND_ACCESS_TYPE', 'UPDATE', '수정', 5, 'Y', 'A:admin01', 'A:admin01'),
   ('AREA_TYPE', 'JEJU', '제주', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('AREA_TYPE', 'REMOTE', '도서산간', 2, 'Y', 'A:admin01', 'A:admin01'),
   ('PRODUCT_GENDER', 'WOMEN', '여성', 1, 'Y', 'A:admin01', 'A:admin01'),
