@@ -68,7 +68,6 @@ DROP TABLE IF EXISTS seller_status_history;
 DROP TABLE IF EXISTS seller;
 DROP TABLE IF EXISTS brand_like;
 DROP TABLE IF EXISTS brand_status_history;
-DROP TABLE IF EXISTS brand_stat;
 DROP TABLE IF EXISTS brand;
 DROP TABLE IF EXISTS member_notification_setting;
 DROP TABLE IF EXISTS member_terms_agreement;
@@ -493,6 +492,7 @@ CREATE TABLE brand (
   quality_warranty varchar(500) NOT NULL COMMENT '품질보증기준',
   status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
   closed_at datetime NULL COMMENT '퇴점일시',
+  like_count int NOT NULL DEFAULT 0 COMMENT '좋아요 수',
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
@@ -502,20 +502,9 @@ CREATE TABLE brand (
   KEY ix_brand_status (status),
   KEY ix_brand_seller (seller_id),
   CONSTRAINT ck_brand_brand_type_in CHECK (brand_type IN ('DESIGNER', 'OWN', 'IMPORT')),
-  CONSTRAINT ck_brand_status_in CHECK (status IN ('ACTIVE', 'PAUSED', 'CLOSED'))
+  CONSTRAINT ck_brand_status_in CHECK (status IN ('ACTIVE', 'PAUSED', 'CLOSED')),
+  CONSTRAINT ck_brand_like_count CHECK (like_count >= 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드';
-
--- 브랜드 집계
-CREATE TABLE brand_stat (
-  brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
-  like_count int NOT NULL DEFAULT 0 COMMENT '좋아요 수',
-  created_by varchar(30) NOT NULL COMMENT '등록자',
-  updated_by varchar(30) NOT NULL COMMENT '수정자',
-  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
-  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
-  PRIMARY KEY (brand_id),
-  CONSTRAINT ck_brand_stat_like_count CHECK (like_count >= 0)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 집계';
 
 -- 브랜드 상태 이력
 CREATE TABLE brand_status_history (
@@ -1882,7 +1871,6 @@ ALTER TABLE member_style ADD CONSTRAINT fk_member_style_member_account FOREIGN K
 ALTER TABLE member_style ADD CONSTRAINT fk_member_style_style FOREIGN KEY (style_code) REFERENCES style (style_code);
 ALTER TABLE product_category ADD CONSTRAINT fk_product_category_product_category FOREIGN KEY (parent_code) REFERENCES product_category (category_code);
 ALTER TABLE brand ADD CONSTRAINT fk_brand_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id);
-ALTER TABLE brand_stat ADD CONSTRAINT fk_brand_stat_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
 ALTER TABLE brand_status_history ADD CONSTRAINT fk_brand_status_history_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
 ALTER TABLE brand_like ADD CONSTRAINT fk_brand_like_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE brand_like ADD CONSTRAINT fk_brand_like_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
