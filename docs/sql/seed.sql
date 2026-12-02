@@ -270,7 +270,7 @@ INSERT INTO brand_status_history (brand_id, history_no, prev_status, status, act
   ('haru-bag', 2, 'ACTIVE', 'PAUSED', 'SYSTEM', '입점사 거래 정지', 'SYSTEM', 'SYSTEM', '2026-09-20 15:00:00', '2026-09-20 15:00:00'),
   ('haru-bag', 3, 'PAUSED', 'ACTIVE', 'SYSTEM', '입점사 거래 재개', 'SYSTEM', 'SYSTEM', '2026-09-26 11:00:00', '2026-09-26 11:00:00');
 
--- 브랜드 좋아요 (16행)
+-- 브랜드 찜 (16행)
 INSERT INTO brand_like (member_id, brand_id, created_by, updated_by, created_at, updated_at) VALUES
   ('jiwoo01', 'atelier-noon', 'jiwoo01', 'jiwoo01', '2026-09-02 21:00:00', '2026-09-02 21:00:00'),
   ('jiwoo01', 'sora-studio', 'jiwoo01', 'jiwoo01', '2026-09-08 22:10:00', '2026-09-08 22:10:00'),

@@ -419,7 +419,7 @@ Table member_notification_setting [note: '[회원 알림 설정] 회원 1:1, 가
 }
 
 // =====================================================================
-// 브랜드 - 브랜드 기본 (입점사 → 브랜드 여러 개. 상태 이력, 회원의 브랜드 좋아요(좋아요 수 캐시는 브랜드 컬럼). 사업자 정보는 입점사, 배송비는 배송 정책 묶음)
+// 브랜드 - 브랜드 기본 (입점사 → 브랜드 여러 개. 상태 이력, 회원의 브랜드 찜(찜 수 캐시는 브랜드 컬럼). 사업자 정보는 입점사, 배송비는 배송 정책 묶음)
 // =====================================================================
 
 Table brand [note: '[브랜드] 입점 브랜드. 입점사(사업자) 하나에 속하고, 상품은 한 브랜드에 속한다(W컨셉 → 입점사 → 브랜드 → 브랜드별 상품). 상태가 바뀔 때마다 브랜드 상태 이력 1행'] {
@@ -435,7 +435,7 @@ Table brand [note: '[브랜드] 입점 브랜드. 입점사(사업자) 하나에
   quality_warranty varchar(500) [not null, note: '[품질보증기준] 상품 정보 고시의 기본 문구(복사 방식은 A/S 책임자 이름과 같음). 예: 소비자분쟁해결기준(공정거래위원회 고시)에 따름']
   status varchar(20) [not null, default: 'ACTIVE', note: '[상태] 브랜드 입점 상태. ACTIVE/PAUSED/CLOSED (판매중/일시 중지/퇴점). PAUSED·CLOSED면 상품을 노출하지 않음. 입점사가 거래 정지·계약 해지되면 함께 바뀜(브랜드 상태 이력에 처리 주체 SYSTEM). 공통 코드 BRAND_STATUS']
   closed_at datetime [note: '[퇴점일시] status = CLOSED 처리 시각']
-  like_count int [not null, default: 0, note: '[좋아요 수] 캐시. 원본은 브랜드 좋아요(추가·삭제와 같은 트랜잭션에서 ±1). 브랜드관 헤더·인기 브랜드 정렬. 좋아요 수만 바꾸는 갱신은 updated_at = updated_at을 함께 지정해 수정일시를 그대로 두고 수정자도 바꾸지 않음(고객의 좋아요가 브랜드 정보 수정으로 기록되지 않게). 상품과 달리 따로 집계 표를 두지 않음: 컬럼 하나이고 브랜드 행은 자주 고치지 않으며 좋아요가 상품 찜보다 드묾. CHECK (like_count >= 0)']
+  like_count int [not null, default: 0, note: '[찜 수] 캐시. 원본은 브랜드 찜(추가·삭제와 같은 트랜잭션에서 ±1). 브랜드관 헤더·인기 브랜드 정렬. 찜 수만 바꾸는 갱신은 updated_at = updated_at을 함께 지정해 수정일시를 그대로 두고 수정자도 바꾸지 않음(고객의 찜이 브랜드 정보 수정으로 기록되지 않게). 상품과 달리 따로 집계 표를 두지 않음: 컬럼 하나이고 브랜드 행은 자주 고치지 않으며 찜이 상품 찜보다 드묾. CHECK (like_count >= 0)']
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 브랜드 입점일시']
@@ -465,17 +465,17 @@ Table brand_status_history [note: '[브랜드 상태 이력] 브랜드 상태가
   }
 }
 
-Table brand_like [note: '[브랜드 좋아요] 회원이 좋아요한 브랜드(마이페이지 좋아요 브랜드, 새 상품 소식). 회원만(로그인 필요). 좋아요 해제는 행 삭제, 추가·삭제와 같은 트랜잭션에서 브랜드의 좋아요 수 캐시 ±1. 퇴점 브랜드도 행은 남고 목록에 퇴점으로 표시(상품 찜과 같은 방식)'] {
-  member_id varchar(20) [not null, note: '[회원 아이디] 좋아요한 회원. 탈퇴 시 행 삭제(좋아요 수 캐시도 감소)']
-  brand_id varchar(30) [not null, note: '[브랜드 아이디] 좋아요한 브랜드']
+Table brand_like [note: '[브랜드 찜] 회원이 찜한 브랜드(마이페이지 찜 브랜드, 새 상품 소식). 회원만(로그인 필요). 찜 해제는 행 삭제, 추가·삭제와 같은 트랜잭션에서 브랜드의 찜 수 캐시 ±1. 퇴점 브랜드도 행은 남고 목록에 퇴점으로 표시(상품 찜과 같은 방식)'] {
+  member_id varchar(20) [not null, note: '[회원 아이디] 찜한 회원. 탈퇴 시 행 삭제(찜 수 캐시도 감소)']
+  brand_id varchar(30) [not null, note: '[브랜드 아이디] 찜한 브랜드']
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
-  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 좋아요한 일시. 좋아요 브랜드 목록 최근 순 정렬']
-  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 좋아요 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 찜한 일시. 찜 브랜드 목록 최근 순 정렬']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 찜 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
 
   indexes {
-    (member_id, brand_id) [pk, note: '같은 브랜드 중복 좋아요 금지']
-    (member_id, created_at) [name: 'ix_brand_like_member', note: '내 좋아요 브랜드 최근 순']
+    (member_id, brand_id) [pk, note: '같은 브랜드 중복 찜 금지']
+    (member_id, created_at) [name: 'ix_brand_like_member', note: '내 찜 브랜드 최근 순']
     brand_id [name: 'ix_brand_like_brand', note: 'FK 인덱스, 새 상품 소식 알림 대상 회원 조회']
   }
 }

@@ -492,7 +492,7 @@ CREATE TABLE brand (
   quality_warranty varchar(500) NOT NULL COMMENT '품질보증기준',
   status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
   closed_at datetime NULL COMMENT '퇴점일시',
-  like_count int NOT NULL DEFAULT 0 COMMENT '좋아요 수',
+  like_count int NOT NULL DEFAULT 0 COMMENT '찜 수',
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
@@ -525,7 +525,7 @@ CREATE TABLE brand_status_history (
   CONSTRAINT ck_brand_status_history_reason CHECK (actor_type <> 'ADMIN' OR reason IS NOT NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 상태 이력';
 
--- 브랜드 좋아요
+-- 브랜드 찜
 CREATE TABLE brand_like (
   member_id varchar(20) NOT NULL COMMENT '회원 아이디',
   brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
@@ -536,7 +536,7 @@ CREATE TABLE brand_like (
   PRIMARY KEY (member_id, brand_id),
   KEY ix_brand_like_member (member_id, created_at),
   KEY ix_brand_like_brand (brand_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 좋아요';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 찜';
 
 -- 입점사
 CREATE TABLE seller (
