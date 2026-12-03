@@ -849,7 +849,7 @@ INSERT INTO seller_settle_account (seller_id, bank_code, settle_account_no_enc, 
 
 -- 상품 상세 (14행)
 INSERT INTO product_detail (product_code, detail_html, created_by, updated_by) VALUES
-  ('1000123', '<img src="https://cdn.example.com/product/1000123/detail-01.jpg"><p>울 90%, 캐시미어 10%. 모델 168cm, S 착용</p>', 'B:an_admin', 'B:an_admin'),
+  ('1000123', '<h3>손으로 마감한 울 캐시미어 코트</h3><p>울 90%, 캐시미어 10% 원단을 공방에서 한 벌씩 손바느질로 마감했습니다. 가볍고 따뜻해 한겨울까지 입을 수 있어요.</p><img src="https://cdn.example.com/product/1000123/detail-01.jpg"><p>어깨선이 자연스럽게 떨어지는 세미 오버핏, 무릎 아래로 내려오는 기장입니다.</p><img src="https://cdn.example.com/product/1000123/detail-02.jpg"><p>모델 168cm, S 착용</p>', 'B:an_admin', 'B:an_admin'),
   ('1000124', '<img src="https://cdn.example.com/product/1000124/detail-01.jpg"><p>부드러운 메리노 울 니트</p>', 'B:an_admin', 'B:an_admin'),
   ('1000201', '<img src="https://cdn.example.com/product/1000201/detail-01.jpg"><p>정사이즈로 주문하세요</p>', 'B:ms_admin', 'B:ms_admin'),
   ('1000301', '<img src="https://cdn.example.com/product/1000301/detail-01.jpg"><p>이탈리아산 카프스킨</p>', 'B:hb_admin', 'B:hb_admin'),
