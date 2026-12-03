@@ -131,7 +131,7 @@ function buildSeedPage() {
 
 // 상단 바로가기 (사용자 요청 2026-12-03): 지금은 화면 시안 docs/mockup. 페이지를 구현하면 label·href·title만 바꿔 쇼핑몰 바로가기로.
 // href는 이 페이지(docs/erd/) 기준 상대 경로라 GitHub Pages·편집 모드(edit-server가 /mockup/ 제공)·파일로 열기 모두 같은 주소
-const SITE_LINK = { label: '화면 시안', href: '../mockup/index.html', title: '화면 시안 24개 (HTML·CSS, 기초 데이터 그대로). 새 탭에서 열림' };
+const SITE_LINK = { label: '화면 시안', href: '../mockup/index.html', title: '화면 시안 25개 (HTML·CSS, 기초 데이터 그대로). 새 탭에서 열림' };
 
 async function main() {
   await initViz();

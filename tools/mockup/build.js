@@ -45,6 +45,9 @@ let credits = new Set();
 const img = (u, w, h, alt, bg = '#eeeeee', cls = '') => { credits.add(u.who); return `<div class="im ${cls}" style="background:${bg}"><img src="${src(u, w, h)}" alt="${esc(alt)}" loading="lazy"></div>`; };
 const pimg = (p, w = 600, h = 800, k = 0, cls = '') => img((PHOTO[p.product_code] || [])[k] || PHOTO[p.product_code][0], w, h, p.product_name, hexOf(colorsOf(p.product_code)[0]?.color_code), cls);
 
+// 상세 본문(상품 상세 detail_html) 그리기: <img>는 그 상품 시안 사진으로 바꾸고, 글은 허용 태그(p·h3·b·strong·br)만 살림(서버 저장 때 거르는 것과 같은 기준)
+const detailView = (html, pc, w) => { const ph = PHOTO[pc] || []; let k = 0; return html.split(/(<img [^>]*>)/).map((s) => (s.startsWith('<img') ? img(ph[(1 + k++) % ph.length], w, Math.round(w * 1.25), '상세 이미지', '#eee', 'det') : esc(s).replace(/&lt;(\/?)(p|h3|b|strong|br)&gt;/g, '<$1$2>'))).join(''); };
+
 // 찜 버튼(체크박스 + 라벨, 누르면 채워진 하트)
 let likeSeq = 0;
 const like = (n, cls = '') => { const id = `lk${++likeSeq}`; return `<input type="checkbox" class="tg" id="${id}"><label for="${id}" class="like ${cls}" title="찜"><i></i>${n != null ? `<span>${n}</span>` : ''}</label>`; };
@@ -67,7 +70,7 @@ const rlabels = (name, items, cls = 'chip') => items.map(([v, label]) => `<label
 const onCss = (name, items, scope = '') => items.map(([v]) => `#${name}-${v}:checked ~ ${scope} label[for="${name}-${v}"]`).join(',\n');
 
 const CUST = [['index.html', '메인'], ['list.html', '상품 목록'], ['product.html', '상품 상세'], ['cart.html', '장바구니'], ['order.html', '주문서'], ['complete.html', '주문 완료'], ['mypage-order.html', '주문 상세'], ['brand.html', '브랜드관'], ['login.html', '로그인'], ['join.html', '회원가입'], ['mypage-orders.html', '주문 내역'], ['claim.html', '반품 신청'], ['review-write.html', '리뷰 쓰기'], ['mypage-benefit.html', '찜·쿠폰·포인트'], ['mypage-info.html', '회원 정보'], ['brands.html', '브랜드 목록'], ['search.html', '검색']];
-const PART = [['partner-index.html', '대시보드'], ['partner-products.html', '상품 관리'], ['partner-product-new.html', '상품 등록'], ['partner-orders.html', '주문·출고'], ['partner-claims.html', '반품·교환'], ['partner-reviews.html', '리뷰'], ['partner-settlement.html', '정산']];
+const PART = [['partner-index.html', '대시보드'], ['partner-products.html', '상품 관리'], ['partner-product-new.html', '상품 등록'], ['partner-product-edit.html', '상품 수정'], ['partner-orders.html', '주문·출고'], ['partner-claims.html', '반품·교환'], ['partner-reviews.html', '리뷰'], ['partner-settlement.html', '정산']];
 const demoBar = (file) => `<div class="demo-bar"><div class="db-r"><b>고객 화면</b>${CUST.map(([f, n]) => `<a href="${f}"${f === file ? ' class="on"' : ''}>${n}</a>`).join('')}<span class="demo-note">HTML·CSS만(자바스크립트 없음) · 기초 데이터 그대로 · 사진 Unsplash</span></div><div class="db-r"><b>브랜드 관리자</b>${PART.map(([f, n]) => `<a href="${f}"${f === file ? ' class="on"' : ''}>${n}</a>`).join('')}</div></div>`;
 const page = (file, title, body, tables, css = '') => {
 
@@ -215,7 +218,7 @@ ${combos.some((c) => !c.n) ? `${combos.filter((c) => !c.n).map((c) => `${onSel(c
       </div>
     </div>
     <nav class="tabs"><a href="#info">상품 정보</a><a href="#size">사이즈</a><a href="#review">리뷰 (${s.review_count})</a><a href="#seller">판매자 · 배송 · 교환/반품</a></nav>
-    <section class="pd-sec" id="info"><h3>상품 정보</h3><div class="detail">${img(ph[1], 1100, 1400, '상세 이미지', '#eee', 'det')}<p>${esc(one('product_detail', (x) => x.product_code === P.product_code).detail_html.replace(/<[^>]+>/g, ' ').trim())}</p></div></section>
+    <section class="pd-sec" id="info"><h3>상품 정보</h3><div class="detail">${detailView(one('product_detail', (x) => x.product_code === P.product_code).detail_html, P.product_code, 1100)}</div></section>
     <section class="pd-sec" id="size"><h3>사이즈 정보 <small>단위 cm</small></h3>
       <table class="tb"><tr><th>사이즈</th>${items.map((i) => `<th>${esc(i.measure_item_name)}</th>`).join('')}</tr>
       ${sizes.map((z) => `<tr><th>${esc(z.size_label)}</th>${items.map((i) => `<td>${(meas.find((m) => m.size_no === z.size_no && m.measure_item_code === i.measure_item_code) || {}).measure_value ?? '-'}</td>`).join('')}</tr>`).join('')}</table>
@@ -402,7 +405,7 @@ ${so.map(([v]) => `#bs-${v}:checked ~ .wrap .card{order:var(--o-${v})}`).join('\
     <div class="grid g4">${list.map((p) => card(p)).join('')}</div></div>`, ['brand', 'brand_like', 'product', 'product_stat', 'product_color', 'product_category'], css);
 }
 
-// ===================== 추가 화면: 고객 9 + 브랜드 관리자 7 =====================
+// ===================== 추가 화면: 고객 9 + 브랜드 관리자 8 =====================
 const MEM = (id) => T.member_account.find((m) => m.member_id === id);
 const ptOf = (id) => (one('member_point', (x) => x.member_id === id) || {}).point_balance || 0;
 const myLnb = (m, on) => {
@@ -650,7 +653,7 @@ const pageP = (file, title, user, body, tables, css = '') => {
 <body class="pt-body">${demoBar(file)}
 <div class="p-top"><a class="logo" href="partner-index.html">FASHION MALL <span>PARTNER</span></a><select class="p-brand">${brands.length > 1 ? '<option>전체 브랜드</option>' : ''}${brands.map((b) => `<option>${esc(b.brand_name_en)}</option>`).join('')}</select>
   <span class="p-who">${esc(sel.seller_name)} · <b>${esc(u.brand_user_name)}</b> (${u.role_type === 'MASTER' ? '대표 관리자' : '담당자'} · B:${u.brand_user_id})</span><a class="lnk" href="index.html">쇼핑몰 보기</a></div>
-<div class="p-wrap"><nav class="p-nav">${navs.map(([f, n]) => `<a href="${f}"${f === file ? ' class="on"' : ''}>${n}</a>`).join('')}<div class="p-nav-f">고객 정보를 열면 접속 기록이 남습니다(2년 보관)</div></nav>
+<div class="p-wrap"><nav class="p-nav">${navs.map(([f, n]) => `<a href="${f}"${f === file || (f === 'partner-products.html' && file === 'partner-product-edit.html') ? ' class="on"' : ''}>${n}</a>`).join('')}<div class="p-nav-f">고객 정보를 열면 접속 기록이 남습니다(2년 보관)</div></nav>
 <main class="p-main"><h1 class="pt">${esc(title)}</h1>${body}
 <div class="ft-tables p"><b>이 화면이 쓰는 테이블</b> ${tables.map((t) => `<code>${t}</code>`).join(' ')}</div>${who.length ? `<p class="credit sub">사진: Unsplash — ${who.map(esc).join(', ')}</p>` : ''}</main></div></body></html>`);
 };
@@ -689,42 +692,108 @@ const SET = (t) => `<span class="st st-${t}">`;
 ${['APPROVED', 'PENDING', 'REJECTED'].map((v) => `#ins-${v}:checked ~ .p-tb-w .prow:not([data-i="${v}"])`).join(',')},#ins-hist:checked ~ .p-tb-w .prow:not([data-h="Y"]){display:none}`;
   const IS = { PENDING: '검수 대기', APPROVED: '승인', REJECTED: '반려' };
   pageP('partner-products.html', '상품 관리', 'an_admin', `${radios('ins', tf)}<div class="p-tb-w"><div class="flt"><div class="chips">${rlabels('ins', tf)}</div><a class="btn blk" href="partner-product-new.html">+ 상품 등록</a></div>
-    <table class="tb p-tb"><tr><th></th><th>상품 코드</th><th>상품</th><th>판매가</th><th>검수</th><th>판매 상태</th><th>재고</th><th>찜 · 리뷰</th></tr>
+    <table class="tb p-tb"><tr><th></th><th>상품 코드</th><th>상품</th><th>판매가</th><th>검수</th><th>판매 상태</th><th>재고</th><th>찜 · 리뷰</th><th></th></tr>
     ${ps.map((p) => { const ih = by('product_inspect_history', (h) => h.product_code === p.product_code).sort((a, b) => a.history_no - b.history_no); const opts = by('product_option', (o) => o.product_code === p.product_code); const stk = (o) => (one('product_option_stock', (x) => x.product_code === p.product_code && x.option_no === o.option_no) || {}).stock_qty; const tot = opts.reduce((a, o) => a + stk(o), 0); const s = statOf(p.product_code); const cols = colorsOf(p.product_code); const sizes = by('product_size', (z) => z.product_code === p.product_code).sort((a, b) => a.sort_order - b.sort_order);
       return `<tr class="prow" data-i="${p.inspect_status}" data-h="${ih.some((h) => h.action_type === 'REJECT') ? 'Y' : 'N'}"><td><div class="thumb sm">${pimg(p, 120, 160)}</div></td><td>${p.product_code}</td><td style="text-align:left"><b>${esc(brandOf(p.brand_id).brand_name_en)}</b> ${esc(p.product_name)}<br><small>${esc(cat(p.category_code).category_name)} · ${p.gender}</small>
         <details class="acc sm"><summary>옵션 재고 · 검수 이력</summary><table class="tb mini"><tr><th></th>${sizes.map((z) => `<th>${esc(z.size_label)}</th>`).join('')}</tr>${cols.map((c) => `<tr><th>${esc(c.brand_color_name)}</th>${sizes.map((z) => { const o = opts.find((x) => x.color_no === c.color_no && x.size_no === z.size_no); return `<td><input class="in xs" value="${o ? stk(o) : '-'}"></td>`; }).join('')}</tr>`).join('')}</table>
         <ol class="ih">${ih.map((h) => `<li>${h.created_at.slice(0, 16)} <b>${{ REQUEST: '검수 요청', APPROVE: '승인', REJECT: '반려' }[h.action_type]}</b> ${h.actor_type === 'ADMIN' ? '운영자' : '브랜드'}${h.reason ? ` · ${esc(h.reason)}` : ''}</li>`).join('')}</ol></details></td>
-        <td>${won(p.sale_price)}<br><s class="sub">${won(p.list_price)}</s></td><td>${SET(p.inspect_status)}${IS[p.inspect_status]}</span>${p.inspect_approved_at ? `<br><small>${p.inspect_approved_at.slice(0, 10)}</small>` : ''}</td><td><select><option${p.status === 'ACTIVE' ? ' selected' : ''}>판매중</option><option${p.status === 'PAUSED' ? ' selected' : ''}>판매 중지</option><option${p.status === 'ENDED' ? ' selected' : ''}>판매 종료</option></select></td><td>${tot}${opts.some((o) => !stk(o)) ? '<br><small>품절 옵션 있음</small>' : ''}</td><td>♡ ${s.like_count || 0} · 리뷰 ${s.review_count || 0}</td></tr>`; }).join('')}</table></div>`, ['product', 'product_inspect_history', 'product_option', 'product_option_stock', 'product_color', 'product_size', 'product_stat', 'product_category'], css);
+        <td>${won(p.sale_price)}<br><s class="sub">${won(p.list_price)}</s></td><td>${SET(p.inspect_status)}${IS[p.inspect_status]}</span>${p.inspect_approved_at ? `<br><small>${p.inspect_approved_at.slice(0, 10)}</small>` : ''}</td><td><select><option${p.status === 'ACTIVE' ? ' selected' : ''}>판매중</option><option${p.status === 'PAUSED' ? ' selected' : ''}>판매 중지</option><option${p.status === 'ENDED' ? ' selected' : ''}>판매 종료</option></select></td><td>${tot}${opts.some((o) => !stk(o)) ? '<br><small>품절 옵션 있음</small>' : ''}</td><td>♡ ${s.like_count || 0} · 리뷰 ${s.review_count || 0}</td><td><a class="btn sm" href="partner-product-edit.html">수정</a></td></tr>`; }).join('')}</table></div>`, ['product', 'product_inspect_history', 'product_option', 'product_option_stock', 'product_color', 'product_size', 'product_stat', 'product_category'], css);
 }
 
-// ---------- P3. 상품 등록 (고시 유형 라디오로 입력 칸 전환) ----------
+// ---------- P3. 상품 등록 · P3-2. 상품 수정 (같은 입력 폼: 등록은 예시 값, 수정은 기초 데이터 1000123 그대로) ----------
 {
   const nt = [['CLOTHING', '의류'], ['SHOES', '구두/신발'], ['BAG', '가방'], ['FASHION_ACC', '패션잡화'], ['JEWELRY_WATCH', '귀금속/시계']];
-  const css = `${onCss('nt', nt, '.p-form')}{background:#111;color:#fff;border-color:#111}
-.nf{display:none}${nt.map(([v]) => `#nt-${v}:checked ~ .p-form .nf-${v}`).join(',')}{display:table-row}`;
-  const b = brandOf('atelier-noon');
-  const items = by('product_measure_item', (m) => m.item_type === 'CLOTHING').sort((a, c) => a.sort_order - c.sort_order).slice(0, 4);
+  const de = [['ed', '편집'], ['src', 'HTML'], ['pv', '미리보기']];
+  const css = `${onCss('nt', nt, '.p-form')},\n${onCss('de', de, '.p-form')}{background:#111;color:#fff;border-color:#111}
+.nf{display:none}${nt.map(([v]) => `#nt-${v}:checked ~ .p-form .nf-${v}`).join(',')}{display:table-row}
+${de.map(([v]) => `#de-${v}:checked ~ .p-form .de-p-${v}`).join(',')}{display:block}`;
   const care = ['WASH', 'BLEACH', 'TUMBLE_DRY', 'NATURAL_DRY', 'IRON', 'DRYCLEAN', 'WETCLEAN'];
   const GN = { WASH: '물세탁', BLEACH: '표백', TUMBLE_DRY: '건조기', NATURAL_DRY: '자연 건조', IRON: '다림질', DRYCLEAN: '드라이클리닝', WETCLEAN: '웨트클리닝' };
+  const PN = { OUTER: '겉감', LINING: '안감', FILLING: '충전재', UPPER: '갑피', SOLE: '밑창' };
+  const MATS = [...T.product_std_material].sort((a, c) => a.sort_order - c.sort_order).map((m) => m.material_name);
   const row = (k, v, cls = '') => `<tr${cls ? ` class="nf ${cls}"` : ''}><th>${k}</th><td>${v}</td></tr>`;
   const inp = (v = '', ph = '') => `<input class="in" value="${esc(v)}" placeholder="${esc(ph)}">`;
+  const sel = (opts, cur) => `<select>${opts.map((o) => `<option${o === cur ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
   const req = (types) => types.map((t) => `nf-${t}`).join(' ');
-  pageP('partner-product-new.html', '상품 등록', 'an_admin', `${radios('nt', nt)}<div class="p-form">
-    <section class="box"><h3>기본 정보</h3><table class="tb kv">${row('브랜드', `<select>${NOON.map((id) => `<option>${esc(brandOf(id).brand_name_en)}</option>`).join('')}</select>`)}${row('카테고리', '<select><option>의류</option></select><select><option>아우터</option></select><select><option>코트</option></select> <small>말단 카테고리 1개 · 고시 유형 기본값과 실측 항목이 따라옴</small>')}
-      ${row('상품 이름', inp('캐시미어 블렌드 롱 코트'))}${row('브랜드 품번', inp('AN26FW-CT02') + ' <small>브랜드 안에서 중복 불가</small>')}${row('성별', '<input type="radio" class="tg" name="gd" id="gd1" checked><label for="gd1" class="chip">WOMEN</label><input type="radio" class="tg" name="gd" id="gd2"><label for="gd2" class="chip">MEN</label><input type="radio" class="tg" name="gd" id="gd3"><label for="gd3" class="chip">UNISEX</label>')}
-      ${row('가격', `정가 ${inp('458000')} 판매가 ${inp('389000')} <small>판매가 ≤ 정가 · 할인율은 계산</small>`)}${row('판매 시작일시', '<input class="in" type="datetime-local" value="2026-12-10T10:00"> <small>검수 승인 후 이 시각부터 노출(예약 오픈)</small>')}${row('단독', '<input type="checkbox" class="tg" id="ex"><label for="ex" class="chip">FASHION MALL 단독</label>')}</table></section>
-    <section class="box"><h3>이미지 <small>갤러리(첫 장이 대표) · 목록 이미지는 선택</small></h3><div class="ups">${[0, 1, 2, 3, 4].map((i) => (i < 2 ? `<div class="up">${img(PHOTO['1000123'][i + 1], 200, 200, 'image', '#eee')}</div>` : '<label class="up add">+<input type="file" accept="image/*" hidden></label>')).join('')}</div></section>
+  const chk = (id, on, label) => `<input type="checkbox" class="tg" id="${id}"${on ? ' checked' : ''}><label for="${id}" class="chip">${label}</label>`;
+  const form = (V) => `${radios('nt', nt, Math.max(0, nt.findIndex(([v]) => v === V.notice.type)))}${radios('de', de)}<div class="p-form">${V.head || ''}
+    <section class="box"><h3>기본 정보</h3><table class="tb kv">${row('상품 코드', V.code ? `<b>${V.code}</b> <small>변경 불가 · 상품 주소에 쓰임</small>` : '<small>저장할 때 발급(숫자, 변경 불가)</small>')}
+      ${row('브랜드', V.code ? `<b>${esc(brandOf(V.brand).brand_name_en)}</b> <small>등록 뒤 변경 불가(주문·정산이 브랜드 단위)</small>` : sel(NOON.map((id) => brandOf(id).brand_name_en), brandOf(V.brand).brand_name_en))}
+      ${row('카테고리', V.cats.map((c) => `<select><option>${esc(c)}</option></select>`).join('') + ' <small>말단 카테고리 1개 · 고시 유형 기본값과 실측 항목이 따라옴</small>')}
+      ${row('상품 이름', inp(V.name))}${row('브랜드 품번', inp(V.styleNo) + ' <small>브랜드 안에서 중복 불가</small>')}${row('성별', ['WOMEN', 'MEN', 'UNISEX'].map((g, i) => `<input type="radio" class="tg" name="gd" id="gd${i}"${g === V.gender ? ' checked' : ''}><label for="gd${i}" class="chip">${g}</label>`).join(''))}
+      ${row('가격', `정가 ${inp(V.list)} 판매가 ${inp(V.sale)} <small>판매가 ≤ 정가 · 할인율 ${Math.round(((V.list - V.sale) / V.list) * 100)}%는 계산${V.code ? ' · 판매가를 내리면 찜한 고객에게 가격 인하 알림(찜 당시 가격과 비교)' : ''}</small>`)}
+      ${row('판매 시작일시', `<input class="in" type="datetime-local" value="${V.saleStart}"> <small>${V.code ? '이미 판매를 시작한 상품' : '검수 승인 후 이 시각부터 노출(예약 오픈)'}</small>`)}${row('단독', chk('ex', V.excl, 'FASHION MALL 단독'))}
+      ${V.code ? row('판매 상태', sel(['판매중', '판매 중지', '판매 종료'], { ACTIVE: '판매중', PAUSED: '판매 중지', ENDED: '판매 종료' }[V.status]) + ' <small>품절은 상태가 아니라 옵션 재고 0</small>') : ''}</table></section>
+    <section class="box"><h3>이미지 <small>상세페이지 맨 위 갤러리 · 첫 장이 대표 · 컬러를 지정하면 그 컬러를 고를 때 보임</small></h3><div class="ups">${V.images.map((x) => `<div class="up">${img(x.u, 200, 200, 'image', '#eee')}<span class="up-t">${x.t}</span></div>`).join('')}${Array.from({ length: Math.max(1, 5 - V.images.length) }, () => '<label class="up add">+<input type="file" accept="image/*" hidden></label>').join('')}</div>
+      <p class="sub">목록 이미지: ${V.listImage ? '따로 지정함' : '지정 안 함 → 대표 이미지를 상품 목록에 씀'} <label class="btn sm">목록 이미지 따로 올리기<input type="file" accept="image/*" hidden></label></p></section>
+    <section class="box"><h3>상세 설명 <small>상세페이지 '상품 정보' 영역 · 브랜드가 만든 긴 상세 이미지와 글</small></h3>
+      <div class="de-tabs">${rlabels('de', de, 'de-tab')}</div>
+      <div class="de-pane de-p-ed"><div class="de-bar"><label class="btn sm">이미지 넣기<input type="file" accept="image/*" multiple hidden></label><span>제목</span><span>본문</span><span><b>B</b></span><span>가운데 정렬</span><span>구분선</span><span class="sub">글은 이 칸에서 바로 고칠 수 있어요</span></div>
+        <div class="de-ed detail" contenteditable="true">${detailView(V.detail, V.pc, 720)}</div></div>
+      <div class="de-pane de-p-src"><textarea class="de-src" spellcheck="false">${esc(V.detail)}</textarea></div>
+      <div class="de-pane de-p-pv"><div class="de-pv detail">${detailView(V.detail, V.pc, 720)}</div></div>
+      <p class="sub">저장하면 상품 상세(상품 1:1)의 상세 본문에 HTML 그대로 저장. 상세 이미지는 올리면 이미지 서버 주소가 본문의 &lt;img&gt;로 들어감(이미지를 따로 행으로 두지 않음, 맨 위 갤러리만 상품 갤러리 이미지). 모델 키·착용 사이즈도 본문에. 서버가 저장할 때 허용한 태그만 남김(script·iframe·on으로 시작하는 속성 제거).</p></section>
     <section class="box"><h3>컬러 · 사이즈 · 옵션 재고 <small>옵션 = 컬러 × 사이즈</small></h3>
-      <table class="tb kv">${row('컬러', `<span class="chip">카멜 <small>표준: 브라운</small> ×</span><span class="chip">차콜 <small>표준: 그레이</small> ×</span> <span class="btn sm">+ 컬러</span>`)}${row('사이즈', '<span class="chip">S ×</span><span class="chip">M ×</span><span class="chip">L ×</span> <span class="btn sm">+ 사이즈</span>')}</table>
-      <table class="tb mini"><tr><th>옵션</th><th>추가 금액</th><th>재고</th><th>판매</th></tr>${['카멜', '차콜'].flatMap((c) => ['S', 'M', 'L'].map((z) => `<tr><td>${c} / ${z}</td><td><input class="in xs" value="0"></td><td><input class="in xs" value="${z === 'L' ? 5 : 10}"></td><td><input type="checkbox" class="tg" id="op${c}${z}" checked><label for="op${c}${z}" class="sw-t"></label></td></tr>`)).join('')}</table></section>
-    <section class="box"><h3>소재 · 세탁 방법</h3><table class="tb kv">${row('겉감', `<select><option>울</option></select>${inp('70')}% <select><option>캐시미어</option></select>${inp('30')}% <small>부위별 합계 100%</small>`)}${row('안감', `<select><option>폴리에스터</option></select>${inp('100')}%`)}
-      ${row('세탁 기호', care.map((g) => `<label class="fl in-l">${GN[g]}<select><option>-</option>${by('product_std_care', (c) => c.care_group_type === g).map((c) => `<option>${esc(c.care_name)}</option>`).join('')}</select></label>`).join(''))}</table></section>
-    <section class="box"><h3>실측 <small>cm · 카테고리 실측 항목</small></h3><table class="tb mini"><tr><th>사이즈</th>${items.map((i) => `<th>${esc(i.measure_item_name)}</th>`).join('')}</tr>${['S', 'M', 'L'].map((z, k) => `<tr><th>${z}</th>${items.map((i, j) => `<td><input class="in xs" value="${[108, 41, 53, 60][j] + k * 2}"></td>`).join('')}</tr>`).join('')}</table></section>
+      <table class="tb kv">${row('컬러', `${V.colors.map((c) => `<span class="chip">${esc(c.name)} <small>표준: ${esc(c.std)}</small>${V.code ? '' : ' ×'}</span>`).join('')} <span class="btn sm">+ 컬러</span>`)}${row('사이즈', `${V.sizes.map((z) => `<span class="chip">${esc(z)}${V.code ? '' : ' ×'}</span>`).join('')} <span class="btn sm">+ 사이즈</span>`)}</table>
+      <table class="tb mini"><tr><th>옵션</th><th>추가 금액</th><th>재고</th><th>판매</th></tr>${V.options.map((o, i) => `<tr><td>${esc(o.c)} / ${esc(o.z)}</td><td><input class="in xs" value="${o.extra}"></td><td><input class="in xs" value="${o.stock}"></td><td><input type="checkbox" class="tg" id="op${i}"${o.on ? ' checked' : ''}><label for="op${i}" class="sw-t"></label></td></tr>`).join('')}</table>
+      ${V.code ? `<p class="sub">주문·장바구니에 쓰인 컬러·사이즈·옵션은 지우지 않고 판매를 끔(옵션 상태 판매 중지). 재고를 바꾸면 재고 이력에 입고 또는 재고 조정 1행(조정은 사유 필수).</p><p>${inp('', '재고 조정 사유 (예: 실사 결과 1개 파손)')}</p>` : ''}</section>
+    <section class="box"><h3>소재 · 세탁 방법</h3><table class="tb kv">${V.mats.map((m) => row(PN[m.part], m.list.map(([n, r]) => `${sel(MATS, n)}${inp(r)}%`).join(' ') + (m.part === 'OUTER' ? ' <small>부위별 합계 100%</small>' : ''))).join('')}
+      ${row('세탁 기호', care.map((g) => `<label class="fl in-l">${GN[g]}${sel(['-', ...by('product_std_care', (c) => c.care_group_type === g).map((c) => c.care_name)], V.care[g] || '-')}</label>`).join(''))}</table></section>
+    <section class="box"><h3>실측 <small>cm · 카테고리 실측 항목</small></h3><table class="tb mini"><tr><th>사이즈</th>${V.mItems.map((i) => `<th>${esc(i)}</th>`).join('')}</tr>${V.mRows.map((r) => `<tr><th>${esc(r.z)}</th>${r.v.map((v) => `<td><input class="in xs" value="${v}"></td>`).join('')}</tr>`).join('')}</table></section>
     <section class="box"><h3>상품정보제공 고시</h3><div class="chips">${rlabels('nt', nt)}</div><p class="sub">카테고리의 고시 유형 기본값에서 시작, 예외 상품은 바꿈. 유형마다 필수 칸이 다름(DB CHECK).</p>
-      <table class="tb kv">${row('종류', inp('', '예: 숄더백'), req(['BAG', 'FASHION_ACC']))}${row('소재', inp('겉감: 울 70%, 캐시미어 30% / 안감: 폴리에스터 100%'))}${row('색상', inp('카멜, 차콜'), req(['CLOTHING', 'SHOES', 'BAG']))}${row('치수', inp('S, M, L (상세 사이즈 표 참고)'))}${row('중량', inp('', '예: 450g'), req(['SHOES', 'JEWELRY_WATCH']))}
-        ${row('제조자 · 수입자', inp(b.brand_name_ko) + ' ' + inp('', '수입자(수입품만)'))}${row('제조국', inp('대한민국'))}${row('취급 시 주의사항', inp('드라이클리닝 전용'))}${row('제조연월', inp('2026년 10월'), req(['CLOTHING']))}${row('주요 사양 · 보증서', inp('', '예: 무브먼트, 방수') + ' <input type="checkbox" class="tg" id="wc"><label for="wc" class="chip">보증서 제공</label>', req(['JEWELRY_WATCH']))}
-        ${row('품질보증기준', inp(b.quality_warranty) + ' <small>브랜드 기본값 복사</small>')}${row('A/S 책임자 · 전화', inp(b.as_manager_name) + inp(b.as_phone))}</table></section>
-    <div class="btns"><a class="btn blk" href="partner-products.html">검수 요청</a></div><p class="sub">검수 요청하면 검수 상태가 '검수 대기'가 되고 상품 검수 이력에 요청 1행. 운영자 승인 전에는 고객에게 보이지 않습니다.</p></div>`, ['product', 'product_color', 'product_size', 'product_option', 'product_option_stock', 'product_image', 'product_material', 'product_care', 'product_size_measure', 'product_notice', 'product_inspect_history', 'product_category', 'product_std_color', 'product_std_care', 'brand'], css);
+      <table class="tb kv">${row('종류', inp(V.notice.kind, '예: 숄더백'), req(['BAG', 'FASHION_ACC']))}${row('소재', inp(V.notice.material))}${row('색상', inp(V.notice.color), req(['CLOTHING', 'SHOES', 'BAG']))}${row('치수', inp(V.notice.size))}${row('중량', inp(V.notice.weight, '예: 450g'), req(['JEWELRY_WATCH']))}
+        ${row('제조자 · 수입자', inp(V.notice.maker) + ' ' + inp(V.notice.importer, '수입자(수입품만)'))}${row('제조국', inp(V.notice.madeIn))}${row('취급 시 주의사항', inp(V.notice.care))}${row('제조연월', inp(V.notice.ym), req(['CLOTHING']))}${row('주요 사양 · 보증서', inp(V.notice.spec, '예: 무브먼트, 방수') + ' ' + chk('wc', V.notice.warranty, '보증서 제공'), req(['JEWELRY_WATCH']))}
+        ${row('품질보증기준', inp(V.notice.quality) + (V.code ? '' : ' <small>브랜드 기본값 복사</small>'))}${row('A/S 책임자 · 전화', inp(V.notice.asName) + inp(V.notice.asPhone))}</table></section>
+    <div class="btns">${V.buttons}</div><p class="sub">${V.foot}</p></div>`;
+  const TB = ['product', 'product_detail', 'product_image', 'product_color', 'product_size', 'product_option', 'product_option_stock', 'product_material', 'product_care', 'product_size_measure', 'product_notice', 'product_inspect_history', 'product_category', 'product_std_color', 'product_std_material', 'product_std_care', 'product_measure_item', 'brand'];
+  const catChain = (code) => { const out = []; for (let c = code; c; c = cat(c).parent_code) out.unshift(cat(c).category_name); return out; };
+
+  // 등록: 예시 값
+  const b = brandOf('atelier-noon');
+  const items = by('product_measure_item', (m) => m.item_type === 'CLOTHING').sort((a, c) => a.sort_order - c.sort_order).slice(0, 4);
+  pageP('partner-product-new.html', '상품 등록', 'an_admin', form({
+    brand: b.brand_id, cats: catChain('COAT'), name: '캐시미어 블렌드 롱 코트', styleNo: 'AN26FW-CT02', gender: 'WOMEN', list: 458000, sale: 389000, saleStart: '2026-12-10T10:00', excl: false, pc: '1000123',
+    images: [{ u: PHOTO['1000123'][1], t: '대표' }, { u: PHOTO['1000123'][2], t: '추가 · 공통' }],
+    detail: '<h3>캐시미어 블렌드 롱 코트</h3><p>울 70%, 캐시미어 30% 블렌드 원단으로 가볍고 따뜻한 롱 코트입니다.</p><img src="https://cdn.example.com/upload/an_admin/detail-01.jpg"><p>모델 170cm, M 착용</p>',
+    colors: [{ name: '카멜', std: '브라운' }, { name: '차콜', std: '그레이' }], sizes: ['S', 'M', 'L'],
+    options: ['카멜', '차콜'].flatMap((c) => ['S', 'M', 'L'].map((z) => ({ c, z, extra: 0, stock: z === 'L' ? 5 : 10, on: true }))),
+    mats: [{ part: 'OUTER', list: [['울', 70], ['캐시미어', 30]] }, { part: 'LINING', list: [['폴리에스터', 100]] }], care: {},
+    mItems: items.map((i) => i.measure_item_name), mRows: ['S', 'M', 'L'].map((z, k) => ({ z, v: [108, 41, 53, 60].map((v) => v + k * 2) })),
+    notice: { type: 'CLOTHING', material: '겉감: 울 70%, 캐시미어 30% / 안감: 폴리에스터 100%', color: '카멜, 차콜', size: 'S, M, L (상세 사이즈 표 참고)', maker: b.brand_name_ko, madeIn: '대한민국', care: '드라이클리닝 전용', ym: '2026년 10월', quality: b.quality_warranty, asName: b.as_manager_name, asPhone: b.as_phone },
+    buttons: '<a class="btn" href="partner-products.html">취소</a><a class="btn blk" href="partner-products.html">검수 요청</a>',
+    foot: "검수 요청하면 검수 상태가 '검수 대기'가 되고 상품 검수 이력에 요청 1행. 운영자 승인 전에는 고객에게 보이지 않습니다.",
+  }), TB, css);
+
+  // 수정: 기초 데이터 1000123 그대로
+  const p = one('product', (x) => x.product_code === '1000123');
+  const cols = colorsOf(p.product_code);
+  const sizes = by('product_size', (x) => x.product_code === p.product_code).sort((a, c) => a.sort_order - c.sort_order);
+  const opts = by('product_option', (x) => x.product_code === p.product_code).sort((a, c) => a.option_no - c.option_no);
+  const ims = by('product_image', (x) => x.product_code === p.product_code).sort((a, c) => a.sort_order - c.sort_order);
+  const meas = by('product_size_measure', (x) => x.product_code === p.product_code);
+  const mi = [...new Set(meas.map((m) => m.measure_item_code))].map((c) => one('product_measure_item', (x) => x.measure_item_code === c)).sort((a, c) => a.sort_order - c.sort_order);
+  const mats = by('product_material', (x) => x.product_code === p.product_code).sort((a, c) => a.sort_order - c.sort_order);
+  const n = one('product_notice', (x) => x.product_code === p.product_code);
+  const ih = by('product_inspect_history', (h) => h.product_code === p.product_code).sort((a, c) => a.history_no - c.history_no);
+  const s = statOf(p.product_code);
+  const IA = { REQUEST: '검수 요청', APPROVE: '승인', REJECT: '반려' };
+  pageP('partner-product-edit.html', `상품 수정 · ${p.product_code}`, 'an_admin', form({
+    code: p.product_code, brand: p.brand_id, cats: catChain(p.category_code), name: p.product_name, styleNo: p.style_no || '', gender: p.gender, list: p.list_price, sale: p.sale_price, saleStart: p.sale_started_at.slice(0, 16).replace(' ', 'T'), excl: p.is_exclusive === 'Y', status: p.status, pc: p.product_code, listImage: p.list_image_url,
+    head: `<div class="p-ed-h"><div><b>${{ PENDING: '검수 대기', APPROVED: '검수 승인', REJECTED: '검수 반려' }[p.inspect_status]}</b>${p.inspect_approved_at ? ` ${p.inspect_approved_at.slice(0, 16)}` : ''} · 판매 시작 ${p.sale_started_at.slice(0, 10)} · ♡ ${s.like_count || 0} · 리뷰 ${s.review_count || 0} · 마지막 수정 ${esc(p.updated_by)}
+      <ol class="ih">${ih.map((h) => `<li>${h.created_at.slice(0, 16)} <b>${IA[h.action_type]}</b> ${h.actor_type === 'ADMIN' ? '운영자' : '브랜드'}${h.reason ? ` · ${esc(h.reason)}` : ''}</li>`).join('')}</ol></div>
+      <a class="btn sm" href="product.html" target="_blank" rel="noopener">상품 상세 보기 ↗</a></div>
+      <p class="p-ed-n">검수 승인된 상품이라 저장하면 바로 고객 화면에 반영돼요(다시 검수하지 않음, 운영자가 사후 점검). 검수는 처음 등록할 때만.</p>`,
+    images: ims.map((x, i) => ({ u: PHOTO[p.product_code][i % PHOTO[p.product_code].length], t: `${x.image_type === 'MAIN' ? '대표' : '추가'} · ${x.color_no ? esc(cols.find((c) => c.color_no === x.color_no).brand_color_name) : '공통'}` })),
+    detail: one('product_detail', (x) => x.product_code === p.product_code).detail_html,
+    colors: cols.map((c) => ({ name: c.brand_color_name, std: one('product_std_color', (x) => x.color_code === c.color_code).color_name })), sizes: sizes.map((z) => z.size_label),
+    options: opts.map((o) => ({ c: cols.find((c) => c.color_no === o.color_no).brand_color_name, z: sizes.find((z) => z.size_no === o.size_no).size_label, extra: o.extra_price || 0, stock: (one('product_option_stock', (x) => x.product_code === p.product_code && x.option_no === o.option_no) || {}).stock_qty, on: (o.status || 'ACTIVE') === 'ACTIVE' })),
+    mats: [...new Set(mats.map((m) => m.part_type))].map((part) => ({ part, list: mats.filter((m) => m.part_type === part).map((m) => [one('product_std_material', (x) => x.material_code === m.material_code).material_name, m.ratio]) })),
+    care: Object.fromEntries(by('product_care', (x) => x.product_code === p.product_code).map((c) => [c.care_group_type, one('product_std_care', (x) => x.care_code === c.care_code).care_name])),
+    mItems: mi.map((i) => i.measure_item_name), mRows: sizes.map((z) => ({ z: z.size_label, v: mi.map((i) => (meas.find((m) => m.size_no === z.size_no && m.measure_item_code === i.measure_item_code) || {}).measure_value ?? '') })),
+    notice: { type: n.notice_type, kind: n.item_kind, material: n.material_text, color: n.color_text, size: n.size_text, weight: n.weight_text, maker: n.manufacturer_name, importer: n.importer_name, madeIn: n.made_in, care: n.care_text, ym: n.manufactured_ym, spec: n.spec_text, warranty: n.is_warranty_card === 'Y', quality: n.quality_warranty, asName: n.as_manager_name, asPhone: n.as_phone },
+    buttons: '<a class="btn" href="partner-products.html">취소</a><a class="btn blk" href="partner-products.html">저장</a>',
+    foot: `저장하면 바뀐 행만 고치고 수정자 B:an_admin · 수정일시 갱신(상품 · 상품 상세 · 갤러리 이미지 · 옵션 · 소재 · 세탁 방법 · 실측 · 고시). 상품 코드와 브랜드는 바꿀 수 없음.`,
+  }), [...TB, 'product_stock_history', 'product_stat'], css);
 }
 
 // ---------- P4. 주문 · 출고 (모노웍스 대표 관리자: 송장 입력) ----------
@@ -947,7 +1016,10 @@ fs.appendFileSync(OUT + 'style.css', `
 .ta{width:100%;border:1px solid #ccc;padding:12px;font:inherit;margin-top:10px;outline:0;resize:vertical}
 .ex,.re,.pk,.ss,.fee-s{display:none}.fee{font-size:13px;margin-top:8px;padding:10px 12px;background:#f6f6f6}.fee-c{display:block}
 .tl{border-top:1px solid #111;margin-top:20px;padding-top:10px;font-size:12px}.tl>b{display:block;margin-bottom:6px}.tl div{display:grid;grid-template-columns:90px 70px 1fr;gap:6px;padding:4px 0;border-left:2px solid #111;padding-left:10px}.tl span{color:#888}
-.ups{display:flex;gap:8px}.up{width:110px;height:110px;border:1px solid #ddd;overflow:hidden}.up .im{aspect-ratio:1;height:100%}.up.add{display:flex;align-items:center;justify-content:center;font-size:28px;color:#aaa}.up.add:hover{border-color:#111;color:#111}
+.ups{display:flex;gap:8px}.up{position:relative}.up-t{position:absolute;left:0;bottom:0;background:#111;color:#fff;font-size:11px;padding:2px 6px}
+.de-tabs{display:flex;margin-bottom:-1px}.de-tab{padding:8px 20px;font-size:13px;border:1px solid #ddd;margin-right:-1px;background:#fff;cursor:pointer}.de-pane{display:none;border:1px solid #ddd}.de-bar{display:flex;gap:4px;align-items:center;padding:8px;border-bottom:1px solid #eee;background:#fafafa}.de-bar>span:not(.sub){border:1px solid #ddd;background:#fff;padding:4px 10px;font-size:12px}.de-bar .sub{margin:0 0 0 auto}
+.de-ed,.de-pv{max-height:760px;overflow:auto;padding:28px;text-align:center}.de-ed{outline:none}.de-ed:focus{box-shadow:inset 0 0 0 2px #111}.de-src{display:block;width:100%;min-height:280px;border:0;padding:16px;font:12px/1.6 Consolas,monospace;resize:vertical}
+.detail h3,.box .detail h3,.pd-sec .detail h3{display:block;font-size:22px;font-weight:800;margin:24px 0 12px;text-align:center}.detail p{text-align:center}.detail .det{margin:16px auto}.p-ed-h{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border:1px solid #111;padding:14px 18px;font-size:13px}.p-ed-h .ih{margin-top:8px}.p-ed-n{margin-top:8px;font-size:12px;background:#f6f6f6;padding:10px 14px}.up{width:110px;height:110px;border:1px solid #ddd;overflow:hidden}.up .im{aspect-ratio:1;height:100%}.up.add{display:flex;align-items:center;justify-content:center;font-size:28px;color:#aaa}.up.add:hover{border-color:#111;color:#111}
 .cps{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.cpn{border:1px solid #111;padding:20px;display:flex;flex-direction:column;gap:4px;position:relative}.cpn b{font-size:24px}.cpn em{position:absolute;top:20px;right:20px;font-style:normal;font-size:12px;font-weight:700}.cpn.off{border-color:#ddd;color:#aaa}
 .cp-in{display:flex;gap:6px;margin-top:16px;align-items:center}.cp-in .in{margin:0;width:240px}
 .pt-bal{border:1px solid #111;padding:20px;display:flex;gap:20px;align-items:baseline;margin-bottom:16px}.pt-bal b{font-size:28px}
