@@ -226,7 +226,7 @@ function tableBlock(p) {
     ...pks.map((k) => columnLine({ ...k, pk: !composite, notNull: composite })),
     ...AUDIT_BY,
     `  created_at datetime [not null, default: \`CURRENT_TIMESTAMP\`, note: '[등록일시] ${q(lg)} 등록일시']`,
-    `  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] ${q(lg)} 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']`,
+    `  updated_at datetime [not null, default: \`CURRENT_TIMESTAMP\`, note: '[수정일시] ${q(lg)} 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']`,
   ];
   if (composite) body.push('', '  indexes {', `    (${pks.map((k) => k.name).join(', ')}) [pk${has(p.pkIdxNote) ? `, note: '${q(p.pkIdxNote)}'` : ''}]`, '  }');
   body.push('}');
@@ -642,6 +642,13 @@ const send = (res, code, type, body) => { res.writeHead(code, { 'Content-Type': 
 const server = http.createServer((req, res) => {
   if (req.method === 'GET' && (req.url === '/' || req.url.startsWith('/#') || req.url.startsWith('/?'))) {
     return send(res, 200, 'text/html; charset=utf-8', fs.readFileSync(EDIT_HTML));
+  }
+  // 화면 시안(docs/mockup) 읽기 전용 제공: ERD 페이지 상단 [화면 시안] 링크(../mockup/index.html)가 편집 모드에서도 열리게
+  const mk = /^\/mockup\/([a-z0-9-]+\.(html|css))(\?.*)?$/.exec(req.url);
+  if (req.method === 'GET' && mk) {
+    const f = path.join(ROOT, 'docs', 'mockup', mk[1]);
+    if (!fs.existsSync(f)) return send(res, 404, 'text/plain; charset=utf-8', 'not found');
+    return send(res, 200, mk[2] === 'css' ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8', fs.readFileSync(f));
   }
   const m = /^\/api\/([a-z]+\/[a-z]+)$/.exec(req.url);
   if (req.method === 'POST' && m) {

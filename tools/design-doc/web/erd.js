@@ -77,6 +77,7 @@
     // 좁은 화면에서는 상단 [기초 데이터]·[코드 사전] 버튼 대신 메뉴 패널 맨 아래에 (PC에서는 숨김)
     if (D.seed) h += `<a class="gnb-extra${cur.seed ? ' on' : ''}" href="#seed">기초 데이터</a>`;
     if (D.codes) h += `<a class="gnb-extra${cur.codes ? ' on' : ''}" href="#codes">코드 사전</a>`;
+    if (D.site) h += `<a class="gnb-extra" href="${D.site.href}" target="_blank" rel="noopener">${esc(D.site.label)} ↗</a>`;
     gnb.innerHTML = h;
   }
   // 메뉴를 누른 뒤에는 드롭다운을 닫는다 (hover·focus가 남아 열려 있지 않게)
