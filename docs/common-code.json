@@ -36,6 +36,7 @@
     { "code": "ITEM_TYPE", "name": "품목 유형" },
     { "code": "NOTICE_TYPE", "name": "고시 유형" },
     { "code": "STOCK_CHANGE_TYPE", "name": "재고 변경 유형" },
+    { "code": "SEARCH_INPUT_TYPE", "name": "검색 입력 유형" },
     { "code": "ORDER_TYPE", "name": "주문 유형" },
     { "code": "ORDER_STATUS", "name": "주문 상태" },
     { "code": "ORDER_ITEM_STATUS", "name": "주문 상세 상태" },

@@ -1264,6 +1264,80 @@ INSERT INTO product_restock_alert (member_id, product_code, option_no, notified_
   ('doha90', '1000202', 3, DEFAULT, 'doha90', 'doha90', '2026-11-29 22:15:00', '2026-11-29 22:15:00'),
   ('haeun21', '1000202', 3, DEFAULT, 'haeun21', 'haeun21', '2026-11-30 08:30:00', '2026-11-30 08:30:00');
 
+-- 검색 기록 (46행)
+INSERT INTO search_log (visitor_key, search_no, member_id, keyword, result_count, search_input_type, search_channel, created_by, updated_by, created_at, updated_at) VALUES
+  ('3f2a9c1e-fa0-464-ac8-5e3a00000000', 1, 'jiwoo01', '울', 5, 'TYPED', 'PC_WEB', 'jiwoo01', 'jiwoo01', '2026-11-05 20:10:05', '2026-11-05 20:10:05'),
+  ('3f2a9c1e-fa0-464-ac8-5e3a00000000', 2, 'jiwoo01', '울 코트', 1, 'TYPED', 'PC_WEB', 'jiwoo01', 'jiwoo01', '2026-11-05 20:13:12', '2026-11-05 20:13:12'),
+  ('3f2a9c1e-fa0-464-ac8-5e3a00000000', 3, 'jiwoo01', '캐시미어', 1, 'TYPED', 'PC_WEB', 'jiwoo01', 'jiwoo01', '2026-11-05 20:18:19', '2026-11-05 20:18:19'),
+  ('8b47d2a0-fc5-471-ad3-5e3a00010203', 1, 'minseo22', '울', 5, 'TYPED', 'MOBILE_WEB', 'minseo22', 'minseo22', '2026-11-07 21:00:05', '2026-11-07 21:00:05'),
+  ('8b47d2a0-fc5-471-ad3-5e3a00010203', 2, 'minseo22', '울 니트', 1, 'TYPED', 'MOBILE_WEB', 'minseo22', 'minseo22', '2026-11-07 21:02:12', '2026-11-07 21:02:12'),
+  ('8b47d2a0-fc5-471-ad3-5e3a00010203', 3, 'minseo22', '울 코트', 1, 'TYPED', 'MOBILE_WEB', 'minseo22', 'minseo22', '2026-11-07 21:06:19', '2026-11-07 21:06:19'),
+  ('c91e5f36-fea-47e-ade-5e3a00020406', 1, DEFAULT, '울', 5, 'TYPED', 'MOBILE_WEB', 'GUEST', 'GUEST', '2026-11-08 13:30:05', '2026-11-08 13:30:05'),
+  ('c91e5f36-fea-47e-ade-5e3a00020406', 2, DEFAULT, '울 코트', 1, 'TYPED', 'MOBILE_WEB', 'GUEST', 'GUEST', '2026-11-08 13:34:12', '2026-11-08 13:34:12'),
+  ('c91e5f36-fea-47e-ade-5e3a00020406', 3, DEFAULT, '롱패딩', 0, 'TYPED', 'MOBILE_WEB', 'GUEST', 'GUEST', '2026-11-08 14:10:19', '2026-11-08 14:10:19'),
+  ('5d0a7b84-100f-48b-ae9-5e3a00030609', 1, 'hyunwoo88', '울', 5, 'TYPED', 'APP_IOS', 'hyunwoo88', 'hyunwoo88', '2026-11-10 22:15:05', '2026-11-10 22:15:05'),
+  ('5d0a7b84-100f-48b-ae9-5e3a00030609', 2, 'hyunwoo88', '캐시미어', 1, 'TYPED', 'APP_IOS', 'hyunwoo88', 'hyunwoo88', '2026-11-10 22:18:12', '2026-11-10 22:18:12'),
+  ('5d0a7b84-100f-48b-ae9-5e3a00030609', 3, 'hyunwoo88', '울 니트', 1, 'TYPED', 'APP_IOS', 'hyunwoo88', 'hyunwoo88', '2026-11-10 22:20:19', '2026-11-10 22:20:19'),
+  ('e6c3192f-1034-498-af4-5e3a0004080c', 1, 'yerink', '울', 5, 'TYPED', 'APP_ANDROID', 'yerink', 'yerink', '2026-11-12 12:05:05', '2026-11-12 12:05:05'),
+  ('e6c3192f-1034-498-af4-5e3a0004080c', 2, 'yerink', '울 코트', 1, 'RELATED', 'APP_ANDROID', 'yerink', 'yerink', '2026-11-12 12:06:12', '2026-11-12 12:06:12'),
+  ('e6c3192f-1034-498-af4-5e3a0004080c', 3, 'yerink', '캐시미어', 1, 'TYPED', 'APP_ANDROID', 'yerink', 'yerink', '2026-11-12 12:09:19', '2026-11-12 12:09:19'),
+  ('17f8ad5b-1059-4a5-aff-5e3a00050a0f', 1, 'seojun7', '울', 5, 'TYPED', 'PC_WEB', 'seojun7', 'seojun7', '2026-11-14 19:40:05', '2026-11-14 19:40:05'),
+  ('17f8ad5b-1059-4a5-aff-5e3a00050a0f', 2, 'seojun7', '울 슬랙스', 2, 'TYPED', 'PC_WEB', 'seojun7', 'seojun7', '2026-11-14 19:42:12', '2026-11-14 19:42:12'),
+  ('17f8ad5b-1059-4a5-aff-5e3a00050a0f', 3, 'seojun7', '울 니트', 1, 'TYPED', 'PC_WEB', 'seojun7', 'seojun7', '2026-11-14 19:47:19', '2026-11-14 19:47:19'),
+  ('a4d26e90-107e-4b2-a10a-5e3a00060c12', 1, DEFAULT, '울', 5, 'TYPED', 'PC_WEB', 'GUEST', 'GUEST', '2026-11-16 10:20:05', '2026-11-16 10:20:05'),
+  ('a4d26e90-107e-4b2-a10a-5e3a00060c12', 2, DEFAULT, '울 코트', 1, 'TYPED', 'PC_WEB', 'GUEST', 'GUEST', '2026-11-16 10:22:12', '2026-11-16 10:22:12'),
+  ('a4d26e90-107e-4b2-a10a-5e3a00060c12', 3, DEFAULT, '울 니트', 1, 'TYPED', 'PC_WEB', 'GUEST', 'GUEST', '2026-11-16 10:25:19', '2026-11-16 10:25:19'),
+  ('a4d26e90-107e-4b2-a10a-5e3a00060c12', 4, DEFAULT, '캐시미어', 1, 'TYPED', 'PC_WEB', 'GUEST', 'GUEST', '2026-11-16 10:29:26', '2026-11-16 10:29:26'),
+  ('6b9f03c7-10a3-4bf-a115-5e3a00070e15', 1, 'haeun21', '울', 5, 'TYPED', 'APP_IOS', 'haeun21', 'haeun21', '2026-11-18 23:00:05', '2026-11-18 23:00:05'),
+  ('6b9f03c7-10a3-4bf-a115-5e3a00070e15', 2, 'haeun21', '울 코트', 1, 'TYPED', 'APP_IOS', 'haeun21', 'haeun21', '2026-11-18 23:03:12', '2026-11-18 23:03:12'),
+  ('6b9f03c7-10a3-4bf-a115-5e3a00070e15', 3, 'haeun21', '울 슬랙스', 2, 'TYPED', 'APP_IOS', 'haeun21', 'haeun21', '2026-11-18 23:06:19', '2026-11-18 23:06:19'),
+  ('d2e85a14-10c8-4cc-a120-5e3a00081018', 1, 'doha90', '울', 5, 'POPULAR', 'PC_WEB', 'doha90', 'doha90', '2026-11-20 18:30:05', '2026-11-20 18:30:05'),
+  ('d2e85a14-10c8-4cc-a120-5e3a00081018', 2, 'doha90', '캐시미어', 1, 'TYPED', 'PC_WEB', 'doha90', 'doha90', '2026-11-20 18:32:12', '2026-11-20 18:32:12'),
+  ('d2e85a14-10c8-4cc-a120-5e3a00081018', 3, 'doha90', '울 코트', 1, 'TYPED', 'PC_WEB', 'doha90', 'doha90', '2026-11-20 18:35:19', '2026-11-20 18:35:19'),
+  ('90c4f1b8-10ed-4d9-a12b-5e3a0009121b', 1, 'sumin03', '울', 5, 'TYPED', 'MOBILE_WEB', 'sumin03', 'sumin03', '2026-11-22 14:10:05', '2026-11-22 14:10:05'),
+  ('90c4f1b8-10ed-4d9-a12b-5e3a0009121b', 2, 'sumin03', '울 니트', 1, 'TYPED', 'MOBILE_WEB', 'sumin03', 'sumin03', '2026-11-22 14:13:12', '2026-11-22 14:13:12'),
+  ('90c4f1b8-10ed-4d9-a12b-5e3a0009121b', 3, 'sumin03', '울 슬랙스', 2, 'TYPED', 'MOBILE_WEB', 'sumin03', 'sumin03', '2026-11-22 14:15:19', '2026-11-22 14:15:19'),
+  ('2a7e6d3f-1112-4e6-a136-5e3a000a141e', 1, DEFAULT, '울 코트', 1, 'TYPED', 'MOBILE_WEB', 'GUEST', 'GUEST', '2026-11-24 16:45:05', '2026-11-24 16:45:05'),
+  ('2a7e6d3f-1112-4e6-a136-5e3a000a141e', 2, DEFAULT, '캐시미어', 1, 'TYPED', 'MOBILE_WEB', 'GUEST', 'GUEST', '2026-11-24 16:49:12', '2026-11-24 16:49:12'),
+  ('3f2a9c1e-fa0-464-ac8-5e3a00000000', 4, 'jiwoo01', '스니커즈', 2, 'TYPED', 'PC_WEB', 'jiwoo01', 'jiwoo01', '2026-11-26 21:00:05', '2026-11-26 21:00:05'),
+  ('3f2a9c1e-fa0-464-ac8-5e3a00000000', 5, 'jiwoo01', '나이키 스니커즈', 0, 'TYPED', 'PC_WEB', 'jiwoo01', 'jiwoo01', '2026-11-26 21:01:12', '2026-11-26 21:01:12'),
+  ('3f2a9c1e-fa0-464-ac8-5e3a00000000', 6, 'jiwoo01', '스웨이드 스니커즈', 1, 'TYPED', 'PC_WEB', 'jiwoo01', 'jiwoo01', '2026-11-26 21:03:19', '2026-11-26 21:03:19'),
+  ('f15b8c02-1137-4f3-a141-5e3a000b1621', 1, DEFAULT, '스니커즈', 2, 'TYPED', 'APP_ANDROID', 'GUEST', 'GUEST', '2026-11-27 11:10:05', '2026-11-27 11:10:05'),
+  ('f15b8c02-1137-4f3-a141-5e3a000b1621', 2, DEFAULT, '나이키 스니커즈', 0, 'TYPED', 'APP_ANDROID', 'GUEST', 'GUEST', '2026-11-27 11:12:12', '2026-11-27 11:12:12'),
+  ('f15b8c02-1137-4f3-a141-5e3a000b1621', 3, DEFAULT, '부츠', 2, 'TYPED', 'APP_ANDROID', 'GUEST', 'GUEST', '2026-11-27 11:16:19', '2026-11-27 11:16:19'),
+  ('4c8a2e71-115c-4100-a14c-5e3a000c1824', 1, 'minseo22', '부츠', 2, 'TYPED', 'APP_IOS', 'minseo22', 'minseo22', '2026-11-28 08:20:05', '2026-11-28 08:20:05'),
+  ('4c8a2e71-115c-4100-a14c-5e3a000c1824', 2, 'minseo22', '앵클부츠', 2, 'TYPED', 'APP_IOS', 'minseo22', 'minseo22', '2026-11-28 08:22:12', '2026-11-28 08:22:12'),
+  ('4c8a2e71-115c-4100-a14c-5e3a000c1824', 3, 'minseo22', '숄더백', 2, 'TYPED', 'APP_IOS', 'minseo22', 'minseo22', '2026-11-28 09:10:19', '2026-11-28 09:10:19'),
+  ('b7d0391e-1181-410d-a157-5e3a000d1a27', 1, DEFAULT, '숄더백', 2, 'TYPED', 'PC_WEB', 'GUEST', 'GUEST', '2026-11-29 22:30:05', '2026-11-29 22:30:05'),
+  ('b7d0391e-1181-410d-a157-5e3a000d1a27', 2, DEFAULT, '토트백', 1, 'TYPED', 'PC_WEB', 'GUEST', 'GUEST', '2026-11-29 22:33:12', '2026-11-29 22:33:12'),
+  ('e6c3192f-1034-498-af4-5e3a0004080c', 4, 'yerink', '트렌치', 0, 'TYPED', 'APP_ANDROID', 'yerink', 'yerink', '2026-11-30 13:00:05', '2026-11-30 13:00:05'),
+  ('e6c3192f-1034-498-af4-5e3a0004080c', 5, 'yerink', '울 코트', 1, 'TYPED', 'APP_ANDROID', 'yerink', 'yerink', '2026-11-30 13:02:12', '2026-11-30 13:02:12');
+
+-- 연관 검색어 (22행)
+INSERT INTO search_related_keyword (keyword, related_keyword, co_search_count, is_pinned, is_active, created_by, updated_by, created_at, updated_at) VALUES
+  ('나이키 스니커즈', '스웨이드 스니커즈', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-27 04:00:00', '2026-11-27 04:00:00'),
+  ('나이키 스니커즈', '부츠', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-28 04:00:00', '2026-11-28 04:00:00'),
+  ('부츠', '앵클부츠', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-29 04:00:00', '2026-11-29 04:00:00'),
+  ('숄더백', '토트백', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-30 04:00:00', '2026-11-30 04:00:00'),
+  ('스니커즈', '나이키 스니커즈', 2, 'N', 'N', 'SYSTEM', 'A:admin01', '2026-11-27 04:00:00', '2026-11-28 10:00:00'),
+  ('스니커즈', '스웨이드 스니커즈', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-27 04:00:00', '2026-11-27 04:00:00'),
+  ('스니커즈', '부츠', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-28 04:00:00', '2026-11-28 04:00:00'),
+  ('울', '울 코트', 6, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-06 04:00:00', '2026-11-21 04:00:00'),
+  ('울', '캐시미어', 5, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-06 04:00:00', '2026-11-21 04:00:00'),
+  ('울', '울 니트', 5, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-08 04:00:00', '2026-11-23 04:00:00'),
+  ('울', '울 슬랙스', 3, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-15 04:00:00', '2026-11-23 04:00:00'),
+  ('울', '울 재킷', 0, 'Y', 'Y', 'A:admin01', 'A:admin01', '2026-11-15 10:00:00', '2026-11-15 10:00:00'),
+  ('울 니트', '울 코트', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-08 04:00:00', '2026-11-08 04:00:00'),
+  ('울 니트', '캐시미어', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-17 04:00:00', '2026-11-17 04:00:00'),
+  ('울 니트', '울 슬랙스', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-23 04:00:00', '2026-11-23 04:00:00'),
+  ('울 슬랙스', '울 니트', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-15 04:00:00', '2026-11-15 04:00:00'),
+  ('울 코트', '캐시미어', 4, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-06 04:00:00', '2026-11-25 04:00:00'),
+  ('울 코트', '울 니트', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-17 04:00:00', '2026-11-17 04:00:00'),
+  ('울 코트', '울 슬랙스', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-19 04:00:00', '2026-11-19 04:00:00'),
+  ('캐시미어', '울 니트', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-11 04:00:00', '2026-11-11 04:00:00'),
+  ('캐시미어', '울 코트', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-11-21 04:00:00', '2026-11-21 04:00:00'),
+  ('트렌치', '울 코트', 1, 'N', 'Y', 'SYSTEM', 'SYSTEM', '2026-12-01 04:00:00', '2026-12-01 04:00:00');
+
 -- 장바구니 상품 (4행)
 INSERT INTO cart_item (member_id, product_code, option_no, quantity, created_by, updated_by, created_at, updated_at) VALUES
   ('minseo22', '1000123', 4, 1, 'minseo22', 'minseo22', '2026-11-29 22:45:00', '2026-11-29 22:45:00'),
@@ -1688,9 +1762,9 @@ INSERT INTO product_review_helpful (order_no, item_no, member_id, created_by, up
   ('20261018000001', 1, 'haeun21', 'yerink', 'yerink', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
   ('20261120000001', 1, 'doha90', 'jiwoo01', 'jiwoo01', '2026-11-25 20:00:00', '2026-11-25 20:00:00');
 
--- 공통 코드 그룹 (74행)
+-- 공통 코드 그룹 (75행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active, created_by, updated_by) VALUES
-  ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, orders.order_channel', 'Y', 'A:admin01', 'A:admin01'),
+  ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, search_log.search_channel, orders.order_channel', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_STATUS', '회원 상태', 'member_account.status, member_status_history.prev_status, member_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_GENDER', '회원 성별', 'member_account.gender', 'Y', 'A:admin01', 'A:admin01'),
   ('TOP_SIZE', '회원 평소 상의 사이즈', 'member_body.top_size, product_review.top_size', 'Y', 'A:admin01', 'A:admin01'),
@@ -1725,6 +1799,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('ITEM_TYPE', '품목 유형', 'product_category.item_type, product_measure_item.item_type', 'Y', 'A:admin01', 'A:admin01'),
   ('NOTICE_TYPE', '고시 유형', 'product_category.default_notice_type, product_notice.notice_type', 'Y', 'A:admin01', 'A:admin01'),
   ('STOCK_CHANGE_TYPE', '재고 변경 유형', 'product_stock_history.change_type', 'Y', 'A:admin01', 'A:admin01'),
+  ('SEARCH_INPUT_TYPE', '검색 입력 유형', 'search_log.search_input_type', 'Y', 'A:admin01', 'A:admin01'),
   ('ORDER_TYPE', '주문 유형', 'orders.order_type', 'Y', 'A:admin01', 'A:admin01'),
   ('ORDER_STATUS', '주문 상태', 'orders.status', 'Y', 'A:admin01', 'A:admin01'),
   ('ORDER_ITEM_STATUS', '주문 상세 상태', 'order_item.status, order_item_history.prev_status, order_item_history.status', 'Y', 'A:admin01', 'A:admin01'),
@@ -1765,7 +1840,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('WIDTH_FIT_TYPE', '발볼 평가 유형', 'product_review.width_fit_type', 'Y', 'A:admin01', 'A:admin01'),
   ('REVIEW_STATUS', '리뷰 상태', 'product_review.status', 'Y', 'A:admin01', 'A:admin01');
 
--- 공통 코드 (289행)
+-- 공통 코드 (292행)
 INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, created_by, updated_by) VALUES
   ('CHANNEL', 'PC_WEB', 'PC 웹', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('CHANNEL', 'MOBILE_WEB', '모바일 웹', 2, 'Y', 'A:admin01', 'A:admin01'),
@@ -1916,6 +1991,9 @@ INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, cre
   ('STOCK_CHANGE_TYPE', 'ORDER_RESTORE', '주문 복원', 4, 'Y', 'A:admin01', 'A:admin01'),
   ('STOCK_CHANGE_TYPE', 'CLAIM_RESTOCK', '반품·교환 재입고', 5, 'Y', 'A:admin01', 'A:admin01'),
   ('STOCK_CHANGE_TYPE', 'EXCHANGE', '교환 차감', 6, 'Y', 'A:admin01', 'A:admin01'),
+  ('SEARCH_INPUT_TYPE', 'TYPED', '직접 입력', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('SEARCH_INPUT_TYPE', 'RELATED', '연관 검색어 클릭', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('SEARCH_INPUT_TYPE', 'POPULAR', '인기 검색어 클릭', 3, 'Y', 'A:admin01', 'A:admin01'),
   ('ORDER_TYPE', 'NORMAL', '일반', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('ORDER_TYPE', 'GIFT', '선물하기', 2, 'Y', 'A:admin01', 'A:admin01'),
   ('ORDER_STATUS', 'PAYMENT_WAITING', '결제 대기', 1, 'Y', 'A:admin01', 'A:admin01'),

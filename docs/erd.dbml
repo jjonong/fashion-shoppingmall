@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 15개(입점사 2 + 브랜드 기본 3 + 브랜드 관리자 4 + 배송 정책 2 + 정산 4) + 상품 22개(상품 기본 10 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 2) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 5개(결제 기본 5) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) + 공통 2개(공통 코드 2) = 95개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 15개(입점사 2 + 브랜드 기본 3 + 브랜드 관리자 4 + 배송 정책 2 + 정산 4) + 상품 24개(상품 기본 10 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 2 + 검색 2) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 5개(결제 기본 5) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) + 공통 2개(공통 코드 2) = 97개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // 이전 설계 보관: docs/archive_interior/ (인테리어몰), docs/archive_fashion/ (패션몰 Oracle), docs/archive_oracle/
@@ -1154,6 +1154,46 @@ Table product_restock_alert [note: '[재입고 알림 신청] 회원이 품절 �
 }
 
 // =====================================================================
+// 상품 - 검색 (검색 1번 = 검색 기록 1행, 매일 배치가 검색 기록으로 연관 검색어를 다시 계산하고 운영자가 지정·숨김)
+// =====================================================================
+
+Table search_log [note: '[검색 기록] 상품 검색 1번. 회원·비회원 모두 남김. 같은 방문자가 30분 안에 이어서 검색한 단어를 모아 연관 검색어를 계산하고(매일 배치), 결과 없는 검색어·인기 검색어도 이 표를 집계. 행동 기록이라 개인정보로 보고 90일 뒤 배치 삭제, 탈퇴 시 그 회원의 행 삭제. 접속 IP는 받지 않음(필요 없는 개인정보 최소화)'] {
+  visitor_key char(36) [not null, note: '[방문자 키] 처음 방문할 때 서버가 발급해 브라우저 쿠키(앱은 기기 저장소)에 두는 UUID. 로그인해도 그대로라 로그인 전후 검색이 한 방문자로 이어짐. 쿠키를 지우면 새 방문자']
+  search_no int [not null, note: '[검색 번호] 방문자별 1부터. 앱이 방문자별 MAX+1로 부여(같은 방문자의 동시 검색으로 PK가 겹치면 다시 시도)']
+  member_id varchar(20) [note: '[회원 아이디] 검색한 회원. NULL이면 비회원(로그인 전) 검색. 탈퇴 시 행 삭제']
+  keyword varchar(100) [not null, note: '[검색어] 정규화한 검색어: 앞뒤 공백 제거, 연속 공백은 하나로, 영문은 소문자. 화면에 보인 원문은 남기지 않음']
+  result_count int [not null, note: '[검색 결과 수] 검색 결과 상품 수. 0이면 결과 없는 검색어(상품·동의어 보강 대상). CHECK (result_count >= 0)']
+  search_input_type varchar(20) [not null, default: 'TYPED', note: '[검색 입력 유형] TYPED/RELATED/POPULAR (직접 입력/연관 검색어 클릭/인기 검색어 클릭). 연관 검색어 클릭으로 이어진 검색은 함께 검색 수에 세지 않음(보여 준 순위를 스스로 굳히지 않게). 공통 코드 SEARCH_INPUT_TYPE']
+  search_channel varchar(20) [not null, note: '[검색 경로] PC_WEB/MOBILE_WEB/APP_IOS/APP_ANDROID. 공통 코드 CHANNEL']
+  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리). 검색 기록은 회원 아이디 또는 GUEST']
+  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 기록은 고치지 않아 등록자와 같음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 검색일시. 90일 보관 기준, 연관 검색어 30분 묶음 기준']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 기록 수정일시 (기록은 수정하지 않음). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+
+  indexes {
+    (visitor_key, search_no) [pk, note: '방문자별 검색 순서(연달아 검색한 단어 묶기)']
+    created_at [name: 'ix_search_log_created', note: '90일 지난 기록 삭제 배치, 매일 집계 배치(어제 검색)']
+    (member_id, created_at) [name: 'ix_search_log_member', note: '회원 FK 인덱스, 탈퇴 시 삭제']
+  }
+}
+
+Table search_related_keyword [note: '[연관 검색어] 검색어마다 함께 보여 줄 연관 검색어. 매일 새벽 배치가 최근 30일 검색 기록으로 다시 계산: 같은 방문자가 30분 안에 검색어 A 다음 B를 검색하면 A → B 1번. 노출은 운영자 지정 행 먼저, 그다음 함께 검색 수 많은 순 최대 10개, 함께 검색 수 5 미만은 보이지 않음(기준은 앱 설정). 인기 검색어는 표 없이 검색 기록 집계로'] {
+  keyword varchar(100) [not null, note: '[검색어] 정규화한 검색어 (검색 기록과 같은 규칙)']
+  related_keyword varchar(100) [not null, note: '[연관 검색어] 이 검색어 화면에 함께 보여 줄 검색어. CHECK (related_keyword <> keyword)']
+  co_search_count int [not null, default: 0, note: '[함께 검색 수] 최근 30일 동안 검색어 다음 30분 안에 이 연관 검색어를 검색한 방문자 수(배치가 덮어씀, 운영자가 직접 넣은 행은 0에서 시작). CHECK (co_search_count >= 0)']
+  is_pinned char(1) [not null, default: 'N', note: '[운영자 지정 여부] Y/N. Y면 운영자가 넣거나 고정한 행: 배치가 지우지 않고 맨 앞에 보여 줌. 배치가 만든 행은 N']
+  is_active char(1) [not null, default: 'Y', note: '[사용 여부] Y/N. N이면 보여 주지 않음(부적절한 단어). 행을 남겨 두어 배치가 다시 살리지 않게 함. 배치는 N 행의 함께 검색 수만 갱신']
+  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 배치면 SYSTEM, 운영자가 넣으면 A:운영자 아이디']
+  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 배치 갱신이면 SYSTEM, 운영자가 고정·숨김하면 A:운영자 아이디']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 연관 검색어로 처음 들어온 일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 마지막 집계·운영자 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+
+  indexes {
+    (keyword, related_keyword) [pk, note: '검색어 선두라 검색어 화면의 연관 검색어 조회 겸용, 같은 쌍 중복 금지']
+  }
+}
+
+// =====================================================================
 // 주문 - 장바구니 (회원만 DB에 저장. 비회원 장바구니는 브라우저 저장, 로그인 시 합침)
 // =====================================================================
 
@@ -2077,6 +2117,7 @@ Ref: product_like.member_id > member_account.member_id [delete: cascade]
 Ref: product_like.product_code > product.product_code [delete: cascade]
 Ref: product_restock_alert.member_id > member_account.member_id [delete: cascade]
 Ref: product_restock_alert.(product_code, option_no) > product_option.(product_code, option_no) [delete: cascade]
+Ref: search_log.member_id > member_account.member_id [delete: cascade]
 Ref: product_inspect_history.product_code > product.product_code [delete: cascade]
 
 Ref: product_size.product_code > product.product_code [delete: cascade]
@@ -2267,6 +2308,11 @@ TableGroup product_stock [note: '상품 - 재고'] {
 TableGroup product_customer [note: '상품 - 고객 연결'] {
   product_like
   product_restock_alert
+}
+
+TableGroup product_search [note: '상품 - 검색'] {
+  search_log
+  search_related_keyword
 }
 
 TableGroup order_cart [note: '주문 - 장바구니'] {

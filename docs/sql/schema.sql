@@ -41,6 +41,8 @@ DROP TABLE IF EXISTS order_item;
 DROP TABLE IF EXISTS order_brand;
 DROP TABLE IF EXISTS orders;
 DROP TABLE IF EXISTS cart_item;
+DROP TABLE IF EXISTS search_related_keyword;
+DROP TABLE IF EXISTS search_log;
 DROP TABLE IF EXISTS product_restock_alert;
 DROP TABLE IF EXISTS product_like;
 DROP TABLE IF EXISTS product_stock_history;
@@ -1213,6 +1215,45 @@ CREATE TABLE product_restock_alert (
   KEY ix_product_restock_alert_option (product_code, option_no, notified_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='재입고 알림 신청';
 
+-- 검색 기록
+CREATE TABLE search_log (
+  visitor_key char(36) NOT NULL COMMENT '방문자 키',
+  search_no int NOT NULL COMMENT '검색 번호',
+  member_id varchar(20) NULL COMMENT '회원 아이디',
+  keyword varchar(100) NOT NULL COMMENT '검색어',
+  result_count int NOT NULL COMMENT '검색 결과 수',
+  search_input_type varchar(20) NOT NULL DEFAULT 'TYPED' COMMENT '검색 입력 유형',
+  search_channel varchar(20) NOT NULL COMMENT '검색 경로',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (visitor_key, search_no),
+  KEY ix_search_log_created (created_at),
+  KEY ix_search_log_member (member_id, created_at),
+  CONSTRAINT ck_search_log_result_count CHECK (result_count >= 0),
+  CONSTRAINT ck_search_log_search_input_type_in CHECK (search_input_type IN ('TYPED', 'RELATED', 'POPULAR')),
+  CONSTRAINT ck_search_log_search_channel_in CHECK (search_channel IN ('PC_WEB', 'MOBILE_WEB', 'APP_IOS', 'APP_ANDROID'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='검색 기록';
+
+-- 연관 검색어
+CREATE TABLE search_related_keyword (
+  keyword varchar(100) NOT NULL COMMENT '검색어',
+  related_keyword varchar(100) NOT NULL COMMENT '연관 검색어',
+  co_search_count int NOT NULL DEFAULT 0 COMMENT '함께 검색 수',
+  is_pinned char(1) NOT NULL DEFAULT 'N' COMMENT '운영자 지정 여부',
+  is_active char(1) NOT NULL DEFAULT 'Y' COMMENT '사용 여부',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (keyword, related_keyword),
+  CONSTRAINT ck_search_related_keyword_related_keyword CHECK (related_keyword <> keyword),
+  CONSTRAINT ck_search_related_keyword_co_search_count CHECK (co_search_count >= 0),
+  CONSTRAINT ck_search_related_keyword_is_pinned_yn CHECK (is_pinned IN ('Y', 'N')),
+  CONSTRAINT ck_search_related_keyword_is_active_yn CHECK (is_active IN ('Y', 'N'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='연관 검색어';
+
 -- 장바구니 상품
 CREATE TABLE cart_item (
   member_id varchar(20) NOT NULL COMMENT '회원 아이디',
@@ -2132,6 +2173,7 @@ ALTER TABLE product_like ADD CONSTRAINT fk_product_like_member_account FOREIGN K
 ALTER TABLE product_like ADD CONSTRAINT fk_product_like_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_restock_alert ADD CONSTRAINT fk_product_restock_alert_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE product_restock_alert ADD CONSTRAINT fk_product_restock_alert_product_option FOREIGN KEY (product_code, option_no) REFERENCES product_option (product_code, option_no) ON DELETE CASCADE;
+ALTER TABLE search_log ADD CONSTRAINT fk_search_log_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE product_inspect_history ADD CONSTRAINT fk_product_inspect_history_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_size ADD CONSTRAINT fk_product_size_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_option ADD CONSTRAINT fk_product_option_product_size FOREIGN KEY (product_code, size_no) REFERENCES product_size (product_code, size_no);
