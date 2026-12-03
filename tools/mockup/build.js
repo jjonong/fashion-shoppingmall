@@ -612,9 +612,13 @@ ${tp.slice(1).map(([v]) => `#bty-${v}:checked ~ .wrap .brow:not([data-t="${v}"])
   const so = [['n', '신상품순'], ['l', '인기순'], ['pa', '낮은 가격순'], ['pd', '높은 가격순']];
   const css = `${onCss('sso', so, '.wrap')}{color:#111;font-weight:700}
 ${so.map(([v]) => `#sso-${v}:checked ~ .wrap .card{order:var(--o-${v})}`).join('\n')}`;
+  // 연관 검색어: 사용 중인 행만, 운영자 지정 먼저, 그다음 함께 검색 수 5 이상을 많은 순으로 최대 10개
+  const rel = by('search_related_keyword', (r) => r.keyword === q && r.is_active === 'Y' && (r.is_pinned === 'Y' || r.co_search_count >= 5))
+    .sort((a, b) => (b.is_pinned === 'Y') - (a.is_pinned === 'Y') || b.co_search_count - a.co_search_count).slice(0, 10);
   page('search.html', '검색 결과', `${radios('sso', so)}<div class="wrap"><div class="sq"><input type="search" value="${q}"><span class="btn blk">검색</span></div>
+    ${rel.length ? `<div class="flt"><span class="sub">연관 검색어</span>${rel.map((r) => `<span class="chip">${esc(r.related_keyword)}</span>`).join('')}</div>` : ''}
     <h1 class="pt">'${q}' 검색 결과 <small>상품 ${hits.length}개 · 상품 이름과 소재(표준 소재 울)에서 찾음</small></h1>
-    <div class="sortbar">${rlabels('sso', so, 'srt')}</div><div class="grid g5">${hits.map((p) => card(p)).join('')}</div></div>`, ['product', 'product_material', 'product_std_material', 'product_stat', 'brand'], css);
+    <div class="sortbar">${rlabels('sso', so, 'srt')}</div><div class="grid g5">${hits.map((p) => card(p)).join('')}</div></div>`, ['product', 'product_material', 'product_std_material', 'product_stat', 'brand', 'search_log', 'search_related_keyword'], css);
 }
 
 // ===================== 브랜드 관리자 =====================
