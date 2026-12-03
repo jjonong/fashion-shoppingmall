@@ -129,9 +129,14 @@ function buildSeedPage() {
   return seed;
 }
 
+// 상단 바로가기 (사용자 요청 2026-12-03): 지금은 화면 시안 docs/mockup. 페이지를 구현하면 label·href·title만 바꿔 쇼핑몰 바로가기로.
+// href는 이 페이지(docs/erd/) 기준 상대 경로라 GitHub Pages·편집 모드(edit-server가 /mockup/ 제공)·파일로 열기 모두 같은 주소
+const SITE_LINK = { label: '화면 시안', href: '../mockup/index.html', title: '화면 시안 24개 (HTML·CSS, 기초 데이터 그대로). 새 탭에서 열림' };
+
 async function main() {
   await initViz();
   const data = {
+    site: SITE_LINK,
     stages: STAGES.filter((s) => groups.some((g) => areaOf(g.name).prefix === s.prefix)).map((s) => ({ ...s, all: `${s.prefix}__all`, groups: groups.filter((g) => areaOf(g.name).prefix === s.prefix).map((g) => g.name) })),
     groups: {},
     tables: {},
@@ -216,6 +221,7 @@ async function main() {
   <a class="brand" href="#" aria-label="개요로 이동"><span>Fashion Mall</span><small>ERD</small></a>
   ${EDIT ? '<span class="ed-mode" title="저장하면 docs/erd.dbml이 바로 바뀝니다. 커밋·푸시는 따로">편집 모드</span>' : ''}
   <span class="meta">MySQL 8.0 · 테이블 ${data.counts.tables} · 관계 ${data.counts.refs}</span>
+  ${data.site ? `<a class="icon-btn codes-btn site-btn" href="${data.site.href}" target="_blank" rel="noopener" title="${data.site.title}">${data.site.label} <span aria-hidden="true">↗</span></a>` : ''}
   ${data.seed ? '<a class="icon-btn codes-btn" id="seedBtn" href="#seed" title="기준표와 예시 데이터 (docs/sql/seed.sql과 같은 내용)">기초 데이터</a>' : ''}
   ${data.codes ? '<a class="icon-btn codes-btn" id="codesBtn" href="#codes" title="상태·유형 코드와 화면 표시 이름 (공통 코드)">코드 사전</a>' : ''}
   <div class="search">
