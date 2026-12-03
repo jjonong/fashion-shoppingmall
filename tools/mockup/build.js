@@ -422,6 +422,9 @@ const ST = { ORDERED: '주문 접수', PREPARING: '상품 준비중', SHIPPING: 
   </div>`, ['member_account', 'member_login', 'member_login_history', 'member_session', 'member_social_account', 'orders'], css);
 }
 
+// 중복 확인 칸(아이디·이메일·닉네임은 회원 PK·UNIQUE): 다른 회원 행과 대소문자 무시로 비교한 결과를 버튼을 누르면 보여 줌
+const dupField = (id, label, col, value, self, note, what) => { const taken = T.member_account.some((m) => m.member_id !== self && String(m[col]).toLowerCase() === value.toLowerCase()); return `<div class="fl">${label}<div class="dup"><input class="in" value="${esc(value)}"><input type="checkbox" class="tg" id="dup-${id}"><label for="dup-${id}" class="btn sm">중복 확인</label><small class="dupmsg">${taken ? `이미 쓰고 있는 ${what}입니다` : `사용할 수 있는 ${what}입니다`}</small></div><small>${note}</small></div>`; };
+
 // ---------- 10. 회원가입 (단계 라디오) ----------
 {
   const stp = [['1', '본인인증'], ['2', '약관 동의'], ['3', '정보 입력'], ['4', '취향 선택']];
@@ -439,11 +442,11 @@ ${stp.map(([v]) => `#js-${v}:checked ~ .wrap .st-${v}`).join(',')}{display:block
       <div class="sub-ch">마케팅 수신 채널 <input type="checkbox" class="tg" id="mk1" checked><label for="mk1" class="chip">문자</label><input type="checkbox" class="tg" id="mk2" checked><label for="mk2" class="chip">이메일</label><input type="checkbox" class="tg" id="mk3" checked><label for="mk3" class="chip">앱 푸시</label><input type="checkbox" class="tg" id="mk4"><label for="mk4" class="chip">야간(21~8시) 푸시</label></div>
       <p class="sub">동의·철회는 고치지 않는 기록으로 쌓습니다(회원 약관 동의: 어느 버전에 언제 동의했는지).</p>${next(3)}</section>
     <section class="t-pane st-3"><h3>정보 입력</h3>
-      <label class="fl">아이디<input class="in" value="jiwoo01"><small>영문 소문자로 시작, 영문 소문자·숫자 4~20자. 바꿀 수 없고 탈퇴 후에도 재사용되지 않습니다.</small></label>
+      ${dupField('id', '아이디', 'member_id', 'jiwoo01', 'jiwoo01', '영문 소문자로 시작, 영문 소문자·숫자 4~20자. 바꿀 수 없고 탈퇴 후에도 재사용되지 않습니다(탈퇴 회원 행이 남아 같은 아이디는 중복).', '아이디')}
       <label class="fl">비밀번호<input class="in" type="password" value="password12"><small>bcrypt 해시로만 저장합니다.</small></label>
       <label class="fl">비밀번호 확인<input class="in" type="password" value="password12"></label>
-      <label class="fl">이메일<input class="in" value="jiwoo01@example.com"><small>가입 후 이메일 인증을 따로 합니다(인증 전에는 비밀번호 재설정을 휴대폰으로).</small></label>
-      <label class="fl">닉네임<input class="in" value="지우의옷장"><small>바꾼 뒤 30일 동안 다시 바꿀 수 없습니다.</small></label>${next(4)}</section>
+      ${dupField('em', '이메일', 'email', 'jiwoo01@example.com', 'jiwoo01', '대소문자를 구분하지 않고 확인합니다. 가입 후 이메일 인증을 따로 합니다(인증 전에는 비밀번호 재설정을 휴대폰으로).', '이메일')}
+      ${dupField('nk', '닉네임', 'nickname', '지우의옷장', 'jiwoo01', '2~12자 한글·영문·숫자·_. 대소문자를 구분하지 않고 확인하고, 가입 저장 때 DB(UNIQUE)가 한 번 더 막습니다. 바꾼 뒤 30일 동안 다시 바꿀 수 없습니다.', '닉네임')}${next(4)}</section>
     <section class="t-pane st-4"><h3>어떤 스타일을 좋아하세요? <small>최대 3개 · 건너뛰어도 됩니다</small></h3>
       <div class="styles">${T.style.map((s, i) => `<input type="checkbox" class="tg" id="sy${i}"${['MINIMAL', 'CLASSIC'].includes(s.style_code) ? ' checked' : ''}><label for="sy${i}" class="sty"><b>${esc(s.style_name)}</b><small>${s.style_code}</small></label>`).join('')}</div>
       <h3>체형 정보 <small>선택 · 사이즈 추천과 비슷한 체형 리뷰에 씁니다</small></h3>
@@ -578,7 +581,7 @@ ${tb.map(([v]) => `#it-${v}:checked ~ .wrap .ti-${v}`).join(',')}{display:block}
   page('mypage-info.html', '회원 정보', `${radios('it', tb)}<div class="wrap my">${myLnb(M, 'mypage-info.html')}
     <section class="my-main"><h1 class="pt">회원 정보</h1><div class="auth-tabs l">${rlabels('it', tb, 'at')}</div>
       <div class="t-pane ti-me"><table class="tb kv"><tr><th>아이디</th><td>${M.member_id} <small>변경 불가</small></td></tr><tr><th>이름</th><td>${esc(M.member_name)} <small>본인인증 결과</small></td></tr><tr><th>휴대폰</th><td>${masked} <span class="btn sm">재인증</span></td></tr>
-        <tr><th>이메일</th><td>${esc(M.email)} <small>인증 완료 ${M.email_verified_at.slice(0, 10)}</small> <span class="btn sm">변경</span></td></tr><tr><th>닉네임</th><td><input class="in sm" value="${esc(M.nickname)}"> <small>바꾼 뒤 30일 재변경 불가</small></td></tr>
+        <tr><th>이메일</th><td>${esc(M.email)} <small>인증 완료 ${M.email_verified_at.slice(0, 10)}</small> <span class="btn sm">변경</span></td></tr><tr><th>닉네임</th><td>${dupField('nk2', '', 'nickname', M.nickname, M.member_id, '바꾼 뒤 30일 재변경 불가(회원 닉네임 변경일시)', '닉네임')}</td></tr>
         <tr><th>비밀번호</th><td><span class="btn sm">비밀번호 변경</span> <small>최근 3개는 다시 쓸 수 없음 · 바꾸면 다른 기기 자동 로그인 해제</small></td></tr></table>
         <details class="acc"><summary>회원 탈퇴</summary><p>탈퇴하면 개인정보는 바로 파기되고 주문·결제 기록만 법정 기간(5년) 보관됩니다. 남은 포인트는 소멸합니다.</p><select>${['LOW_USAGE 이용 빈도 낮음', 'NO_PRODUCT 원하는 상품 없음', 'PRICE 가격 불만', 'DELIVERY 배송 불만', 'SERVICE 서비스 불만', 'PRIVACY 개인정보 우려', 'REJOIN 재가입 예정', 'ETC 기타'].map((x) => `<option>${x.split(' ').slice(1).join(' ')}</option>`).join('')}</select><span class="btn sm">탈퇴하기</span></details></div>
       <div class="t-pane ti-ad">${addrs.map((a) => `<div class="adr-card"><b>${esc(a.address_name)}</b>${a.is_default === 'Y' ? ' <span class="tag">기본</span>' : ''}<p>${esc(a.recipient_name)} · ${masked}<br>(${a.zipcode}) ${esc(a.address1)} ${esc(a.address2)}<br><small>${esc(a.delivery_request || '')}</small></p><span class="lnk">수정</span> <span class="lnk">삭제</span></div>`).join('')}<span class="btn">+ 배송지 추가 <small>(최대 20개)</small></span></div>
@@ -920,7 +923,7 @@ fs.appendFileSync(OUT + 'style.css', `
 .auth section h3{font-size:16px;font-weight:800;margin:20px 0 8px}.auth .tb{margin:12px 0}
 .agree-all{display:flex;gap:8px;align-items:center;border:1px solid #111;padding:12px;margin-bottom:8px}.agree{display:flex;gap:8px;align-items:center;font-size:13px;padding:6px 0;flex-wrap:wrap}.agree .acc.sm{margin-left:auto}
 .sub-ch{font-size:12px;color:#555;padding:8px 0 0 26px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.fl{display:block;font-size:13px;font-weight:700;margin-bottom:10px}.fl .in{margin-top:4px;font-weight:400}.fl small{display:block;font-weight:400}
+.fl{display:block;font-size:13px;font-weight:700;margin-bottom:10px}.dup{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}.dup .in{flex:1;margin-top:0}.fl .dup .dupmsg{display:none;width:100%;color:#111;font-weight:700}.fl .dup .tg:checked ~ .dupmsg{display:block}.fl .in{margin-top:4px;font-weight:400}.fl small{display:block;font-weight:400}
 .styles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.sty{border:1px solid #ddd;padding:18px;text-align:center}.sty b{display:block}.tg:checked + .sty{background:#111;color:#fff;border-color:#111}.tg:checked + .sty small{color:#bbb}
 .body-in{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}.body-in .fl{width:auto}.body-in .in{width:90px;margin:0}
 .flt{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
