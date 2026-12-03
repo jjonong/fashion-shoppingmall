@@ -1,0 +1,20 @@
+<%@ page pageEncoding="UTF-8" %>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
+<title><c:out value="${pageTitle}"/> · FASHION MALL</title>
+<link rel="stylesheet" href="${ctx}/css/style.css"><link rel="stylesheet" href="${ctx}/css/app.css">
+</head>
+<body>
+<header class="hd"><div class="wrap hd-in">
+  <a class="logo" href="${ctx}/">FASHION MALL</a>
+  <nav class="gnb"><a href="${ctx}/products?gender=WOMEN">WOMEN</a><a href="${ctx}/products?gender=MEN">MEN</a><a href="${ctx}/products">NEW</a><a href="${ctx}/products?sort=popular">BEST</a><a href="${ctx}/brands">BRAND</a><a href="${ctx}/products?exclusive=Y">EXCLUSIVE</a></nav>
+  <div class="hd-r">
+    <form class="search" action="${ctx}/search" method="get"><input type="search" name="q" placeholder="브랜드, 상품을 검색하세요" aria-label="검색어"></form>
+    <c:choose>
+      <c:when test="${empty sessionScope.loginMemberId}"><a href="${ctx}/login">로그인</a></c:when>
+      <c:otherwise><span><c:out value="${sessionScope.loginMemberId}"/>님</span></c:otherwise>
+    </c:choose>
+    <a href="${ctx}/mypage/orders">MY</a><a href="${ctx}/mypage/benefit">찜</a><a href="${ctx}/cart">장바구니</a>
+  </div>
+</div></header>
+<main>

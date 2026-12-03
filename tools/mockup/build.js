@@ -19,27 +19,9 @@ const cat = (code) => one('product_category', (c) => c.category_code === code) |
 const TODAY = '2026-12-03', TODAY30 = '2027-01-02'; // 시안 기준일(소멸 예정 포인트 계산)
 const visible = T.product.filter((p) => p.inspect_status === 'APPROVED' && p.status === 'ACTIVE');
 
-// ---------- 사진 (Unsplash, 작가 표기) ----------
-const U = (id, who) => ({ id, who });
-const PHOTO = {
-  '1000123': [U('1637499948395-9b4bb51c76a2', 'Adele Shafiee'), U('1762605135012-56a59a059e60', 'Mina Rad'), U('1539533113208-f6df8cc8b543', 'Bundo Kim')],
-  '1000124': [U('1773747310674-b42a55d72003', 'Yuliia Pakhomova')],
-  '1000125': [U('1616065297556-f05bc00c9a3e', 'Olga Zhuravleva')],
-  '1000126': [U('1556630184-066f7ac4e15f', 'Vanessa Rauer')],
-  '1000401': [U('1789110853687-71692f0e86be', 'engin akyurt')],
-  '1000402': [U('1790502041531-5ee783ba1344', 'McFollis')],
-  '1000403': [U('1780396378407-07411c56389c', 'Rodrigo Rodrigues')],
-  '1000201': [U('1780824947013-dc7e01284025', 'Jordan Hou')],
-  '1000202': [U('1788029011405-b7e732ed6b44', 'Maxim Tolchinskiy')],
-  '1000501': [U('1788478963160-1c38139e2932', 'Lachlan Rennie')],
-  '1000502': [U('1608256246200-53e635b5b65f', 'Zac Wolff')],
-  '1000301': [U('1705909237050-7a7625b47fac', 'Mobina Ghazazani')],
-  '1000302': [U('1677182820164-98dab74d6fa7', 'Yves Cedric Schulze')],
-  '1000601': [U('1624687943971-e86af76d57de', 'Ugluk Potroshitel')],
-};
-const HERO = [U('1765100935321-2c85dad6b6e6', 'Navid Abedi'), U('1676716105765-e19fe6a01851', 'Amir Asghari'), U('1704967569554-d0f47e76c420', 'Samanta Sokolova')];
-const BANNER = U('1770910195240-ddec777b77f6', 'Adrien Olichon');
-const REVIEW = U('1608635680046-aebf91c1a9c8', 'iam_os');
+// ---------- 사진 (Unsplash, 작가 표기): docs/demo-photos.json (쇼핑몰 app과 같이 씀) ----------
+const PH = JSON.parse(fs.readFileSync(ROOT + 'docs/demo-photos.json', 'utf8'));
+const PHOTO = PH.product, HERO = PH.hero, BANNER = PH.banner, REVIEW = PH.review;
 const src = (u, w, h) => `https://images.unsplash.com/photo-${u.id}?auto=format&fit=crop&q=75&w=${w}${h ? `&h=${h}` : ''}`;
 let credits = new Set();
 const img = (u, w, h, alt, bg = '#eeeeee', cls = '') => { credits.add(u.who); return `<div class="im ${cls}" style="background:${bg}"><img src="${src(u, w, h)}" alt="${esc(alt)}" loading="lazy"></div>`; };

@@ -1,0 +1,9 @@
+<%@ page pageEncoding="UTF-8" %>
+</main>
+<footer class="ft"><div class="wrap">
+  <c:if test="${not empty requestScope.photoCredits}">
+    <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — <c:forEach var="who" items="${requestScope.photoCredits}" varStatus="st"><c:out value="${who}"/><c:if test="${not st.last}">, </c:if></c:forEach> (Unsplash License)</p>
+  </c:if>
+  <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
+</div></footer>
+</body></html>

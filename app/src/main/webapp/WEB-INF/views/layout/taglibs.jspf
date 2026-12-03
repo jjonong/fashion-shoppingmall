@@ -1,0 +1,6 @@
+<%-- 모든 화면 맨 위에서 include: 태그 라이브러리 + 앱 경로(ctx). JSP 파일마다 인코딩이 따로라 각 화면 첫 줄에도 pageEncoding을 둠 --%>
+<%@ page pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>

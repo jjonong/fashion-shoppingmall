@@ -1,0 +1,22 @@
+{
+  "_설명": "예시 사진(Unsplash 핫링크, Unsplash License, 작가 표기). 기초 데이터의 이미지 주소는 가짜(cdn.example.com)라 화면 시안(tools/mockup/build.js)과 쇼핑몰(app)이 이 표로 상품 코드별 사진을 고름. 실제 브랜드 로고가 보이는 사진은 넣지 않음",
+  "product": {
+    "1000123": [{ "id": "1637499948395-9b4bb51c76a2", "who": "Adele Shafiee" }, { "id": "1762605135012-56a59a059e60", "who": "Mina Rad" }, { "id": "1539533113208-f6df8cc8b543", "who": "Bundo Kim" }],
+    "1000124": [{ "id": "1773747310674-b42a55d72003", "who": "Yuliia Pakhomova" }],
+    "1000125": [{ "id": "1616065297556-f05bc00c9a3e", "who": "Olga Zhuravleva" }],
+    "1000126": [{ "id": "1556630184-066f7ac4e15f", "who": "Vanessa Rauer" }],
+    "1000201": [{ "id": "1780824947013-dc7e01284025", "who": "Jordan Hou" }],
+    "1000202": [{ "id": "1788029011405-b7e732ed6b44", "who": "Maxim Tolchinskiy" }],
+    "1000301": [{ "id": "1705909237050-7a7625b47fac", "who": "Mobina Ghazazani" }],
+    "1000302": [{ "id": "1677182820164-98dab74d6fa7", "who": "Yves Cedric Schulze" }],
+    "1000401": [{ "id": "1789110853687-71692f0e86be", "who": "engin akyurt" }],
+    "1000402": [{ "id": "1790502041531-5ee783ba1344", "who": "McFollis" }],
+    "1000403": [{ "id": "1780396378407-07411c56389c", "who": "Rodrigo Rodrigues" }],
+    "1000501": [{ "id": "1788478963160-1c38139e2932", "who": "Lachlan Rennie" }],
+    "1000502": [{ "id": "1608256246200-53e635b5b65f", "who": "Zac Wolff" }],
+    "1000601": [{ "id": "1624687943971-e86af76d57de", "who": "Ugluk Potroshitel" }]
+  },
+  "hero": [{ "id": "1765100935321-2c85dad6b6e6", "who": "Navid Abedi" }, { "id": "1676716105765-e19fe6a01851", "who": "Amir Asghari" }, { "id": "1704967569554-d0f47e76c420", "who": "Samanta Sokolova" }],
+  "banner": { "id": "1770910195240-ddec777b77f6", "who": "Adrien Olichon" },
+  "review": { "id": "1608635680046-aebf91c1a9c8", "who": "iam_os" }
+}

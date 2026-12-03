@@ -1,0 +1,8 @@
+<%@ page pageEncoding="UTF-8" %>
+<%-- 상품 카드: 변수 p(ProductCard)를 그림 --%>
+<div class="card" data-c1="${p.rootCategory}"${empty rank ? '' : ' data-rank="'.concat(rank).concat('"')}>
+  <a href="${ctx}/products/${p.productCode}"><div class="im" style="background:${p.bgColor}"><img src="${p.imageUrl}" alt="<c:out value='${p.productName}'/>" loading="lazy"></div></a>
+  <a href="${ctx}/products/${p.productCode}"><div class="c-brand"><c:out value="${p.brandNameEn}"/></div><div class="c-name"><c:out value="${p.productName}"/></div>
+    <div class="c-price"><c:if test="${p.discountRate > 0}"><b class="rate">${p.discountRate}%</b></c:if><b><fmt:formatNumber value="${p.salePrice}" pattern="#,###"/></b><c:if test="${p.listPrice > p.salePrice}"><s><fmt:formatNumber value="${p.listPrice}" pattern="#,###"/></s></c:if></div>
+    <div class="c-meta"><c:if test="${p.exclusive}"><span class="tag">단독</span></c:if><c:if test="${p.reviewCount > 0}">★ <fmt:formatNumber value="${p.ratingAvg}" pattern="0.0"/> (${p.reviewCount})</c:if><c:if test="${p.likeCount > 0}"><c:if test="${p.reviewCount > 0}"> · </c:if>♡ ${p.likeCount}</c:if></div></a>
+</div>
