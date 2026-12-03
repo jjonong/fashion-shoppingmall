@@ -161,8 +161,14 @@ const P = T.product.find((p) => p.product_code === '1000123');
   const part = { OUTER: '겉감', LINING: '안감', FILLING: '충전재', UPPER: '갑피', SOLE: '밑창' };
   const cares = by('product_care', (x) => x.product_code === P.product_code).map((c) => one('product_std_care', (x) => x.care_code === c.care_code));
   const nt = one('product_notice', (x) => x.product_code === P.product_code);
-  const rv = by('product_review', (x) => x.product_code === P.product_code && x.status === 'ACTIVE');
+  const rv = by('product_review', (x) => x.product_code === P.product_code && x.status === 'ACTIVE').sort((a, c) => (a.created_at < c.created_at ? 1 : -1));
   const fit = { SMALL: '작아요', TRUE_TO_SIZE: '정사이즈', LARGE: '커요' };
+  // 리뷰 거르기: 포토 리뷰 = 포토 리뷰 여부, 나와 비슷한 체형 = 로그인 회원(jiwoo01) 체형 기준 키·몸무게 ±3(앱 설정), 체형 공개 리뷰만
+  const me = one('member_body', (x) => x.member_id === 'jiwoo01'), SIM = 3;
+  const isSim = (r) => r.is_body_public === 'Y' && r.height_cm != null && r.weight_kg != null && Math.abs(r.height_cm - me.height_cm) <= SIM && Math.abs(r.weight_kg - me.weight_kg) <= SIM;
+  const combos = [[0, 0], [1, 0], [0, 1], [1, 1]].map(([ph, sm], k) => ({ k, ph, sm, n: rv.filter((r) => (!ph || r.is_photo_review === 'Y') && (!sm || isSim(r))).length }));
+  const onSel = (c) => `#rvf-ph:${c.ph ? 'checked' : 'not(:checked)'} ~ #rvf-sim:${c.sm ? 'checked' : 'not(:checked)'} ~ .wrap`;
+  const RVPOOL = [REVIEW, ...PHOTO[P.product_code]];
   const total = (s.size_small_count || 0) + (s.size_true_count || 0) + (s.size_large_count || 0) || 1;
   const bizNo = seller.biz_reg_no.replace(/(\d{3})(\d{2})(\d{5})/, '$1-$2-$3');
   const ph = PHOTO[P.product_code];
@@ -180,8 +186,13 @@ ${onCss('gl', gl, '.wrap')}{outline:2px solid #111;outline-offset:-2px}
 ${onCss('cl', cr, '.wrap')}{border-color:#111;box-shadow:inset 0 0 0 1px #111}
 ${onCss('sz', sr, '.wrap')}{background:#111;color:#fff;border-color:#111}
 ${cr.map(([v]) => `#cl-${v}:checked ~ .wrap .v-cl-${v}`).join(',')},${sr.map(([v]) => `#sz-${v}:checked ~ .wrap .v-sz-${v}`).join(',')}{display:inline}
-${cr.map(([v]) => sr.map(([z]) => `#cl-${v}:checked ~ #sz-${z}:checked ~ .wrap .v-st-${v}-${z}`).join(',')).join(',')}{display:inline}`;
-  page('product.html', '상품 상세', `${radios('gl', gl)}${radios('cl', cr)}${radios('sz', sr, 1)}
+${cr.map(([v]) => sr.map(([z]) => `#cl-${v}:checked ~ #sz-${z}:checked ~ .wrap .v-st-${v}-${z}`).join(',')).join(',')}{display:inline}
+#rvf-ph:checked ~ .wrap label[for="rvf-ph"],#rvf-sim:checked ~ .wrap label[for="rvf-sim"]{background:#111;color:#fff;border-color:#111}
+#rvf-ph:checked ~ .wrap .rv:not(.ph),#rvf-sim:checked ~ .wrap .rv:not(.sim){display:none}
+#rvf-sim:checked ~ .wrap .rv-simnote{display:block}
+${combos.map((c) => `${onSel(c)} .rv-c${c.k}`).join(',')}{display:inline}
+${combos.some((c) => !c.n) ? `${combos.filter((c) => !c.n).map((c) => `${onSel(c)} .rv-none`).join(',')}{display:block}` : ''}`;
+  page('product.html', '상품 상세', `${radios('gl', gl)}${radios('cl', cr)}${radios('sz', sr, 1)}<input type="checkbox" class="tg" id="rvf-ph"><input type="checkbox" class="tg" id="rvf-sim">
   <div class="wrap"><div class="crumb">HOME › 의류 › 아우터 › ${esc(cat(P.category_code).category_name)}</div>
     <div class="pd">
       <div class="pd-gal"><div class="thumbs">${ph.map((u, i) => `<label for="gl-${i + 1}">${img(u, 160, 213, P.product_name, '#eee')}</label>`).join('')}</div>
@@ -216,18 +227,21 @@ ${cr.map(([v]) => sr.map(([z]) => `#cl-${v}:checked ~ #sz-${z}:checked ~ .wrap .
     <section class="pd-sec" id="review"><h3>리뷰 <small>${s.review_count}개</small></h3>
       <div class="rv-sum"><div><b>★ ${Number(s.rating_avg).toFixed(1)}</b><span>${s.review_count}개 리뷰</span></div>
         <div class="fit">${[['SMALL', 'size_small_count'], ['TRUE_TO_SIZE', 'size_true_count'], ['LARGE', 'size_large_count']].map(([k, f]) => { const n = s[f] || 0; return `<div><span>${fit[k]}</span><i><em style="width:${(n / total) * 100}%"></em></i><b>${Math.round((n / total) * 100)}%</b></div>`; }).join('')}</div>
-        <div class="rv-flt"><input type="checkbox" class="tg" id="rvf1"><label for="rvf1" class="chip">포토 리뷰</label><input type="checkbox" class="tg" id="rvf2"><label for="rvf2" class="chip">나와 비슷한 체형</label></div></div>
-      ${rv.map((r) => { const oi = one('order_item', (x) => x.order_no === r.order_no && x.item_no === r.item_no); const rp = one('product_review_reply', (x) => x.order_no === r.order_no && x.item_no === r.item_no); return `<div class="rv">
+        <div class="rv-flt"><label for="rvf-ph" class="chip">포토 리뷰 ${combos[1].n}</label><label for="rvf-sim" class="chip">나와 비슷한 체형 ${combos[2].n}</label></div></div>
+      <p class="rv-simnote">내 체형(키 ${me.height_cm}cm · 몸무게 ${me.weight_kg}kg, 회원 정보의 체형) 기준 키 ±${SIM}cm · 몸무게 ±${SIM}kg, 체형을 공개한 리뷰만</p>
+      <div class="rv-bar"><span>${combos.map((c) => `<span class="rv-c${c.k}">${['전체', '포토 리뷰', '나와 비슷한 체형', '포토 리뷰 · 나와 비슷한 체형'][c.k]} <b>${c.n}</b>개</span>`).join('')}</span><span>최신순</span></div>
+      <p class="rv-none">조건에 맞는 리뷰가 없습니다.</p>
+      ${rv.map((r, ri) => { const oi = one('order_item', (x) => x.order_no === r.order_no && x.item_no === r.item_no); const rp = one('product_review_reply', (x) => x.order_no === r.order_no && x.item_no === r.item_no); const ims = by('product_review_image', (x) => x.order_no === r.order_no && x.item_no === r.item_no).sort((a, c) => a.sort_order - c.sort_order); return `<div class="rv${r.is_photo_review === 'Y' ? ' ph' : ''}${isSim(r) ? ' sim' : ''}">
         <div class="rv-h"><b>${'★'.repeat(r.rating)}</b> ${esc(r.member_id.slice(0, 3))}*** · ${r.created_at.slice(0, 10)} · 구매 옵션 ${esc(oi.brand_color_name)} / ${esc(oi.size_label)}</div>
-        ${r.is_body_public === 'Y' ? `<div class="rv-body">${r.height_cm}cm · ${r.weight_kg}kg · 평소 상의 ${esc(r.top_size)} · 사이즈 <b>${fit[r.size_fit_type]}</b></div>` : ''}
-        ${r.is_photo_review === 'Y' ? `<div class="rv-ph">${img(REVIEW, 240, 240, '리뷰 사진', '#ddd')}</div>` : ''}
+        ${r.is_body_public === 'Y' ? `<div class="rv-body">${r.height_cm}cm · ${r.weight_kg}kg · 평소 상의 ${esc(r.top_size)} · 사이즈 <b>${fit[r.size_fit_type]}</b></div>` : `<div class="rv-body">체형 비공개 · 사이즈 <b>${fit[r.size_fit_type]}</b></div>`}
+        ${ims.length ? `<div class="rv-ph">${ims.map((x, k) => img(RVPOOL[(ri + k) % RVPOOL.length], 240, 240, '리뷰 사진', '#ddd')).join('')}</div>` : ''}
         <p>${esc(r.content)}</p><div class="rv-f">${like(r.helpful_count, 'helpful')}</div>
         ${rp ? `<div class="reply"><b>${esc(b.brand_name_en)} 답글</b><p>${esc(rp.reply_content)}</p></div>` : ''}</div>`; }).join('')}</section>
     <section class="pd-sec two" id="seller"><div><h3>판매자 정보</h3><table class="tb kv">
       ${[['상호', seller.seller_name], ['대표자', seller.ceo_name], ['사업자등록번호', bizNo], ['통신판매업 신고번호', seller.mail_order_no], ['사업장 소재지', `${seller.biz_address1} ${seller.biz_address2 || ''}`], ['고객센터', `${seller.cs_phone} · ${seller.cs_email}`]].map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div>
       <div><h3>배송 · 교환/반품</h3><table class="tb kv">
       ${[['배송비', `${won(pol.base_shipping_fee)}원 (${won(pol.free_shipping_min_amount)}원 이상 무료)`], ['지역 추가 배송비', `제주 ${won(pol.jeju_extra_fee)}원 · 도서산간 ${won(pol.remote_extra_fee)}원 (무료 배송이어도 부과)`], ['반품 배송비', `${won(pol.return_shipping_fee)}원 (편도, 단순 변심)`], ['교환 배송비', `${won(pol.exchange_shipping_fee)}원 (왕복, 같은 상품 다른 옵션만)`], ['반품 주소', `(${pol.return_zipcode}) ${pol.return_address1} ${pol.return_address2 || ''}`]].map(([k, v]) => `<tr><th>${k}</th><td>${esc(v)}</td></tr>`).join('')}</table></div></section>
-  </div>`, ['product', 'product_stat', 'product_detail', 'product_color', 'product_size', 'product_option', 'product_option_stock', 'product_image', 'product_size_measure', 'product_measure_item', 'product_material', 'product_care', 'product_std_care', 'product_notice', 'product_review', 'product_review_reply', 'brand', 'seller', 'brand_shipping_policy'], css);
+  </div>`, ['product', 'product_stat', 'product_detail', 'product_color', 'product_size', 'product_option', 'product_option_stock', 'product_image', 'product_size_measure', 'product_measure_item', 'product_material', 'product_care', 'product_std_care', 'product_notice', 'product_review', 'product_review_image', 'product_review_reply', 'member_body', 'brand', 'seller', 'brand_shipping_policy'], css);
 }
 
 // ---------- 주문 20261120000001 공통 ----------
@@ -876,6 +890,7 @@ small{font-size:12px;color:#888;font-weight:400}
 .rv-sum{display:flex;gap:60px;border-top:1px solid #111;border-bottom:1px solid #ddd;padding:24px 0;align-items:center}.rv-sum>div:first-child b{font-size:32px;display:block}.rv-sum>div:first-child span{color:#888;font-size:12px}
 .fit{flex:1;max-width:420px}.fit div{display:grid;grid-template-columns:64px 1fr 40px;gap:10px;align-items:center;font-size:12px;margin:4px 0}.fit i{height:6px;background:#eee;display:block}.fit em{display:block;height:6px;background:#111}
 .rv-flt{display:flex;gap:6px;margin-left:auto}
+.rv-simnote{display:none;font-size:12px;color:#666;padding:12px 0 0}.rv-bar{display:flex;justify-content:space-between;font-size:12px;color:#888;padding:14px 0;border-bottom:1px solid #eee}.rv-bar b{color:#111}.rv-c0,.rv-c1,.rv-c2,.rv-c3{display:none}.rv-none{display:none;padding:40px 0;text-align:center;color:#888;font-size:13px}.rv-ph{display:flex;gap:6px}
 .rv{border-bottom:1px solid #eee;padding:20px 0}.rv-h{font-size:12px;color:#888}.rv-h b{color:#111;letter-spacing:2px}.rv-body{font-size:12px;background:#f6f6f6;display:inline-block;padding:4px 10px;margin:8px 0}.rv-ph .im{width:120px;aspect-ratio:1;margin:6px 0}.rv p{margin-top:6px}.rv-f{font-size:12px;color:#555;margin-top:8px}.rv-f .helpful{border:1px solid #ddd;padding:3px 10px}
 .reply{background:#f6f6f6;padding:12px 16px;margin-top:10px;font-size:13px}.reply p{margin-top:4px}
 /* 장바구니·주문 */
