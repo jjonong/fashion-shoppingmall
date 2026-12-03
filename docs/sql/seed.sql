@@ -12,7 +12,7 @@ INSERT INTO member_grade (grade_code, grade_name, grade_level, min_score, point_
   ('GOLD', 'GOLD', 3, 600000, 1.5, '스타일을 아는 사람', 'Y', 'A:admin01', 'A:admin01'),
   ('BLACK', 'BLACK', 4, 1500000, 2, '가장 먼저 만나는 컬렉션', 'Y', 'A:admin01', 'A:admin01');
 
--- 회원 (10행)
+-- 회원 (20행)
 INSERT INTO member_account (member_id, password_hash, member_name, nickname, email, phone_enc, phone_hash, birth_date, gender, profile_image_url, ci_hash, join_channel, verified_at, email_verified_at, grade_code, status, suspended_until, withdrawn_at, created_by, updated_by, created_at, updated_at) VALUES
   ('jiwoo01', '$2b$10$J1wooExampleHashOnlyForSeedData0000000000000000000000', '김지우', '지우의옷장', 'jiwoo01@example.com', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', '1996-04-12', 'F', 'https://cdn.example.com/profile/jiwoo01.jpg', 'hmac-ci-jiwoo01', 'PC_WEB', '2026-03-02 10:00:00', '2026-03-02 10:05:00', 'BLUE', 'ACTIVE', DEFAULT, DEFAULT, 'jiwoo01', 'jiwoo01', '2026-03-02 10:00:00', '2026-03-02 10:05:00'),
   ('minseo22', '$2b$10$minseo22ExampleHashOnlyForSeed00000000000000000000000', '이민서', '민서', 'minseo22@example.com', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', '2001-09-30', 'F', DEFAULT, 'hmac-ci-minseo22', 'APP_IOS', '2026-06-15 21:10:00', '2026-06-15 21:15:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'minseo22', 'minseo22', '2026-06-15 21:10:00', '2026-06-15 21:15:00'),
@@ -23,9 +23,19 @@ INSERT INTO member_account (member_id, password_hash, member_name, nickname, ema
   ('haeun21', '$2b$10$haeun21ExampleHashOnlyForSeed000000000000000000000000', '최하은', '하은의하루', 'haeun21@example.com', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', '2002-03-09', 'F', DEFAULT, 'hmac-ci-haeun21', 'APP_IOS', '2026-08-19 22:05:00', '2026-08-19 22:10:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'haeun21', 'haeun21', '2026-08-19 22:05:00', '2026-08-19 22:10:00'),
   ('doha90', '$2b$10$doha90ExampleHashOnlyForSeed0000000000000000000000000', '윤도하', '도하', 'doha90@example.com', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', '1990-08-30', 'F', DEFAULT, 'hmac-ci-doha90', 'PC_WEB', '2026-03-01 11:00:00', '2026-03-01 11:05:00', 'BLACK', 'ACTIVE', DEFAULT, DEFAULT, 'doha90', 'doha90', '2026-03-01 11:00:00', '2026-03-01 11:05:00'),
   ('minjae5', '$2b$10$minjae5ExampleHashOnlyForSeed000000000000000000000000', '이민재', '민재', 'minjae5@example.com', 'ENC(AES256:minjae5-phone)', 'hmac-phone-minjae5', '1997-05-17', 'M', DEFAULT, 'hmac-ci-minjae5', 'APP_IOS', '2026-05-23 18:40:00', '2026-05-23 18:45:00', 'GREEN', 'SUSPENDED', '2026-12-15 00:00:00', DEFAULT, 'minjae5', 'A:admin01', '2026-05-23 18:40:00', '2026-05-23 18:45:00'),
-  ('sumin03', '$2b$10$sumin03ExampleHashOnlyForSeed000000000000000000000000', '한수민', '수민', 'sumin03@example.com', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', '2003-12-01', 'F', DEFAULT, 'hmac-ci-sumin03', 'MOBILE_WEB', '2026-10-28 15:00:00', '2026-10-28 15:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'sumin03', 'sumin03', '2026-10-28 15:00:00', '2026-10-28 15:05:00');
+  ('sumin03', '$2b$10$sumin03ExampleHashOnlyForSeed000000000000000000000000', '한수민', '수민', 'sumin03@example.com', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', '2003-12-01', 'F', DEFAULT, 'hmac-ci-sumin03', 'MOBILE_WEB', '2026-10-28 15:00:00', '2026-10-28 15:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'sumin03', 'sumin03', '2026-10-28 15:00:00', '2026-10-28 15:05:00'),
+  ('yuna95', '$2b$10$yuna95ExampleHashOnlyForSeed0000000000000000000000000', '박유나', '유나데일리', 'yuna95@example.com', 'ENC(AES256:yuna95-phone)', 'hmac-phone-yuna95', '1995-05-14', 'F', DEFAULT, 'hmac-ci-yuna95', 'APP_IOS', '2026-09-03 21:30:00', '2026-09-03 21:35:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'yuna95', 'yuna95', '2026-09-03 21:30:00', '2026-09-03 21:35:00'),
+  ('chaewon2', '$2b$10$chaewon2ExampleHashOnlyForSeed00000000000000000000000', '정채원', '채원', 'chaewon2@example.com', 'ENC(AES256:chaewon2-phone)', 'hmac-phone-chaewon2', '1998-01-22', 'F', DEFAULT, 'hmac-ci-chaewon2', 'PC_WEB', '2026-09-10 12:00:00', '2026-09-10 12:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'chaewon2', 'chaewon2', '2026-09-10 12:00:00', '2026-09-10 12:05:00'),
+  ('seoyeon11', '$2b$10$seoyeon11ExampleHashOnlyForSeed0000000000000000000000', '오서연', '서연룩북', 'seoyeon11@example.com', 'ENC(AES256:seoyeon11-phone)', 'hmac-phone-seoyeon11', '1997-11-11', 'F', DEFAULT, 'hmac-ci-seoyeon11', 'MOBILE_WEB', '2026-09-18 09:00:00', '2026-09-18 09:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'seoyeon11', 'seoyeon11', '2026-09-18 09:00:00', '2026-09-18 09:05:00'),
+  ('jiaa7', '$2b$10$jiaa7ExampleHashOnlyForSeed00000000000000000000000000', '강지아', '지아', 'jiaa7@example.com', 'ENC(AES256:jiaa7-phone)', 'hmac-phone-jiaa7', '1993-07-07', 'F', DEFAULT, 'hmac-ci-jiaa7', 'APP_ANDROID', '2026-09-25 19:40:00', '2026-09-25 19:45:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'jiaa7', 'jiaa7', '2026-09-25 19:40:00', '2026-09-25 19:45:00'),
+  ('hanbyul3', '$2b$10$hanbyul3ExampleHashOnlyForSeed00000000000000000000000', '이한별', '한별', 'hanbyul3@example.com', 'ENC(AES256:hanbyul3-phone)', 'hmac-phone-hanbyul3', '2000-03-03', 'F', DEFAULT, 'hmac-ci-hanbyul3', 'APP_IOS', '2026-10-02 23:10:00', '2026-10-02 23:15:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'hanbyul3', 'hanbyul3', '2026-10-02 23:10:00', '2026-10-02 23:15:00'),
+  ('eunji88', '$2b$10$eunji88ExampleHashOnlyForSeed000000000000000000000000', '문은지', '은지클로젯', 'eunji88@example.com', 'ENC(AES256:eunji88-phone)', 'hmac-phone-eunji88', '1988-08-08', 'F', DEFAULT, 'hmac-ci-eunji88', 'PC_WEB', '2026-10-05 14:20:00', '2026-10-05 14:25:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'eunji88', 'eunji88', '2026-10-05 14:20:00', '2026-10-05 14:25:00'),
+  ('somin12', '$2b$10$somin12ExampleHashOnlyForSeed000000000000000000000000', '백소민', '소민', 'somin12@example.com', 'ENC(AES256:somin12-phone)', 'hmac-phone-somin12', '1996-12-12', 'F', DEFAULT, 'hmac-ci-somin12', 'MOBILE_WEB', '2026-10-12 10:05:00', '2026-10-12 10:10:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'somin12', 'somin12', '2026-10-12 10:05:00', '2026-10-12 10:10:00'),
+  ('nari4', '$2b$10$nari4ExampleHashOnlyForSeed00000000000000000000000000', '신나리', '나리', 'nari4@example.com', 'ENC(AES256:nari4-phone)', 'hmac-phone-nari4', '1991-04-04', 'F', DEFAULT, 'hmac-ci-nari4', 'APP_ANDROID', '2026-10-19 08:30:00', '2026-10-19 08:35:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'nari4', 'nari4', '2026-10-19 08:30:00', '2026-10-19 08:35:00'),
+  ('dahye9', '$2b$10$dahye9ExampleHashOnlyForSeed0000000000000000000000000', '임다혜', '다혜', 'dahye9@example.com', 'ENC(AES256:dahye9-phone)', 'hmac-phone-dahye9', '1999-09-09', 'F', DEFAULT, 'hmac-ci-dahye9', 'APP_IOS', '2026-10-24 20:00:00', '2026-10-24 20:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'dahye9', 'dahye9', '2026-10-24 20:00:00', '2026-10-24 20:05:00'),
+  ('hyerim6', '$2b$10$hyerim6ExampleHashOnlyForSeed000000000000000000000000', '조혜림', '혜림', 'hyerim6@example.com', 'ENC(AES256:hyerim6-phone)', 'hmac-phone-hyerim6', '1994-06-06', 'F', DEFAULT, 'hmac-ci-hyerim6', 'PC_WEB', '2026-10-30 18:00:00', '2026-10-30 18:05:00', 'GREEN', 'ACTIVE', DEFAULT, DEFAULT, 'hyerim6', 'hyerim6', '2026-10-30 18:00:00', '2026-10-30 18:05:00');
 
--- 회원 로그인 상태 (9행)
+-- 회원 로그인 상태 (19행)
 INSERT INTO member_login (member_id, last_login_at, login_fail_count, locked_until, created_by, updated_by) VALUES
   ('jiwoo01', '2026-11-30 09:12:00', 0, DEFAULT, 'jiwoo01', 'jiwoo01'),
   ('minseo22', '2026-11-29 22:40:00', 0, DEFAULT, 'minseo22', 'minseo22'),
@@ -35,9 +45,19 @@ INSERT INTO member_login (member_id, last_login_at, login_fail_count, locked_unt
   ('haeun21', '2026-11-29 21:00:00', 2, DEFAULT, 'haeun21', 'haeun21'),
   ('doha90', '2026-11-29 21:00:00', 0, DEFAULT, 'doha90', 'doha90'),
   ('minjae5', '2026-11-26 21:05:00', 0, DEFAULT, 'minjae5', 'minjae5'),
-  ('sumin03', '2026-11-29 21:00:00', 5, '2026-11-30 21:35:00', 'sumin03', 'sumin03');
+  ('sumin03', '2026-11-29 21:00:00', 5, '2026-11-30 21:35:00', 'sumin03', 'sumin03'),
+  ('yuna95', '2026-11-16 11:50:00', 0, DEFAULT, 'yuna95', 'yuna95'),
+  ('chaewon2', '2026-11-14 18:50:00', 0, DEFAULT, 'chaewon2', 'chaewon2'),
+  ('seoyeon11', '2026-11-20 09:50:00', 0, DEFAULT, 'seoyeon11', 'seoyeon11'),
+  ('jiaa7', '2026-11-24 19:25:00', 0, DEFAULT, 'jiaa7', 'jiaa7'),
+  ('hanbyul3', '2026-11-19 11:50:00', 0, DEFAULT, 'hanbyul3', 'hanbyul3'),
+  ('eunji88', '2026-11-15 10:30:00', 0, DEFAULT, 'eunji88', 'eunji88'),
+  ('somin12', '2026-12-01 12:50:00', 0, DEFAULT, 'somin12', 'somin12'),
+  ('nari4', '2026-12-02 19:50:00', 0, DEFAULT, 'nari4', 'nari4'),
+  ('dahye9', '2026-11-24 19:50:00', 0, DEFAULT, 'dahye9', 'dahye9'),
+  ('hyerim6', '2026-11-29 20:00:00', 0, DEFAULT, 'hyerim6', 'hyerim6');
 
--- 회원 체형 (7행)
+-- 회원 체형 (17행)
 INSERT INTO member_body (member_id, height_cm, weight_kg, top_size, bottom_size, shoe_size_mm, is_review_public, created_by, updated_by) VALUES
   ('jiwoo01', 165, 52, 'S', '26', 240, 'Y', 'jiwoo01', 'jiwoo01'),
   ('minseo22', 160, DEFAULT, 'M', DEFAULT, 235, 'N', 'minseo22', 'minseo22'),
@@ -45,7 +65,17 @@ INSERT INTO member_body (member_id, height_cm, weight_kg, top_size, bottom_size,
   ('yerink', 162, 48, 'S', '25', 230, 'N', 'yerink', 'yerink'),
   ('seojun7', 181, 75, 'XL', '34', 275, 'Y', 'seojun7', 'seojun7'),
   ('haeun21', 158, DEFAULT, 'S', '26', 235, 'N', 'haeun21', 'haeun21'),
-  ('doha90', 168, 55, 'M', '27', 240, 'Y', 'doha90', 'doha90');
+  ('doha90', 168, 55, 'M', '27', 240, 'Y', 'doha90', 'doha90'),
+  ('yuna95', 164, 51, 'S', '26', 240, 'Y', 'yuna95', 'yuna95'),
+  ('chaewon2', 167, 54, 'S', '27', 245, 'Y', 'chaewon2', 'chaewon2'),
+  ('seoyeon11', 163, 50, 'S', '25', 235, 'N', 'seoyeon11', 'seoyeon11'),
+  ('jiaa7', 170, 58, 'M', '28', 250, 'Y', 'jiaa7', 'jiaa7'),
+  ('hanbyul3', 158, 47, 'XS', '24', 230, 'Y', 'hanbyul3', 'hanbyul3'),
+  ('eunji88', 166, 53, 'S', '26', 240, 'Y', 'eunji88', 'eunji88'),
+  ('somin12', 172, 60, 'M', '28', 250, 'Y', 'somin12', 'somin12'),
+  ('nari4', 160, 55, 'M', '27', 235, 'Y', 'nari4', 'nari4'),
+  ('dahye9', 162, 52, 'S', '26', 235, 'Y', 'dahye9', 'dahye9'),
+  ('hyerim6', 175, 63, 'L', '29', 255, 'Y', 'hyerim6', 'hyerim6');
 
 -- 회원 환불 계좌 (1행)
 INSERT INTO member_refund_account (member_id, bank_code, account_no_enc, account_holder, holder_verified_at, created_by, updated_by) VALUES
@@ -63,7 +93,7 @@ INSERT INTO member_social_account (member_id, provider, provider_user_id, provid
   ('doha90', 'GOOGLE', 'google-4d1615ce32', 'doha90@example.com', 'ENC(AES256:google-refresh-token)', 'doha90', 'doha90'),
   ('minjae5', 'APPLE', 'apple-19b54ef810', 'minjae5@example.com', 'ENC(AES256:apple-refresh-token)', 'minjae5', 'minjae5');
 
--- 배송지 (10행)
+-- 배송지 (20행)
 INSERT INTO member_address (member_id, address_no, address_name, recipient_name, recipient_phone_enc, zipcode, address1, address2, is_default, delivery_request, created_by, updated_by) VALUES
   ('jiwoo01', 1, '집', '김지우', 'ENC(AES256:jiwoo01-phone)', '04779', '서울 성동구 왕십리로 50', '101동 1203호', 'Y', '문 앞에 놓아 주세요', 'jiwoo01', 'jiwoo01'),
   ('jiwoo01', 2, '회사', '김지우', 'ENC(AES256:jiwoo01-phone)', '06236', '서울 강남구 테헤란로 152', '12층', 'N', '경비실에 맡겨 주세요', 'jiwoo01', 'jiwoo01'),
@@ -74,7 +104,17 @@ INSERT INTO member_address (member_id, address_no, address_name, recipient_name,
   ('haeun21', 1, '집', '최하은', 'ENC(AES256:haeun21-phone)', '61945', '광주 서구 상무중앙로 110', '305호', 'Y', DEFAULT, 'haeun21', 'haeun21'),
   ('doha90', 1, '집', '윤도하', 'ENC(AES256:doha90-phone)', '04524', '서울 중구 세종대로 110', '2001호', 'Y', DEFAULT, 'doha90', 'doha90'),
   ('minjae5', 1, '집', '이민재', 'ENC(AES256:minjae5-phone)', '42071', '대구 수성구 동대구로 330', '903호', 'Y', DEFAULT, 'minjae5', 'minjae5'),
-  ('sumin03', 1, '집', '한수민', 'ENC(AES256:sumin03-phone)', '03187', '서울 종로구 종로 51', '17층', 'Y', DEFAULT, 'sumin03', 'sumin03');
+  ('sumin03', 1, '집', '한수민', 'ENC(AES256:sumin03-phone)', '03187', '서울 종로구 종로 51', '17층', 'Y', DEFAULT, 'sumin03', 'sumin03'),
+  ('yuna95', 1, '집', '박유나', 'ENC(AES256:yuna95-phone)', '06035', '서울 강남구 가로수길 21', '3층', 'Y', '문 앞에 놓아 주세요', 'yuna95', 'yuna95'),
+  ('chaewon2', 1, '집', '정채원', 'ENC(AES256:chaewon2-phone)', '04043', '서울 마포구 양화로 45', '502호', 'Y', DEFAULT, 'chaewon2', 'chaewon2'),
+  ('seoyeon11', 1, '집', '오서연', 'ENC(AES256:seoyeon11-phone)', '48058', '부산 해운대구 센텀중앙로 79', '1801호', 'Y', '경비실에 맡겨 주세요', 'seoyeon11', 'seoyeon11'),
+  ('jiaa7', 1, '집', '강지아', 'ENC(AES256:jiaa7-phone)', '34126', '대전 유성구 대학로 99', '204동 1102호', 'Y', DEFAULT, 'jiaa7', 'jiaa7'),
+  ('hanbyul3', 1, '집', '이한별', 'ENC(AES256:hanbyul3-phone)', '16514', '경기 수원시 영통구 광교중앙로 140', 'A동 905호', 'Y', DEFAULT, 'hanbyul3', 'hanbyul3'),
+  ('eunji88', 1, '집', '문은지', 'ENC(AES256:eunji88-phone)', '06164', '서울 강남구 영동대로 513', '7층', 'Y', '부재 시 경비실에 맡겨 주세요', 'eunji88', 'eunji88'),
+  ('somin12', 1, '집', '백소민', 'ENC(AES256:somin12-phone)', '61475', '광주 동구 금남로 245', '1203호', 'Y', DEFAULT, 'somin12', 'somin12'),
+  ('nari4', 1, '집', '신나리', 'ENC(AES256:nari4-phone)', '41940', '대구 중구 동성로 30', '4층', 'Y', DEFAULT, 'nari4', 'nari4'),
+  ('dahye9', 1, '집', '임다혜', 'ENC(AES256:dahye9-phone)', '13494', '경기 성남시 분당구 정자일로 95', '1501호', 'Y', DEFAULT, 'dahye9', 'dahye9'),
+  ('hyerim6', 1, '집', '조혜림', 'ENC(AES256:hyerim6-phone)', '07327', '서울 영등포구 여의대로 108', '3201호', 'Y', DEFAULT, 'hyerim6', 'hyerim6');
 
 -- 스타일 (6행)
 INSERT INTO style (style_code, style_name, image_url, sort_order, created_by, updated_by) VALUES
@@ -85,7 +125,7 @@ INSERT INTO style (style_code, style_name, image_url, sort_order, created_by, up
   ('FEMININE', '페미닌', 'https://cdn.example.com/style/feminine.jpg', 5, 'A:admin01', 'A:admin01'),
   ('SPORTY', '스포티', 'https://cdn.example.com/style/sporty.jpg', 6, 'A:admin01', 'A:admin01');
 
--- 회원 선호 스타일 (14행)
+-- 회원 선호 스타일 (26행)
 INSERT INTO member_style (member_id, style_code, created_by, updated_by) VALUES
   ('jiwoo01', 'MINIMAL', 'jiwoo01', 'jiwoo01'),
   ('jiwoo01', 'CLASSIC', 'jiwoo01', 'jiwoo01'),
@@ -100,7 +140,19 @@ INSERT INTO member_style (member_id, style_code, created_by, updated_by) VALUES
   ('doha90', 'CLASSIC', 'doha90', 'doha90'),
   ('doha90', 'FEMININE', 'doha90', 'doha90'),
   ('minjae5', 'SPORTY', 'minjae5', 'minjae5'),
-  ('sumin03', 'STREET', 'sumin03', 'sumin03');
+  ('sumin03', 'STREET', 'sumin03', 'sumin03'),
+  ('yuna95', 'MINIMAL', 'yuna95', 'yuna95'),
+  ('chaewon2', 'CLASSIC', 'chaewon2', 'chaewon2'),
+  ('seoyeon11', 'FEMININE', 'seoyeon11', 'seoyeon11'),
+  ('seoyeon11', 'MINIMAL', 'seoyeon11', 'seoyeon11'),
+  ('jiaa7', 'CLASSIC', 'jiaa7', 'jiaa7'),
+  ('hanbyul3', 'CASUAL', 'hanbyul3', 'hanbyul3'),
+  ('eunji88', 'MINIMAL', 'eunji88', 'eunji88'),
+  ('eunji88', 'CLASSIC', 'eunji88', 'eunji88'),
+  ('somin12', 'STREET', 'somin12', 'somin12'),
+  ('nari4', 'CASUAL', 'nari4', 'nari4'),
+  ('dahye9', 'FEMININE', 'dahye9', 'dahye9'),
+  ('hyerim6', 'MINIMAL', 'hyerim6', 'hyerim6');
 
 -- 회원 등급 혜택 (10행)
 INSERT INTO member_grade_benefit (grade_code, benefit_no, benefit_type, title, description, sort_order, created_by, updated_by) VALUES
@@ -115,7 +167,7 @@ INSERT INTO member_grade_benefit (grade_code, benefit_no, benefit_type, title, d
   ('BLACK', 3, 'EXCHANGE', '무료 교환 무제한', DEFAULT, 3, 'A:admin01', 'A:admin01'),
   ('BLACK', 4, 'CS', '전담 고객센터', DEFAULT, 4, 'A:admin01', 'A:admin01');
 
--- 회원 등급 이력 (14행)
+-- 회원 등급 이력 (24행)
 INSERT INTO member_grade_history (member_id, history_no, prev_grade_code, grade_code, change_type, purchase_score, activity_score, total_score, score_from, score_to, applied_at, created_by, updated_by) VALUES
   ('jiwoo01', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-03-02 10:00:00', 'SYSTEM', 'SYSTEM'),
   ('jiwoo01', 2, 'GREEN', 'BLUE', 'MONTHLY', 236000, 14000, 250000, '2026-05-01', '2026-10-31', '2026-11-01 00:00:00', 'SYSTEM', 'SYSTEM'),
@@ -130,9 +182,19 @@ INSERT INTO member_grade_history (member_id, history_no, prev_grade_code, grade_
   ('doha90', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-03-01 11:00:00', 'SYSTEM', 'SYSTEM'),
   ('doha90', 2, 'GREEN', 'BLACK', 'MONTHLY', 1660000, 20000, 1680000, '2026-05-01', '2026-10-31', '2026-11-01 00:00:00', 'SYSTEM', 'SYSTEM'),
   ('minjae5', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-05-23 18:40:00', 'SYSTEM', 'SYSTEM'),
-  ('sumin03', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-28 15:00:00', 'SYSTEM', 'SYSTEM');
+  ('sumin03', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-28 15:00:00', 'SYSTEM', 'SYSTEM'),
+  ('yuna95', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-09-03 21:30:00', 'SYSTEM', 'SYSTEM'),
+  ('chaewon2', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-09-10 12:00:00', 'SYSTEM', 'SYSTEM'),
+  ('seoyeon11', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-09-18 09:00:00', 'SYSTEM', 'SYSTEM'),
+  ('jiaa7', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-09-25 19:40:00', 'SYSTEM', 'SYSTEM'),
+  ('hanbyul3', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-02 23:10:00', 'SYSTEM', 'SYSTEM'),
+  ('eunji88', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-05 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('somin12', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-12 10:05:00', 'SYSTEM', 'SYSTEM'),
+  ('nari4', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-19 08:30:00', 'SYSTEM', 'SYSTEM'),
+  ('dahye9', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-24 20:00:00', 'SYSTEM', 'SYSTEM'),
+  ('hyerim6', 1, DEFAULT, 'GREEN', 'JOIN', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-10-30 18:00:00', 'SYSTEM', 'SYSTEM');
 
--- 회원 상태 이력 (12행)
+-- 회원 상태 이력 (22행)
 INSERT INTO member_status_history (member_id, history_no, prev_status, status, suspended_until, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
   ('jiwoo01', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'jiwoo01', 'jiwoo01', '2026-03-02 10:00:00', '2026-03-02 10:00:00'),
   ('minseo22', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'minseo22', 'minseo22', '2026-06-15 21:10:00', '2026-06-15 21:10:00'),
@@ -145,9 +207,19 @@ INSERT INTO member_status_history (member_id, history_no, prev_status, status, s
   ('doha90', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'doha90', 'doha90', '2026-03-01 11:00:00', '2026-03-01 11:00:00'),
   ('minjae5', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'minjae5', 'minjae5', '2026-05-23 18:40:00', '2026-05-23 18:40:00'),
   ('minjae5', 2, 'ACTIVE', 'SUSPENDED', '2026-12-15 00:00:00', 'ADMIN', '리뷰 도배(같은 문장 반복 작성) 신고 누적', 'A:admin01', 'A:admin01', '2026-11-15 10:00:00', '2026-11-15 10:00:00'),
-  ('sumin03', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'sumin03', 'sumin03', '2026-10-28 15:00:00', '2026-10-28 15:00:00');
+  ('sumin03', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'sumin03', 'sumin03', '2026-10-28 15:00:00', '2026-10-28 15:00:00'),
+  ('yuna95', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'yuna95', 'yuna95', '2026-09-03 21:30:00', '2026-09-03 21:30:00'),
+  ('chaewon2', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'chaewon2', 'chaewon2', '2026-09-10 12:00:00', '2026-09-10 12:00:00'),
+  ('seoyeon11', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'seoyeon11', 'seoyeon11', '2026-09-18 09:00:00', '2026-09-18 09:00:00'),
+  ('jiaa7', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'jiaa7', 'jiaa7', '2026-09-25 19:40:00', '2026-09-25 19:40:00'),
+  ('hanbyul3', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'hanbyul3', 'hanbyul3', '2026-10-02 23:10:00', '2026-10-02 23:10:00'),
+  ('eunji88', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'eunji88', 'eunji88', '2026-10-05 14:20:00', '2026-10-05 14:20:00'),
+  ('somin12', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'somin12', 'somin12', '2026-10-12 10:05:00', '2026-10-12 10:05:00'),
+  ('nari4', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'nari4', 'nari4', '2026-10-19 08:30:00', '2026-10-19 08:30:00'),
+  ('dahye9', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'dahye9', 'dahye9', '2026-10-24 20:00:00', '2026-10-24 20:00:00'),
+  ('hyerim6', 1, DEFAULT, 'ACTIVE', DEFAULT, 'CUSTOMER', '회원 가입', 'hyerim6', 'hyerim6', '2026-10-30 18:00:00', '2026-10-30 18:00:00');
 
--- 로그인 기록 (17행)
+-- 로그인 기록 (27행)
 INSERT INTO member_login_history (member_id, login_no, login_method, login_result_type, login_channel, ip_address, user_agent, created_by, updated_by, created_at, updated_at) VALUES
   ('jiwoo01', 1, 'PASSWORD', 'WRONG_PASSWORD', 'PC_WEB', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'jiwoo01', 'jiwoo01', '2026-11-30 09:11:30', '2026-11-30 09:11:30'),
   ('jiwoo01', 2, 'PASSWORD', 'SUCCESS', 'PC_WEB', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'jiwoo01', 'jiwoo01', '2026-11-30 09:12:00', '2026-11-30 09:12:00'),
@@ -165,7 +237,17 @@ INSERT INTO member_login_history (member_id, login_no, login_method, login_resul
   ('sumin03', 3, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', 'sumin03', 'sumin03', '2026-11-30 21:02:00', '2026-11-30 21:02:00'),
   ('sumin03', 4, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', 'sumin03', 'sumin03', '2026-11-30 21:03:00', '2026-11-30 21:03:00'),
   ('sumin03', 5, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', 'sumin03', 'sumin03', '2026-11-30 21:04:00', '2026-11-30 21:04:00'),
-  ('sumin03', 6, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', 'sumin03', 'sumin03', '2026-11-30 21:05:00', '2026-11-30 21:05:00');
+  ('sumin03', 6, 'PASSWORD', 'WRONG_PASSWORD', 'MOBILE_WEB', '198.51.100.46', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', 'sumin03', 'sumin03', '2026-11-30 21:05:00', '2026-11-30 21:05:00'),
+  ('yuna95', 1, 'PASSWORD', 'SUCCESS', 'APP_IOS', '198.51.100.81', 'FashionMall/1.4.0 (iPhone; iOS 18.1)', 'yuna95', 'yuna95', '2026-11-16 11:50:00', '2026-11-16 11:50:00'),
+  ('chaewon2', 1, 'PASSWORD', 'SUCCESS', 'PC_WEB', '198.51.100.82', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'chaewon2', 'chaewon2', '2026-11-14 18:50:00', '2026-11-14 18:50:00'),
+  ('seoyeon11', 1, 'PASSWORD', 'SUCCESS', 'MOBILE_WEB', '198.51.100.83', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', 'seoyeon11', 'seoyeon11', '2026-11-20 09:50:00', '2026-11-20 09:50:00'),
+  ('jiaa7', 1, 'PASSWORD', 'SUCCESS', 'APP_ANDROID', '198.51.100.84', 'FashionMall/1.4.0 (Android 15; SM-S928N)', 'jiaa7', 'jiaa7', '2026-11-24 19:25:00', '2026-11-24 19:25:00'),
+  ('hanbyul3', 1, 'PASSWORD', 'SUCCESS', 'APP_IOS', '198.51.100.85', 'FashionMall/1.4.0 (iPhone; iOS 18.1)', 'hanbyul3', 'hanbyul3', '2026-11-19 11:50:00', '2026-11-19 11:50:00'),
+  ('eunji88', 1, 'PASSWORD', 'SUCCESS', 'PC_WEB', '198.51.100.86', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'eunji88', 'eunji88', '2026-11-15 10:30:00', '2026-11-15 10:30:00'),
+  ('somin12', 1, 'PASSWORD', 'SUCCESS', 'MOBILE_WEB', '198.51.100.87', 'Mozilla/5.0 (Linux; Android 15) Mobile Safari/537.36', 'somin12', 'somin12', '2026-12-01 12:50:00', '2026-12-01 12:50:00'),
+  ('nari4', 1, 'PASSWORD', 'SUCCESS', 'APP_ANDROID', '198.51.100.88', 'FashionMall/1.4.0 (Android 15; SM-S928N)', 'nari4', 'nari4', '2026-12-02 19:50:00', '2026-12-02 19:50:00'),
+  ('dahye9', 1, 'PASSWORD', 'SUCCESS', 'APP_IOS', '198.51.100.89', 'FashionMall/1.4.0 (iPhone; iOS 18.1)', 'dahye9', 'dahye9', '2026-11-24 19:50:00', '2026-11-24 19:50:00'),
+  ('hyerim6', 1, 'PASSWORD', 'SUCCESS', 'PC_WEB', '198.51.100.90', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'hyerim6', 'hyerim6', '2026-11-29 20:00:00', '2026-11-29 20:00:00');
 
 -- 회원 세션 (8행)
 INSERT INTO member_session (member_id, session_no, refresh_token_hash, login_channel, device_name, ip_address, last_used_at, expires_at, created_by, updated_by) VALUES
@@ -197,7 +279,7 @@ INSERT INTO terms (terms_type, version, terms_name, agree_point_type, is_require
   ('ORDER_SELLER_PRIVACY', 1, '판매자 개인정보 제공 동의', 'ORDER', 'Y', '<p>제공받는 자: 주문 상품의 브랜드 ...</p>', DEFAULT, '2026-03-01 00:00:00', 'A:admin01', 'A:admin01'),
   ('ORDER_GUEST_PRIVACY', 1, '비회원 개인정보 수집 동의', 'GUEST_ORDER', 'Y', '<p>비회원 주문을 위해 이름·연락처를 수집합니다.</p>', DEFAULT, '2026-03-01 00:00:00', 'A:admin01', 'A:admin01');
 
--- 회원 약관 동의 (31행)
+-- 회원 약관 동의 (65행)
 INSERT INTO member_terms_agreement (member_id, agreement_no, terms_type, version, is_agreed, ip_address, created_by, updated_by, created_at, updated_at) VALUES
   ('jiwoo01', 1, 'SERVICE', 1, 'Y', '203.0.113.10', 'jiwoo01', 'jiwoo01', '2026-03-02 10:00:00', '2026-03-02 10:00:00'),
   ('jiwoo01', 2, 'PRIVACY', 1, 'Y', '203.0.113.10', 'jiwoo01', 'jiwoo01', '2026-03-02 10:00:00', '2026-03-02 10:00:00'),
@@ -229,9 +311,43 @@ INSERT INTO member_terms_agreement (member_id, agreement_no, terms_type, version
   ('minjae5', 3, 'AGE_14', 1, 'Y', '198.51.100.45', 'minjae5', 'minjae5', '2026-05-23 18:40:00', '2026-05-23 18:40:00'),
   ('sumin03', 1, 'SERVICE', 1, 'Y', '198.51.100.46', 'sumin03', 'sumin03', '2026-10-28 15:00:00', '2026-10-28 15:00:00'),
   ('sumin03', 2, 'PRIVACY', 1, 'Y', '198.51.100.46', 'sumin03', 'sumin03', '2026-10-28 15:00:00', '2026-10-28 15:00:00'),
-  ('sumin03', 3, 'AGE_14', 1, 'Y', '198.51.100.46', 'sumin03', 'sumin03', '2026-10-28 15:00:00', '2026-10-28 15:00:00');
+  ('sumin03', 3, 'AGE_14', 1, 'Y', '198.51.100.46', 'sumin03', 'sumin03', '2026-10-28 15:00:00', '2026-10-28 15:00:00'),
+  ('yuna95', 1, 'SERVICE', 1, 'Y', '198.51.100.81', 'yuna95', 'yuna95', '2026-09-03 21:30:00', '2026-09-03 21:30:00'),
+  ('yuna95', 2, 'PRIVACY', 1, 'Y', '198.51.100.81', 'yuna95', 'yuna95', '2026-09-03 21:30:00', '2026-09-03 21:30:00'),
+  ('yuna95', 3, 'AGE_14', 1, 'Y', '198.51.100.81', 'yuna95', 'yuna95', '2026-09-03 21:30:00', '2026-09-03 21:30:00'),
+  ('yuna95', 4, 'MARKETING', 1, 'Y', '198.51.100.81', 'yuna95', 'yuna95', '2026-09-03 21:30:00', '2026-09-03 21:30:00'),
+  ('chaewon2', 1, 'SERVICE', 1, 'Y', '198.51.100.82', 'chaewon2', 'chaewon2', '2026-09-10 12:00:00', '2026-09-10 12:00:00'),
+  ('chaewon2', 2, 'PRIVACY', 1, 'Y', '198.51.100.82', 'chaewon2', 'chaewon2', '2026-09-10 12:00:00', '2026-09-10 12:00:00'),
+  ('chaewon2', 3, 'AGE_14', 1, 'Y', '198.51.100.82', 'chaewon2', 'chaewon2', '2026-09-10 12:00:00', '2026-09-10 12:00:00'),
+  ('seoyeon11', 1, 'SERVICE', 1, 'Y', '198.51.100.83', 'seoyeon11', 'seoyeon11', '2026-09-18 09:00:00', '2026-09-18 09:00:00'),
+  ('seoyeon11', 2, 'PRIVACY', 1, 'Y', '198.51.100.83', 'seoyeon11', 'seoyeon11', '2026-09-18 09:00:00', '2026-09-18 09:00:00'),
+  ('seoyeon11', 3, 'AGE_14', 1, 'Y', '198.51.100.83', 'seoyeon11', 'seoyeon11', '2026-09-18 09:00:00', '2026-09-18 09:00:00'),
+  ('jiaa7', 1, 'SERVICE', 1, 'Y', '198.51.100.84', 'jiaa7', 'jiaa7', '2026-09-25 19:40:00', '2026-09-25 19:40:00'),
+  ('jiaa7', 2, 'PRIVACY', 1, 'Y', '198.51.100.84', 'jiaa7', 'jiaa7', '2026-09-25 19:40:00', '2026-09-25 19:40:00'),
+  ('jiaa7', 3, 'AGE_14', 1, 'Y', '198.51.100.84', 'jiaa7', 'jiaa7', '2026-09-25 19:40:00', '2026-09-25 19:40:00'),
+  ('jiaa7', 4, 'MARKETING', 1, 'Y', '198.51.100.84', 'jiaa7', 'jiaa7', '2026-09-25 19:40:00', '2026-09-25 19:40:00'),
+  ('hanbyul3', 1, 'SERVICE', 1, 'Y', '198.51.100.85', 'hanbyul3', 'hanbyul3', '2026-10-02 23:10:00', '2026-10-02 23:10:00'),
+  ('hanbyul3', 2, 'PRIVACY', 1, 'Y', '198.51.100.85', 'hanbyul3', 'hanbyul3', '2026-10-02 23:10:00', '2026-10-02 23:10:00'),
+  ('hanbyul3', 3, 'AGE_14', 1, 'Y', '198.51.100.85', 'hanbyul3', 'hanbyul3', '2026-10-02 23:10:00', '2026-10-02 23:10:00'),
+  ('eunji88', 1, 'SERVICE', 1, 'Y', '198.51.100.86', 'eunji88', 'eunji88', '2026-10-05 14:20:00', '2026-10-05 14:20:00'),
+  ('eunji88', 2, 'PRIVACY', 1, 'Y', '198.51.100.86', 'eunji88', 'eunji88', '2026-10-05 14:20:00', '2026-10-05 14:20:00'),
+  ('eunji88', 3, 'AGE_14', 1, 'Y', '198.51.100.86', 'eunji88', 'eunji88', '2026-10-05 14:20:00', '2026-10-05 14:20:00'),
+  ('eunji88', 4, 'MARKETING', 1, 'Y', '198.51.100.86', 'eunji88', 'eunji88', '2026-10-05 14:20:00', '2026-10-05 14:20:00'),
+  ('somin12', 1, 'SERVICE', 1, 'Y', '198.51.100.87', 'somin12', 'somin12', '2026-10-12 10:05:00', '2026-10-12 10:05:00'),
+  ('somin12', 2, 'PRIVACY', 1, 'Y', '198.51.100.87', 'somin12', 'somin12', '2026-10-12 10:05:00', '2026-10-12 10:05:00'),
+  ('somin12', 3, 'AGE_14', 1, 'Y', '198.51.100.87', 'somin12', 'somin12', '2026-10-12 10:05:00', '2026-10-12 10:05:00'),
+  ('nari4', 1, 'SERVICE', 1, 'Y', '198.51.100.88', 'nari4', 'nari4', '2026-10-19 08:30:00', '2026-10-19 08:30:00'),
+  ('nari4', 2, 'PRIVACY', 1, 'Y', '198.51.100.88', 'nari4', 'nari4', '2026-10-19 08:30:00', '2026-10-19 08:30:00'),
+  ('nari4', 3, 'AGE_14', 1, 'Y', '198.51.100.88', 'nari4', 'nari4', '2026-10-19 08:30:00', '2026-10-19 08:30:00'),
+  ('dahye9', 1, 'SERVICE', 1, 'Y', '198.51.100.89', 'dahye9', 'dahye9', '2026-10-24 20:00:00', '2026-10-24 20:00:00'),
+  ('dahye9', 2, 'PRIVACY', 1, 'Y', '198.51.100.89', 'dahye9', 'dahye9', '2026-10-24 20:00:00', '2026-10-24 20:00:00'),
+  ('dahye9', 3, 'AGE_14', 1, 'Y', '198.51.100.89', 'dahye9', 'dahye9', '2026-10-24 20:00:00', '2026-10-24 20:00:00'),
+  ('hyerim6', 1, 'SERVICE', 1, 'Y', '198.51.100.90', 'hyerim6', 'hyerim6', '2026-10-30 18:00:00', '2026-10-30 18:00:00'),
+  ('hyerim6', 2, 'PRIVACY', 1, 'Y', '198.51.100.90', 'hyerim6', 'hyerim6', '2026-10-30 18:00:00', '2026-10-30 18:00:00'),
+  ('hyerim6', 3, 'AGE_14', 1, 'Y', '198.51.100.90', 'hyerim6', 'hyerim6', '2026-10-30 18:00:00', '2026-10-30 18:00:00'),
+  ('hyerim6', 4, 'MARKETING', 1, 'Y', '198.51.100.90', 'hyerim6', 'hyerim6', '2026-10-30 18:00:00', '2026-10-30 18:00:00');
 
--- 회원 알림 설정 (9행)
+-- 회원 알림 설정 (19행)
 INSERT INTO member_notification_setting (member_id, is_sms_marketing, is_email_marketing, is_push_marketing, is_night_push_marketing, marketing_agreed_at, is_like_alert, created_by, updated_by) VALUES
   ('jiwoo01', 'Y', 'Y', 'Y', 'N', '2026-03-02 10:00:00', 'Y', 'jiwoo01', 'jiwoo01'),
   ('minseo22', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'minseo22', 'minseo22'),
@@ -241,7 +357,17 @@ INSERT INTO member_notification_setting (member_id, is_sms_marketing, is_email_m
   ('haeun21', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'haeun21', 'haeun21'),
   ('doha90', 'Y', 'Y', 'Y', 'N', '2026-03-01 11:00:00', 'Y', 'doha90', 'doha90'),
   ('minjae5', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'minjae5', 'minjae5'),
-  ('sumin03', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'sumin03', 'sumin03');
+  ('sumin03', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'sumin03', 'sumin03'),
+  ('yuna95', 'Y', 'Y', 'Y', 'N', '2026-09-03 21:30:00', 'Y', 'yuna95', 'yuna95'),
+  ('chaewon2', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'chaewon2', 'chaewon2'),
+  ('seoyeon11', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'seoyeon11', 'seoyeon11'),
+  ('jiaa7', 'Y', 'Y', 'Y', 'N', '2026-09-25 19:40:00', 'Y', 'jiaa7', 'jiaa7'),
+  ('hanbyul3', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'hanbyul3', 'hanbyul3'),
+  ('eunji88', 'Y', 'Y', 'Y', 'N', '2026-10-05 14:20:00', 'Y', 'eunji88', 'eunji88'),
+  ('somin12', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'somin12', 'somin12'),
+  ('nari4', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'nari4', 'nari4'),
+  ('dahye9', 'N', 'N', 'N', 'N', DEFAULT, 'Y', 'dahye9', 'dahye9'),
+  ('hyerim6', 'Y', 'Y', 'Y', 'N', '2026-10-30 18:00:00', 'Y', 'hyerim6', 'hyerim6');
 
 -- 입점사 (4행)
 INSERT INTO seller (seller_id, seller_name, ceo_name, biz_reg_no, mail_order_no, tax_type, biz_zipcode, biz_address1, biz_address2, cs_phone, cs_email, contract_start_date, status, created_by, updated_by, created_at, updated_at) VALUES
@@ -323,7 +449,7 @@ INSERT INTO brand_user_brand (brand_user_id, brand_id, seller_id, created_by, up
   ('ss_admin', 'sora-studio', 'noon-company', 'B:an_admin', 'B:an_admin', '2026-08-30 11:05:00', '2026-08-30 11:05:00'),
   ('tl_admin', 'tread-lab', 'mono-works', 'B:ms_admin', 'B:ms_admin', '2026-09-20 11:05:00', '2026-09-20 11:05:00');
 
--- 주문 (15행)
+-- 주문 (25행)
 INSERT INTO orders (order_no, order_sheet_key, member_id, guest_password_hash, order_type, order_channel, orderer_name, orderer_phone_enc, orderer_phone_hash, orderer_email, orderer_verified_at, product_amount, discount_amount, point_amount, shipping_fee, pay_amount, status, paid_at, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', '6f1c2a9e-3b7d-4c11-9a52-0d8e4f7b2c10', 'jiwoo01', DEFAULT, 'NORMAL', 'PC_WEB', '김지우', 'ENC(AES256:jiwoo01-phone)', 'hmac-phone-jiwoo01', 'jiwoo01@example.com', DEFAULT, 666000, 10000, 3000, 0, 653000, 'PAID', '2026-11-20 14:02:00', 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:00', '2026-11-20 14:02:00'),
   ('20261125000001', 'a83d51f0-7e2c-4b9a-8d14-5c6f0e9b3a27', 'minseo22', DEFAULT, 'NORMAL', 'APP_IOS', '이민서', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', 'minseo22@example.com', DEFAULT, 219000, 0, 0, 0, 219000, 'PAID', '2026-11-25 18:30:00', 'minseo22', 'minseo22', '2026-11-25 09:30:00', '2026-11-25 18:30:00'),
@@ -339,7 +465,17 @@ INSERT INTO orders (order_no, order_sheet_key, member_id, guest_password_hash, o
   ('20261113000001', '01a6bc94-b545-4e28-a937-4e25e71f6bbc', 'minseo22', DEFAULT, 'NORMAL', 'APP_IOS', '이민서', 'ENC(AES256:minseo22-phone)', 'hmac-phone-minseo22', 'minseo22@example.com', DEFAULT, 239000, 0, 0, 3000, 242000, 'PAID', '2026-11-13 18:56:40', 'minseo22', 'minseo22', '2026-11-13 18:56:00', '2026-11-13 18:56:40'),
   ('20261117000001', '658e8f27-0e36-4636-ac2d-a3b56176cfbc', 'doha90', DEFAULT, 'NORMAL', 'PC_WEB', '윤도하', 'ENC(AES256:doha90-phone)', 'hmac-phone-doha90', 'doha90@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-17 19:03:40', 'doha90', 'doha90', '2026-11-17 19:03:00', '2026-11-17 19:03:40'),
   ('20261126000001', 'e63b6f2b-c294-4288-a1d9-a3dcd54c4d94', 'sumin03', DEFAULT, 'NORMAL', 'MOBILE_WEB', '한수민', 'ENC(AES256:sumin03-phone)', 'hmac-phone-sumin03', 'sumin03@example.com', DEFAULT, 318000, 0, 0, 0, 318000, 'PAID', '2026-11-26 10:10:40', 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:40'),
-  ('20261129000001', 'a0228054-687d-49e1-a90a-659390f34031', 'haeun21', DEFAULT, 'NORMAL', 'APP_IOS', '최하은', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', 'haeun21@example.com', DEFAULT, 159000, 0, 0, 0, 159000, 'PAID', '2026-11-29 11:17:40', 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:40');
+  ('20261129000001', 'a0228054-687d-49e1-a90a-659390f34031', 'haeun21', DEFAULT, 'NORMAL', 'APP_IOS', '최하은', 'ENC(AES256:haeun21-phone)', 'hmac-phone-haeun21', 'haeun21@example.com', DEFAULT, 159000, 0, 0, 0, 159000, 'PAID', '2026-11-29 11:17:40', 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:40'),
+  ('20261102000001', '497adc6a-8e1e-48e9-a107-70d195d6b790', 'yuna95', DEFAULT, 'NORMAL', 'APP_IOS', '박유나', 'ENC(AES256:yuna95-phone)', 'hmac-phone-yuna95', 'yuna95@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-02 20:15:40', 'yuna95', 'yuna95', '2026-11-02 20:15:00', '2026-11-02 20:15:40'),
+  ('20261104000002', '74c48400-e89c-4001-a52b-e766061a6061', 'chaewon2', DEFAULT, 'NORMAL', 'PC_WEB', '정채원', 'ENC(AES256:chaewon2-phone)', 'hmac-phone-chaewon2', 'chaewon2@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-04 12:30:40', 'chaewon2', 'chaewon2', '2026-11-04 12:30:00', '2026-11-04 12:30:40'),
+  ('20261106000001', '0828fd2d-35c4-4eda-af6b-fe7f18d4b69b', 'seoyeon11', DEFAULT, 'NORMAL', 'MOBILE_WEB', '오서연', 'ENC(AES256:seoyeon11-phone)', 'hmac-phone-seoyeon11', 'seoyeon11@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-06 09:40:40', 'seoyeon11', 'seoyeon11', '2026-11-06 09:40:00', '2026-11-06 09:40:40'),
+  ('20261108000002', 'baed2a8a-6724-48b1-ac79-ed2aafc396a7', 'hanbyul3', DEFAULT, 'NORMAL', 'APP_IOS', '이한별', 'ENC(AES256:hanbyul3-phone)', 'hmac-phone-hanbyul3', 'hanbyul3@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-08 15:20:40', 'hanbyul3', 'hanbyul3', '2026-11-08 15:20:00', '2026-11-08 15:20:40'),
+  ('20261111000001', 'b9352a61-c22c-495e-a754-d7a1895fbd15', 'eunji88', DEFAULT, 'NORMAL', 'PC_WEB', '문은지', 'ENC(AES256:eunji88-phone)', 'hmac-phone-eunji88', 'eunji88@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-11 11:11:40', 'eunji88', 'eunji88', '2026-11-11 11:11:00', '2026-11-11 11:11:40'),
+  ('20261113000002', 'cb808973-6290-4b11-a6f2-521ae08837b2', 'dahye9', DEFAULT, 'NORMAL', 'APP_IOS', '임다혜', 'ENC(AES256:dahye9-phone)', 'hmac-phone-dahye9', 'dahye9@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-13 08:50:40', 'dahye9', 'dahye9', '2026-11-13 08:50:00', '2026-11-13 08:50:40'),
+  ('20261118000001', '3c186294-ede2-477f-a332-8df85d527eb2', 'jiaa7', DEFAULT, 'NORMAL', 'APP_ANDROID', '강지아', 'ENC(AES256:jiaa7-phone)', 'hmac-phone-jiaa7', 'jiaa7@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-18 13:00:40', 'jiaa7', 'jiaa7', '2026-11-18 13:00:00', '2026-11-18 13:00:40'),
+  ('20261121000001', '54f938e3-4a8d-4ec3-a55a-5cacd96b1ce5', 'somin12', DEFAULT, 'NORMAL', 'MOBILE_WEB', '백소민', 'ENC(AES256:somin12-phone)', 'hmac-phone-somin12', 'somin12@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-21 10:00:40', 'somin12', 'somin12', '2026-11-21 10:00:00', '2026-11-21 10:00:40'),
+  ('20261122000001', '95b40100-dbd9-4312-ab96-333d58a78a7b', 'nari4', DEFAULT, 'NORMAL', 'APP_ANDROID', '신나리', 'ENC(AES256:nari4-phone)', 'hmac-phone-nari4', 'nari4@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-22 17:30:40', 'nari4', 'nari4', '2026-11-22 17:30:00', '2026-11-22 17:30:40'),
+  ('20261124000001', 'e9430b7f-81a7-4160-a5a1-1b4dbf0ee72e', 'hyerim6', DEFAULT, 'NORMAL', 'PC_WEB', '조혜림', 'ENC(AES256:hyerim6-phone)', 'hmac-phone-hyerim6', 'hyerim6@example.com', DEFAULT, 398000, 0, 0, 0, 398000, 'PAID', '2026-11-24 22:10:40', 'hyerim6', 'hyerim6', '2026-11-24 22:10:00', '2026-11-24 22:10:40');
 
 -- 브랜드 관리자 접속 기록 (12행)
 INSERT INTO brand_user_access_log (brand_user_id, log_no, access_type, order_no, access_detail, ip_address, user_agent, created_by, updated_by, created_at, updated_at) VALUES
@@ -378,9 +514,9 @@ INSERT INTO settlement (seller_id, settle_ym, product_amount, brand_burden_amoun
   ('noon-company', '202610', 696000, 0, 174000, 17400, 0, 0, 504600, 'PAID', '2026-11-05 10:00:00', NULL, '2026-11-10', '2026-11-10 10:00:00', '088', 'ENC(AES256:noon-company-settle)', '주식회사 눈컴퍼니', '20261106-41000012-00000101', 'SYSTEM', 'SYSTEM', '2026-11-01 02:00:00', '2026-11-01 02:00:00'),
   ('haru-trading', '202611', 289000, 0, 86700, 8670, 5000, 0, 198630, 'HELD', NULL, '정산 계좌 예금주 확인 전(예금주 조회 대기)', '2026-12-10', NULL, DEFAULT, DEFAULT, DEFAULT, NULL, 'SYSTEM', 'A:admin01', '2026-12-01 02:00:00', '2026-12-01 11:00:00'),
   ('mono-works', '202611', 169000, 0, 45630, 4563, 0, 0, 118807, 'CALCULATED', NULL, NULL, '2026-12-10', NULL, DEFAULT, DEFAULT, DEFAULT, NULL, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
-  ('noon-company', '202611', 863000, 0, 203630, 20363, 0, 0, 639007, 'CONFIRMED', '2026-12-02 09:30:00', NULL, '2026-12-10', NULL, DEFAULT, DEFAULT, DEFAULT, NULL, 'SYSTEM', 'B:an_admin', '2026-12-01 02:00:00', '2026-12-01 02:00:00');
+  ('noon-company', '202611', 4047000, 0, 935950, 93595, 0, 0, 3017455, 'CONFIRMED', '2026-12-02 09:30:00', NULL, '2026-12-10', NULL, DEFAULT, DEFAULT, DEFAULT, NULL, 'SYSTEM', 'B:an_admin', '2026-12-01 02:00:00', '2026-12-01 02:00:00');
 
--- 주문 브랜드 (20행)
+-- 주문 브랜드 (30행)
 INSERT INTO order_brand (order_no, brand_id, brand_name_en, product_amount, shipping_fee, extra_shipping_fee, created_by, updated_by) VALUES
   ('20261120000001', 'atelier-noon', 'ATELIER NOON', 497000, 0, 0, 'jiwoo01', 'jiwoo01'),
   ('20261120000001', 'mono-shoes', 'MONO SHOES', 169000, 0, 0, 'jiwoo01', 'jiwoo01'),
@@ -401,7 +537,17 @@ INSERT INTO order_brand (order_no, brand_id, brand_name_en, product_amount, ship
   ('20261117000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'doha90', 'doha90'),
   ('20261126000001', 'mono-shoes', 'MONO SHOES', 179000, 0, 0, 'sumin03', 'sumin03'),
   ('20261126000001', 'sora-studio', 'SORA STUDIO', 139000, 0, 0, 'sumin03', 'sumin03'),
-  ('20261129000001', 'maison-pori', 'MAISON PORI', 159000, 0, 0, 'haeun21', 'haeun21');
+  ('20261129000001', 'maison-pori', 'MAISON PORI', 159000, 0, 0, 'haeun21', 'haeun21'),
+  ('20261102000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'yuna95', 'yuna95'),
+  ('20261104000002', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'chaewon2', 'chaewon2'),
+  ('20261106000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'seoyeon11', 'seoyeon11'),
+  ('20261108000002', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'hanbyul3', 'hanbyul3'),
+  ('20261111000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'eunji88', 'eunji88'),
+  ('20261113000002', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'dahye9', 'dahye9'),
+  ('20261118000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'jiaa7', 'jiaa7'),
+  ('20261121000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'somin12', 'somin12'),
+  ('20261122000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'nari4', 'nari4'),
+  ('20261124000001', 'atelier-noon', 'ATELIER NOON', 398000, 0, 0, 'hyerim6', 'hyerim6');
 
 -- 카테고리 (21행)
 INSERT INTO product_category (category_code, parent_code, category_name, depth, sort_order, item_type, default_notice_type, created_by, updated_by) VALUES
@@ -587,7 +733,7 @@ INSERT INTO product_option (product_code, option_no, color_no, size_no, created_
   ('1000601', 1, 1, 1, 'A:admin01', 'A:admin01'),
   ('1000601', 2, 2, 1, 'A:admin01', 'A:admin01');
 
--- 주문 상세 (22행)
+-- 주문 상세 (32행)
 INSERT INTO order_item (order_no, item_no, brand_id, product_code, option_no, product_name, brand_color_name, size_label, list_price, sale_price, extra_price, quantity, discount_amount, point_amount, earn_point, commission_rate, status, confirmed_at, created_by, updated_by) VALUES
   ('20261120000001', 1, 'atelier-noon', '1000123', 2, '울 캐시미어 핸드메이드 코트', '블랙', 'M', 498000, 398000, 0, 1, 5977, 1794, 3902, 23, 'CONFIRMED', '2026-11-30 09:20:00', 'jiwoo01', 'jiwoo01'),
   ('20261120000001', 2, 'atelier-noon', '1000124', 1, '라운드넥 울 니트', '아이보리', 'FREE', 129000, 99000, 0, 1, 1486, 445, 970, 23, 'CANCELLED', DEFAULT, 'jiwoo01', 'jiwoo01'),
@@ -610,7 +756,17 @@ INSERT INTO order_item (order_no, item_no, brand_id, product_code, option_no, pr
   ('20261117000001', 1, 'atelier-noon', '1000123', 5, '울 캐시미어 핸드메이드 코트', '크림 베이지', 'M', 498000, 398000, 0, 1, 0, 0, 7960, 23, 'DELIVERED', DEFAULT, 'doha90', 'SYSTEM'),
   ('20261126000001', 1, 'mono-shoes', '1000202', 2, '스웨이드 로우탑 스니커즈', '샌드 베이지', '240', 199000, 179000, 0, 1, 0, 0, 895, 27, 'SHIPPING', DEFAULT, 'sumin03', 'SYSTEM'),
   ('20261126000001', 2, 'sora-studio', '1000401', 6, '와이드 울 슬랙스', '멜란지 그레이', '26', 159000, 139000, 0, 1, 0, 0, 695, 23, 'SHIPPING', DEFAULT, 'sumin03', 'SYSTEM'),
-  ('20261129000001', 1, 'maison-pori', '1000601', 1, '소프트 레더 토트백', '초코 브라운', 'FREE', 189000, 159000, 0, 1, 0, 0, 795, 0, 'PREPARING', DEFAULT, 'haeun21', 'A:admin01');
+  ('20261129000001', 1, 'maison-pori', '1000601', 1, '소프트 레더 토트백', '초코 브라운', 'FREE', 189000, 159000, 0, 1, 0, 0, 795, 0, 'PREPARING', DEFAULT, 'haeun21', 'A:admin01'),
+  ('20261102000001', 1, 'atelier-noon', '1000123', 1, '울 캐시미어 핸드메이드 코트', '블랙', 'S', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-11-08 21:00:00', 'yuna95', 'yuna95'),
+  ('20261104000002', 1, 'atelier-noon', '1000123', 4, '울 캐시미어 핸드메이드 코트', '크림 베이지', 'S', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-11-14 00:10:00', 'chaewon2', 'SYSTEM'),
+  ('20261106000001', 1, 'atelier-noon', '1000123', 1, '울 캐시미어 핸드메이드 코트', '블랙', 'S', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-11-10 22:00:00', 'seoyeon11', 'seoyeon11'),
+  ('20261108000002', 1, 'atelier-noon', '1000123', 1, '울 캐시미어 핸드메이드 코트', '블랙', 'S', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-11-19 00:10:00', 'hanbyul3', 'SYSTEM'),
+  ('20261111000001', 1, 'atelier-noon', '1000123', 4, '울 캐시미어 핸드메이드 코트', '크림 베이지', 'S', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-11-15 10:30:00', 'eunji88', 'eunji88'),
+  ('20261113000002', 1, 'atelier-noon', '1000123', 4, '울 캐시미어 핸드메이드 코트', '크림 베이지', 'S', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-11-23 00:10:00', 'dahye9', 'SYSTEM'),
+  ('20261118000001', 1, 'atelier-noon', '1000123', 5, '울 캐시미어 핸드메이드 코트', '크림 베이지', 'M', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-11-24 19:30:00', 'jiaa7', 'jiaa7'),
+  ('20261121000001', 1, 'atelier-noon', '1000123', 2, '울 캐시미어 핸드메이드 코트', '블랙', 'M', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-12-01 12:40:00', 'somin12', 'somin12'),
+  ('20261122000001', 1, 'atelier-noon', '1000123', 2, '울 캐시미어 핸드메이드 코트', '블랙', 'M', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-12-02 00:10:00', 'nari4', 'SYSTEM'),
+  ('20261124000001', 1, 'atelier-noon', '1000123', 6, '울 캐시미어 핸드메이드 코트', '크림 베이지', 'L', 498000, 398000, 0, 1, 0, 0, 1990, 23, 'CONFIRMED', '2026-11-29 20:00:00', 'hyerim6', 'hyerim6');
 
 -- 반품·교환 신청 (1행)
 INSERT INTO delivery_claim (order_no, claim_no, brand_id, claim_type, claim_reason_type, claim_reason, fault_type, claim_shipping_fee, fee_pay_method, status, approved_at, collected_at, closed_at, created_by, updated_by, created_at, updated_at) VALUES
@@ -620,7 +776,7 @@ INSERT INTO delivery_claim (order_no, claim_no, brand_id, claim_type, claim_reas
 INSERT INTO order_cancel_request (order_no, cancel_request_no, brand_id, requester_type, cancel_reason_type, cancel_reason, is_approval_required, status, closed_at, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', 1, 'atelier-noon', 'CUSTOMER', 'CHANGE_MIND', '니트는 다른 색으로 다시 주문할게요', 'N', 'COMPLETED', '2026-11-20 20:10:00', 'jiwoo01', 'SYSTEM', '2026-11-20 20:09:00', '2026-11-20 20:10:00');
 
--- 결제 (18행)
+-- 결제 (28행)
 INSERT INTO payment (order_no, payment_no, tx_type, payment_type, claim_no, cancel_request_no, orig_payment_no, pay_method, easy_pay_provider, pg_provider, pg_tx_id, amount, cancelled_amount, status, fail_reason, cancel_reason_type, cancel_reason, refund_method, bank_code, account_no_enc, account_holder, holder_verified_at, completed_at, failed_at, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tviva20261120140155a1b2', 653000, 97069, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-20 14:02:00', DEFAULT, 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:30', '2026-11-20 14:02:00'),
   ('20261120000001', 2, 'CANCEL', 'ORDER', DEFAULT, 1, 1, 'CARD', DEFAULT, 'TOSS', 'tcan20261120201005c3d4', -97069, DEFAULT, 'COMPLETED', DEFAULT, 'CHANGE_MIND', '니트는 다른 색으로 다시 주문할게요', 'PG_CANCEL', DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-20 20:10:05', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-20 20:10:00', '2026-11-20 20:10:05'),
@@ -639,9 +795,19 @@ INSERT INTO payment (order_no, payment_no, tx_type, payment_type, claim_no, canc
   ('20261113000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'MOBILE', DEFAULT, 'TOSS', 'tx202611130000013d4017', 242000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-13 18:56:40', DEFAULT, 'minseo22', 'minseo22', '2026-11-13 18:56:00', '2026-11-13 18:56:40'),
   ('20261117000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx202611170000015a2760', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-17 19:03:40', DEFAULT, 'doha90', 'doha90', '2026-11-17 19:03:00', '2026-11-17 19:03:40'),
   ('20261126000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'NAVERPAY', 'TOSS', 'tx202611260000011f63b1', 318000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-26 10:10:40', DEFAULT, 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:40'),
-  ('20261129000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx2026112900000103ebd0', 159000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-29 11:17:40', DEFAULT, 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:40');
+  ('20261129000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'TOSS', 'tx2026112900000103ebd0', 159000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-29 11:17:40', DEFAULT, 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:40'),
+  ('20261102000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx20261102000001a4280f', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-02 20:15:40', DEFAULT, 'yuna95', 'yuna95', '2026-11-02 20:15:00', '2026-11-02 20:15:40'),
+  ('20261104000002', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'NAVERPAY', 'TOSS', 'tx202611040000026a9cec', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-04 12:30:40', DEFAULT, 'chaewon2', 'chaewon2', '2026-11-04 12:30:00', '2026-11-04 12:30:40'),
+  ('20261106000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'INICIS', 'tx20261106000001188b76', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-06 09:40:40', DEFAULT, 'seoyeon11', 'seoyeon11', '2026-11-06 09:40:00', '2026-11-06 09:40:40'),
+  ('20261108000002', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx2026110800000204b23d', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-08 15:20:40', DEFAULT, 'hanbyul3', 'hanbyul3', '2026-11-08 15:20:00', '2026-11-08 15:20:40'),
+  ('20261111000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx202611110000015eef1e', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-11 11:11:40', DEFAULT, 'eunji88', 'eunji88', '2026-11-11 11:11:00', '2026-11-11 11:11:40'),
+  ('20261113000002', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'TOSSPAY', 'TOSS', 'tx202611130000024eadae', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-13 08:50:40', DEFAULT, 'dahye9', 'dahye9', '2026-11-13 08:50:00', '2026-11-13 08:50:40'),
+  ('20261118000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx20261118000001515b9b', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-18 13:00:40', DEFAULT, 'jiaa7', 'jiaa7', '2026-11-18 13:00:00', '2026-11-18 13:00:40'),
+  ('20261121000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'EASY_PAY', 'KAKAOPAY', 'INICIS', 'tx20261121000001eb33e4', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-21 10:00:40', DEFAULT, 'somin12', 'somin12', '2026-11-21 10:00:00', '2026-11-21 10:00:40'),
+  ('20261122000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx20261122000001484840', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-22 17:30:40', DEFAULT, 'nari4', 'nari4', '2026-11-22 17:30:00', '2026-11-22 17:30:40'),
+  ('20261124000001', 1, 'PAY', 'ORDER', DEFAULT, DEFAULT, DEFAULT, 'CARD', DEFAULT, 'INICIS', 'tx2026112400000164814a', 398000, 0, 'COMPLETED', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, '2026-11-24 22:10:40', DEFAULT, 'hyerim6', 'hyerim6', '2026-11-24 22:10:00', '2026-11-24 22:10:40');
 
--- 정산 상세 (15행)
+-- 정산 상세 (23행)
 INSERT INTO settlement_item (seller_id, settle_ym, settle_item_no, settle_item_type, brand_id, order_no, item_no, claim_no, quantity, commission_rate, product_amount, brand_burden_amount, commission_amount, commission_vat_amount, shipping_fee, settle_amount, created_by, updated_by, created_at, updated_at) VALUES
   ('mono-works', '202610', 1, 'SALE', 'tread-lab', '20261009000001', 1, DEFAULT, 1, '27.00', 269000, 0, 72630, 7263, DEFAULT, 189107, 'SYSTEM', 'SYSTEM', '2026-11-01 02:00:00', '2026-11-01 02:00:00'),
   ('mono-works', '202610', 2, 'SHIPPING', 'tread-lab', '20261009000001', DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 3000, 3000, 'SYSTEM', 'SYSTEM', '2026-11-01 02:00:00', '2026-11-01 02:00:00'),
@@ -657,7 +823,15 @@ INSERT INTO settlement_item (seller_id, settle_ym, settle_item_no, settle_item_t
   ('noon-company', '202611', 2, 'SALE', 'atelier-noon', '20261030000001', 2, DEFAULT, 1, '25.00', 99000, 0, 24750, 2475, DEFAULT, 71775, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
   ('noon-company', '202611', 3, 'SALE', 'atelier-noon', '20261104000001', 1, DEFAULT, 1, '23.00', 79000, 0, 18170, 1817, DEFAULT, 59013, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
   ('noon-company', '202611', 4, 'SALE', 'sora-studio', '20261108000001', 1, DEFAULT, 1, '23.00', 129000, 0, 29670, 2967, DEFAULT, 96363, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
-  ('noon-company', '202611', 5, 'SALE', 'atelier-noon', '20261120000001', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00');
+  ('noon-company', '202611', 5, 'SALE', 'atelier-noon', '20261120000001', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
+  ('noon-company', '202611', 6, 'SALE', 'atelier-noon', '20261102000001', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
+  ('noon-company', '202611', 7, 'SALE', 'atelier-noon', '20261104000002', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
+  ('noon-company', '202611', 8, 'SALE', 'atelier-noon', '20261106000001', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
+  ('noon-company', '202611', 9, 'SALE', 'atelier-noon', '20261108000002', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
+  ('noon-company', '202611', 10, 'SALE', 'atelier-noon', '20261111000001', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
+  ('noon-company', '202611', 11, 'SALE', 'atelier-noon', '20261113000002', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
+  ('noon-company', '202611', 12, 'SALE', 'atelier-noon', '20261118000001', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00'),
+  ('noon-company', '202611', 13, 'SALE', 'atelier-noon', '20261124000001', 1, DEFAULT, 1, '23.00', 398000, 0, 91540, 9154, DEFAULT, 297306, 'SYSTEM', 'SYSTEM', '2026-12-01 02:00:00', '2026-12-01 02:00:00');
 
 -- 입점사 수수료율 (5행)
 INSERT INTO seller_commission (seller_id, applied_from, commission_rate, reason, created_by, updated_by, created_at, updated_at) VALUES
@@ -692,7 +866,7 @@ INSERT INTO product_detail (product_code, detail_html, created_by, updated_by) V
 
 -- 상품 집계 (14행)
 INSERT INTO product_stat (product_code, like_count, review_count, rating_sum, rating_avg, size_small_count, size_true_count, size_large_count, created_by, updated_by) VALUES
-  ('1000123', 2, 1, 5, 5, 0, 1, 0, 'SYSTEM', 'SYSTEM'),
+  ('1000123', 2, 11, 46, 4.2, 2, 7, 2, 'SYSTEM', 'SYSTEM'),
   ('1000124', 0, 1, 5, 5, DEFAULT, 1, DEFAULT, 'SYSTEM', 'SYSTEM'),
   ('1000201', 0, 1, 4, 4, 1, 0, 0, 'SYSTEM', 'SYSTEM'),
   ('1000301', 2, 0, 0, 0, DEFAULT, DEFAULT, DEFAULT, 'SYSTEM', 'SYSTEM'),
@@ -1078,12 +1252,12 @@ INSERT INTO product_notice (product_code, notice_type, item_kind, material_text,
 
 -- 옵션 재고 (61행)
 INSERT INTO product_option_stock (product_code, option_no, stock_qty, created_by, updated_by) VALUES
-  ('1000123', 1, 10, 'B:an_admin', 'B:an_admin'),
-  ('1000123', 2, 9, 'B:an_admin', 'jiwoo01'),
+  ('1000123', 1, 7, 'B:an_admin', 'hanbyul3'),
+  ('1000123', 2, 7, 'B:an_admin', 'nari4'),
   ('1000123', 3, 10, 'B:an_admin', 'B:an_admin'),
-  ('1000123', 4, 10, 'B:an_admin', 'B:an_admin'),
-  ('1000123', 5, 9, 'B:an_admin', 'doha90'),
-  ('1000123', 6, 10, 'B:an_admin', 'B:an_admin'),
+  ('1000123', 4, 7, 'B:an_admin', 'dahye9'),
+  ('1000123', 5, 8, 'B:an_admin', 'jiaa7'),
+  ('1000123', 6, 9, 'B:an_admin', 'hyerim6'),
   ('1000124', 1, 19, 'B:an_admin', 'haeun21'),
   ('1000201', 1, 14, 'B:ms_admin', 'GUEST'),
   ('1000201', 2, 14, 'B:ms_admin', 'jiwoo01'),
@@ -1149,7 +1323,7 @@ INSERT INTO payment_cancel_item (order_no, payment_no, item_no, quantity, cancel
   ('20261120000001', 2, 2, 1, 97069, 445, 0, 0, 0, 'SYSTEM', 'SYSTEM'),
   ('20261125000001', 2, 1, 1, 214000, 0, 0, 5000, 0, 'B:hb_admin', 'B:hb_admin');
 
--- 상품 재고 이력 (88행)
+-- 상품 재고 이력 (98행)
 INSERT INTO product_stock_history (product_code, option_no, history_no, change_type, change_qty, after_stock_qty, order_no, item_no, claim_no, cancel_payment_no, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
   ('1000123', 1, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
   ('1000123', 2, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
@@ -1159,8 +1333,8 @@ INSERT INTO product_stock_history (product_code, option_no, history_no, change_t
   ('1000123', 5, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
   ('1000123', 6, 1, 'INBOUND', 10, 10, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
   ('1000124', 1, 1, 'INBOUND', 20, 20, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-08-30 10:00:00', '2026-08-30 10:00:00'),
-  ('1000124', 1, 2, 'ORDER', -1, 19, '20261120000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:00', '2026-11-20 14:00:00'),
-  ('1000124', 1, 3, 'ORDER_RESTORE', 1, 20, '20261120000001', 2, DEFAULT, 2, 'SYSTEM', '주문 취소 신청 1 취소 완료', 'SYSTEM', 'SYSTEM', '2026-11-20 20:10:00', '2026-11-20 20:10:00'),
+  ('1000124', 1, 3, 'ORDER', -1, 18, '20261120000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:00', '2026-11-20 14:00:00'),
+  ('1000124', 1, 4, 'ORDER_RESTORE', 1, 19, '20261120000001', 2, DEFAULT, 2, 'SYSTEM', '주문 취소 신청 1 취소 완료', 'SYSTEM', 'SYSTEM', '2026-11-20 20:10:00', '2026-11-20 20:10:00'),
   ('1000201', 1, 1, 'INBOUND', 15, 15, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:ms_admin', 'B:ms_admin', '2026-09-14 10:00:00', '2026-09-14 10:00:00'),
   ('1000201', 1, 2, 'ORDER', -1, 14, '20261128000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'GUEST', 'GUEST', '2026-11-28 11:00:00', '2026-11-28 11:00:00'),
   ('1000201', 2, 1, 'INBOUND', 15, 15, DEFAULT, DEFAULT, DEFAULT, DEFAULT, 'BRAND', DEFAULT, 'B:ms_admin', 'B:ms_admin', '2026-09-14 10:00:00', '2026-09-14 10:00:00'),
@@ -1227,12 +1401,22 @@ INSERT INTO product_stock_history (product_code, option_no, history_no, change_t
   ('1000402', 1, 2, 'ORDER', -1, 11, '20261018000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'yerink', 'yerink', '2026-10-18 13:21:00', '2026-10-18 13:21:00'),
   ('1000302', 2, 2, 'ORDER', -1, 4, '20261023000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'doha90', 'doha90', '2026-10-23 14:28:00', '2026-10-23 14:28:00'),
   ('1000126', 1, 2, 'ORDER', -2, 13, '20261030000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'haeun21', 'haeun21', '2026-10-30 15:35:00', '2026-10-30 15:35:00'),
-  ('1000124', 1, 4, 'ORDER', -1, 19, '20261030000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'haeun21', 'haeun21', '2026-10-30 15:35:00', '2026-10-30 15:35:00'),
+  ('1000124', 1, 2, 'ORDER', -1, 19, '20261030000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'haeun21', 'haeun21', '2026-10-30 15:35:00', '2026-10-30 15:35:00'),
   ('1000126', 4, 2, 'ORDER', -1, 14, '20261104000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'hyunwoo88', 'hyunwoo88', '2026-11-04 16:42:00', '2026-11-04 16:42:00'),
   ('1000403', 6, 2, 'ORDER', -1, 9, '20261108000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'seojun7', 'seojun7', '2026-11-08 17:49:00', '2026-11-08 17:49:00'),
   ('1000601', 2, 2, 'ORDER', -1, 7, '20261108000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'seojun7', 'seojun7', '2026-11-08 17:49:00', '2026-11-08 17:49:00'),
   ('1000501', 8, 2, 'ORDER', -1, 5, '20261113000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'minseo22', 'minseo22', '2026-11-13 18:56:00', '2026-11-13 18:56:00'),
   ('1000123', 5, 2, 'ORDER', -1, 9, '20261117000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'doha90', 'doha90', '2026-11-17 19:03:00', '2026-11-17 19:03:00'),
+  ('1000123', 1, 2, 'ORDER', -1, 9, '20261102000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'yuna95', 'yuna95', '2026-11-02 20:15:00', '2026-11-02 20:15:00'),
+  ('1000123', 4, 2, 'ORDER', -1, 9, '20261104000002', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'chaewon2', 'chaewon2', '2026-11-04 12:30:00', '2026-11-04 12:30:00'),
+  ('1000123', 1, 3, 'ORDER', -1, 8, '20261106000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'seoyeon11', 'seoyeon11', '2026-11-06 09:40:00', '2026-11-06 09:40:00'),
+  ('1000123', 1, 4, 'ORDER', -1, 7, '20261108000002', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'hanbyul3', 'hanbyul3', '2026-11-08 15:20:00', '2026-11-08 15:20:00'),
+  ('1000123', 4, 3, 'ORDER', -1, 8, '20261111000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'eunji88', 'eunji88', '2026-11-11 11:11:00', '2026-11-11 11:11:00'),
+  ('1000123', 4, 4, 'ORDER', -1, 7, '20261113000002', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'dahye9', 'dahye9', '2026-11-13 08:50:00', '2026-11-13 08:50:00'),
+  ('1000123', 5, 3, 'ORDER', -1, 8, '20261118000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'jiaa7', 'jiaa7', '2026-11-18 13:00:00', '2026-11-18 13:00:00'),
+  ('1000123', 2, 3, 'ORDER', -1, 8, '20261121000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'somin12', 'somin12', '2026-11-21 10:00:00', '2026-11-21 10:00:00'),
+  ('1000123', 2, 4, 'ORDER', -1, 7, '20261122000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'nari4', 'nari4', '2026-11-22 17:30:00', '2026-11-22 17:30:00'),
+  ('1000123', 6, 2, 'ORDER', -1, 9, '20261124000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'hyerim6', 'hyerim6', '2026-11-24 22:10:00', '2026-11-24 22:10:00'),
   ('1000202', 2, 2, 'ORDER', -1, 9, '20261126000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:00'),
   ('1000401', 6, 2, 'ORDER', -1, 9, '20261126000001', 2, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'sumin03', 'sumin03', '2026-11-26 10:10:00', '2026-11-26 10:10:00'),
   ('1000601', 1, 2, 'ORDER', -1, 7, '20261129000001', 1, DEFAULT, DEFAULT, 'CUSTOMER', DEFAULT, 'haeun21', 'haeun21', '2026-11-29 11:17:00', '2026-11-29 11:17:00'),
@@ -1345,7 +1529,7 @@ INSERT INTO cart_item (member_id, product_code, option_no, quantity, created_by,
   ('yerink', '1000301', 1, 1, 'yerink', 'yerink', '2026-11-27 12:10:00', '2026-11-27 12:10:00'),
   ('seojun7', '1000126', 4, 2, 'seojun7', 'seojun7', '2026-11-29 08:30:00', '2026-11-29 08:30:00');
 
--- 주문 배송지 (15행)
+-- 주문 배송지 (25행)
 INSERT INTO order_delivery (order_no, recipient_name, recipient_phone_enc, zipcode, address1, address2, delivery_request, created_by, updated_by) VALUES
   ('20261120000001', '김지우', 'ENC(AES256:jiwoo01-phone)', '04779', '서울 성동구 왕십리로 50', '101동 1203호', '문 앞에 놓아 주세요', 'jiwoo01', 'jiwoo01'),
   ('20261125000001', '이민서', 'ENC(AES256:minseo22-phone)', '13529', '경기 성남시 분당구 판교역로 166', 'B동 702호', DEFAULT, 'minseo22', 'minseo22'),
@@ -1361,13 +1545,23 @@ INSERT INTO order_delivery (order_no, recipient_name, recipient_phone_enc, zipco
   ('20261113000001', '이민서', 'ENC(AES256:minseo22-phone)', '13529', '경기 성남시 분당구 판교역로 166', 'B동 702호', DEFAULT, 'minseo22', 'minseo22'),
   ('20261117000001', '윤도하', 'ENC(AES256:doha90-phone)', '04524', '서울 중구 세종대로 110', '2001호', DEFAULT, 'doha90', 'doha90'),
   ('20261126000001', '한수민', 'ENC(AES256:sumin03-phone)', '03187', '서울 종로구 종로 51', '17층', DEFAULT, 'sumin03', 'sumin03'),
-  ('20261129000001', '최하은', 'ENC(AES256:haeun21-phone)', '61945', '광주 서구 상무중앙로 110', '305호', DEFAULT, 'haeun21', 'haeun21');
+  ('20261129000001', '최하은', 'ENC(AES256:haeun21-phone)', '61945', '광주 서구 상무중앙로 110', '305호', DEFAULT, 'haeun21', 'haeun21'),
+  ('20261102000001', '박유나', 'ENC(AES256:yuna95-phone)', '06035', '서울 강남구 가로수길 21', '3층', '문 앞에 놓아 주세요', 'yuna95', 'yuna95'),
+  ('20261104000002', '정채원', 'ENC(AES256:chaewon2-phone)', '04043', '서울 마포구 양화로 45', '502호', DEFAULT, 'chaewon2', 'chaewon2'),
+  ('20261106000001', '오서연', 'ENC(AES256:seoyeon11-phone)', '48058', '부산 해운대구 센텀중앙로 79', '1801호', '경비실에 맡겨 주세요', 'seoyeon11', 'seoyeon11'),
+  ('20261108000002', '이한별', 'ENC(AES256:hanbyul3-phone)', '16514', '경기 수원시 영통구 광교중앙로 140', 'A동 905호', DEFAULT, 'hanbyul3', 'hanbyul3'),
+  ('20261111000001', '문은지', 'ENC(AES256:eunji88-phone)', '06164', '서울 강남구 영동대로 513', '7층', '부재 시 경비실에 맡겨 주세요', 'eunji88', 'eunji88'),
+  ('20261113000002', '임다혜', 'ENC(AES256:dahye9-phone)', '13494', '경기 성남시 분당구 정자일로 95', '1501호', DEFAULT, 'dahye9', 'dahye9'),
+  ('20261118000001', '강지아', 'ENC(AES256:jiaa7-phone)', '34126', '대전 유성구 대학로 99', '204동 1102호', DEFAULT, 'jiaa7', 'jiaa7'),
+  ('20261121000001', '백소민', 'ENC(AES256:somin12-phone)', '61475', '광주 동구 금남로 245', '1203호', DEFAULT, 'somin12', 'somin12'),
+  ('20261122000001', '신나리', 'ENC(AES256:nari4-phone)', '41940', '대구 중구 동성로 30', '4층', DEFAULT, 'nari4', 'nari4'),
+  ('20261124000001', '조혜림', 'ENC(AES256:hyerim6-phone)', '07327', '서울 영등포구 여의대로 108', '3201호', DEFAULT, 'hyerim6', 'hyerim6');
 
 -- 주문 배송지 변경 이력 (1행)
 INSERT INTO order_delivery_history (order_no, history_no, recipient_name, recipient_phone_enc, zipcode, address1, address2, delivery_request, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', 1, '김지우', 'ENC(AES256:jiwoo01-phone)', '06236', '서울 강남구 테헤란로 152', '12층', '경비실에 맡겨 주세요', 'CUSTOMER', '회사 대신 집으로 받기', 'jiwoo01', 'jiwoo01', '2026-11-20 16:00:00', '2026-11-20 16:00:00');
 
--- 주문 상세 상태 이력 (95행)
+-- 주문 상세 상태 이력 (145행)
 INSERT INTO order_item_history (order_no, item_no, history_no, prev_status, status, actor_type, reason, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'jiwoo01', 'jiwoo01', '2026-11-20 14:02:00', '2026-11-20 14:02:00'),
   ('20261120000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-21 09:00:00', '2026-11-21 09:00:00'),
@@ -1463,9 +1657,59 @@ INSERT INTO order_item_history (order_no, item_no, history_no, prev_status, stat
   ('20261126000001', 2, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:ss_admin', 'B:ss_admin', '2026-11-27 09:30:00', '2026-11-27 09:30:00'),
   ('20261126000001', 2, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-27 17:00:00', '2026-11-27 17:00:00'),
   ('20261129000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'haeun21', 'haeun21', '2026-11-29 11:17:40', '2026-11-29 11:17:40'),
-  ('20261129000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'A:admin01', 'A:admin01', '2026-11-30 09:30:00', '2026-11-30 09:30:00');
+  ('20261129000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'A:admin01', 'A:admin01', '2026-11-30 09:30:00', '2026-11-30 09:30:00'),
+  ('20261102000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'yuna95', 'yuna95', '2026-11-02 20:15:40', '2026-11-02 20:15:40'),
+  ('20261102000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-03 09:30:00', '2026-11-03 09:30:00'),
+  ('20261102000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-03 17:00:00', '2026-11-03 17:00:00'),
+  ('20261102000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-05 14:20:00', '2026-11-05 14:20:00'),
+  ('20261102000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', DEFAULT, 'yuna95', 'yuna95', '2026-11-08 21:00:00', '2026-11-08 21:00:00'),
+  ('20261104000002', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'chaewon2', 'chaewon2', '2026-11-04 12:30:40', '2026-11-04 12:30:40'),
+  ('20261104000002', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-05 09:30:00', '2026-11-05 09:30:00'),
+  ('20261104000002', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-05 17:00:00', '2026-11-05 17:00:00'),
+  ('20261104000002', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-07 14:20:00', '2026-11-07 14:20:00'),
+  ('20261104000002', 1, 5, 'DELIVERED', 'CONFIRMED', 'SYSTEM', '배송 완료 7일 후 자동 구매 확정', 'SYSTEM', 'SYSTEM', '2026-11-14 00:10:00', '2026-11-14 00:10:00'),
+  ('20261106000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'seoyeon11', 'seoyeon11', '2026-11-06 09:40:40', '2026-11-06 09:40:40'),
+  ('20261106000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-07 09:30:00', '2026-11-07 09:30:00'),
+  ('20261106000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-07 17:00:00', '2026-11-07 17:00:00'),
+  ('20261106000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-09 14:20:00', '2026-11-09 14:20:00'),
+  ('20261106000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', DEFAULT, 'seoyeon11', 'seoyeon11', '2026-11-10 22:00:00', '2026-11-10 22:00:00'),
+  ('20261108000002', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'hanbyul3', 'hanbyul3', '2026-11-08 15:20:40', '2026-11-08 15:20:40'),
+  ('20261108000002', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-09 09:30:00', '2026-11-09 09:30:00'),
+  ('20261108000002', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-09 17:00:00', '2026-11-09 17:00:00'),
+  ('20261108000002', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-12 14:20:00', '2026-11-12 14:20:00'),
+  ('20261108000002', 1, 5, 'DELIVERED', 'CONFIRMED', 'SYSTEM', '배송 완료 7일 후 자동 구매 확정', 'SYSTEM', 'SYSTEM', '2026-11-19 00:10:00', '2026-11-19 00:10:00'),
+  ('20261111000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'eunji88', 'eunji88', '2026-11-11 11:11:40', '2026-11-11 11:11:40'),
+  ('20261111000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-12 09:30:00', '2026-11-12 09:30:00'),
+  ('20261111000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-12 17:00:00', '2026-11-12 17:00:00'),
+  ('20261111000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-14 14:20:00', '2026-11-14 14:20:00'),
+  ('20261111000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', DEFAULT, 'eunji88', 'eunji88', '2026-11-15 10:30:00', '2026-11-15 10:30:00'),
+  ('20261113000002', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'dahye9', 'dahye9', '2026-11-13 08:50:40', '2026-11-13 08:50:40'),
+  ('20261113000002', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-14 09:30:00', '2026-11-14 09:30:00'),
+  ('20261113000002', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-14 17:00:00', '2026-11-14 17:00:00'),
+  ('20261113000002', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-16 14:20:00', '2026-11-16 14:20:00'),
+  ('20261113000002', 1, 5, 'DELIVERED', 'CONFIRMED', 'SYSTEM', '배송 완료 7일 후 자동 구매 확정', 'SYSTEM', 'SYSTEM', '2026-11-23 00:10:00', '2026-11-23 00:10:00'),
+  ('20261118000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'jiaa7', 'jiaa7', '2026-11-18 13:00:40', '2026-11-18 13:00:40'),
+  ('20261118000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-19 09:30:00', '2026-11-19 09:30:00'),
+  ('20261118000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-19 17:00:00', '2026-11-19 17:00:00'),
+  ('20261118000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-21 14:20:00', '2026-11-21 14:20:00'),
+  ('20261118000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', DEFAULT, 'jiaa7', 'jiaa7', '2026-11-24 19:30:00', '2026-11-24 19:30:00'),
+  ('20261121000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'somin12', 'somin12', '2026-11-21 10:00:40', '2026-11-21 10:00:40'),
+  ('20261121000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-22 09:30:00', '2026-11-22 09:30:00'),
+  ('20261121000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-22 17:00:00', '2026-11-22 17:00:00'),
+  ('20261121000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-25 14:20:00', '2026-11-25 14:20:00'),
+  ('20261121000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', DEFAULT, 'somin12', 'somin12', '2026-12-01 12:40:00', '2026-12-01 12:40:00'),
+  ('20261122000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'nari4', 'nari4', '2026-11-22 17:30:40', '2026-11-22 17:30:40'),
+  ('20261122000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-23 09:30:00', '2026-11-23 09:30:00'),
+  ('20261122000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-23 17:00:00', '2026-11-23 17:00:00'),
+  ('20261122000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-25 14:20:00', '2026-11-25 14:20:00'),
+  ('20261122000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'SYSTEM', '배송 완료 7일 후 자동 구매 확정', 'SYSTEM', 'SYSTEM', '2026-12-02 00:10:00', '2026-12-02 00:10:00'),
+  ('20261124000001', 1, 1, DEFAULT, 'ORDERED', 'CUSTOMER', DEFAULT, 'hyerim6', 'hyerim6', '2026-11-24 22:10:40', '2026-11-24 22:10:40'),
+  ('20261124000001', 1, 2, 'ORDERED', 'PREPARING', 'BRAND', DEFAULT, 'B:an_admin', 'B:an_admin', '2026-11-25 09:30:00', '2026-11-25 09:30:00'),
+  ('20261124000001', 1, 3, 'PREPARING', 'SHIPPING', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-25 17:00:00', '2026-11-25 17:00:00'),
+  ('20261124000001', 1, 4, 'SHIPPING', 'DELIVERED', 'SYSTEM', DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-27 14:20:00', '2026-11-27 14:20:00'),
+  ('20261124000001', 1, 5, 'DELIVERED', 'CONFIRMED', 'CUSTOMER', DEFAULT, 'hyerim6', 'hyerim6', '2026-11-29 20:00:00', '2026-11-29 20:00:00');
 
--- 주문 번호 채번 (15행)
+-- 주문 번호 채번 (22행)
 INSERT INTO order_no_counter (counter_date, last_no, created_by, updated_by) VALUES
   ('2026-10-06', 1, 'SYSTEM', 'SYSTEM'),
   ('2026-10-09', 1, 'SYSTEM', 'SYSTEM'),
@@ -1473,17 +1717,24 @@ INSERT INTO order_no_counter (counter_date, last_no, created_by, updated_by) VAL
   ('2026-10-18', 1, 'SYSTEM', 'SYSTEM'),
   ('2026-10-23', 1, 'SYSTEM', 'SYSTEM'),
   ('2026-10-30', 1, 'SYSTEM', 'SYSTEM'),
-  ('2026-11-04', 1, 'SYSTEM', 'SYSTEM'),
-  ('2026-11-08', 1, 'SYSTEM', 'SYSTEM'),
-  ('2026-11-13', 1, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-02', 1, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-04', 2, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-06', 1, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-08', 2, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-11', 1, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-13', 2, 'SYSTEM', 'SYSTEM'),
   ('2026-11-17', 1, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-18', 1, 'SYSTEM', 'SYSTEM'),
   ('2026-11-20', 1, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-21', 1, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-22', 1, 'SYSTEM', 'SYSTEM'),
+  ('2026-11-24', 1, 'SYSTEM', 'SYSTEM'),
   ('2026-11-25', 1, 'SYSTEM', 'SYSTEM'),
   ('2026-11-26', 1, 'SYSTEM', 'SYSTEM'),
   ('2026-11-28', 1, 'SYSTEM', 'SYSTEM'),
   ('2026-11-29', 1, 'SYSTEM', 'SYSTEM');
 
--- 주문 약관 동의 (31행)
+-- 주문 약관 동의 (51행)
 INSERT INTO order_terms_agreement (order_no, terms_type, version, ip_address, created_by, updated_by) VALUES
   ('20261120000001', 'ORDER_PURCHASE', 1, '203.0.113.10', 'jiwoo01', 'jiwoo01'),
   ('20261120000001', 'ORDER_SELLER_PRIVACY', 1, '203.0.113.10', 'jiwoo01', 'jiwoo01'),
@@ -1515,7 +1766,27 @@ INSERT INTO order_terms_agreement (order_no, terms_type, version, ip_address, cr
   ('20261126000001', 'ORDER_PURCHASE', 1, '198.51.100.70', 'sumin03', 'sumin03'),
   ('20261126000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.70', 'sumin03', 'sumin03'),
   ('20261129000001', 'ORDER_PURCHASE', 1, '198.51.100.71', 'haeun21', 'haeun21'),
-  ('20261129000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.71', 'haeun21', 'haeun21');
+  ('20261129000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.71', 'haeun21', 'haeun21'),
+  ('20261102000001', 'ORDER_PURCHASE', 1, '198.51.100.81', 'yuna95', 'yuna95'),
+  ('20261102000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.81', 'yuna95', 'yuna95'),
+  ('20261104000002', 'ORDER_PURCHASE', 1, '198.51.100.82', 'chaewon2', 'chaewon2'),
+  ('20261104000002', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.82', 'chaewon2', 'chaewon2'),
+  ('20261106000001', 'ORDER_PURCHASE', 1, '198.51.100.83', 'seoyeon11', 'seoyeon11'),
+  ('20261106000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.83', 'seoyeon11', 'seoyeon11'),
+  ('20261108000002', 'ORDER_PURCHASE', 1, '198.51.100.85', 'hanbyul3', 'hanbyul3'),
+  ('20261108000002', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.85', 'hanbyul3', 'hanbyul3'),
+  ('20261111000001', 'ORDER_PURCHASE', 1, '198.51.100.86', 'eunji88', 'eunji88'),
+  ('20261111000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.86', 'eunji88', 'eunji88'),
+  ('20261113000002', 'ORDER_PURCHASE', 1, '198.51.100.89', 'dahye9', 'dahye9'),
+  ('20261113000002', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.89', 'dahye9', 'dahye9'),
+  ('20261118000001', 'ORDER_PURCHASE', 1, '198.51.100.84', 'jiaa7', 'jiaa7'),
+  ('20261118000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.84', 'jiaa7', 'jiaa7'),
+  ('20261121000001', 'ORDER_PURCHASE', 1, '198.51.100.87', 'somin12', 'somin12'),
+  ('20261121000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.87', 'somin12', 'somin12'),
+  ('20261122000001', 'ORDER_PURCHASE', 1, '198.51.100.88', 'nari4', 'nari4'),
+  ('20261122000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.88', 'nari4', 'nari4'),
+  ('20261124000001', 'ORDER_PURCHASE', 1, '198.51.100.90', 'hyerim6', 'hyerim6'),
+  ('20261124000001', 'ORDER_SELLER_PRIVACY', 1, '198.51.100.90', 'hyerim6', 'hyerim6');
 
 -- 주문 취소 신청 상세 (1행)
 INSERT INTO order_cancel_request_item (order_no, cancel_request_no, item_no, brand_id, quantity, created_by, updated_by) VALUES
@@ -1528,7 +1799,7 @@ INSERT INTO order_cancel_request_history (order_no, cancel_request_no, history_n
   ('20261120000001', 1, 3, 'REFUND_COMPLETE', 'COMPLETED', 'COMPLETED', 'SYSTEM', DEFAULT, 2, 'SYSTEM', 'SYSTEM', '2026-11-20 20:10:05', '2026-11-20 20:10:05'),
   ('20261120000001', 1, 4, 'STOCK_RESTORE', 'COMPLETED', 'COMPLETED', 'SYSTEM', DEFAULT, 2, 'SYSTEM', 'SYSTEM', '2026-11-20 20:10:05', '2026-11-20 20:10:05');
 
--- 결제 카드 정보 (7행)
+-- 결제 카드 정보 (13행)
 INSERT INTO payment_card (order_no, payment_no, card_company_code, card_no_masked, installment_months, approval_no, created_by, updated_by) VALUES
   ('20261120000001', 1, 'SHINHAN', '5409-12**-****-3456', 3, '30012345', 'jiwoo01', 'jiwoo01'),
   ('20261006000001', 1, 'SHINHAN', '4000-00**-****-1000', 3, '30020000', 'doha90', 'doha90'),
@@ -1536,7 +1807,13 @@ INSERT INTO payment_card (order_no, payment_no, card_company_code, card_no_maske
   ('20261023000001', 1, 'LOTTE', '4148-12**-****-1364', 0, '30025244', 'doha90', 'doha90'),
   ('20261108000001', 1, 'KB', '4259-21**-****-1637', 0, '30029177', 'seojun7', 'seojun7'),
   ('20261117000001', 1, 'SAMSUNG', '4333-27**-****-1819', 3, '30031799', 'doha90', 'doha90'),
-  ('20261129000001', 1, 'HANA', '4407-33**-****-2001', 0, '30034421', 'haeun21', 'haeun21');
+  ('20261129000001', 1, 'HANA', '4407-33**-****-2001', 0, '30034421', 'haeun21', 'haeun21'),
+  ('20261102000001', 1, 'HYUNDAI', '4401-96**-****-7158', 3, '30041373', 'yuna95', 'yuna95'),
+  ('20261108000002', 1, 'SAMSUNG', '4371-81**-****-8383', 0, '30042746', 'hanbyul3', 'hanbyul3'),
+  ('20261111000001', 1, 'SHINHAN', '4729-71**-****-3877', 6, '30044119', 'eunji88', 'eunji88'),
+  ('20261118000001', 1, 'KB', '4575-22**-****-4377', 0, '30045492', 'jiaa7', 'jiaa7'),
+  ('20261122000001', 1, 'LOTTE', '4549-20**-****-3779', 3, '30046865', 'nari4', 'nari4'),
+  ('20261124000001', 1, 'HANA', '4922-99**-****-7919', 0, '30048238', 'hyerim6', 'hyerim6');
 
 -- 결제 가상계좌 정보 (1행)
 INSERT INTO payment_vaccount (order_no, payment_no, bank_code, vaccount_no, deposit_due_at, created_by, updated_by) VALUES
@@ -1556,7 +1833,7 @@ INSERT INTO delivery_carrier (carrier_code, carrier_name, tracking_url, sort_ord
   ('POST', '우체국택배', 'https://tracker.example.com/post?invoice={invoice_no}', 4, 'A:admin01', 'A:admin01'),
   ('LOGEN', '로젠택배', 'https://tracker.example.com/logen?invoice={invoice_no}', 5, 'A:admin01', 'A:admin01');
 
--- 출고 (20행)
+-- 출고 (30행)
 INSERT INTO delivery_shipment (order_no, shipment_no, brand_id, status, carrier_code, invoice_no, planned_ship_date, invoiced_at, shipped_at, delivered_at, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '612345678901', DEFAULT, '2026-11-21 11:00:00', '2026-11-21 17:00:00', '2026-11-23 13:40:00', 'B:an_admin', 'SYSTEM', '2026-11-21 09:00:00', '2026-11-23 13:40:00'),
   ('20261120000001', 2, 'mono-shoes', 'DELIVERED', 'HANJIN', '520987654321', DEFAULT, '2026-11-21 12:00:00', '2026-11-21 18:00:00', '2026-11-22 15:10:00', 'B:ms_admin', 'SYSTEM', '2026-11-21 10:00:00', '2026-11-22 15:10:00'),
@@ -1577,9 +1854,19 @@ INSERT INTO delivery_shipment (order_no, shipment_no, brand_id, status, carrier_
   ('20261117000001', 1, 'atelier-noon', 'DELIVERED', 'LOGEN', '600009000027', DEFAULT, '2026-11-18 13:00:00', '2026-11-18 17:00:00', '2026-11-20 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-18 09:30:00', '2026-11-20 14:20:00'),
   ('20261126000001', 1, 'mono-shoes', 'SHIPPING', 'CJ', '600010000030', DEFAULT, '2026-11-27 13:00:00', '2026-11-27 17:00:00', DEFAULT, 'B:ms_admin', 'SYSTEM', '2026-11-27 09:30:00', '2026-11-27 17:00:00'),
   ('20261126000001', 2, 'sora-studio', 'SHIPPING', 'HANJIN', '600010000047', DEFAULT, '2026-11-27 13:00:00', '2026-11-27 17:00:00', DEFAULT, 'B:ss_admin', 'SYSTEM', '2026-11-27 09:30:00', '2026-11-27 17:00:00'),
-  ('20261129000001', 1, 'maison-pori', 'READY', DEFAULT, DEFAULT, '2026-12-01', DEFAULT, DEFAULT, DEFAULT, 'A:admin01', 'A:admin01', '2026-11-30 09:30:00', '2026-11-30 09:30:00');
+  ('20261129000001', 1, 'maison-pori', 'READY', DEFAULT, DEFAULT, '2026-12-01', DEFAULT, DEFAULT, DEFAULT, 'A:admin01', 'A:admin01', '2026-11-30 09:30:00', '2026-11-30 09:30:00'),
+  ('20261102000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '610101110201', DEFAULT, '2026-11-03 13:00:00', '2026-11-03 17:00:00', '2026-11-05 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-03 09:30:00', '2026-11-05 14:20:00'),
+  ('20261104000002', 1, 'atelier-noon', 'DELIVERED', 'CJ', '610102110401', DEFAULT, '2026-11-05 13:00:00', '2026-11-05 17:00:00', '2026-11-07 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-05 09:30:00', '2026-11-07 14:20:00'),
+  ('20261106000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '610103110601', DEFAULT, '2026-11-07 13:00:00', '2026-11-07 17:00:00', '2026-11-09 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-07 09:30:00', '2026-11-09 14:20:00'),
+  ('20261108000002', 1, 'atelier-noon', 'DELIVERED', 'HANJIN', '610104110801', DEFAULT, '2026-11-09 13:00:00', '2026-11-09 17:00:00', '2026-11-12 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-09 09:30:00', '2026-11-12 14:20:00'),
+  ('20261111000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '610105111101', DEFAULT, '2026-11-12 13:00:00', '2026-11-12 17:00:00', '2026-11-14 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-12 09:30:00', '2026-11-14 14:20:00'),
+  ('20261113000002', 1, 'atelier-noon', 'DELIVERED', 'LOGEN', '610106111301', DEFAULT, '2026-11-14 13:00:00', '2026-11-14 17:00:00', '2026-11-16 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-14 09:30:00', '2026-11-16 14:20:00'),
+  ('20261118000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '610107111801', DEFAULT, '2026-11-19 13:00:00', '2026-11-19 17:00:00', '2026-11-21 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-19 09:30:00', '2026-11-21 14:20:00'),
+  ('20261121000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '610108112101', DEFAULT, '2026-11-22 13:00:00', '2026-11-22 17:00:00', '2026-11-25 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-22 09:30:00', '2026-11-25 14:20:00'),
+  ('20261122000001', 1, 'atelier-noon', 'DELIVERED', 'HANJIN', '610109112201', DEFAULT, '2026-11-23 13:00:00', '2026-11-23 17:00:00', '2026-11-25 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-23 09:30:00', '2026-11-25 14:20:00'),
+  ('20261124000001', 1, 'atelier-noon', 'DELIVERED', 'CJ', '610110112401', DEFAULT, '2026-11-25 13:00:00', '2026-11-25 17:00:00', '2026-11-27 14:20:00', 'B:an_admin', 'SYSTEM', '2026-11-25 09:30:00', '2026-11-27 14:20:00');
 
--- 출고 상세 (21행)
+-- 출고 상세 (31행)
 INSERT INTO delivery_shipment_item (order_no, item_no, shipment_no, brand_id, quantity, created_by, updated_by) VALUES
   ('20261120000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
   ('20261120000001', 3, 2, 'mono-shoes', 1, 'B:ms_admin', 'B:ms_admin'),
@@ -1601,9 +1888,19 @@ INSERT INTO delivery_shipment_item (order_no, item_no, shipment_no, brand_id, qu
   ('20261117000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
   ('20261126000001', 1, 1, 'mono-shoes', 1, 'B:ms_admin', 'B:ms_admin'),
   ('20261126000001', 2, 2, 'sora-studio', 1, 'B:ss_admin', 'B:ss_admin'),
-  ('20261129000001', 1, 1, 'maison-pori', 1, 'A:admin01', 'A:admin01');
+  ('20261129000001', 1, 1, 'maison-pori', 1, 'A:admin01', 'A:admin01'),
+  ('20261102000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261104000002', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261106000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261108000002', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261111000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261113000002', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261118000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261121000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261122000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin'),
+  ('20261124000001', 1, 1, 'atelier-noon', 1, 'B:an_admin', 'B:an_admin');
 
--- 배송 추적 이력 (51행)
+-- 배송 추적 이력 (81행)
 INSERT INTO delivery_tracking (order_no, shipment_no, tracking_no, event_type, event_location, event_message, event_at, created_by, updated_by) VALUES
   ('20261120000001', 1, 1, 'PICKED_UP', '파주 집배점', '상품을 인수했습니다', '2026-11-21 17:00:00', 'SYSTEM', 'SYSTEM'),
   ('20261120000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-22 02:10:00', 'SYSTEM', 'SYSTEM'),
@@ -1655,7 +1952,37 @@ INSERT INTO delivery_tracking (order_no, shipment_no, tracking_no, event_type, e
   ('20261126000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-27 17:00:00', 'SYSTEM', 'SYSTEM'),
   ('20261126000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-28 02:00:00', 'SYSTEM', 'SYSTEM'),
   ('20261126000001', 2, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-27 17:00:00', 'SYSTEM', 'SYSTEM'),
-  ('20261126000001', 2, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-28 02:00:00', 'SYSTEM', 'SYSTEM');
+  ('20261126000001', 2, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-28 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261102000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-03 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261102000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-04 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261102000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-05 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261104000002', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-05 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261104000002', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-06 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261104000002', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-07 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261106000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-07 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261106000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-08 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261106000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-09 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261108000002', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-09 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261108000002', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-10 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261108000002', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-12 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261111000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-12 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261111000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-13 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261111000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-14 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261113000002', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-14 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261113000002', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-15 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261113000002', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-16 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261118000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-19 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261118000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-20 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261118000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-21 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261121000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-22 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261121000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-23 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261121000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-25 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261122000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-23 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261122000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-24 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261122000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-25 14:20:00', 'SYSTEM', 'SYSTEM'),
+  ('20261124000001', 1, 1, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다', '2026-11-25 17:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261124000001', 1, 2, 'IN_TRANSIT', '곤지암 Hub', '간선 상차', '2026-11-26 02:00:00', 'SYSTEM', 'SYSTEM'),
+  ('20261124000001', 1, 3, 'DELIVERED', '도착지 집배점', '배송 완료', '2026-11-27 14:20:00', 'SYSTEM', 'SYSTEM');
 
 -- 반품·교환 회수 정보 (1행)
 INSERT INTO delivery_claim_pickup (order_no, claim_no, pickup_method, pickup_name, pickup_phone_enc, pickup_zipcode, pickup_address1, pickup_address2, carrier_code, invoice_no, created_by, updated_by) VALUES
@@ -1693,7 +2020,7 @@ INSERT INTO order_item_coupon (order_no, item_no, use_no, discount_amount, brand
   ('20261120000001', 2, 1, 1486, 0, 'jiwoo01', 'jiwoo01'),
   ('20261120000001', 3, 1, 2537, 0, 'jiwoo01', 'jiwoo01');
 
--- 회원 포인트 (9행)
+-- 회원 포인트 (19행)
 INSERT INTO member_point (member_id, point_balance, created_by, updated_by) VALUES
   ('jiwoo01', 13004, 'jiwoo01', 'SYSTEM'),
   ('minseo22', 0, 'minseo22', 'minseo22'),
@@ -1703,9 +2030,19 @@ INSERT INTO member_point (member_id, point_balance, created_by, updated_by) VALU
   ('yerink', 845, 'yerink', 'SYSTEM'),
   ('haeun21', 1285, 'haeun21', 'SYSTEM'),
   ('minjae5', 0, 'minjae5', 'minjae5'),
-  ('sumin03', 0, 'sumin03', 'sumin03');
+  ('sumin03', 0, 'sumin03', 'sumin03'),
+  ('yuna95', 1990, 'yuna95', 'SYSTEM'),
+  ('chaewon2', 1990, 'chaewon2', 'SYSTEM'),
+  ('seoyeon11', 1990, 'seoyeon11', 'SYSTEM'),
+  ('jiaa7', 1990, 'jiaa7', 'SYSTEM'),
+  ('hanbyul3', 1990, 'hanbyul3', 'SYSTEM'),
+  ('eunji88', 1990, 'eunji88', 'SYSTEM'),
+  ('somin12', 1990, 'somin12', 'SYSTEM'),
+  ('nari4', 1990, 'nari4', 'SYSTEM'),
+  ('dahye9', 1990, 'dahye9', 'SYSTEM'),
+  ('hyerim6', 1990, 'hyerim6', 'SYSTEM');
 
--- 포인트 내역 (17행)
+-- 포인트 내역 (27행)
 INSERT INTO member_point_history (member_id, history_no, change_type, change_point, after_point_balance, remaining_point, expires_at, order_no, item_no, reason, created_by, updated_by, created_at, updated_at) VALUES
   ('jiwoo01', 1, 'EARN_EVENT', 10000, 10000, 7445, '2027-10-01 00:00:00', DEFAULT, DEFAULT, '가을 첫 구매 이벤트', 'A:admin01', 'A:admin01', '2026-10-01 10:00:00', '2026-10-01 10:00:00'),
   ('jiwoo01', 2, 'USE', -3000, 7000, DEFAULT, DEFAULT, '20261120000001', DEFAULT, DEFAULT, 'jiwoo01', 'jiwoo01', '2026-11-20 14:00:00', '2026-11-20 14:00:00'),
@@ -1723,9 +2060,19 @@ INSERT INTO member_point_history (member_id, history_no, change_type, change_poi
   ('haeun21', 2, 'EARN_ORDER', 495, 1285, 495, '2027-11-09 00:10:00', '20261030000001', 2, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-09 00:10:00', '2026-11-09 00:10:00'),
   ('hyunwoo88', 3, 'EARN_ORDER', 1185, 7155, 1185, '2027-11-14 00:10:00', '20261104000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-14 00:10:00', '2026-11-14 00:10:00'),
   ('seojun7', 2, 'EARN_ORDER', 1290, 3080, 1290, '2027-11-18 00:10:00', '20261108000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-18 00:10:00', '2026-11-18 00:10:00'),
-  ('seojun7', 3, 'EARN_ORDER', 1590, 4670, 1590, '2027-11-18 00:10:00', '20261108000001', 2, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-18 00:10:00', '2026-11-18 00:10:00');
+  ('seojun7', 3, 'EARN_ORDER', 1590, 4670, 1590, '2027-11-18 00:10:00', '20261108000001', 2, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-18 00:10:00', '2026-11-18 00:10:00'),
+  ('yuna95', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-11-08 21:00:00', '20261102000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-08 21:00:00', '2026-11-08 21:00:00'),
+  ('chaewon2', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-11-14 00:10:00', '20261104000002', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-14 00:10:00', '2026-11-14 00:10:00'),
+  ('seoyeon11', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-11-10 22:00:00', '20261106000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-10 22:00:00', '2026-11-10 22:00:00'),
+  ('hanbyul3', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-11-19 00:10:00', '20261108000002', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-19 00:10:00', '2026-11-19 00:10:00'),
+  ('eunji88', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-11-15 10:30:00', '20261111000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-15 10:30:00', '2026-11-15 10:30:00'),
+  ('dahye9', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-11-23 00:10:00', '20261113000002', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-23 00:10:00', '2026-11-23 00:10:00'),
+  ('jiaa7', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-11-24 19:30:00', '20261118000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-24 19:30:00', '2026-11-24 19:30:00'),
+  ('somin12', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-12-01 12:40:00', '20261121000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-12-01 12:40:00', '2026-12-01 12:40:00'),
+  ('nari4', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-12-02 00:10:00', '20261122000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-12-02 00:10:00', '2026-12-02 00:10:00'),
+  ('hyerim6', 1, 'EARN_ORDER', 1990, 1990, 1990, '2027-11-29 20:00:00', '20261124000001', 1, DEFAULT, 'SYSTEM', 'SYSTEM', '2026-11-29 20:00:00', '2026-11-29 20:00:00');
 
--- 상품 리뷰 (11행)
+-- 상품 리뷰 (21행)
 INSERT INTO product_review (order_no, item_no, member_id, product_code, rating, content, size_fit_type, width_fit_type, height_cm, weight_kg, top_size, bottom_size, shoe_size_mm, is_body_public, is_photo_review, helpful_count, status, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', 1, 'jiwoo01', '1000123', 5, '어깨선이 예쁘게 떨어지고 생각보다 가벼워요. 평소 S인데 M도 여유 있게 맞아요.', 'TRUE_TO_SIZE', DEFAULT, 165, 52, 'S', '26', DEFAULT, 'Y', 'Y', 2, 'ACTIVE', 'jiwoo01', 'jiwoo01', '2026-11-30 10:00:00', '2026-11-30 10:00:00'),
   ('20261120000001', 3, 'jiwoo01', '1000201', 4, '가죽이 부드러운데 반 치수 작게 나왔어요.', 'SMALL', 'NORMAL', DEFAULT, DEFAULT, DEFAULT, DEFAULT, 240, 'N', 'N', 0, 'ACTIVE', 'jiwoo01', 'jiwoo01', '2026-11-30 10:05:00', '2026-11-30 10:05:00'),
@@ -1737,30 +2084,59 @@ INSERT INTO product_review (order_no, item_no, member_id, product_code, rating, 
   ('20261030000001', 1, 'haeun21', '1000126', 3, '오버핏이라 생각보다 많이 커요.', 'LARGE', DEFAULT, 158, DEFAULT, 'S', '26', 235, 'N', 'N', 0, 'ACTIVE', 'haeun21', 'haeun21', '2026-11-10 00:10:00', '2026-11-10 00:10:00'),
   ('20261030000001', 2, 'haeun21', '1000124', 5, '포근하고 보풀이 적어요.', 'TRUE_TO_SIZE', DEFAULT, 158, DEFAULT, 'S', '26', 235, 'N', 'Y', 0, 'ACTIVE', 'haeun21', 'haeun21', '2026-11-10 00:10:00', '2026-11-10 00:10:00'),
   ('20261108000001', 1, 'seojun7', '1000403', 4, '기장 수선 없이 딱 맞아요.', 'TRUE_TO_SIZE', DEFAULT, 181, 75, 'XL', '34', 275, 'Y', 'N', 0, 'ACTIVE', 'seojun7', 'seojun7', '2026-11-19 00:10:00', '2026-11-19 00:10:00'),
-  ('20261108000001', 2, 'seojun7', '1000601', 5, '수납이 넉넉해요.', DEFAULT, DEFAULT, 181, 75, 'XL', '34', 275, 'Y', 'Y', 0, 'ACTIVE', 'seojun7', 'seojun7', '2026-11-19 00:10:00', '2026-11-19 00:10:00');
+  ('20261108000001', 2, 'seojun7', '1000601', 5, '수납이 넉넉해요.', DEFAULT, DEFAULT, 181, 75, 'XL', '34', 275, 'Y', 'Y', 0, 'ACTIVE', 'seojun7', 'seojun7', '2026-11-19 00:10:00', '2026-11-19 00:10:00'),
+  ('20261102000001', 1, 'yuna95', '1000123', 5, '블랙 S 샀어요. 어깨선이 딱 맞고 핸드메이드라 가벼워서 오래 입어도 어깨가 안 아파요. 출근룩으로 매일 입는 중이에요.', 'TRUE_TO_SIZE', DEFAULT, 164, 51, 'S', '26', 240, 'Y', 'Y', 2, 'ACTIVE', 'yuna95', 'yuna95', '2026-11-08 21:06:00', '2026-11-08 21:06:00'),
+  ('20261104000002', 1, 'chaewon2', '1000123', 5, '크림 베이지가 화면보다 조금 더 따뜻한 톤이에요. 167cm에 S 입었는데 기장이 무릎 아래로 예쁘게 떨어져요.', 'TRUE_TO_SIZE', DEFAULT, 167, 54, 'S', '27', 245, 'Y', 'N', 0, 'ACTIVE', 'chaewon2', 'chaewon2', '2026-11-14 19:00:00', '2026-11-14 19:00:00'),
+  ('20261106000001', 1, 'seoyeon11', '1000123', 4, '품이 넉넉한 편이라 S도 살짝 커요. 니트 위에 입기에는 오히려 좋아요. 소매만 조금 길어서 수선했어요.', 'LARGE', DEFAULT, 163, 50, 'S', '25', 235, 'N', 'Y', 0, 'ACTIVE', 'seoyeon11', 'seoyeon11', '2026-11-10 22:05:00', '2026-11-10 22:05:00'),
+  ('20261108000002', 1, 'hanbyul3', '1000123', 3, '평소 XS라 S를 샀는데 어깨가 많이 내려오고 기장도 길어요. 키 작은 분들은 사이즈 정보를 꼭 확인하세요.', 'LARGE', DEFAULT, 158, 47, 'XS', '24', 230, 'Y', 'N', 3, 'ACTIVE', 'hanbyul3', 'hanbyul3', '2026-11-19 12:00:00', '2026-11-19 12:00:00'),
+  ('20261111000001', 1, 'eunji88', '1000123', 5, '올겨울 산 옷 중에 제일 만족해요. 바느질 마감이 깔끔하고 핏이 단정해서 어디에나 잘 어울려요. 사진은 실내 조명이에요.', 'TRUE_TO_SIZE', DEFAULT, 166, 53, 'S', '26', 240, 'Y', 'Y', 2, 'ACTIVE', 'eunji88', 'eunji88', '2026-11-15 10:40:00', '2026-11-15 10:40:00'),
+  ('20261113000002', 1, 'dahye9', '1000123', 4, '베이지 색감이 고급스러워요. 흰 옷에 닿으면 털이 조금 묻어나서 별 하나 뺐어요.', 'TRUE_TO_SIZE', DEFAULT, 162, 52, 'S', '26', 235, 'Y', 'N', 0, 'ACTIVE', 'dahye9', 'dahye9', '2026-11-23 14:00:00', '2026-11-23 14:00:00'),
+  ('20261118000001', 1, 'jiaa7', '1000123', 4, 'M 사이즈 정사이즈예요. 캐시미어가 섞여서 촉감이 부드럽고 보풀은 아직 없어요. 단추가 조금 헐거워서 별 하나 뺐어요.', 'TRUE_TO_SIZE', DEFAULT, 170, 58, 'M', '28', 250, 'Y', 'N', 0, 'ACTIVE', 'jiaa7', 'jiaa7', '2026-11-24 19:35:00', '2026-11-24 19:35:00'),
+  ('20261121000001', 1, 'somin12', '1000123', 4, '172cm에 M인데 팔 길이가 살짝 짧게 느껴져요. 두께감은 적당하고 바람이 잘 안 들어와요.', 'SMALL', DEFAULT, 172, 60, 'M', '28', 250, 'Y', 'Y', 0, 'ACTIVE', 'somin12', 'somin12', '2026-12-01 12:45:00', '2026-12-01 12:45:00'),
+  ('20261122000001', 1, 'nari4', '1000123', 5, 'M 입었는데 상체가 있는 편이라 딱 좋아요. 무게가 가벼워서 어깨가 편하고 따뜻해요.', 'TRUE_TO_SIZE', DEFAULT, 160, 55, 'M', '27', 235, 'Y', 'N', 0, 'ACTIVE', 'nari4', 'nari4', '2026-12-02 20:00:00', '2026-12-02 20:00:00'),
+  ('20261124000001', 1, 'hyerim6', '1000123', 2, 'L이 가장 큰 사이즈인데도 어깨와 팔이 끼어서 아쉬워요. 키 크고 어깨 넓은 분은 사이즈 표를 꼭 확인하세요.', 'SMALL', DEFAULT, 175, 63, 'L', '29', 255, 'Y', 'Y', 1, 'ACTIVE', 'hyerim6', 'hyerim6', '2026-11-29 20:10:00', '2026-11-29 20:10:00');
 
--- 리뷰 사진 (6행)
+-- 리뷰 사진 (14행)
 INSERT INTO product_review_image (order_no, item_no, image_no, image_url, sort_order, created_by, updated_by) VALUES
   ('20261120000001', 1, 1, 'https://cdn.example.com/review/20261120000001-1-1.jpg', 1, 'jiwoo01', 'jiwoo01'),
   ('20261006000001', 1, 1, 'https://cdn.example.com/review/20261006000001-1-1.jpg', 1, 'doha90', 'doha90'),
   ('20261009000001', 1, 1, 'https://cdn.example.com/review/20261009000001-1-1.jpg', 1, 'hyunwoo88', 'hyunwoo88'),
   ('20261018000001', 1, 1, 'https://cdn.example.com/review/20261018000001-1-1.jpg', 1, 'yerink', 'yerink'),
   ('20261030000001', 2, 1, 'https://cdn.example.com/review/20261030000001-2-1.jpg', 1, 'haeun21', 'haeun21'),
-  ('20261108000001', 2, 1, 'https://cdn.example.com/review/20261108000001-2-1.jpg', 1, 'seojun7', 'seojun7');
+  ('20261108000001', 2, 1, 'https://cdn.example.com/review/20261108000001-2-1.jpg', 1, 'seojun7', 'seojun7'),
+  ('20261102000001', 1, 1, 'https://cdn.example.com/review/20261102000001-1-1.jpg', 1, 'yuna95', 'yuna95'),
+  ('20261102000001', 1, 2, 'https://cdn.example.com/review/20261102000001-1-2.jpg', 2, 'yuna95', 'yuna95'),
+  ('20261106000001', 1, 1, 'https://cdn.example.com/review/20261106000001-1-1.jpg', 1, 'seoyeon11', 'seoyeon11'),
+  ('20261111000001', 1, 1, 'https://cdn.example.com/review/20261111000001-1-1.jpg', 1, 'eunji88', 'eunji88'),
+  ('20261111000001', 1, 2, 'https://cdn.example.com/review/20261111000001-1-2.jpg', 2, 'eunji88', 'eunji88'),
+  ('20261111000001', 1, 3, 'https://cdn.example.com/review/20261111000001-1-3.jpg', 3, 'eunji88', 'eunji88'),
+  ('20261121000001', 1, 1, 'https://cdn.example.com/review/20261121000001-1-1.jpg', 1, 'somin12', 'somin12'),
+  ('20261124000001', 1, 1, 'https://cdn.example.com/review/20261124000001-1-1.jpg', 1, 'hyerim6', 'hyerim6');
 
--- 리뷰 브랜드 답글 (3행)
+-- 리뷰 브랜드 답글 (6행)
 INSERT INTO product_review_reply (order_no, item_no, reply_content, created_by, updated_by, created_at, updated_at) VALUES
   ('20261120000001', 1, '따뜻한 후기 감사합니다. 겨울 내내 잘 입어 주세요!', 'B:an_admin', 'B:an_admin', '2026-11-30 14:00:00', '2026-11-30 14:00:00'),
   ('20261006000001', 1, '정성스러운 후기 감사합니다. 재킷과 슬랙스 셋업으로도 추천드려요!', 'B:an_admin', 'B:an_admin', '2026-10-18 10:00:00', '2026-10-18 10:00:00'),
-  ('20261030000001', 1, '오버핏 설계라 평소보다 한 치수 작게 고르시면 좋아요. 사이즈 안내를 보강할게요.', 'B:an_admin', 'B:an_admin', '2026-11-11 11:00:00', '2026-11-11 11:00:00');
+  ('20261030000001', 1, '오버핏 설계라 평소보다 한 치수 작게 고르시면 좋아요. 사이즈 안내를 보강할게요.', 'B:an_admin', 'B:an_admin', '2026-11-11 11:00:00', '2026-11-11 11:00:00'),
+  ('20261108000002', 1, '불편을 드려 죄송합니다. 여유 있는 핏이라 평소 XS를 입으시면 S도 크게 느껴질 수 있어요. 상세 페이지 사이즈 안내에 체형별 착용 정보를 보강하겠습니다.', 'B:an_admin', 'B:an_admin', '2026-11-19 15:00:00', '2026-11-19 15:00:00'),
+  ('20261111000001', 1, '예쁜 사진과 정성스러운 후기 감사합니다. 따뜻한 겨울 보내세요!', 'B:an_admin', 'B:an_admin', '2026-11-16 10:00:00', '2026-11-16 10:00:00'),
+  ('20261124000001', 1, '소중한 의견 감사합니다. 어깨가 넓은 분께 맞는 사이즈 추가를 검토하고 있어요. 교환·반품이 필요하시면 고객센터로 문의해 주세요.', 'B:an_admin', 'B:an_admin', '2026-11-30 10:20:00', '2026-11-30 10:20:00');
 
--- 리뷰 도움돼요 (5행)
+-- 리뷰 도움돼요 (13행)
 INSERT INTO product_review_helpful (order_no, item_no, member_id, created_by, updated_by, created_at, updated_at) VALUES
-  ('20261120000001', 1, 'minseo22', 'jiwoo01', 'jiwoo01', '2026-11-30 21:00:00', '2026-11-30 21:00:00'),
-  ('20261006000001', 1, 'hyunwoo88', 'doha90', 'doha90', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
-  ('20261006000001', 1, 'yerink', 'doha90', 'doha90', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
-  ('20261018000001', 1, 'haeun21', 'yerink', 'yerink', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
-  ('20261120000001', 1, 'doha90', 'jiwoo01', 'jiwoo01', '2026-11-25 20:00:00', '2026-11-25 20:00:00');
+  ('20261120000001', 1, 'minseo22', 'minseo22', 'minseo22', '2026-11-30 21:00:00', '2026-11-30 21:00:00'),
+  ('20261006000001', 1, 'hyunwoo88', 'hyunwoo88', 'hyunwoo88', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
+  ('20261006000001', 1, 'yerink', 'yerink', 'yerink', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
+  ('20261018000001', 1, 'haeun21', 'haeun21', 'haeun21', '2026-11-25 20:00:00', '2026-11-25 20:00:00'),
+  ('20261120000001', 1, 'doha90', 'doha90', 'doha90', '2026-11-30 22:30:00', '2026-11-30 22:30:00'),
+  ('20261102000001', 1, 'chaewon2', 'chaewon2', 'chaewon2', '2026-11-09 08:00:00', '2026-11-09 08:00:00'),
+  ('20261102000001', 1, 'dahye9', 'dahye9', 'dahye9', '2026-11-24 20:00:00', '2026-11-24 20:00:00'),
+  ('20261111000001', 1, 'yuna95', 'yuna95', 'yuna95', '2026-11-16 12:00:00', '2026-11-16 12:00:00'),
+  ('20261111000001', 1, 'somin12', 'somin12', 'somin12', '2026-11-22 22:00:00', '2026-11-22 22:00:00'),
+  ('20261108000002', 1, 'seoyeon11', 'seoyeon11', 'seoyeon11', '2026-11-20 10:00:00', '2026-11-20 10:00:00'),
+  ('20261108000002', 1, 'dahye9', 'dahye9', 'dahye9', '2026-11-23 15:00:00', '2026-11-23 15:00:00'),
+  ('20261108000002', 1, 'nari4', 'nari4', 'nari4', '2026-11-25 09:00:00', '2026-11-25 09:00:00'),
+  ('20261124000001', 1, 'somin12', 'somin12', 'somin12', '2026-12-01 13:00:00', '2026-12-01 13:00:00');
 
 -- 공통 코드 그룹 (75행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active, created_by, updated_by) VALUES

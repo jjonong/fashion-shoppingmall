@@ -87,6 +87,7 @@ small{font-size:12px;color:#888;font-weight:400}
 .rv-sum{display:flex;gap:60px;border-top:1px solid #111;border-bottom:1px solid #ddd;padding:24px 0;align-items:center}.rv-sum>div:first-child b{font-size:32px;display:block}.rv-sum>div:first-child span{color:#888;font-size:12px}
 .fit{flex:1;max-width:420px}.fit div{display:grid;grid-template-columns:64px 1fr 40px;gap:10px;align-items:center;font-size:12px;margin:4px 0}.fit i{height:6px;background:#eee;display:block}.fit em{display:block;height:6px;background:#111}
 .rv-flt{display:flex;gap:6px;margin-left:auto}
+.rv-simnote{display:none;font-size:12px;color:#666;padding:12px 0 0}.rv-bar{display:flex;justify-content:space-between;font-size:12px;color:#888;padding:14px 0;border-bottom:1px solid #eee}.rv-bar b{color:#111}.rv-c0,.rv-c1,.rv-c2,.rv-c3{display:none}.rv-none{display:none;padding:40px 0;text-align:center;color:#888;font-size:13px}.rv-ph{display:flex;gap:6px}
 .rv{border-bottom:1px solid #eee;padding:20px 0}.rv-h{font-size:12px;color:#888}.rv-h b{color:#111;letter-spacing:2px}.rv-body{font-size:12px;background:#f6f6f6;display:inline-block;padding:4px 10px;margin:8px 0}.rv-ph .im{width:120px;aspect-ratio:1;margin:6px 0}.rv p{margin-top:6px}.rv-f{font-size:12px;color:#555;margin-top:8px}.rv-f .helpful{border:1px solid #ddd;padding:3px 10px}
 .reply{background:#f6f6f6;padding:12px 16px;margin-top:10px;font-size:13px}.reply p{margin-top:4px}
 /* 장바구니·주문 */
