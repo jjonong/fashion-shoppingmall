@@ -25,10 +25,10 @@ Project fashion_mall {
 // =====================================================================
 
 Table member_account [note: '[회원] 구매 고객 계정. 브랜드 관리자·운영자 계정은 별도 테이블'] {
-  member_id varchar(20) [pk, note: '[회원 아이디] 가입 시 직접 입력. 영문 소문자로 시작, 영문 소문자·숫자 4~20자 (앱 검증). 변경 불가, 탈퇴 후에도 행이 남아 재사용 불가']
+  member_id varchar(20) [pk, note: '[회원 아이디] 가입 시 직접 입력. 영문 소문자로 시작, 영문 소문자·숫자 4~20자(가입 화면이 먼저 안내하고 DB도 검사). 변경 불가, 탈퇴 후에도 행이 남아 재사용 불가. CHECK (REGEXP_LIKE(member_id, \'^[a-z][a-z0-9]{3,19}$\', \'c\'))']
   password_hash varchar(255) [note: '[비밀번호(해시)] 회원 비밀번호. 평문은 어디에도 저장하지 않고(로그 포함) bcrypt 단방향 해시(일방향 암호화, 개인정보 안전성 확보조치 기준). 솔트는 해시 문자열에 포함되어 별도 컬럼 없음. 원래 값으로 복원 불가라 비밀번호 찾기는 재설정만. 가입은 자체 가입(아이디·비밀번호)만 받아 탈퇴 전까지는 모든 회원이 가짐(소셜은 가입 후 연동, 사용자 결정 2026-12-01). 탈퇴 시 NULL로 파기(휴대폰·CI와 같은 방식): CHECK (status = \'WITHDRAWN\' OR password_hash IS NOT NULL)']
   member_name varchar(50) [not null, note: '[회원 이름] 실명. 가입 시 휴대폰 본인인증 결과로 채움(직접 입력 아님). 탈퇴 시 탈퇴회원']
-  nickname varchar(20) [not null, note: '[회원 닉네임] 리뷰·문의에 표시. 2~12자 한글/영문/숫자/_ (앱 검증). 탈퇴 시 deleted_{아이디}']
+  nickname varchar(30) [not null, note: '[회원 닉네임] 리뷰·문의에 표시. 2~12자 한글/영문/숫자/_, deleted_로 시작할 수 없음(탈퇴 마스킹 값과 겹치지 않게, 대소문자 무시). 탈퇴 시 deleted_{아이디}(최대 28자라 길이 30). 가입·변경 화면에서 중복 확인(uk_member_nickname, 대소문자 무시). CHECK ((status = \'WITHDRAWN\' AND nickname = CONCAT(\'deleted_\', member_id)) OR (status <> \'WITHDRAWN\' AND REGEXP_LIKE(nickname, \'^[가-힣A-Za-z0-9_]{2,12}$\', \'c\') AND LEFT(nickname, 8) <> \'deleted_\'))']
   email varchar(100) [not null, note: '[이메일] 회원 이메일. 평문 저장(법적 암호화 대상 아님, 암호화하면 UNIQUE·대소문자 무시 비교·아이디 찾기가 안 됨). 관리자 화면은 마스킹, 조회는 접근 기록. 대소문자 무시 콜레이션(utf8mb4_0900_ai_ci)이라 UNIQUE만으로 대소문자 중복 방지. 탈퇴 시 withdrawn_{아이디}@deleted.local로 마스킹']
   phone_enc varchar(255) [note: '[회원 휴대폰 번호(암호화)] 가입 시 휴대폰 본인인증 결과로 채움(활동 회원은 항상 값 있음, 앱 검증). 탈퇴 시 NULL. AES-256 암호문. 문자 발송·화면 표시처럼 실제 번호가 필요할 때 복호화. 같은 번호도 매번 다른 암호문(IV)이라 검색에는 phone_hash 사용. 법적 의무는 아니지만 유출 시 피해(스팸·피싱)가 커서 추가 보호']
   phone_hash char(64) [note: '[회원 휴대폰 번호 검색값] HMAC-SHA256(서버 비밀 키). 탈퇴 시 NULL. 같은 번호면 항상 같은 값이라 아이디 찾기·같은 번호 가입 확인에 검색용으로 사용. 번호는 경우의 수가 약 1억 개라 단순 SHA-256은 전부 대입해 풀리므로 키를 섞음']
@@ -534,7 +534,7 @@ Table brand_like [note: '[브랜드 찜] 회원이 찜한 브랜드(마이페이
 // =====================================================================
 
 Table brand_user [note: '[브랜드 관리자] 입점사 직원의 브랜드 관리자 화면 계정(상품 등록·송장 입력·취소 승인·반품 검수·리뷰 답글). 회원 계정과 분리. 한 입점사에 여러 명, 대표 관리자(MASTER)는 운영자가 입점 계약 때 만들고 담당자(STAFF)는 대표 관리자가 만듦. 등록자·수정자 컬럼에는 B:아이디로 기록. 외부에서 고객 개인정보를 보는 개인정보처리시스템 접속이라 로그인 때 휴대폰 인증번호로 2차 인증(앱, 개인정보 안전성 확보조치 기준). 입점사 계약 해지면 소속 관리자를 같은 트랜잭션에서 퇴사 처리, 거래 정지는 정산 조회·진행 중 주문 처리를 위해 로그인 유지. 행은 지우지 않음(등록자·접속 기록이 아이디를 가리킴)'] {
-  brand_user_id varchar(20) [pk, note: '[브랜드 관리자 아이디] 로그인 아이디. 영문 소문자 시작·영문 소문자/숫자/밑줄 4~20자, 변경·재사용 불가. 등록자·수정자에는 B: 접두사를 붙여 기록']
+  brand_user_id varchar(20) [pk, note: '[브랜드 관리자 아이디] 로그인 아이디. 영문 소문자 시작·영문 소문자/숫자/밑줄 4~20자, 변경·재사용 불가. 등록자·수정자에는 B: 접두사를 붙여 기록. CHECK (REGEXP_LIKE(brand_user_id, \'^[a-z][a-z0-9_]{3,19}$\', \'c\'))']
   seller_id varchar(30) [not null, note: '[입점사 아이디] 소속 입점사. 바꾸지 않음(다른 입점사로 옮기면 새 계정)']
   password_hash varchar(255) [note: '[비밀번호(해시)] bcrypt 단방향 해시(회원과 같은 방식). 퇴사 시 NULL로 파기. CHECK (status = \'RETIRED\' OR (password_hash IS NOT NULL AND brand_user_phone_enc IS NOT NULL))']
   brand_user_name varchar(50) [not null, note: '[브랜드 관리자 이름] 실명. 처리 이력 화면에 표시(퇴사 후에도 누가 처리했는지 보이게 유지)']
