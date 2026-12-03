@@ -16,6 +16,7 @@ const colorsOf = (pc) => by('product_color', (c) => c.product_code === pc).sort(
 const hexOf = (code) => (one('product_std_color', (c) => c.color_code === code) || {}).hex_code || '#cccccc';
 const rate = (p) => Math.round(((p.list_price - p.sale_price) / p.list_price) * 100);
 const cat = (code) => one('product_category', (c) => c.category_code === code) || {};
+const TODAY = '2026-12-03', TODAY30 = '2027-01-02'; // 시안 기준일(소멸 예정 포인트 계산)
 const visible = T.product.filter((p) => p.inspect_status === 'APPROVED' && p.status === 'ACTIVE');
 
 // ---------- 사진 (Unsplash, 작가 표기) ----------
@@ -96,14 +97,15 @@ ${demoBar(file)}
   const newest = [...visible].sort((a, b) => (a.sale_started_at < b.sale_started_at ? 1 : -1)).slice(0, 5);
   const best = [...visible].sort((a, b) => (statOf(b.product_code).like_count || 0) - (statOf(a.product_code).like_count || 0) || b.sale_price - a.sale_price);
   const brands = [...T.brand].sort((a, b) => b.like_count - a.like_count);
-  const slides = [['1', '2026 WINTER', '손으로 마감한 겨울 코트', 'ATELIER NOON 단독 20%'], ['2', 'NEW IN', '트렌치와 롱코트', '이번 주 새로 들어온 아우터'], ['3', 'WEEKEND', '눈 오는 날의 레이어드', '니트 · 부츠 · 가방']];
+  // 메인 슬라이드 = 브랜드관 배너 이미지가 있는 브랜드(찜 수 순 3곳): 브랜드 영문명·유형·소개만 씀(배너·기획전 표는 없음)
+  const slides = brands.filter((b) => b.banner_image_url).slice(0, 3).map((b, i) => [String(i + 1), { DESIGNER: 'DESIGNER BRAND', OWN: 'OWN BRAND', IMPORT: 'IMPORT BRAND' }[b.brand_type], b.brand_name_en, b.description]);
   const tabs = [['all', '전체'], ['CLOTHING', '의류'], ['SHOES', '신발'], ['BAG', '가방']];
   const css = `${slides.map(([v], i) => `#hs-${v}:checked ~ .hero .slides{transform:translateX(-${i * 100}%)}`).join('\n')}
 ${onCss('hs', slides, '.hero')}{background:#fff}
 ${onCss('bt', tabs, '.wrap')}{background:#111;color:#fff;border-color:#111}
 ${tabs.slice(1).map(([v]) => `#bt-${v}:checked ~ .wrap .best .card:not([data-c1="${v}"]){display:none}`).join('\n')}`;
   page('index.html', '메인', `${radios('hs', slides)}${radios('bt', tabs)}
-  <section class="hero"><div class="slides">${slides.map(([v, k, h, s], i) => `<div class="slide">${img(HERO[i], 1920, 720, h, '#2b2b2b', 'hero-im')}<div class="hero-tx"><p>${k}</p><h1>${h}</h1><span>${s}</span><a href="${i ? 'list.html' : 'product.html'}" class="btn wht">보러 가기</a></div></div>`).join('')}</div>
+  <section class="hero"><div class="slides">${slides.map(([v, k, h, s], i) => `<div class="slide">${img(HERO[i], 1920, 720, h, '#2b2b2b', 'hero-im')}<div class="hero-tx"><p>${k}</p><h1>${h}</h1><span>${esc(s)}</span><a href="brand.html" class="btn wht">브랜드관 보기</a></div></div>`).join('')}</div>
     <div class="dots">${rlabels('hs', slides.map(([v]) => [v, '']), 'dot')}</div></section>
   <div class="wrap">
     <section class="sec"><h2>NEW ARRIVALS <small>판매 시작일시 최신 순</small><a class="more" href="list.html">더보기 ›</a></h2><div class="grid g5">${newest.map((p) => card(p)).join('')}</div></section>
@@ -164,6 +166,12 @@ const P = T.product.find((p) => p.product_code === '1000123');
   const total = (s.size_small_count || 0) + (s.size_true_count || 0) + (s.size_large_count || 0) || 1;
   const bizNo = seller.biz_reg_no.replace(/(\d{3})(\d{2})(\d{5})/, '$1-$2-$3');
   const ph = PHOTO[P.product_code];
+  // 로그인 회원(jiwoo01) 등급 적립률, 이 상품에 쓸 수 있는 쿠폰(쿠폰 적용 대상: 카테고리 하위 포함·제외 우선)
+  const g0 = one('member_grade', (g) => g.grade_code === T.member_account.find((m) => m.member_id === 'jiwoo01').grade_code);
+  const anc = []; for (let c = P.category_code; c; c = cat(c).parent_code) anc.push(c);
+  const hit = (t) => anc.includes(t.category_code) || t.product_code === P.product_code;
+  const pcp = T.coupon.filter((c) => c.status === 'ACTIVE' && (!c.issue_start_at || c.issue_start_at <= TODAY) && (!c.issue_end_at || c.issue_end_at >= TODAY) && c.coupon_type === 'PRODUCT' && (!c.brand_id || c.brand_id === P.brand_id) && (() => { const tg = by('coupon_target', (t) => t.coupon_code === c.coupon_code); return !tg.some((t) => t.is_excluded === 'Y' && hit(t)) && (!tg.some((t) => t.is_excluded === 'N') || tg.some((t) => t.is_excluded === 'N' && hit(t))); })());
+  const ccp = T.coupon.filter((c) => c.status === 'ACTIVE' && (!c.issue_start_at || c.issue_start_at <= TODAY) && (!c.issue_end_at || c.issue_end_at >= TODAY) && c.coupon_type === 'CART' && c.issue_type === 'DOWNLOAD');
   const gl = ph.map((u, i) => [String(i + 1)]);
   const cr = cols.map((c) => [String(c.color_no), c.brand_color_name]);
   const sr = sizes.map((z) => [String(z.size_no), z.size_label]);
@@ -184,7 +192,7 @@ ${cr.map(([v]) => sr.map(([z]) => `#cl-${v}:checked ~ #sz-${z}:checked ~ .wrap .
         <div class="pd-rv">★ ${Number(s.rating_avg).toFixed(1)} <a href="#review">리뷰 ${s.review_count}</a> · 상품 코드 ${P.product_code}${P.style_no ? ` · 품번 ${esc(P.style_no)}` : ''}</div>
         <div class="pd-price"><s>${won(P.list_price)}</s><div><b class="rate">${rate(P)}%</b><b class="big">${won(P.sale_price)}</b><span>원</span></div></div>
         ${P.is_exclusive === 'Y' ? '<div class="tag-line"><span class="tag">단독</span> FASHION MALL에서만 판매</div>' : ''}
-        <dl class="pd-dl"><dt>적립</dt><dd>${won(Math.floor(P.sale_price * 0.01))}P <small>BLUE 등급 1% · 구매 확정 때</small></dd>
+        <dl class="pd-dl"><dt>적립</dt><dd>${won(Math.floor(P.sale_price * 0.01))}P <small>${g0.grade_name} 등급 ${Number(g0.point_rate)}% · 구매 확정 때</small></dd>
           <dt>배송</dt><dd>${won(pol.base_shipping_fee)}원 · 이 브랜드 ${won(pol.free_shipping_min_amount)}원 이상 무료<br><small>제주 +${won(pol.jeju_extra_fee)}원 · 도서산간 +${won(pol.remote_extra_fee)}원</small></dd></dl>
         <div class="opt"><div class="opt-h">컬러 ${cr.map(([v, n]) => `<b class="v v-cl-${v}">${esc(n)}</b>`).join('')}</div><div class="sw big">${cols.map((c) => `<label for="cl-${c.color_no}"><i style="background:${hexOf(c.color_code)}"></i>${esc(c.brand_color_name)}</label>`).join('')}</div></div>
         <div class="opt"><div class="opt-h">사이즈 <a class="lnk" href="#size">사이즈 정보</a></div><div class="sizes">${sizes.map((z) => `<label for="sz-${z.size_no}">${esc(z.size_label)}</label>`).join('')}</div></div>
@@ -192,7 +200,7 @@ ${cr.map(([v]) => sr.map(([z]) => `#cl-${v}:checked ~ #sz-${z}:checked ~ .wrap .
           <input class="qty" type="number" min="1" max="10" value="1" aria-label="수량"><b>${won(P.sale_price)}원</b></div>
         <div class="tot">총 상품 금액 <b>${won(P.sale_price)}</b>원</div>
         <div class="btns">${like(s.like_count, 'btn-like')}<a class="btn" href="cart.html">장바구니</a><a class="btn blk" href="order.html">바로 구매</a></div>
-        <details class="acc"><summary>쿠폰 · 카드 혜택</summary><p>이 상품에 쓸 수 있는 브랜드 쿠폰이 없습니다. 장바구니 쿠폰은 주문서에서 적용합니다.</p></details>
+        <details class="acc"><summary>쿠폰</summary><p>${pcp.length ? pcp.map((c) => `<b>${esc(c.coupon_name)}</b>`).join('<br>') : '이 상품에 쓸 수 있는 상품 쿠폰이 없습니다.'}${ccp.length ? `<br>장바구니 쿠폰 ${ccp.map((c) => esc(c.coupon_name)).join(', ')}은 주문서에서 적용합니다.` : ''}</p></details>
       </div>
     </div>
     <nav class="tabs"><a href="#info">상품 정보</a><a href="#size">사이즈</a><a href="#review">리뷰 (${s.review_count})</a><a href="#seller">판매자 · 배송 · 교환/반품</a></nav>
@@ -295,7 +303,7 @@ ${pm.map(([v]) => `#pm-${v}:checked ~ .wrap .pay-${v}`).join(',')}{display:block
         <tr><th>장바구니 쿠폰</th><td><select class="wide">${mcs.map(({ mc, c }) => `<option${mc.member_coupon_no === OC[0].member_coupon_no ? ' selected' : ''}>${esc(c.coupon_name)} (−${won(c.discount_value)}원, ${won(c.min_order_amount)}원 이상)</option>`).join('')}<option>사용 안 함</option></select><br><small class="sub">한 주문에 장바구니 쿠폰 1장 · 할인은 상품 줄마다 금액 비율로 배분</small></td></tr>
         <tr><th>포인트</th><td><input class="num" type="number" value="${ORD.point_amount}" min="0" step="100"> P <span class="btn sm">전액 사용</span> <small class="sub">보유 ${won(one('member_point', (x) => x.member_id === M.member_id).point_balance)}P · 만료 빠른 적립분부터 차감</small></td></tr></table></section>
       <section class="box"><h3>결제 수단</h3><div class="chips">${rlabels('pm', pm)}</div>
-        <div class="pay pay-CARD"><select><option${card1.card_company_code === 'SHINHAN' ? ' selected' : ''}>신한카드</option><option>KB국민카드</option><option>현대카드</option><option>삼성카드</option></select><select><option>일시불</option><option>2개월</option><option selected>3개월 (무이자)</option><option>6개월</option></select></div>
+        <div class="pay pay-CARD"><select><option${card1.card_company_code === 'SHINHAN' ? ' selected' : ''}>신한카드</option><option>KB국민카드</option><option>현대카드</option><option>삼성카드</option></select><select><option>일시불</option><option>2개월</option><option selected>3개월</option><option>6개월</option></select></div>
         <div class="pay pay-EASY_PAY"><div class="chips">${['NAVERPAY', 'KAKAOPAY', 'TOSSPAY', 'PAYCO', 'SSGPAY', 'SAMSUNGPAY', 'SMILEPAY'].map((v, i) => `<input type="radio" class="tg" name="ep" id="ep${i}"${i ? '' : ' checked'}><label for="ep${i}" class="chip">${{ NAVERPAY: '네이버페이', KAKAOPAY: '카카오페이', TOSSPAY: '토스페이', PAYCO: '페이코', SSGPAY: 'SSG페이', SAMSUNGPAY: '삼성페이', SMILEPAY: '스마일페이' }[v]}</label>`).join('')}</div></div>
         <div class="pay pay-VIRTUAL_ACCOUNT"><select><option>입금 은행 선택</option><option>국민은행</option><option>신한은행</option><option>우리은행</option></select> <small class="sub">발급 후 3일 안에 입금하지 않으면 주문이 자동 취소됩니다</small></div>
         <div class="pay pay-BANK_TRANSFER"><small class="sub">결제창에서 은행을 고릅니다. 환불은 PG가 같은 계좌로 돌려줍니다.</small></div>
@@ -308,7 +316,7 @@ ${pm.map(([v]) => `#pm-${v}:checked ~ .wrap .pay-${v}`).join(',')}{display:block
     <aside class="sum-box"><h3>최종 결제 금액</h3>
       <dl><dt>상품 금액</dt><dd>${won(ORD.product_amount)}원</dd><dt>쿠폰 할인</dt><dd>−${won(ORD.discount_amount)}원</dd><dt>포인트 사용</dt><dd>−${won(ORD.point_amount)}원</dd><dt>배송비</dt><dd>${ORD.shipping_fee ? won(ORD.shipping_fee) + '원' : '무료'}</dd></dl>
       <div class="sum-tot"><span>결제 금액</span><b>${won(ORD.pay_amount)}원</b></div>
-      <p class="sub">적립 예정 ${won(earn)}P (BLUE 1%, 구매 확정 때 지급)</p>
+      <p class="sub">적립 예정 ${won(earn)}P (${(() => { const g = one('member_grade', (x) => x.grade_code === M.grade_code); return `${g.grade_name} ${Number(g.point_rate)}%`; })()}, 구매 확정 때 지급)</p>
       <a class="btn blk full" href="complete.html">${won(ORD.pay_amount)}원 결제하기</a>
       <p class="sub">누르면 주문 번호 발급 · 재고 차감 · 쿠폰 사용 · 포인트 차감을 한 트랜잭션에서 처리하고 PG 결제창을 엽니다.</p></aside></div>
   </div>`, ['member_account', 'member_address', 'member_coupon', 'coupon', 'member_point', 'terms', 'orders', 'order_brand', 'order_item', 'order_delivery', 'order_coupon', 'order_terms_agreement', 'payment', 'payment_card', 'payment_cash_receipt'], css);
@@ -355,8 +363,8 @@ ${pm.map(([v]) => `#pm-${v}:checked ~ .wrap .pay-${v}`).join(',')}{display:block
           ${pays.map((p) => `<tr><td>${p.tx_type === 'PAY' ? `결제 (${CARD[card1.card_company_code]} ${card1.installment_months}개월)` : `부분 취소 · ${esc(p.cancel_reason || '')}`}</td><td>${p.completed_at}</td><td class="r">${p.amount > 0 ? '' : '−'}${won(Math.abs(p.amount))}원</td></tr>`).join('')}
           <tr class="sum"><td colspan="2">남은 결제 금액 (완료 행 합계)</td><td class="r">${won(remain)}원</td></tr></table></section>
         <section class="box"><h3>취소 상세 <small>결제 취소 상세</small></h3><table class="tb kv">
-          ${pci.map((c) => { const i = OI.find((x) => x.item_no === c.item_no); return `<tr><th>${esc(i.product_name)}</th><td>판매가 ${won(i.sale_price)}원 − 쿠폰 배분 ${won(i.discount_amount)}원 − 포인트 배분 ${won(i.point_amount)}원 = <b>${won(c.cancel_amount)}원</b> 카드 환불<br>포인트 ${won(c.point_refund_amount)}P 환원 · 재고 1개 복원</td></tr>`; }).join('')}
-          <tr><th>취소 사유</th><td>${esc(cancelPay.cancel_reason)} (단순 변심, 상품 준비 전이라 브랜드 승인 없이 바로 취소)</td></tr></table></section>
+          ${pci.map((c) => { const i = OI.find((x) => x.item_no === c.item_no); return `<tr><th>${esc(i.product_name)}</th><td>판매가 ${won(i.sale_price)}원 − 쿠폰 배분 ${won(i.discount_amount)}원 − 포인트 배분 ${won(i.point_amount)}원 = <b>${won(c.cancel_amount)}원</b> 카드 환불<br>포인트 ${won(c.point_refund_amount)}P 환원 · 재고 ${c.quantity}개 복원</td></tr>`; }).join('')}
+          ${(() => { const cr = one('order_cancel_request', (x) => x.order_no === ORD.order_no && x.cancel_request_no === cancelPay.cancel_request_no); const RT = { CHANGE_MIND: '단순 변심', OUT_OF_STOCK: '품절', DELAY: '배송 지연', RETURN: '반품', ADMIN: '관리자 처리', ETC: '기타' }; return `<tr><th>취소 사유</th><td>${esc(cancelPay.cancel_reason)} (${RT[cancelPay.cancel_reason_type] || cancelPay.cancel_reason_type}, ${cr && cr.is_approval_required === 'N' ? '상품 준비 전이라 브랜드 승인 없이 바로 취소' : '브랜드 승인 후 취소'})</td></tr>`; })()}</table></section>
       </div>
       <section class="box"><h3>배송지</h3><table class="tb kv"><tr><th>받는 분</th><td>${esc(ORD.orderer_name)} · 010-****-5678</td></tr><tr><th>주소</th><td>${(() => { const d = one('order_delivery', (x) => x.order_no === ORD.order_no); return `(${d.zipcode}) ${esc(d.address1)} ${esc(d.address2)}`; })()}</td></tr></table></section>
     </section></div>`, ['member_account', 'member_grade', 'member_point', 'member_coupon', 'orders', 'order_brand', 'order_item', 'order_delivery', 'delivery_shipment', 'delivery_tracking', 'delivery_carrier', 'payment', 'payment_card', 'payment_cancel_item', 'product_review']);
@@ -491,7 +499,7 @@ ${seller.map((v) => `#cr-${v}:checked ~ .wrap .fee-s`).join(',')}{display:block}
       ${brandGroup(brandOf(it.brand_id), itemRow(it, { status: `<b>${ST[it.status]}</b>` }), '배송 완료 후 7일 안에 신청할 수 있습니다')}
       <div class="two-col"><div>
         <section class="box"><h3>신청 유형</h3><div class="chips">${rlabels('ct', ty)}</div>
-          <div class="ex"><p class="sub">교환은 같은 상품의 다른 옵션만 가능합니다(다른 상품은 반품 후 다시 주문).</p><select><option>블랙 / FREE</option></select><span class="sub">교환 옵션 재고 있음 · 교환 승인 때 교환 옵션 재고 차감</span></div></section>
+          <div class="ex"><p class="sub">교환은 같은 상품의 다른 옵션만 가능합니다(다른 상품은 반품 후 다시 주문).</p><select>${by('product_option', (o) => o.product_code === it.product_code && o.option_no !== it.option_no).map((o) => { const c = colorsOf(o.product_code).find((x) => x.color_no === o.color_no); const z = one('product_size', (x) => x.product_code === o.product_code && x.size_no === o.size_no); const q = (one('product_option_stock', (x) => x.product_code === o.product_code && x.option_no === o.option_no) || {}).stock_qty || 0; return `<option${q ? '' : ' disabled'}>${esc(c.brand_color_name)} / ${esc(z.size_label)}${q ? '' : ' (품절)'}</option>`; }).join('') || '<option>바꿀 수 있는 다른 옵션이 없습니다</option>'}</select><span class="sub">옵션 재고에 있는 옵션만 · 교환 승인 때 교환 옵션 재고 차감</span></div></section>
         <section class="box"><h3>신청 사유</h3><div class="chips">${rlabels('cr', rs)}</div>
           <textarea class="ta" rows="3">${esc(cl.claim_reason)}</textarea>
           <p class="fee fee-c">고객 사유: 반품 배송비 <b>${won(pol.return_shipping_fee)}원</b>(편도)을 환불 금액에서 차감합니다. 교환이면 왕복 <b>${won(pol.exchange_shipping_fee)}원</b>을 따로 결제합니다.</p>
@@ -549,7 +557,7 @@ ${tb.map(([v]) => `#bt2-${v}:checked ~ .wrap .tp-${v}`).join(',')}{display:block
       <div class="t-pane tp-ra">${ras.map((r) => { const p = pOf(r.product_code); const o = one('product_option', (x) => x.product_code === r.product_code && x.option_no === r.option_no); const c = colorsOf(p.product_code).find((x) => x.color_no === o.color_no); const z = one('product_size', (x) => x.product_code === p.product_code && x.size_no === o.size_no); return `<div class="row"><a href="product.html" class="thumb">${pimg(p, 180, 240)}</a><div class="row-tx"><div class="c-brand">${esc(brandOf(p.brand_id).brand_name_en)}</div><a>${esc(p.product_name)}</a><div class="opt-tx">${esc(c.brand_color_name)} / ${esc(z.size_label)} · 신청 ${r.created_at.slice(0, 10)}</div></div><div class="row-st">${r.notified_at ? `<b>알림 보냄</b><br><small>${r.notified_at.slice(0, 16)} 재입고</small><br><span class="btn sm">다시 신청</span>` : '<b>대기 중</b>'}</div></div>`; }).join('')}<p class="sub">품절 옵션에만 신청 · 재고가 0에서 다시 생기면 한 번 알림.</p></div>
       <div class="t-pane tp-cp"><div class="cps">${cps.map(({ mc, c }) => `<div class="cpn${mc.status === 'ACTIVE' ? '' : ' off'}"><b>${c.discount_type === 'AMOUNT' ? won(c.discount_value) + '원' : c.discount_value + '%'}</b><span>${esc(c.coupon_name)}</span><small>${won(c.min_order_amount)}원 이상 · ~${mc.expires_at.slice(0, 10)}</small><em>${CS[mc.status]}</em></div>`).join('')}</div>
         <div class="cp-in"><input class="in" placeholder="쿠폰 번호 입력"><span class="btn">등록</span></div></div>
-      <div class="t-pane tp-pt"><div class="pt-bal"><span>사용 가능 포인트</span><b>${won(ptOf(M.member_id))}P</b><small>30일 안에 소멸 예정 0P</small></div>
+      <div class="t-pane tp-pt"><div class="pt-bal"><span>사용 가능 포인트</span><b>${won(ptOf(M.member_id))}P</b><small>30일 안에 소멸 예정 ${won(ph.filter((h) => h.expires_at && h.remaining_point > 0 && h.expires_at >= TODAY && h.expires_at < TODAY30).reduce((a, h) => a + h.remaining_point, 0))}P</small></div>
         <table class="tb"><tr><th>일시</th><th>내용</th><th class="r">변경</th><th class="r">잔액</th><th>남은 포인트 · 만료</th></tr>
         ${ph.map((h) => `<tr><td>${h.created_at.slice(0, 16)}</td><td>${CT[h.change_type]}${h.reason ? ` · ${esc(h.reason)}` : ''}${h.order_no ? `<br><small>${h.order_no}</small>` : ''}</td><td class="r">${h.change_point > 0 ? '+' : ''}${won(h.change_point)}</td><td class="r">${won(h.after_point_balance)}</td><td>${h.expires_at ? `${won(h.remaining_point)}P · ${h.expires_at.slice(0, 10)}` : '-'}</td></tr>`).join('')}</table>
         <p class="sub">적립 후 1년 소멸, 만료가 빠른 적립분부터 사용.</p></div>
@@ -605,7 +613,6 @@ ${tp.slice(1).map(([v]) => `#bty-${v}:checked ~ .wrap .brow:not([data-t="${v}"])
   const css = `${onCss('sso', so, '.wrap')}{color:#111;font-weight:700}
 ${so.map(([v]) => `#sso-${v}:checked ~ .wrap .card{order:var(--o-${v})}`).join('\n')}`;
   page('search.html', '검색 결과', `${radios('sso', so)}<div class="wrap"><div class="sq"><input type="search" value="${q}"><span class="btn blk">검색</span></div>
-    <div class="flt"><span class="sub">연관 검색어</span>${['울 코트', '캐시미어', '울 니트', '울 슬랙스'].map((t) => `<span class="chip">${t}</span>`).join('')}</div>
     <h1 class="pt">'${q}' 검색 결과 <small>상품 ${hits.length}개 · 상품 이름과 소재(표준 소재 울)에서 찾음</small></h1>
     <div class="sortbar">${rlabels('sso', so, 'srt')}</div><div class="grid g5">${hits.map((p) => card(p)).join('')}</div></div>`, ['product', 'product_material', 'product_std_material', 'product_stat', 'brand'], css);
 }
@@ -640,7 +647,17 @@ const SET = (t) => `<span class="st st-${t}">`;
   const recent = by('order_item', (i) => NOON.includes(i.brand_id)).sort((a, b) => (a.order_no < b.order_no ? 1 : -1)).slice(0, 6);
   pageP('partner-index.html', '대시보드', 'an_admin', `<div class="kpis">${kpi.map(([k, v, f]) => `<a class="kpi" href="${f}"><span>${k}</span><b>${v}</b></a>`).join('')}</div>
     <div class="two-col eq"><section class="box"><h3>최근 주문</h3><table class="tb"><tr><th>주문 번호</th><th>상품</th><th>상태</th><th class="r">금액</th></tr>${recent.map((i) => `<tr><td>${i.order_no}</td><td style="text-align:left">${esc(brandOf(i.brand_id).brand_name_en)} · ${esc(i.product_name)} (${esc(i.brand_color_name)}/${esc(i.size_label)})</td><td>${ST[i.status]}</td><td class="r">${won(i.sale_price * i.quantity)}</td></tr>`).join('')}</table></section>
-      <section class="box"><h3>알림</h3><ul class="noti"><li><b>정산</b> 11월 정산서를 확정했습니다. 지급 예정일 ${st11.pay_due_date}</li><li><b>수수료</b> 2026-11-01 주문부터 수수료율 23% (이전 25%)</li><li><b>검수</b> 세미 와이드 슬랙스: 반려 → 재요청 → 승인</li><li><b>재입고</b> 재입고 알림 신청이 있는 품절 옵션은 상품 관리에서 확인</li></ul></section></div>`, ['order_item', 'order_cancel_request', 'delivery_claim', 'product', 'product_review', 'product_review_reply', 'settlement']);
+      <section class="box"><h3>알림</h3><ul class="noti">${(() => {
+        const SS = { CALCULATED: '집계', CONFIRMED: '확정', PAID: '지급 완료', HELD: '보류' };
+        const com = by('seller_commission', (x) => x.seller_id === 'noon-company').sort((a, b) => (a.applied_from < b.applied_from ? 1 : -1));
+        const rej = by('product_inspect_history', (h) => h.action_type === 'REJECT' && ps.some((p) => p.product_code === h.product_code));
+        const ra = by('product_restock_alert', (r) => !r.notified_at && ps.some((p) => p.product_code === r.product_code));
+        const IS = { PENDING: '검수 대기', APPROVED: '승인', REJECTED: '반려' };
+        return [`<li><b>정산</b> ${+st11.settle_ym.slice(4)}월 정산 ${SS[st11.status]} · 지급 예정일 ${st11.pay_due_date}</li>`,
+          com[0] ? `<li><b>수수료</b> ${com[0].applied_from} 주문부터 수수료율 ${Number(com[0].commission_rate)}%${com[1] ? ` (이전 ${Number(com[1].commission_rate)}%)` : ''} · ${esc(com[0].reason || '')}</li>` : '',
+          ...rej.map((h) => { const p = pOf(h.product_code); return `<li><b>검수</b> ${esc(p.product_name)}: 반려(${esc(h.reason)}) → 지금 ${IS[p.inspect_status]}</li>`; }),
+          `<li><b>재입고</b> 재입고 알림 대기 ${ra.length}건</li>`].join('');
+      })()}</ul></section></div>`, ['order_item', 'order_cancel_request', 'delivery_claim', 'product', 'product_review', 'product_review_reply', 'settlement']);
 }
 
 // ---------- P2. 상품 관리 (검수 상태 거르기, 옵션 재고 펼치기) ----------
@@ -672,7 +689,7 @@ ${['APPROVED', 'PENDING', 'REJECTED'].map((v) => `#ins-${v}:checked ~ .p-tb-w .p
   const inp = (v = '', ph = '') => `<input class="in" value="${esc(v)}" placeholder="${esc(ph)}">`;
   const req = (types) => types.map((t) => `nf-${t}`).join(' ');
   pageP('partner-product-new.html', '상품 등록', 'an_admin', `${radios('nt', nt)}<div class="p-form">
-    <section class="box"><h3>기본 정보</h3><table class="tb kv">${row('브랜드', `<select><option>ATELIER NOON</option><option>SORA STUDIO</option></select>`)}${row('카테고리', '<select><option>의류</option></select><select><option>아우터</option></select><select><option>코트</option></select> <small>말단 카테고리 1개 · 고시 유형 기본값과 실측 항목이 따라옴</small>')}
+    <section class="box"><h3>기본 정보</h3><table class="tb kv">${row('브랜드', `<select>${NOON.map((id) => `<option>${esc(brandOf(id).brand_name_en)}</option>`).join('')}</select>`)}${row('카테고리', '<select><option>의류</option></select><select><option>아우터</option></select><select><option>코트</option></select> <small>말단 카테고리 1개 · 고시 유형 기본값과 실측 항목이 따라옴</small>')}
       ${row('상품 이름', inp('캐시미어 블렌드 롱 코트'))}${row('브랜드 품번', inp('AN26FW-CT02') + ' <small>브랜드 안에서 중복 불가</small>')}${row('성별', '<input type="radio" class="tg" name="gd" id="gd1" checked><label for="gd1" class="chip">WOMEN</label><input type="radio" class="tg" name="gd" id="gd2"><label for="gd2" class="chip">MEN</label><input type="radio" class="tg" name="gd" id="gd3"><label for="gd3" class="chip">UNISEX</label>')}
       ${row('가격', `정가 ${inp('458000')} 판매가 ${inp('389000')} <small>판매가 ≤ 정가 · 할인율은 계산</small>`)}${row('판매 시작일시', '<input class="in" type="datetime-local" value="2026-12-10T10:00"> <small>검수 승인 후 이 시각부터 노출(예약 오픈)</small>')}${row('단독', '<input type="checkbox" class="tg" id="ex"><label for="ex" class="chip">FASHION MALL 단독</label>')}</table></section>
     <section class="box"><h3>이미지 <small>갤러리(첫 장이 대표) · 목록 이미지는 선택</small></h3><div class="ups">${[0, 1, 2, 3, 4].map((i) => (i < 2 ? `<div class="up">${img(PHOTO['1000123'][i + 1], 200, 200, 'image', '#eee')}</div>` : '<label class="up add">+<input type="file" accept="image/*" hidden></label>')).join('')}</div></section>
@@ -686,7 +703,7 @@ ${['APPROVED', 'PENDING', 'REJECTED'].map((v) => `#ins-${v}:checked ~ .p-tb-w .p
       <table class="tb kv">${row('종류', inp('', '예: 숄더백'), req(['BAG', 'FASHION_ACC']))}${row('소재', inp('겉감: 울 70%, 캐시미어 30% / 안감: 폴리에스터 100%'))}${row('색상', inp('카멜, 차콜'), req(['CLOTHING', 'SHOES', 'BAG']))}${row('치수', inp('S, M, L (상세 사이즈 표 참고)'))}${row('중량', inp('', '예: 450g'), req(['SHOES', 'JEWELRY_WATCH']))}
         ${row('제조자 · 수입자', inp(b.brand_name_ko) + ' ' + inp('', '수입자(수입품만)'))}${row('제조국', inp('대한민국'))}${row('취급 시 주의사항', inp('드라이클리닝 전용'))}${row('제조연월', inp('2026년 10월'), req(['CLOTHING']))}${row('주요 사양 · 보증서', inp('', '예: 무브먼트, 방수') + ' <input type="checkbox" class="tg" id="wc"><label for="wc" class="chip">보증서 제공</label>', req(['JEWELRY_WATCH']))}
         ${row('품질보증기준', inp(b.quality_warranty) + ' <small>브랜드 기본값 복사</small>')}${row('A/S 책임자 · 전화', inp(b.as_manager_name) + inp(b.as_phone))}</table></section>
-    <div class="btns"><span class="btn">임시 저장</span><a class="btn blk" href="partner-products.html">검수 요청</a></div><p class="sub">검수 요청하면 검수 상태가 '검수 대기'가 되고 상품 검수 이력에 요청 1행. 운영자 승인 전에는 고객에게 보이지 않습니다.</p></div>`, ['product', 'product_color', 'product_size', 'product_option', 'product_option_stock', 'product_image', 'product_material', 'product_care', 'product_size_measure', 'product_notice', 'product_inspect_history', 'product_category', 'product_std_color', 'product_std_care', 'brand'], css);
+    <div class="btns"><a class="btn blk" href="partner-products.html">검수 요청</a></div><p class="sub">검수 요청하면 검수 상태가 '검수 대기'가 되고 상품 검수 이력에 요청 1행. 운영자 승인 전에는 고객에게 보이지 않습니다.</p></div>`, ['product', 'product_color', 'product_size', 'product_option', 'product_option_stock', 'product_image', 'product_material', 'product_care', 'product_size_measure', 'product_notice', 'product_inspect_history', 'product_category', 'product_std_color', 'product_std_care', 'brand'], css);
 }
 
 // ---------- P4. 주문 · 출고 (모노웍스 대표 관리자: 송장 입력) ----------
@@ -722,7 +739,7 @@ ${sf.slice(1).map(([v]) => `#ssf-${v}:checked ~ .p-tb-w .srow:not([data-s="${v}"
   pageP('partner-claims.html', '취소 · 반품 · 교환', 'hb_admin', `<div class="flt"><div class="chips">${fl.map(([v, n], i) => `<input type="radio" class="tg" name="clf" id="clf${i}"${i ? '' : ' checked'}><label for="clf${i}" class="chip">${n}</label>`).join('')}</div><span class="sub">반품관리 / 교환관리는 같은 테이블(신청 유형)로 나눠 보여 줌</span></div>
     <table class="tb p-tb"><tr><th>신청</th><th>상품</th><th>유형 · 사유</th><th>귀책 · 배송비</th><th>상태</th></tr>
       <tr><td>${cl.order_no}-${cl.claim_no}<br><small>${cl.created_at.slice(0, 16)}</small></td><td style="text-align:left">${esc(it.product_name)} (${esc(it.brand_color_name)}/${esc(it.size_label)}) × ${ci.quantity}</td><td>${cl.claim_type === 'RETURN' ? '반품' : '교환'} · ${RS[cl.claim_reason_type]}<br><small>${esc(cl.claim_reason)}</small></td><td>${cl.fault_type === 'CUSTOMER' ? '고객' : '판매자'} · ${won(cl.claim_shipping_fee)}원 환불 차감</td><td>${SET(cl.status)}${ST2[cl.status]}</span></td></tr></table>
-    <div class="two-col eq"><section class="box"><h3>회수 · 검수</h3><table class="tb kv"><tr><th>회수</th><td>${pk.pickup_method === 'PICKUP' ? '택배 회수' : '고객 직접 발송'} · 롯데택배 ${pk.invoice_no}<br>${esc(pk.pickup_name)} · ${masked} · ${esc(pk.pickup_address1)}</td></tr>
+    <div class="two-col eq"><section class="box"><h3>회수 · 검수</h3><table class="tb kv"><tr><th>회수</th><td>${pk.pickup_method === 'PICKUP' ? '택배 회수' : '고객 직접 발송'} · ${esc((one('delivery_carrier', (c) => c.carrier_code === pk.carrier_code) || {}).carrier_name || '')} ${pk.invoice_no || ''}<br>${esc(pk.pickup_name)} · ${masked} · ${esc(pk.pickup_address1)}</td></tr>
       <tr><th>승인 수량</th><td><input class="in xs" value="${ci.accepted_quantity}"> / 신청 ${ci.quantity} <small>일부만 승인 가능 · 환불 기준</small></td></tr>
       <tr><th>재입고 수량</th><td><input class="in xs" value="${ci.restock_qty}"> <small>검수 후 다시 팔 수 있는 수량 → 옵션 재고로 되돌림(재고 이력 CLAIM_RESTOCK)</small></td></tr>
       <tr><th>귀책 변경</th><td><input type="radio" class="tg" name="ft" id="ft1" checked><label for="ft1" class="chip">고객</label><input type="radio" class="tg" name="ft" id="ft2"><label for="ft2" class="chip">판매자 (배송비 받지 않음)</label></td></tr></table>
@@ -758,7 +775,7 @@ ${sf.slice(1).map(([v]) => `#ssf-${v}:checked ~ .p-tb-w .srow:not([data-s="${v}"
         <table class="tb"><tr><th>#</th><th>유형</th><th>브랜드</th><th>주문</th><th class="r">상품 금액</th><th>수수료율</th><th class="r">수수료</th><th class="r">부가세</th><th class="r">배송비</th><th class="r">정산 금액</th></tr>
         ${its.map((x) => `<tr><td>${x.settle_item_no}</td><td>${IT[x.settle_item_type]}</td><td>${esc(brandOf(x.brand_id).brand_name_en)}</td><td>${x.order_no || ''}${x.item_no ? '-' + x.item_no : ''}</td><td class="r">${won(x.product_amount || 0)}</td><td>${x.commission_rate ? x.commission_rate + '%' : ''}</td><td class="r">${won(x.commission_amount || 0)}</td><td class="r">${won(x.commission_vat_amount || 0)}</td><td class="r">${won(x.shipping_fee || 0)}</td><td class="r"><b>${won(x.settle_amount)}</b></td></tr>`).join('')}
         <tr class="sum"><td colspan="9">합계</td><td class="r">${won(s.settle_amount)}</td></tr></table></div>`; }).join('')}
-    <div class="two-col eq"><section class="box"><h3>정산 계좌</h3><table class="tb kv"><tr><th>계좌</th><td>${({ '088': '신한은행', '004': 'KB국민은행', '020': '우리은행' })[acct.bank_code]} ***-***-**4521 · ${esc(acct.settle_account_holder)}</td></tr><tr><th>예금주 확인</th><td>${acct.settle_holder_verified_at ? acct.settle_holder_verified_at.slice(0, 10) : '확인 전(정산 보류)'}</td></tr></table><p class="sub">변경은 대표 관리자가 요청하고 운영자가 예금주 확인 후 반영.</p></section>
+    <div class="two-col eq"><section class="box"><h3>정산 계좌</h3><table class="tb kv"><tr><th>계좌</th><td>${({ '088': '신한은행', '004': 'KB국민은행', '020': '우리은행' })[acct.bank_code]} ***-***-**4521 · ${esc(acct.settle_account_holder)}</td></tr><tr><th>예금주 확인</th><td>${acct.settle_holder_verified_at ? acct.settle_holder_verified_at.slice(0, 10) : '확인 전(정산 보류)'}</td></tr></table><p class="sub">예금주 확인 전이면 정산을 보류합니다(지급하지 않음).</p></section>
       <section class="box"><h3>수수료율</h3><table class="tb"><tr><th>적용 시작일</th><th>수수료율</th><th>사유</th></tr>${com.map((c) => `<tr><td>${c.applied_from}</td><td>${c.commission_rate}%</td><td>${esc(c.reason || '')}</td></tr>`).join('')}</table><p class="sub">주문할 때 그날의 수수료율을 주문 상세에 고정 → 10월 30일 주문은 11월에 확정돼도 25%.</p></section></div></div>`, ['settlement', 'settlement_item', 'seller_settle_account', 'seller_commission', 'order_item'], css);
 }
 
