@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 약관(버전 행)·회원 약관 동의(고치지 않고 쌓는 기록) -->
+<mapper namespace="com.fashionmall.member.mapper.TermsMapper">
+
+	<select id="findCurrent" resultType="Terms">
+		SELECT t.*
+		  FROM terms t
+		  JOIN (SELECT terms_type, MAX(version) AS version
+		          FROM terms
+		         WHERE agree_point_type = #{agreePointType}
+		           AND effective_at &lt;= #{now}
+		         GROUP BY terms_type) cur
+		    ON cur.terms_type = t.terms_type AND cur.version = t.version
+		  LEFT JOIN common_code cc
+		    ON cc.group_code = 'TERMS_TYPE' AND cc.code = t.terms_type
+		 ORDER BY cc.sort_order, t.terms_type
+	</select>
+
+	<insert id="insertAgreements">
+		INSERT INTO member_terms_agreement (member_id, agreement_no, terms_type, version, is_agreed, ip_address, created_by, updated_by) VALUES
+		<foreach collection="list" item="a" separator=",">
+			(#{a.memberId}, #{a.agreementNo}, #{a.termsType}, #{a.version}, #{a.isAgreed}, #{a.ipAddress}, #{a.createdBy}, #{a.updatedBy})
+		</foreach>
+	</insert>
+
+</mapper>

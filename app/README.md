@@ -23,6 +23,10 @@ Spring Boot 4.2 + MyBatis + JSP(JSTL), MySQL 8.0, Java 17 이상, Maven(래퍼 `
    ```
    spring.datasource.username=fashion_app
    spring.datasource.password=비밀번호
+   # 개인정보 암호화 키 (Base64 32바이트, node -e "console.log(require('crypto').randomBytes(32).toString('base64'))")
+   # 바꾸면 이미 저장한 휴대폰 번호 암호문·검색값을 읽을 수 없으니 PC마다 같은 값을 쓴다
+   app.crypto.aes-key=...
+   app.crypto.hmac-key=...
    ```
 
 ## 실행·테스트
@@ -30,13 +34,23 @@ Spring Boot 4.2 + MyBatis + JSP(JSTL), MySQL 8.0, Java 17 이상, Maven(래퍼 `
 - 저장소 루트의 `쇼핑몰.bat` 더블클릭, 또는 `app` 폴더에서 `mvnw spring-boot:run` → http://localhost:8080
 - `mvnw test`: 테스트 DB `fashion_mall_test`로 실행(`@ActiveProfiles("test")`, `src/test/resources/application-test.properties`)
 
+## 지금 있는 기능 (백엔드)
+
+| 기능 | 서비스 | 테스트 |
+|---|---|---|
+| 회원가입 (본인인증 결과·약관·정보·취향 → 회원·로그인 상태·상태 이력·등급 이력·약관 동의·알림 설정·선호 스타일·포인트를 한 트랜잭션에) | `MemberJoinService.join` | `MemberJoinServiceTest` |
+| 아이디·이메일·닉네임 중복 확인, 가입 약관 목록 | `MemberJoinService.check*`·`joinTerms` | 같음 |
+| 로그인 (5회 실패 30분 잠금, 로그인 기록, 휴면·정지 안내) | `MemberLoginService.login` | `MemberLoginServiceTest` |
+
 ## 구조
 
 ```
+com.fashionmall.common       설정(AppConfig: bcrypt·시계), 개인정보 암호화(PersonalDataCrypto: AES-256-GCM·HMAC-SHA256)
 com.fashionmall.{영역}            영역: member · brand · product · order · payment · delivery · benefit · community · common
-├─ domain     테이블 = 클래스 (docs/erd.dbml에서 옮김: 컬럼 = 필드, 논리명 = 주석, DB 기본값 = 필드 초기값)
+├─ domain     테이블 = 클래스 (tools/design-doc에서 node domain.js <영역> <테이블>로 erd.dbml에서 생성)
 ├─ mapper     MyBatis 매퍼 인터페이스 (@Mapper)
 ├─ service    업무 규칙·트랜잭션
+├─ dto        서비스 요청·결과 (record)
 └─ web        컨트롤러 (프론트 단계)
 src/main/resources/mapper/{영역}/*.xml   매퍼 SQL (snake_case 컬럼 → camelCase 필드 자동)
 src/main/webapp/WEB-INF/views            JSP (프론트 단계)

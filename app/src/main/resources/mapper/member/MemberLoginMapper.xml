@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 회원 로그인 상태(1:1, 로그인마다 바뀌는 값)·로그인 기록(통신비밀보호법 3개월) -->
+<mapper namespace="com.fashionmall.member.mapper.MemberLoginMapper">
+
+	<insert id="insertLogin">
+		INSERT INTO member_login (member_id, last_login_at, login_fail_count, locked_until, dormant_notice_sent_at, created_by, updated_by)
+		VALUES (#{memberId}, #{lastLoginAt}, #{loginFailCount}, #{lockedUntil}, #{dormantNoticeSentAt}, #{createdBy}, #{updatedBy})
+	</insert>
+
+	<select id="findForUpdate" resultType="MemberLogin">
+		SELECT * FROM member_login WHERE member_id = #{memberId} FOR UPDATE
+	</select>
+
+	<update id="updateLogin">
+		UPDATE member_login
+		   SET last_login_at = #{lastLoginAt},
+		       login_fail_count = #{loginFailCount},
+		       locked_until = #{lockedUntil},
+		       dormant_notice_sent_at = #{dormantNoticeSentAt},
+		       updated_by = #{updatedBy}
+		 WHERE member_id = #{memberId}
+	</update>
+
+	<select id="nextLoginNo" resultType="int">
+		SELECT COALESCE(MAX(login_no), 0) + 1 FROM member_login_history WHERE member_id = #{memberId}
+	</select>
+
+	<insert id="insertHistory">
+		INSERT INTO member_login_history (
+			member_id, login_no, login_method, login_result_type, login_channel, ip_address, user_agent, created_by, updated_by
+		) VALUES (
+			#{memberId}, #{loginNo}, #{loginMethod}, #{loginResultType}, #{loginChannel}, #{ipAddress}, #{userAgent}, #{createdBy}, #{updatedBy}
+		)
+	</insert>
+
+</mapper>
