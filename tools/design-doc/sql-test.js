@@ -2,12 +2,14 @@
 // 접속은 mysql_config_editor 로그인 경로 'fm'(비밀번호는 암호화 파일에만, 사용자가 직접 등록):
 //   & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql_config_editor.exe" set --login-path=fm --host=localhost --user=root --password
 // 사용: npm run sql:test   (테스트 DB를 지우고 다시 만듦. 다른 DB는 건드리지 않음)
+//       npm run db:dev     (쇼핑몰 개발 DB fashion_mall을 같은 방식으로 다시 만듦: 실제 데이터가 쌓이기 전까지)
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
 const { ROOT } = require('./lib');
 
-const DB = 'fashion_mall_test';
+const DB = process.argv[2] || 'fashion_mall_test';
+if (!/^fashion_mall(_test)?$/.test(DB)) { console.error(`지울 수 있는 DB는 fashion_mall, fashion_mall_test뿐: ${DB}`); process.exit(1); }
 const LOGIN = process.env.MYSQL_LOGIN_PATH || 'fm';
 const MYSQL = process.env.MYSQL_BIN || ['C:/Program Files/MySQL/MySQL Server 8.0/bin/mysql.exe', '/usr/bin/mysql', '/usr/local/bin/mysql'].find((p) => fs.existsSync(p)) || 'mysql';
 
