@@ -23,6 +23,18 @@
 			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 
+		<!-- DB: MyBatis(매퍼 XML에 SQL) + MySQL 8.0 드라이버 -->
+		<dependency>
+			<groupId>org.mybatis.spring.boot</groupId>
+			<artifactId>mybatis-spring-boot-starter</artifactId>
+			<version>4.1.0</version>
+		</dependency>
+		<dependency>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
+		</dependency>
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-devtools</artifactId>
@@ -52,26 +64,16 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- 매퍼 테스트(@MybatisTest: 매퍼만 띄우고 테스트마다 롤백) -->
+		<dependency>
+			<groupId>org.mybatis.spring.boot</groupId>
+			<artifactId>mybatis-spring-boot-starter-test</artifactId>
+			<version>4.1.0</version>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
-		<resources>
-			<resource>
-				<directory>src/main/resources</directory>
-			</resource>
-			<!-- 기초 데이터(docs/seed)를 클래스패스 seed/로: DB 접근 방식을 정하기 전까지 화면이 이 데이터를 읽음 -->
-			<resource>
-				<directory>../docs/seed</directory>
-				<targetPath>seed</targetPath>
-			</resource>
-			<!-- 예시 사진 표(Unsplash): 기초 데이터의 이미지 주소가 가짜라 상품 코드별 사진을 이 표에서 고름 -->
-			<resource>
-				<directory>../docs</directory>
-				<includes>
-					<include>demo-photos.json</include>
-				</includes>
-			</resource>
-		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

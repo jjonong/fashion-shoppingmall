@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 프로젝트 상태
 
-**패션 브랜드 입점형 쇼핑몰** 포트폴리오 프로젝트 (**W컨셉 벤치마킹**: 디자이너 브랜드 입점형 편집숍, PC 웹 1920 폭 레퍼런스). 경위: 에이블리(앱 중심, PC 웹 없음) → 무신사(흔하고 PC가 헤더까지 1440px에서 잘림) → 2026-11-23 W컨셉으로 확정(사용자 결정, 1920 화면을 꽉 채우는 레이아웃). 2026-11-20에 인테리어몰 설계를 접고 **처음부터 다시 설계** 중(사용자 결정). DB 설계를 마치고 2026-12-03 **구현 시작**: **Spring Boot + JSP** (사용자 결정, 학원 과정 스택), DB 접근(MyBatis/JPA)은 학원 확인 전이라 **미정** → 화면을 먼저 만들고 데이터는 기초 데이터(`docs/seed`)를 읽는다(아래 **쇼핑몰 구현**). 설계 산출물은 `docs/`, 앱은 `app/`.
+**패션 브랜드 입점형 쇼핑몰** 포트폴리오 프로젝트 (**W컨셉 벤치마킹**: 디자이너 브랜드 입점형 편집숍, PC 웹 1920 폭 레퍼런스). 경위: 에이블리(앱 중심, PC 웹 없음) → 무신사(흔하고 PC가 헤더까지 1440px에서 잘림) → 2026-11-23 W컨셉으로 확정(사용자 결정, 1920 화면을 꽉 채우는 레이아웃). 2026-11-20에 인테리어몰 설계를 접고 **처음부터 다시 설계** 중(사용자 결정). DB 설계를 마치고 2026-12-03 **구현 시작**: **Spring Boot + JSP** (사용자 결정, 학원 과정 스택), 2026-12-14 강사 지시로 **백엔드 먼저 → 프론트**, DB 접근은 **MyBatis**(사용자 결정), 12-03에 기초 데이터로 먼저 만든 화면은 지우고 다시 시작(아래 **쇼핑몰 구현**). 설계 산출물은 `docs/`, 앱은 `app/`.
 
 - 대상 DB: **MySQL 8.0** (8.0.16 이상: CHECK 제약이 실제로 검사됨, 8.0.13 이상: 함수 기반 인덱스). InnoDB, `utf8mb4` / `utf8mb4_0900_ai_ci`.
 - 판매 방식: **브랜드 입점형 (W컨셉식)** (사용자 확정). 상품은 브랜드에 속한다. 지금 단계의 판매자 범위는 **브랜드 기본만**(브랜드 정보·브랜드 관리자 계정·입점 상태·브랜드 찜). 브랜드 유형(입점 디자이너 브랜드·자체 브랜드 등)은 브랜드 묶음에서 정한다. 입점사·브랜드 관리자·정산은 브랜드 영역(2026-12-02).
@@ -66,25 +66,24 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **설계서 PDF** `docs/DB_설계서.pdf` (사용자 요청 2026-12-02: 인테리어몰 내용을 지우고 새로 만듦): `npm run pdf`로 생성, 직접 수정 불가. 표지·목차·개요와 범위·전체 구조·공통 설계 원칙·개인정보와 법정 보관·영역별 장(설계 판단 표 + Mermaid 흐름도/상태도 + 세부 영역 ERD)·테이블 명세(시스템 컬럼 회색)·관계 목록·공통 코드 사전. 테이블·명세·ERD·코드 사전은 dbml에서 자동, **영역별 설계 판단 문장은 `build.js`의 `CH`, 흐름도는 `diagrams.js`에 직접 쓴 것이라 설계를 바꾸면 같이 고친다**. 디자인은 모노톤(모서리 0, 그림자 없음, 영역 포인트 색만). 요약본·발표자료(`summary.js`·`slides.js`·`slides.css`, 인테리어 내용)는 쓰지 않음: npm 스크립트에서 뺐고 파일 삭제는 사용자가 직접(2026-12-02 자동 삭제가 안전 검사에 막힘).
 
-## 쇼핑몰 구현 (`app/`, 2026-12-03 시작)
+## 쇼핑몰 구현 (`app/`, 2026-12-03 시작 → 2026-12-14 백엔드부터 다시)
 
 ```
-쇼핑몰.bat               # 저장소 루트에서 더블클릭 = appmvnw.cmd spring-boot:run → http://localhost:8080
+쇼핑몰.bat               # 저장소 루트에서 더블클릭 = app.mvnw.cmd spring-boot:run → http://localhost:8080
 cd app
 ./mvnw spring-boot:run   # 실행 (DevTools: 고친 클래스·JSP 자동 반영)
-./mvnw test              # 테스트 (상품 목록 검색·상품 상세·리뷰 거르기, 기초 데이터 기준 개수)
-./mvnw -DskipTests package   # target/fashion-mall-0.0.1-SNAPSHOT.war (java -jar로 실행)
+./mvnw test              # 테스트 (테스트 DB fashion_mall_test)
+cd tools/design-doc
+npm run db:dev           # 개발 DB fashion_mall을 schema.sql·seed.sql로 지우고 다시 만듦 (sql:test와 같은 스크립트)
 ```
 
-- 스택: Spring Boot 4.2.0, Java 17 이상(이 PC는 Corretto 27), Maven 래퍼(`mvnw`, Maven 설치 불필요), **WAR 패키징 + 내장 톰캣**(JSP는 jar로 묶으면 안 됨), JSP + JSTL(`jakarta.tags.core`·`fmt`·`functions`), Jackson 3(`tools.jackson`). Lombok은 쓰지 않음(최신 JDK와 맞지 않을 수 있어 getter/setter를 그대로).
-- **구현 범위는 사용자가 정한다** (묶음 진행과 같은 원칙). 지금: 메인 · 상품 목록(카테고리 하위 포함·성별(남녀공용 양쪽)·색상·가격대·소재 여러 개·정렬 5가지·쪽 나눔) · 상품 상세(갤러리·옵션 재고·상세 본문·사이즈 정보·소재·세탁·정보 고시·쿠폰·리뷰 거르기 `?photo=Y&similar=Y`·판매자·배송). 아직 없는 화면은 `ComingSoonController`가 안내 + 화면 시안 링크(화면을 만들면 그 주소를 지움). 장바구니·바로 구매 버튼은 지금 준비 중 화면으로 감.
-- **데이터: 저장소 인터페이스 + 기초 데이터 구현**: 영역마다 `○○Repository`(인터페이스)와 `Seed○○Repository`(`SeedStore`가 `docs/seed/*.json`을 클래스패스 `seed/`에서 읽음, pom.xml 리소스 설정)를 둔다. DB 접근 방식을 정하면 같은 인터페이스의 DB 구현으로 바꾸고 Seed 구현을 지운다(서비스·컨트롤러·JSP는 그대로). 노출 조건·검색 조건은 SQL로 옮길 수 있게 저장소에 둔다.
-- **도메인 클래스는 dbml에서 옮김**: `com.fashionmall.{영역}.domain`, 테이블 = 클래스(PascalCase), 컬럼 = 필드(camelCase, 주석에 논리명), DB 기본값 = 필드 초기값(기초 데이터에 빠진 칸이 DB처럼 채워짐), 정수 Integer·금액 Long·비율 BigDecimal·일시 LocalDateTime. 지금 29개 테이블(쓰는 것만). dbml 컬럼을 바꾸면 해당 클래스도 같이 고친다.
-- 패키지: `common`(seed·photo·web: Link·Row·준비 중 화면), `main`, 영역별 `product`·`brand`·`member`·`community`·`benefit`·`order` 아래 `domain/repository/service/dto/web`. 화면용 값은 `dto`(○○View·○○Page·ProductCard), JSP EL이 getter로 읽으므로 record 대신 getter 있는 클래스.
-- JSP: `src/main/webapp/WEB-INF/views`, **모든 화면 첫 줄** `<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>` 다음 `layout/taglibs.jspf`(태그 라이브러리·`ctx`) → `pageTitle` 설정 → `layout/header.jspf` … `layout/footer.jspf`(JSP 파일마다 인코딩이 따로라 빠뜨리면 한글이 깨짐, `trimDirectiveWhitespaces`는 태그 사이 띄어쓰기까지 지워서 쓰지 않음). 사용자 입력·데이터 글은 `<c:out>`(EL `${}`는 이스케이프하지 않음), 링크는 `${ctx}` 앞에. 거르기·정렬은 주소 파라미터로 서버가 처리(링크 주소는 Java가 만듦), 갤러리·컬러·사이즈·메인 탭처럼 화면 안 전환은 시안처럼 라디오 + CSS.
-- CSS: `static/css/style.css`는 화면 시안 `docs/mockup/style.css` 복사본(시안 마크업 그대로 써서 같은 모양), 쇼핑몰에서 더한 것은 `app.css`.
-- 사진: 기초 데이터 이미지 주소는 가짜(cdn.example.com)라 `DemoPhotos`가 `docs/demo-photos.json`에서 상품 코드별 Unsplash 사진을 고르고 쓴 작가를 요청마다 모아 꼬리말에 표기. 상세 본문은 허용 태그(p·h3·b·strong·br·img)만 그림.
-- 로그인 전이라 세션 속성 `loginMemberId`(`ProductController.LOGIN_MEMBER`)가 비어 있음: 적립은 등급별 범위 안내, '나와 비슷한 체형'은 로그인 안내(서비스는 회원 아이디를 받게 되어 있어 테스트로 jiwoo01 결과 확인).
+- **진행 순서 (강사 지시, 2026-12-14)**: 기능마다 **백엔드 먼저**(매퍼 SQL → 서비스 → 테스트로 실제 DB 결과 확인), **그다음 프론트**(컨트롤러 → JSP). 어느 기능부터 할지는 사용자가 정한다(묶음 진행과 같은 원칙).
+- **경위**: 2026-12-03에 DB 접근 방식이 정해지기 전이라 기초 데이터 json을 읽는 저장소로 메인·상품 목록·상품 상세 화면을 먼저 만들었다(커밋 `7def949`). 2026-12-14 사용자 결정으로 그 화면·서비스·임시 저장소는 지우고(도메인 클래스만 남김) 백엔드부터 다시. 옛 코드는 git 기록에서 꺼내 볼 수 있다.
+- 스택: Spring Boot 4.2.0, Java 17 이상(이 PC는 Corretto 27), Maven 래퍼(`mvnw`), **WAR 패키징 + 내장 톰캣**(JSP는 jar로 묶으면 안 됨), **MyBatis**(`mybatis-spring-boot-starter` 4.1.0, 매퍼 XML `resources/mapper/{영역}/*.xml`, `map-underscore-to-camel-case`), MySQL Connector/J, JSP + JSTL. Lombok은 쓰지 않음(getter/setter를 그대로).
+- **DB 접속**: 개발 DB `fashion_mall`, 테스트 DB `fashion_mall_test`(테스트는 `@ActiveProfiles("test")` + `src/test/resources/application-test.properties`). 둘 다 `schema.sql`·`seed.sql`로 만들어 기초 데이터 2,215행이 들어 있음. 앱은 root가 아닌 전용 계정 `fashion_app`@localhost(두 DB에 SELECT·INSERT·UPDATE·DELETE만, 2026-12-14 이 PC에 만듦), 계정·비밀번호는 **git에 올리지 않는** `app/src/main/resources/application-local.properties`(`spring.config.import`로 읽음). 다른 PC에서는 README대로 계정과 이 파일을 만든다.
+- **도메인 클래스는 dbml에서 옮김**: `com.fashionmall.{영역}.domain`, 테이블 = 클래스(PascalCase), 컬럼 = 필드(camelCase, 주석에 논리명), DB 기본값 = 필드 초기값, 정수 Integer·금액 Long·비율 BigDecimal·일시 LocalDateTime. 지금 29개(필요한 테이블을 그때그때 추가). dbml 컬럼을 바꾸면 해당 클래스도 같이 고친다.
+- 패키지: 영역별 `domain / mapper / service / web`(+ 화면용 값 `dto`). 노출 조건(검수 승인·판매 상태·판매 시작일시)·검색 조건은 매퍼 SQL에 둔다.
+- 프론트 단계 규칙(이전 구현에서 정한 것, JSP를 다시 만들 때 따름): 모든 JSP 첫 줄 `<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>`(빠뜨리면 한글 깨짐), 공통 머리말·꼬리말 `layout/*.jspf`, 사용자 입력·데이터 글은 `<c:out>`, 링크는 `${ctx}` 앞에, 거르기·정렬은 주소 파라미터로 서버가 처리, CSS는 화면 시안 `docs/mockup/style.css`를 복사해 시안 마크업 그대로, 사진은 `docs/demo-photos.json`(기초 데이터 이미지 주소가 가짜라 Unsplash로 대체, 작가 표기).
 - 이 작업 환경(Claude Code)은 `NoDefaultCurrentDirectoryInExePath=1`이라 cmd에서 `mvnw.cmd`를 이름만으로 못 찾음 → 배치 파일은 `.mvnw.cmd`로 부름.
 
 ## 설계서 생성 도구 (`tools/design-doc/`)
@@ -96,6 +95,7 @@ npm run check          # docs/erd.dbml 문법 검증 (dbdiagram.io와 같은 파
 npm run erd            # 검증 후 docs/erd/index.html (ERD 웹페이지) + docs/sql/ 재생성
 npm run sql            # 검증 후 docs/sql/schema.sql (DDL) + seed.sql (기초 데이터 INSERT). 기초 데이터 PK·FK·NOT NULL·코드 값 검사
 npm run sql:test       # sql 생성 후 로컬 MySQL 테스트 DB fashion_mall_test를 지우고 다시 만들어 두 파일을 실제로 실행 (로그인 경로 fm 필요)
+npm run db:dev         # 같은 방식으로 쇼핑몰 개발 DB fashion_mall을 다시 만듦 (실제 데이터가 쌓이기 전까지)
 npm run drawio         # 검증 후 docs/erd.drawio (draw.io 파일) 재생성
 npm run pdf            # 검증 후 docs/DB_설계서.pdf (설계서) 재생성. node build.js <dbml> <pdf> <폴더>면 도식 미리보기 PNG
 npm run all            # 설계서 PDF + ERD 웹페이지 + SQL + draw.io 모두
