@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 회원 포인트 잔액(1:1 캐시, 원본은 포인트 내역) -->
+<mapper namespace="com.fashionmall.benefit.mapper.MemberPointMapper">
+
+	<insert id="insert">
+		INSERT INTO member_point (member_id, point_balance, created_by, updated_by)
+		VALUES (#{memberId}, #{pointBalance}, #{createdBy}, #{updatedBy})
+	</insert>
+
+	<select id="findById" resultType="MemberPoint">
+		SELECT * FROM member_point WHERE member_id = #{memberId}
+	</select>
+
+</mapper>

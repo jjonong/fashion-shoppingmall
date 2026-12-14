@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 회원 계정과 가입 때 함께 만드는 행. 등록일시·수정일시는 DB 기본값(CURRENT_TIMESTAMP) -->
+<mapper namespace="com.fashionmall.member.mapper.MemberMapper">
+
+	<select id="existsMemberId" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM member_account WHERE member_id = #{memberId})
+	</select>
+
+	<select id="existsEmail" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM member_account WHERE email = #{email})
+	</select>
+
+	<select id="existsNickname" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM member_account WHERE nickname = #{nickname})
+	</select>
+
+	<select id="existsCi" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM member_account WHERE ci_hash = #{ciHash})
+	</select>
+
+	<select id="existsWithdrawnCiSince" resultType="boolean">
+		SELECT EXISTS (
+			SELECT 1 FROM member_withdrawal
+			 WHERE ci_hash = #{ciHash}
+			   AND created_at &gt;= #{since}
+		)
+	</select>
+
+	<select id="findById" resultType="MemberAccount">
+		SELECT * FROM member_account WHERE member_id = #{memberId}
+	</select>
+
+	<insert id="insertAccount">
+		INSERT INTO member_account (
+			member_id, password_hash, member_name, nickname, email,
+			phone_enc, phone_hash, birth_date, gender, profile_image_url, profile_intro,
+			ci_hash, join_channel, verified_at, email_verified_at, grade_code, status,
+			created_by, updated_by
+		) VALUES (
+			#{memberId}, #{passwordHash}, #{memberName}, #{nickname}, #{email},
+			#{phoneEnc}, #{phoneHash}, #{birthDate}, #{gender}, #{profileImageUrl}, #{profileIntro},
+			#{ciHash}, #{joinChannel}, #{verifiedAt}, #{emailVerifiedAt}, #{gradeCode}, #{status},
+			#{createdBy}, #{updatedBy}
+		)
+	</insert>
+
+	<insert id="insertStatusHistory">
+		INSERT INTO member_status_history (
+			member_id, history_no, prev_status, status, suspended_until, actor_type, reason, created_by, updated_by
+		) VALUES (
+			#{memberId}, #{historyNo}, #{prevStatus}, #{status}, #{suspendedUntil}, #{actorType}, #{reason}, #{createdBy}, #{updatedBy}
+		)
+	</insert>
+
+	<insert id="insertGradeHistory">
+		INSERT INTO member_grade_history (
+			member_id, history_no, prev_grade_code, grade_code, change_type, reason,
+			purchase_score, activity_score, total_score, score_from, score_to, applied_at, created_by, updated_by
+		) VALUES (
+			#{memberId}, #{historyNo}, #{prevGradeCode}, #{gradeCode}, #{changeType}, #{reason},
+			#{purchaseScore}, #{activityScore}, #{totalScore}, #{scoreFrom}, #{scoreTo}, #{appliedAt}, #{createdBy}, #{updatedBy}
+		)
+	</insert>
+
+	<insert id="insertNotificationSetting">
+		INSERT INTO member_notification_setting (
+			member_id, is_sms_marketing, is_email_marketing, is_push_marketing, is_night_push_marketing,
+			marketing_agreed_at, is_like_alert, created_by, updated_by
+		) VALUES (
+			#{memberId}, #{isSmsMarketing}, #{isEmailMarketing}, #{isPushMarketing}, #{isNightPushMarketing},
+			#{marketingAgreedAt}, #{isLikeAlert}, #{createdBy}, #{updatedBy}
+		)
+	</insert>
+
+	<insert id="insertStyles">
+		INSERT INTO member_style (member_id, style_code, created_by, updated_by) VALUES
+		<foreach collection="list" item="s" separator=",">
+			(#{s.memberId}, #{s.styleCode}, #{s.createdBy}, #{s.updatedBy})
+		</foreach>
+	</insert>
+
+	<select id="countActiveStyles" resultType="int">
+		SELECT COUNT(*) FROM style
+		 WHERE is_active = 'Y'
+		   AND style_code IN
+		<foreach collection="list" item="code" open="(" separator="," close=")">#{code}</foreach>
+	</select>
+
+</mapper>
