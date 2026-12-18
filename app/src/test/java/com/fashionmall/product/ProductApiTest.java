@@ -38,6 +38,8 @@ class ProductApiTest {
 				.andExpect(jsonPath("$.data.total").value(1))
 				.andExpect(jsonPath("$.data.items[0].productCode").value("1000123"))
 				.andExpect(jsonPath("$.data.categoryNav[1].open").value(true))
+				.andExpect(jsonPath("$.data.priceBounds.min").isNumber())
+				.andExpect(jsonPath("$.data.prices[0][1]").value("~5만"))
 				.andExpect(jsonPath("$.data.categoryNav[1].children[0].label").isString());
 		mvc.perform(get("/api/products").param("page", "abc").param("size", "100000")).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.total").value(14)).andExpect(jsonPath("$.data.cond.size").value(40));

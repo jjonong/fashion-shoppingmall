@@ -55,13 +55,22 @@
       AND EXISTS (SELECT 1 FROM product_material pm WHERE pm.product_code = p.product_code
                   AND pm.material_code IN <foreach collection="c.material" item="v" open="(" separator="," close=")">#{v}</foreach>)
     </if>
-    <!-- 가격대: 고른 구간 중 하나 (판매가) -->
-    <if test="!c.priceRanges.isEmpty()">
-      AND <foreach collection="c.priceRanges" item="r" open="(" separator=" OR " close=")">
-        (p.sale_price &gt;= #{r.min}<if test="r.max != null"> AND p.sale_price &lt; #{r.max}</if>)
-      </foreach>
+    <!-- 가격 범위: 판매가 최소 이상 최대 이하 (있는 쪽만) -->
+    <if test="c.priceRange != null and c.priceRange.min != null">
+      AND p.sale_price &gt;= #{c.priceRange.min}
+    </if>
+    <if test="c.priceRange != null and c.priceRange.max != null">
+      AND p.sale_price &lt;= #{c.priceRange.max}
     </if>
   </sql>
+
+  <!-- 가격 슬라이더 양 끝: 가격을 뺀 조건(c.withoutPrice())으로 부름 -->
+  <select id="priceBounds" resultType="PriceBounds">
+    SELECT MIN(p.sale_price) AS min, MAX(p.sale_price) AS max
+      FROM product p
+      JOIN brand b ON b.brand_id = p.brand_id
+    <include refid="listWhere"/>
+  </select>
 
   <select id="countProducts" resultType="int">
     SELECT COUNT(*)

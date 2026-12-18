@@ -20,7 +20,8 @@ public class ProductListPage {
 	private List<Link> pageLinks;
 	private List<ProductStdColor> colors; // 색상 거르기 보기
 	private List<ProductStdMaterial> materials; // 소재 거르기 보기
-	private String[][] prices; // 가격대 보기
+	private String[][] prices; // 가격 빠른 선택
+	private PriceBounds priceBounds; // 가격 슬라이더 양 끝
 	private ProductSearch cond; // 지금 조건
 	private String resetUrl; // 색상·가격·소재 거르기만 지운 주소
 
@@ -102,6 +103,14 @@ public class ProductListPage {
 
 	public void setMaterials(List<ProductStdMaterial> materials) {
 		this.materials = materials;
+	}
+
+	public PriceBounds getPriceBounds() {
+		return priceBounds;
+	}
+
+	public void setPriceBounds(PriceBounds priceBounds) {
+		this.priceBounds = priceBounds;
 	}
 
 	public String[][] getPrices() {

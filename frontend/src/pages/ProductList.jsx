@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import PriceFilter, { parsePrice, priceCode } from '../components/PriceFilter.jsx'
 
 /** 카테고리 한 칸: 이름을 누르면 그 카테고리로 이동, ＋/−는 이동 없이 하위를 펼치고 접음 */
 function CategoryItem({ node }) {
@@ -32,8 +33,8 @@ export default function ProductList() {
   const [page, setPage] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  // 색상·가격·소재는 여러 개 고른 뒤 [적용]
-  const [picked, setPicked] = useState({ color: [], price: [], material: [] })
+  // 색상·소재(여러 개)와 가격 범위는 고른 뒤 [적용]
+  const [picked, setPicked] = useState({ color: [], price: { min: '', max: '' }, material: [] })
   useTitle(page?.title ?? '상품')
 
   useEffect(() => {
@@ -44,7 +45,7 @@ export default function ProductList() {
         if (!alive) return
         setPage(r.data)
         setCredits(r.photoCredits)
-        setPicked({ color: r.data.cond.color, price: r.data.cond.price, material: r.data.cond.material })
+        setPicked({ color: r.data.cond.color, price: parsePrice(r.data.cond.price), material: r.data.cond.material })
         setError(null)
         window.scrollTo(0, 0)
       })
@@ -67,7 +68,9 @@ export default function ProductList() {
     if (cond.gender) q.set('gender', cond.gender)
     if (cond.exclusive) q.set('exclusive', cond.exclusive)
     if (cond.sort !== 'new') q.set('sort', cond.sort)
-    for (const key of ['color', 'price', 'material']) picked[key].forEach((v) => q.append(key, v))
+    for (const key of ['color', 'material']) picked[key].forEach((v) => q.append(key, v))
+    const price = priceCode(picked.price)
+    if (price) q.set('price', price)
     navigate('/products' + (q.size ? '?' + q : ''))
   }
 
@@ -84,9 +87,7 @@ export default function ProductList() {
             <Fragment key={c.colorCode}><input type="checkbox" className="tg" id={'sw' + i} checked={picked.color.includes(c.colorCode)} onChange={() => toggle('color', c.colorCode)} /><label htmlFor={'sw' + i} title={c.colorName} style={{ background: c.hexCode }}></label></Fragment>
           ))}</div>
           <h3>가격</h3>
-          <div className="chips col">{page.prices.map(([code, label], i) => (
-            <Fragment key={code}><input type="checkbox" className="tg" id={'pr' + i} checked={picked.price.includes(code)} onChange={() => toggle('price', code)} /><label htmlFor={'pr' + i} className="chip">{label}</label></Fragment>
-          ))}</div>
+          <PriceFilter value={picked.price} onChange={(price) => setPicked((old) => ({ ...old, price }))} bounds={page.priceBounds} presets={page.prices} />
           <h3>소재</h3>
           <div className="chips">{page.materials.map((m, i) => (
             <Fragment key={m.materialCode}><input type="checkbox" className="tg" id={'mt' + i} checked={picked.material.includes(m.materialCode)} onChange={() => toggle('material', m.materialCode)} /><label htmlFor={'mt' + i} className="chip">{m.materialName}</label></Fragment>
