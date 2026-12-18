@@ -149,6 +149,21 @@ class MemberWebTest {
 	}
 
 	@Test
+	void 비밀번호_확인이_다르면_가입되지_않고_정보_입력_단계를_연다() throws Exception {
+		mvc.perform(post("/join/form").session(verified()).param("terms", "SERVICE", "PRIVACY", "AGE_14")
+				.param("memberId", "newbie01").param("password", MemberTestData.PASSWORD)
+				.param("passwordConfirm", MemberTestData.PASSWORD + "x").param("email", "newbie01@example.com")
+				.param("nickname", "새봄옷장"))
+				.andExpect(view().name("member/join")).andExpect(model().attribute("step", 3))
+				.andExpect(model().attribute("errors", org.hamcrest.Matchers.hasEntry("passwordConfirm", "비밀번호가 서로 다릅니다.")));
+		mvc.perform(post("/join/form").session(verified()).param("terms", "SERVICE", "PRIVACY", "AGE_14")
+				.param("memberId", "newbie01").param("password", MemberTestData.PASSWORD)
+				.param("email", "newbie01@example.com").param("nickname", "새봄옷장"))
+				.andExpect(model().attribute("step", 3));
+		assertThat(joinService.checkMemberId("newbie01").available()).isTrue();
+	}
+
+	@Test
 	void 필수_약관을_빠뜨리면_약관_단계를_연다() throws Exception {
 		mvc.perform(post("/join/form").session(verified()).param("terms", "SERVICE").param("memberId", "newbie01")
 				.param("password", MemberTestData.PASSWORD).param("passwordConfirm", MemberTestData.PASSWORD)
