@@ -48,6 +48,7 @@ public class JoinController {
 
 	static final String SESSION_IDENTITY = "joinIdentity";
 	private static final SecureRandom RANDOM = new SecureRandom();
+	private static final LocalDate BIRTH_MIN = LocalDate.of(1900, 1, 1);
 
 	/**
 	 * 통신사 (본인확인기관은 통신사 가입 정보와 대조해 인증번호를 보냄). 인증 요청에만 쓰고 회원 정보로 저장하지 않는다.
@@ -112,6 +113,9 @@ public class JoinController {
 			birth = LocalDate.parse(birthDate);
 		} catch (DateTimeParseException e) {
 			return identityError(model, session, "생년월일을 골라 주세요.");
+		}
+		if (birth.isBefore(BIRTH_MIN) || birth.isAfter(LocalDate.now(clock))) {
+			return identityError(model, session, "생년월일을 확인해 주세요.");
 		}
 		if (!"F".equals(gender) && !"M".equals(gender)) {
 			return identityError(model, session, "성별을 골라 주세요.");
@@ -186,6 +190,9 @@ public class JoinController {
 	/** 보낸 인증번호가 아직 쓸 수 있으면 화면에 연습용 인증번호와 남은 시간을 넘긴다 */
 	private String identityPage(Model model, HttpSession session) {
 		model.addAttribute("carriers", CARRIERS);
+		// 생년월일 칸 범위 (범위가 없으면 브라우저가 연도를 6자리까지 받음)
+		model.addAttribute("birthMin", BIRTH_MIN.toString());
+		model.addAttribute("today", LocalDate.now(clock).toString());
 		JoinSmsCode sms = (JoinSmsCode) session.getAttribute(JoinSmsCode.SESSION_KEY);
 		LocalDateTime now = LocalDateTime.now(clock);
 		if (sms != null && now.isBefore(sms.expiresAt())) {

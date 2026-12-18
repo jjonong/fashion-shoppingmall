@@ -105,6 +105,17 @@ class MemberWebTest {
 	}
 
 	@Test
+	void 생년월일은_1900년부터_오늘까지만_받는다() throws Exception {
+		for (String birth : new String[] { "1899-12-31", "2999-01-01", "+275760-01-01", "19990315" }) {
+			mvc.perform(identity(new MockHttpSession(), "send", "박새봄", "010", "1234", "9876", birth))
+					.andExpect(model().attribute("error", org.hamcrest.Matchers.startsWith("생년월일을")))
+					.andExpect(model().attributeDoesNotExist("smsSent"));
+		}
+		mvc.perform(get("/join")).andExpect(model().attribute("birthMin", "1900-01-01"))
+				.andExpect(model().attributeExists("today"));
+	}
+
+	@Test
 	void 인증번호를_받으려면_통신사를_골라야_한다() throws Exception {
 		mvc.perform(post("/join/identity").param("action", "send").param("name", "박새봄").param("birthDate", "1999-03-15")
 				.param("gender", "F").param("phone1", "010").param("phone2", "1234").param("phone3", "9876"))
