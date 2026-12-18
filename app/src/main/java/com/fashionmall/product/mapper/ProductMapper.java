@@ -22,6 +22,7 @@ import com.fashionmall.product.domain.ProductStdCare;
 import com.fashionmall.product.domain.ProductStdColor;
 import com.fashionmall.product.domain.ProductStdMaterial;
 import com.fashionmall.product.dto.OptionCell;
+import com.fashionmall.product.dto.PriceBounds;
 import com.fashionmall.product.dto.ProductCard;
 import com.fashionmall.product.dto.ProductSearch;
 
@@ -46,6 +47,9 @@ public interface ProductMapper {
 	// ---- 상품 목록
 
 	int countProducts(@Param("c") ProductSearch cond, @Param("now") LocalDateTime now);
+
+	/** 조건에 맞는 상품의 최저·최고 판매가 (가격 슬라이더 양 끝) */
+	PriceBounds priceBounds(@Param("c") ProductSearch cond, @Param("now") LocalDateTime now);
 
 	List<ProductCard> searchProducts(@Param("c") ProductSearch cond, @Param("now") LocalDateTime now);
 

@@ -42,6 +42,7 @@ import com.fashionmall.product.domain.ProductStdColor;
 import com.fashionmall.product.domain.ProductStdMaterial;
 import com.fashionmall.product.dto.CategoryNode;
 import com.fashionmall.product.dto.OptionCell;
+import com.fashionmall.product.dto.PriceBounds;
 import com.fashionmall.product.dto.ProductCard;
 import com.fashionmall.product.dto.ProductDetailView;
 import com.fashionmall.product.dto.ProductListPage;
@@ -165,6 +166,9 @@ public class ProductService {
 		page.setColors(productMapper.findStdColors());
 		page.setMaterials(productMapper.findStdMaterials());
 		page.setPrices(ProductSearch.PRICES);
+		PriceBounds bounds = productMapper.priceBounds(cond.withoutPrice(), now);
+		page.setPriceBounds(bounds == null || bounds.min() == null ? new PriceBounds(null, null)
+				: new PriceBounds(bounds.min() / 10000 * 10000, (bounds.max() + 9999) / 10000 * 10000));
 		page.setResetUrl(url(cond, "page", null, false));
 		return page;
 	}
@@ -203,7 +207,9 @@ public class ProductService {
 		if (keepFilters) {
 			c.getColor().forEach(v -> b.queryParam("color", v));
 			c.getMaterial().forEach(v -> b.queryParam("material", v));
-			c.getPrice().forEach(v -> b.queryParam("price", v));
+			if (c.getPriceRange() != null) {
+				b.queryParam("price", c.getPrice());
+			}
 		}
 		return b.encode().toUriString();
 	}

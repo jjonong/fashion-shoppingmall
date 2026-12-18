@@ -105,3 +105,21 @@ span.like{cursor:default}
 .qty-box input{width:44px;border:0;border-left:1px solid #eee;border-right:1px solid #eee;text-align:center;font-variant-numeric:tabular-nums}
 .sel b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
 .tot b{font-variant-numeric:tabular-nums}
+
+/* 상품 목록 가격: 빠른 선택(작은 글자 한 줄) + 슬라이더(겹친 range 두 개) + 입력 칸 */
+.price-quick{display:flex;gap:2px 10px;flex-wrap:wrap;margin-bottom:14px}
+.price-quick button{border:0;background:none;padding:2px 0;font-size:12px;color:#888;cursor:pointer;white-space:nowrap}
+.price-quick button:hover{color:#111}
+.price-quick button.on{color:#111;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.price-slider{position:relative;height:18px;margin:0 7px 12px}
+.price-slider::before,.price-slider::after{content:"";position:absolute;top:8px;height:2px}
+.price-slider::before{left:0;right:0;background:#ddd}
+.price-slider::after{left:var(--a);right:calc(100% - var(--b));background:#111}
+.price-slider input{position:absolute;left:-7px;width:calc(100% + 14px);top:0;height:18px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none;z-index:1}
+.price-slider input::-webkit-slider-runnable-track{background:none;height:18px}
+.price-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:2px;background:#111;border:0;border-radius:0;pointer-events:auto;cursor:pointer}
+.price-slider input::-moz-range-thumb{width:14px;height:14px;background:#111;border:0;border-radius:0;pointer-events:auto;cursor:pointer}
+.price-slider input:focus-visible::-webkit-slider-thumb{outline:2px solid #111;outline-offset:2px}
+.price-inputs{display:flex;align-items:center;gap:6px;font-size:12px;color:#555}
+.price-inputs input{width:82px;min-width:0;border:1px solid #ccc;padding:6px 8px;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.price-inputs input:focus{border-color:#111;outline:none}

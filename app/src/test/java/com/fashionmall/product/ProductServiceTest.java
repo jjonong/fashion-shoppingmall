@@ -79,6 +79,26 @@ class ProductServiceTest {
 	}
 
 	@Test
+	void 가격_슬라이더_양_끝은_가격을_뺀_조건의_최저_최고가를_만원_단위로() {
+		ProductSearch c = search();
+		var all = productService.list(c).getPriceBounds();
+		assertThat(all.min()).isEqualTo(70000L); // 79,000 내림
+		assertThat(all.max()).isEqualTo(400000L); // 398,000 올림
+
+		c.setCategory("OUTER"); // 코트 398,000 · 재킷 259,000
+		c.setPrice("300000-");
+		var page = productService.list(c);
+		assertThat(page.getTotal()).isEqualTo(1);
+		assertThat(page.getPriceBounds().min()).isEqualTo(250000L); // 가격 조건을 걸어도 범위는 그대로
+		assertThat(page.getPriceBounds().max()).isEqualTo(400000L);
+		assertThat(page.getCond().isFiltered()).isTrue();
+
+		c = search();
+		c.setMaterial(List.of("NOPE"));
+		assertThat(productService.list(c).getPriceBounds().min()).isNull(); // 맞는 상품이 없으면 비움
+	}
+
+	@Test
 	void 카테고리는_하위_카테고리까지_포함한다() {
 		ProductSearch c = search();
 		c.setCategory("CLOTHING");
@@ -118,12 +138,18 @@ class ProductServiceTest {
 		assertThat(codes(c)).containsExactly("1000123");
 
 		c = search();
-		c.setPrice(List.of("0-100000"));
+		c.setPrice("-100000");
 		assertThat(codes(c)).containsExactlyInAnyOrder("1000124", "1000126");
-		c.setPrice(List.of("0-100000", "300000-"));
-		assertThat(codes(c)).containsExactlyInAnyOrder("1000124", "1000126", "1000123");
-		c.setPrice(List.of("abc", "1-2-3")); // 틀린 코드는 버림
-		assertThat(productService.list(c).getTotal()).isEqualTo(14);
+		c.setPrice("239000-269000"); // 양 끝 포함
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000501", "1000125", "1000502");
+		c.setPrice("269000-239000"); // 최소가 더 크면 바꿈
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000501", "1000125", "1000502");
+		c.setPrice("300000-");
+		assertThat(codes(c)).containsExactly("1000123");
+		for (String wrong : new String[] { "abc", "1-2-3", "-", "" }) { // 틀린 형식은 버림
+			c.setPrice(wrong);
+			assertThat(productService.list(c).getTotal()).isEqualTo(14);
+		}
 
 		c = search();
 		c.setExclusive("Y");
