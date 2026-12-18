@@ -15,6 +15,8 @@ public class JoinForm {
 	private String password;
 	private String passwordConfirm;
 	private String email;
+	private String emailLocal;
+	private String emailDomain;
 	private String nickname;
 	private List<String> styles = new ArrayList<>(); // 고른 스타일 코드
 
@@ -82,12 +84,42 @@ public class JoinForm {
 		this.passwordConfirm = passwordConfirm;
 	}
 
+	/** 화면은 이메일을 아이디 칸·도메인 칸으로 나눠 받는다. 두 칸 중 하나라도 오면 합쳐서 쓴다 (하나가 비면 빈 값 → 형식 오류) */
 	public String getEmail() {
-		return email;
+		if (emailLocal == null && emailDomain == null) {
+			return email;
+		}
+		String local = emailLocal == null ? "" : emailLocal.strip();
+		String domain = emailDomain == null ? "" : emailDomain.strip();
+		return local.isEmpty() || domain.isEmpty() ? "" : local + "@" + domain;
 	}
 
 	public void setEmail(String email) {
 		this.email = email;
+	}
+
+	/** 이메일 @ 앞 */
+	public String getEmailLocal() {
+		if (emailLocal == null && email != null && email.contains("@")) {
+			return email.substring(0, email.lastIndexOf('@'));
+		}
+		return emailLocal;
+	}
+
+	public void setEmailLocal(String emailLocal) {
+		this.emailLocal = emailLocal;
+	}
+
+	/** 이메일 @ 뒤 (도메인) */
+	public String getEmailDomain() {
+		if (emailDomain == null && email != null && email.contains("@")) {
+			return email.substring(email.lastIndexOf('@') + 1);
+		}
+		return emailDomain;
+	}
+
+	public void setEmailDomain(String emailDomain) {
+		this.emailDomain = emailDomain;
 	}
 
 	public String getNickname() {
