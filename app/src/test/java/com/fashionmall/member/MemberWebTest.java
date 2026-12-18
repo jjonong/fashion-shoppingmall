@@ -42,9 +42,14 @@ class MemberWebTest {
 	/** 본인인증 화면 입력값 (휴대폰 3·4·4칸) */
 	private static MockHttpServletRequestBuilder identity(MockHttpSession session, String action, String name,
 			String p1, String p2, String p3, String birth) {
+		return identity(session, action, name, p1, p2, p3, birth, "SKT");
+	}
+
+	private static MockHttpServletRequestBuilder identity(MockHttpSession session, String action, String name,
+			String p1, String p2, String p3, String birth, String carrier) {
 		return post("/join/identity").session(session).param("action", action).param("name", name)
 				.param("phone1", p1).param("phone2", p2).param("phone3", p3).param("birthDate", birth)
-				.param("gender", "F");
+				.param("gender", "F").param("carrier", carrier);
 	}
 
 	/** [인증번호 받기]를 누르고 화면에 보인 연습용 인증번호 */
@@ -100,6 +105,15 @@ class MemberWebTest {
 	}
 
 	@Test
+	void 인증번호를_받으려면_통신사를_골라야_한다() throws Exception {
+		mvc.perform(post("/join/identity").param("action", "send").param("name", "박새봄").param("birthDate", "1999-03-15")
+				.param("gender", "F").param("phone1", "010").param("phone2", "1234").param("phone3", "9876"))
+				.andExpect(model().attribute("error", "통신사를 골라 주세요."))
+				.andExpect(model().attributeExists("carriers"));
+		mvc.perform(identity(new MockHttpSession(), "send", "박새봄", "010", "1234", "9876", "1999-03-15", "LGT")).andExpect(model().attribute("error", "통신사를 골라 주세요."));
+	}
+
+	@Test
 	void 인증번호를_받지_않거나_틀리면_다음으로_갈_수_없다() throws Exception {
 		MockHttpSession session = new MockHttpSession();
 		mvc.perform(identity(session, "verify", "박새봄", "010", "1234", "9876", "1999-03-15").param("smsCode", "123456"))
@@ -114,11 +128,16 @@ class MemberWebTest {
 	}
 
 	@Test
-	void 인증번호는_받은_번호에만_쓸_수_있고_5번_틀리면_다시_받는다() throws Exception {
+	void 인증번호는_받은_사람_정보가_그대로일_때만_쓸_수_있고_5번_틀리면_다시_받는다() throws Exception {
 		MockHttpSession session = new MockHttpSession();
 		String code = sendCode(session, "1234", "9876", "1999-03-15");
+		String changed = "인증번호를 받은 뒤 입력 정보가 바뀌었습니다. 인증번호를 다시 받아 주세요.";
 		mvc.perform(identity(session, "verify", "박새봄", "010", "5555", "9876", "1999-03-15").param("smsCode", code))
-				.andExpect(model().attribute("error", "인증번호를 받은 번호와 다릅니다. 인증번호를 다시 받아 주세요."));
+				.andExpect(model().attribute("error", changed));
+		mvc.perform(identity(session, "verify", "김새봄", "010", "1234", "9876", "1999-03-15").param("smsCode", code))
+				.andExpect(model().attribute("error", changed));
+		mvc.perform(identity(session, "verify", "박새봄", "010", "1234", "9876", "1999-03-15", "KT")
+				.param("smsCode", code)).andExpect(model().attribute("error", changed));
 
 		String wrong = code.equals("000000") ? "111111" : "000000";
 		for (int i = 1; i < 5; i++) {
