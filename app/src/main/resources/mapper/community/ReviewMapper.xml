@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.community.mapper.ReviewMapper">
+
+  <!-- 나와 비슷한 체형: 체형 공개 + 키·몸무게가 내 체형 ±range -->
+  <sql id="similar">
+    (r.is_body_public = 'Y'
+     AND r.height_cm BETWEEN #{me.heightCm} - #{range} AND #{me.heightCm} + #{range}
+     AND r.weight_kg BETWEEN #{me.weightKg} - #{range} AND #{me.weightKg} + #{range})
+  </sql>
+
+  <!-- 리뷰 키(주문 번호 + 주문 상세 번호)를 id로: 없으면 MyBatis가 옵션·체형 값이 같은 리뷰를 한 줄로 합침 -->
+  <resultMap id="reviewView" type="ReviewView">
+    <id property="review.orderNo" column="order_no"/>
+    <id property="review.itemNo" column="item_no"/>
+    <result property="optionLabel" column="option_label"/>
+    <result property="similar" column="is_similar"/>
+    <association property="review" javaType="ProductReview" autoMapping="true"/>
+  </resultMap>
+
+  <select id="findReviews" resultMap="reviewView">
+    SELECT r.*,
+           CONCAT(oi.brand_color_name, ' / ', oi.size_label) AS option_label,
+    <choose>
+      <when test="me != null"><include refid="similar"/></when>
+      <otherwise>FALSE</otherwise>
+    </choose> AS is_similar
+      FROM product_review r
+      JOIN order_item oi ON oi.order_no = r.order_no AND oi.item_no = r.item_no
+     WHERE r.product_code = #{productCode}
+       AND r.status = 'ACTIVE'
+    <if test="photo">
+       AND r.is_photo_review = 'Y'
+    </if>
+    <if test="similar and me != null">
+       AND <include refid="similar"/>
+    </if>
+     ORDER BY r.created_at DESC, r.order_no DESC, r.item_no DESC
+  </select>
+
+  <select id="countReviews" resultType="ReviewSection">
+    SELECT COUNT(*) AS total,
+           COALESCE(SUM(r.is_photo_review = 'Y'), 0) AS photo_count,
+    <choose>
+      <when test="me != null">
+           COALESCE(SUM(<include refid="similar"/>), 0) AS similar_count,
+           COALESCE(SUM(r.is_photo_review = 'Y' AND <include refid="similar"/>), 0) AS both_count
+      </when>
+      <otherwise>
+           0 AS similar_count, 0 AS both_count
+      </otherwise>
+    </choose>
+      FROM product_review r
+     WHERE r.product_code = #{productCode}
+       AND r.status = 'ACTIVE'
+  </select>
+
+  <select id="findImages" resultType="ProductReviewImage">
+    SELECT i.* FROM product_review_image i
+      JOIN product_review r ON r.order_no = i.order_no AND r.item_no = i.item_no
+     WHERE r.product_code = #{productCode} AND r.status = 'ACTIVE'
+     ORDER BY i.order_no, i.item_no, i.sort_order, i.image_no
+  </select>
+
+  <select id="findReplies" resultType="ProductReviewReply">
+    SELECT y.* FROM product_review_reply y
+      JOIN product_review r ON r.order_no = y.order_no AND r.item_no = y.item_no
+     WHERE r.product_code = #{productCode} AND r.status = 'ACTIVE'
+  </select>
+
+</mapper>

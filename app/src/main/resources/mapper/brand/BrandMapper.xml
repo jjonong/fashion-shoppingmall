@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.brand.mapper.BrandMapper">
+
+  <select id="findBrand" resultType="Brand">
+    SELECT * FROM brand WHERE brand_id = #{brandId}
+  </select>
+
+  <select id="findSeller" resultType="Seller">
+    SELECT * FROM seller WHERE seller_id = #{sellerId}
+  </select>
+
+  <select id="findShippingPolicy" resultType="BrandShippingPolicy">
+    SELECT * FROM brand_shipping_policy WHERE brand_id = #{brandId}
+  </select>
+
+</mapper>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.product.mapper.ProductMapper">
+
+  <!-- ================================================================ 기준 데이터 -->
+
+  <select id="findCategories" resultType="ProductCategory">
+    SELECT * FROM product_category WHERE is_active = 'Y' ORDER BY depth, sort_order, category_code
+  </select>
+
+  <select id="findStdColors" resultType="ProductStdColor">
+    SELECT * FROM product_std_color WHERE is_active = 'Y' ORDER BY sort_order, color_code
+  </select>
+
+  <select id="findStdMaterials" resultType="ProductStdMaterial">
+    SELECT * FROM product_std_material WHERE is_active = 'Y' ORDER BY sort_order, material_code
+  </select>
+
+  <select id="findStdCares" resultType="ProductStdCare">
+    SELECT * FROM product_std_care ORDER BY sort_order, care_code
+  </select>
+
+  <!-- ================================================================ 상품 목록 -->
+
+  <!-- 목록 노출 조건 + 거르기 (count·search 공통) -->
+  <sql id="listWhere">
+    WHERE p.inspect_status = 'APPROVED'
+      AND p.status = 'ACTIVE'
+      AND p.sale_started_at &lt;= #{now}
+      AND b.status = 'ACTIVE'
+    <if test="c.category != null and c.category != ''">
+      <!-- 고른 카테고리 + 모든 하위 카테고리 -->
+      AND p.category_code IN (
+        WITH RECURSIVE sub AS (
+          SELECT category_code FROM product_category WHERE category_code = #{c.category}
+          UNION ALL
+          SELECT k.category_code FROM product_category k JOIN sub ON k.parent_code = sub.category_code
+        )
+        SELECT category_code FROM sub)
+    </if>
+    <!-- 남녀공용은 여성·남성 양쪽에 -->
+    <if test="c.gender == 'WOMEN' or c.gender == 'MEN'">
+      AND p.gender IN (#{c.gender}, 'UNISEX')
+    </if>
+    <if test='c.exclusive == "Y"'>
+      AND p.is_exclusive = 'Y'
+    </if>
+    <!-- 색상: 상품 컬러 중 하나라도 -->
+    <if test="!c.color.isEmpty()">
+      AND EXISTS (SELECT 1 FROM product_color pc WHERE pc.product_code = p.product_code
+                  AND pc.color_code IN <foreach collection="c.color" item="v" open="(" separator="," close=")">#{v}</foreach>)
+    </if>
+    <!-- 소재: 어느 부위든 -->
+    <if test="!c.material.isEmpty()">
+      AND EXISTS (SELECT 1 FROM product_material pm WHERE pm.product_code = p.product_code
+                  AND pm.material_code IN <foreach collection="c.material" item="v" open="(" separator="," close=")">#{v}</foreach>)
+    </if>
+    <!-- 가격대: 고른 구간 중 하나 (판매가) -->
+    <if test="!c.priceRanges.isEmpty()">
+      AND <foreach collection="c.priceRanges" item="r" open="(" separator=" OR " close=")">
+        (p.sale_price &gt;= #{r.min}<if test="r.max != null"> AND p.sale_price &lt; #{r.max}</if>)
+      </foreach>
+    </if>
+  </sql>
+
+  <select id="countProducts" resultType="int">
+    SELECT COUNT(*)
+      FROM product p
+      JOIN brand b ON b.brand_id = p.brand_id
+    <include refid="listWhere"/>
+  </select>
+
+  <select id="searchProducts" resultType="ProductCard">
+    SELECT p.product_code, p.brand_id, b.brand_name_en, p.product_name, p.list_price, p.sale_price,
+           ROUND((p.list_price - p.sale_price) * 100 / p.list_price) AS discount_rate,
+           p.is_exclusive = 'Y' AS exclusive,
+           p.list_image_url AS image_url,
+           (SELECT sc.hex_code FROM product_color pc JOIN product_std_color sc ON sc.color_code = pc.color_code
+             WHERE pc.product_code = p.product_code ORDER BY pc.sort_order, pc.color_no LIMIT 1) AS bg_color,
+           s.rating_avg, s.review_count, s.like_count,
+           COALESCE(c1.category_code, c2.category_code, c.category_code) AS root_category
+      FROM product p
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN product_stat s ON s.product_code = p.product_code
+      JOIN product_category c ON c.category_code = p.category_code
+      LEFT JOIN product_category c2 ON c2.category_code = c.parent_code
+      LEFT JOIN product_category c1 ON c1.category_code = c2.parent_code
+    <include refid="listWhere"/>
+     ORDER BY
+    <choose>
+      <when test="c.sort == 'popular'">s.like_count DESC, p.sale_started_at DESC,</when>
+      <when test="c.sort == 'low'">p.sale_price ASC,</when>
+      <when test="c.sort == 'high'">p.sale_price DESC,</when>
+      <when test="c.sort == 'review'">s.review_count DESC, s.rating_avg DESC,</when>
+      <otherwise>p.sale_started_at DESC,</otherwise>
+    </choose>
+           p.product_code DESC
+     LIMIT #{c.size} OFFSET #{c.offset}
+  </select>
+
+  <!-- ================================================================ 상품 상세 -->
+
+  <select id="findVisibleProduct" resultType="Product">
+    SELECT * FROM product
+     WHERE product_code = #{productCode}
+       AND inspect_status = 'APPROVED'
+       AND status IN ('ACTIVE', 'ENDED')
+       AND sale_started_at &lt;= #{now}
+  </select>
+
+  <select id="findStat" resultType="ProductStat">
+    SELECT * FROM product_stat WHERE product_code = #{productCode}
+  </select>
+
+  <select id="findImages" resultType="ProductImage">
+    SELECT * FROM product_image WHERE product_code = #{productCode} ORDER BY (image_type = 'MAIN') DESC, sort_order, image_no
+  </select>
+
+  <select id="findColors" resultType="ProductColor">
+    SELECT * FROM product_color WHERE product_code = #{productCode} ORDER BY sort_order, color_no
+  </select>
+
+  <select id="findSizes" resultType="ProductSize">
+    SELECT * FROM product_size WHERE product_code = #{productCode} ORDER BY sort_order, size_no
+  </select>
+
+  <!-- 판매 중(옵션 ACTIVE)이고 재고가 있어야 고를 수 있음 -->
+  <select id="findOptionCells" resultType="OptionCell">
+    SELECT o.option_no, o.color_no, o.size_no, COALESCE(st.stock_qty, 0) AS stock_qty,
+           (o.status = 'ACTIVE' AND COALESCE(st.stock_qty, 0) &gt; 0) AS on_sale
+      FROM product_option o
+      LEFT JOIN product_option_stock st ON st.product_code = o.product_code AND st.option_no = o.option_no
+     WHERE o.product_code = #{productCode}
+     ORDER BY o.option_no
+  </select>
+
+  <select id="findDetail" resultType="ProductDetail">
+    SELECT * FROM product_detail WHERE product_code = #{productCode}
+  </select>
+
+  <select id="findMeasureItems" resultType="ProductMeasureItem">
+    SELECT i.* FROM product_measure_item i
+     WHERE EXISTS (SELECT 1 FROM product_size_measure m WHERE m.product_code = #{productCode} AND m.measure_item_code = i.measure_item_code)
+     ORDER BY i.sort_order, i.measure_item_code
+  </select>
+
+  <select id="findSizeMeasures" resultType="ProductSizeMeasure">
+    SELECT * FROM product_size_measure WHERE product_code = #{productCode}
+  </select>
+
+  <select id="findMaterials" resultType="ProductMaterial">
+    SELECT m.* FROM product_material m
+     WHERE m.product_code = #{productCode}
+     ORDER BY FIELD(m.part_type, 'OUTER', 'LINING', 'FILLING', 'UPPER', 'SOLE'), m.ratio DESC
+  </select>
+
+  <select id="findCares" resultType="ProductCare">
+    SELECT * FROM product_care WHERE product_code = #{productCode}
+     ORDER BY FIELD(care_group_type, 'WASH', 'BLEACH', 'TUMBLE_DRY', 'NATURAL_DRY', 'IRON', 'DRYCLEAN', 'WETCLEAN')
+  </select>
+
+  <select id="findNotice" resultType="ProductNotice">
+    SELECT * FROM product_notice WHERE product_code = #{productCode}
+  </select>
+
+</mapper>
