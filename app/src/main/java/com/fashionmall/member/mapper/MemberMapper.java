@@ -7,6 +7,8 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.fashionmall.member.domain.MemberAccount;
+import com.fashionmall.member.domain.MemberBody;
+import com.fashionmall.member.domain.MemberGrade;
 import com.fashionmall.member.domain.MemberGradeHistory;
 import com.fashionmall.member.domain.MemberNotificationSetting;
 import com.fashionmall.member.domain.MemberStatusHistory;
@@ -52,4 +54,13 @@ public interface MemberMapper {
 	/** 선택할 수 있는 스타일(사용 여부 Y) 중 이 코드들이 몇 개인지 */
 	int countActiveStyles(List<String> styleCodes);
 
+
+	/** 회원 체형 (없으면 null) */
+	MemberBody findBody(String memberId);
+
+	/** 회원의 지금 등급 */
+	MemberGrade findGradeOf(String memberId);
+
+	/** 사용 중인 등급 (낮은 등급부터) */
+	List<MemberGrade> findActiveGrades();
 }

@@ -91,4 +91,17 @@
 		<foreach collection="list" item="code" open="(" separator="," close=")">#{code}</foreach>
 	</select>
 
+	<select id="findBody" resultType="MemberBody">
+		SELECT * FROM member_body WHERE member_id = #{memberId}
+	</select>
+
+	<select id="findGradeOf" resultType="MemberGrade">
+		SELECT g.* FROM member_grade g JOIN member_account a ON a.grade_code = g.grade_code
+		 WHERE a.member_id = #{memberId}
+	</select>
+
+	<select id="findActiveGrades" resultType="MemberGrade">
+		SELECT * FROM member_grade WHERE is_active = 'Y' ORDER BY grade_level
+	</select>
+
 </mapper>

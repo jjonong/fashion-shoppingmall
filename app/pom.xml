@@ -79,6 +79,18 @@
 	</dependencies>
 
 	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+			</resource>
+			<!-- 예시 사진 표(Unsplash, 화면 시안과 같이 씀): 기초 데이터의 이미지 주소가 가짜라 상품 코드별 사진을 이 표에서 고름 -->
+			<resource>
+				<directory>../docs</directory>
+				<includes>
+					<include>demo-photos.json</include>
+				</includes>
+			</resource>
+		</resources>
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>

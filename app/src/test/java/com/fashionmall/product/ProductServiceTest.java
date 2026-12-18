@@ -1,0 +1,199 @@
+package com.fashionmall.product;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fashionmall.common.web.Row;
+import com.fashionmall.product.dto.OptionCell;
+import com.fashionmall.product.dto.ProductCard;
+import com.fashionmall.product.dto.ProductDetailView;
+import com.fashionmall.product.dto.ProductListPage;
+import com.fashionmall.product.dto.ProductSearch;
+import com.fashionmall.product.service.ProductService;
+
+/**
+ * 상품 목록·상세: 테스트 DB의 기초 데이터(상품 14개, 모두 검수 승인·판매 중)로 확인하고 롤백.
+ */
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
+class ProductServiceTest {
+
+	@Autowired
+	ProductService productService;
+
+	@Autowired
+	JdbcTemplate jdbc;
+
+	private static ProductSearch search() {
+		return new ProductSearch();
+	}
+
+	private List<String> codes(ProductSearch cond) {
+		return productService.list(cond).getItems().stream().map(ProductCard::getProductCode).toList();
+	}
+
+	@Test
+	void 전체_목록은_신상품순() {
+		ProductListPage page = productService.list(search());
+		assertThat(page.getTotal()).isEqualTo(14);
+		assertThat(page.getItems()).hasSize(14);
+		assertThat(page.getItems().get(0).getProductCode()).isEqualTo("1000601"); // 판매 시작 2026-10-15
+		ProductCard coat = page.getItems().stream().filter(c -> c.getProductCode().equals("1000123")).findFirst().orElseThrow();
+		assertThat(coat.getBrandNameEn()).isNotBlank();
+		assertThat(coat.getDiscountRate()).isEqualTo(20); // 498,000 → 398,000
+		assertThat(coat.isExclusive()).isTrue();
+		assertThat(coat.getReviewCount()).isEqualTo(11);
+		assertThat(coat.getBgColor()).startsWith("#");
+		assertThat(coat.getRootCategory()).isEqualTo("CLOTHING");
+		assertThat(coat.getImageUrl()).startsWith("https://images.unsplash.com/");
+	}
+
+	@Test
+	void 카테고리는_하위_카테고리까지_포함한다() {
+		ProductSearch c = search();
+		c.setCategory("CLOTHING");
+		ProductListPage page = productService.list(c);
+		assertThat(page.getTotal()).isEqualTo(7);
+		assertThat(page.getTitle()).isEqualTo("의류");
+
+		c = search();
+		c.setCategory("OUTER");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000123", "1000125");
+		assertThat(productService.list(c).getPath()).extracting("categoryCode").containsExactly("CLOTHING", "OUTER");
+
+		c = search();
+		c.setCategory("NOPE");
+		assertThat(productService.list(c).getTotal()).isEqualTo(14); // 없는 카테고리는 전체로
+	}
+
+	@Test
+	void 성별은_남녀공용을_양쪽에_보여준다() {
+		ProductSearch c = search();
+		c.setGender("MEN");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000502", "1000403", "1000202", "1000126", "1000201");
+		c.setGender("WOMEN");
+		assertThat(productService.list(c).getTotal()).isEqualTo(12);
+	}
+
+	@Test
+	void 색상_소재_가격대_단독으로_거른다() {
+		ProductSearch c = search();
+		c.setColor(List.of("BLACK"));
+		assertThat(productService.list(c).getTotal()).isEqualTo(7);
+
+		c = search();
+		c.setMaterial(List.of("CASHMERE"));
+		assertThat(codes(c)).containsExactly("1000123");
+
+		c = search();
+		c.setPrice(List.of("0-100000"));
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000124", "1000126");
+		c.setPrice(List.of("0-100000", "300000-"));
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000124", "1000126", "1000123");
+		c.setPrice(List.of("abc", "1-2-3")); // 틀린 코드는 버림
+		assertThat(productService.list(c).getTotal()).isEqualTo(14);
+
+		c = search();
+		c.setExclusive("Y");
+		assertThat(codes(c)).containsExactly("1000123");
+
+		c = search();
+		c.setColor(List.of("BLACK"));
+		c.setCategory("BAG");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000301", "1000302", "1000601");
+	}
+
+	@Test
+	void 정렬과_쪽_나누기() {
+		ProductSearch c = search();
+		c.setSort("low");
+		assertThat(codes(c).get(0)).isEqualTo("1000126");
+		c.setSort("high");
+		assertThat(codes(c).get(0)).isEqualTo("1000123");
+		c.setSort("review");
+		assertThat(codes(c).get(0)).isEqualTo("1000123");
+		c.setSort("popular"); // 찜 2개 중 판매 시작이 늦은 순, 같으면 상품 코드 큰 순
+		assertThat(codes(c).get(0)).isEqualTo("1000501");
+		c.setSort("DROP TABLE");
+		assertThat(productService.list(c).getCond().getSort()).isEqualTo("new");
+
+		c = search();
+		c.setSize(5);
+		c.setPage(3);
+		ProductListPage page = productService.list(c);
+		assertThat(page.getItems()).hasSize(4);
+		assertThat(page.getPageLinks()).hasSize(3);
+		c.setPage(99); // 마지막 쪽으로
+		assertThat(productService.list(c).getCond().getPage()).isEqualTo(3);
+		c.setSize(100000);
+		assertThat(productService.list(c).getCond().getSize()).isEqualTo(100);
+	}
+
+	@Test
+	void 고객에게_보이지_않는_상품은_목록과_상세에서_빠진다() {
+		// 검수 대기
+		jdbc.update("UPDATE product SET inspect_status = 'PENDING', inspect_approved_at = NULL WHERE product_code = '1000601'");
+		// 판매 중지
+		jdbc.update("UPDATE product SET status = 'PAUSED' WHERE product_code = '1000302'");
+		// 판매 시작 전
+		jdbc.update("UPDATE product SET sale_started_at = '2999-01-01' WHERE product_code = '1000202'");
+		// 판매 종료: 목록에서는 빠지고 상세는 보임(구매만 막음)
+		jdbc.update("UPDATE product SET status = 'ENDED', ended_at = NOW() WHERE product_code = '1000201'");
+		// 브랜드 일시 중지: 목록에서 빠짐
+		jdbc.update("UPDATE brand SET status = 'PAUSED' WHERE brand_id = 'tread-lab'");
+
+		assertThat(codes(search())).doesNotContain("1000601", "1000302", "1000202", "1000201", "1000501", "1000502").hasSize(8);
+		assertThat(productService.detail("1000601", false, false, null)).isEmpty();
+		assertThat(productService.detail("1000302", false, false, null)).isEmpty();
+		assertThat(productService.detail("1000202", false, false, null)).isEmpty();
+		assertThat(productService.detail("1000201", false, false, null)).isPresent();
+		assertThat(productService.detail("9999999", false, false, null)).isEmpty();
+	}
+
+	@Test
+	void 상품_상세는_옵션_재고_사이즈_고시_판매자를_모은다() {
+		ProductDetailView v = productService.detail("1000123", false, false, null).orElseThrow();
+		assertThat(v.getBrand().getBrandId()).isEqualTo("atelier-noon");
+		assertThat(v.getPath()).extracting("categoryCode").containsExactly("CLOTHING", "OUTER", "COAT");
+		assertThat(v.getColors()).hasSize(2);
+		assertThat(v.getSizes()).hasSize(3);
+		assertThat(v.getCells()).hasSize(6).allMatch(OptionCell::isOnSale);
+		assertThat(v.getGalleryImages()).hasSize(3);
+		assertThat(v.getDetailHtml()).isNotBlank().doesNotContain("<script");
+		assertThat(v.getMeasureItems()).isNotEmpty();
+		assertThat(v.getSizeRows()).hasSize(3);
+		assertThat(v.getMaterials()).isNotEmpty();
+		assertThat(v.getNoticeRows()).extracting(Row::getLabel).contains("세탁 방법 및 취급 시 주의사항", "제조연월");
+		assertThat(v.getSellerRows()).extracting(Row::getLabel).contains("상호", "사업자등록번호");
+		assertThat(v.getShippingRows()).extracting(Row::getLabel).contains("배송비", "반품 배송비");
+		assertThat(v.getPointAmount()).isNull();
+		assertThat(v.getPointNote()).startsWith("회원 등급별");
+	}
+
+	@Test
+	void 품절_옵션은_고를_수_없고_처음_고른_사이즈는_재고_있는_사이즈() {
+		jdbc.update("UPDATE product_option_stock SET stock_qty = 0 WHERE product_code = '1000123' AND option_no = 1");
+		ProductDetailView v = productService.detail("1000123", false, false, null).orElseThrow();
+		OptionCell first = v.getCells().stream().filter(c -> c.getOptionNo() == 1).findFirst().orElseThrow();
+		assertThat(first.isOnSale()).isFalse();
+		assertThat(first.getStockQty()).isZero();
+		assertThat(v.getSelectedColorNo()).isEqualTo(1);
+		assertThat(v.getSelectedSizeNo()).isEqualTo(2);
+	}
+
+	@Test
+	void 로그인_회원은_등급_적립률로_적립_예정_포인트를_본다() {
+		ProductDetailView v = productService.detail("1000123", false, false, "jiwoo01").orElseThrow();
+		assertThat(v.getPointAmount()).isEqualTo(3980L); // 398,000원 × BLUE 1%
+		assertThat(v.getPointNote()).contains("BLUE");
+	}
+}
