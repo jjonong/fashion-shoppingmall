@@ -1,0 +1,52 @@
+import { useState } from 'react'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
+import { api } from '../api.js'
+import { useApp, useTitle } from '../AppContext.jsx'
+
+/** 로그인 후 돌아갈 주소: 우리 사이트 안의 경로만 (다른 사이트로 보내는 주소 조작 방지) */
+function safeRedirect(r) {
+  return r && r.startsWith('/') && !r.startsWith('//') && !r.includes('\\') ? r : '/'
+}
+
+export default function Login() {
+  const { setMember } = useApp()
+  const navigate = useNavigate()
+  const location = useLocation()
+  const [params] = useSearchParams()
+  const joined = location.state?.joined // 가입 직후: 환영 문장 + 아이디 채움
+  const [memberId, setMemberId] = useState(location.state?.memberId ?? '')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useTitle('로그인')
+
+  const submit = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      const r = await api('/login', { method: 'POST', body: { memberId, password } })
+      setMember(r.member)
+      navigate(safeRedirect(params.get('redirect')), { replace: true })
+    } catch (err) {
+      setError(err.message)
+      setPassword('')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="wrap auth"><h1 className="pt c">LOGIN</h1>
+      <div className="auth-tabs"><span className="at" style={{ borderBottom: '2px solid #111', color: '#111' }}>회원 로그인</span></div>
+      {joined && !error && <div className="msg"><b>{joined}</b>님, 가입을 환영합니다. 로그인해 주세요.</div>}
+      {error && <div className="msg err">{error}</div>}
+      <form onSubmit={submit}>
+        <input className="in" value={memberId} onChange={(e) => setMemberId(e.target.value)} placeholder="아이디 (영문 소문자·숫자 4~20자)" autoComplete="username" autoFocus={!memberId} />
+        <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" autoComplete="current-password" autoFocus={!!memberId} />
+        <button type="submit" className="btn blk full" disabled={busy}>로그인</button>
+        <Link className="btn full" to="/join">회원가입</Link>
+        <p className="sub">5회 연속 틀리면 30분 동안 잠깁니다. 로그인 시도는 성공·실패 모두 로그인 기록에 3개월 보관합니다.</p>
+      </form>
+    </div>
+  )
+}

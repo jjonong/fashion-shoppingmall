@@ -84,6 +84,14 @@ public class DemoPhotos {
 		return "https://images.unsplash.com/photo-" + p.id() + "?auto=format&fit=crop&q=75&w=" + w + (h > 0 ? "&h=" + h : "");
 	}
 
+	/** 이번 요청에서 쓴 사진의 작가 (화면 꼬리말 표기) */
+	@SuppressWarnings("unchecked")
+	public static java.util.List<String> credits() {
+		RequestAttributes req = RequestContextHolder.getRequestAttributes();
+		Set<String> set = req == null ? null : (Set<String>) req.getAttribute(CREDITS, RequestAttributes.SCOPE_REQUEST);
+		return set == null ? java.util.List.of() : java.util.List.copyOf(set);
+	}
+
 	@SuppressWarnings("unchecked")
 	private static void credit(String who) {
 		RequestAttributes req = RequestContextHolder.getRequestAttributes();

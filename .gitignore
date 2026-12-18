@@ -13,3 +13,6 @@ conversation-*.txt
 docs/grade*.jpg
 docs/grade*.png
 docs/화면 캡처*.png
+
+# React 빌드 결과
+frontend/dist/

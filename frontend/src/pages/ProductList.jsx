@@ -1,0 +1,94 @@
+import { Fragment, useEffect, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { api } from '../api.js'
+import { useApp, useTitle } from '../AppContext.jsx'
+import ProductCard from '../components/ProductCard.jsx'
+
+/**
+ * 상품 목록. 거르기·정렬·쪽은 주소(?category=OUTER&color=BLACK&sort=low&page=2)에 두고 서버가 SQL로 거름.
+ * 주소가 바뀌면 /api/products에 같은 조건으로 다시 물어봄 (주소를 복사해 보내면 같은 목록이 보임).
+ */
+export default function ProductList() {
+  const { setCredits } = useApp()
+  const navigate = useNavigate()
+  const [params] = useSearchParams()
+  const qs = params.toString()
+  const [page, setPage] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  // 색상·가격·소재는 여러 개 고른 뒤 [적용]
+  const [picked, setPicked] = useState({ color: [], price: [], material: [] })
+  useTitle(page?.title ?? '상품')
+
+  useEffect(() => {
+    let alive = true
+    setLoading(true)
+    api('/products' + (qs ? '?' + qs : ''))
+      .then((r) => {
+        if (!alive) return
+        setPage(r.data)
+        setCredits(r.photoCredits)
+        setPicked({ color: r.data.cond.color, price: r.data.cond.price, material: r.data.cond.material })
+        setError(null)
+        window.scrollTo(0, 0)
+      })
+      .catch((e) => alive && setError(e.message))
+      .finally(() => alive && setLoading(false))
+    return () => { alive = false }
+  }, [qs, setCredits])
+
+  if (error) return <div className="wrap"><div className="msg err home-msg">{error}</div></div>
+  if (!page) return <div className="wrap list" />
+
+  const cond = page.cond
+  const toggle = (key, value) => setPicked((old) => ({
+    ...old, [key]: old[key].includes(value) ? old[key].filter((v) => v !== value) : [...old[key], value],
+  }))
+  const apply = (e) => {
+    e.preventDefault()
+    const q = new URLSearchParams()
+    if (cond.category) q.set('category', cond.category)
+    if (cond.gender) q.set('gender', cond.gender)
+    if (cond.exclusive) q.set('exclusive', cond.exclusive)
+    if (cond.sort !== 'new') q.set('sort', cond.sort)
+    for (const key of ['color', 'price', 'material']) picked[key].forEach((v) => q.append(key, v))
+    navigate('/products' + (q.size ? '?' + q : ''))
+  }
+
+  return (
+    <div className="wrap list">
+      <aside className="lnb">
+        <h3>CATEGORY</h3>
+        <nav className="cat-nav">{page.categoryNav.map((l) => <Link key={l.url} to={l.url} className={`d${l.depth}${l.on ? ' on' : ''}`}>{l.label}</Link>)}</nav>
+        <h3>성별</h3>
+        <div className="chips">{page.genderLinks.map((l) => <Link key={l.url} to={l.url} className={'chip' + (l.on ? ' on' : '')}>{l.label}</Link>)}</div>
+        <form onSubmit={apply}>
+          <h3>색상</h3>
+          <div className="sw">{page.colors.map((c, i) => (
+            <Fragment key={c.colorCode}><input type="checkbox" className="tg" id={'sw' + i} checked={picked.color.includes(c.colorCode)} onChange={() => toggle('color', c.colorCode)} /><label htmlFor={'sw' + i} title={c.colorName} style={{ background: c.hexCode }}></label></Fragment>
+          ))}</div>
+          <h3>가격</h3>
+          <div className="chips col">{page.prices.map(([code, label], i) => (
+            <Fragment key={code}><input type="checkbox" className="tg" id={'pr' + i} checked={picked.price.includes(code)} onChange={() => toggle('price', code)} /><label htmlFor={'pr' + i} className="chip">{label}</label></Fragment>
+          ))}</div>
+          <h3>소재</h3>
+          <div className="chips">{page.materials.map((m, i) => (
+            <Fragment key={m.materialCode}><input type="checkbox" className="tg" id={'mt' + i} checked={picked.material.includes(m.materialCode)} onChange={() => toggle('material', m.materialCode)} /><label htmlFor={'mt' + i} className="chip">{m.materialName}</label></Fragment>
+          ))}</div>
+          <div className="flt-btns"><button type="submit" className="btn blk sm">적용</button>{cond.filtered && <Link className="btn sm" to={page.resetUrl}>초기화</Link>}</div>
+        </form>
+      </aside>
+      <section className={'list-main' + (loading ? ' loading' : '')}>
+        <div className="crumb"><Link to="/">HOME</Link>{page.path.map((c) => <Fragment key={c.categoryCode}> › <Link to={'/products?category=' + c.categoryCode}>{c.categoryName}</Link></Fragment>)}</div>
+        <h1 className="pt">{page.title} <small>{page.total}개 상품</small></h1>
+        <div className="sortbar">{page.sortLinks.map((l) => <Link key={l.url} to={l.url} className={'srt' + (l.on ? ' on' : '')}>{l.label}</Link>)}</div>
+        {page.items.length === 0
+          ? <p className="empty">조건에 맞는 상품이 없습니다.</p>
+          : <div className="grid g4">{page.items.map((p) => <ProductCard key={p.productCode} p={p} />)}</div>}
+        {page.pageLinks.length > 0 && (
+          <nav className="pager">{page.pageLinks.map((l) => <Link key={l.url + l.label} to={l.url} className={l.on ? 'on' : undefined}>{l.label}</Link>)}</nav>
+        )}
+      </section>
+    </div>
+  )
+}
