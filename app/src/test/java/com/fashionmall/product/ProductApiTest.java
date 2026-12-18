@@ -36,7 +36,9 @@ class ProductApiTest {
 	void 목록은_주소_파라미터로_거르고_틀린_값은_기본값으로() throws Exception {
 		mvc.perform(get("/api/products").param("category", "OUTER").param("color", "BLACK"))
 				.andExpect(jsonPath("$.data.total").value(1))
-				.andExpect(jsonPath("$.data.items[0].productCode").value("1000123"));
+				.andExpect(jsonPath("$.data.items[0].productCode").value("1000123"))
+				.andExpect(jsonPath("$.data.categoryNav[1].open").value(true))
+				.andExpect(jsonPath("$.data.categoryNav[1].children[0].label").isString());
 		mvc.perform(get("/api/products").param("page", "abc").param("size", "100000")).andExpect(status().isOk())
 				.andExpect(jsonPath("$.data.total").value(14)).andExpect(jsonPath("$.data.cond.size").value(40));
 	}

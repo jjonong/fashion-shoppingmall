@@ -14,7 +14,7 @@ public class ProductListPage {
 	private int total; // 조건에 맞는 상품 수
 	private String title; // 제목(카테고리 이름 또는 전체 상품)
 	private List<ProductCategory> path; // 카테고리 경로(최상위 → 선택)
-	private List<Link> categoryNav; // 카테고리 메뉴
+	private List<CategoryNode> categoryNav; // 카테고리 메뉴 (전체 트리, ＋로 펼침)
 	private List<Link> genderLinks;
 	private List<Link> sortLinks;
 	private List<Link> pageLinks;
@@ -56,11 +56,11 @@ public class ProductListPage {
 		this.path = path;
 	}
 
-	public List<Link> getCategoryNav() {
+	public List<CategoryNode> getCategoryNav() {
 		return categoryNav;
 	}
 
-	public void setCategoryNav(List<Link> categoryNav) {
+	public void setCategoryNav(List<CategoryNode> categoryNav) {
 		this.categoryNav = categoryNav;
 	}
 

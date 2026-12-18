@@ -64,11 +64,14 @@ button.btn{cursor:pointer;font-family:inherit}
 /* 상품 목록 */
 .chip.on{background:#111;color:#fff;border-color:#111}
 .srt.on{color:#111;font-weight:700}
-.cat-nav{display:flex;flex-direction:column;gap:2px;font-size:13px}
-.cat-nav a{padding:4px 0;color:#555}
-.cat-nav a:hover,.cat-nav a.on{color:#111;font-weight:700}
-.cat-nav a.d1{padding-left:14px}
-.cat-nav a.d2{padding-left:28px;font-size:12px}
+.cat-nav,.cat-nav ul{list-style:none;font-size:13px}
+.cat-nav ul{padding-left:14px}
+.cat-nav ul ul{font-size:12px}
+.cat-row{display:flex;align-items:center;justify-content:space-between}
+.cat-row a{padding:4px 0;color:#555;flex:1}
+.cat-row a:hover,.cat-row a.on{color:#111;font-weight:700}
+.cat-tg{width:24px;height:24px;border:0;background:none;color:#999;font-size:16px;line-height:1;cursor:pointer}
+.cat-tg:hover{color:#111}
 .flt-btns{display:flex;gap:6px;margin-top:20px}
 .flt-btns .btn{flex:1;margin-top:0;padding:10px}
 .empty{padding:120px 0;text-align:center;color:#888}
@@ -94,3 +97,11 @@ span.like{cursor:default}
 .sizes label.on.x{color:#999}
 .btns .btn:disabled{opacity:.4;cursor:not-allowed}
 .loading{opacity:.5;transition:opacity .2s}
+
+/* 상품 상세 수량: − 칸 + (늘 보임), 가격 칸 폭 고정(수량이 바뀌어도 수량 칸이 움직이지 않게) */
+.qty-box{margin-left:auto;display:flex;border:1px solid #ccc;background:#fff}
+.qty-box button{width:32px;height:32px;border:0;background:#fff;font-size:16px;cursor:pointer;color:#111}
+.qty-box button:disabled{color:#ccc;cursor:not-allowed}
+.qty-box input{width:44px;border:0;border-left:1px solid #eee;border-right:1px solid #eee;text-align:center;font-variant-numeric:tabular-nums}
+.sel b{min-width:110px;text-align:right;font-variant-numeric:tabular-nums}
+.tot b{font-variant-numeric:tabular-nums}
