@@ -20,13 +20,13 @@
       <c:if test="${not empty errors.terms}"><div class="msg err"><c:out value="${errors.terms}"/></div></c:if>
       <div class="agree-all"><input type="checkbox" class="tg ckb" id="ta"><label for="ta" class="ck"></label><label for="ta"><b>전체 동의</b></label></div>
       <c:forEach var="t" items="${terms}" varStatus="st">
-        <div class="agree"><input type="checkbox" class="tg ckb jt" id="jt${st.index}" name="terms" value="${t.termsType}" ${form.terms.contains(t.termsType) ? 'checked' : ''}><label for="jt${st.index}" class="ck"></label><label for="jt${st.index}">${t.isRequired == 'Y' ? '[필수]' : '[선택]'} <c:out value="${t.termsName}"/></label><details class="acc sm"><summary>보기</summary><p style="white-space:pre-line"><c:out value="${t.termsContent}"/></p></details></div>
+        <div class="agree"><input type="checkbox" class="tg ckb jt" id="jt${st.index}" ${t.termsType == 'MARKETING' ? 'data-marketing' : ''} name="terms" value="${t.termsType}" ${form.terms.contains(t.termsType) ? 'checked' : ''}><label for="jt${st.index}" class="ck"></label><label for="jt${st.index}">${t.isRequired == 'Y' ? '[필수]' : '[선택]'} <c:out value="${t.termsName}"/></label><details class="acc sm"><summary>보기</summary><p style="white-space:pre-line"><c:out value="${t.termsContent}"/></p></details></div>
       </c:forEach>
       <div class="sub-ch">마케팅 수신 채널
-        <input type="checkbox" class="tg" id="mk1" name="smsMarketing" value="true" ${form.smsMarketing ? 'checked' : ''}><label for="mk1" class="chip">문자</label>
-        <input type="checkbox" class="tg" id="mk2" name="emailMarketing" value="true" ${form.emailMarketing ? 'checked' : ''}><label for="mk2" class="chip">이메일</label>
-        <input type="checkbox" class="tg" id="mk3" name="pushMarketing" value="true" ${form.pushMarketing ? 'checked' : ''}><label for="mk3" class="chip">앱 푸시</label>
-        <input type="checkbox" class="tg" id="mk4" name="nightPushMarketing" value="true" ${form.nightPushMarketing ? 'checked' : ''}><label for="mk4" class="chip">야간(21~8시) 푸시</label>
+        <input type="checkbox" class="tg mk" id="mk1" name="smsMarketing" value="true" ${form.smsMarketing ? 'checked' : ''}><label for="mk1" class="chip">문자</label>
+        <input type="checkbox" class="tg mk" id="mk2" name="emailMarketing" value="true" ${form.emailMarketing ? 'checked' : ''}><label for="mk2" class="chip">이메일</label>
+        <input type="checkbox" class="tg mk" id="mk3" name="pushMarketing" value="true" ${form.pushMarketing ? 'checked' : ''}><label for="mk3" class="chip">앱 푸시</label>
+        <input type="checkbox" class="tg mk" id="mk4" name="nightPushMarketing" value="true" ${form.nightPushMarketing ? 'checked' : ''}><label for="mk4" class="chip">야간(21~8시) 푸시</label>
       </div>
       <c:if test="${not empty errors.marketing}"><span class="err-t"><c:out value="${errors.marketing}"/></span></c:if>
       <p class="sub">마케팅 정보 수신에 동의하면 받을 채널을 하나 이상 골라 주세요. 야간 푸시는 앱 푸시를 켜야 고를 수 있습니다.</p>
@@ -86,8 +86,36 @@ document.querySelectorAll('[data-check]').forEach(function (btn) {
 var all = document.getElementById('ta');
 var items = document.querySelectorAll('.jt');
 function syncAll() { all.checked = Array.prototype.every.call(items, function (c) { return c.checked; }); }
-all.addEventListener('change', function () { items.forEach(function (c) { c.checked = all.checked; }); });
+all.addEventListener('change', function () {
+  items.forEach(function (c) { c.checked = all.checked; });
+  if (marketing) marketingChanged();
+});
 items.forEach(function (c) { c.addEventListener('change', syncAll); });
+
+// 마케팅 정보 수신 동의 ↔ 수신 채널
+//  · 동의를 체크하면 문자·이메일·앱 푸시를 켜고(야간 푸시는 따로 동의해야 해서 켜지 않음), 풀면 채널을 모두 끔
+//  · 채널을 하나라도 고르면 동의를 체크하고, 채널을 다 끄면 동의도 풂
+//  · 야간 푸시를 켜면 앱 푸시도 켜고, 앱 푸시를 끄면 야간 푸시도 끔
+var marketing = document.querySelector('.jt[data-marketing]');
+var sms = document.getElementById('mk1'), email = document.getElementById('mk2'),
+    push = document.getElementById('mk3'), night = document.getElementById('mk4');
+function marketingChanged() {
+  if (marketing.checked) {
+    if (!sms.checked && !email.checked && !push.checked) { sms.checked = email.checked = push.checked = true; }
+  } else {
+    sms.checked = email.checked = push.checked = night.checked = false;
+  }
+}
+function channelChanged(e) {
+  if (e.target === night && night.checked) push.checked = true;
+  if (e.target === push && !push.checked) night.checked = false;
+  marketing.checked = sms.checked || email.checked || push.checked;
+  syncAll();
+}
+if (marketing) {
+  marketing.addEventListener('change', marketingChanged);
+  [sms, email, push, night].forEach(function (c) { c.addEventListener('change', channelChanged); });
+}
 syncAll();
 </script>
 <%@ include file="/WEB-INF/views/layout/footer.jspf" %>
