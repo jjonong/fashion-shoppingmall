@@ -4,20 +4,20 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
- * 연습용 휴대폰 인증번호 (세션 {@code joinSms}). 보낸 번호에만 쓸 수 있고, 3분이 지나거나 5번 틀리면 다시 받아야 한다.
+ * 연습용 휴대폰 인증번호 (세션 {@code joinSms}). 인증번호를 받은 사람 정보(이름·생년월일·성별·통신사·번호)가 그대로일 때만 쓸 수 있고, 3분이 지나거나 5번 틀리면 다시 받아야 한다.
  *
- * @param phone     인증번호를 보낸 휴대폰 번호 (숫자만)
+ * @param target    인증번호를 받은 사람 정보 (통신사|이름|생년월일|성별|휴대폰 숫자)
  * @param code      인증번호 6자리
  * @param expiresAt 만료일시
  * @param failCount 틀린 횟수
  */
-public record JoinSmsCode(String phone, String code, LocalDateTime expiresAt, int failCount) implements Serializable {
+public record JoinSmsCode(String target, String code, LocalDateTime expiresAt, int failCount) implements Serializable {
 
 	static final String SESSION_KEY = "joinSms";
 	static final int VALID_MINUTES = 3;
 	static final int MAX_FAIL = 5;
 
 	JoinSmsCode failed() {
-		return new JoinSmsCode(phone, code, expiresAt, failCount + 1);
+		return new JoinSmsCode(target, code, expiresAt, failCount + 1);
 	}
 }

@@ -7,6 +7,7 @@
   <section>
     <h3>휴대폰 본인인증</h3>
     <p class="sub">가입은 본인인증이 필수입니다. 이름·휴대폰·생년월일·성별은 인증 결과로 채워지고 뒤 단계에서 고칠 수 없습니다. 만 14세 미만은 가입할 수 없습니다.</p>
+    <p class="sub">이름·생년월일·성별·통신사·휴대폰 번호를 입력하고 인증번호를 받아 주세요. 인증번호를 받은 뒤 정보를 바꾸면 다시 받아야 합니다.</p>
     <p class="demo-note"><b>연습용 본인인증</b> · 실제 서비스는 PASS 같은 본인확인기관 화면에서 인증하지만, 계약이 필요해서 지금은 직접 입력합니다. 인증번호도 문자 대신 이 화면에 보여 줍니다. 같은 이름·생년월일·휴대폰으로는 한 번만 가입할 수 있습니다.</p>
     <c:if test="${not empty error}"><div class="msg err"><c:out value="${error}"/></div></c:if>
     <c:if test="${not empty notice and empty error}"><div class="msg"><c:out value="${notice}"/></div></c:if>
@@ -14,6 +15,13 @@
       <%-- 입력 칸에서 Enter를 누르면 [인증번호 받기]가 아니라 [다음]이 눌리게 맨 앞에 둔 기본 버튼 --%>
       <button type="submit" name="action" value="verify" class="enter-default" tabindex="-1" aria-hidden="true"></button>
       <label class="fl">이름<input class="in" name="name" value="<c:out value='${name}'/>" placeholder="실명" maxlength="20" autocomplete="name" ${empty name ? 'autofocus' : ''}></label>
+      <label class="fl">생년월일<input class="in" type="date" name="birthDate" value="<c:out value='${birthDate}'/>"></label>
+      <div class="fl">성별
+        <div class="gd"><label><input type="radio" name="gender" value="F" ${gender == 'F' ? 'checked' : ''}> 여</label><label><input type="radio" name="gender" value="M" ${gender == 'M' ? 'checked' : ''}> 남</label></div>
+      </div>
+      <div class="fl">통신사
+        <div class="gd cr"><c:forEach var="c" items="${carriers}"><label><input type="radio" name="carrier" value="${c.key}" ${carrier == c.key ? 'checked' : ''}> <c:out value="${c.value}"/></label></c:forEach></div>
+      </div>
       <div class="fl">휴대폰 번호
         <div class="ph">
           <input class="in num" name="phone1" value="<c:out value='${empty phone1 ? "010" : phone1}'/>" maxlength="3" inputmode="numeric" pattern="01[016789]" title="010" aria-label="휴대폰 번호 앞 3자리">
@@ -33,10 +41,6 @@
           <small class="demo-code">연습용 인증번호 <b><c:out value="${demoCode}"/></b> (실제 서비스는 문자로 받습니다)</small>
         </div>
       </c:if>
-      <label class="fl">생년월일<input class="in" type="date" name="birthDate" value="<c:out value='${birthDate}'/>"></label>
-      <div class="fl">성별
-        <div class="gd"><label><input type="radio" name="gender" value="F" ${gender == 'F' ? 'checked' : ''}> 여</label><label><input type="radio" name="gender" value="M" ${gender == 'M' ? 'checked' : ''}> 남</label></div>
-      </div>
       <button type="submit" name="action" value="verify" class="btn blk full">본인인증 하고 다음</button>
     </form>
   </section>

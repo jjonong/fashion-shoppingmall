@@ -50,3 +50,4 @@ button.btn{cursor:pointer;font-family:inherit}
 .pwmsg{display:none;font-size:12px;font-weight:700;color:#c00;margin-top:-4px}
 .pwmsg.on{display:block}
 .pwmsg.ok{color:#111}
+.idt-in .gd.cr{flex-wrap:wrap;gap:8px 16px}
