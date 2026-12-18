@@ -17,7 +17,7 @@
       <label class="fl">이름<input class="in" name="name" value="<c:out value='${name}'/>" placeholder="실명" maxlength="20" autocomplete="name" ${empty name ? 'autofocus' : ''}></label>
       <label class="fl">생년월일<input class="in" type="date" name="birthDate" value="<c:out value='${birthDate}'/>" min="${birthMin}" max="${today}"></label>
       <div class="fl">성별
-        <div class="gd"><label><input type="radio" name="gender" value="F" ${gender == 'F' ? 'checked' : ''}> 여</label><label><input type="radio" name="gender" value="M" ${gender == 'M' ? 'checked' : ''}> 남</label></div>
+        <div class="gender"><label><input type="radio" name="gender" value="F" ${gender == 'F' ? 'checked' : ''}> 여</label><label><input type="radio" name="gender" value="M" ${gender == 'M' ? 'checked' : ''}> 남</label></div>
       </div>
       <div class="fl">휴대폰 번호
         <div class="ph">

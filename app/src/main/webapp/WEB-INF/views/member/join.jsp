@@ -11,7 +11,7 @@
 </style>
 <input type="radio" class="tg" name="js" id="js-2" ${step == 2 ? 'checked' : ''}><input type="radio" class="tg" name="js" id="js-3" ${step == 3 ? 'checked' : ''}><input type="radio" class="tg" name="js" id="js-4" ${step == 4 ? 'checked' : ''}>
 <div class="wrap auth"><h1 class="pt c">JOIN</h1>
-  <div class="jsteps"><span class="js done"><b>01</b>본인인증</span><label for="js-2" class="js"><b>02</b>약관 동의</label><label for="js-3" class="js"><b>03</b>정보 입력</label><label for="js-4" class="js"><b>04</b>취향 선택</label></div>
+  <div class="jsteps"><span class="js done"><b>01</b>본인인증</span><label for="js-2" class="js" id="step2"><b>02</b>약관 동의</label><label for="js-3" class="js" id="step3"><b>03</b>정보 입력</label><label for="js-4" class="js"><b>04</b>취향 선택</label></div>
 
   <form action="${ctx}/join/form" method="post" id="joinForm">
     <%-- 02 약관 동의 --%>
@@ -20,7 +20,7 @@
       <c:if test="${not empty errors.terms}"><div class="msg err"><c:out value="${errors.terms}"/></div></c:if>
       <div class="agree-all"><input type="checkbox" class="tg ckb" id="ta"><label for="ta" class="ck"></label><label for="ta"><b>전체 동의</b></label></div>
       <c:forEach var="t" items="${terms}" varStatus="st">
-        <div class="agree"><input type="checkbox" class="tg ckb jt" id="jt${st.index}" ${t.termsType == 'MARKETING' ? 'data-marketing' : ''} name="terms" value="${t.termsType}" ${form.terms.contains(t.termsType) ? 'checked' : ''}><label for="jt${st.index}" class="ck"></label><label for="jt${st.index}">${t.isRequired == 'Y' ? '[필수]' : '[선택]'} <c:out value="${t.termsName}"/></label><details class="acc sm"><summary>보기</summary><p style="white-space:pre-line"><c:out value="${t.termsContent}"/></p></details></div>
+        <div class="agree"><input type="checkbox" class="tg ckb jt" id="jt${st.index}" ${t.termsType == 'MARKETING' ? 'data-marketing' : ''} ${t.isRequired == 'Y' ? 'data-required' : ''} name="terms" value="${t.termsType}" ${form.terms.contains(t.termsType) ? 'checked' : ''}><label for="jt${st.index}" class="ck"></label><label for="jt${st.index}">${t.isRequired == 'Y' ? '[필수]' : '[선택]'} <c:out value="${t.termsName}"/></label><details class="acc sm"><summary>보기</summary><p style="white-space:pre-line"><c:out value="${t.termsContent}"/></p></details></div>
       </c:forEach>
       <div class="sub-ch">마케팅 수신 채널
         <input type="checkbox" class="tg mk" id="mk1" name="smsMarketing" value="true" ${form.smsMarketing ? 'checked' : ''}><label for="mk1" class="chip">문자</label>
@@ -30,6 +30,7 @@
       </div>
       <c:if test="${not empty errors.marketing}"><span class="err-t"><c:out value="${errors.marketing}"/></span></c:if>
       <p class="sub">마케팅 정보 수신에 동의하면 받을 채널을 하나 이상 골라 주세요. 야간 푸시는 앱 푸시를 켜야 고를 수 있습니다.</p>
+      <span class="pwmsg" id="termsMsg"></span>
       <label for="js-3" class="btn blk full">다음</label>
     </section>
 
@@ -99,13 +100,15 @@ function pickChanged() {
 }
 emPick.addEventListener('change', function () { if (!emPick.value) emDomain.value = ''; pickChanged(); emDomain.focus(); });
 emLocal.addEventListener('input', function () {
-  // 아이디 칸에 주소를 통째로 붙여 넣으면 @ 뒤를 도메인 칸으로
+  // 아이디 칸에 @를 치거나 주소를 통째로 붙여 넣으면 @ 뒤를 도메인 칸으로
   var at = emLocal.value.indexOf('@');
   if (at < 0) return;
   emDomain.value = emLocal.value.substring(at + 1).replace(/@/g, '');
   emLocal.value = emLocal.value.substring(0, at);
   emPick.value = Array.prototype.some.call(emPick.options, function (o) { return o.value === emDomain.value; }) ? emDomain.value : '';
   pickChanged();
+  // @를 직접 쳤으면 이어서 치는 글자가 도메인 칸으로 가게
+  if (!emPick.value) { emDomain.focus(); emDomain.setSelectionRange(emDomain.value.length, emDomain.value.length); }
 });
 pickChanged();
 // 이메일·아이디·닉네임을 고치면 앞서 확인한 결과는 지움
@@ -143,16 +146,49 @@ function checkPassword() {
   return null;
 }
 [pw, pw2, memberIdInput].forEach(function (el) { el.addEventListener('input', checkPassword); });
-function blockIfPasswordBad(e) {
-  var bad = checkPassword();
-  if (!bad) return;
-  e.preventDefault();
-  document.getElementById('js-3').checked = true;
-  bad.focus();
+// 필수 약관: 빠진 것이 있으면 정보 입력·취향 선택·가입 완료로 못 넘어감
+var termsMsg = document.getElementById('termsMsg');
+function missingTerm() {
+  return Array.prototype.find.call(document.querySelectorAll('.jt[data-required]'), function (c) { return !c.checked; }) || null;
 }
-// 정보 입력 단계를 지나가는 곳: 취향 선택 탭·정보 입력의 [다음]·가입 완료
-document.querySelectorAll('label[for="js-4"]').forEach(function (l) { l.addEventListener('click', blockIfPasswordBad); });
-document.getElementById('joinForm').addEventListener('submit', blockIfPasswordBad);
+
+// 단계를 넘어가는 곳에서 앞 단계를 확인: 문제가 있으면 그 단계를 열고 그 칸으로
+function guard(target) {
+  return function (e) {
+    var term = missingTerm();
+    if (term) {
+      e.preventDefault();
+      document.getElementById('js-2').checked = true;
+      termsMsg.textContent = '필수 약관에 모두 동의해 주세요.';
+      termsMsg.className = 'pwmsg on';
+      term.focus();
+      return;
+    }
+    if (target < 4) return;
+    var bad = checkPassword();
+    if (!bad) return;
+    e.preventDefault();
+    document.getElementById('js-3').checked = true;
+    bad.focus();
+  };
+}
+document.querySelectorAll('label[for="js-3"]').forEach(function (l) { l.addEventListener('click', guard(3)); });
+document.querySelectorAll('label[for="js-4"]').forEach(function (l) { l.addEventListener('click', guard(4)); });
+document.getElementById('joinForm').addEventListener('submit', guard(4));
+
+// 단계 표시 ✓: 약관 = 필수 약관 모두 동의, 정보 입력 = 모든 칸을 채우고 비밀번호 규칙·일치 (취향은 선택이라 표시 없음)
+function stepsChanged() {
+  var termsOk = !missingTerm();
+  if (termsOk) termsMsg.className = 'pwmsg';
+  document.getElementById('step2').classList.toggle('done', termsOk);
+  var filled = ['memberId', 'emailLocal', 'emailDomain', 'nickname'].every(function (n) {
+    return document.querySelector('[name="' + n + '"]').value.trim() !== '';
+  });
+  var pwOk = pw.value !== '' && !passwordProblem(pw.value, memberIdInput.value.trim()) && pw.value === pw2.value;
+  document.getElementById('step3').classList.toggle('done', filled && pwOk);
+}
+document.getElementById('joinForm').addEventListener('input', stepsChanged);
+document.getElementById('joinForm').addEventListener('change', stepsChanged);
 
 // 취향: 최대 개수까지만 고를 수 있고, 다 고르면 나머지는 흐리게 (서버도 다시 검사)
 var styCount = document.getElementById('styCount'), maxStyles = parseInt(styCount.dataset.max, 10),
@@ -208,5 +244,6 @@ if (marketing) {
   [sms, email, push, night].forEach(function (c) { c.addEventListener('change', channelChanged); });
 }
 syncAll();
+stepsChanged();
 </script>
 <%@ include file="/WEB-INF/views/layout/footer.jspf" %>
