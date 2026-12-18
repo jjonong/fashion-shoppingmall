@@ -17,6 +17,8 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fashionmall.member.web.LoginMember;
@@ -34,11 +36,29 @@ class MemberWebTest {
 	@Autowired
 	MockMvc mvc;
 
+	/** 본인인증 화면 입력값 (휴대폰 3·4·4칸) */
+	private static MockHttpServletRequestBuilder identity(MockHttpSession session, String action, String name,
+			String p1, String p2, String p3, String birth) {
+		return post("/join/identity").session(session).param("action", action).param("name", name)
+				.param("phone1", p1).param("phone2", p2).param("phone3", p3).param("birthDate", birth)
+				.param("gender", "F");
+	}
+
+	/** [인증번호 받기]를 누르고 화면에 보인 연습용 인증번호 */
+	private String sendCode(MockHttpSession session, String p2, String p3, String birth) throws Exception {
+		MvcResult r = mvc.perform(identity(session, "send", "박새봄", "010", p2, p3, birth))
+				.andExpect(view().name("member/join-identity")).andExpect(model().attribute("smsSent", true))
+				.andReturn();
+		return (String) r.getModelAndView().getModel().get("demoCode");
+	}
+
 	/** 1단계 연습용 본인인증을 통과한 세션 */
 	private MockHttpSession verified() throws Exception {
 		MockHttpSession session = new MockHttpSession();
-		mvc.perform(post("/join/identity").session(session).param("name", "박새봄").param("phone", "010-1234-9876")
-				.param("birthDate", "1999-03-15").param("gender", "F")).andExpect(redirectedUrl("/join/form"));
+		String code = sendCode(session, "1234", "9876", "1999-03-15");
+		mvc.perform(identity(session, "verify", "박새봄", "010", "1234", "9876", "1999-03-15").param("smsCode", code))
+				.andExpect(redirectedUrl("/join/form"));
+		assertThat(session.getAttribute("joinSms")).isNull();
 		return session;
 	}
 
@@ -58,10 +78,55 @@ class MemberWebTest {
 
 	@Test
 	void 만_14세_미만은_본인인증_단계에서_막힌다() throws Exception {
-		mvc.perform(post("/join/identity").param("name", "어린이").param("phone", "010-2222-3333")
-				.param("birthDate", "2020-01-01").param("gender", "M"))
+		MockHttpSession session = new MockHttpSession();
+		String code = sendCode(session, "2222", "3333", "2020-01-01");
+		mvc.perform(identity(session, "verify", "박새봄", "010", "2222", "3333", "2020-01-01").param("smsCode", code))
 				.andExpect(view().name("member/join-identity"))
 				.andExpect(model().attribute("error", "만 14세 미만은 가입할 수 없습니다."));
+	}
+
+	@Test
+	void 휴대폰_번호는_칸마다_숫자_자릿수를_확인한다() throws Exception {
+		String msg = "휴대폰 번호를 숫자로 확인해 주세요. (예: 010 / 1234 / 5678)";
+		mvc.perform(identity(new MockHttpSession(), "send", "박새봄", "010", "12a4", "9876", "1999-03-15"))
+				.andExpect(model().attribute("error", msg)).andExpect(model().attributeDoesNotExist("smsSent"));
+		mvc.perform(identity(new MockHttpSession(), "send", "박새봄", "010", "1234", "98765", "1999-03-15"))
+				.andExpect(model().attribute("error", msg));
+		mvc.perform(identity(new MockHttpSession(), "send", "박새봄", "020", "1234", "9876", "1999-03-15"))
+				.andExpect(model().attribute("error", msg));
+	}
+
+	@Test
+	void 인증번호를_받지_않거나_틀리면_다음으로_갈_수_없다() throws Exception {
+		MockHttpSession session = new MockHttpSession();
+		mvc.perform(identity(session, "verify", "박새봄", "010", "1234", "9876", "1999-03-15").param("smsCode", "123456"))
+				.andExpect(model().attribute("error", "[인증번호 받기]를 눌러 휴대폰 인증을 해 주세요."));
+
+		String code = sendCode(session, "1234", "9876", "1999-03-15");
+		String wrong = code.equals("000000") ? "111111" : "000000";
+		mvc.perform(identity(session, "verify", "박새봄", "010", "1234", "9876", "1999-03-15").param("smsCode", wrong))
+				.andExpect(model().attribute("error", "인증번호가 맞지 않습니다. (1/5)"))
+				.andExpect(model().attribute("smsSent", true));
+		assertThat(session.getAttribute("joinIdentity")).isNull();
+	}
+
+	@Test
+	void 인증번호는_받은_번호에만_쓸_수_있고_5번_틀리면_다시_받는다() throws Exception {
+		MockHttpSession session = new MockHttpSession();
+		String code = sendCode(session, "1234", "9876", "1999-03-15");
+		mvc.perform(identity(session, "verify", "박새봄", "010", "5555", "9876", "1999-03-15").param("smsCode", code))
+				.andExpect(model().attribute("error", "인증번호를 받은 번호와 다릅니다. 인증번호를 다시 받아 주세요."));
+
+		String wrong = code.equals("000000") ? "111111" : "000000";
+		for (int i = 1; i < 5; i++) {
+			mvc.perform(identity(session, "verify", "박새봄", "010", "1234", "9876", "1999-03-15").param("smsCode", wrong));
+		}
+		mvc.perform(identity(session, "verify", "박새봄", "010", "1234", "9876", "1999-03-15").param("smsCode", wrong))
+				.andExpect(model().attribute("error", "인증번호를 5번 틀렸습니다. 인증번호를 다시 받아 주세요."))
+				.andExpect(model().attributeDoesNotExist("smsSent"));
+		// 틀린 뒤에는 맞는 번호를 넣어도 다시 받아야 한다
+		mvc.perform(identity(session, "verify", "박새봄", "010", "1234", "9876", "1999-03-15").param("smsCode", code))
+				.andExpect(model().attribute("error", "[인증번호 받기]를 눌러 휴대폰 인증을 해 주세요."));
 	}
 
 	@Test
