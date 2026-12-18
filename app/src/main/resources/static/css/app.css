@@ -60,3 +60,26 @@ button.btn{cursor:pointer;font-family:inherit}
 .pwmsg{display:none;font-size:12px;font-weight:700;color:#c00;margin-top:-4px}
 .pwmsg.on{display:block}
 .pwmsg.ok{color:#111}
+
+/* 상품 목록 */
+.chip.on{background:#111;color:#fff;border-color:#111}
+.srt.on{color:#111;font-weight:700}
+.cat-nav{display:flex;flex-direction:column;gap:2px;font-size:13px}
+.cat-nav a{padding:4px 0;color:#555}
+.cat-nav a:hover,.cat-nav a.on{color:#111;font-weight:700}
+.cat-nav a.d1{padding-left:14px}
+.cat-nav a.d2{padding-left:28px;font-size:12px}
+.flt-btns{display:flex;gap:6px;margin-top:20px}
+.flt-btns .btn{flex:1;margin-top:0;padding:10px}
+.empty{padding:120px 0;text-align:center;color:#888}
+.pager{display:flex;justify-content:center;gap:4px;margin-top:56px}
+.pager a{min-width:36px;padding:8px;text-align:center;border:1px solid #ddd;font-size:13px}
+.pager a.on{background:#111;color:#fff;border-color:#111}
+
+/* 상품 상세 */
+.rv-simnote.on,.rv-none.on{display:block}
+.sim-tag{border:1px solid #111;padding:0 6px;font-size:11px}
+.soldout{margin-top:24px;padding:20px;background:#f6f6f6;text-align:center;font-weight:700}
+span.like{cursor:default}
+.ft .credit{color:#999;font-size:11px;margin-bottom:6px}
+.home-msg{margin-top:32px}

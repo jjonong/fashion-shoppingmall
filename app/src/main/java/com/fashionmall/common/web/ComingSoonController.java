@@ -20,8 +20,6 @@ public class ComingSoonController {
 	/** 주소 앞부분 → [화면 이름, 화면 시안 파일] (앞에서부터 맞는 것) */
 	private static final Map<String, String[]> SCREENS = new LinkedHashMap<>();
 	static {
-		SCREENS.put("/products/", new String[] { "상품 상세", "product.html" });
-		SCREENS.put("/products", new String[] { "상품 목록", "list.html" });
 		SCREENS.put("/cart", new String[] { "장바구니", "cart.html" });
 		SCREENS.put("/order", new String[] { "주문서", "order.html" });
 		SCREENS.put("/search", new String[] { "검색 결과", "search.html" });
@@ -33,7 +31,7 @@ public class ComingSoonController {
 		SCREENS.put("/partner", new String[] { "브랜드 관리자", "partner-index.html" });
 	}
 
-	@GetMapping({ "/products", "/products/**", "/cart", "/order", "/search", "/brands", "/brands/**", "/mypage", "/mypage/**",
+	@GetMapping({ "/cart", "/order", "/search", "/brands", "/brands/**", "/mypage", "/mypage/**",
 			"/partner", "/partner/**" })
 	public String comingSoon(HttpServletRequest request, Model model) {
 		String path = request.getRequestURI().substring(request.getContextPath().length());
