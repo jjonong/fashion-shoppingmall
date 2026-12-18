@@ -4,6 +4,22 @@ import { api } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 
+/** 카테고리 한 칸: 이름을 누르면 그 카테고리로 이동, ＋/−는 이동 없이 하위를 펼치고 접음 */
+function CategoryItem({ node }) {
+  const [open, setOpen] = useState(node.open)
+  useEffect(() => setOpen(node.open), [node.open, node.url])
+  const hasChildren = node.children.length > 0
+  return (
+    <li>
+      <div className="cat-row">
+        <Link to={node.url} className={node.on ? 'on' : undefined}>{node.label}</Link>
+        {hasChildren && <button type="button" className="cat-tg" onClick={() => setOpen(!open)} aria-expanded={open} aria-label={`${node.label} 하위 카테고리 ${open ? '접기' : '펼치기'}`}>{open ? '−' : '+'}</button>}
+      </div>
+      {hasChildren && open && <ul>{node.children.map((c) => <CategoryItem key={c.url} node={c} />)}</ul>}
+    </li>
+  )
+}
+
 /**
  * 상품 목록. 거르기·정렬·쪽은 주소(?category=OUTER&color=BLACK&sort=low&page=2)에 두고 서버가 SQL로 거름.
  * 주소가 바뀌면 /api/products에 같은 조건으로 다시 물어봄 (주소를 복사해 보내면 같은 목록이 보임).
@@ -59,7 +75,7 @@ export default function ProductList() {
     <div className="wrap list">
       <aside className="lnb">
         <h3>CATEGORY</h3>
-        <nav className="cat-nav">{page.categoryNav.map((l) => <Link key={l.url} to={l.url} className={`d${l.depth}${l.on ? ' on' : ''}`}>{l.label}</Link>)}</nav>
+        <ul className="cat-nav">{page.categoryNav.map((n) => <CategoryItem key={n.url} node={n} />)}</ul>
         <h3>성별</h3>
         <div className="chips">{page.genderLinks.map((l) => <Link key={l.url} to={l.url} className={'chip' + (l.on ? ' on' : '')}>{l.label}</Link>)}</div>
         <form onSubmit={apply}>

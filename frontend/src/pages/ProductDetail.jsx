@@ -120,7 +120,12 @@ export default function ProductDetail() {
             </div>
             <div className="sel">
               <span>{color?.brandColorName} / {size?.sizeLabel}<small className="stk"> · {canBuy ? `재고 ${cell.stockQty}개` : '품절'}</small></span>
-              <input className="qty" type="number" min={1} max={maxQty} value={pick.qty} onChange={typeQty} aria-label="수량" />
+              {/* 수량: − / ＋ 버튼을 늘 보이게 (브라우저 기본 화살표는 칸을 눌러야 보임) */}
+              <div className="qty-box">
+                <button type="button" onClick={() => setPick({ ...pick, qty: pick.qty - 1 })} disabled={pick.qty <= 1} aria-label="수량 줄이기">−</button>
+                <input type="text" inputMode="numeric" value={pick.qty} onChange={typeQty} aria-label="수량" />
+                <button type="button" onClick={() => setPick({ ...pick, qty: pick.qty + 1 })} disabled={pick.qty >= maxQty} aria-label="수량 늘리기">+</button>
+              </div>
               <b>{won(unitPrice * pick.qty)}원</b>
             </div>
             <div className="tot">총 상품 금액 <b>{won(unitPrice * pick.qty)}</b>원</div>

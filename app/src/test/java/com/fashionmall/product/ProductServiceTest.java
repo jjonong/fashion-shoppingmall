@@ -58,6 +58,27 @@ class ProductServiceTest {
 	}
 
 	@Test
+	void 카테고리_메뉴는_전체_트리이고_지금_카테고리의_상위만_펼쳐_둔다() {
+		ProductSearch c = search();
+		c.setCategory("OUTER");
+		c.setColor(java.util.List.of("BLACK"));
+		var nav = productService.list(c).getCategoryNav();
+		assertThat(nav).extracting("label").containsExactly("전체", "의류", "신발", "가방");
+		var clothing = nav.get(1);
+		assertThat(clothing.open()).isTrue();
+		assertThat(clothing.on()).isFalse();
+		var outer = clothing.children().stream().filter(n -> n.code().equals("OUTER")).findFirst().orElseThrow();
+		assertThat(outer.on()).isTrue();
+		assertThat(outer.open()).isTrue();
+		assertThat(outer.children()).extracting("code").containsExactlyInAnyOrder("COAT", "JACKET");
+		assertThat(outer.children().get(0).open()).isFalse(); // 3단계는 하위가 없어 펼칠 것 없음
+		assertThat(nav.get(2).open()).isFalse(); // 신발은 접혀 있지만 하위는 담겨 있음
+		assertThat(nav.get(2).children()).extracting("code").contains("SNEAKERS", "BOOTS");
+		// 다른 거르기 조건은 주소에 그대로
+		assertThat(outer.children().get(0).url()).contains("color=BLACK").contains("category=");
+	}
+
+	@Test
 	void 카테고리는_하위_카테고리까지_포함한다() {
 		ProductSearch c = search();
 		c.setCategory("CLOTHING");
@@ -71,6 +92,8 @@ class ProductServiceTest {
 		assertThat(productService.list(c).getPath()).extracting("categoryCode").containsExactly("CLOTHING", "OUTER");
 
 		c = search();
+		c.setCategory("NOPE");
+		assertThat(productService.list(c).getCategoryNav().get(0).on()).isTrue(); // "전체"
 		c.setCategory("NOPE");
 		assertThat(productService.list(c).getTotal()).isEqualTo(14); // 없는 카테고리는 전체로
 	}

@@ -40,6 +40,7 @@ import com.fashionmall.product.domain.ProductSizeMeasure;
 import com.fashionmall.product.domain.ProductStdCare;
 import com.fashionmall.product.domain.ProductStdColor;
 import com.fashionmall.product.domain.ProductStdMaterial;
+import com.fashionmall.product.dto.CategoryNode;
 import com.fashionmall.product.dto.OptionCell;
 import com.fashionmall.product.dto.ProductCard;
 import com.fashionmall.product.dto.ProductDetailView;
@@ -141,11 +142,11 @@ public class ProductService {
 		page.setPath(selected == null ? List.of() : tree.path(selected.getCategoryCode()));
 		page.setTitle(selected == null ? ("Y".equals(cond.getExclusive()) ? "단독 상품" : "전체 상품") : selected.getCategoryName());
 
-		// 카테고리 메뉴: 최상위 + 선택한 카테고리 경로의 하위만 펼침
-		List<Link> nav = new ArrayList<>();
-		nav.add(new Link("전체", url(cond, "category", null), selected == null));
+		// 카테고리 메뉴: 전체 트리를 보내고 화면이 ＋로 펼침 (지금 카테고리의 상위 경로는 처음부터 펼침)
+		List<CategoryNode> nav = new ArrayList<>();
+		nav.add(new CategoryNode(null, "전체", url(cond, "category", null), selected == null, false, List.of()));
 		List<String> onPath = page.getPath().stream().map(ProductCategory::getCategoryCode).toList();
-		addNav(nav, tree, tree.roots(), onPath, cond, 0);
+		nav.addAll(navNodes(tree, tree.roots(), onPath, cond));
 		page.setCategoryNav(nav);
 
 		page.setGenderLinks(List.of(new Link("전체", url(cond, "gender", null), cond.getGender() == null || cond.getGender().isBlank()),
@@ -168,14 +169,16 @@ public class ProductService {
 		return page;
 	}
 
-	private void addNav(List<Link> nav, CategoryTree tree, List<ProductCategory> cats, List<String> onPath, ProductSearch cond, int depth) {
+	private List<CategoryNode> navNodes(CategoryTree tree, List<ProductCategory> cats, List<String> onPath, ProductSearch cond) {
+		List<CategoryNode> nodes = new ArrayList<>();
+		String current = onPath.isEmpty() ? null : onPath.get(onPath.size() - 1);
 		for (ProductCategory c : cats) {
-			boolean open = onPath.contains(c.getCategoryCode());
-			nav.add(new Link(c.getCategoryName(), url(cond, "category", c.getCategoryCode()), onPath.isEmpty() ? false : onPath.get(onPath.size() - 1).equals(c.getCategoryCode()), depth));
-			if (open) {
-				addNav(nav, tree, tree.children(c.getCategoryCode()), onPath, cond, depth + 1);
-			}
+			String code = c.getCategoryCode();
+			List<CategoryNode> children = navNodes(tree, tree.children(code), onPath, cond);
+			nodes.add(new CategoryNode(code, c.getCategoryName(), url(cond, "category", code), code.equals(current),
+					onPath.contains(code) && !children.isEmpty(), children));
 		}
+		return nodes;
 	}
 
 	/** 지금 조건에서 한 값만 바꾼 상품 목록 주소 (쪽 번호는 처음으로) */
