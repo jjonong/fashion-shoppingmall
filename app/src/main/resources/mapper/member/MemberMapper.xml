@@ -80,6 +80,10 @@
 		</foreach>
 	</insert>
 
+	<select id="findActiveStyles" resultType="Style">
+		SELECT * FROM style WHERE is_active = 'Y' ORDER BY sort_order, style_code
+	</select>
+
 	<select id="countActiveStyles" resultType="int">
 		SELECT COUNT(*) FROM style
 		 WHERE is_active = 'Y'

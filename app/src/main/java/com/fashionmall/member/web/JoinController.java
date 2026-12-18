@@ -1,0 +1,212 @@
+package com.fashionmall.member.web;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.LinkedHashSet;
+import java.util.Map;
+
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.fashionmall.member.dto.CheckResult;
+import com.fashionmall.member.dto.JoinRequest;
+import com.fashionmall.member.dto.VerifiedIdentity;
+import com.fashionmall.member.service.MemberJoinException;
+import com.fashionmall.member.service.MemberJoinService;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
+/**
+ * 회원가입 (화면 시안 join.html: 본인인증 → 약관 동의 → 정보 입력 → 취향 선택).
+ * <p>
+ * 1단계 본인인증은 <b>연습용</b>: 실제로는 본인확인기관(PASS 등) 결과를 받지만 계약이 필요해서, 이름·휴대폰·생년월일·성별을
+ * 입력하면 인증된 것으로 보고 CI는 그 값으로 만든 가짜 값(같은 사람이면 같은 값)을 쓴다. 인증 결과는 세션에 두고 고객이 2~4단계에서 고칠 수
+ * 없게 한다. 2~4단계는 한 화면(탭)에서 입력해 한 번에 가입한다. 체형 정보는 회원 체형 백엔드를 만든 뒤에 붙인다.
+ */
+@Controller
+public class JoinController {
+
+	static final String SESSION_IDENTITY = "joinIdentity";
+
+	private final MemberJoinService joinService;
+	private final Clock clock;
+
+	public JoinController(MemberJoinService joinService, Clock clock) {
+		this.joinService = joinService;
+		this.clock = clock;
+	}
+
+	// ---------------------------------------------------------------- 1단계: 본인인증 (연습용)
+
+	@GetMapping("/join")
+	public String identityForm(HttpSession session) {
+		if (session.getAttribute(LoginMember.SESSION_KEY) != null) {
+			return "redirect:/";
+		}
+		return "member/join-identity";
+	}
+
+	@PostMapping("/join/identity")
+	public String identity(@RequestParam(defaultValue = "") String name, @RequestParam(defaultValue = "") String phone,
+			@RequestParam(defaultValue = "") String birthDate, @RequestParam(defaultValue = "") String gender,
+			HttpSession session, Model model) {
+		model.addAttribute("name", name);
+		model.addAttribute("phone", phone);
+		model.addAttribute("birthDate", birthDate);
+		model.addAttribute("gender", gender);
+
+		String n = name.strip();
+		String digits = phone.replaceAll("[^0-9]", "");
+		if (!n.matches("^[가-힣A-Za-z ]{2,20}$")) {
+			return identityError(model, "이름을 2~20자 한글·영문으로 입력해 주세요.");
+		}
+		if (!digits.matches("^01[016789][0-9]{7,8}$")) {
+			return identityError(model, "휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)");
+		}
+		LocalDate birth;
+		try {
+			birth = LocalDate.parse(birthDate);
+		} catch (DateTimeParseException e) {
+			return identityError(model, "생년월일을 골라 주세요.");
+		}
+		if (!"F".equals(gender) && !"M".equals(gender)) {
+			return identityError(model, "성별을 골라 주세요.");
+		}
+
+		VerifiedIdentity identity = new VerifiedIdentity(n, digits, birth, gender, demoCi(n, birth, digits),
+				LocalDateTime.now(clock).withNano(0));
+		try {
+			joinService.verifyIdentity(identity);
+		} catch (MemberJoinException e) {
+			return identityError(model, e.getMessage());
+		}
+		session.setAttribute(SESSION_IDENTITY, identity);
+		return "redirect:/join/form";
+	}
+
+	private static String identityError(Model model, String message) {
+		model.addAttribute("error", message);
+		return "member/join-identity";
+	}
+
+	/** 연습용 CI: 이름·생년월일·휴대폰으로 만든 값 (같은 사람 = 같은 값이라 같은 사람 가입 제한을 확인할 수 있음) */
+	private static String demoCi(String name, LocalDate birth, String phone) {
+		try {
+			byte[] hash = MessageDigest.getInstance("SHA-256")
+					.digest((name + "|" + birth + "|" + phone).getBytes(StandardCharsets.UTF_8));
+			return "DEMO-" + HexFormat.of().formatHex(hash);
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
+	}
+
+	// ---------------------------------------------------------------- 2~4단계: 약관 · 정보 · 취향
+
+	@GetMapping("/join/form")
+	public String joinForm(HttpSession session, Model model) {
+		VerifiedIdentity identity = (VerifiedIdentity) session.getAttribute(SESSION_IDENTITY);
+		if (identity == null) {
+			return "redirect:/join";
+		}
+		return showForm(model, identity, new JoinForm(), Map.of(), 2);
+	}
+
+	@PostMapping("/join/form")
+	public String join(@ModelAttribute("form") JoinForm form, HttpSession session, HttpServletRequest request,
+			Model model, RedirectAttributes redirect) {
+		VerifiedIdentity identity = (VerifiedIdentity) session.getAttribute(SESSION_IDENTITY);
+		if (identity == null) {
+			return "redirect:/join";
+		}
+		if (form.getPassword() != null && !form.getPassword().equals(form.getPasswordConfirm())) {
+			return showForm(model, identity, form, Map.of("passwordConfirm", "비밀번호가 서로 다릅니다."), 3);
+		}
+
+		JoinRequest req = new JoinRequest(identity, form.getMemberId(), form.getPassword(), form.getEmail(),
+				form.getNickname(), Channels.of(request), new LinkedHashSet<>(form.getTerms()), form.isSmsMarketing(),
+				form.isEmailMarketing(), form.isPushMarketing(), form.isNightPushMarketing(), form.getStyles(),
+				request.getRemoteAddr());
+		String memberId;
+		try {
+			memberId = joinService.join(req);
+		} catch (MemberJoinException e) {
+			if ("identity".equals(e.getField())) {
+				// 본인인증 결과로 가입할 수 없음 → 1단계부터 다시
+				session.removeAttribute(SESSION_IDENTITY);
+				redirect.addFlashAttribute("error", e.getMessage());
+				return "redirect:/join";
+			}
+			Map<String, String> errors = new HashMap<>();
+			errors.put(e.getField(), e.getMessage());
+			return showForm(model, identity, form, errors, stepOf(e.getField()));
+		}
+
+		session.removeAttribute(SESSION_IDENTITY);
+		redirect.addFlashAttribute("joined", form.getNickname().strip());
+		redirect.addFlashAttribute("memberId", memberId);
+		return "redirect:/login";
+	}
+
+	private String showForm(Model model, VerifiedIdentity identity, JoinForm form, Map<String, String> errors, int step) {
+		form.setPassword(null);
+		form.setPasswordConfirm(null);
+		model.addAttribute("form", form);
+		model.addAttribute("errors", errors);
+		model.addAttribute("step", step);
+		model.addAttribute("terms", joinService.joinTerms());
+		model.addAttribute("styles", joinService.joinStyles());
+		model.addAttribute("idName", identity.name());
+		model.addAttribute("idPhone", maskPhone(identity.phone()));
+		model.addAttribute("idBirth", identity.birthDate().toString());
+		model.addAttribute("idGender", "F".equals(identity.gender()) ? "여" : "남");
+		return "member/join";
+	}
+
+	/** 오류 칸이 있는 단계 (화면 탭) */
+	private static int stepOf(String field) {
+		return switch (field) {
+		case "terms", "marketing" -> 2;
+		case "style" -> 4;
+		default -> 3; // memberId·password·email·nickname·joinChannel
+		};
+	}
+
+	/** 010-****-5678 */
+	private static String maskPhone(String digits) {
+		return digits.substring(0, 3) + "-****-" + digits.substring(digits.length() - 4);
+	}
+
+	// ---------------------------------------------------------------- 중복 확인 (화면의 [중복 확인] 버튼)
+
+	/** 응답: 첫 글자 Y(쓸 수 있음)/N + 탭 + 문장 (JSON 라이브러리 없이 글자로) */
+	@GetMapping(value = "/join/check", produces = MediaType.TEXT_PLAIN_VALUE + ";charset=UTF-8")
+	@ResponseBody
+	public String check(@RequestParam String field, @RequestParam(defaultValue = "") String value, HttpSession session) {
+		if (session.getAttribute(SESSION_IDENTITY) == null) {
+			return "N\t본인인증을 먼저 해 주세요.";
+		}
+		CheckResult result = switch (field) {
+		case "memberId" -> joinService.checkMemberId(value);
+		case "email" -> joinService.checkEmail(value);
+		case "nickname" -> joinService.checkNickname(value);
+		default -> CheckResult.no("확인할 수 없는 항목입니다.");
+		};
+		return (result.available() ? "Y" : "N") + "\t" + result.message();
+	}
+
+}

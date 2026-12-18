@@ -1,0 +1,31 @@
+/* 쇼핑몰 화면에서 더한 스타일 (style.css는 화면 시안과 같은 파일, 고치지 않음) */
+button.btn{cursor:pointer;font-family:inherit}
+.hd-r form{display:inline}
+.hd-me small{color:#888;font-size:11px;margin-left:2px}
+.lnk-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
+.lnk-btn:hover{text-decoration:underline}
+
+/* 안내·오류 문장 */
+.msg{border:1px solid #111;padding:12px 14px;font-size:13px;margin-bottom:16px}
+.msg.err{border-color:#c00;color:#c00}
+.err-t{display:block;color:#c00;font-weight:700;font-size:12px;margin-top:2px}
+.in.bad{border-color:#c00}
+
+/* 회원가입 */
+.dup .dupmsg.on{display:block}
+.dup .dupmsg.no{color:#c00}
+.idt-in .gd{display:flex;gap:16px;font-weight:400;margin-top:6px}
+.idt-in .gd label{display:flex;gap:6px;align-items:center}
+.demo-note{font-size:12px;color:#666;background:#f6f6f6;padding:10px 12px;margin-bottom:16px}
+.js.done{color:#111;border-color:#111}
+
+/* 준비 중 화면 */
+.coming{padding:140px 0;text-align:center}
+.coming h1{font-size:28px;font-weight:800}
+.coming p{color:#666;margin-top:12px}
+.coming .btns{justify-content:center}
+.coming .btns .btn{flex:none}
+.home{padding:120px 0;text-align:center}
+.home h1{font-size:40px;font-weight:800;letter-spacing:.1em}
+.home p{color:#666;margin-top:16px}
+.home .btns{justify-content:center;margin-top:32px}

@@ -1,5 +1,6 @@
 package com.fashionmall.member.dto;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -15,5 +16,5 @@ import java.time.LocalDateTime;
  * @param verifiedAt 본인인증일시
  */
 public record VerifiedIdentity(String name, String phone, LocalDate birthDate, String gender, String ci,
-		LocalDateTime verifiedAt) {
+		LocalDateTime verifiedAt) implements Serializable {
 }

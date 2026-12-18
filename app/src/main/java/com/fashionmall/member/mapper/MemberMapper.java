@@ -11,6 +11,7 @@ import com.fashionmall.member.domain.MemberGradeHistory;
 import com.fashionmall.member.domain.MemberNotificationSetting;
 import com.fashionmall.member.domain.MemberStatusHistory;
 import com.fashionmall.member.domain.MemberStyle;
+import com.fashionmall.member.domain.Style;
 
 /** 회원 계정과 가입 때 함께 만드는 행 (resources/mapper/member/MemberMapper.xml) */
 @Mapper
@@ -44,6 +45,9 @@ public interface MemberMapper {
 	void insertNotificationSetting(MemberNotificationSetting setting);
 
 	void insertStyles(List<MemberStyle> styles);
+
+	/** 가입·회원 정보 화면에서 고를 수 있는 스타일(사용 여부 Y), 정렬 순서대로 */
+	List<Style> findActiveStyles();
 
 	/** 선택할 수 있는 스타일(사용 여부 Y) 중 이 코드들이 몇 개인지 */
 	int countActiveStyles(List<String> styleCodes);
