@@ -3,7 +3,9 @@ package com.fashionmall.member.web;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.security.SecureRandom;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
@@ -35,13 +37,14 @@ import jakarta.servlet.http.HttpSession;
  * 회원가입 (화면 시안 join.html: 본인인증 → 약관 동의 → 정보 입력 → 취향 선택).
  * <p>
  * 1단계 본인인증은 <b>연습용</b>: 실제로는 본인확인기관(PASS 등) 결과를 받지만 계약이 필요해서, 이름·휴대폰·생년월일·성별을
- * 입력하면 인증된 것으로 보고 CI는 그 값으로 만든 가짜 값(같은 사람이면 같은 값)을 쓴다. 인증 결과는 세션에 두고 고객이 2~4단계에서 고칠 수
+ * 입력하고 휴대폰 인증번호(문자 대신 화면에 표시)를 맞히면 인증된 것으로 보고 CI는 그 값으로 만든 가짜 값(같은 사람이면 같은 값)을 쓴다. 인증 결과는 세션에 두고 고객이 2~4단계에서 고칠 수
  * 없게 한다. 2~4단계는 한 화면(탭)에서 입력해 한 번에 가입한다. 체형 정보는 회원 체형 백엔드를 만든 뒤에 붙인다.
  */
 @Controller
 public class JoinController {
 
 	static final String SESSION_IDENTITY = "joinIdentity";
+	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final MemberJoinService joinService;
 	private final Clock clock;
@@ -61,46 +64,108 @@ public class JoinController {
 		return "member/join-identity";
 	}
 
+	/**
+	 * 본인인증 화면의 두 버튼: [인증번호 받기] {@code action=send}, [본인인증 하고 다음] {@code action=verify}.
+	 * 휴대폰 번호는 3·4·4칸({@code phone1~3})으로 받는다.
+	 */
 	@PostMapping("/join/identity")
-	public String identity(@RequestParam(defaultValue = "") String name, @RequestParam(defaultValue = "") String phone,
+	public String identity(@RequestParam(defaultValue = "verify") String action,
+			@RequestParam(defaultValue = "") String name, @RequestParam(defaultValue = "") String phone1,
+			@RequestParam(defaultValue = "") String phone2, @RequestParam(defaultValue = "") String phone3,
 			@RequestParam(defaultValue = "") String birthDate, @RequestParam(defaultValue = "") String gender,
-			HttpSession session, Model model) {
+			@RequestParam(defaultValue = "") String smsCode, HttpSession session, Model model) {
 		model.addAttribute("name", name);
-		model.addAttribute("phone", phone);
+		model.addAttribute("phone1", phone1);
+		model.addAttribute("phone2", phone2);
+		model.addAttribute("phone3", phone3);
 		model.addAttribute("birthDate", birthDate);
 		model.addAttribute("gender", gender);
 
 		String n = name.strip();
-		String digits = phone.replaceAll("[^0-9]", "");
+		String p1 = phone1.strip(), p2 = phone2.strip(), p3 = phone3.strip();
 		if (!n.matches("^[가-힣A-Za-z ]{2,20}$")) {
-			return identityError(model, "이름을 2~20자 한글·영문으로 입력해 주세요.");
+			return identityError(model, session, "이름을 2~20자 한글·영문으로 입력해 주세요.");
 		}
-		if (!digits.matches("^01[016789][0-9]{7,8}$")) {
-			return identityError(model, "휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)");
+		if (!p1.matches("^01[016789]$") || !p2.matches("^[0-9]{3,4}$") || !p3.matches("^[0-9]{4}$")) {
+			return identityError(model, session, "휴대폰 번호를 숫자로 확인해 주세요. (예: 010 / 1234 / 5678)");
 		}
+		String digits = p1 + p2 + p3;
 		LocalDate birth;
 		try {
 			birth = LocalDate.parse(birthDate);
 		} catch (DateTimeParseException e) {
-			return identityError(model, "생년월일을 골라 주세요.");
+			return identityError(model, session, "생년월일을 골라 주세요.");
 		}
 		if (!"F".equals(gender) && !"M".equals(gender)) {
-			return identityError(model, "성별을 골라 주세요.");
+			return identityError(model, session, "성별을 골라 주세요.");
 		}
 
-		VerifiedIdentity identity = new VerifiedIdentity(n, digits, birth, gender, demoCi(n, birth, digits),
-				LocalDateTime.now(clock).withNano(0));
+		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
+		if ("send".equals(action)) {
+			// 연습용: 문자 발송 서비스(유료) 대신 인증번호를 화면에 보여 준다
+			String code = String.format("%06d", RANDOM.nextInt(1_000_000));
+			session.setAttribute(JoinSmsCode.SESSION_KEY,
+					new JoinSmsCode(digits, code, now.plusMinutes(JoinSmsCode.VALID_MINUTES), 0));
+			model.addAttribute("notice", "인증번호를 보냈습니다. " + JoinSmsCode.VALID_MINUTES + "분 안에 입력해 주세요.");
+			return identityPage(model, session);
+		}
+
+		String smsError = checkSmsCode(session, digits, smsCode.strip(), now);
+		if (smsError != null) {
+			return identityError(model, session, smsError);
+		}
+
+		VerifiedIdentity identity = new VerifiedIdentity(n, digits, birth, gender, demoCi(n, birth, digits), now);
 		try {
 			joinService.verifyIdentity(identity);
 		} catch (MemberJoinException e) {
-			return identityError(model, e.getMessage());
+			return identityError(model, session, e.getMessage());
 		}
+		session.removeAttribute(JoinSmsCode.SESSION_KEY);
 		session.setAttribute(SESSION_IDENTITY, identity);
 		return "redirect:/join/form";
 	}
 
-	private static String identityError(Model model, String message) {
+	/** 인증번호 확인. 맞으면 null, 아니면 화면에 보일 문장 */
+	private static String checkSmsCode(HttpSession session, String phone, String input, LocalDateTime now) {
+		JoinSmsCode sms = (JoinSmsCode) session.getAttribute(JoinSmsCode.SESSION_KEY);
+		if (sms == null) {
+			return "[인증번호 받기]를 눌러 휴대폰 인증을 해 주세요.";
+		}
+		if (!sms.phone().equals(phone)) {
+			return "인증번호를 받은 번호와 다릅니다. 인증번호를 다시 받아 주세요.";
+		}
+		if (now.isAfter(sms.expiresAt())) {
+			session.removeAttribute(JoinSmsCode.SESSION_KEY);
+			return "인증 시간이 지났습니다. 인증번호를 다시 받아 주세요.";
+		}
+		if (!input.matches("^[0-9]{6}$") || !MessageDigest.isEqual(input.getBytes(StandardCharsets.US_ASCII),
+				sms.code().getBytes(StandardCharsets.US_ASCII))) {
+			JoinSmsCode failed = sms.failed();
+			if (failed.failCount() >= JoinSmsCode.MAX_FAIL) {
+				session.removeAttribute(JoinSmsCode.SESSION_KEY);
+				return "인증번호를 " + JoinSmsCode.MAX_FAIL + "번 틀렸습니다. 인증번호를 다시 받아 주세요.";
+			}
+			session.setAttribute(JoinSmsCode.SESSION_KEY, failed);
+			return "인증번호가 맞지 않습니다. (" + failed.failCount() + "/" + JoinSmsCode.MAX_FAIL + ")";
+		}
+		return null;
+	}
+
+	private String identityError(Model model, HttpSession session, String message) {
 		model.addAttribute("error", message);
+		return identityPage(model, session);
+	}
+
+	/** 보낸 인증번호가 아직 쓸 수 있으면 화면에 연습용 인증번호와 남은 시간을 넘긴다 */
+	private String identityPage(Model model, HttpSession session) {
+		JoinSmsCode sms = (JoinSmsCode) session.getAttribute(JoinSmsCode.SESSION_KEY);
+		LocalDateTime now = LocalDateTime.now(clock);
+		if (sms != null && now.isBefore(sms.expiresAt())) {
+			model.addAttribute("smsSent", true);
+			model.addAttribute("demoCode", sms.code());
+			model.addAttribute("smsLeftSeconds", Duration.between(now, sms.expiresAt()).toSeconds());
+		}
 		return "member/join-identity";
 	}
 
