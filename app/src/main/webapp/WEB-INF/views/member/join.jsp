@@ -43,7 +43,10 @@
         <small>8~20자, 영문·숫자·특수문자 중 2종류 이상, 아이디는 넣을 수 없습니다.</small></label>
       <label class="fl">비밀번호 확인<input class="in ${not empty errors.passwordConfirm ? 'bad' : ''}" type="password" name="passwordConfirm" autocomplete="new-password">
         <c:if test="${not empty errors.passwordConfirm}"><span class="err-t"><c:out value="${errors.passwordConfirm}"/></span></c:if></label>
-      <div class="fl">이메일<div class="dup"><input class="in ${not empty errors.email ? 'bad' : ''}" name="email" value="<c:out value='${form.email}'/>" autocomplete="email"><button type="button" class="btn sm" data-check="email">중복 확인</button><small class="dupmsg"></small></div>
+      <div class="fl">이메일<div class="dup em">
+          <input class="in ${not empty errors.email ? 'bad' : ''}" name="emailLocal" value="<c:out value='${form.emailLocal}'/>" maxlength="64" aria-label="이메일 아이디"><span class="at">@</span><input class="in ${not empty errors.email ? 'bad' : ''}" name="emailDomain" value="<c:out value='${form.emailDomain}'/>" maxlength="100" aria-label="이메일 도메인">
+          <select class="in pick" id="emailPick" aria-label="이메일 도메인 고르기"><option value="">직접 입력</option><c:forEach var="d" items="naver.com,gmail.com,daum.net,hanmail.net,kakao.com,nate.com"><option ${form.emailDomain == d ? 'selected' : ''}>${d}</option></c:forEach></select>
+          <button type="button" class="btn sm" data-check="email">중복 확인</button><small class="dupmsg"></small></div>
         <c:if test="${not empty errors.email}"><span class="err-t"><c:out value="${errors.email}"/></span></c:if>
         <small>대소문자를 구분하지 않고 확인합니다.</small></div>
       <div class="fl">닉네임<div class="dup"><input class="in ${not empty errors.nickname ? 'bad' : ''}" name="nickname" value="<c:out value='${form.nickname}'/>"><button type="button" class="btn sm" data-check="nickname">중복 확인</button><small class="dupmsg"></small></div>
@@ -71,9 +74,9 @@
 document.querySelectorAll('[data-check]').forEach(function (btn) {
   btn.addEventListener('click', function () {
     var field = btn.dataset.check;
-    var input = document.querySelector('[name="' + field + '"]');
+    var value = field === 'email' ? emailValue() : document.querySelector('[name="' + field + '"]').value;
     var out = btn.parentNode.querySelector('.dupmsg');
-    fetch('${ctx}/join/check?field=' + field + '&value=' + encodeURIComponent(input.value))
+    fetch('${ctx}/join/check?field=' + field + '&value=' + encodeURIComponent(value))
       .then(function (r) { return r.text(); })
       .then(function (text) {
         var tab = text.indexOf('\t');
@@ -82,6 +85,35 @@ document.querySelectorAll('[data-check]').forEach(function (btn) {
       });
   });
 });
+// 이메일: 아이디 칸 @ 도메인 칸 (도메인은 목록에서 고르거나 직접 입력)
+var emLocal = document.querySelector('[name="emailLocal"]'), emDomain = document.querySelector('[name="emailDomain"]'),
+    emPick = document.getElementById('emailPick');
+function emailValue() {
+  var l = emLocal.value.trim(), d = emDomain.value.trim();
+  return l && d ? l + '@' + d : '';
+}
+function pickChanged() {
+  emDomain.readOnly = emPick.value !== '';
+  if (emPick.value) emDomain.value = emPick.value;
+}
+emPick.addEventListener('change', function () { if (!emPick.value) emDomain.value = ''; pickChanged(); emDomain.focus(); });
+emLocal.addEventListener('input', function () {
+  // 아이디 칸에 주소를 통째로 붙여 넣으면 @ 뒤를 도메인 칸으로
+  var at = emLocal.value.indexOf('@');
+  if (at < 0) return;
+  emDomain.value = emLocal.value.substring(at + 1).replace(/@/g, '');
+  emLocal.value = emLocal.value.substring(0, at);
+  emPick.value = Array.prototype.some.call(emPick.options, function (o) { return o.value === emDomain.value; }) ? emDomain.value : '';
+  pickChanged();
+});
+pickChanged();
+// 이메일·아이디·닉네임을 고치면 앞서 확인한 결과는 지움
+document.querySelectorAll('.dup input, .dup select').forEach(function (el) {
+  ['input', 'change'].forEach(function (t) {
+    el.addEventListener(t, function () { var m = el.closest('.dup').querySelector('.dupmsg'); m.className = 'dupmsg'; m.textContent = ''; });
+  });
+});
+
 // 전체 동의 ↔ 약관 체크박스
 var all = document.getElementById('ta');
 var items = document.querySelectorAll('.jt');

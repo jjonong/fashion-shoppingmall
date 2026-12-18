@@ -39,3 +39,9 @@ button.btn{cursor:pointer;font-family:inherit}
 .idt-in .demo-code{color:#666;margin-top:4px}
 .idt-in .demo-code b{color:#111;letter-spacing:.1em}
 .enter-default{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+/* 이메일: 아이디 @ 도메인 + 도메인 고르기 */
+.dup.em .in{flex:none;width:150px}
+.dup.em .in.pick{width:130px;padding:11px 8px;background:#fff}
+.dup.em .at{font-weight:400}
+.dup.em .in[readonly]{background:#f6f6f6;color:#666}

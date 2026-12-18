@@ -36,6 +36,9 @@ class MemberWebTest {
 	@Autowired
 	MockMvc mvc;
 
+	@Autowired
+	com.fashionmall.member.service.MemberJoinService joinService;
+
 	/** 본인인증 화면 입력값 (휴대폰 3·4·4칸) */
 	private static MockHttpServletRequestBuilder identity(MockHttpSession session, String action, String name,
 			String p1, String p2, String p3, String birth) {
@@ -162,6 +165,25 @@ class MemberWebTest {
 				.param("nickname", "새봄옷장")).andExpect(redirectedUrl("/login"))
 				.andExpect(flash().attribute("memberId", "newbie01"));
 		assertThat(session.getAttribute("joinIdentity")).isNull();
+	}
+
+	@Test
+	void 이메일은_아이디_칸과_도메인_칸을_합쳐_가입하고_오류면_두_칸을_되돌린다() throws Exception {
+		// 도메인 칸이 비면 형식 오류, 입력값은 칸 그대로 되돌림
+		mvc.perform(post("/join/form").session(verified()).param("terms", "SERVICE", "PRIVACY", "AGE_14")
+				.param("memberId", "newbie01").param("password", MemberTestData.PASSWORD)
+				.param("passwordConfirm", MemberTestData.PASSWORD).param("emailLocal", "newbie01")
+				.param("emailDomain", "").param("nickname", "새봄옷장"))
+				.andExpect(model().attribute("step", 3))
+				.andExpect(model().attribute("errors", org.hamcrest.Matchers.hasEntry("email", "이메일 주소를 확인해 주세요.")))
+				.andExpect(model().attribute("form", org.hamcrest.Matchers.hasProperty("emailLocal", org.hamcrest.Matchers.is("newbie01"))));
+
+		mvc.perform(post("/join/form").session(verified()).param("terms", "SERVICE", "PRIVACY", "AGE_14")
+				.param("memberId", "newbie01").param("password", MemberTestData.PASSWORD)
+				.param("passwordConfirm", MemberTestData.PASSWORD).param("emailLocal", " newbie01 ")
+				.param("emailDomain", "example.com").param("nickname", "새봄옷장"))
+				.andExpect(redirectedUrl("/login"));
+		assertThat(joinService.checkEmail("newbie01@example.com").message()).isEqualTo("이미 가입된 이메일입니다.");
 	}
 
 	@Test
