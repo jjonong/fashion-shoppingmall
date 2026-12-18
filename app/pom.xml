@@ -11,7 +11,7 @@
 	<groupId>com.fashionmall</groupId>
 	<artifactId>fashion-mall</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<packaging>war</packaging>
+	<packaging>jar</packaging>
 	<name>fashion-mall</name>
 	<description>패션 브랜드 입점형 쇼핑몰 (Spring Boot + JSP)</description>
 	<properties>
@@ -46,23 +46,10 @@
 			<scope>runtime</scope>
 			<optional>true</optional>
 		</dependency>
-		<!-- 내장 톰캣으로 실행(IDE 실행·mvnw spring-boot:run·java -jar 모두 같은 방식) -->
+		<!-- 내장 톰캣으로 실행 (화면은 React라 서버는 JSON API만) -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-tomcat</artifactId>
-		</dependency>
-		<!-- JSP: 톰캣 JSP 엔진 + JSTL(c:forEach·fmt·fn) -->
-		<dependency>
-			<groupId>org.apache.tomcat.embed</groupId>
-			<artifactId>tomcat-embed-jasper</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>jakarta.servlet.jsp.jstl</groupId>
-			<artifactId>jakarta.servlet.jsp.jstl-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.glassfish.web</groupId>
-			<artifactId>jakarta.servlet.jsp.jstl</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

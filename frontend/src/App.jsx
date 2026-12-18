@@ -1,0 +1,44 @@
+import { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
+import Header from './components/Header.jsx'
+import Footer from './components/Footer.jsx'
+import Main from './pages/Main.jsx'
+import ProductList from './pages/ProductList.jsx'
+import ProductDetail from './pages/ProductDetail.jsx'
+import Login from './pages/Login.jsx'
+import JoinIdentity from './pages/JoinIdentity.jsx'
+import JoinForm from './pages/JoinForm.jsx'
+import ComingSoon from './pages/ComingSoon.jsx'
+import NotFound from './pages/NotFound.jsx'
+
+/** 다른 화면으로 가면 맨 위로 (같은 화면에서 거르기만 바꿀 때는 그대로) */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  return null
+}
+
+export default function App() {
+  return (
+    <>
+      <ScrollToTop />
+      <Header />
+      <main>
+        <Routes>
+          <Route path="/" element={<Main />} />
+          <Route path="/products" element={<ProductList />} />
+          <Route path="/products/:productCode" element={<ProductDetail />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/join" element={<JoinIdentity />} />
+          <Route path="/join/form" element={<JoinForm />} />
+          {/* 아직 만들지 않은 화면: 안내 + 화면 시안 링크 */}
+          {['/cart', '/order', '/search', '/brands', '/brands/*', '/mypage', '/mypage/*', '/partner', '/partner/*'].map((p) => (
+            <Route key={p} path={p} element={<ComingSoon />} />
+          ))}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </main>
+      <Footer />
+    </>
+  )
+}

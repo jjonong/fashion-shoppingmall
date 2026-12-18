@@ -68,6 +68,14 @@ public class ReviewService {
 			String key = key(r.getOrderNo(), r.getItemNo());
 			String id = r.getMemberId();
 			v.setWriter(id.substring(0, Math.min(3, id.length())) + "***");
+			if (!"Y".equals(r.getIsBodyPublic())) {
+				// 체형 비공개: 작성 당시 체형 값은 화면으로 보내지 않음 (JSON이라 숨긴 칸도 브라우저에서 보이기 때문)
+				r.setHeightCm(null);
+				r.setWeightKg(null);
+				r.setTopSize(null);
+				r.setBottomSize(null);
+				r.setShoeSizeMm(null);
+			}
 			v.setSizeFitLabel(r.getSizeFitType() == null ? null : SIZE_FIT.get(r.getSizeFitType()));
 			v.setWidthFitLabel(r.getWidthFitType() == null ? null : WIDTH_FIT.get(r.getWidthFitType()));
 			for (int k = 0; k < images.getOrDefault(key, List.of()).size(); k++) {

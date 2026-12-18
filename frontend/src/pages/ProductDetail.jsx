@@ -1,0 +1,189 @@
+import { Fragment, useEffect, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { api, rating, won } from '../api.js'
+import { useApp, useTitle } from '../AppContext.jsx'
+import NotFound from './NotFound.jsx'
+
+/**
+ * 상품 상세. 갤러리·컬러·사이즈 선택은 화면 안에서 바로 바뀌고(서버에 다시 묻지 않음),
+ * 리뷰 거르기(포토 리뷰·나와 비슷한 체형)는 주소 ?photo=Y&similar=Y로 서버가 SQL로 거름.
+ */
+export default function ProductDetail() {
+  const { productCode } = useParams()
+  const [params] = useSearchParams()
+  const photo = params.get('photo') === 'Y'
+  const similar = params.get('similar') === 'Y'
+  const { member, setCredits } = useApp()
+  const navigate = useNavigate()
+  const [v, setV] = useState(null)
+  const [notFound, setNotFound] = useState(false)
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
+  const [pick, setPick] = useState({ code: null, gallery: 0, colorNo: 0, sizeNo: 0, qty: 1 })
+  useTitle(v?.product.productName)
+
+  useEffect(() => {
+    let alive = true
+    setLoading(true)
+    api(`/products/${productCode}?photo=${photo ? 'Y' : 'N'}&similar=${similar ? 'Y' : 'N'}`)
+      .then((r) => {
+        if (!alive) return
+        setV(r.data)
+        setCredits(r.photoCredits)
+        setNotFound(false)
+        // 다른 상품으로 왔을 때만 처음 고른 컬러·사이즈로 (리뷰만 거를 때는 고른 것을 그대로)
+        setPick((old) => old.code === productCode ? old
+          : { code: productCode, gallery: 0, colorNo: r.data.selectedColorNo, sizeNo: r.data.selectedSizeNo, qty: 1 })
+      })
+      .catch((e) => alive && (e.status === 404 ? setNotFound(true) : setError(e.message)))
+      .finally(() => alive && setLoading(false))
+    return () => { alive = false }
+  }, [productCode, photo, similar, setCredits])
+
+  if (notFound) return <NotFound message="판매하지 않는 상품입니다." />
+  if (error) return <div className="wrap"><div className="msg err home-msg">{error}</div></div>
+  if (!v) return <div className="wrap" />
+
+  const p = v.product
+  const s = v.stat
+  const rs = v.reviews
+  const cellOf = (colorNo, sizeNo) => v.cells.find((c) => c.colorNo === colorNo && c.sizeNo === sizeNo)
+  const cell = cellOf(pick.colorNo, pick.sizeNo)
+  const color = v.colors.find((c) => c.colorNo === pick.colorNo)
+  const size = v.sizes.find((z) => z.sizeNo === pick.sizeNo)
+  const canBuy = cell?.onSale
+  const unitPrice = p.salePrice
+  const set = (patch) => setPick({ ...pick, ...patch })
+  const fitTotal = s.sizeSmallCount + s.sizeTrueCount + s.sizeLargeCount
+  const pct = (n) => Math.round((n * 100) / fitTotal)
+  const reviewLink = (ph, sim) => `?photo=${ph ? 'Y' : 'N'}&similar=${sim ? 'Y' : 'N'}`
+  const goReview = (to) => {
+    navigate(to, { preventScrollReset: true })
+  }
+
+  return (
+    <div className="wrap">
+      <div className="crumb"><Link to="/">HOME</Link>{v.path.map((c) => <Fragment key={c.categoryCode}> › <Link to={'/products?category=' + c.categoryCode}>{c.categoryName}</Link></Fragment>)}</div>
+      <div className="pd">
+        <div className="pd-gal">
+          <div className="thumbs">{v.galleryThumbs.map((u, i) => (
+            <label key={u} className={pick.gallery === i ? 'on' : undefined} onClick={() => set({ gallery: i })}><div className="im" style={{ background: '#eee' }}><img src={u} alt={p.productName} /></div></label>
+          ))}</div>
+          <div className="pd-main">{v.galleryImages.map((u, i) => (
+            <div key={u} className={'im' + (pick.gallery === i ? ' on' : '')} style={{ background: '#eee' }}><img src={u} alt={p.productName} /></div>
+          ))}</div>
+        </div>
+        <div className="pd-info">
+          <Link className="pd-brand" to={'/brands/' + v.brand.brandId}>{v.brand.brandNameEn} <small>{v.brand.brandNameKo} ›</small></Link>
+          <h1>{p.productName}</h1>
+          <div className="pd-rv">
+            {s.reviewCount > 0 && <>★ {rating(s.ratingAvg)} <a href="#review">리뷰 {s.reviewCount}</a> · </>}
+            상품 코드 {p.productCode}{p.styleNo && <> · 품번 {p.styleNo}</>}
+          </div>
+          <div className="pd-price">
+            {p.listPrice > p.salePrice && <s>{won(p.listPrice)}</s>}
+            <div>{v.discountRate > 0 && <b className="rate">{v.discountRate}%</b>}<b className="big">{won(p.salePrice)}</b><span>원</span></div>
+          </div>
+          {p.isExclusive === 'Y' && <div className="tag-line"><span className="tag">단독</span> FASHION MALL에서만 판매</div>}
+          <dl className="pd-dl">
+            <dt>적립</dt><dd>{v.pointAmount != null && <>{won(v.pointAmount)}P </>}<small>{v.pointNote}</small></dd>
+            {v.shipping && <><dt>배송</dt><dd>{v.shippingRows[0].value}<br /><small>{v.shippingRows[1].value}</small></dd></>}
+          </dl>
+          {p.status === 'ENDED' ? <p className="soldout">판매가 끝난 상품입니다.</p> : <>
+            <div className="opt"><div className="opt-h">컬러 <b>{color?.brandColorName}</b></div>
+              <div className="sw big">{v.colors.map((c) => (
+                <label key={c.colorNo} className={c.colorNo === pick.colorNo ? 'on' : undefined} onClick={() => set({ colorNo: c.colorNo })}><i style={{ background: v.colorHex[c.colorCode] }}></i>{c.brandColorName}</label>
+              ))}</div>
+            </div>
+            <div className="opt"><div className="opt-h">사이즈 <a className="lnk" href="#size">사이즈 정보</a></div>
+              <div className="sizes">{v.sizes.map((z) => {
+                const soldOut = !cellOf(pick.colorNo, z.sizeNo)?.onSale // 고른 컬러에서 품절이면 줄을 그음
+                return <label key={z.sizeNo} className={[z.sizeNo === pick.sizeNo && 'on', soldOut && 'x'].filter(Boolean).join(' ') || undefined} onClick={() => set({ sizeNo: z.sizeNo })}>{z.sizeLabel}</label>
+              })}</div>
+            </div>
+            <div className="sel">
+              <span>{color?.brandColorName} / {size?.sizeLabel}<small className="stk"> · {canBuy ? `재고 ${cell.stockQty}개` : '품절'}</small></span>
+              <input className="qty" type="number" min={1} max={Math.min(10, cell?.stockQty || 1)} value={pick.qty} onChange={(e) => set({ qty: Math.max(1, Math.min(10, Number(e.target.value) || 1)) })} aria-label="수량" />
+              <b>{won(unitPrice * pick.qty)}원</b>
+            </div>
+            <div className="tot">총 상품 금액 <b>{won(unitPrice * pick.qty)}</b>원</div>
+            {/* 찜은 아직(고객 연결 기능 때): 찜 수만 보여 줌. 장바구니·바로 구매는 준비 중 화면으로 */}
+            <div className="btns"><span className="like btn-like" title={`찜 ${s.likeCount}`}><i></i><span>{s.likeCount}</span></span>
+              <button type="button" className="btn" disabled={!canBuy} onClick={() => navigate('/cart')}>장바구니</button>
+              <button type="button" className="btn blk" disabled={!canBuy} onClick={() => navigate('/order')}>바로 구매</button>
+            </div>
+          </>}
+        </div>
+      </div>
+
+      <nav className="tabs"><a href="#info">상품 정보</a><a href="#size">사이즈</a><a href="#review">리뷰 ({s.reviewCount})</a><a href="#seller">판매자 · 배송 · 교환/반품</a></nav>
+      {/* 상세 본문은 서버가 허용한 태그만 남긴 HTML (ProductService.renderDetail) */}
+      <section className="pd-sec" id="info"><h3>상품 정보</h3><div className="detail" dangerouslySetInnerHTML={{ __html: v.detailHtml }} /></section>
+
+      {v.measureItems.length > 0 && (
+        <section className="pd-sec" id="size"><h3>사이즈 정보 <small>단위 cm</small></h3>
+          <table className="tb"><tbody>
+            <tr><th>사이즈</th>{v.measureItems.map((i) => <th key={i.measureItemCode}>{i.measureItemName}</th>)}</tr>
+            {v.sizeRows.map((r) => <tr key={r.label}><th>{r.label}</th>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}
+          </tbody></table>
+          <details className="acc"><summary>측정 방법</summary><p>{v.measureItems.map((i, k) => <Fragment key={i.measureItemCode}><b>{i.measureItemName}</b> {i.measureGuide}{k < v.measureItems.length - 1 && <br />}</Fragment>)}</p></details>
+        </section>
+      )}
+
+      <section className="pd-sec two">
+        <div><h3>소재</h3><table className="tb"><tbody>{v.materials.map((r, k) => <tr key={k}><th>{r.label}</th><td>{r.value}</td><td>{r.note || '-'}</td></tr>)}</tbody></table></div>
+        <div><h3>세탁 방법</h3><div className="care">{v.cares.map((r, k) => <span key={k}><i>{r.label.slice(0, 2)}</i>{r.value}</span>)}</div></div>
+      </section>
+
+      {v.noticeRows.length > 0 && (
+        <section className="pd-sec"><details className="acc big" open><summary>상품정보제공 고시 <small>{v.noticeTypeLabel}</small></summary>
+          <table className="tb kv"><tbody>{v.noticeRows.map((r) => <tr key={r.label}><th>{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></details></section>
+      )}
+
+      <section className={'pd-sec' + (loading ? ' loading' : '')} id="review"><h3>리뷰 <small>{rs.total}개</small></h3>
+        <div className="rv-sum">
+          <div><b>★ {rating(s.ratingAvg)}</b><span>{s.reviewCount}개 리뷰</span></div>
+          {fitTotal > 0 && <div className="fit">
+            {[['작아요', s.sizeSmallCount], ['정사이즈', s.sizeTrueCount], ['커요', s.sizeLargeCount]].map(([label, n]) => (
+              <div key={label}><span>{label}</span><i><em style={{ width: pct(n) + '%' }}></em></i><b>{pct(n)}%</b></div>
+            ))}
+          </div>}
+          <div className="rv-flt">
+            <a href={reviewLink(!rs.photo, rs.similar)} onClick={(e) => { e.preventDefault(); goReview(reviewLink(!rs.photo, rs.similar)) }} className={'chip' + (rs.photo ? ' on' : '')}>포토 리뷰 {rs.photoCount}</a>
+            {rs.me
+              ? <a href={reviewLink(rs.photo, !rs.similar)} onClick={(e) => { e.preventDefault(); goReview(reviewLink(rs.photo, !rs.similar)) }} className={'chip' + (rs.similar ? ' on' : '')}>나와 비슷한 체형 {rs.similarCount}</a>
+              : member
+                ? <Link to="/mypage" className="chip" title="회원 정보에 키·몸무게를 넣으면 거를 수 있어요">나와 비슷한 체형 · 체형 입력</Link>
+                : <Link to={`/login?redirect=/products/${p.productCode}`} className="chip" title="로그인하면 회원 정보의 체형으로 거를 수 있어요">나와 비슷한 체형 · 로그인</Link>}
+          </div>
+        </div>
+        {rs.similar && <p className="rv-simnote on">내 체형(키 {rs.me.heightCm}cm · 몸무게 {rs.me.weightKg}kg, 회원 정보의 체형) 기준 키 ±{rs.range}cm · 몸무게 ±{rs.range}kg, 체형을 공개한 리뷰만</p>}
+        <div className="rv-bar"><span>{rs.filterLabel} <b>{rs.shownCount}</b>개</span><span>최신순</span></div>
+        {rs.reviews.length === 0 && <p className="rv-none on">{rs.total === 0 ? '아직 리뷰가 없습니다.' : '조건에 맞는 리뷰가 없습니다.'}</p>}
+        {rs.reviews.map((rv, k) => {
+          const r = rv.review
+          return (
+            <div className="rv" key={k + rv.writer + r.createdAt}>
+              <div className="rv-h"><b>{'★'.repeat(r.rating)}</b> {rv.writer} · {r.createdAt.slice(0, 10)}{rv.optionLabel && <> · 구매 옵션 {rv.optionLabel}</>}</div>
+              <div className="rv-body">
+                {r.isBodyPublic === 'Y' && r.heightCm ? <>{r.heightCm}cm · {r.weightKg}kg{r.topSize && <> · 평소 상의 {r.topSize}</>}</> : '체형 비공개'}
+                {rv.sizeFitLabel && <> · 사이즈 <b>{rv.sizeFitLabel}</b></>}
+                {rv.widthFitLabel && <> · <b>{rv.widthFitLabel}</b></>}
+                {rv.similar && <> · <span className="sim-tag">나와 비슷한 체형</span></>}
+              </div>
+              {rv.imageUrls.length > 0 && <div className="rv-ph">{rv.imageUrls.map((u) => <div key={u} className="im" style={{ background: '#ddd' }}><img src={u} alt="리뷰 사진" loading="lazy" /></div>)}</div>}
+              <p>{r.content}</p>
+              <div className="rv-f"><span className="like helpful" title="도움돼요"><i></i><span>{r.helpfulCount}</span></span></div>
+              {rv.reply && <div className="reply"><b>{v.brand.brandNameEn} 답글</b><p>{rv.reply.replyContent}</p></div>}
+            </div>
+          )
+        })}
+      </section>
+
+      <section className="pd-sec two" id="seller">
+        <div><h3>판매자 정보</h3><table className="tb kv"><tbody>{v.sellerRows.map((r) => <tr key={r.label}><th>{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div>
+        <div><h3>배송 · 교환/반품</h3><table className="tb kv"><tbody>{v.shippingRows.map((r) => <tr key={r.label}><th>{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div>
+      </section>
+    </div>
+  )
+}
