@@ -32,9 +32,10 @@ button.btn{cursor:pointer;font-family:inherit}
 
 /* 본인인증: 휴대폰 3·4·4칸, 인증번호 */
 .idt-in .ph{display:flex;gap:6px;align-items:center;margin-top:4px;font-weight:400}
-.idt-in .ph .in{margin:0;width:96px;text-align:center}
+.idt-in .ph .in{margin:0;width:64px;padding:12px 6px;text-align:center}
+.idt-in .ph .in.carrier{width:122px;text-align:left;background:#fff;cursor:pointer}
 .idt-in .ph .in.code{width:150px;letter-spacing:.2em}
-.idt-in .ph .btn{flex:none;margin-left:6px}
+.idt-in .ph .btn{flex:none;margin:0 0 0 auto;padding:12px 10px}
 .idt-in .timer{color:#c00;font-weight:700;font-size:13px;margin-left:6px}
 .idt-in .demo-code{color:#666;margin-top:4px}
 .idt-in .demo-code b{color:#111;letter-spacing:.1em}
@@ -50,4 +51,3 @@ button.btn{cursor:pointer;font-family:inherit}
 .pwmsg{display:none;font-size:12px;font-weight:700;color:#c00;margin-top:-4px}
 .pwmsg.on{display:block}
 .pwmsg.ok{color:#111}
-.idt-in .gd.cr{flex-wrap:wrap;gap:8px 16px}

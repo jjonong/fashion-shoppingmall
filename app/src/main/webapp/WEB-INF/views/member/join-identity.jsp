@@ -19,11 +19,9 @@
       <div class="fl">성별
         <div class="gd"><label><input type="radio" name="gender" value="F" ${gender == 'F' ? 'checked' : ''}> 여</label><label><input type="radio" name="gender" value="M" ${gender == 'M' ? 'checked' : ''}> 남</label></div>
       </div>
-      <div class="fl">통신사
-        <div class="gd cr"><c:forEach var="c" items="${carriers}"><label><input type="radio" name="carrier" value="${c.key}" ${carrier == c.key ? 'checked' : ''}> <c:out value="${c.value}"/></label></c:forEach></div>
-      </div>
       <div class="fl">휴대폰 번호
         <div class="ph">
+          <select class="in carrier" name="carrier" aria-label="통신사"><option value="">통신사</option><c:forEach var="c" items="${carriers}"><option value="${c.key}" ${carrier == c.key ? 'selected' : ''}><c:out value="${c.value}"/></option></c:forEach></select>
           <input class="in num" name="phone1" value="<c:out value='${empty phone1 ? "010" : phone1}'/>" maxlength="3" inputmode="numeric" pattern="01[016789]" title="010" aria-label="휴대폰 번호 앞 3자리">
           <span>-</span>
           <input class="in num" name="phone2" value="<c:out value='${phone2}'/>" maxlength="4" inputmode="numeric" pattern="[0-9]{3,4}" title="숫자 3~4자리" aria-label="휴대폰 번호 가운데 4자리">
