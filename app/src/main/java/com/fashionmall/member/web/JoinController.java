@@ -31,6 +31,7 @@ import com.fashionmall.member.dto.JoinRequest;
 import com.fashionmall.member.dto.VerifiedIdentity;
 import com.fashionmall.member.service.MemberJoinException;
 import com.fashionmall.member.service.MemberJoinService;
+import com.fashionmall.member.service.MemberRules;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -261,6 +262,7 @@ public class JoinController {
 		model.addAttribute("step", step);
 		model.addAttribute("terms", joinService.joinTerms());
 		model.addAttribute("styles", joinService.joinStyles());
+		model.addAttribute("maxStyles", MemberRules.MAX_STYLES);
 		model.addAttribute("idName", identity.name());
 		model.addAttribute("idPhone", maskPhone(identity.phone()));
 		model.addAttribute("idBirth", identity.birthDate().toString());
