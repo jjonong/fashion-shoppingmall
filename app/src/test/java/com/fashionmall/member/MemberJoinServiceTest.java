@@ -134,6 +134,26 @@ class MemberJoinServiceTest {
 	}
 
 	@Test
+	void 본인인증_단계에서_나이와_같은_사람을_먼저_확인한다() {
+		joinService.verifyIdentity(MemberTestData.identity("CI-STEP1", LocalDate.of(1999, 3, 15))); // 통과
+
+		LocalDate tooYoung = LocalDate.now().minusYears(14).plusDays(1);
+		assertThatThrownBy(() -> joinService.verifyIdentity(MemberTestData.identity("CI-STEP1", tooYoung)))
+				.isInstanceOf(MemberJoinException.class).hasMessageContaining("만 14세");
+
+		joinService.join(MemberTestData.join());
+		assertThatThrownBy(() -> joinService.verifyIdentity(MemberTestData.identity("CI-NEWBIE01", LocalDate.of(1999, 3, 15))))
+				.isInstanceOf(MemberJoinException.class).hasMessageContaining("이미 가입한 회원");
+	}
+
+	@Test
+	void 가입_화면_스타일은_사용_중인_것만_정렬_순서대로() {
+		jdbc.update("UPDATE style SET is_active = 'N' WHERE style_code = 'SPORTY'");
+		assertThat(joinService.joinStyles()).extracting(s -> s.getStyleCode())
+				.containsExactly("MINIMAL", "CASUAL", "CLASSIC", "STREET", "FEMININE");
+	}
+
+	@Test
 	void 같은_사람은_계정_하나만() {
 		joinService.join(MemberTestData.join());
 		assertJoinFails(MemberTestData.join("newbie02", "newbie02@example.com", "새봄둘", "CI-NEWBIE01"), "identity");

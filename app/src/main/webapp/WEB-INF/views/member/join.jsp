@@ -1,0 +1,93 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ include file="/WEB-INF/views/layout/taglibs.jspf" %>
+<c:set var="pageTitle" value="회원가입"/>
+<%@ include file="/WEB-INF/views/layout/header.jspf" %>
+<%-- 2~4단계는 한 화면: 단계 이동은 화면 시안처럼 라디오 + label(자바스크립트 없이), 오류가 나면 서버가 그 단계를 열어서 돌려줌 --%>
+<style>
+#js-2:checked ~ .wrap label[for="js-2"],
+#js-3:checked ~ .wrap label[for="js-3"],
+#js-4:checked ~ .wrap label[for="js-4"]{color:#111;border-color:#111}
+#js-2:checked ~ .wrap .st-2,#js-3:checked ~ .wrap .st-3,#js-4:checked ~ .wrap .st-4{display:block}
+</style>
+<input type="radio" class="tg" name="js" id="js-2" ${step == 2 ? 'checked' : ''}><input type="radio" class="tg" name="js" id="js-3" ${step == 3 ? 'checked' : ''}><input type="radio" class="tg" name="js" id="js-4" ${step == 4 ? 'checked' : ''}>
+<div class="wrap auth"><h1 class="pt c">JOIN</h1>
+  <div class="jsteps"><a href="${ctx}/join" class="js done"><b>01</b>본인인증</a><label for="js-2" class="js"><b>02</b>약관 동의</label><label for="js-3" class="js"><b>03</b>정보 입력</label><label for="js-4" class="js"><b>04</b>취향 선택</label></div>
+
+  <form action="${ctx}/join/form" method="post">
+    <%-- 02 약관 동의 --%>
+    <section class="t-pane st-2"><h3>약관 동의</h3>
+      <table class="tb kv"><tr><th>이름</th><td><c:out value="${idName}"/></td></tr><tr><th>휴대폰</th><td><c:out value="${idPhone}"/></td></tr><tr><th>생년월일 · 성별</th><td><c:out value="${idBirth}"/> · <c:out value="${idGender}"/></td></tr></table>
+      <c:if test="${not empty errors.terms}"><div class="msg err"><c:out value="${errors.terms}"/></div></c:if>
+      <div class="agree-all"><input type="checkbox" class="tg ckb" id="ta"><label for="ta" class="ck"></label><label for="ta"><b>전체 동의</b></label></div>
+      <c:forEach var="t" items="${terms}" varStatus="st">
+        <div class="agree"><input type="checkbox" class="tg ckb jt" id="jt${st.index}" name="terms" value="${t.termsType}" ${form.terms.contains(t.termsType) ? 'checked' : ''}><label for="jt${st.index}" class="ck"></label><label for="jt${st.index}">${t.isRequired == 'Y' ? '[필수]' : '[선택]'} <c:out value="${t.termsName}"/></label><details class="acc sm"><summary>보기</summary><p style="white-space:pre-line"><c:out value="${t.termsContent}"/></p></details></div>
+      </c:forEach>
+      <div class="sub-ch">마케팅 수신 채널
+        <input type="checkbox" class="tg" id="mk1" name="smsMarketing" value="true" ${form.smsMarketing ? 'checked' : ''}><label for="mk1" class="chip">문자</label>
+        <input type="checkbox" class="tg" id="mk2" name="emailMarketing" value="true" ${form.emailMarketing ? 'checked' : ''}><label for="mk2" class="chip">이메일</label>
+        <input type="checkbox" class="tg" id="mk3" name="pushMarketing" value="true" ${form.pushMarketing ? 'checked' : ''}><label for="mk3" class="chip">앱 푸시</label>
+        <input type="checkbox" class="tg" id="mk4" name="nightPushMarketing" value="true" ${form.nightPushMarketing ? 'checked' : ''}><label for="mk4" class="chip">야간(21~8시) 푸시</label>
+      </div>
+      <c:if test="${not empty errors.marketing}"><span class="err-t"><c:out value="${errors.marketing}"/></span></c:if>
+      <p class="sub">마케팅 정보 수신에 동의하면 받을 채널을 하나 이상 골라 주세요. 야간 푸시는 앱 푸시를 켜야 고를 수 있습니다.</p>
+      <label for="js-3" class="btn blk full">다음</label>
+    </section>
+
+    <%-- 03 정보 입력 --%>
+    <section class="t-pane st-3"><h3>정보 입력</h3>
+      <div class="fl">아이디<div class="dup"><input class="in ${not empty errors.memberId ? 'bad' : ''}" name="memberId" value="<c:out value='${form.memberId}'/>" autocomplete="username"><button type="button" class="btn sm" data-check="memberId">중복 확인</button><small class="dupmsg"></small></div>
+        <c:if test="${not empty errors.memberId}"><span class="err-t"><c:out value="${errors.memberId}"/></span></c:if>
+        <small>영문 소문자로 시작, 영문 소문자·숫자 4~20자. 바꿀 수 없고 탈퇴 후에도 다시 쓸 수 없습니다.</small></div>
+      <label class="fl">비밀번호<input class="in ${not empty errors.password ? 'bad' : ''}" type="password" name="password" autocomplete="new-password">
+        <c:if test="${not empty errors.password}"><span class="err-t"><c:out value="${errors.password}"/></span></c:if>
+        <small>8~20자, 영문·숫자·특수문자 중 2종류 이상, 아이디는 넣을 수 없습니다.</small></label>
+      <label class="fl">비밀번호 확인<input class="in ${not empty errors.passwordConfirm ? 'bad' : ''}" type="password" name="passwordConfirm" autocomplete="new-password">
+        <c:if test="${not empty errors.passwordConfirm}"><span class="err-t"><c:out value="${errors.passwordConfirm}"/></span></c:if></label>
+      <div class="fl">이메일<div class="dup"><input class="in ${not empty errors.email ? 'bad' : ''}" name="email" value="<c:out value='${form.email}'/>" autocomplete="email"><button type="button" class="btn sm" data-check="email">중복 확인</button><small class="dupmsg"></small></div>
+        <c:if test="${not empty errors.email}"><span class="err-t"><c:out value="${errors.email}"/></span></c:if>
+        <small>대소문자를 구분하지 않고 확인합니다.</small></div>
+      <div class="fl">닉네임<div class="dup"><input class="in ${not empty errors.nickname ? 'bad' : ''}" name="nickname" value="<c:out value='${form.nickname}'/>"><button type="button" class="btn sm" data-check="nickname">중복 확인</button><small class="dupmsg"></small></div>
+        <c:if test="${not empty errors.nickname}"><span class="err-t"><c:out value="${errors.nickname}"/></span></c:if>
+        <small>2~12자 한글·영문·숫자·_.</small></div>
+      <c:if test="${not empty errors.joinChannel}"><div class="msg err"><c:out value="${errors.joinChannel}"/></div></c:if>
+      <label for="js-4" class="btn blk full">다음</label><label for="js-2" class="btn full">이전</label>
+    </section>
+
+    <%-- 04 취향 선택 --%>
+    <section class="t-pane st-4"><h3>어떤 스타일을 좋아하세요? <small>최대 3개 · 건너뛰어도 됩니다</small></h3>
+      <c:if test="${not empty errors.style}"><div class="msg err"><c:out value="${errors.style}"/></div></c:if>
+      <div class="styles">
+        <c:forEach var="s" items="${styles}" varStatus="st">
+          <input type="checkbox" class="tg" id="sy${st.index}" name="styles" value="${s.styleCode}" ${form.styles.contains(s.styleCode) ? 'checked' : ''}><label for="sy${st.index}" class="sty"><b><c:out value="${s.styleName}"/></b><small><c:out value="${s.styleCode}"/></small></label>
+        </c:forEach>
+      </div>
+      <button type="submit" class="btn blk full">가입 완료</button><label for="js-3" class="btn full">이전</label>
+      <p class="sub">가입 완료를 누르면 약관·정보·취향을 한 번에 확인하고, 맞지 않는 칸이 있으면 그 단계로 돌아가 알려 줍니다.</p>
+    </section>
+  </form>
+</div>
+<script>
+// 중복 확인 버튼: 서버에 물어보고 결과 문장을 칸 아래에 (응답은 "Y 또는 N" + 탭 + 문장)
+document.querySelectorAll('[data-check]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var field = btn.dataset.check;
+    var input = document.querySelector('[name="' + field + '"]');
+    var out = btn.parentNode.querySelector('.dupmsg');
+    fetch('${ctx}/join/check?field=' + field + '&value=' + encodeURIComponent(input.value))
+      .then(function (r) { return r.text(); })
+      .then(function (text) {
+        var tab = text.indexOf('\t');
+        out.textContent = text.substring(tab + 1);
+        out.className = 'dupmsg on' + (text.charAt(0) === 'Y' ? '' : ' no');
+      });
+  });
+});
+// 전체 동의 ↔ 약관 체크박스
+var all = document.getElementById('ta');
+var items = document.querySelectorAll('.jt');
+function syncAll() { all.checked = Array.prototype.every.call(items, function (c) { return c.checked; }); }
+all.addEventListener('change', function () { items.forEach(function (c) { c.checked = all.checked; }); });
+items.forEach(function (c) { c.addEventListener('change', syncAll); });
+syncAll();
+</script>
+<%@ include file="/WEB-INF/views/layout/footer.jspf" %>

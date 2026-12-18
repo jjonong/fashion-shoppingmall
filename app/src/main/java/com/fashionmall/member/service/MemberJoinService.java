@@ -24,6 +24,7 @@ import com.fashionmall.member.domain.MemberNotificationSetting;
 import com.fashionmall.member.domain.MemberStatusHistory;
 import com.fashionmall.member.domain.MemberStyle;
 import com.fashionmall.member.domain.MemberTermsAgreement;
+import com.fashionmall.member.domain.Style;
 import com.fashionmall.member.domain.Terms;
 import com.fashionmall.member.dto.CheckResult;
 import com.fashionmall.member.dto.JoinRequest;
@@ -116,6 +117,24 @@ public class MemberJoinService {
 		return termsMapper.findCurrent(AGREE_POINT_JOIN, now());
 	}
 
+	/** 가입 화면 취향 단계에 보여 줄 스타일 (사용 여부 Y, 정렬 순서) */
+	@Transactional(readOnly = true)
+	public List<Style> joinStyles() {
+		return memberMapper.findActiveStyles();
+	}
+
+	// ---------------------------------------------------------------- 본인인증
+
+	/**
+	 * 본인인증 결과로 가입할 수 있는지 확인 (가입 화면 1단계: 약관·정보 입력 전에 알려 줌).
+	 *
+	 * @throws MemberJoinException 만 14세 미만·이미 가입한 사람·탈퇴 30일 안 (칸 identity)
+	 */
+	@Transactional(readOnly = true)
+	public void verifyIdentity(VerifiedIdentity identity) {
+		checkIdentity(identity, now());
+	}
+
 	// ---------------------------------------------------------------- 가입
 
 	/**
@@ -131,15 +150,8 @@ public class MemberJoinService {
 		String email = trim(req.email());
 		String nickname = trim(req.nickname());
 
-		// 1. 본인인증 결과 → 나이·같은 사람(CI) 확인
-		checkIdentity(identity, now);
-		String ciHash = crypto.hmac(identity.ci());
-		if (memberMapper.existsCi(ciHash)) {
-			throw new MemberJoinException("identity", "이미 가입한 회원입니다. 아이디 찾기를 이용해 주세요.");
-		}
-		if (memberMapper.existsWithdrawnCiSince(ciHash, now.minusDays(MemberRules.REJOIN_BLOCK_DAYS))) {
-			throw new MemberJoinException("identity", "탈퇴 후 " + MemberRules.REJOIN_BLOCK_DAYS + "일이 지나야 다시 가입할 수 있습니다.");
-		}
+		// 1. 본인인증 결과 → 나이·같은 사람(CI) 확인 (가입 화면 1단계에서도 확인하지만 저장 직전에 다시)
+		String ciHash = checkIdentity(identity, now);
 
 		// 2. 약관: 지금 시행 중인 가입 약관 중 필수는 모두 동의
 		List<Terms> terms = termsMapper.findCurrent(AGREE_POINT_JOIN, now);
@@ -283,7 +295,8 @@ public class MemberJoinService {
 
 	// ---------------------------------------------------------------- 도우미
 
-	private void checkIdentity(VerifiedIdentity identity, LocalDateTime now) {
+	/** 본인인증 결과 확인: 값·나이·같은 사람(CI)·탈퇴 30일. 통과하면 CI 검색값을 돌려준다 */
+	private String checkIdentity(VerifiedIdentity identity, LocalDateTime now) {
 		if (identity == null || identity.name() == null || identity.phone() == null || identity.birthDate() == null
 				|| identity.ci() == null || identity.verifiedAt() == null) {
 			throw new MemberJoinException("identity", "휴대폰 본인인증을 먼저 해 주세요.");
@@ -295,6 +308,14 @@ public class MemberJoinService {
 		if (Period.between(identity.birthDate(), today).getYears() < MemberRules.MIN_AGE) {
 			throw new MemberJoinException("identity", "만 " + MemberRules.MIN_AGE + "세 미만은 가입할 수 없습니다.");
 		}
+		String ciHash = crypto.hmac(identity.ci());
+		if (memberMapper.existsCi(ciHash)) {
+			throw new MemberJoinException("identity", "이미 가입한 회원입니다. 아이디 찾기를 이용해 주세요.");
+		}
+		if (memberMapper.existsWithdrawnCiSince(ciHash, now.minusDays(MemberRules.REJOIN_BLOCK_DAYS))) {
+			throw new MemberJoinException("identity", "탈퇴 후 " + MemberRules.REJOIN_BLOCK_DAYS + "일이 지나야 다시 가입할 수 있습니다.");
+		}
+		return ciHash;
 	}
 
 	private void requireAvailable(String field, CheckResult result) {
