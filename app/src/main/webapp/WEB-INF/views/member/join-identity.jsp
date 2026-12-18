@@ -3,7 +3,7 @@
 <c:set var="pageTitle" value="회원가입"/>
 <%@ include file="/WEB-INF/views/layout/header.jspf" %>
 <div class="wrap auth"><h1 class="pt c">JOIN</h1>
-  <div class="jsteps"><span class="js done"><b>01</b>본인인증</span><span class="js"><b>02</b>약관 동의</span><span class="js"><b>03</b>정보 입력</span><span class="js"><b>04</b>취향 선택</span></div>
+  <div class="jsteps"><span class="js on"><b>01</b>본인인증</span><span class="js"><b>02</b>약관 동의</span><span class="js"><b>03</b>정보 입력</span><span class="js"><b>04</b>취향 선택</span></div>
   <section>
     <h3>휴대폰 본인인증</h3>
     <p class="sub">가입은 본인인증이 필수입니다. 이름·휴대폰·생년월일·성별은 인증 결과로 채워지고 뒤 단계에서 고칠 수 없습니다. 만 14세 미만은 가입할 수 없습니다.</p>

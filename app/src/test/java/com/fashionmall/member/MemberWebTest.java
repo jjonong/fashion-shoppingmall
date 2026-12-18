@@ -183,6 +183,17 @@ class MemberWebTest {
 	}
 
 	@Test
+	void 스타일을_4개_고르면_가입되지_않고_취향_단계를_연다() throws Exception {
+		mvc.perform(post("/join/form").session(verified()).param("terms", "SERVICE", "PRIVACY", "AGE_14")
+				.param("memberId", "newbie01").param("password", MemberTestData.PASSWORD)
+				.param("passwordConfirm", MemberTestData.PASSWORD).param("email", "newbie01@example.com")
+				.param("nickname", "새봄옷장").param("styles", "MINIMAL", "CASUAL", "CLASSIC", "STREET"))
+				.andExpect(view().name("member/join")).andExpect(model().attribute("step", 4))
+				.andExpect(model().attribute("maxStyles", 3))
+				.andExpect(model().attribute("errors", org.hamcrest.Matchers.hasEntry("style", "스타일은 최대 3개까지 고를 수 있습니다.")));
+	}
+
+	@Test
 	void 필수_약관을_빠뜨리면_약관_단계를_연다() throws Exception {
 		mvc.perform(post("/join/form").session(verified()).param("terms", "SERVICE").param("memberId", "newbie01")
 				.param("password", MemberTestData.PASSWORD).param("passwordConfirm", MemberTestData.PASSWORD)

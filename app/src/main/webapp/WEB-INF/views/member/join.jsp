@@ -11,7 +11,7 @@
 </style>
 <input type="radio" class="tg" name="js" id="js-2" ${step == 2 ? 'checked' : ''}><input type="radio" class="tg" name="js" id="js-3" ${step == 3 ? 'checked' : ''}><input type="radio" class="tg" name="js" id="js-4" ${step == 4 ? 'checked' : ''}>
 <div class="wrap auth"><h1 class="pt c">JOIN</h1>
-  <div class="jsteps"><a href="${ctx}/join" class="js done"><b>01</b>본인인증</a><label for="js-2" class="js"><b>02</b>약관 동의</label><label for="js-3" class="js"><b>03</b>정보 입력</label><label for="js-4" class="js"><b>04</b>취향 선택</label></div>
+  <div class="jsteps"><span class="js done"><b>01</b>본인인증</span><label for="js-2" class="js"><b>02</b>약관 동의</label><label for="js-3" class="js"><b>03</b>정보 입력</label><label for="js-4" class="js"><b>04</b>취향 선택</label></div>
 
   <form action="${ctx}/join/form" method="post" id="joinForm">
     <%-- 02 약관 동의 --%>
@@ -57,11 +57,12 @@
     </section>
 
     <%-- 04 취향 선택 --%>
-    <section class="t-pane st-4"><h3>어떤 스타일을 좋아하세요? <small>최대 3개 · 건너뛰어도 됩니다</small></h3>
+    <section class="t-pane st-4"><h3>어떤 스타일을 좋아하세요? <small>최대 ${maxStyles}개 · 건너뛰어도 됩니다</small></h3>
       <c:if test="${not empty errors.style}"><div class="msg err"><c:out value="${errors.style}"/></div></c:if>
+      <p class="sty-count" id="styCount" data-max="${maxStyles}"></p>
       <div class="styles">
         <c:forEach var="s" items="${styles}" varStatus="st">
-          <input type="checkbox" class="tg" id="sy${st.index}" name="styles" value="${s.styleCode}" ${form.styles.contains(s.styleCode) ? 'checked' : ''}><label for="sy${st.index}" class="sty"><b><c:out value="${s.styleName}"/></b><small><c:out value="${s.styleCode}"/></small></label>
+          <input type="checkbox" class="tg sy" id="sy${st.index}" name="styles" value="${s.styleCode}" ${form.styles.contains(s.styleCode) ? 'checked' : ''}><label for="sy${st.index}" class="sty"><b><c:out value="${s.styleName}"/></b><small><c:out value="${s.styleCode}"/></small></label>
         </c:forEach>
       </div>
       <button type="submit" class="btn blk full">가입 완료</button><label for="js-3" class="btn full">이전</label>
@@ -152,6 +153,25 @@ function blockIfPasswordBad(e) {
 // 정보 입력 단계를 지나가는 곳: 취향 선택 탭·정보 입력의 [다음]·가입 완료
 document.querySelectorAll('label[for="js-4"]').forEach(function (l) { l.addEventListener('click', blockIfPasswordBad); });
 document.getElementById('joinForm').addEventListener('submit', blockIfPasswordBad);
+
+// 취향: 최대 개수까지만 고를 수 있고, 다 고르면 나머지는 흐리게 (서버도 다시 검사)
+var styCount = document.getElementById('styCount'), maxStyles = parseInt(styCount.dataset.max, 10),
+    styBoxes = document.querySelectorAll('.sy');
+function stylesChanged(e) {
+  var picked = Array.prototype.filter.call(styBoxes, function (c) { return c.checked; }).length;
+  if (e && e.target.checked && picked > maxStyles) {
+    e.target.checked = false;
+    picked--;
+    styCount.textContent = '스타일은 최대 ' + maxStyles + '개까지 고를 수 있습니다. 바꾸려면 고른 것을 먼저 풀어 주세요.';
+    styCount.className = 'sty-count over';
+  } else {
+    styCount.textContent = picked + ' / ' + maxStyles + '개 선택';
+    styCount.className = 'sty-count';
+  }
+  styBoxes.forEach(function (c) { c.classList.toggle('full', picked >= maxStyles && !c.checked); });
+}
+styBoxes.forEach(function (c) { c.addEventListener('change', stylesChanged); });
+stylesChanged();
 
 // 전체 동의 ↔ 약관 체크박스
 var all = document.getElementById('ta');
