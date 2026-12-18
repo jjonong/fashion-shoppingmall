@@ -13,7 +13,7 @@
 <div class="wrap auth"><h1 class="pt c">JOIN</h1>
   <div class="jsteps"><a href="${ctx}/join" class="js done"><b>01</b>본인인증</a><label for="js-2" class="js"><b>02</b>약관 동의</label><label for="js-3" class="js"><b>03</b>정보 입력</label><label for="js-4" class="js"><b>04</b>취향 선택</label></div>
 
-  <form action="${ctx}/join/form" method="post">
+  <form action="${ctx}/join/form" method="post" id="joinForm">
     <%-- 02 약관 동의 --%>
     <section class="t-pane st-2"><h3>약관 동의</h3>
       <table class="tb kv"><tr><th>이름</th><td><c:out value="${idName}"/></td></tr><tr><th>휴대폰</th><td><c:out value="${idPhone}"/></td></tr><tr><th>생년월일 · 성별</th><td><c:out value="${idBirth}"/> · <c:out value="${idGender}"/></td></tr></table>
@@ -38,10 +38,10 @@
       <div class="fl">아이디<div class="dup"><input class="in ${not empty errors.memberId ? 'bad' : ''}" name="memberId" value="<c:out value='${form.memberId}'/>" autocomplete="username"><button type="button" class="btn sm" data-check="memberId">중복 확인</button><small class="dupmsg"></small></div>
         <c:if test="${not empty errors.memberId}"><span class="err-t"><c:out value="${errors.memberId}"/></span></c:if>
         <small>영문 소문자로 시작, 영문 소문자·숫자 4~20자. 바꿀 수 없고 탈퇴 후에도 다시 쓸 수 없습니다.</small></div>
-      <label class="fl">비밀번호<input class="in ${not empty errors.password ? 'bad' : ''}" type="password" name="password" autocomplete="new-password">
+      <label class="fl">비밀번호<input class="in ${not empty errors.password ? 'bad' : ''}" type="password" name="password" autocomplete="new-password"><span class="pwmsg" id="pwRule"></span>
         <c:if test="${not empty errors.password}"><span class="err-t"><c:out value="${errors.password}"/></span></c:if>
         <small>8~20자, 영문·숫자·특수문자 중 2종류 이상, 아이디는 넣을 수 없습니다.</small></label>
-      <label class="fl">비밀번호 확인<input class="in ${not empty errors.passwordConfirm ? 'bad' : ''}" type="password" name="passwordConfirm" autocomplete="new-password">
+      <label class="fl">비밀번호 확인<input class="in ${not empty errors.passwordConfirm ? 'bad' : ''}" type="password" name="passwordConfirm" autocomplete="new-password"><span class="pwmsg" id="pwSame"></span>
         <c:if test="${not empty errors.passwordConfirm}"><span class="err-t"><c:out value="${errors.passwordConfirm}"/></span></c:if></label>
       <div class="fl">이메일<div class="dup em">
           <input class="in ${not empty errors.email ? 'bad' : ''}" name="emailLocal" value="<c:out value='${form.emailLocal}'/>" maxlength="64" aria-label="이메일 아이디"><span class="at">@</span><input class="in ${not empty errors.email ? 'bad' : ''}" name="emailDomain" value="<c:out value='${form.emailDomain}'/>" maxlength="100" aria-label="이메일 도메인">
@@ -113,6 +113,45 @@ document.querySelectorAll('.dup input, .dup select').forEach(function (el) {
     el.addEventListener(t, function () { var m = el.closest('.dup').querySelector('.dupmsg'); m.className = 'dupmsg'; m.textContent = ''; });
   });
 });
+
+// 비밀번호: 입력하는 동안 규칙·일치 여부를 보여 주고, 맞지 않으면 다음 단계·가입 완료로 못 넘어감
+// (규칙은 서버 MemberRules.passwordProblem과 같음, 서버가 한 번 더 검사)
+var pw = document.querySelector('[name="password"]'), pw2 = document.querySelector('[name="passwordConfirm"]'),
+    pwRule = document.getElementById('pwRule'), pwSame = document.getElementById('pwSame'),
+    memberIdInput = document.querySelector('[name="memberId"]');
+function passwordProblem(p, id) {
+  if (p.length < 8 || p.length > 20) return '비밀번호는 8~20자로 입력해 주세요.';
+  if (/[^\x21-\x7e]/.test(p)) return '비밀번호에는 공백·한글을 쓸 수 없습니다.';
+  var kinds = (/[A-Za-z]/.test(p) ? 1 : 0) + (/[0-9]/.test(p) ? 1 : 0) + (/[^A-Za-z0-9]/.test(p) ? 1 : 0);
+  if (kinds < 2) return '비밀번호는 영문·숫자·특수문자 중 2종류 이상을 섞어 주세요.';
+  if (id && p.toLowerCase().indexOf(id.toLowerCase()) >= 0) return '비밀번호에 아이디를 넣을 수 없습니다.';
+  return null;
+}
+function show(el, text, ok) { el.textContent = text; el.className = 'pwmsg on' + (ok ? ' ok' : ''); }
+function checkPassword() {
+  var rule = pw.value ? passwordProblem(pw.value, memberIdInput.value.trim()) : null;
+  if (!pw.value) { pwRule.className = 'pwmsg'; } else if (rule) { show(pwRule, rule, false); } else { show(pwRule, '사용할 수 있는 비밀번호입니다.', true); }
+  if (!pw2.value) { pwSame.className = 'pwmsg'; }
+  else if (pw.value === pw2.value) { show(pwSame, '비밀번호가 일치합니다.', true); }
+  else { show(pwSame, '비밀번호가 서로 다릅니다.', false); }
+  pw.classList.toggle('bad', !!rule);
+  pw2.classList.toggle('bad', !!pw2.value && pw.value !== pw2.value);
+  if (!pw.value) return pw;
+  if (rule) return pw;
+  if (pw.value !== pw2.value) { if (!pw2.value) show(pwSame, '비밀번호를 한 번 더 입력해 주세요.', false); return pw2; }
+  return null;
+}
+[pw, pw2, memberIdInput].forEach(function (el) { el.addEventListener('input', checkPassword); });
+function blockIfPasswordBad(e) {
+  var bad = checkPassword();
+  if (!bad) return;
+  e.preventDefault();
+  document.getElementById('js-3').checked = true;
+  bad.focus();
+}
+// 정보 입력 단계를 지나가는 곳: 취향 선택 탭·정보 입력의 [다음]·가입 완료
+document.querySelectorAll('label[for="js-4"]').forEach(function (l) { l.addEventListener('click', blockIfPasswordBad); });
+document.getElementById('joinForm').addEventListener('submit', blockIfPasswordBad);
 
 // 전체 동의 ↔ 약관 체크박스
 var all = document.getElementById('ta');
