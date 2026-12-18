@@ -8,6 +8,9 @@ import NotFound from './NotFound.jsx'
  * 상품 상세. 갤러리·컬러·사이즈 선택은 화면 안에서 바로 바뀌고(서버에 다시 묻지 않음),
  * 리뷰 거르기(포토 리뷰·나와 비슷한 체형)는 주소 ?photo=Y&similar=Y로 서버가 SQL로 거름.
  */
+/** 한 번에 담을 수 있는 최대 수량 (재고가 더 적으면 재고까지) */
+const MAX_QTY = 10
+
 export default function ProductDetail() {
   const { productCode } = useParams()
   const [params] = useSearchParams()
@@ -53,7 +56,21 @@ export default function ProductDetail() {
   const size = v.sizes.find((z) => z.sizeNo === pick.sizeNo)
   const canBuy = cell?.onSale
   const unitPrice = p.salePrice
-  const set = (patch) => setPick({ ...pick, ...patch })
+  // 한 번에 담을 수 있는 수량: 10개와 그 옵션 재고 중 작은 수 (품절이면 1, 버튼은 막힘). 서버도 주문 때 재고를 다시 확인
+  const maxQtyOf = (colorNo, sizeNo) => {
+    const c = cellOf(colorNo, sizeNo)
+    return c?.onSale ? Math.min(MAX_QTY, c.stockQty) : 1
+  }
+  const maxQty = maxQtyOf(pick.colorNo, pick.sizeNo)
+  // 컬러·사이즈를 바꾸면 수량도 새 옵션의 재고에 맞춤
+  const set = (patch) => {
+    const next = { ...pick, ...patch }
+    setPick({ ...next, qty: Math.max(1, Math.min(next.qty, maxQtyOf(next.colorNo, next.sizeNo))) })
+  }
+  const typeQty = (e) => {
+    const n = Math.floor(Number(e.target.value)) || 1
+    setPick({ ...pick, qty: Math.max(1, Math.min(n, maxQty)) })
+  }
   const fitTotal = s.sizeSmallCount + s.sizeTrueCount + s.sizeLargeCount
   const pct = (n) => Math.round((n * 100) / fitTotal)
   const reviewLink = (ph, sim) => `?photo=${ph ? 'Y' : 'N'}&similar=${sim ? 'Y' : 'N'}`
@@ -103,7 +120,7 @@ export default function ProductDetail() {
             </div>
             <div className="sel">
               <span>{color?.brandColorName} / {size?.sizeLabel}<small className="stk"> · {canBuy ? `재고 ${cell.stockQty}개` : '품절'}</small></span>
-              <input className="qty" type="number" min={1} max={Math.min(10, cell?.stockQty || 1)} value={pick.qty} onChange={(e) => set({ qty: Math.max(1, Math.min(10, Number(e.target.value) || 1)) })} aria-label="수량" />
+              <input className="qty" type="number" min={1} max={maxQty} value={pick.qty} onChange={typeQty} aria-label="수량" />
               <b>{won(unitPrice * pick.qty)}원</b>
             </div>
             <div className="tot">총 상품 금액 <b>{won(unitPrice * pick.qty)}</b>원</div>
