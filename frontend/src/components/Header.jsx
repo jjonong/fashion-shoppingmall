@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api.js'
 import { useApp } from '../AppContext.jsx'
+import logo from '../assets/logo.svg'
 
 export default function Header() {
   const { member, setMember } = useApp()
@@ -22,7 +23,7 @@ export default function Header() {
 
   return (
     <header className={'hd' + (searchOpen ? ' search-on' : '')}><div className="wrap hd-in">
-      <Link className="logo" to="/">FASHION MALL</Link>
+      <Link className="logo" to="/"><img src={logo} alt="H MALL" /></Link>
       <nav className="gnb">
         <Link to="/products?gender=WOMEN">WOMEN</Link><Link to="/products?gender=MEN">MEN</Link>
         <Link to="/products">NEW</Link><Link to="/products?sort=popular">BEST</Link>

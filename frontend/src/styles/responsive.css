@@ -39,7 +39,8 @@ img{max-width:100%}
 
   /* 헤더: 1줄 = 로고 + 오른쪽 링크, 2줄 = 메뉴(옆으로 밀기). 검색창은 [검색]을 누르면 헤더 아래로 */
   .hd-in{position:relative;flex-wrap:wrap;height:auto;gap:0}
-  .logo{font-size:20px;line-height:56px}
+  .logo{height:56px}
+  .logo img{height:26px}
   .hd-r{gap:14px}
   .hd-pc{display:none}
   .hd-sbtn{display:inline}
