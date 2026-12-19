@@ -101,7 +101,7 @@ export default function ProductDetail() {
             {p.listPrice > p.salePrice && <s>{won(p.listPrice)}</s>}
             <div>{v.discountRate > 0 && <b className="rate">{v.discountRate}%</b>}<b className="big">{won(p.salePrice)}</b><span>원</span></div>
           </div>
-          {p.isExclusive === 'Y' && <div className="tag-line"><span className="tag">단독</span> FASHION MALL에서만 판매</div>}
+          {p.isExclusive === 'Y' && <div className="tag-line"><span className="tag">단독</span> H MALL에서만 판매</div>}
           <dl className="pd-dl">
             <dt>적립</dt><dd>{v.pointAmount != null && <>{won(v.pointAmount)}P </>}<small>{v.pointNote}</small></dd>
             {v.shipping && <><dt>배송</dt><dd>{v.shippingRows[0].value}<br /><small>{v.shippingRows[1].value}</small></dd></>}

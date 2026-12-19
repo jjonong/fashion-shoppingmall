@@ -24,6 +24,6 @@ export const useApp = () => useContext(AppContext)
 /** 브라우저 탭 제목 */
 export function useTitle(title) {
   useEffect(() => {
-    document.title = title ? `${title} · FASHION MALL` : 'FASHION MALL'
+    document.title = title ? `${title} · H MALL` : 'H MALL'
   }, [title])
 }
