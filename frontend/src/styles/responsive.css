@@ -1,0 +1,148 @@
+/*
+ * 반응형. style.css(화면 시안과 같은 파일, PC 1920 고정)는 고치지 않고 여기서 덮어씀.
+ *   넓은 PC  1521px~   콘텐츠 1440 그대로 (시안과 같은 모습)
+ *   노트북   ~1520px   콘텐츠가 화면 폭에 맞게 줄어듦 (양옆 40px)
+ *   작은 PC  ~1280px   상품 칸 수·여백을 줄임
+ *   태블릿   ~1024px   헤더 두 줄(메뉴는 옆으로 밀기), 목록 거르기는 [필터] 패널, 상세는 위아래로
+ *   모바일   ~768px    상품 2칸, 표·입력 칸을 화면 폭에 맞춤
+ */
+:root{--hd-h:85px}
+
+/* ---------- 폭 고정 풀기 ---------- */
+body{min-width:0}
+.wrap{width:auto;max-width:1520px;padding:0 40px}
+.wrap.narrow{max-width:840px}
+.wrap.auth{width:auto;max-width:560px}
+img{max-width:100%}
+.detail img{height:auto}
+.tb-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
+/* 넓은 화면에서만 쓰는 것 / 좁은 화면에서만 쓰는 것 */
+.hd-sbtn,.lnb-h,.flt-open{display:none}
+
+/* ---------- 작은 PC ---------- */
+@media (max-width:1280px){
+  .hd-in{gap:28px}
+  .gnb{gap:20px}
+  .hd-r{gap:14px}
+  .search input{width:170px}
+  .g5{grid-template-columns:repeat(4,1fr)}
+  .list{gap:36px}.lnb{width:200px}
+  .list-main .g4{grid-template-columns:repeat(3,1fr)}
+  .pd{gap:40px}.pd-info{width:440px}
+}
+
+/* ---------- 태블릿 ---------- */
+@media (max-width:1024px){
+  :root{--hd-h:99px}
+  .wrap{padding:0 24px}
+
+  /* 헤더: 1줄 = 로고 + 오른쪽 링크, 2줄 = 메뉴(옆으로 밀기). 검색창은 [검색]을 누르면 헤더 아래로 */
+  .hd-in{position:relative;flex-wrap:wrap;height:auto;gap:0}
+  .logo{font-size:20px;line-height:56px}
+  .hd-r{gap:14px}
+  .hd-pc{display:none}
+  .hd-sbtn{display:inline}
+  .gnb{order:3;flex-basis:100%;gap:24px;font-size:14px;overflow-x:auto;white-space:nowrap;border-top:1px solid #eee;padding:10px 0;scrollbar-width:none}
+  .gnb::-webkit-scrollbar{display:none}
+  .hd-r .search{display:none;position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid #111;padding:12px 24px}
+  .hd.search-on .hd-r .search{display:block}
+  .search input{width:100%}
+
+  /* 상품 칸 */
+  .grid{gap:36px 16px}
+  .g5,.g4,.list-main .g4{grid-template-columns:repeat(3,1fr)}
+
+  /* 상품 목록: 왼쪽 거르기 → 전체 화면 [필터] 패널 */
+  .list{display:block}
+  .lnb{display:none}
+  .lnb.open{display:block;position:fixed;inset:0;z-index:50;width:auto;background:#fff;overflow-y:auto;padding:0 24px 24px}
+  .lnb-h{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:2;height:56px;border-bottom:1px solid #111;font-size:16px}
+  .lnb-h + h3{margin-top:8px;border-top:0}
+  .lnb .flt-btns{position:sticky;bottom:0;background:#fff;padding:12px 0 0}
+  .sortbar .flt-open{display:inline-flex;margin:0 4px 0 0;flex:none}
+  .sortbar{gap:16px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+  .sortbar::-webkit-scrollbar{display:none}
+  .price-inputs input{flex:1;width:auto}
+
+  /* 상품 상세: 사진과 정보는 아직 나란히, 정보 칸을 좁힘 */
+  .pd{gap:28px}
+  .thumbs{width:64px}.thumbs .im{width:64px}
+  .pd-info{width:340px;top:calc(var(--hd-h) + 16px)}
+  .tabs{top:var(--hd-h);margin-top:48px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs a{flex:1 0 auto;padding:14px 12px;white-space:nowrap}
+  .pd-sec{max-width:none;scroll-margin-top:calc(var(--hd-h) + 56px)}
+  .pd-sec.two{grid-template-columns:1fr;gap:40px}
+  .detail .det{height:auto;aspect-ratio:4/5;max-width:100%}
+  .rv-sum{flex-wrap:wrap;gap:20px 40px}
+  .rv-flt{margin-left:0;flex-wrap:wrap}
+
+  .ft{margin-top:80px}
+}
+
+/* ---------- 모바일 ---------- */
+@media (max-width:768px){
+  .wrap{padding:0 16px}
+  .hd-r .search{padding:12px 16px}
+  .hd-r{font-size:12px;gap:12px}
+  .gnb{gap:20px}
+  .lnb.open{padding:0 16px 16px}
+
+  /* 폰은 글자가 16px보다 작은 입력 칸을 누르면 화면을 확대함 */
+  .in,.search input,.price-inputs input,select,textarea{font-size:16px}
+
+  .crumb{margin:16px 0 8px}
+  .pt{font-size:22px;margin:4px 0 14px}
+  .sec{margin-top:40px}.sec h2{font-size:18px;flex-wrap:wrap}
+  .grid{gap:28px 10px}
+  .g5,.g4,.list-main .g4{grid-template-columns:repeat(2,1fr)}
+  .c-brand{margin-top:8px}
+  .sortbar{margin-bottom:20px}
+  .pager a{min-width:32px;padding:6px}
+
+  /* 상품 상세: 사진 → 정보를 위아래로, 썸네일은 큰 사진 아래 한 줄 */
+  .pd{flex-direction:column;gap:24px}
+  .pd-gal{flex-direction:column-reverse;gap:8px}
+  .thumbs{flex-direction:row;width:auto;overflow-x:auto;scrollbar-width:none}
+  .thumbs::-webkit-scrollbar{display:none}
+  .thumbs label{flex:none}
+  .pd-info{width:auto;position:static}
+  .pd-info h1{font-size:20px}
+  .pd-price .big{font-size:24px}.pd-price .rate{font-size:20px}
+  .sizes label{min-width:56px;padding:9px 8px}
+  .sel{flex-wrap:wrap;gap:10px}
+  .sel>span{flex-basis:100%}
+  .btns{flex-wrap:wrap}
+  .btn-like{padding:13px 14px}
+  .pd-sec{margin-top:40px}
+  .tb{font-size:12px}.tb th,.tb td{padding:8px}
+  .tb.kv th{width:96px}
+  .tb-scroll .tb th,.tb-scroll .tb td{white-space:nowrap}
+  .rv-sum{flex-direction:column;align-items:stretch}
+  .fit{max-width:none}
+  .rv-bar{flex-wrap:wrap;gap:4px}
+  .rv-ph{overflow-x:auto}.rv-ph .im{width:88px;flex:none}
+
+  /* 로그인·회원가입 */
+  .pt.c{margin-top:32px}
+  .jsteps{gap:4px}.js{font-size:11px}
+  .agree .acc.sm{margin-left:0}
+  .sub-ch{padding-left:0}
+  .styles{grid-template-columns:repeat(2,1fr)}
+  .sty{padding:14px 8px}
+  /* 휴대폰 번호: 통신사 한 줄, 번호 세 칸, [인증번호 받기] 한 줄 */
+  .idt-in .ph{flex-wrap:wrap}
+  .idt-in .ph .in{flex:1;width:auto;min-width:0}
+  .idt-in .ph .in.carrier{flex-basis:100%}
+  .idt-in .ph .in.code{flex:1}
+  .idt-in .ph .btn{flex-basis:100%;margin:4px 0 0}
+  /* 이메일: 아이디 @ 도메인 한 줄, 고르기 + [중복 확인] 한 줄 */
+  .dup.em .in{flex:1 1 38%;width:auto;min-width:0}
+  .dup.em .in.pick{flex:1 1 auto;width:auto}
+  .dup.em .btn{margin:0}
+
+  .coming,.home{padding:72px 0}
+  .home h1{font-size:28px}
+  .ft{margin-top:64px;padding:24px 0 32px}
+}

@@ -144,10 +144,11 @@ export default function ProductDetail() {
 
       {v.measureItems.length > 0 && (
         <section className="pd-sec" id="size"><h3>사이즈 정보 <small>단위 cm</small></h3>
-          <table className="tb"><tbody>
+          {/* 좁은 화면에서는 표만 옆으로 밀어 봄 (실측 항목이 많으면 칸이 화면보다 넓음) */}
+          <div className="tb-scroll"><table className="tb"><tbody>
             <tr><th>사이즈</th>{v.measureItems.map((i) => <th key={i.measureItemCode}>{i.measureItemName}</th>)}</tr>
             {v.sizeRows.map((r) => <tr key={r.label}><th>{r.label}</th>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}
-          </tbody></table>
+          </tbody></table></div>
           <details className="acc"><summary>측정 방법</summary><p>{v.measureItems.map((i, k) => <Fragment key={i.measureItemCode}><b>{i.measureItemName}</b> {i.measureGuide}{k < v.measureItems.length - 1 && <br />}</Fragment>)}</p></details>
         </section>
       )}

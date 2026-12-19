@@ -5,6 +5,7 @@ import App from './App.jsx'
 import { AppProvider } from './AppContext.jsx'
 import './styles/style.css'
 import './styles/app.css'
+import './styles/responsive.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

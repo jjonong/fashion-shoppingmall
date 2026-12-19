@@ -35,7 +35,20 @@ export default function ProductList() {
   const [error, setError] = useState(null)
   // 색상·소재(여러 개)와 가격 범위는 고른 뒤 [적용]
   const [picked, setPicked] = useState({ color: [], price: { min: '', max: '' }, material: [] })
+  // 좁은 화면(1024px 이하): 왼쪽 거르기를 [필터] 버튼으로 여는 전체 화면 패널로
+  const [filterOpen, setFilterOpen] = useState(false)
   useTitle(page?.title ?? '상품')
+
+  useEffect(() => { setFilterOpen(false) }, [qs])
+  useEffect(() => {
+    if (!filterOpen) return
+    // 패널이 열린 동안 뒤 화면은 스크롤하지 않음, 창을 넓히면 패널을 닫음
+    const wide = window.matchMedia('(min-width: 1025px)')
+    const close = () => { if (wide.matches) setFilterOpen(false) }
+    wide.addEventListener('change', close)
+    document.body.style.overflow = 'hidden'
+    return () => { wide.removeEventListener('change', close); document.body.style.overflow = '' }
+  }, [filterOpen])
 
   useEffect(() => {
     let alive = true
@@ -74,9 +87,12 @@ export default function ProductList() {
     navigate('/products' + (q.size ? '?' + q : ''))
   }
 
+  const filterCount = cond.color.length + cond.material.length + (cond.price ? 1 : 0)
+
   return (
     <div className="wrap list">
-      <aside className="lnb">
+      <aside className={'lnb' + (filterOpen ? ' open' : '')} aria-label="상품 거르기">
+        <div className="lnb-h"><b>필터</b><button type="button" className="lnk-btn" onClick={() => setFilterOpen(false)}>닫기 ✕</button></div>
         <h3>CATEGORY</h3>
         <ul className="cat-nav">{page.categoryNav.map((n) => <CategoryItem key={n.url} node={n} />)}</ul>
         <h3>성별</h3>
@@ -98,7 +114,9 @@ export default function ProductList() {
       <section className={'list-main' + (loading ? ' loading' : '')}>
         <div className="crumb"><Link to="/">HOME</Link>{page.path.map((c) => <Fragment key={c.categoryCode}> › <Link to={'/products?category=' + c.categoryCode}>{c.categoryName}</Link></Fragment>)}</div>
         <h1 className="pt">{page.title} <small>{page.total}개 상품</small></h1>
-        <div className="sortbar">{page.sortLinks.map((l) => <Link key={l.url} to={l.url} className={'srt' + (l.on ? ' on' : '')}>{l.label}</Link>)}</div>
+        <div className="sortbar">
+          <button type="button" className="btn sm flt-open" onClick={() => setFilterOpen(true)}>필터{filterCount > 0 && <> {filterCount}</>}</button>
+          {page.sortLinks.map((l) => <Link key={l.url} to={l.url} className={'srt' + (l.on ? ' on' : '')}>{l.label}</Link>)}</div>
         {page.items.length === 0
           ? <p className="empty">조건에 맞는 상품이 없습니다.</p>
           : <div className="grid g4">{page.items.map((p) => <ProductCard key={p.productCode} p={p} />)}</div>}
