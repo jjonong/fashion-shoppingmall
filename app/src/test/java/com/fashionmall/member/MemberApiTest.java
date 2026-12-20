@@ -81,13 +81,33 @@ class MemberApiTest {
 		return JSON.readTree(body).get("demoCode").asString();
 	}
 
-	/** 1단계 연습용 본인인증을 통과한 세션 */
-	private MockHttpSession verified() throws Exception {
+	/** 1단계 연습용 본인인증만 통과한 세션 (이메일 인증 전) */
+	private MockHttpSession identityOnly() throws Exception {
 		MockHttpSession session = new MockHttpSession();
 		String code = sendCode(session, "1234", "9876", "1999-03-15");
 		postJson("/api/join/identity/verify", session, withCode(identity("1234", "9876", "1999-03-15"), code))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.phone").value("010-****-9876"));
 		assertThat(session.getAttribute("joinSms")).isNull();
+		return session;
+	}
+
+	/** [인증번호 받기]를 누르고 화면에 보인 연습용 이메일 인증번호 */
+	private String sendEmailCode(MockHttpSession session, String email) throws Exception {
+		String body = postJson("/api/join/email/send", session, Map.of("email", email)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.email").value(email)).andExpect(jsonPath("$.leftSeconds").isNumber())
+				.andReturn().getResponse().getContentAsString();
+		return JSON.readTree(body).get("demoCode").asString();
+	}
+
+	private ResultActions verifyEmail(MockHttpSession session, String email, String code) throws Exception {
+		return postJson("/api/join/email/verify", session, Map.of("email", email, "code", code));
+	}
+
+	/** 본인인증과 이메일 인증(newbie01@example.com)을 통과한 세션 */
+	private MockHttpSession verified() throws Exception {
+		MockHttpSession session = identityOnly();
+		verifyEmail(session, "newbie01@example.com", sendEmailCode(session, "newbie01@example.com"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.email").value("newbie01@example.com"));
 		return session;
 	}
 
@@ -266,6 +286,59 @@ class MemberApiTest {
 				.andExpect(jsonPath("$.message").value("이메일 주소를 확인해 주세요.")).andExpect(jsonPath("$.step").value(3));
 		postJson("/api/join", verified(), form("emailLocal", " newbie01 ")).andExpect(status().isOk());
 		assertThat(joinService.checkEmail("newbie01@example.com").message()).isEqualTo("이미 가입된 이메일입니다.");
+	}
+
+	// ---------------------------------------------------------------- 이메일 인증
+
+	@Test
+	void 이메일_인증을_안_하면_가입되지_않고_정보_입력_단계() throws Exception {
+		postJson("/api/join", identityOnly(), form()).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.field").value("email")).andExpect(jsonPath("$.message").value("이메일 인증을 해 주세요."))
+				.andExpect(jsonPath("$.step").value(3));
+		// 인증한 주소와 다른 이메일로 가입해도 안 됨
+		postJson("/api/join", verified(), form("emailLocal", "newbie02")).andExpect(jsonPath("$.field").value("email"));
+	}
+
+	@Test
+	void 이미_가입된_이메일과_본인인증_전에는_인증번호를_보내지_않는다() throws Exception {
+		postJson("/api/join/email/send", identityOnly(), Map.of("email", "JIWOO01@example.com"))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("이미 가입된 이메일입니다."));
+		postJson("/api/join/email/send", identityOnly(), Map.of("email", "no-at-sign"))
+				.andExpect(jsonPath("$.message").value("이메일 주소를 확인해 주세요."));
+		postJson("/api/join/email/send", new MockHttpSession(), Map.of("email", "newbie01@example.com"))
+				.andExpect(status().isForbidden());
+	}
+
+	@Test
+	void 이메일_인증번호는_받은_주소에만_5번_틀리면_다시() throws Exception {
+		MockHttpSession session = identityOnly();
+		String code = sendEmailCode(session, "newbie01@example.com");
+		// 가입 화면을 다시 열어도 보낸 인증번호가 보임
+		mvc.perform(get("/api/join/form").session(session)).andExpect(jsonPath("$.emailCode.demoCode").value(code))
+				.andExpect(jsonPath("$.verifiedEmail").doesNotExist());
+		verifyEmail(session, "newbie02@example.com", code).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.field").value("emailCode"))
+				.andExpect(jsonPath("$.message").value(startsWith("인증번호를 받은 뒤 이메일이 바뀌었습니다")));
+		String wrong = code.equals("000000") ? "111111" : "000000";
+		for (int i = 1; i < 5; i++) {
+			verifyEmail(session, "newbie01@example.com", wrong).andExpect(jsonPath("$.message").value("인증번호가 맞지 않습니다. (" + i + "/5)"));
+		}
+		verifyEmail(session, "newbie01@example.com", wrong).andExpect(jsonPath("$.message").value(startsWith("인증번호를 5번 틀렸습니다")));
+		verifyEmail(session, "newbie01@example.com", code).andExpect(jsonPath("$.message").value(startsWith("[인증번호 받기]")));
+		// 다시 받으면 인증되고, 가입 화면에 인증한 주소가 보임
+		verifyEmail(session, "NEWBIE01@example.com", sendEmailCode(session, "newbie01@example.com")).andExpect(status().isOk());
+		mvc.perform(get("/api/join/form").session(session)).andExpect(jsonPath("$.verifiedEmail").value("newbie01@example.com"))
+				.andExpect(jsonPath("$.emailCode").doesNotExist());
+		// 다른 주소로 인증번호를 다시 받으면 앞의 인증은 지워짐
+		sendEmailCode(session, "newbie02@example.com");
+		mvc.perform(get("/api/join/form").session(session)).andExpect(jsonPath("$.verifiedEmail").doesNotExist());
+	}
+
+	@Test
+	void 가입하면_이메일_인증_결과도_세션에서_지운다() throws Exception {
+		MockHttpSession session = verified();
+		postJson("/api/join", session, form()).andExpect(status().isOk());
+		assertThat(session.getAttribute("joinEmail")).isNull();
 	}
 
 	@Test

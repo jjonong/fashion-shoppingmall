@@ -26,6 +26,7 @@ import com.fashionmall.member.domain.Style;
 import com.fashionmall.member.domain.Terms;
 import com.fashionmall.member.dto.CheckResult;
 import com.fashionmall.member.dto.JoinRequest;
+import com.fashionmall.member.dto.VerifiedEmail;
 import com.fashionmall.member.dto.VerifiedIdentity;
 import com.fashionmall.member.service.MemberJoinException;
 import com.fashionmall.member.service.MemberJoinService;
@@ -40,11 +41,15 @@ import jakarta.servlet.http.HttpSession;
  * 1단계 본인인증은 <b>연습용</b>: 실제로는 본인확인기관(PASS 등) 결과를 받지만 계약이 필요해서, 이름·생년월일·성별·통신사·휴대폰을
  * 입력하고 휴대폰 인증번호(문자 대신 화면에 표시)를 맞히면 인증된 것으로 보고 CI는 그 값으로 만든 가짜 값(같은 사람이면 같은 값)을 쓴다.
  * 인증 결과는 세션에 두고 고객이 2~4단계에서 고칠 수 없게 한다. 2~4단계는 한 화면에서 입력해 한 번에 가입한다.
+ * <p>
+ * 이메일도 가입할 때 인증번호로 확인한다(<b>연습용</b>: 메일 발송 서버가 없어 인증번호를 화면에 보여 줌). 확인한 주소는 세션에 두고,
+ * 가입 요청의 이메일이 그 주소와 같아야 가입된다.
  */
 @RestController
 public class JoinApiController {
 
 	static final String SESSION_IDENTITY = "joinIdentity";
+	static final String SESSION_EMAIL = "joinEmail";
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final LocalDate BIRTH_MIN = LocalDate.of(1900, 1, 1);
 
@@ -80,9 +85,21 @@ public class JoinApiController {
 			String gender, String carrier, String smsCode) {
 	}
 
-	/** 가입 화면(2~4단계) 정보 */
+	/** 가입 화면(2~4단계) 정보. 이메일은 보낸 인증번호(없으면 null)와 인증을 마친 주소(없으면 null) */
 	public record FormInfo(Identity identity, List<Terms> terms, List<Style> styles, int maxStyles,
-			List<String> emailDomains) {
+			List<String> emailDomains, EmailCodeInfo emailCode, String verifiedEmail) {
+	}
+
+	/** 이메일 인증 입력값 */
+	public record EmailBody(String email, String code) {
+	}
+
+	/** 이메일로 보낸 연습용 인증번호와 남은 시간(초) */
+	public record EmailCodeInfo(String email, String demoCode, long leftSeconds) {
+	}
+
+	/** 인증을 마친 이메일 */
+	public record EmailVerified(String email) {
 	}
 
 	/** 본인인증 결과 (휴대폰은 가려서) */
@@ -133,6 +150,7 @@ public class JoinApiController {
 			return bad(e.getMessage());
 		}
 		session.removeAttribute(JoinSmsCode.SESSION_KEY);
+		clearEmail(session); // 다른 사람으로 다시 본인인증하면 이메일도 처음부터
 		session.setAttribute(SESSION_IDENTITY, identity);
 		return ResponseEntity.ok(identityOf(identity));
 	}
@@ -232,8 +250,84 @@ public class JoinApiController {
 		if (identity == null) {
 			return needIdentity();
 		}
+		VerifiedEmail email = (VerifiedEmail) session.getAttribute(SESSION_EMAIL);
 		return ResponseEntity.ok(new FormInfo(identityOf(identity), joinService.joinTerms(), joinService.joinStyles(),
-				MemberRules.MAX_STYLES, EMAIL_DOMAINS));
+				MemberRules.MAX_STYLES, EMAIL_DOMAINS, emailCodeInfo(session), email == null ? null : email.email()));
+	}
+
+	// ---------------------------------------------------------------- 이메일 인증 (연습용)
+
+	/** [인증번호 받기]: 쓸 수 있는 이메일(형식·중복)이면 인증번호를 만들고, 전에 인증한 주소는 지움 */
+	@PostMapping("/api/join/email/send")
+	public ResponseEntity<?> sendEmailCode(@RequestBody EmailBody body, HttpSession session) {
+		if (session.getAttribute(SESSION_IDENTITY) == null) {
+			return needIdentity();
+		}
+		String email = s(body.email());
+		CheckResult available = joinService.checkEmail(email);
+		if (!available.available()) {
+			return ResponseEntity.badRequest().body(new ApiError("email", available.message(), 3));
+		}
+		String code = String.format("%06d", RANDOM.nextInt(1_000_000));
+		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
+		session.removeAttribute(SESSION_EMAIL);
+		session.setAttribute(JoinEmailCode.SESSION_KEY,
+				new JoinEmailCode(email, code, now.plusMinutes(JoinEmailCode.VALID_MINUTES), 0));
+		return ResponseEntity.ok(emailCodeInfo(session));
+	}
+
+	/** [확인]: 인증번호를 받은 주소와 같고 번호가 맞으면 인증을 마친 이메일로 세션에 둠 */
+	@PostMapping("/api/join/email/verify")
+	public ResponseEntity<?> verifyEmailCode(@RequestBody EmailBody body, HttpSession session) {
+		if (session.getAttribute(SESSION_IDENTITY) == null) {
+			return needIdentity();
+		}
+		JoinEmailCode sent = (JoinEmailCode) session.getAttribute(JoinEmailCode.SESSION_KEY);
+		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
+		String email = s(body.email());
+		if (sent == null) {
+			return emailBad("[인증번호 받기]를 눌러 이메일 인증을 해 주세요.");
+		}
+		if (!sent.email().equalsIgnoreCase(email)) {
+			return emailBad("인증번호를 받은 뒤 이메일이 바뀌었습니다. 인증번호를 다시 받아 주세요.");
+		}
+		if (now.isAfter(sent.expiresAt())) {
+			session.removeAttribute(JoinEmailCode.SESSION_KEY);
+			return emailBad("인증 시간이 지났습니다. 인증번호를 다시 받아 주세요.");
+		}
+		String input = s(body.code());
+		if (!input.matches("^[0-9]{6}$") || !MessageDigest.isEqual(input.getBytes(StandardCharsets.US_ASCII),
+				sent.code().getBytes(StandardCharsets.US_ASCII))) {
+			JoinEmailCode failed = sent.failed();
+			if (failed.failCount() >= JoinEmailCode.MAX_FAIL) {
+				session.removeAttribute(JoinEmailCode.SESSION_KEY);
+				return emailBad("인증번호를 " + JoinEmailCode.MAX_FAIL + "번 틀렸습니다. 인증번호를 다시 받아 주세요.");
+			}
+			session.setAttribute(JoinEmailCode.SESSION_KEY, failed);
+			return emailBad("인증번호가 맞지 않습니다. (" + failed.failCount() + "/" + JoinEmailCode.MAX_FAIL + ")");
+		}
+		session.removeAttribute(JoinEmailCode.SESSION_KEY);
+		session.setAttribute(SESSION_EMAIL, new VerifiedEmail(sent.email(), now));
+		return ResponseEntity.ok(new EmailVerified(sent.email()));
+	}
+
+	/** 보낸 이메일 인증번호가 아직 쓸 수 있으면 연습용 인증번호와 남은 시간 */
+	private EmailCodeInfo emailCodeInfo(HttpSession session) {
+		JoinEmailCode sent = (JoinEmailCode) session.getAttribute(JoinEmailCode.SESSION_KEY);
+		LocalDateTime now = LocalDateTime.now(clock);
+		if (sent == null || !now.isBefore(sent.expiresAt())) {
+			return null;
+		}
+		return new EmailCodeInfo(sent.email(), sent.code(), Duration.between(now, sent.expiresAt()).toSeconds());
+	}
+
+	private static void clearEmail(HttpSession session) {
+		session.removeAttribute(JoinEmailCode.SESSION_KEY);
+		session.removeAttribute(SESSION_EMAIL);
+	}
+
+	private static ResponseEntity<ApiError> emailBad(String message) {
+		return ResponseEntity.badRequest().body(new ApiError("emailCode", message, 3));
 	}
 
 	/** [가입 완료]: 약관·정보·취향을 한 번에. 오류면 그 칸과 열어야 할 단계(2 약관 / 3 정보 / 4 취향) */
@@ -248,7 +342,7 @@ public class JoinApiController {
 		}
 
 		JoinRequest req = new JoinRequest(identity, form.getMemberId(), form.getPassword(), form.getEmail(),
-				form.getNickname(), Channels.of(request), new LinkedHashSet<>(form.getTerms()), form.isSmsMarketing(),
+				(VerifiedEmail) session.getAttribute(SESSION_EMAIL), form.getNickname(), Channels.of(request), new LinkedHashSet<>(form.getTerms()), form.isSmsMarketing(),
 				form.isEmailMarketing(), form.isPushMarketing(), form.isNightPushMarketing(), form.getStyles(),
 				request.getRemoteAddr());
 		String memberId;
@@ -258,11 +352,13 @@ public class JoinApiController {
 			if ("identity".equals(e.getField())) {
 				// 본인인증 결과로 가입할 수 없음 → 1단계부터 다시
 				session.removeAttribute(SESSION_IDENTITY);
+				clearEmail(session);
 				return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError("identity", e.getMessage(), 1));
 			}
 			return ResponseEntity.badRequest().body(new ApiError(e.getField(), e.getMessage(), stepOf(e.getField())));
 		}
 		session.removeAttribute(SESSION_IDENTITY);
+		clearEmail(session);
 		return ResponseEntity.ok(new Joined(memberId, form.getNickname().strip()));
 	}
 

@@ -32,3 +32,6 @@
 /* 입력 칸 초점 */
 .in:focus,.price-inputs input:focus{border-color:var(--point)}
 .search input:focus{border-bottom-color:var(--point)}
+
+/* 가입 이메일 인증을 마친 버튼 (누를 수 없지만 흐리게 하지 않음) */
+.btn.em-done,.btn.em-done:hover{opacity:1;background:#fff;border-color:var(--point);color:var(--point-ink);cursor:default}

@@ -444,7 +444,7 @@ ${stp.map(([v]) => `#js-${v}:checked ~ .wrap .st-${v}`).join(',')}{display:block
       ${dupField('id', '아이디', 'member_id', 'jiwoo01', 'jiwoo01', '영문 소문자로 시작, 영문 소문자·숫자 4~20자. 바꿀 수 없고 탈퇴 후에도 재사용되지 않습니다(탈퇴 회원 행이 남아 같은 아이디는 중복).', '아이디')}
       <label class="fl">비밀번호<input class="in" type="password" value="password12"><small>bcrypt 해시로만 저장합니다.</small></label>
       <label class="fl">비밀번호 확인<input class="in" type="password" value="password12"></label>
-      ${dupField('em', '이메일', 'email', 'jiwoo01@example.com', 'jiwoo01', '대소문자를 구분하지 않고 확인합니다. 가입 후 이메일 인증을 따로 합니다(인증 전에는 비밀번호 재설정을 휴대폰으로).', '이메일')}
+      ${dupField('em', '이메일', 'email', 'jiwoo01@example.com', 'jiwoo01', '대소문자를 구분하지 않고 확인합니다. 가입할 때 이메일로 받은 인증번호를 입력해야 합니다.', '이메일')}
       ${dupField('nk', '닉네임', 'nickname', '지우의옷장', 'jiwoo01', '2~12자 한글·영문·숫자·_. 대소문자를 구분하지 않고 확인하고, 가입 저장 때 DB(UNIQUE)가 한 번 더 막습니다. 바꾼 뒤 30일 동안 다시 바꿀 수 없습니다.', '닉네임')}${next(4)}</section>
     <section class="t-pane st-4"><h3>어떤 스타일을 좋아하세요? <small>최대 3개 · 건너뛰어도 됩니다</small></h3>
       <div class="styles">${T.style.map((s, i) => `<input type="checkbox" class="tg" id="sy${i}"${['MINIMAL', 'CLASSIC'].includes(s.style_code) ? ' checked' : ''}><label for="sy${i}" class="sty"><b>${esc(s.style_name)}</b><small>${s.style_code}</small></label>`).join('')}</div>

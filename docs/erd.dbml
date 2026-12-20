@@ -39,7 +39,7 @@ Table member_account [note: '[회원] 구매 고객 계정. 브랜드 관리자�
   ci_hash char(64) [note: '[회원 중복 가입 확인값(CI)] 휴대폰 본인인증 시 본인확인기관이 주는 연계정보(CI, 같은 사람이면 어느 사이트든 같은 값)를 HMAC-SHA256(서버 비밀 키)으로 저장. 원래 값은 볼 일 없이 비교만 함. 같은 사람은 계정 1개만 허용(가입 혜택 반복 수령 방지). 탈퇴 시 member_withdrawal.ci_hash로 옮기고(30일 재가입 제한용) 여기는 NULL']
   join_channel varchar(20) [not null, note: '[회원 가입 경로] PC_WEB/MOBILE_WEB/APP_IOS/APP_ANDROID. 공통 코드 CHANNEL']
   verified_at datetime [not null, note: '[회원 본인인증일시] 가입 시 휴대폰 본인인증 필수. 재인증 시 갱신']
-  email_verified_at datetime [note: '[이메일 인증일시] 회원 이메일이 본인 메일함인지 확인한 시각. NULL이면 미인증. 가입 직후 인증 메일(회원 인증 토큰 EMAIL_VERIFY) 발송, 가입은 막지 않음(본인 확인은 휴대폰 본인인증). 이메일 변경 확인이 끝나면 그 시각으로 갱신. 미인증이면 비밀번호 재설정 링크·광고 메일을 보내지 않고 재설정은 휴대폰 본인인증으로(앱). 탈퇴 시 NULL']
+  email_verified_at datetime [note: '[이메일 인증일시] 회원 이메일이 본인 메일함인지 확인한 시각. 가입 화면에서 이메일로 받은 인증번호를 맞혀야 가입되어(2026-12-20, 인증 안 된 이메일로 가입한 회원은 없음) 가입 때 그 시각으로 채움. 이메일 변경 확인이 끝나면 그 시각으로 갱신. 탈퇴 시 NULL']
   grade_code varchar(20) [not null, default: 'GREEN', note: '[회원 등급 코드] 회원 현재 등급 코드. 매월 1일 배치로 갱신(member_grade_history에 이력). 신규 가입은 GREEN']
   status varchar(20) [not null, default: 'ACTIVE', note: '[상태] 회원 상태. ACTIVE/DORMANT/SUSPENDED/WITHDRAWN. 로그인 잠금은 상태가 아니라 member_login.locked_until로 판단. 바뀔 때마다 회원 상태 이력 1행(누가·왜). 공통 코드 MEMBER_STATUS']
   suspended_until datetime [note: '[정지 종료일시] 회원 이용 정지 기한(status = SUSPENDED). 지나면 배치로 ACTIVE']
@@ -323,7 +323,7 @@ Table member_session [note: '[회원 세션] 자동 로그인(로그인 상태 �
 Table member_token [note: '[회원 인증 토큰] 메일·문자로 보내는 일회용 링크 토큰 1건(가입 이메일 인증, 비밀번호 재설정, 이메일 변경 확인, 휴면 해제). 한 번 쓰면 사용일시를 채우고 다시 쓸 수 없음. 같은 유형 토큰을 새로 발급하면 이전 미사용 토큰은 폐기(앱). 만료 7일 후 배치 삭제, 탈퇴 시 삭제'] {
   member_id varchar(20) [not null, note: '[회원 아이디] 토큰을 받은 회원']
   token_no int [not null, note: '[토큰 번호] 회원별 1부터. 앱이 그 회원의 MAX+1로 부여']
-  token_type varchar(20) [not null, note: '[토큰 유형] EMAIL_VERIFY/PASSWORD_RESET/EMAIL_CHANGE/DORMANT_RELEASE (가입 이메일 인증/비밀번호 재설정/이메일 변경 확인/휴면 해제). 비밀번호 재설정은 이메일 인증된 회원만. 공통 코드 TOKEN_TYPE']
+  token_type varchar(20) [not null, note: '[토큰 유형] EMAIL_VERIFY/PASSWORD_RESET/EMAIL_CHANGE/DORMANT_RELEASE (가입 이메일 인증/비밀번호 재설정/이메일 변경 확인/휴면 해제). 가입 이메일 인증은 2026-12-20부터 가입 화면의 인증번호(세션)로 해서 EMAIL_VERIFY 링크는 쓰지 않음. 공통 코드 TOKEN_TYPE']
   token_hash char(64) [not null, note: '[토큰 검색값] 링크에 담긴 토큰의 SHA-256. 원문은 메일·문자에만 있음']
   new_email varchar(100) [note: '[변경할 이메일] 이메일 변경 확인이면 새 이메일(확인되면 회원 이메일로 바꿈). 그 외 NULL. CHECK ((token_type = \'EMAIL_CHANGE\') = (new_email IS NOT NULL))']
   expires_at datetime [not null, note: '[만료일시] 발급 후 30분(비밀번호 재설정)·24시간(가입 이메일 인증·이메일 변경·휴면 해제)']
