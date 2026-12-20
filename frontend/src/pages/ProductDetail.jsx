@@ -94,7 +94,7 @@ export default function ProductDetail() {
           <Link className="pd-brand" to={'/brands/' + v.brand.brandId}>{v.brand.brandNameEn} <small>{v.brand.brandNameKo} ›</small></Link>
           <h1>{p.productName}</h1>
           <div className="pd-rv">
-            {s.reviewCount > 0 && <>★ {rating(s.ratingAvg)} <a href="#review">리뷰 {s.reviewCount}</a> · </>}
+            {s.reviewCount > 0 && <><i className="star">★</i> {rating(s.ratingAvg)} <a href="#review">리뷰 {s.reviewCount}</a> · </>}
             상품 코드 {p.productCode}{p.styleNo && <> · 품번 {p.styleNo}</>}
           </div>
           <div className="pd-price">
@@ -165,7 +165,7 @@ export default function ProductDetail() {
 
       <section className={'pd-sec' + (loading ? ' loading' : '')} id="review"><h3>리뷰 <small>{rs.total}개</small></h3>
         <div className="rv-sum">
-          <div><b>★ {rating(s.ratingAvg)}</b><span>{s.reviewCount}개 리뷰</span></div>
+          <div><b><i className="star">★</i> {rating(s.ratingAvg)}</b><span>{s.reviewCount}개 리뷰</span></div>
           {fitTotal > 0 && <div className="fit">
             {[['작아요', s.sizeSmallCount], ['정사이즈', s.sizeTrueCount], ['커요', s.sizeLargeCount]].map(([label, n]) => (
               <div key={label}><span>{label}</span><i><em style={{ width: pct(n) + '%' }}></em></i><b>{pct(n)}%</b></div>
