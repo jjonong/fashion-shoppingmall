@@ -5,7 +5,7 @@ import { useApp } from '../AppContext.jsx'
 import logo from '../assets/logo.svg'
 
 export default function Header() {
-  const { member, setMember } = useApp()
+  const { member, setMember, cartCount, setCartCount } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const [q, setQ] = useState('')
@@ -18,6 +18,7 @@ export default function Header() {
   const logout = async () => {
     await api('/logout', { method: 'POST' })
     setMember(null)
+    setCartCount(0)
     navigate('/')
   }
 
@@ -39,7 +40,7 @@ export default function Header() {
           <span className="hd-me hd-pc"><b>{member.nickname}</b>님 <small>{member.gradeCode}</small></span>
           <button type="button" className="lnk-btn" onClick={logout}>로그아웃</button>
         </>}
-        <Link to="/mypage/orders">MY</Link><Link className="hd-pc" to="/mypage/benefit">찜</Link><Link to="/cart">장바구니</Link>
+        <Link to="/mypage/orders">MY</Link><Link className="hd-pc" to="/mypage/benefit">찜</Link><Link to="/cart" className="hd-cart">장바구니{cartCount > 0 && <b className="cnt">{cartCount}</b>}</Link>
       </div>
     </div></header>
   )

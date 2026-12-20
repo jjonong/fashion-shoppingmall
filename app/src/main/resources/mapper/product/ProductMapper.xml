@@ -135,7 +135,7 @@
 
   <!-- 판매 중(옵션 ACTIVE)이고 재고가 있어야 고를 수 있음 -->
   <select id="findOptionCells" resultType="OptionCell">
-    SELECT o.option_no, o.color_no, o.size_no, COALESCE(st.stock_qty, 0) AS stock_qty,
+    SELECT o.option_no, o.color_no, o.size_no, o.extra_price, COALESCE(st.stock_qty, 0) AS stock_qty,
            (o.status = 'ACTIVE' AND COALESCE(st.stock_qty, 0) &gt; 0) AS on_sale
       FROM product_option o
       LEFT JOIN product_option_stock st ON st.product_code = o.product_code AND st.option_no = o.option_no

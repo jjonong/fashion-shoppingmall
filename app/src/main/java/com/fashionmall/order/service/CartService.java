@@ -70,6 +70,7 @@ public class CartService {
 			byBrand.computeIfAbsent(l.getBrandId(), k -> new ArrayList<>()).add(l);
 		}
 		List<CartGroup> groups = new ArrayList<>();
+		long listAmount = 0;
 		long productAmount = 0;
 		long shippingFee = 0;
 		int selectedCount = 0;
@@ -78,14 +79,15 @@ public class CartService {
 			BrandShippingPolicy policy = brandMapper.findShippingPolicy(first.getBrandId());
 			long amount = ls.stream().filter(CartLine::isSelected).mapToLong(CartLine::getLineAmount).sum();
 			long fee = ShippingFees.baseFee(policy, amount);
-			groups.add(new CartGroup(first.getBrandId(), first.getBrandNameEn(), ls, amount, fee,
+			groups.add(new CartGroup(first.getBrandId(), first.getBrandNameEn(), first.getBrandNameKo(), ls, amount, fee,
 					policy == null ? 0 : policy.getBaseShippingFee(), policy == null ? null : policy.getFreeShippingMinAmount(),
 					ShippingFees.freeShippingLeft(policy, amount)));
+			listAmount += ls.stream().filter(CartLine::isSelected).mapToLong(CartLine::getListAmount).sum();
 			productAmount += amount;
 			shippingFee += fee;
 			selectedCount += (int) ls.stream().filter(CartLine::isSelected).count();
 		}
-		return new CartView(groups, lines.size(), selectedCount, productAmount, shippingFee, productAmount + shippingFee);
+		return new CartView(groups, lines.size(), selectedCount, listAmount, productAmount, shippingFee, productAmount + shippingFee);
 	}
 
 	/** 헤더의 장바구니 수 */

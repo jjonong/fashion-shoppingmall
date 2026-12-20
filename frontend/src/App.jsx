@@ -8,6 +8,7 @@ import ProductDetail from './pages/ProductDetail.jsx'
 import Login from './pages/Login.jsx'
 import JoinIdentity from './pages/JoinIdentity.jsx'
 import JoinForm from './pages/JoinForm.jsx'
+import Cart from './pages/Cart.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -31,8 +32,9 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/join" element={<JoinIdentity />} />
           <Route path="/join/form" element={<JoinForm />} />
+          <Route path="/cart" element={<Cart />} />
           {/* 아직 만들지 않은 화면: 안내 + 화면 시안 링크 */}
-          {['/cart', '/order', '/search', '/brands', '/brands/*', '/mypage', '/mypage/*', '/partner', '/partner/*'].map((p) => (
+          {['/order', '/search', '/brands', '/brands/*', '/mypage', '/mypage/*', '/partner', '/partner/*'].map((p) => (
             <Route key={p} path={p} element={<ComingSoon />} />
           ))}
           <Route path="*" element={<NotFound />} />

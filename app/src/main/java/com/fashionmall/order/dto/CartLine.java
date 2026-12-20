@@ -18,6 +18,7 @@ public class CartLine {
 	private String productName;
 	private String brandId;
 	private String brandNameEn;
+	private String brandNameKo;
 	private int colorNo;
 	private int sizeNo;
 	private String brandColorName;
@@ -28,6 +29,7 @@ public class CartLine {
 	private int stockQty;
 	private boolean productOnSale; // 상품 노출·판매 중 + 브랜드 운영 중
 	private boolean optionActive; // 옵션 판매 중
+	private int optionCount; // 이 상품의 판매 중 옵션 수 (1개뿐이면 옵션 변경 없음)
 
 	// ---- 서비스가 채움
 	private String imageUrl;
@@ -72,6 +74,8 @@ public class CartLine {
 	public void setBrandId(String brandId) { this.brandId = brandId; }
 	public String getBrandNameEn() { return brandNameEn; }
 	public void setBrandNameEn(String brandNameEn) { this.brandNameEn = brandNameEn; }
+	public String getBrandNameKo() { return brandNameKo; }
+	public void setBrandNameKo(String brandNameKo) { this.brandNameKo = brandNameKo; }
 	public int getColorNo() { return colorNo; }
 	public void setColorNo(int colorNo) { this.colorNo = colorNo; }
 	public int getSizeNo() { return sizeNo; }
@@ -92,6 +96,8 @@ public class CartLine {
 	public void setProductOnSale(boolean productOnSale) { this.productOnSale = productOnSale; }
 	public boolean isOptionActive() { return optionActive; }
 	public void setOptionActive(boolean optionActive) { this.optionActive = optionActive; }
+	public int getOptionCount() { return optionCount; }
+	public void setOptionCount(int optionCount) { this.optionCount = optionCount; }
 	public String getImageUrl() { return imageUrl; }
 	public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 	public Status getStatus() { return status; }

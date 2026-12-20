@@ -151,3 +151,22 @@ img{max-width:100%}
   .home h1{font-size:28px}
   .ft{margin-top:64px;padding:24px 0 32px}
 }
+
+/* 장바구니: 태블릿부터 합계 상자를 아래로, 모바일은 한 줄을 두 줄로(사진·이름 / 수량·금액) */
+@media (max-width:1024px){
+  .cart .two-col{grid-template-columns:1fr;gap:24px}
+  .cart .sum-box{position:static}
+}
+@media (max-width:768px){
+  .cart .row{flex-wrap:wrap;gap:10px 12px;align-items:flex-start}
+  .cart .row .thumb{width:72px}
+  .cart .row .row-tx{flex:1 1 0;min-width:0}
+  .cart .row .x{position:absolute;top:10px;right:0}
+  .cart .row .row-tx{padding-right:24px}
+  .cart .row .qty-box{margin-left:100px}
+  .cart .row .row-pr{margin-left:auto;width:auto}
+  .cart-bar{flex-wrap:wrap}
+  .cart-acts{gap:12px;font-size:12px}
+  .bgrp-f{font-size:12px}
+  .cart-msg{flex-wrap:wrap}
+}

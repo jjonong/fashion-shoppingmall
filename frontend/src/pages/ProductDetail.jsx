@@ -2,21 +2,29 @@ import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, rating, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import QtyBox from '../components/QtyBox.jsx'
 import NotFound from './NotFound.jsx'
 
 /**
  * 상품 상세. 갤러리·컬러·사이즈 선택은 화면 안에서 바로 바뀌고(서버에 다시 묻지 않음),
+ * 컬러를 고른 뒤 사이즈를 누를 때마다 고른 옵션 줄이 생겨 줄마다 수량을 정하고 한 번에 장바구니에 담음,
  * 리뷰 거르기(포토 리뷰·나와 비슷한 체형)는 주소 ?photo=Y&similar=Y로 서버가 SQL로 거름.
  */
 /** 한 번에 담을 수 있는 최대 수량 (재고가 더 적으면 재고까지) */
 const MAX_QTY = 10
+
+/** 옵션이 하나뿐(FREE 등)이고 살 수 있으면 처음부터 그 줄을 골라 둠: 바로 담을 수 있게 */
+function firstLines(data) {
+  const onSale = data.cells.filter((c) => c.onSale)
+  return data.cells.length === 1 && onSale.length === 1 ? [{ optionNo: onSale[0].optionNo, qty: 1 }] : []
+}
 
 export default function ProductDetail() {
   const { productCode } = useParams()
   const [params] = useSearchParams()
   const photo = params.get('photo') === 'Y'
   const similar = params.get('similar') === 'Y'
-  const { member, setCredits } = useApp()
+  const { member, setCredits, setCartCount } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const [v, setV] = useState(null)
@@ -24,7 +32,9 @@ export default function ProductDetail() {
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
-  const [pick, setPick] = useState({ code: null, gallery: 0, colorNo: 0, sizeNo: 0, qty: 1 })
+  // 고른 것: 갤러리 사진, 보고 있는 컬러, 고른 옵션 줄들 [{ optionNo, qty }]
+  const [pick, setPick] = useState({ code: null, gallery: 0, colorNo: 0, lines: [] })
+  const [cartMsg, setCartMsg] = useState(null) // 담기 결과 { ok, text }
   useTitle(v?.product.productName)
 
   useEffect(() => {
@@ -38,12 +48,13 @@ export default function ProductDetail() {
         setNotFound(false)
         // 다른 상품으로 왔을 때만 처음 고른 컬러·사이즈로 (리뷰만 거를 때는 고른 것을 그대로)
         setPick((old) => old.code === productCode ? old
-          : { code: productCode, gallery: 0, colorNo: r.data.selectedColorNo, sizeNo: r.data.selectedSizeNo, qty: 1 })
+          : { code: productCode, gallery: 0, colorNo: r.data.selectedColorNo, lines: firstLines(r.data) })
       })
       .catch((e) => alive && (e.status === 404 ? setNotFound(true) : setError(e.message)))
       .finally(() => alive && setLoading(false))
     return () => { alive = false }
   }, [productCode, photo, similar, setCredits])
+  useEffect(() => setCartMsg(null), [productCode])
 
   if (notFound) return <NotFound message="판매하지 않는 상품입니다." />
   if (error) return <div className="wrap"><div className="msg err home-msg">{error}</div></div>
@@ -53,25 +64,52 @@ export default function ProductDetail() {
   const s = v.stat
   const rs = v.reviews
   const cellOf = (colorNo, sizeNo) => v.cells.find((c) => c.colorNo === colorNo && c.sizeNo === sizeNo)
-  const cell = cellOf(pick.colorNo, pick.sizeNo)
   const color = v.colors.find((c) => c.colorNo === pick.colorNo)
-  const size = v.sizes.find((z) => z.sizeNo === pick.sizeNo)
-  const canBuy = cell?.onSale
-  const unitPrice = p.salePrice
-  // 한 번에 담을 수 있는 수량: 10개와 그 옵션 재고 중 작은 수 (품절이면 1, 버튼은 막힘). 서버도 주문 때 재고를 다시 확인
-  const maxQtyOf = (colorNo, sizeNo) => {
-    const c = cellOf(colorNo, sizeNo)
-    return c?.onSale ? Math.min(MAX_QTY, c.stockQty) : 1
+  const cellByNo = (optionNo) => v.cells.find((c) => c.optionNo === optionNo)
+  const colorName = (colorNo) => v.colors.find((c) => c.colorNo === colorNo)?.brandColorName
+  const sizeLabel = (sizeNo) => v.sizes.find((z) => z.sizeNo === sizeNo)?.sizeLabel
+  // 한 줄에 담을 수 있는 수량: 10개와 그 옵션 재고 중 작은 수. 서버도 담을 때·주문 때 재고를 다시 확인
+  const maxQtyOf = (c) => Math.min(MAX_QTY, c.stockQty)
+  const unitOf = (c) => p.salePrice + (c.extraPrice || 0)
+  const set = (patch) => setPick({ ...pick, ...patch })
+  // 사이즈를 누르면 (보고 있는 컬러 × 그 사이즈) 옵션 줄이 생김. 품절이면 아무것도, 이미 고른 옵션이면 안내만
+  const addLine = (sizeNo) => {
+    const c = cellOf(pick.colorNo, sizeNo)
+    if (!c?.onSale) return
+    setCartMsg(null)
+    if (pick.lines.some((l) => l.optionNo === c.optionNo)) {
+      setCartMsg({ ok: false, text: '이미 고른 옵션입니다. 아래에서 수량을 바꿔 주세요.' })
+      return
+    }
+    set({ lines: [...pick.lines, { optionNo: c.optionNo, qty: 1 }] })
   }
-  const maxQty = maxQtyOf(pick.colorNo, pick.sizeNo)
-  // 컬러·사이즈를 바꾸면 수량도 새 옵션의 재고에 맞춤
-  const set = (patch) => {
-    const next = { ...pick, ...patch }
-    setPick({ ...next, qty: Math.max(1, Math.min(next.qty, maxQtyOf(next.colorNo, next.sizeNo))) })
+  const setLineQty = (optionNo, qty) => set({ lines: pick.lines.map((l) => l.optionNo === optionNo ? { ...l, qty } : l) })
+  const removeLine = (optionNo) => set({ lines: pick.lines.filter((l) => l.optionNo !== optionNo) })
+  const total = pick.lines.reduce((sum, l) => sum + unitOf(cellByNo(l.optionNo)) * l.qty, 0)
+  const totalQty = pick.lines.reduce((sum, l) => sum + l.qty, 0)
+
+  // 장바구니 담기: 고른 줄을 한 번에 (하나라도 안 되면 하나도 안 담김). 로그인 전이면 로그인 → 이 상품으로
+  const addToCart = async () => {
+    if (!member) return toLogin()
+    if (pick.lines.length === 0) return setCartMsg({ ok: false, text: '컬러와 사이즈를 골라 주세요.' })
+    if (pressing) return
+    setPressing('cart')
+    setCartMsg(null)
+    try {
+      const r = await api('/cart', { method: 'POST', body: { lines: pick.lines.map((l) => ({ productCode: p.productCode, optionNo: l.optionNo, quantity: l.qty })) } })
+      setCartCount(r.cartCount)
+      setCartMsg({ ok: true, text: '장바구니에 담았습니다.' })
+      set({ lines: firstLines(v) })
+    } catch (e) {
+      if (e.status === 401) toLogin()
+      else setCartMsg({ ok: false, text: e.message })
+    } finally {
+      setPressing(null)
+    }
   }
-  const typeQty = (e) => {
-    const n = Math.floor(Number(e.target.value)) || 1
-    setPick({ ...pick, qty: Math.max(1, Math.min(n, maxQty)) })
+  const buyNow = () => {
+    if (pick.lines.length === 0) return setCartMsg({ ok: false, text: '컬러와 사이즈를 골라 주세요.' })
+    navigate('/order')
   }
   const fitTotal = s.sizeSmallCount + s.sizeTrueCount + s.sizeLargeCount
   const pct = (n) => Math.round((n * 100) / fitTotal)
@@ -142,27 +180,33 @@ export default function ProductDetail() {
             </div>
             <div className="opt"><div className="opt-h">사이즈 <a className="lnk" href="#size">사이즈 정보</a></div>
               <div className="sizes">{v.sizes.map((z) => {
-                const soldOut = !cellOf(pick.colorNo, z.sizeNo)?.onSale // 고른 컬러에서 품절이면 줄을 그음
-                return <label key={z.sizeNo} className={[z.sizeNo === pick.sizeNo && 'on', soldOut && 'x'].filter(Boolean).join(' ') || undefined} onClick={() => set({ sizeNo: z.sizeNo })}>{z.sizeLabel}</label>
+                const soldOut = !cellOf(pick.colorNo, z.sizeNo)?.onSale // 보고 있는 컬러에서 품절이면 줄을 긋고 고를 수 없음
+                const chosen = pick.lines.some((l) => l.optionNo === cellOf(pick.colorNo, z.sizeNo)?.optionNo)
+                return <label key={z.sizeNo} className={[chosen && 'on', soldOut && 'x'].filter(Boolean).join(' ') || undefined} onClick={() => addLine(z.sizeNo)}>{z.sizeLabel}</label>
               })}</div>
             </div>
-            <div className="sel">
-              <span>{color?.brandColorName} / {size?.sizeLabel}<small className="stk"> · {canBuy ? `재고 ${cell.stockQty}개` : '품절'}</small></span>
-              {/* 수량: − / ＋ 버튼을 늘 보이게 (브라우저 기본 화살표는 칸을 눌러야 보임) */}
-              <div className="qty-box">
-                <button type="button" onClick={() => setPick({ ...pick, qty: pick.qty - 1 })} disabled={pick.qty <= 1} aria-label="수량 줄이기">−</button>
-                <input type="text" inputMode="numeric" value={pick.qty} onChange={typeQty} aria-label="수량" />
-                <button type="button" onClick={() => setPick({ ...pick, qty: pick.qty + 1 })} disabled={pick.qty >= maxQty} aria-label="수량 늘리기">+</button>
-              </div>
-              <b>{won(unitPrice * pick.qty)}원</b>
-            </div>
-            <div className="tot">총 상품 금액 <b>{won(unitPrice * pick.qty)}</b>원</div>
-            {/* 찜: 로그인 전이면 로그인 화면으로. 장바구니·바로 구매는 준비 중 화면으로 */}
+            {/* 고른 옵션 줄: 줄마다 수량·삭제 */}
+            {pick.lines.length > 0 && <div className="sels">{pick.lines.map((l) => {
+              const c = cellByNo(l.optionNo)
+              return (
+                <div className="sel" key={l.optionNo}>
+                  <span>{colorName(c.colorNo)} / {sizeLabel(c.sizeNo)}<small className="stk"> · 재고 {c.stockQty}개</small>
+                    {c.extraPrice > 0 && <small className="stk"> · +{won(c.extraPrice)}원</small>}</span>
+                  <QtyBox value={l.qty} max={maxQtyOf(c)} onChange={(n) => setLineQty(l.optionNo, n)} />
+                  <b>{won(unitOf(c) * l.qty)}원</b>
+                  {v.cells.length > 1 && <button type="button" className="x" onClick={() => removeLine(l.optionNo)} aria-label="고른 옵션 빼기">×</button>}
+                </div>
+              )
+            })}</div>}
+            <div className="tot">총 상품 금액{totalQty > 0 && <small> ({totalQty}개)</small>} <b>{won(total)}</b>원</div>
+            {/* 찜·장바구니: 로그인 전이면 로그인 화면으로. 바로 구매는 주문서를 만들 때까지 준비 중 화면으로 */}
             <div className="btns"><button type="button" className={'like btn-like' + (v.liked ? ' on' : '')} onClick={toggleLike} disabled={pressing === 'like'}
               aria-pressed={v.liked} title={member ? (v.liked ? '찜 해제' : '찜하기') : '로그인하고 찜하기'}><i></i><span>{s.likeCount}</span></button>
-              <button type="button" className="btn" disabled={!canBuy} onClick={() => navigate('/cart')}>장바구니</button>
-              <button type="button" className="btn blk" disabled={!canBuy} onClick={() => navigate('/order')}>바로 구매</button>
+              <button type="button" className="btn" onClick={addToCart} disabled={pressing === 'cart'}>장바구니</button>
+              <button type="button" className="btn blk" onClick={buyNow}>바로 구매</button>
             </div>
+            {cartMsg && <div className={'cart-msg' + (cartMsg.ok ? ' ok' : ' err')} role="status">{cartMsg.text}
+              {cartMsg.ok && <Link to="/cart">장바구니 보기 ›</Link>}</div>}
           </>}
         </div>
       </div>

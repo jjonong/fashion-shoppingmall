@@ -40,3 +40,5 @@
 .btn-like.on i{color:var(--point)}
 .helpful.on{border-color:var(--point);color:var(--point-ink)}
 .like.on-img.on{color:var(--point);text-shadow:0 0 2px #0004}
+.hd-cart .cnt{background:var(--point)}
+.bgrp-f .free-left{color:var(--point-ink)}

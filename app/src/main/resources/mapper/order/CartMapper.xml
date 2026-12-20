@@ -4,10 +4,11 @@
 
   <!-- 상품·옵션의 지금 값. 상품 판매 중 = 상품 목록 노출 조건과 같음(검수 승인 + 판매 중 + 판매 시작일시 지남 + 브랜드 운영 중) -->
   <sql id="optionColumns">
-    p.product_name, p.brand_id, b.brand_name_en, o.color_no, o.size_no, pc.brand_color_name, ps.size_label,
+    p.product_name, p.brand_id, b.brand_name_en, b.brand_name_ko, o.color_no, o.size_no, pc.brand_color_name, ps.size_label,
     p.list_price, p.sale_price, o.extra_price, COALESCE(st.stock_qty, 0) AS stock_qty,
     (p.inspect_status = 'APPROVED' AND p.status = 'ACTIVE' AND p.sale_started_at &lt;= #{now} AND b.status = 'ACTIVE') AS product_on_sale,
-    (o.status = 'ACTIVE') AS option_active
+    (o.status = 'ACTIVE') AS option_active,
+    (SELECT COUNT(*) FROM product_option x WHERE x.product_code = o.product_code AND x.status = 'ACTIVE') AS option_count
   </sql>
   <sql id="optionJoins">
       JOIN product p ON p.product_code = o.product_code
