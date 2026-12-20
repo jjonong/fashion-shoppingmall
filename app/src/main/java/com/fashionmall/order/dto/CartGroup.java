@@ -11,6 +11,6 @@ import java.util.List;
  * @param freeShippingMinAmount 무료 배송 기준 금액 (없으면 null)
  * @param freeShippingLeft    무료 배송까지 남은 금액 (배송비가 붙을 때만, 아니면 0)
  */
-public record CartGroup(String brandId, String brandNameEn, List<CartLine> lines, long productAmount, long shippingFee,
+public record CartGroup(String brandId, String brandNameEn, String brandNameKo, List<CartLine> lines, long productAmount, long shippingFee,
 		long baseShippingFee, Long freeShippingMinAmount, long freeShippingLeft) {
 }

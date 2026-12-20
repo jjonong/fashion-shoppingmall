@@ -9,7 +9,7 @@ function safeRedirect(r) {
 }
 
 export default function Login() {
-  const { setMember } = useApp()
+  const { setMember, setCartCount } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const [params] = useSearchParams()
@@ -26,6 +26,7 @@ export default function Login() {
     try {
       const r = await api('/login', { method: 'POST', body: { memberId, password } })
       setMember(r.member)
+      setCartCount(r.cartCount)
       navigate(safeRedirect(params.get('redirect')), { replace: true })
     } catch (err) {
       setError(err.message)

@@ -177,3 +177,39 @@ button.like:disabled{cursor:wait}
 button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-height:1}
 .like.on-img i{width:auto}
 .like.on-img.on i::before{content:'♥'}
+
+/* 머리말 장바구니 수 */
+.hd-cart{display:inline-flex;align-items:center;gap:4px}
+.hd-cart .cnt{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#111;color:#fff;font-size:11px;line-height:18px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* 상품 상세: 고른 옵션 줄들 */
+.sels{margin-top:18px}
+.sels .sel{margin-top:0}
+.sels .sel + .sel{margin-top:6px}
+.sel .x{background:none;border:0;font-size:20px;line-height:1;color:#aaa;cursor:pointer;padding:0 2px}
+.sel .x:hover{color:#111}
+.tot small{font-size:13px;color:#888}
+.cart-msg{margin-top:12px;padding:12px 14px;font-size:13px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cart-msg.ok{background:#f6f6f6}
+.cart-msg.err{border:1px solid #c00;color:#c00}
+.cart-msg a{font-weight:700;white-space:nowrap}
+
+/* 장바구니 */
+.cart-bar label[for]:not(.ck){cursor:pointer}
+.cart-acts{margin-left:auto;display:flex;gap:16px;color:#555}
+.lnk-btn:disabled{color:#bbb;cursor:not-allowed;text-decoration:none}
+.cart .thumb .im{background:#eee}
+.cart .row .qty-box{margin:0}
+.qty-box.ph{border:0;width:110px;visibility:hidden}
+.row.off .thumb,.row.off .row-tx>a,.row.off .opt-tx,.row.off .row-pr{opacity:.45}
+.row-st-tx{font-size:12px;font-weight:700;margin-top:4px;color:#c00}
+.row .x{background:none;border:0;cursor:pointer}
+.row-pr b{font-variant-numeric:tabular-nums}
+.bgrp-f .free-left{margin-top:4px;font-size:12px}
+.cart-note{margin-top:16px}
+.cart-empty{border-top:1px solid #111;padding:100px 0;text-align:center}
+.cart-empty p{color:#666;margin-bottom:24px}
+.cart-empty .btn{padding:14px 40px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.optbox select{border:1px solid #ccc;padding:4px 6px;font:inherit;font-size:12px;background:#fff}
+.optbox .btn.sm{margin-top:0}

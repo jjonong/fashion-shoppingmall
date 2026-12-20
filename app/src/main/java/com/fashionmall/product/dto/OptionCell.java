@@ -7,6 +7,7 @@ public class OptionCell {
 	private int colorNo;
 	private int sizeNo;
 	private int stockQty; // 판매 가능 재고
+	private long extraPrice; // 옵션 추가 금액 (판매가에 더함)
 	private boolean onSale; // 옵션 판매중(ACTIVE)이고 재고가 있음
 
 	public int getOptionNo() {
@@ -31,6 +32,14 @@ public class OptionCell {
 
 	public void setSizeNo(int sizeNo) {
 		this.sizeNo = sizeNo;
+	}
+
+	public long getExtraPrice() {
+		return extraPrice;
+	}
+
+	public void setExtraPrice(long extraPrice) {
+		this.extraPrice = extraPrice;
 	}
 
 	public int getStockQty() {

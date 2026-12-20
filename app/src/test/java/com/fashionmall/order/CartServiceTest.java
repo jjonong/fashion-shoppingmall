@@ -59,6 +59,8 @@ class CartServiceTest {
 		// 아뜰리에 눈은 5만 원 이상 무료 배송
 		assertThat(v.shippingFee()).isZero();
 		assertThat(v.payAmount()).isEqualTo(398000);
+		assertThat(v.listAmount()).isEqualTo(l.getListAmount()).isGreaterThanOrEqualTo(v.productAmount());
+		assertThat(v.groups().get(0).brandNameKo()).isNotBlank();
 		assertThat(cart.count("minseo22")).isEqualTo(1);
 	}
 
