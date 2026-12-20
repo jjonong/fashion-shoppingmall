@@ -39,3 +39,4 @@
 /* 찜한 하트·누른 도움돼요 */
 .btn-like.on i{color:var(--point)}
 .helpful.on{border-color:var(--point);color:var(--point-ink)}
+.like.on-img.on{color:var(--point);text-shadow:0 0 2px #0004}

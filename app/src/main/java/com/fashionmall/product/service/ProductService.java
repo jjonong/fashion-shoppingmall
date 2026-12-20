@@ -115,16 +115,37 @@ public class ProductService {
 		return p.getListPrice() == 0 ? 0 : (int) Math.round((p.getListPrice() - p.getSalePrice()) * 100.0 / p.getListPrice());
 	}
 
+	/** 보는 회원이 찜한 카드 표시 (한 쪽의 상품 코드로 한 번에 조회) */
+	private List<ProductCard> withLiked(List<ProductCard> cards, String memberId) {
+		if (memberId == null || cards.isEmpty()) {
+			return cards;
+		}
+		java.util.Set<String> liked = new java.util.HashSet<>(
+				likeMapper.findLikedCodes(memberId, cards.stream().map(ProductCard::getProductCode).toList()));
+		cards.forEach(c -> c.setLiked(liked.contains(c.getProductCode())));
+		return cards;
+	}
+
 	/** 신상품: 판매 시작일시 최신 순 n개 */
 	public List<ProductCard> newArrivals(int n) {
+		return newArrivals(n, null);
+	}
+
+	/** @param memberId 보는 회원 (찜 표시, 비회원이면 null) */
+	public List<ProductCard> newArrivals(int n, String memberId) {
 		ProductSearch c = new ProductSearch();
 		c.setSize(n);
-		return withPhotos(productMapper.searchProducts(c, LocalDateTime.now(clock)));
+		return withLiked(withPhotos(productMapper.searchProducts(c, LocalDateTime.now(clock))), memberId);
 	}
 
 	// ---------------------------------------------------------------- 상품 목록
 
 	public ProductListPage list(ProductSearch cond) {
+		return list(cond, null);
+	}
+
+	/** @param memberId 보는 회원 (찜 표시, 비회원이면 null) */
+	public ProductListPage list(ProductSearch cond, String memberId) {
 		CategoryTree tree = categoryTree();
 		ProductCategory selected = tree.get(cond.getCategory());
 		if (selected == null) {
@@ -142,7 +163,7 @@ public class ProductService {
 		ProductListPage page = new ProductListPage();
 		page.setCond(cond);
 		page.setTotal(total);
-		page.setItems(withPhotos(productMapper.searchProducts(cond, now)));
+		page.setItems(withLiked(withPhotos(productMapper.searchProducts(cond, now)), memberId));
 		page.setPath(selected == null ? List.of() : tree.path(selected.getCategoryCode()));
 		page.setTitle(selected == null ? ("Y".equals(cond.getExclusive()) ? "단독 상품" : "전체 상품") : selected.getCategoryName());
 

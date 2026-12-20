@@ -26,4 +26,10 @@
     SELECT like_count FROM product_stat WHERE product_code = #{productCode}
   </select>
 
+  <select id="findLikedCodes" resultType="string">
+    SELECT product_code FROM product_like
+     WHERE member_id = #{memberId}
+       AND product_code IN <foreach collection="productCodes" item="c" open="(" separator="," close=")">#{c}</foreach>
+  </select>
+
 </mapper>

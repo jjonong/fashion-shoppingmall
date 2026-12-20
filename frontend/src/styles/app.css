@@ -172,3 +172,8 @@ button.like:disabled{cursor:wait}
 .rv-f .helpful{min-width:112px;justify-content:center}
 .helpful.on i::before{filter:none}
 .helpful.mine{color:#999}
+
+/* 상품 카드 사진 위 찜 하트 (흰 하트 + 그림자, 찜하면 채움) */
+button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-height:1}
+.like.on-img i{width:auto}
+.like.on-img.on i::before{content:'♥'}

@@ -1,5 +1,7 @@
 package com.fashionmall.product.mapper;
 
+import java.util.List;
+
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -21,4 +23,7 @@ public interface ProductLikeMapper {
 			@Param("memberId") String memberId);
 
 	int findLikeCount(String productCode);
+
+	/** 목록 한 쪽의 상품 중 이 회원이 찜한 상품 코드 */
+	List<String> findLikedCodes(@Param("memberId") String memberId, @Param("productCodes") List<String> productCodes);
 }
