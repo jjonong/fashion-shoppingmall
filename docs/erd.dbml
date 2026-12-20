@@ -1201,7 +1201,7 @@ Table cart_item [note: '[장바구니 상품] 회원이 담은 옵션. 같은 �
   member_id varchar(20) [not null, note: '[회원 아이디] 장바구니 주인 회원']
   product_code varchar(20) [not null, note: '[상품 코드] 담은 상품']
   option_no smallint [not null, note: '[옵션 번호] 담은 옵션 (컬러 × 사이즈)']
-  quantity smallint [not null, default: 1, note: '[수량] CHECK (quantity >= 1). 재고 초과는 주문 시 확인(앱)']
+  quantity smallint [not null, default: 1, note: '[수량] CHECK (quantity >= 1). 담을 때 옵션마다 10개와 재고 중 작은 수까지(앱, 상품 상세와 같음), 재고는 차감하지 않고 주문(결제 요청) 때 다시 확인. 장바구니는 최대 100줄(앱)']
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 장바구니에 담은 일시']
