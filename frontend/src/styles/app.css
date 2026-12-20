@@ -163,6 +163,11 @@ button.like{font:inherit;color:inherit;background:#fff;cursor:pointer}
 button.like:disabled{cursor:wait}
 .btn-like.on{background:#111;color:#fff}
 .btn-like.on i::before{content:'♥'}
-.helpful.on{font-weight:700;border-color:#111}
+.helpful.on{border-color:#111}
+/* 누르면 숫자가 바뀌어도 상자 크기가 그대로: 숫자 폭을 같게(Pretendard 숫자는 글자마다 폭이 다름), 세 자리까지 들어가는 최소 폭, 누른 상태에 굵게 하지 않음 */
+.like span{font-variant-numeric:tabular-nums}
+.like i{display:inline-block;width:18px;text-align:center}
+.btn-like{min-width:88px;justify-content:center}
+.rv-f .helpful{min-width:112px;justify-content:center}
 .helpful.on i::before{filter:none}
 .helpful.mine{color:#999}
