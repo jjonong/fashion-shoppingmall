@@ -149,7 +149,8 @@ export default function ProductDetail() {
             <tr><th>사이즈</th>{v.measureItems.map((i) => <th key={i.measureItemCode}>{i.measureItemName}</th>)}</tr>
             {v.sizeRows.map((r) => <tr key={r.label}><th>{r.label}</th>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}
           </tbody></table></div>
-          <details className="acc measure"><summary>측정 방법</summary><dl>{v.measureItems.map((i) => <Fragment key={i.measureItemCode}><dt>{i.measureItemName}</dt><dd>{i.measureGuide}</dd></Fragment>)}</dl></details>
+          {/* 측정 방법: 접지 않고 표 아래 별첨처럼 */}
+          <ul className="measure-note">{v.measureItems.map((i) => <li key={i.measureItemCode}>* {i.measureItemName}: {i.measureGuide}</li>)}</ul>
         </section>
       )}
 
