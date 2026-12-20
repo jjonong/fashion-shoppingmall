@@ -5,6 +5,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.fashionmall.community.domain.ProductReview;
 import com.fashionmall.community.domain.ProductReviewImage;
 import com.fashionmall.community.domain.ProductReviewReply;
 import com.fashionmall.community.dto.ReviewSection;
@@ -31,4 +32,23 @@ public interface ReviewMapper {
 	List<ProductReviewImage> findImages(String productCode);
 
 	List<ProductReviewReply> findReplies(String productCode);
+
+	// ---------------------------------------------------------------- 도움돼요
+
+	/** 상품의 게시 리뷰 키(주문 번호·주문 상세 번호)와 작성 회원 */
+	List<ProductReview> findReviewKeys(String productCode);
+
+	/** 이 회원이 도움돼요를 누른 이 상품의 리뷰 키 */
+	List<ProductReview> findHelpfulKeys(@Param("productCode") String productCode, @Param("memberId") String memberId);
+
+	/** 이미 눌렀으면 PK 충돌(DuplicateKeyException) */
+	void insertHelpful(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo, @Param("memberId") String memberId);
+
+	/** 지운 행 수 (0이면 누르지 않았던 것) */
+	int deleteHelpful(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo, @Param("memberId") String memberId);
+
+	/** 리뷰의 도움돼요 수 ±1 (원본인 도움돼요 행과 같은 트랜잭션) */
+	void addHelpfulCount(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo, @Param("delta") int delta);
+
+	int findHelpfulCount(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo);
 }

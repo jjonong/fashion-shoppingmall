@@ -68,4 +68,37 @@
      WHERE r.product_code = #{productCode} AND r.status = 'ACTIVE'
   </select>
 
+  <!-- ================================================================ 도움돼요 -->
+
+  <select id="findReviewKeys" resultType="ProductReview">
+    SELECT order_no, item_no, member_id FROM product_review
+     WHERE product_code = #{productCode} AND status = 'ACTIVE'
+  </select>
+
+  <select id="findHelpfulKeys" resultType="ProductReview">
+    SELECT h.order_no, h.item_no FROM product_review_helpful h
+      JOIN product_review r ON r.order_no = h.order_no AND r.item_no = h.item_no
+     WHERE r.product_code = #{productCode} AND h.member_id = #{memberId}
+  </select>
+
+  <insert id="insertHelpful">
+    INSERT INTO product_review_helpful (order_no, item_no, member_id, created_by, updated_by)
+    VALUES (#{orderNo}, #{itemNo}, #{memberId}, #{memberId}, #{memberId})
+  </insert>
+
+  <delete id="deleteHelpful">
+    DELETE FROM product_review_helpful WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND member_id = #{memberId}
+  </delete>
+
+  <!-- 도움돼요 수만 바꿈: 리뷰를 고친 것이 아니라 수정일시·수정자는 그대로 (브랜드 찜 수와 같은 방식) -->
+  <update id="addHelpfulCount">
+    UPDATE product_review
+       SET helpful_count = GREATEST(helpful_count + #{delta}, 0), updated_at = updated_at
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo}
+  </update>
+
+  <select id="findHelpfulCount" resultType="int">
+    SELECT helpful_count FROM product_review WHERE order_no = #{orderNo} AND item_no = #{itemNo}
+  </select>
+
 </mapper>

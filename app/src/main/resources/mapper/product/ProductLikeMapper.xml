@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.product.mapper.ProductLikeMapper">
+
+  <select id="existsLike" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM product_like WHERE member_id = #{memberId} AND product_code = #{productCode})
+  </select>
+
+  <insert id="insertLike">
+    INSERT INTO product_like (member_id, product_code, liked_price, created_by, updated_by)
+    VALUES (#{memberId}, #{productCode}, #{likedPrice}, #{memberId}, #{memberId})
+  </insert>
+
+  <delete id="deleteLike">
+    DELETE FROM product_like WHERE member_id = #{memberId} AND product_code = #{productCode}
+  </delete>
+
+  <!-- 상품 집계는 캐시만 담는 표라 수정자·수정일시도 바꿈(찜한 회원). 0 아래로는 내려가지 않게 -->
+  <update id="addLikeCount">
+    UPDATE product_stat
+       SET like_count = GREATEST(like_count + #{delta}, 0), updated_by = #{memberId}
+     WHERE product_code = #{productCode}
+  </update>
+
+  <select id="findLikeCount" resultType="int">
+    SELECT like_count FROM product_stat WHERE product_code = #{productCode}
+  </select>
+
+</mapper>

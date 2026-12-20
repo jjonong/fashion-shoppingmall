@@ -1,6 +1,7 @@
 package com.fashionmall.community;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,8 +10,10 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.community.dto.HelpfulResult;
 import com.fashionmall.community.dto.ReviewSection;
 import com.fashionmall.community.dto.ReviewView;
+import com.fashionmall.community.service.ReviewHelpfulException;
 import com.fashionmall.community.service.ReviewService;
 
 /**
@@ -72,5 +75,44 @@ class ReviewServiceTest {
 		ReviewSection s = reviewService.section("1000123", false, false, null);
 		assertThat(s.getTotal()).isEqualTo(10);
 		assertThat(s.getPhotoCount()).isEqualTo(5);
+	}
+
+	// ---------------------------------------------------------------- 도움돼요 (코트 리뷰: jiwoo01이 쓴 리뷰 1개, yuna95 리뷰는 도움돼요 2)
+
+	private ReviewView review(String viewer, String writer) {
+		return reviewService.section("1000123", false, false, viewer).getReviews().stream()
+				.filter(v -> v.getWriter().equals(writer.substring(0, 3) + "***")).findFirst().orElseThrow();
+	}
+
+	@Test
+	void 도움돼요를_누르면_수가_함께_바뀌고_두_번_눌러도_한_번() {
+		ReviewView yuna = review("jiwoo01", "yuna95");
+		assertThat(yuna.isMine()).isFalse();
+		assertThat(yuna.isHelpfulByMe()).isFalse();
+		assertThat(yuna.getReviewKey()).hasSize(20).doesNotContain(yuna.getReview().getOrderNo());
+		String key = yuna.getReviewKey();
+
+		assertThat(reviewService.setHelpful("jiwoo01", "1000123", key, true)).contains(new HelpfulResult(true, 3));
+		assertThat(reviewService.setHelpful("jiwoo01", "1000123", key, true)).contains(new HelpfulResult(true, 3));
+		assertThat(review("jiwoo01", "yuna95").isHelpfulByMe()).isTrue();
+		assertThat(review("jiwoo01", "yuna95").getReview().getHelpfulCount()).isEqualTo(3);
+		// 도움돼요 수만 바꿔서 리뷰 수정일시는 그대로
+		assertThat(jdbc.queryForObject("SELECT updated_at = '2026-11-08 20:00:00' OR updated_at < NOW() - INTERVAL 1 MINUTE FROM product_review WHERE order_no = ? AND item_no = 1",
+				Boolean.class, yuna.getReview().getOrderNo())).isTrue();
+
+		assertThat(reviewService.setHelpful("jiwoo01", "1000123", key, false)).contains(new HelpfulResult(false, 2));
+		assertThat(reviewService.setHelpful("jiwoo01", "1000123", key, false)).contains(new HelpfulResult(false, 2));
+		// 기초 데이터에서 이미 누른 회원은 누른 상태로 보임
+		assertThat(review("chaewon2", "yuna95").isHelpfulByMe()).isTrue();
+	}
+
+	@Test
+	void 내가_쓴_리뷰와_없는_리뷰에는_누를_수_없다() {
+		ReviewView mine = review("jiwoo01", "jiwoo01");
+		assertThat(mine.isMine()).isTrue();
+		assertThatThrownBy(() -> reviewService.setHelpful("jiwoo01", "1000123", mine.getReviewKey(), true))
+				.isInstanceOf(ReviewHelpfulException.class);
+		assertThat(reviewService.setHelpful("jiwoo01", "1000123", "0123456789abcdef0123", true)).isEmpty();
+		assertThat(reviewService.setHelpful("jiwoo01", "1000124", mine.getReviewKey(), true)).isEmpty(); // 다른 상품
 	}
 }

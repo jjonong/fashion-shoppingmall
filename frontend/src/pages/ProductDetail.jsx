@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, rating, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import NotFound from './NotFound.jsx'
@@ -18,7 +18,9 @@ export default function ProductDetail() {
   const similar = params.get('similar') === 'Y'
   const { member, setCredits } = useApp()
   const navigate = useNavigate()
+  const location = useLocation()
   const [v, setV] = useState(null)
+  const [pressing, setPressing] = useState(null) // 찜·도움돼요를 서버에 보내는 중인 버튼 (두 번 눌림 막기)
   const [notFound, setNotFound] = useState(false)
   const [error, setError] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -74,6 +76,32 @@ export default function ProductDetail() {
   const fitTotal = s.sizeSmallCount + s.sizeTrueCount + s.sizeLargeCount
   const pct = (n) => Math.round((n * 100) / fitTotal)
   const reviewLink = (ph, sim) => `?photo=${ph ? 'Y' : 'N'}&similar=${sim ? 'Y' : 'N'}`
+  // ---------------------------------------------------------------- 찜 · 도움돼요 (로그인 회원만)
+  const toLogin = () => navigate(`/login?redirect=${encodeURIComponent(location.pathname + location.search)}`)
+  const press = async (id, run) => {
+    if (!member) return toLogin()
+    if (pressing) return
+    setPressing(id)
+    try {
+      await run()
+    } catch (e) {
+      if (e.status === 401) toLogin()
+      else window.alert(e.message)
+    } finally {
+      setPressing(null)
+    }
+  }
+  // 누를 때마다 뒤집지 않고 원하는 상태(찜함/안 함)를 보냄: 서버가 이미 그 상태면 그대로 둠
+  const toggleLike = () => press('like', async () => {
+    const r = await api(`/products/${p.productCode}/like`, { method: 'POST', body: { liked: !v.liked } })
+    setV((old) => ({ ...old, liked: r.liked, stat: { ...old.stat, likeCount: r.likeCount } }))
+  })
+  const toggleHelpful = (rv) => press(rv.reviewKey, async () => {
+    const r = await api(`/products/${p.productCode}/reviews/${rv.reviewKey}/helpful`, { method: 'POST', body: { helpful: !rv.helpfulByMe } })
+    setV((old) => ({ ...old, reviews: { ...old.reviews, reviews: old.reviews.reviews.map((x) => x.reviewKey !== rv.reviewKey ? x
+      : { ...x, helpfulByMe: r.helpful, review: { ...x.review, helpfulCount: r.helpfulCount } }) } }))
+  })
+
   const goReview = (to) => {
     navigate(to, { preventScrollReset: true })
   }
@@ -129,8 +157,9 @@ export default function ProductDetail() {
               <b>{won(unitPrice * pick.qty)}원</b>
             </div>
             <div className="tot">총 상품 금액 <b>{won(unitPrice * pick.qty)}</b>원</div>
-            {/* 찜은 아직(고객 연결 기능 때): 찜 수만 보여 줌. 장바구니·바로 구매는 준비 중 화면으로 */}
-            <div className="btns"><span className="like btn-like" title={`찜 ${s.likeCount}`}><i></i><span>{s.likeCount}</span></span>
+            {/* 찜: 로그인 전이면 로그인 화면으로. 장바구니·바로 구매는 준비 중 화면으로 */}
+            <div className="btns"><button type="button" className={'like btn-like' + (v.liked ? ' on' : '')} onClick={toggleLike} disabled={pressing === 'like'}
+              aria-pressed={v.liked} title={member ? (v.liked ? '찜 해제' : '찜하기') : '로그인하고 찜하기'}><i></i><span>{s.likeCount}</span></button>
               <button type="button" className="btn" disabled={!canBuy} onClick={() => navigate('/cart')}>장바구니</button>
               <button type="button" className="btn blk" disabled={!canBuy} onClick={() => navigate('/order')}>바로 구매</button>
             </div>
@@ -209,7 +238,13 @@ export default function ProductDetail() {
               </div>
               {rv.imageUrls.length > 0 && <div className="rv-ph">{rv.imageUrls.map((u) => <div key={u} className="im" style={{ background: '#ddd' }}><img src={u} alt="리뷰 사진" loading="lazy" /></div>)}</div>}
               <p>{r.content}</p>
-              <div className="rv-f"><span className="like helpful" title="도움돼요"><i></i><span>{r.helpfulCount}</span></span></div>
+              <div className="rv-f">
+                {/* 내가 쓴 리뷰는 누를 수 없음(숫자만) */}
+                {rv.mine
+                  ? <span className="like helpful mine" title="내가 쓴 리뷰"><i></i><span>{r.helpfulCount}</span></span>
+                  : <button type="button" className={'like helpful' + (rv.helpfulByMe ? ' on' : '')} onClick={() => toggleHelpful(rv)} disabled={pressing === rv.reviewKey}
+                    aria-pressed={rv.helpfulByMe} title={member ? '' : '로그인하고 도움돼요 누르기'}><i></i><span>{r.helpfulCount}</span></button>}
+              </div>
               {rv.reply && <div className="reply"><b>{v.brand.brandNameEn} 답글</b><p>{rv.reply.replyContent}</p></div>}
             </div>
           )
