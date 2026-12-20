@@ -60,8 +60,9 @@ public class ProductApiController {
 	 * 값이 틀리면(page=abc 등) 그 값만 기본값으로 두고 목록을 돌려줌.
 	 */
 	@GetMapping("/api/products")
-	public PageData<ProductListPage> list(@ModelAttribute("cond") ProductSearch cond, BindingResult ignored) {
-		return PageData.of(productService.list(cond));
+	public PageData<ProductListPage> list(@ModelAttribute("cond") ProductSearch cond, BindingResult ignored,
+			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		return PageData.of(productService.list(cond, login == null ? null : login.getMemberId()));
 	}
 
 	/** 상품 상세: /api/products/1000123?photo=Y&similar=Y (리뷰 거르기). 판매하지 않는 상품은 404 */

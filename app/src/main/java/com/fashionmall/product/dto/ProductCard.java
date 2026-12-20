@@ -18,6 +18,7 @@ public class ProductCard {
 	private BigDecimal ratingAvg; // 평균 별점
 	private int reviewCount;
 	private int likeCount;
+	private boolean liked; // 보는 회원이 찜했는지 (비회원이면 false)
 	private String rootCategory; // 최상위 카테고리 코드(메인 BEST 탭)
 
 	public String getProductCode() {
@@ -122,6 +123,14 @@ public class ProductCard {
 
 	public void setLikeCount(int likeCount) {
 		this.likeCount = likeCount;
+	}
+
+	public boolean isLiked() {
+		return liked;
+	}
+
+	public void setLiked(boolean liked) {
+		this.liked = liked;
 	}
 
 	public String getRootCategory() {

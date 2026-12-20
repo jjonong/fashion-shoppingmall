@@ -50,4 +50,13 @@ class ProductLikeServiceTest {
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM product_like WHERE member_id = 'hyunwoo88' AND product_code = '1000601'",
 				Integer.class)).isZero();
 	}
+
+	@Test
+	void 목록과_메인_카드에_내가_찜한_상품이_표시된다() {
+		// 기초 데이터: jiwoo01은 1000123·1000125를 찜함
+		var cards = productService.list(new com.fashionmall.product.dto.ProductSearch(), "jiwoo01").getItems();
+		assertThat(cards).filteredOn(c -> c.isLiked()).extracting(c -> c.getProductCode()).containsExactlyInAnyOrder("1000123", "1000125");
+		assertThat(productService.list(new com.fashionmall.product.dto.ProductSearch(), null).getItems()).noneMatch(c -> c.isLiked());
+		assertThat(productService.newArrivals(10, "jiwoo01")).filteredOn(c -> c.isLiked()).isNotEmpty();
+	}
 }

@@ -5,7 +5,9 @@ import java.util.Map;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.SessionAttribute;
 
+import com.fashionmall.member.web.LoginMember;
 import com.fashionmall.product.dto.ProductCard;
 import com.fashionmall.product.service.ProductService;
 
@@ -20,7 +22,8 @@ public class MainApiController {
 	}
 
 	@GetMapping("/api/main")
-	public PageData<Map<String, List<ProductCard>>> main() {
-		return PageData.of(Map.of("newArrivals", productService.newArrivals(10)));
+	public PageData<Map<String, List<ProductCard>>> main(
+			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		return PageData.of(Map.of("newArrivals", productService.newArrivals(10, login == null ? null : login.getMemberId())));
 	}
 }
