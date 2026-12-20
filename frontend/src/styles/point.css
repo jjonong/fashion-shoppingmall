@@ -35,3 +35,7 @@
 
 /* 가입 이메일 인증을 마친 버튼 (누를 수 없지만 흐리게 하지 않음) */
 .btn.em-done,.btn.em-done:hover{opacity:1;background:#fff;border-color:var(--point);color:var(--point-ink);cursor:default}
+
+/* 찜한 하트·누른 도움돼요 */
+.btn-like.on i{color:var(--point)}
+.helpful.on{border-color:var(--point);color:var(--point-ink)}

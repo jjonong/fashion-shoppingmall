@@ -17,6 +17,33 @@ public class ReviewView {
 	private boolean similar; // 보는 회원과 비슷한 체형
 	private List<String> imageUrls = new ArrayList<>();
 	private ProductReviewReply reply;
+	private String reviewKey; // 도움돼요를 누를 때 리뷰를 가리키는 값 (주문 번호를 보내지 않으려고 서버 비밀 키 HMAC)
+	private boolean mine; // 보는 회원이 쓴 리뷰 (도움돼요를 누를 수 없음)
+	private boolean helpfulByMe; // 보는 회원이 도움돼요를 누름
+
+	public String getReviewKey() {
+		return reviewKey;
+	}
+
+	public void setReviewKey(String reviewKey) {
+		this.reviewKey = reviewKey;
+	}
+
+	public boolean isMine() {
+		return mine;
+	}
+
+	public void setMine(boolean mine) {
+		this.mine = mine;
+	}
+
+	public boolean isHelpfulByMe() {
+		return helpfulByMe;
+	}
+
+	public void setHelpfulByMe(boolean helpfulByMe) {
+		this.helpfulByMe = helpfulByMe;
+	}
 
 	public ProductReview getReview() {
 		return review;

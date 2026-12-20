@@ -2,6 +2,7 @@ package com.fashionmall.product;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -9,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -72,5 +74,46 @@ class ProductApiTest {
 				.andExpect(jsonPath("$.data.reviews.similar").value(true))
 				.andExpect(jsonPath("$.data.reviews.shownCount").value(5))
 				.andExpect(jsonPath("$.data.pointAmount").value(3980));
+	}
+
+	// ---------------------------------------------------------------- 찜 · 도움돼요
+
+	private static MockHttpSession loggedIn(String memberId) {
+		MockHttpSession session = new MockHttpSession();
+		session.setAttribute(LoginMember.SESSION_KEY, new LoginMember(memberId, memberId, "GREEN"));
+		return session;
+	}
+
+	@Test
+	void 찜은_로그인_회원만_JSON으로() throws Exception {
+		mvc.perform(post("/api/products/1000123/like").contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}"))
+				.andExpect(status().isUnauthorized()).andExpect(jsonPath("$.message").value("로그인이 필요합니다."));
+		MockHttpSession s = loggedIn("hyunwoo88");
+		mvc.perform(post("/api/products/1000123/like").session(s).contentType(MediaType.TEXT_PLAIN).content("{\"liked\":true}"))
+				.andExpect(status().isUnsupportedMediaType());
+		mvc.perform(post("/api/products/1000123/like").session(s).contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.liked").value(true)).andExpect(jsonPath("$.likeCount").value(3));
+		mvc.perform(get("/api/products/1000123").session(s)).andExpect(jsonPath("$.data.liked").value(true));
+		mvc.perform(post("/api/products/9999999/like").session(s).contentType(MediaType.APPLICATION_JSON).content("{\"liked\":true}"))
+				.andExpect(status().isNotFound());
+	}
+
+	@Test
+	void 도움돼요는_리뷰_키로_누르고_내_리뷰는_안_된다() throws Exception {
+		MockHttpSession s = loggedIn("jiwoo01");
+		String body = mvc.perform(get("/api/products/1000123").session(s)).andReturn().getResponse().getContentAsString();
+		var reviews = tools.jackson.databind.json.JsonMapper.builder().build().readTree(body).get("data").get("reviews").get("reviews");
+		String mine = null, other = null;
+		for (var r : reviews) {
+			if (r.get("mine").asBoolean()) mine = r.get("reviewKey").asString();
+			else if (other == null) other = r.get("reviewKey").asString();
+		}
+		mvc.perform(post("/api/products/1000123/reviews/" + mine + "/helpful").session(s).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"helpful\":true}")).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("내가 쓴 리뷰에는 도움돼요를 누를 수 없습니다."));
+		mvc.perform(post("/api/products/1000123/reviews/" + other + "/helpful").session(s).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"helpful\":true}")).andExpect(status().isOk()).andExpect(jsonPath("$.helpful").value(true));
+		mvc.perform(post("/api/products/1000123/reviews/" + other + "/helpful").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"helpful\":true}")).andExpect(status().isUnauthorized());
 	}
 }

@@ -47,6 +47,7 @@ import com.fashionmall.product.dto.ProductCard;
 import com.fashionmall.product.dto.ProductDetailView;
 import com.fashionmall.product.dto.ProductListPage;
 import com.fashionmall.product.dto.ProductSearch;
+import com.fashionmall.product.mapper.ProductLikeMapper;
 import com.fashionmall.product.mapper.ProductMapper;
 
 /**
@@ -75,15 +76,17 @@ public class ProductService {
 	}
 
 	private final ProductMapper productMapper;
+	private final ProductLikeMapper likeMapper;
 	private final BrandMapper brandMapper;
 	private final MemberMapper memberMapper;
 	private final ReviewService reviewService;
 	private final DemoPhotos photos;
 	private final Clock clock;
 
-	public ProductService(ProductMapper productMapper, BrandMapper brandMapper, MemberMapper memberMapper,
-			ReviewService reviewService, DemoPhotos photos, Clock clock) {
+	public ProductService(ProductMapper productMapper, ProductLikeMapper likeMapper, BrandMapper brandMapper,
+			MemberMapper memberMapper, ReviewService reviewService, DemoPhotos photos, Clock clock) {
 		this.productMapper = productMapper;
+		this.likeMapper = likeMapper;
 		this.brandMapper = brandMapper;
 		this.memberMapper = memberMapper;
 		this.reviewService = reviewService;
@@ -237,6 +240,7 @@ public class ProductService {
 		v.setSeller(seller);
 		v.setShipping(ship);
 		v.setStat(productMapper.findStat(pc));
+		v.setLiked(memberId != null && likeMapper.existsLike(memberId, pc));
 		v.setPath(tree.path(p.getCategoryCode()));
 		v.setDiscountRate(discountRate(p));
 		point(v, p, memberId);

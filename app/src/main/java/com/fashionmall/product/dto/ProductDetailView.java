@@ -23,6 +23,7 @@ public class ProductDetailView {
 	private Seller seller;
 	private BrandShippingPolicy shipping;
 	private ProductStat stat;
+	private boolean liked; // 보는 회원이 찜했는지 (비회원이면 false)
 	private List<ProductCategory> path; // 카테고리 경로
 	private int discountRate;
 	private String pointNote; // 적립 안내
@@ -85,6 +86,14 @@ public class ProductDetailView {
 
 	public void setStat(ProductStat stat) {
 		this.stat = stat;
+	}
+
+	public boolean isLiked() {
+		return liked;
+	}
+
+	public void setLiked(boolean liked) {
+		this.liked = liked;
 	}
 
 	public List<ProductCategory> getPath() {

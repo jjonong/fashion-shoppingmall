@@ -157,3 +157,12 @@ span.like{cursor:default}
 .acc.big.notice{border-top:0;margin-top:0}
 .acc.big.notice summary{padding:0 0 14px}
 .care-list li.note{color:#333;line-height:1.6;padding:10px 12px}
+
+/* 찜·도움돼요 버튼 (로그인 회원이 누름, 누른 상태 = on) */
+button.like{font:inherit;color:inherit;background:#fff;cursor:pointer}
+button.like:disabled{cursor:wait}
+.btn-like.on{background:#111;color:#fff}
+.btn-like.on i::before{content:'♥'}
+.helpful.on{font-weight:700;border-color:#111}
+.helpful.on i::before{filter:none}
+.helpful.mine{color:#999}
