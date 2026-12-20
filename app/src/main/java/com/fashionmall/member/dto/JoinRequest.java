@@ -10,6 +10,7 @@ import java.util.Set;
  * @param memberId 아이디
  * @param password 비밀번호(평문, 해시만 저장)
  * @param email 이메일
+ * @param verifiedEmail 가입 화면에서 인증번호로 확인한 이메일 (email과 같은 주소여야 가입)
  * @param nickname 닉네임
  * @param joinChannel 가입 경로 PC_WEB/MOBILE_WEB/APP_IOS/APP_ANDROID
  * @param agreedTerms 동의한 약관 유형(SERVICE·PRIVACY·AGE_14 필수, MARKETING·SIZE_RECOMMEND 선택)
@@ -21,7 +22,7 @@ import java.util.Set;
  * @param ipAddress 접속 IP (약관 동의 증명)
  */
 public record JoinRequest(VerifiedIdentity identity, String memberId, String password, String email,
-		String nickname, String joinChannel, Set<String> agreedTerms, boolean smsMarketing,
+		VerifiedEmail verifiedEmail, String nickname, String joinChannel, Set<String> agreedTerms, boolean smsMarketing,
 		boolean emailMarketing, boolean pushMarketing, boolean nightPushMarketing, List<String> styleCodes,
 		String ipAddress) {
 }

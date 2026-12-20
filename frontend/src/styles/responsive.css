@@ -138,10 +138,11 @@ img{max-width:100%}
   .idt-in .ph .in.carrier{flex-basis:100%}
   .idt-in .ph .in.code{flex:1}
   .idt-in .ph .btn{flex-basis:100%;margin:4px 0 0}
-  /* 이메일: 아이디 @ 도메인 한 줄, 고르기 + [중복 확인] 한 줄 */
+  /* 이메일: 아이디 @ 도메인 한 줄, 고르기 + [인증번호 받기] 한 줄, 인증번호 칸은 남는 폭 */
   .dup.em .in{flex:1 1 38%;width:auto;min-width:0}
   .dup.em .in.pick{flex:1 1 auto;width:auto}
   .dup.em .btn{margin:0}
+  .em-code .in{flex:1;width:auto;min-width:0}
 
   .coming,.home{padding:72px 0}
   .home h1{font-size:28px}

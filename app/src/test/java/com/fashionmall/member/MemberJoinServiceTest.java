@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fashionmall.common.crypto.PersonalDataCrypto;
 import com.fashionmall.member.dto.JoinRequest;
+import com.fashionmall.member.dto.VerifiedEmail;
 import com.fashionmall.member.service.MemberJoinException;
 import com.fashionmall.member.service.MemberJoinService;
 
@@ -89,6 +90,7 @@ class MemberJoinServiceTest {
 		assertThat(crypto.decrypt((String) m.get("phone_enc"))).isEqualTo("01012349876"); // 하이픈 없이 저장
 		assertThat(m.get("phone_hash")).isEqualTo(crypto.hmac("01012349876"));
 		assertThat(m.get("ci_hash")).isEqualTo(crypto.hmac("CI-NEWBIE01"));
+		assertThat(m.get("email_verified_at")).isEqualTo(MemberTestData.EMAIL_VERIFIED_AT); // 가입 화면에서 인증한 시각
 
 		assertThat(count("member_login")).isEqualTo(1);
 		assertThat(jdbc.queryForObject("SELECT CONCAT(status, '/', actor_type, '/', history_no) FROM member_status_history WHERE member_id = 'newbie01'", String.class))
@@ -107,7 +109,7 @@ class MemberJoinServiceTest {
 	@Test
 	void 마케팅에_동의하지_않으면_광고_수신은_모두_꺼짐() {
 		JoinRequest r = MemberTestData.join();
-		JoinRequest noMarketing = new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.nickname(),
+		JoinRequest noMarketing = new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.verifiedEmail(), r.nickname(),
 				r.joinChannel(), Set.of("SERVICE", "PRIVACY", "AGE_14"), false, false, false, false, List.of(), r.ipAddress());
 		joinService.join(noMarketing);
 		assertThat(jdbc.queryForObject("SELECT CONCAT(is_sms_marketing, is_email_marketing, is_push_marketing, marketing_agreed_at IS NULL) FROM member_notification_setting WHERE member_id = 'newbie01'", String.class))
@@ -118,7 +120,7 @@ class MemberJoinServiceTest {
 	@Test
 	void 필수_약관에_동의하지_않으면_가입할_수_없다() {
 		JoinRequest r = MemberTestData.join();
-		JoinRequest noAge = new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.nickname(),
+		JoinRequest noAge = new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.verifiedEmail(), r.nickname(),
 				r.joinChannel(), Set.of("SERVICE", "PRIVACY"), false, false, false, false, List.of(), r.ipAddress());
 		assertJoinFails(noAge, "terms");
 		assertThat(count("member_account")).isZero(); // 아무 행도 남지 않음
@@ -129,7 +131,7 @@ class MemberJoinServiceTest {
 		JoinRequest r = MemberTestData.join();
 		LocalDate tooYoung = LocalDate.now().minusYears(14).plusDays(1);
 		assertJoinFails(new JoinRequest(MemberTestData.identity("CI-YOUNG", tooYoung), r.memberId(), r.password(),
-				r.email(), r.nickname(), r.joinChannel(), r.agreedTerms(), true, true, false, false, r.styleCodes(),
+				r.email(), r.verifiedEmail(), r.nickname(), r.joinChannel(), r.agreedTerms(), true, true, false, false, r.styleCodes(),
 				r.ipAddress()), "identity");
 	}
 
@@ -179,6 +181,17 @@ class MemberJoinServiceTest {
 	}
 
 	@Test
+	void 인증한_이메일로만_가입할_수_있다() {
+		JoinRequest r = MemberTestData.join();
+		assertJoinFails(withVerifiedEmail(r, null), "email"); // 인증 안 함
+		assertJoinFails(withVerifiedEmail(r, new VerifiedEmail("other@example.com", MemberTestData.EMAIL_VERIFIED_AT)), "email"); // 다른 주소를 인증
+		assertThat(count("member_account")).isZero();
+		// 대소문자만 다른 주소는 같은 이메일(DB 콜레이션과 같게)
+		joinService.join(withVerifiedEmail(r, new VerifiedEmail("NewBie01@Example.com", MemberTestData.EMAIL_VERIFIED_AT)));
+		assertThat(count("member_account")).isEqualTo(1);
+	}
+
+	@Test
 	void 비밀번호_규칙() {
 		assertJoinFails(withPassword("short1!"), "password"); // 8자 미만
 		assertJoinFails(withPassword("onlyletters"), "password"); // 1종류
@@ -197,10 +210,10 @@ class MemberJoinServiceTest {
 	void 광고_수신_채널_규칙() {
 		JoinRequest r = MemberTestData.join();
 		// 마케팅 동의했는데 채널 없음
-		assertJoinFails(new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.nickname(), r.joinChannel(),
+		assertJoinFails(new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.verifiedEmail(), r.nickname(), r.joinChannel(),
 				r.agreedTerms(), false, false, false, false, r.styleCodes(), r.ipAddress()), "marketing");
 		// 야간 푸시는 앱 푸시가 있어야
-		assertJoinFails(new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.nickname(), r.joinChannel(),
+		assertJoinFails(new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.verifiedEmail(), r.nickname(), r.joinChannel(),
 				r.agreedTerms(), true, false, false, true, r.styleCodes(), r.ipAddress()), "marketing");
 	}
 
@@ -208,13 +221,19 @@ class MemberJoinServiceTest {
 
 	private JoinRequest withPassword(String password) {
 		JoinRequest r = MemberTestData.join();
-		return new JoinRequest(r.identity(), r.memberId(), password, r.email(), r.nickname(), r.joinChannel(),
+		return new JoinRequest(r.identity(), r.memberId(), password, r.email(), r.verifiedEmail(), r.nickname(), r.joinChannel(),
+				r.agreedTerms(), r.smsMarketing(), r.emailMarketing(), r.pushMarketing(), r.nightPushMarketing(),
+				r.styleCodes(), r.ipAddress());
+	}
+
+	private static JoinRequest withVerifiedEmail(JoinRequest r, VerifiedEmail verified) {
+		return new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), verified, r.nickname(), r.joinChannel(),
 				r.agreedTerms(), r.smsMarketing(), r.emailMarketing(), r.pushMarketing(), r.nightPushMarketing(),
 				r.styleCodes(), r.ipAddress());
 	}
 
 	private static JoinRequest withStyles(JoinRequest r, List<String> styles) {
-		return new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.nickname(), r.joinChannel(),
+		return new JoinRequest(r.identity(), r.memberId(), r.password(), r.email(), r.verifiedEmail(), r.nickname(), r.joinChannel(),
 				r.agreedTerms(), r.smsMarketing(), r.emailMarketing(), r.pushMarketing(), r.nightPushMarketing(), styles,
 				r.ipAddress());
 	}

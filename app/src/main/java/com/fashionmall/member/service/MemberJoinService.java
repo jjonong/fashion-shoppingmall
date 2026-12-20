@@ -28,6 +28,7 @@ import com.fashionmall.member.domain.Style;
 import com.fashionmall.member.domain.Terms;
 import com.fashionmall.member.dto.CheckResult;
 import com.fashionmall.member.dto.JoinRequest;
+import com.fashionmall.member.dto.VerifiedEmail;
 import com.fashionmall.member.dto.VerifiedIdentity;
 import com.fashionmall.member.mapper.MemberLoginMapper;
 import com.fashionmall.member.mapper.MemberMapper;
@@ -38,7 +39,7 @@ import com.fashionmall.member.mapper.TermsMapper;
  * <p>
  * 가입 한 번에 만드는 행 (한 트랜잭션): 회원 · 회원 로그인 상태 · 회원 상태 이력(ACTIVE, 고객) · 회원 등급 이력(GREEN, 가입) ·
  * 회원 약관 동의(동의한 약관만) · 회원 알림 설정 · 회원 선호 스타일(고른 경우) · 회원 포인트(잔액 0).
- * 가입 쿠폰 자동 발급·이메일 인증 메일은 나중 기능.
+ * 이메일은 가입 화면에서 인증번호로 확인한 주소만 받는다(인증 안 된 이메일로 가입한 회원은 없음). 가입 쿠폰 자동 발급은 나중 기능.
  */
 @Service
 public class MemberJoinService {
@@ -176,6 +177,10 @@ public class MemberJoinService {
 		// 3. 정보 입력: 중복 확인과 같은 검사 + 비밀번호 + 가입 경로
 		requireAvailable("memberId", checkMemberId(memberId));
 		requireAvailable("email", checkEmail(email));
+		VerifiedEmail verifiedEmail = req.verifiedEmail();
+		if (verifiedEmail == null || verifiedEmail.verifiedAt() == null || !email.equalsIgnoreCase(verifiedEmail.email())) {
+			throw new MemberJoinException("email", "이메일 인증을 해 주세요.");
+		}
 		requireAvailable("nickname", checkNickname(nickname));
 		String passwordProblem = MemberRules.passwordProblem(req.password(), memberId);
 		if (passwordProblem != null) {
@@ -209,6 +214,7 @@ public class MemberJoinService {
 		account.setCiHash(ciHash);
 		account.setJoinChannel(req.joinChannel());
 		account.setVerifiedAt(identity.verifiedAt());
+		account.setEmailVerifiedAt(verifiedEmail.verifiedAt());
 		stamp(account, memberId);
 		try {
 			memberMapper.insertAccount(account);

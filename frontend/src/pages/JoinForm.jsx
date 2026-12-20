@@ -34,12 +34,36 @@ export default function JoinForm() {
   const [termsMsg, setTermsMsg] = useState(null)
   const [styleOver, setStyleOver] = useState(false)
   const [busy, setBusy] = useState(false)
-  const refs = { password: useRef(null), passwordConfirm: useRef(null), emailDomain: useRef(null) }
+  const [emailCode, setEmailCode] = useState(null) // 보낸 이메일 인증번호 { email, demoCode, leftSeconds }
+  const [emailLeft, setEmailLeft] = useState(0) // 인증번호 남은 시간(초)
+  const [emailInput, setEmailInput] = useState('') // 입력한 인증번호
+  const [verifiedEmail, setVerifiedEmail] = useState(null) // 인증을 마친 주소
+  const refs = { password: useRef(null), passwordConfirm: useRef(null), emailLocal: useRef(null), emailDomain: useRef(null), emailCode: useRef(null) }
   useTitle('회원가입')
 
   useEffect(() => {
-    api('/join/form').then(setInfo).catch(() => setNoIdentity(true))
+    api('/join/form').then((r) => {
+      setInfo(r)
+      // 화면을 다시 열면 인증 중이던(또는 인증한) 주소를 칸에 다시 채움
+      const email = r.verifiedEmail ?? r.emailCode?.email
+      if (email) {
+        const at = email.lastIndexOf('@')
+        const domain = email.slice(at + 1)
+        setF((old) => ({ ...old, emailLocal: email.slice(0, at), emailDomain: domain }))
+        setEmailPick(r.emailDomains.includes(domain) ? domain : '')
+      }
+      setVerifiedEmail(r.verifiedEmail)
+      setEmailCode(r.emailCode)
+      setEmailLeft(r.emailCode?.leftSeconds ?? 0)
+    }).catch(() => setNoIdentity(true))
   }, [])
+
+  // 이메일 인증번호 남은 시간
+  useEffect(() => {
+    if (emailLeft <= 0) return
+    const t = setTimeout(() => setEmailLeft(emailLeft - 1), 1000)
+    return () => clearTimeout(t)
+  }, [emailLeft])
 
   if (noIdentity) return <Navigate to="/join" replace />
   if (!info) return <div className="wrap auth"><h1 className="pt c">JOIN</h1></div>
@@ -51,7 +75,11 @@ export default function JoinForm() {
   const pwRule = f.password ? passwordProblem(f.password, f.memberId.trim()) : null
   const pwSame = f.passwordConfirm ? f.password === f.passwordConfirm : null
   const filled = ['memberId', 'emailLocal', 'emailDomain', 'nickname'].every((n) => f[n].trim() !== '')
-  const infoOk = filled && f.password !== '' && !pwRule && f.password === f.passwordConfirm
+  const email = f.emailLocal.trim() && f.emailDomain.trim() ? `${f.emailLocal.trim()}@${f.emailDomain.trim()}` : ''
+  const same = (a, b) => !!a && !!b && a.toLowerCase() === b.toLowerCase() // 이메일은 대소문자 구분 없음(DB와 같게)
+  const emailOk = same(email, verifiedEmail)
+  const codeSent = !emailOk && emailCode && same(email, emailCode.email) // 지금 칸의 주소로 보낸 인증번호
+  const infoOk = filled && f.password !== '' && !pwRule && f.password === f.passwordConfirm && emailOk
 
   // 값을 바꾸면 그 칸의 서버 오류·중복 확인 결과는 지움
   const change = (patch, ...fields) => {
@@ -114,9 +142,42 @@ export default function JoinForm() {
     if (!e.target.value) setTimeout(() => refs.emailDomain.current?.focus())
   }
 
+  // [인증번호 받기]: 서버가 형식·중복을 확인하고 인증번호를 만듦(연습용: 메일 대신 화면에 보여 줌)
+  const sendEmailCode = async () => {
+    setBusy(true)
+    try {
+      const r = await api('/join/email/send', { method: 'POST', body: { email } })
+      setEmailCode(r)
+      setEmailLeft(r.leftSeconds)
+      setVerifiedEmail(null) // 서버도 앞의 인증을 지움
+      setEmailInput('')
+      setErrors((old) => { const e = { ...old }; delete e.email; delete e.emailCode; return e })
+      setTimeout(() => refs.emailCode.current?.focus())
+    } catch (e) {
+      setErrors((old) => ({ ...old, email: e.message }))
+    } finally {
+      setBusy(false)
+    }
+  }
+  // [확인]: 맞으면 인증 완료
+  const verifyEmailCode = async () => {
+    setBusy(true)
+    try {
+      const r = await api('/join/email/verify', { method: 'POST', body: { email, code: emailInput } })
+      setVerifiedEmail(r.email)
+      setEmailCode(null)
+      setEmailLeft(0)
+      setErrors((old) => { const e = { ...old }; delete e.email; delete e.emailCode; return e })
+    } catch (e) {
+      setErrors((old) => ({ ...old, emailCode: e.message }))
+      if (/다시 받아/.test(e.message)) setEmailCode(null) // 시간 초과·5번 틀림: 서버도 인증번호를 지움
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const check = async (field) => {
-    const value = field === 'email' ? (f.emailLocal.trim() && f.emailDomain.trim() ? `${f.emailLocal.trim()}@${f.emailDomain.trim()}` : '') : f[field]
-    const r = await api(`/join/check?field=${field}&value=${encodeURIComponent(value)}`)
+    const r = await api(`/join/check?field=${field}&value=${encodeURIComponent(f[field])}`)
     setDup((old) => ({ ...old, [field]: r }))
   }
 
@@ -139,7 +200,8 @@ export default function JoinForm() {
       return false
     }
     if (target > 3) {
-      const bad = !f.password || pwRule ? 'password' : f.password !== f.passwordConfirm ? 'passwordConfirm' : null
+      const bad = !f.password || pwRule ? 'password' : f.password !== f.passwordConfirm ? 'passwordConfirm' : !emailOk ? 'emailLocal' : null
+      if (bad === 'emailLocal' && !errors.email) setErrors((old) => ({ ...old, email: '이메일 인증을 해 주세요.' }))
       if (bad) {
         setStep(3)
         setTimeout(() => refs[bad].current?.focus())
@@ -234,17 +296,33 @@ export default function JoinForm() {
           </label>
           <div className="fl">이메일
             <div className="dup em">
-              <input className={'in' + (errors.email ? ' bad' : '')} value={f.emailLocal} onChange={emailLocalChanged} maxLength={64} aria-label="이메일 아이디" />
+              <input ref={refs.emailLocal} className={'in' + (errors.email ? ' bad' : '')} value={f.emailLocal} onChange={emailLocalChanged} maxLength={64} aria-label="이메일 아이디" />
               <span className="at">@</span>
               <input ref={refs.emailDomain} className={'in' + (errors.email ? ' bad' : '')} value={f.emailDomain} onChange={input('emailDomain', 'email')} readOnly={emailPick !== ''} maxLength={100} aria-label="이메일 도메인" />
               <select className="in pick" value={emailPick} onChange={pickChanged} aria-label="이메일 도메인 고르기">
                 <option value="">직접 입력</option>
                 {info.emailDomains.map((d) => <option key={d}>{d}</option>)}
               </select>
-              <button type="button" className="btn sm" onClick={() => check('email')}>중복 확인</button>{dupMsg('email')}
+              {emailOk
+                ? <button type="button" className="btn sm em-done" disabled>인증 완료 ✓</button>
+                : <button type="button" className="btn sm" onClick={sendEmailCode} disabled={busy || !email}>{codeSent ? '다시 받기' : '인증번호 받기'}</button>}
             </div>
             {err('email')}
-            <small>대소문자를 구분하지 않고 확인합니다.</small>
+            {emailOk && pwMsg('인증된 이메일입니다.', true)}
+            {codeSent && (
+              <>
+                <div className="em-code">
+                  <input ref={refs.emailCode} className={'in' + (errors.emailCode ? ' bad' : '')} value={emailInput} onChange={(e) => { setEmailInput(e.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setErrors((old) => { const x = { ...old }; delete x.emailCode; return x }) }}
+                    onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (emailInput.length === 6) verifyEmailCode() } }}
+                    inputMode="numeric" placeholder="인증번호 6자리" autoComplete="one-time-code" aria-label="이메일 인증번호" />
+                  <span className="timer">{emailLeft <= 0 ? '시간 초과' : `${Math.floor(emailLeft / 60)}:${String(emailLeft % 60).padStart(2, '0')}`}</span>
+                  <button type="button" className="btn sm" onClick={verifyEmailCode} disabled={busy || emailInput.length !== 6 || emailLeft <= 0}>확인</button>
+                </div>
+                {err('emailCode')}
+                <small className="em-demo">연습용 인증번호 <b>{emailCode.demoCode}</b> (실제 서비스는 {emailCode.email}로 메일을 보냅니다)</small>
+              </>
+            )}
+            <small>가입할 때 이메일 인증이 필요합니다. 인증번호는 10분 동안 쓸 수 있고, 대소문자는 구분하지 않습니다.</small>
           </div>
           <div className="fl">닉네임
             <div className="dup"><input className={'in' + (errors.nickname ? ' bad' : '')} value={f.nickname} onChange={input('nickname')} /><button type="button" className="btn sm" onClick={() => check('nickname')}>중복 확인</button>{dupMsg('nickname')}</div>
