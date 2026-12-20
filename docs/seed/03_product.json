@@ -89,20 +89,20 @@
       { "care_code": "WETCLEAN_NO", "care_group_type": "WETCLEAN", "care_name": "웨트클리닝 금지", "icon_url": "https://cdn.example.com/care/wetclean_no.svg", "sort_order": 4, "created_by": "A:admin01", "updated_by": "A:admin01" }
     ],
     "product_measure_item": [
-      { "measure_item_code": "TOTAL_LENGTH", "measure_item_name": "총장", "item_type": "CLOTHING", "measure_guide": "뒷목 중심에서 밑단까지", "sort_order": 1, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "TOTAL_LENGTH", "measure_item_name": "총장", "item_type": "CLOTHING", "measure_guide": "상의는 뒷목 중심에서, 하의는 허리 윗선에서 밑단까지", "sort_order": 1, "created_by": "A:admin01", "updated_by": "A:admin01" },
       { "measure_item_code": "SHOULDER", "measure_item_name": "어깨너비", "item_type": "CLOTHING", "measure_guide": "어깨 끝점에서 반대쪽 끝점까지", "sort_order": 2, "created_by": "A:admin01", "updated_by": "A:admin01" },
       { "measure_item_code": "CHEST", "measure_item_name": "가슴단면", "item_type": "CLOTHING", "measure_guide": "겨드랑이 아래 좌우 끝까지", "sort_order": 3, "created_by": "A:admin01", "updated_by": "A:admin01" },
       { "measure_item_code": "SLEEVE", "measure_item_name": "소매길이", "item_type": "CLOTHING", "measure_guide": "어깨 끝점에서 소매 끝까지", "sort_order": 4, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "WAIST", "measure_item_name": "허리단면", "item_type": "CLOTHING", "sort_order": 5, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "HIP", "measure_item_name": "엉덩이단면", "item_type": "CLOTHING", "sort_order": 6, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "THIGH", "measure_item_name": "허벅지단면", "item_type": "CLOTHING", "sort_order": 7, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "RISE", "measure_item_name": "밑위", "item_type": "CLOTHING", "sort_order": 8, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "HEM", "measure_item_name": "밑단단면", "item_type": "CLOTHING", "sort_order": 9, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "WAIST", "measure_item_name": "허리단면", "item_type": "CLOTHING", "measure_guide": "허리 윗선 좌우 끝까지", "sort_order": 5, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "HIP", "measure_item_name": "엉덩이단면", "item_type": "CLOTHING", "measure_guide": "엉덩이 가장 넓은 곳 좌우 끝까지", "sort_order": 6, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "THIGH", "measure_item_name": "허벅지단면", "item_type": "CLOTHING", "measure_guide": "밑위 끝 바로 아래 좌우 끝까지", "sort_order": 7, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "RISE", "measure_item_name": "밑위", "item_type": "CLOTHING", "measure_guide": "허리 윗선에서 가랑이 이음선까지", "sort_order": 8, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "HEM", "measure_item_name": "밑단단면", "item_type": "CLOTHING", "measure_guide": "밑단 좌우 끝까지", "sort_order": 9, "created_by": "A:admin01", "updated_by": "A:admin01" },
       { "measure_item_code": "HEEL_HEIGHT", "measure_item_name": "굽 높이", "item_type": "SHOES", "measure_guide": "뒤꿈치 바닥에서 굽 끝까지", "sort_order": 1, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "BAG_WIDTH", "measure_item_name": "가로", "item_type": "BAG", "sort_order": 1, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "BAG_HEIGHT", "measure_item_name": "세로", "item_type": "BAG", "sort_order": 2, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "BAG_DEPTH", "measure_item_name": "폭", "item_type": "BAG", "sort_order": 3, "created_by": "A:admin01", "updated_by": "A:admin01" },
-      { "measure_item_code": "STRAP_LENGTH", "measure_item_name": "끈 길이", "item_type": "BAG", "measure_guide": "가장 길게 했을 때", "sort_order": 4, "created_by": "A:admin01", "updated_by": "A:admin01" }
+      { "measure_item_code": "BAG_WIDTH", "measure_item_name": "가로", "item_type": "BAG", "measure_guide": "바닥면 좌우 끝까지", "sort_order": 1, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "BAG_HEIGHT", "measure_item_name": "세로", "item_type": "BAG", "measure_guide": "바닥에서 입구 윗선까지 (손잡이 제외)", "sort_order": 2, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "BAG_DEPTH", "measure_item_name": "폭", "item_type": "BAG", "measure_guide": "바닥면 앞뒤 끝까지", "sort_order": 3, "created_by": "A:admin01", "updated_by": "A:admin01" },
+      { "measure_item_code": "STRAP_LENGTH", "measure_item_name": "끈 길이", "item_type": "BAG", "measure_guide": "끈 끝에서 끝까지, 가장 길게 했을 때", "sort_order": 4, "created_by": "A:admin01", "updated_by": "A:admin01" }
     ],
     "product_category_measure_item": [
       { "category_code": "OUTER", "measure_item_code": "TOTAL_LENGTH", "sort_order": 1, "created_by": "A:admin01", "updated_by": "A:admin01" },
