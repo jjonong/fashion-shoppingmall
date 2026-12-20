@@ -229,6 +229,14 @@ class ProductServiceTest {
 	}
 
 	@Test
+	void 세탁_기호가_없는_가방은_고시의_취급_시_주의사항을_관리_방법으로() {
+		ProductDetailView bag = productService.detail("1000301", false, false, null).orElseThrow();
+		assertThat(bag.getCares()).isEmpty();
+		assertThat(bag.getCareNote()).contains("마른 천");
+		assertThat(productService.detail("1000123", false, false, null).orElseThrow().getCares()).hasSize(5);
+	}
+
+	@Test
 	void 품절_옵션은_고를_수_없고_처음_고른_사이즈는_재고_있는_사이즈() {
 		jdbc.update("UPDATE product_option_stock SET stock_qty = 0 WHERE product_code = '1000123' AND option_no = 1");
 		ProductDetailView v = productService.detail("1000123", false, false, null).orElseThrow();

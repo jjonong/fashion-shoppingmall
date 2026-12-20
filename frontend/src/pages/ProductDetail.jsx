@@ -160,7 +160,10 @@ export default function ProductDetail() {
           const span = v.materials.filter((x) => x.label === r.label).length
           return <tr key={k}>{first && <th rowSpan={span}>{r.label}</th>}<td>{r.value}</td><td className="r">{r.note || '-'}</td></tr>
         })}</tbody></table></div>
-        <div><h3>세탁 방법</h3><ul className="care-list">{v.cares.map((r, k) => <li key={k}><i>{r.label.slice(0, 2)}</i><span>{r.label}</span>{r.value}</li>)}</ul></div>
+        {/* 세탁 기호가 있으면 세탁 방법, 없으면(가죽 신발·가방 등) 고시의 취급 시 주의사항을 관리 방법으로 */}
+        {v.cares.length > 0
+          ? <div><h3>세탁 방법</h3><ul className="care-list">{v.cares.map((r, k) => <li key={k}><i>{r.label.slice(0, 2)}</i><span>{r.label}</span>{r.value}</li>)}</ul></div>
+          : v.careNote && <div><h3>관리 방법</h3><ul className="care-list"><li className="note">{v.careNote}</li></ul></div>}
       </section>
 
       {v.noticeRows.length > 0 && (

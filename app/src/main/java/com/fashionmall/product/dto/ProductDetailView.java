@@ -40,6 +40,7 @@ public class ProductDetailView {
 	private List<Row> sizeRows; // 사이즈 정보 표 행
 	private List<Row> materials; // 소재: 부위·소재·혼용률
 	private List<Row> cares; // 세탁 방법: 분류·기호
+	private String careNote; // 관리 방법 문구 (고시의 취급 시 주의사항): 세탁 기호가 없는 신발·가방은 이 문구를 보여 줌
 	private String noticeTypeLabel; // 고시 유형 이름
 	private List<Row> noticeRows; // 상품정보제공 고시
 	private List<Row> sellerRows; // 판매자 정보
@@ -220,6 +221,14 @@ public class ProductDetailView {
 
 	public void setCares(List<Row> cares) {
 		this.cares = cares;
+	}
+
+	public String getCareNote() {
+		return careNote;
+	}
+
+	public void setCareNote(String careNote) {
+		this.careNote = careNote;
 	}
 
 	public String getNoticeTypeLabel() {

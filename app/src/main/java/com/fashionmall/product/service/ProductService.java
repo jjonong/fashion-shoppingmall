@@ -318,6 +318,7 @@ public class ProductService {
 	private void notice(ProductDetailView v, ProductNotice n) {
 		String t = n.getNoticeType();
 		v.setNoticeTypeLabel(NOTICE_TYPE.getOrDefault(t, t));
+		v.setCareNote(n.getCareText());
 		List<Row> rows = new ArrayList<>();
 		add(rows, "종류", n.getItemKind());
 		add(rows, "JEWELRY_WATCH".equals(t) ? "소재·순도·밴드 재질" : "BAG".equals(t) || "FASHION_ACC".equals(t) ? "소재" : "제품 소재", n.getMaterialText());
