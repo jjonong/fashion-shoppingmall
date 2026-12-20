@@ -135,3 +135,23 @@ span.like{cursor:default}
 .em-code .timer{color:#c00;font-weight:700;font-size:13px;margin-right:auto}
 .em-demo{display:block;color:#666;font-weight:400;margin-top:4px}
 .em-demo b{color:#111;letter-spacing:.1em}
+
+/* 상품 상세 하단(사이즈 정보 ~ 판매자): 섹션 폭을 하나로(1100, 가운데), 표·목록의 선·줄 높이를 맞춤 */
+.pd-sec,.pd-sec.two{max-width:1100px;margin-left:auto;margin-right:auto}
+.pd-sec.two{gap:40px}
+.size-tb{table-layout:fixed}
+.size-tb th:first-child{width:120px}
+.acc.measure summary{font-size:13px}
+.acc.measure dl{display:grid;grid-template-columns:120px 1fr;gap:8px 0;font-size:13px;padding:4px 0 16px}
+.acc.measure dt{font-weight:700;color:#111;padding-left:12px}
+.acc.measure dd{color:#555}
+.mat-tb{table-layout:fixed}
+.mat-tb th{width:120px}
+.mat-tb td{text-align:left}
+.mat-tb td.r{width:100px;text-align:right;padding-right:16px}
+.care-list{list-style:none;border-top:1px solid #111;font-size:13px}
+.care-list li{display:flex;align-items:center;gap:12px;border-bottom:1px solid #e5e5e5;padding:7px 12px;min-height:41px}
+.care-list i{font-style:normal;width:26px;height:26px;border:1px solid #111;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex:none}
+.care-list span{width:84px;flex:none;color:#888;font-size:12px}
+.acc.big.notice{border-top:0;margin-top:0}
+.acc.big.notice summary{padding:0 0 14px}

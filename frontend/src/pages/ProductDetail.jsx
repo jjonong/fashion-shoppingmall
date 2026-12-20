@@ -145,21 +145,26 @@ export default function ProductDetail() {
       {v.measureItems.length > 0 && (
         <section className="pd-sec" id="size"><h3>사이즈 정보 <small>단위 cm</small></h3>
           {/* 좁은 화면에서는 표만 옆으로 밀어 봄 (실측 항목이 많으면 칸이 화면보다 넓음) */}
-          <div className="tb-scroll"><table className="tb"><tbody>
+          <div className="tb-scroll"><table className="tb size-tb"><tbody>
             <tr><th>사이즈</th>{v.measureItems.map((i) => <th key={i.measureItemCode}>{i.measureItemName}</th>)}</tr>
             {v.sizeRows.map((r) => <tr key={r.label}><th>{r.label}</th>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}
           </tbody></table></div>
-          <details className="acc"><summary>측정 방법</summary><p>{v.measureItems.map((i, k) => <Fragment key={i.measureItemCode}><b>{i.measureItemName}</b> {i.measureGuide}{k < v.measureItems.length - 1 && <br />}</Fragment>)}</p></details>
+          <details className="acc measure"><summary>측정 방법</summary><dl>{v.measureItems.map((i) => <Fragment key={i.measureItemCode}><dt>{i.measureItemName}</dt><dd>{i.measureGuide}</dd></Fragment>)}</dl></details>
         </section>
       )}
 
       <section className="pd-sec two">
-        <div><h3>소재</h3><table className="tb"><tbody>{v.materials.map((r, k) => <tr key={k}><th>{r.label}</th><td>{r.value}</td><td>{r.note || '-'}</td></tr>)}</tbody></table></div>
-        <div><h3>세탁 방법</h3><div className="care">{v.cares.map((r, k) => <span key={k}><i>{r.label.slice(0, 2)}</i>{r.value}</span>)}</div></div>
+        <div><h3>소재</h3><table className="tb mat-tb"><tbody>{v.materials.map((r, k) => {
+          // 같은 부위(겉감 울·캐시미어)는 부위 칸을 하나로
+          const first = k === 0 || v.materials[k - 1].label !== r.label
+          const span = v.materials.filter((x) => x.label === r.label).length
+          return <tr key={k}>{first && <th rowSpan={span}>{r.label}</th>}<td>{r.value}</td><td className="r">{r.note || '-'}</td></tr>
+        })}</tbody></table></div>
+        <div><h3>세탁 방법</h3><ul className="care-list">{v.cares.map((r, k) => <li key={k}><i>{r.label.slice(0, 2)}</i><span>{r.label}</span>{r.value}</li>)}</ul></div>
       </section>
 
       {v.noticeRows.length > 0 && (
-        <section className="pd-sec"><details className="acc big" open><summary>상품정보제공 고시 <small>{v.noticeTypeLabel}</small></summary>
+        <section className="pd-sec"><details className="acc big notice" open><summary>상품정보제공 고시 <small>{v.noticeTypeLabel}</small></summary>
           <table className="tb kv"><tbody>{v.noticeRows.map((r) => <tr key={r.label}><th>{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></details></section>
       )}
 
