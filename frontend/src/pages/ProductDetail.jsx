@@ -178,7 +178,7 @@ export default function ProductDetail() {
             <tr><th>사이즈</th>{v.measureItems.map((i) => <th key={i.measureItemCode}>{i.measureItemName}</th>)}</tr>
             {v.sizeRows.map((r) => <tr key={r.label}><th>{r.label}</th>{r.cells.map((c, k) => <td key={k}>{c}</td>)}</tr>)}
           </tbody></table></div>
-          {/* 측정 방법: 표 아래 별첨처럼 제목 한 줄 + 항목을 한 줄로 이어서 (줄이 넘치면 항목 단위로 줄바꿈) */}
+          {/* 측정 방법: 표 아래 별첨처럼 제목 오른쪽에 항목을 이어서 (줄이 넘치면 항목 단위로 줄바꿈) */}
           {v.measureItems.some((i) => i.measureGuide) && (
             <div className="measure-note"><b>* 측정 방법</b>
               <p>{v.measureItems.filter((i) => i.measureGuide).map((i, k) => <span key={i.measureItemCode}>{k > 0 && <i> / </i>}{i.measureItemName}: {i.measureGuide}</span>)}</p>
