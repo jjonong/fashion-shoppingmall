@@ -5,7 +5,7 @@ button.btn{cursor:pointer;font-family:inherit}
 .lnk-btn{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer}
 .lnk-btn:hover{text-decoration:underline}
 
-/* 로고 (image/logo의 SVG: 헤더 = 가로형 logo02, 꼬리말 = 가로형을 회색(#a0a0a0)으로 logo-footer, 파비콘 = favicon) */
+/* 로고 (image/logo의 SVG: 헤더 = 가로형 logo02, 꼬리말 = 가로형을 회색(#ccc)으로 logo-footer, 파비콘 = favicon) */
 .logo{display:flex;align-items:center;flex:none}
 .logo img{display:block;height:34px;width:auto}
 .ft-logo{display:block;height:30px;width:auto;margin-bottom:16px}
