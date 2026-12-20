@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.order.mapper.CartMapper">
+
+  <!-- 상품·옵션의 지금 값. 상품 판매 중 = 상품 목록 노출 조건과 같음(검수 승인 + 판매 중 + 판매 시작일시 지남 + 브랜드 운영 중) -->
+  <sql id="optionColumns">
+    p.product_name, p.brand_id, b.brand_name_en, o.color_no, o.size_no, pc.brand_color_name, ps.size_label,
+    p.list_price, p.sale_price, o.extra_price, COALESCE(st.stock_qty, 0) AS stock_qty,
+    (p.inspect_status = 'APPROVED' AND p.status = 'ACTIVE' AND p.sale_started_at &lt;= #{now} AND b.status = 'ACTIVE') AS product_on_sale,
+    (o.status = 'ACTIVE') AS option_active
+  </sql>
+  <sql id="optionJoins">
+      JOIN product p ON p.product_code = o.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN product_color pc ON pc.product_code = o.product_code AND pc.color_no = o.color_no
+      JOIN product_size ps ON ps.product_code = o.product_code AND ps.size_no = o.size_no
+      LEFT JOIN product_option_stock st ON st.product_code = o.product_code AND st.option_no = o.option_no
+  </sql>
+
+  <select id="findLines" resultType="CartLine">
+    SELECT c.product_code, c.option_no, c.quantity, <include refid="optionColumns"/>
+      FROM cart_item c
+      JOIN product_option o ON o.product_code = c.product_code AND o.option_no = c.option_no
+      <include refid="optionJoins"/>
+     WHERE c.member_id = #{memberId}
+     ORDER BY c.created_at DESC, c.product_code, c.option_no
+  </select>
+
+  <select id="findOption" resultType="CartLine">
+    SELECT o.product_code, o.option_no, 0 AS quantity, <include refid="optionColumns"/>
+      FROM product_option o
+      <include refid="optionJoins"/>
+     WHERE o.product_code = #{productCode} AND o.option_no = #{optionNo}
+  </select>
+
+  <select id="countLines" resultType="int">
+    SELECT COUNT(*) FROM cart_item WHERE member_id = #{memberId}
+  </select>
+
+  <select id="findQuantity" resultType="java.lang.Integer">
+    SELECT quantity FROM cart_item WHERE member_id = #{memberId} AND product_code = #{productCode} AND option_no = #{optionNo}
+  </select>
+
+  <insert id="upsertLine">
+    INSERT INTO cart_item (member_id, product_code, option_no, quantity, created_by, updated_by)
+    VALUES (#{memberId}, #{productCode}, #{optionNo}, #{quantity}, #{memberId}, #{memberId}) AS n
+    ON DUPLICATE KEY UPDATE quantity = cart_item.quantity + n.quantity, updated_by = n.updated_by
+  </insert>
+
+  <update id="updateQuantity">
+    UPDATE cart_item SET quantity = #{quantity}, updated_by = #{memberId}
+     WHERE member_id = #{memberId} AND product_code = #{productCode} AND option_no = #{optionNo}
+  </update>
+
+  <delete id="deleteLine">
+    DELETE FROM cart_item WHERE member_id = #{memberId} AND product_code = #{productCode} AND option_no = #{optionNo}
+  </delete>
+
+</mapper>

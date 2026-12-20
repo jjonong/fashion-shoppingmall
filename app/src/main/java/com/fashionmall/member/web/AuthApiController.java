@@ -13,6 +13,7 @@ import com.fashionmall.member.dto.LoginRequest;
 import com.fashionmall.member.dto.LoginResult;
 import com.fashionmall.member.service.MemberLoginService;
 import com.fashionmall.member.service.MemberRules;
+import com.fashionmall.order.service.CartService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -24,12 +25,15 @@ public class AuthApiController {
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("M월 d일 HH:mm");
 
 	private final MemberLoginService loginService;
+	private final CartService cartService;
 
-	public AuthApiController(MemberLoginService loginService) {
+	public AuthApiController(MemberLoginService loginService, CartService cartService) {
 		this.loginService = loginService;
+		this.cartService = cartService;
 	}
 
-	public record Me(LoginMember member) {
+	/** @param cartCount 장바구니에 담긴 줄 수 (머리말 표시, 비회원이면 0) */
+	public record Me(LoginMember member, int cartCount) {
 	}
 
 	public record LoginBody(String memberId, String password) {
@@ -38,7 +42,8 @@ public class AuthApiController {
 	/** 화면 머리말이 처음에 물어봄: 로그인 안 했으면 member가 null */
 	@GetMapping("/api/me")
 	public Me me(HttpSession session) {
-		return new Me((LoginMember) session.getAttribute(LoginMember.SESSION_KEY));
+		LoginMember login = (LoginMember) session.getAttribute(LoginMember.SESSION_KEY);
+		return new Me(login, login == null ? 0 : cartService.count(login.getMemberId()));
 	}
 
 	@PostMapping("/api/login")
@@ -59,7 +64,7 @@ public class AuthApiController {
 			request.changeSessionId();
 			LoginMember member = new LoginMember(result.memberId(), result.nickname(), result.gradeCode());
 			request.getSession().setAttribute(LoginMember.SESSION_KEY, member);
-			yield ResponseEntity.ok(new Me(member));
+			yield ResponseEntity.ok(new Me(member, cartService.count(member.getMemberId())));
 		}
 		// 아이디가 있는지 알려 주지 않게 같은 문장
 		case WRONG_PASSWORD, NOT_FOUND -> fail("아이디 또는 비밀번호가 맞지 않습니다.");
