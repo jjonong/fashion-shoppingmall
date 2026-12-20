@@ -155,3 +155,4 @@ span.like{cursor:default}
 .care-list span{width:84px;flex:none;color:#888;font-size:12px}
 .acc.big.notice{border-top:0;margin-top:0}
 .acc.big.notice summary{padding:0 0 14px}
+.care-list li.note{color:#333;line-height:1.6;padding:10px 12px}
