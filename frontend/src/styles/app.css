@@ -141,9 +141,10 @@ span.like{cursor:default}
 .pd-sec.two{gap:40px}
 .size-tb{table-layout:fixed}
 .size-tb th:first-child{width:120px}
-.measure-note{margin-top:12px;font-size:12px;color:#999;line-height:1.8}
-.measure-note b{font-weight:700}
-.measure-note p{padding-left:10px}
+/* 제목 오른쪽에 이어서, 줄이 넘치면 설명 시작 위치에 맞춰 다음 줄로 */
+.measure-note{display:flex;align-items:baseline;gap:16px;margin-top:12px;font-size:12px;color:#999;line-height:1.8}
+.measure-note b{font-weight:700;flex:none}
+.measure-note p{flex:1;min-width:0}
 .measure-note span{white-space:nowrap}
 .measure-note i{font-style:normal;color:#ccc;white-space:normal}
 .mat-tb{table-layout:fixed}
