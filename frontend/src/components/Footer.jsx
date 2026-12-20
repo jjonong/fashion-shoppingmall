@@ -1,11 +1,11 @@
 import { useApp } from '../AppContext.jsx'
-import logoStack from '../assets/logo-stack.svg'
+import logoFooter from '../assets/logo-footer.svg'
 
 export default function Footer() {
   const { credits } = useApp()
   return (
     <footer className="ft"><div className="wrap">
-      <img className="ft-logo" src={logoStack} alt="H MALL" />
+      <img className="ft-logo" src={logoFooter} alt="H MALL" />
       {credits.length > 0 && (
         <p className="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer">Unsplash</a> — {credits.join(', ')} (Unsplash License)</p>
       )}
