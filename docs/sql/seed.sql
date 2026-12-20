@@ -1073,20 +1073,20 @@ INSERT INTO product_care (product_code, care_group_type, care_code, created_by, 
 
 -- 실측 항목 (14행)
 INSERT INTO product_measure_item (measure_item_code, measure_item_name, item_type, measure_guide, sort_order, created_by, updated_by) VALUES
-  ('TOTAL_LENGTH', '총장', 'CLOTHING', '뒷목 중심에서 밑단까지', 1, 'A:admin01', 'A:admin01'),
+  ('TOTAL_LENGTH', '총장', 'CLOTHING', '상의는 뒷목 중심에서, 하의는 허리 윗선에서 밑단까지', 1, 'A:admin01', 'A:admin01'),
   ('SHOULDER', '어깨너비', 'CLOTHING', '어깨 끝점에서 반대쪽 끝점까지', 2, 'A:admin01', 'A:admin01'),
   ('CHEST', '가슴단면', 'CLOTHING', '겨드랑이 아래 좌우 끝까지', 3, 'A:admin01', 'A:admin01'),
   ('SLEEVE', '소매길이', 'CLOTHING', '어깨 끝점에서 소매 끝까지', 4, 'A:admin01', 'A:admin01'),
-  ('WAIST', '허리단면', 'CLOTHING', DEFAULT, 5, 'A:admin01', 'A:admin01'),
-  ('HIP', '엉덩이단면', 'CLOTHING', DEFAULT, 6, 'A:admin01', 'A:admin01'),
-  ('THIGH', '허벅지단면', 'CLOTHING', DEFAULT, 7, 'A:admin01', 'A:admin01'),
-  ('RISE', '밑위', 'CLOTHING', DEFAULT, 8, 'A:admin01', 'A:admin01'),
-  ('HEM', '밑단단면', 'CLOTHING', DEFAULT, 9, 'A:admin01', 'A:admin01'),
+  ('WAIST', '허리단면', 'CLOTHING', '허리 윗선 좌우 끝까지', 5, 'A:admin01', 'A:admin01'),
+  ('HIP', '엉덩이단면', 'CLOTHING', '엉덩이 가장 넓은 곳 좌우 끝까지', 6, 'A:admin01', 'A:admin01'),
+  ('THIGH', '허벅지단면', 'CLOTHING', '밑위 끝 바로 아래 좌우 끝까지', 7, 'A:admin01', 'A:admin01'),
+  ('RISE', '밑위', 'CLOTHING', '허리 윗선에서 가랑이 이음선까지', 8, 'A:admin01', 'A:admin01'),
+  ('HEM', '밑단단면', 'CLOTHING', '밑단 좌우 끝까지', 9, 'A:admin01', 'A:admin01'),
   ('HEEL_HEIGHT', '굽 높이', 'SHOES', '뒤꿈치 바닥에서 굽 끝까지', 1, 'A:admin01', 'A:admin01'),
-  ('BAG_WIDTH', '가로', 'BAG', DEFAULT, 1, 'A:admin01', 'A:admin01'),
-  ('BAG_HEIGHT', '세로', 'BAG', DEFAULT, 2, 'A:admin01', 'A:admin01'),
-  ('BAG_DEPTH', '폭', 'BAG', DEFAULT, 3, 'A:admin01', 'A:admin01'),
-  ('STRAP_LENGTH', '끈 길이', 'BAG', '가장 길게 했을 때', 4, 'A:admin01', 'A:admin01');
+  ('BAG_WIDTH', '가로', 'BAG', '바닥면 좌우 끝까지', 1, 'A:admin01', 'A:admin01'),
+  ('BAG_HEIGHT', '세로', 'BAG', '바닥에서 입구 윗선까지 (손잡이 제외)', 2, 'A:admin01', 'A:admin01'),
+  ('BAG_DEPTH', '폭', 'BAG', '바닥면 앞뒤 끝까지', 3, 'A:admin01', 'A:admin01'),
+  ('STRAP_LENGTH', '끈 길이', 'BAG', '끈 끝에서 끝까지, 가장 길게 했을 때', 4, 'A:admin01', 'A:admin01');
 
 -- 상품 실측 (116행)
 INSERT INTO product_size_measure (product_code, size_no, measure_item_code, measure_value, created_by, updated_by) VALUES
