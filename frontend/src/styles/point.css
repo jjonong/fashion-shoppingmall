@@ -1,0 +1,34 @@
+/* 포인트 색: H MALL 로고 금색 (사용자 요청 2026-12-20)
+   기본은 모노톤 그대로 두고, 눈에 띄어야 하는 곳에만 씀.
+   --point   = 로고 금색 그대로: 선·막대·슬라이더·밑줄·초점 표시
+   --point-ink = 같은 금색을 어둡게: 흰 바탕 위 글자(로고 금색 글자는 대비가 2.5:1로 낮아 읽기 어려움)
+   검정 버튼·고른 칸(검정 채움)은 그대로: 금색 위 흰 글자는 대비가 낮음 */
+:root{--point:#C39F5D;--point-ink:#9A7838}
+
+/* 할인율·단독·별점 */
+.c-price .rate,.pd-price .rate{color:var(--point-ink)}
+.tag{border-color:var(--point);color:var(--point-ink)}
+.star{color:var(--point);font-style:normal}
+.rv-h b{color:var(--point)}
+
+/* 메뉴·탭·단계 */
+.gnb a:hover{text-decoration-color:var(--point)}
+.tabs a:hover{box-shadow:inset 0 -2px 0 var(--point)}
+.js.on{border-color:var(--point)}
+.js.on b{color:var(--point-ink)}
+
+/* 상품 목록 거르기 */
+.cat-row a.on{color:var(--point-ink)}
+.price-quick button.on{text-decoration-color:var(--point)}
+.price-slider::after{background:var(--point)}
+.price-slider input::-webkit-slider-thumb{background:var(--point)}
+.price-slider input::-moz-range-thumb{background:var(--point)}
+.price-slider input:focus-visible::-webkit-slider-thumb{outline-color:var(--point)}
+
+/* 리뷰 사이즈 평가 막대·체형 태그 */
+.fit em{background:var(--point)}
+.sim-tag{border-color:var(--point);color:var(--point-ink)}
+
+/* 입력 칸 초점 */
+.in:focus,.price-inputs input:focus{border-color:var(--point)}
+.search input:focus{border-bottom-color:var(--point)}

@@ -17,7 +17,7 @@ export default function ProductCard({ p }) {
         </div>
         <div className="c-meta">
           {p.exclusive && <span className="tag">단독</span>}
-          {p.reviewCount > 0 && <>★ {rating(p.ratingAvg)} ({p.reviewCount})</>}
+          {p.reviewCount > 0 && <><i className="star">★</i> {rating(p.ratingAvg)} ({p.reviewCount})</>}
           {p.likeCount > 0 && <>{p.reviewCount > 0 && ' · '}♡ {p.likeCount}</>}
         </div>
       </Link>
