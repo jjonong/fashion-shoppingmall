@@ -39,6 +39,9 @@ public interface CouponMapper {
 	/** 발급 수 +1 (선착순이면 남았을 때만, 바뀐 행 수). 발급 수만 바꾸므로 수정일시·수정자는 그대로 */
 	int increaseIssued(String couponCode);
 
+	/** 쓸 수 있는 회원 쿠폰 수 (사용 가능 + 만료 전) */
+	int countActive(@Param("memberId") String memberId, @Param("now") LocalDateTime now);
+
 	int countIssuedTo(@Param("memberId") String memberId, @Param("couponCode") String couponCode);
 
 	int nextMemberCouponNo(String memberId);

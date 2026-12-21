@@ -25,6 +25,7 @@ public class PointService {
 	public static final String USE = "USE";
 	public static final String USE_CANCEL = "USE_CANCEL";
 	public static final String EARN_EVENT = "EARN_EVENT";
+	public static final String EARN_ORDER = "EARN_ORDER";
 
 	private final MemberPointMapper pointMapper;
 
@@ -56,7 +57,7 @@ public class PointService {
 			pointMapper.updateRemaining(memberId, e.getHistoryNo(), e.getRemainingPoint() - take, memberId);
 			left -= take;
 		}
-		insert(memberId, USE, -amount, null, null, orderNo, null, memberId);
+		insert(memberId, USE, -amount, null, null, orderNo, null, null, memberId);
 	}
 
 	/** 사용 취소(환원): 결제 실패·주문 취소 */
@@ -76,7 +77,7 @@ public class PointService {
 			left -= put;
 		}
 		// 남은 left(이미 만료된 적립분에서 쓴 포인트)는 잔액에만 돌아감: 새 적립 행은 만들지 않음(사용 취소는 적립이 아님)
-		insert(memberId, USE_CANCEL, amount, null, null, orderNo, reason, actor);
+		insert(memberId, USE_CANCEL, amount, null, null, orderNo, null, reason, actor);
 	}
 
 	/** 이벤트 적립 (유효기간 1년) */
@@ -85,11 +86,20 @@ public class PointService {
 			return;
 		}
 		pointMapper.addBalance(memberId, amount, actor);
-		insert(memberId, EARN_EVENT, amount, amount, now.plusYears(1), null, reason, actor);
+		insert(memberId, EARN_EVENT, amount, amount, now.plusYears(1), null, null, reason, actor);
+	}
+
+	/** 구매 적립: 구매 확정 때 주문 상세의 적립 예정 포인트를 지급 (적립 후 1년) */
+	public void earnOrder(String memberId, int amount, String orderNo, int itemNo, String actor, LocalDateTime now) {
+		if (amount <= 0) {
+			return;
+		}
+		pointMapper.addBalance(memberId, amount, actor);
+		insert(memberId, EARN_ORDER, amount, amount, now.plusYears(1), orderNo, itemNo, "구매 확정 적립", actor);
 	}
 
 	private void insert(String memberId, String type, int change, Integer remaining, LocalDateTime expiresAt, String orderNo,
-			String reason, String actor) {
+			Integer itemNo, String reason, String actor) {
 		MemberPointHistory h = new MemberPointHistory();
 		h.setMemberId(memberId);
 		h.setHistoryNo(pointMapper.nextHistoryNo(memberId));
@@ -99,6 +109,7 @@ public class PointService {
 		h.setRemainingPoint(remaining);
 		h.setExpiresAt(expiresAt);
 		h.setOrderNo(orderNo);
+		h.setItemNo(itemNo);
 		h.setReason(reason);
 		h.setCreatedBy(actor);
 		h.setUpdatedBy(actor);

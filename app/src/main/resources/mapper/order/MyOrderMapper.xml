@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.order.mapper.MyOrderMapper">
+
+  <!-- 상태 거르기: 주문 상태와 주문 상세 상태로 -->
+  <sql id="groupCond">
+    <choose>
+      <when test='group == "ACTIVE"'>
+        AND (o.status = 'PAYMENT_WAITING' OR (o.status = 'PAID' AND EXISTS (SELECT 1 FROM order_item i
+             WHERE i.order_no = o.order_no AND i.status IN ('ORDERED', 'PREPARING', 'SHIPPING'))))
+      </when>
+      <when test='group == "DELIVERED"'>
+        AND o.status = 'PAID' AND EXISTS (SELECT 1 FROM order_item i WHERE i.order_no = o.order_no AND i.status = 'DELIVERED')
+      </when>
+      <when test='group == "CONFIRMED"'>
+        AND o.status = 'PAID' AND EXISTS (SELECT 1 FROM order_item i WHERE i.order_no = o.order_no AND i.status = 'CONFIRMED')
+      </when>
+      <when test='group == "CANCELLED"'>
+        AND (o.status = 'CANCELLED' OR EXISTS (SELECT 1 FROM order_item i WHERE i.order_no = o.order_no
+             AND i.status IN ('CANCELLED', 'RETURNED')))
+      </when>
+    </choose>
+  </sql>
+
+  <select id="countOrders" resultType="int">
+    SELECT COUNT(*) FROM orders o
+     WHERE o.member_id = #{memberId} AND o.created_at &gt;= #{from}
+    <include refid="groupCond"/>
+  </select>
+
+  <select id="findOrders" resultType="Orders">
+    SELECT o.* FROM orders o
+     WHERE o.member_id = #{memberId} AND o.created_at &gt;= #{from}
+    <include refid="groupCond"/>
+     ORDER BY o.created_at DESC, o.order_no DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findItems" resultType="MyItemRow">
+    SELECT i.*, ob.brand_name_en, b.brand_name_ko,
+           COALESCE((SELECT SUM(ci.quantity) FROM payment_cancel_item ci
+                       JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+                      WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no), 0) AS cancelled_qty,
+           COALESCE((SELECT SUM(ci.cancel_amount) FROM payment_cancel_item ci
+                       JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+                      WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no), 0) AS refund_amount,
+           (SELECT r.status FROM product_review r WHERE r.order_no = i.order_no AND r.item_no = i.item_no) AS review_status,
+           (SELECT c.claim_type FROM delivery_claim_item ci JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
+             WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no ORDER BY c.claim_no DESC LIMIT 1) AS claim_type,
+           (SELECT c.status FROM delivery_claim_item ci JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
+             WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no ORDER BY c.claim_no DESC LIMIT 1) AS claim_status,
+           (SELECT MAX(s.delivered_at) FROM delivery_shipment_item si
+              JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no AND s.claim_no IS NULL
+             WHERE si.order_no = i.order_no AND si.item_no = i.item_no) AS delivered_at
+      FROM order_item i
+      JOIN order_brand ob ON ob.order_no = i.order_no AND ob.brand_id = i.brand_id
+      JOIN brand b ON b.brand_id = i.brand_id
+     WHERE i.order_no IN <foreach collection="orderNos" item="no" open="(" separator="," close=")">#{no}</foreach>
+     ORDER BY i.order_no, i.item_no
+  </select>
+
+  <select id="findShipments" resultType="DeliveryShipment">
+    SELECT * FROM delivery_shipment WHERE order_no = #{orderNo} ORDER BY shipment_no
+  </select>
+
+  <select id="findShipmentItems" resultType="DeliveryShipmentItem">
+    SELECT * FROM delivery_shipment_item WHERE order_no = #{orderNo} ORDER BY shipment_no, item_no
+  </select>
+
+  <select id="findTracking" resultType="DeliveryTracking">
+    SELECT * FROM delivery_tracking WHERE order_no = #{orderNo} ORDER BY shipment_no, event_at DESC, tracking_no DESC
+  </select>
+
+  <select id="findCarriers" resultType="DeliveryCarrier">
+    SELECT * FROM delivery_carrier
+  </select>
+
+  <select id="findCancelItems" resultType="PaymentCancelItem">
+    SELECT ci.* FROM payment_cancel_item ci
+      JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+     WHERE ci.order_no = #{orderNo}
+     ORDER BY ci.payment_no, ci.item_no
+  </select>
+
+  <!-- 구매 확정 -->
+  <select id="lockItem" resultType="OrderItem">
+    SELECT * FROM order_item WHERE order_no = #{orderNo} AND item_no = #{itemNo} FOR UPDATE
+  </select>
+
+  <select id="countOpenClaims" resultType="int">
+    SELECT COUNT(*) FROM delivery_claim_item ci
+      JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
+     WHERE ci.order_no = #{orderNo} AND ci.item_no = #{itemNo}
+       AND c.status IN ('REQUESTED', 'COLLECTING', 'COLLECTED', 'RESHIPPING')
+  </select>
+
+  <update id="markConfirmed">
+    UPDATE order_item SET status = 'CONFIRMED', confirmed_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status = 'DELIVERED'
+  </update>
+</mapper>

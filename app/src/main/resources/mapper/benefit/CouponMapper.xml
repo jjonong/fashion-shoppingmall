@@ -68,6 +68,10 @@
      WHERE coupon_code = #{couponCode} AND (issue_limit_count IS NULL OR issued_count &lt; issue_limit_count)
   </update>
 
+  <select id="countActive" resultType="int">
+    SELECT COUNT(*) FROM member_coupon WHERE member_id = #{memberId} AND status = 'ACTIVE' AND expires_at &gt; #{now}
+  </select>
+
   <select id="countIssuedTo" resultType="int">
     SELECT COUNT(*) FROM member_coupon WHERE member_id = #{memberId} AND coupon_code = #{couponCode}
   </select>
