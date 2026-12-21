@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 결제 원장: 1행 = 승인 시도·취소 요청 1건 (승인 +, 취소 −) -->
+<mapper namespace="com.fashionmall.payment.mapper.PaymentMapper">
+
+  <select id="nextPaymentNo" resultType="int">
+    SELECT COALESCE(MAX(payment_no), 0) + 1 FROM payment WHERE order_no = #{orderNo}
+  </select>
+
+  <insert id="insert">
+    INSERT INTO payment (order_no, payment_no, tx_type, payment_type, pay_method, easy_pay_provider, pg_provider, pg_tx_id, amount,
+           status, created_by, updated_by)
+    VALUES (#{orderNo}, #{paymentNo}, #{txType}, #{paymentType}, #{payMethod}, #{easyPayProvider}, #{pgProvider}, #{pgTxId}, #{amount},
+           #{status}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <select id="find" resultType="Payment">
+    SELECT * FROM payment WHERE order_no = #{orderNo} AND payment_no = #{paymentNo}
+  </select>
+
+  <select id="findByOrder" resultType="Payment">
+    SELECT * FROM payment WHERE order_no = #{orderNo} ORDER BY payment_no
+  </select>
+
+  <select id="findCompletedPay" resultType="Payment">
+    SELECT * FROM payment WHERE order_no = #{orderNo} AND tx_type = 'PAY' AND payment_type = 'ORDER' AND status = 'COMPLETED'
+  </select>
+
+  <update id="updateMethod">
+    UPDATE payment SET pay_method = #{payMethod}, easy_pay_provider = #{easyPayProvider}, bank_code = #{bankCode}, updated_by = #{updatedBy}
+     WHERE order_no = #{orderNo} AND payment_no = #{paymentNo}
+  </update>
+
+  <update id="markCompleted">
+    UPDATE payment SET status = 'COMPLETED', pg_tx_id = #{pgTxId}, completed_at = #{completedAt}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND payment_no = #{paymentNo} AND status = 'WAITING'
+  </update>
+
+  <update id="setPgTxId">
+    UPDATE payment SET pg_tx_id = #{pgTxId}, updated_by = #{actor} WHERE order_no = #{orderNo} AND payment_no = #{paymentNo}
+  </update>
+
+  <update id="markFailed">
+    UPDATE payment SET status = 'FAILED', fail_reason = #{reason}, failed_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND payment_no = #{paymentNo} AND status = 'WAITING'
+  </update>
+
+  <update id="failWaiting">
+    UPDATE payment SET status = 'FAILED', fail_reason = #{reason}, failed_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND tx_type = 'PAY' AND status = 'WAITING'
+  </update>
+
+  <insert id="insertCard">
+    INSERT INTO payment_card (order_no, payment_no, card_company_code, card_no_masked, installment_months, approval_no, created_by, updated_by)
+    VALUES (#{orderNo}, #{paymentNo}, #{cardCompanyCode}, #{cardNoMasked}, #{installmentMonths}, #{approvalNo}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <insert id="insertVaccount">
+    INSERT INTO payment_vaccount (order_no, payment_no, bank_code, vaccount_no, deposit_due_at, created_by, updated_by)
+    VALUES (#{orderNo}, #{paymentNo}, #{bankCode}, #{vaccountNo}, #{depositDueAt}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <select id="findCard" resultType="PaymentCard">
+    SELECT * FROM payment_card WHERE order_no = #{orderNo} AND payment_no = #{paymentNo}
+  </select>
+
+  <select id="findVaccount" resultType="PaymentVaccount">
+    SELECT * FROM payment_vaccount WHERE order_no = #{orderNo} AND payment_no = #{paymentNo}
+  </select>
+
+</mapper>

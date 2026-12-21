@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.product.mapper.StockMapper">
+
+  <update id="deduct">
+    UPDATE product_option_stock SET stock_qty = stock_qty - #{qty}, updated_by = #{actor}
+     WHERE product_code = #{productCode} AND option_no = #{optionNo} AND stock_qty &gt;= #{qty}
+  </update>
+
+  <update id="restore">
+    UPDATE product_option_stock SET stock_qty = stock_qty + #{qty}, updated_by = #{actor}
+     WHERE product_code = #{productCode} AND option_no = #{optionNo}
+  </update>
+
+  <select id="findStock" resultType="int">
+    SELECT stock_qty FROM product_option_stock WHERE product_code = #{productCode} AND option_no = #{optionNo}
+  </select>
+
+  <select id="nextHistoryNo" resultType="int">
+    SELECT COALESCE(MAX(history_no), 0) + 1 FROM product_stock_history WHERE product_code = #{productCode} AND option_no = #{optionNo}
+  </select>
+
+  <insert id="insertHistory">
+    INSERT INTO product_stock_history (product_code, option_no, history_no, change_type, change_qty, after_stock_qty, order_no, item_no,
+           claim_no, cancel_payment_no, actor_type, reason, created_by, updated_by)
+    VALUES (#{productCode}, #{optionNo}, #{historyNo}, #{changeType}, #{changeQty}, #{afterStockQty}, #{orderNo}, #{itemNo},
+           #{claimNo}, #{cancelPaymentNo}, #{actorType}, #{reason}, #{createdBy}, #{updatedBy})
+  </insert>
+
+</mapper>

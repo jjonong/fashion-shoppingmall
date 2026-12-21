@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 쿠폰: 회원 쿠폰(한 장) + 쿠폰(정의) + 적용 대상, 주문 쿠폰 사용·상세 배분 -->
+<mapper namespace="com.fashionmall.benefit.mapper.CouponMapper">
+
+  <resultMap id="usable" type="UsableCoupon">
+    <id property="memberCouponNo" column="member_coupon_no"/>
+    <result property="couponCode" column="coupon_code"/>
+    <result property="couponName" column="coupon_name"/>
+    <result property="couponType" column="coupon_type"/>
+    <result property="discountType" column="discount_type"/>
+    <result property="discountValue" column="discount_value"/>
+    <result property="maxDiscountAmount" column="max_discount_amount"/>
+    <result property="minOrderAmount" column="min_order_amount"/>
+    <result property="brandId" column="brand_id"/>
+    <result property="brandBurdenRate" column="brand_burden_rate"/>
+    <result property="expiresAt" column="expires_at"/>
+    <!-- 적용 대상이 없는 쿠폰은 LEFT JOIN 행이 NULL: 빈 목록 -->
+    <collection property="targets" ofType="CouponTarget" notNullColumn="target_no">
+      <id property="targetNo" column="target_no"/>
+      <result property="categoryCode" column="category_code"/>
+      <result property="productCode" column="product_code"/>
+      <result property="isExcluded" column="is_excluded"/>
+    </collection>
+  </resultMap>
+
+  <sql id="usableSelect">
+    SELECT mc.member_coupon_no, mc.expires_at, c.coupon_code, c.coupon_name, c.coupon_type, c.discount_type, c.discount_value,
+           c.max_discount_amount, c.min_order_amount, c.brand_id, c.brand_burden_rate,
+           t.target_no, t.category_code, t.product_code, t.is_excluded
+      FROM member_coupon mc
+      JOIN coupon c ON c.coupon_code = mc.coupon_code
+      LEFT JOIN coupon_target t ON t.coupon_code = c.coupon_code
+     WHERE mc.member_id = #{memberId} AND mc.status = 'ACTIVE' AND mc.expires_at &gt; #{now}
+  </sql>
+
+  <select id="findUsable" resultMap="usable">
+    <include refid="usableSelect"/>
+     ORDER BY mc.expires_at, mc.member_coupon_no, t.target_no
+  </select>
+
+  <select id="lockUsable" resultMap="usable">
+    <include refid="usableSelect"/>
+       AND mc.member_coupon_no IN <foreach collection="nos" item="n" open="(" separator="," close=")">#{n}</foreach>
+     ORDER BY mc.member_coupon_no, t.target_no
+       FOR UPDATE OF mc
+  </select>
+
+  <update id="markUsed">
+    UPDATE member_coupon SET status = 'USED', used_at = #{now}, updated_by = #{memberId}
+     WHERE member_id = #{memberId} AND member_coupon_no = #{no} AND status = 'ACTIVE' AND expires_at &gt; #{now}
+  </update>
+
+  <update id="restore">
+    UPDATE member_coupon SET status = 'ACTIVE', used_at = NULL, updated_by = #{actor}
+     WHERE member_id = #{memberId} AND member_coupon_no = #{no} AND status = 'USED' AND expires_at &gt; #{now}
+  </update>
+
+  <select id="findAutoIssue" resultType="Coupon">
+    SELECT * FROM coupon
+     WHERE issue_type = 'AUTO' AND auto_issue_type = #{autoIssueType} AND status = 'ACTIVE'
+       AND issue_start_at &lt;= #{now} AND (issue_end_at IS NULL OR #{now} &lt; issue_end_at)
+     ORDER BY coupon_code
+  </select>
+
+  <update id="increaseIssued">
+    UPDATE coupon SET issued_count = issued_count + 1, updated_at = updated_at
+     WHERE coupon_code = #{couponCode} AND (issue_limit_count IS NULL OR issued_count &lt; issue_limit_count)
+  </update>
+
+  <select id="countIssuedTo" resultType="int">
+    SELECT COUNT(*) FROM member_coupon WHERE member_id = #{memberId} AND coupon_code = #{couponCode}
+  </select>
+
+  <select id="nextMemberCouponNo" resultType="int">
+    SELECT COALESCE(MAX(member_coupon_no), 0) + 1 FROM member_coupon WHERE member_id = #{memberId}
+  </select>
+
+  <insert id="insertMemberCoupon">
+    INSERT INTO member_coupon (member_id, member_coupon_no, coupon_code, expires_at, status, created_by, updated_by)
+    VALUES (#{memberId}, #{memberCouponNo}, #{couponCode}, #{expiresAt}, #{status}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <insert id="insertOrderCoupon">
+    INSERT INTO order_coupon (order_no, use_no, member_id, member_coupon_no, discount_amount, brand_burden_amount, created_by, updated_by)
+    VALUES (#{orderNo}, #{useNo}, #{memberId}, #{memberCouponNo}, #{discountAmount}, #{brandBurdenAmount}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <insert id="insertOrderItemCoupons">
+    INSERT INTO order_item_coupon (order_no, item_no, use_no, discount_amount, brand_burden_amount, created_by, updated_by) VALUES
+    <foreach collection="list" item="r" separator=",">
+      (#{r.orderNo}, #{r.itemNo}, #{r.useNo}, #{r.discountAmount}, #{r.brandBurdenAmount}, #{r.createdBy}, #{r.updatedBy})
+    </foreach>
+  </insert>
+
+  <select id="findOrderCoupons" resultType="OrderCoupon">
+    SELECT * FROM order_coupon WHERE order_no = #{orderNo} ORDER BY use_no
+  </select>
+
+  <update id="markOrderCouponRestored">
+    UPDATE order_coupon SET restored_at = #{now}, updated_by = #{actor} WHERE order_no = #{orderNo} AND use_no = #{useNo}
+  </update>
+
+</mapper>

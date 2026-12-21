@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.order.mapper.OrderMapper">
+
+  <!-- 상품·옵션의 지금 값은 장바구니와 같은 조건(상품 판매 중 = 목록 노출 조건) -->
+  <select id="findSheetLine" resultType="SheetLine">
+    SELECT o.product_code, o.option_no, 0 AS quantity,
+           <include refid="com.fashionmall.order.mapper.CartMapper.optionColumns"/>,
+           p.category_code, b.seller_id
+      FROM product_option o
+      <include refid="com.fashionmall.order.mapper.CartMapper.optionJoins"/>
+     WHERE o.product_code = #{productCode} AND o.option_no = #{optionNo}
+  </select>
+
+  <select id="findCommissionRate" resultType="java.math.BigDecimal">
+    SELECT commission_rate FROM seller_commission
+     WHERE seller_id = #{sellerId} AND applied_from &lt;= #{date}
+     ORDER BY applied_from DESC LIMIT 1
+  </select>
+
+  <select id="findExtraArea" resultType="ExtraArea">
+    SELECT area_type, area_name FROM shipping_extra_zipcode WHERE zipcode = #{zipcode}
+  </select>
+
+  <!-- 주문 번호 일련번호: 일자 행이 없으면 1, 있으면 +1. LAST_INSERT_ID(식)이 이 연결의 값으로 남아 바로 읽음 -->
+  <insert id="nextSerial">
+    INSERT INTO order_no_counter (counter_date, last_no, created_by, updated_by)
+    VALUES (#{counterDate}, LAST_INSERT_ID(1), 'SYSTEM', 'SYSTEM')
+    ON DUPLICATE KEY UPDATE last_no = LAST_INSERT_ID(last_no + 1)
+    <selectKey keyProperty="serial" resultType="int" order="AFTER">
+      SELECT LAST_INSERT_ID()
+    </selectKey>
+  </insert>
+
+  <insert id="insertOrder">
+    INSERT INTO orders (order_no, order_sheet_key, member_id, guest_password_hash, order_type, order_channel, orderer_name,
+           orderer_phone_enc, orderer_phone_hash, orderer_email, orderer_verified_at, product_amount, discount_amount, point_amount,
+           shipping_fee, pay_amount, status, created_by, updated_by, created_at, updated_at)
+    VALUES (#{orderNo}, #{orderSheetKey}, #{memberId}, #{guestPasswordHash}, #{orderType}, #{orderChannel}, #{ordererName},
+           #{ordererPhoneEnc}, #{ordererPhoneHash}, #{ordererEmail}, #{ordererVerifiedAt}, #{productAmount}, #{discountAmount}, #{pointAmount},
+           #{shippingFee}, #{payAmount}, #{status}, #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
+  </insert>
+
+  <insert id="insertBrands">
+    INSERT INTO order_brand (order_no, brand_id, brand_name_en, product_amount, shipping_fee, extra_shipping_fee, created_by, updated_by) VALUES
+    <foreach collection="list" item="b" separator=",">
+      (#{b.orderNo}, #{b.brandId}, #{b.brandNameEn}, #{b.productAmount}, #{b.shippingFee}, #{b.extraShippingFee}, #{b.createdBy}, #{b.updatedBy})
+    </foreach>
+  </insert>
+
+  <insert id="insertItems">
+    INSERT INTO order_item (order_no, item_no, brand_id, product_code, option_no, product_name, brand_color_name, size_label,
+           list_price, sale_price, extra_price, quantity, discount_amount, point_amount, earn_point, commission_rate, status,
+           created_by, updated_by) VALUES
+    <foreach collection="list" item="i" separator=",">
+      (#{i.orderNo}, #{i.itemNo}, #{i.brandId}, #{i.productCode}, #{i.optionNo}, #{i.productName}, #{i.brandColorName}, #{i.sizeLabel},
+       #{i.listPrice}, #{i.salePrice}, #{i.extraPrice}, #{i.quantity}, #{i.discountAmount}, #{i.pointAmount}, #{i.earnPoint},
+       #{i.commissionRate}, #{i.status}, #{i.createdBy}, #{i.updatedBy})
+    </foreach>
+  </insert>
+
+  <insert id="insertDelivery">
+    INSERT INTO order_delivery (order_no, recipient_name, recipient_phone_enc, zipcode, address1, address2, delivery_request, created_by, updated_by)
+    VALUES (#{orderNo}, #{recipientName}, #{recipientPhoneEnc}, #{zipcode}, #{address1}, #{address2}, #{deliveryRequest}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <insert id="insertTermsAgreements">
+    INSERT INTO order_terms_agreement (order_no, terms_type, version, ip_address, created_by, updated_by) VALUES
+    <foreach collection="list" item="t" separator=",">
+      (#{t.orderNo}, #{t.termsType}, #{t.version}, #{t.ipAddress}, #{t.createdBy}, #{t.updatedBy})
+    </foreach>
+  </insert>
+
+  <select id="findOrder" resultType="Orders">
+    SELECT * FROM orders WHERE order_no = #{orderNo}
+  </select>
+
+  <select id="findBySheetKey" resultType="Orders">
+    SELECT * FROM orders WHERE order_sheet_key = #{orderSheetKey}
+  </select>
+
+  <select id="lockOrder" resultType="Orders">
+    SELECT * FROM orders WHERE order_no = #{orderNo} FOR UPDATE
+  </select>
+
+  <select id="findItems" resultType="OrderItem">
+    SELECT * FROM order_item WHERE order_no = #{orderNo} ORDER BY item_no
+  </select>
+
+  <select id="findBrands" resultType="OrderBrand">
+    SELECT ob.* FROM order_brand ob
+     WHERE ob.order_no = #{orderNo}
+     ORDER BY (SELECT MIN(i.item_no) FROM order_item i WHERE i.order_no = ob.order_no AND i.brand_id = ob.brand_id)
+  </select>
+
+  <select id="findDelivery" resultType="OrderDelivery">
+    SELECT * FROM order_delivery WHERE order_no = #{orderNo}
+  </select>
+
+  <update id="markPaid">
+    UPDATE orders SET status = 'PAID', paid_at = #{paidAt}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND status = 'PAYMENT_WAITING'
+  </update>
+
+  <update id="markCancelled">
+    UPDATE orders SET status = 'CANCELLED', cancelled_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND status = 'PAYMENT_WAITING'
+  </update>
+
+  <insert id="insertItemHistory">
+    INSERT INTO order_item_history (order_no, item_no, history_no, prev_status, status, actor_type, reason, created_by, updated_by)
+    SELECT #{orderNo}, #{itemNo}, COALESCE(MAX(history_no), 0) + 1, #{prevStatus}, #{status}, #{actorType}, #{reason}, #{actor}, #{actor}
+      FROM order_item_history WHERE order_no = #{orderNo} AND item_no = #{itemNo}
+  </insert>
+
+  <select id="findExpiredUnpaid" resultType="string">
+    SELECT o.order_no FROM orders o
+     WHERE o.status = 'PAYMENT_WAITING'
+       AND ((o.created_at &lt; #{before}
+             AND NOT EXISTS (SELECT 1 FROM payment p JOIN payment_vaccount v ON v.order_no = p.order_no AND v.payment_no = p.payment_no
+                              WHERE p.order_no = o.order_no AND p.status = 'WAITING'))
+         OR EXISTS (SELECT 1 FROM payment p JOIN payment_vaccount v ON v.order_no = p.order_no AND v.payment_no = p.payment_no
+                     WHERE p.order_no = o.order_no AND p.status = 'WAITING' AND v.deposit_due_at &lt; #{now}))
+     ORDER BY o.created_at
+  </select>
+
+</mapper>
