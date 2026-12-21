@@ -25,7 +25,7 @@ public final class MyOrderView {
 	 */
 	public record Item(int itemNo, String brandId, String brandNameEn, String productCode, String productName, String option,
 			int quantity, long listAmount, long amount, String imageUrl, String status, String statusText, String note,
-			boolean canConfirm, boolean canReview, boolean hasReview, boolean canClaim) {
+			boolean canConfirm, boolean canReview, boolean hasReview, boolean canClaim, boolean canCancel) {
 	}
 
 	/** 주문 내역의 주문 한 건 */

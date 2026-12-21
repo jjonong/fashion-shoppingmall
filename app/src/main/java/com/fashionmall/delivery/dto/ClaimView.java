@@ -82,8 +82,9 @@ public final class ClaimView {
 			List<Line> lines, List<Step> steps, boolean canWithdraw, boolean canPay, boolean canInvoice) {
 	}
 
-	public record CancelRequest(String orderNo, int cancelRequestNo, String statusText, LocalDateTime createdAt, String brandNameEn,
-			String reasonText, String rejectReason, List<Line> lines) {
+	public record CancelRequest(String orderNo, int cancelRequestNo, String status, String statusText, LocalDateTime createdAt,
+			String brandNameEn, String reasonText, String rejectReason, long refundAmount, long pointRefund, boolean canWithdraw,
+			List<Line> lines) {
 	}
 
 	public record Page(MyOrderView.Summary summary, List<Claim> claims, List<CancelRequest> cancels, List<Code> carriers,

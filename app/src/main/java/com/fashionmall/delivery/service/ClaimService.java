@@ -2,7 +2,6 @@ package com.fashionmall.delivery.service;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -26,7 +25,7 @@ import com.fashionmall.delivery.dto.ClaimRequest;
 import com.fashionmall.delivery.dto.ClaimRows;
 import com.fashionmall.delivery.dto.ClaimView;
 import com.fashionmall.delivery.mapper.ClaimMapper;
-import com.fashionmall.member.domain.MemberRefundAccount;
+import com.fashionmall.member.service.RefundAccountService;
 import com.fashionmall.order.domain.OrderBrand;
 import com.fashionmall.order.domain.OrderDelivery;
 import com.fashionmall.order.domain.OrderItem;
@@ -42,7 +41,6 @@ import com.fashionmall.order.service.OrderException;
 import com.fashionmall.order.service.OrderSheetService;
 import com.fashionmall.payment.domain.Payment;
 import com.fashionmall.payment.mapper.PaymentMapper;
-import com.fashionmall.payment.pg.TossCodes;
 import com.fashionmall.payment.pg.TossPaymentsClient;
 import com.fashionmall.payment.service.PaymentIds;
 import com.fashionmall.payment.service.PaymentService;
@@ -99,11 +97,12 @@ public class ClaimService {
 	private final PaymentIds paymentIds;
 	private final DemoPhotos photos;
 	private final PersonalDataCrypto crypto;
+	private final RefundAccountService accounts;
 	private final Clock clock;
 
 	public ClaimService(ClaimMapper claimMapper, MyOrderMapper myMapper, OrderMapper orderMapper, PaymentMapper paymentMapper,
 			BrandMapper brandMapper, PaymentService paymentService, MyOrderService myOrderService, TossPaymentsClient toss,
-			PaymentIds paymentIds, DemoPhotos photos, PersonalDataCrypto crypto, Clock clock) {
+			PaymentIds paymentIds, DemoPhotos photos, PersonalDataCrypto crypto, RefundAccountService accounts, Clock clock) {
 		this.claimMapper = claimMapper;
 		this.myMapper = myMapper;
 		this.orderMapper = orderMapper;
@@ -115,6 +114,7 @@ public class ClaimService {
 		this.paymentIds = paymentIds;
 		this.photos = photos;
 		this.crypto = crypto;
+		this.accounts = accounts;
 		this.clock = clock;
 	}
 
@@ -148,10 +148,7 @@ public class ClaimService {
 				: new ClaimView.Address(r.getBrandNameKo(), null, policy.getReturnZipcode(), policy.getReturnAddress1(),
 						policy.getReturnAddress2());
 		String accountReason = accountReason(orderNo, now);
-		MemberRefundAccount acc = claimMapper.findRefundAccount(memberId);
-		ClaimView.RefundAccount account = acc == null ? null
-				: new ClaimView.RefundAccount(TossCodes.bankName(acc.getBankCode()), maskAccount(decryptOrNull(acc.getAccountNoEnc())),
-						acc.getAccountHolder(), acc.getHolderVerifiedAt() == null ? null : acc.getHolderVerifiedAt().toLocalDate());
+		ClaimView.RefundAccount account = accounts.view(memberId);
 
 		long unit = r.getSalePrice() + r.getExtraPrice();
 		ClaimView.Item item = new ClaimView.Item(r.getItemNo(), r.getBrandId(), r.getBrandNameEn(), r.getProductCode(), r.getProductName(),
@@ -163,7 +160,7 @@ public class ClaimService {
 				t.deliveredAt.toLocalDate().plusDays(CUSTOMER_DAYS), t.deliveredAt.toLocalDate().plusDays(SELLER_DAYS),
 				!now.isAfter(t.deliveredAt.plusDays(CUSTOMER_DAYS)), reasons, List.copyOf(SELLER_REASONS),
 				policy == null ? 0 : policy.getReturnShippingFee(), policy == null ? 0 : policy.getExchangeShippingFee(), returnAddress,
-				options, estimates, pickup, accountReason != null, accountReason, account, banks(), carriers(),
+				options, estimates, pickup, accountReason != null, accountReason, account, RefundAccountService.banks(), carriers(),
 				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId)));
 	}
 
@@ -230,20 +227,8 @@ public class ClaimService {
 		return new ClaimView.Estimate(q, unit * q, discount, point, deduct);
 	}
 
-	/** 계좌로 환불해야 하는 결제면 그 이유 (아니면 null): 가상계좌, 결제한 달이 지난 휴대폰 결제 */
 	private String accountReason(String orderNo, LocalDateTime now) {
-		Payment pay = paymentMapper.findCompletedPay(orderNo);
-		if (pay == null) {
-			return null;
-		}
-		if ("VIRTUAL_ACCOUNT".equals(pay.getPayMethod())) {
-			return "가상계좌 결제라 계좌로 환불합니다";
-		}
-		if ("MOBILE".equals(pay.getPayMethod()) && pay.getCompletedAt() != null
-				&& !YearMonth.from(pay.getCompletedAt()).equals(YearMonth.from(now))) {
-			return "결제한 달이 지난 휴대폰 결제라 계좌로 환불합니다";
-		}
-		return null;
+		return RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now);
 	}
 
 	// ---------------------------------------------------------------- 신청
@@ -311,8 +296,8 @@ public class ClaimService {
 		// 환불 계좌
 		if ("RETURN".equals(type) && accountReason(o.getOrderNo(), now) != null) {
 			if (req.refundAccount() != null) {
-				saveAccount(memberId, req.refundAccount(), now);
-			} else if (claimMapper.findRefundAccount(memberId) == null) {
+				accounts.save(memberId, req.refundAccount().bankCode(), req.refundAccount().accountNo(), req.refundAccount().holder(), now);
+			} else if (accounts.find(memberId) == null) {
 				throw new OrderException("계좌로 환불해야 하는 결제입니다. 환불 계좌를 입력해 주세요.");
 			}
 		}
@@ -429,30 +414,6 @@ public class ClaimService {
 			throw new OrderException("송장 번호는 숫자 8~30자리입니다.");
 		}
 		return new String[] { carrierCode, no };
-	}
-
-	private void saveAccount(String memberId, ClaimRequest.Account in, LocalDateTime now) {
-		String bank = in.bankCode();
-		String no = in.accountNo() == null ? "" : in.accountNo().replaceAll("[\\s-]", "");
-		String holder = in.holder() == null ? "" : in.holder().strip();
-		if (bank == null || TossCodes.BANK_NAMES.get(bank) == null) {
-			throw new OrderException("환불 받을 은행을 골라 주세요.");
-		}
-		if (!no.matches("\\d{10,16}")) {
-			throw new OrderException("계좌번호는 숫자 10~16자리입니다.");
-		}
-		if (holder.isEmpty() || holder.length() > 50) {
-			throw new OrderException("예금주를 입력해 주세요.");
-		}
-		MemberRefundAccount a = new MemberRefundAccount();
-		a.setMemberId(memberId);
-		a.setBankCode(bank);
-		a.setAccountNoEnc(crypto.encrypt(no));
-		a.setAccountHolder(holder);
-		a.setHolderVerifiedAt(now); // 예금주 조회 서비스는 계약이 필요해 연습용으로 바로 확인 처리
-		a.setCreatedBy(memberId);
-		a.setUpdatedBy(memberId);
-		claimMapper.saveRefundAccount(a);
 	}
 
 	// ---------------------------------------------------------------- 배송비 다시 결제 · 철회 · 회수 송장
@@ -586,10 +547,11 @@ public class ClaimService {
 					photos.product(l.productCode(), 0, 180, 240)));
 		}
 		List<ClaimView.CancelRequest> cancels = claimMapper.findCancelRequests(memberId).stream()
-				.map(r -> new ClaimView.CancelRequest(r.orderNo(), r.cancelRequestNo(), CANCEL_STATUS.getOrDefault(r.status(), r.status()),
+				.map(r -> new ClaimView.CancelRequest(r.orderNo(), r.cancelRequestNo(), r.status(),
+						"REQUESTED".equals(r.status()) ? "취소 신청(브랜드 확인 중)" : CANCEL_STATUS.getOrDefault(r.status(), r.status()),
 						r.createdAt(), r.brandNameEn(),
 						CANCEL_REASON.getOrDefault(r.cancelReasonType(), "") + (r.cancelReason() == null ? "" : " · " + r.cancelReason()),
-						r.rejectReason(), cancelLines.getOrDefault(r.orderNo() + "-" + r.cancelRequestNo(), List.of())))
+						r.rejectReason(), r.refundAmount(), r.pointRefund(), "REQUESTED".equals(r.status()), cancelLines.getOrDefault(r.orderNo() + "-" + r.cancelRequestNo(), List.of())))
 				.toList();
 		return new ClaimView.Page(myOrderService.summary(memberId), claims, cancels, carriers(),
 				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId)));
@@ -615,19 +577,6 @@ public class ClaimService {
 
 	private List<ClaimView.Code> carriers() {
 		return claimMapper.findCarriers().stream().map(c -> new ClaimView.Code(c.getCarrierCode(), c.getCarrierName())).toList();
-	}
-
-	private static List<ClaimView.Code> banks() {
-		return TossCodes.BANK_NAMES.entrySet().stream().sorted(Map.Entry.comparingByKey())
-				.map(e -> new ClaimView.Code(e.getKey(), e.getValue())).toList();
-	}
-
-	/** 계좌번호는 끝 4자리만 */
-	static String maskAccount(String no) {
-		if (no == null || no.length() < 4) {
-			return "****";
-		}
-		return "*".repeat(no.length() - 4) + no.substring(no.length() - 4);
 	}
 
 	private String decryptOrNull(String enc) {

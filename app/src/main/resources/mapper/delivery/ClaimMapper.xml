@@ -160,7 +160,12 @@
 
   <select id="findCancelRequests" resultType="com.fashionmall.delivery.dto.ClaimRows$CancelRow">
     SELECT r.order_no, r.cancel_request_no, ob.brand_name_en, r.cancel_reason_type, r.cancel_reason, r.status, r.reject_reason,
-           r.created_at, r.closed_at
+           r.created_at, r.closed_at,
+           COALESCE((SELECT -SUM(p.amount) FROM payment p WHERE p.order_no = r.order_no AND p.cancel_request_no = r.cancel_request_no
+                        AND p.tx_type = 'CANCEL' AND p.status = 'COMPLETED'), 0) AS refund_amount,
+           COALESCE((SELECT SUM(ci.point_refund_amount) FROM payment p
+                       JOIN payment_cancel_item ci ON ci.order_no = p.order_no AND ci.payment_no = p.payment_no
+                      WHERE p.order_no = r.order_no AND p.cancel_request_no = r.cancel_request_no AND p.status = 'COMPLETED'), 0) AS point_refund
       FROM order_cancel_request r
       JOIN orders o ON o.order_no = r.order_no
       JOIN order_brand ob ON ob.order_no = r.order_no AND ob.brand_id = r.brand_id

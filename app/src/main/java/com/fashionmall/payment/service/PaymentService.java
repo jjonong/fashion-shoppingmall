@@ -13,6 +13,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
 import com.fashionmall.delivery.domain.DeliveryClaim;
 import com.fashionmall.delivery.mapper.ClaimMapper;
+import com.fashionmall.member.domain.MemberRefundAccount;
+import com.fashionmall.member.service.RefundAccountService;
 import com.fashionmall.order.domain.OrderItem;
 import com.fashionmall.order.domain.Orders;
 import com.fashionmall.order.dto.PayMethodPick;
@@ -219,6 +221,69 @@ public class PaymentService {
 			throw new OrderException("이미 환불한 배송비입니다.");
 		}
 		return amount;
+	}
+
+	// ---------------------------------------------------------------- 결제 후 주문 취소 환불
+
+	/**
+	 * 주문 취소 환불 1회차 (원장 취소 행 + 승인 행 누적 취소 금액). 환불액 0(포인트만 환원)이면 결제사를 부르지 않음.
+	 * 계좌 환불(가상계좌·지난달 휴대폰 결제)이면 회원 환불 계좌를 취소 행에 복사(이체는 연습용으로 바로 완료 처리),
+	 * 아니면 토스 부분 취소. 토스가 취소하지 않으면 예외(트랜잭션 전체 롤백). → 취소 행의 결제 번호
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int refundOrder(Orders o, int cancelRequestNo, long amount, String reasonType, String reason, MemberRefundAccount account,
+			String actor) {
+		Payment pay = paymentMapper.findCompletedPay(o.getOrderNo());
+		if (pay == null) {
+			throw new OrderException("결제 내역을 찾을 수 없습니다.");
+		}
+		LocalDateTime now = now();
+		boolean byAccount = RefundAccountService.accountReason(pay, now) != null;
+		Payment c = new Payment();
+		c.setOrderNo(o.getOrderNo());
+		c.setPaymentNo(paymentMapper.nextPaymentNo(o.getOrderNo()));
+		c.setCancelRequestNo(cancelRequestNo);
+		c.setOrigPaymentNo(pay.getPaymentNo());
+		c.setPayMethod(pay.getPayMethod());
+		c.setEasyPayProvider(pay.getEasyPayProvider());
+		c.setPgProvider(pay.getPgProvider());
+		c.setAmount(-amount);
+		c.setStatus("COMPLETED");
+		c.setCancelReasonType(reasonType);
+		c.setCancelReason(reason);
+		c.setCompletedAt(now);
+		c.setCreatedBy(actor);
+		c.setUpdatedBy(actor);
+		if (byAccount) {
+			if (account == null) {
+				throw new OrderException("계좌로 환불해야 하는 결제입니다. 환불 계좌를 입력해 주세요.");
+			}
+			c.setRefundMethod("ACCOUNT_TRANSFER");
+			c.setBankCode(account.getBankCode());
+			c.setAccountNoEnc(account.getAccountNoEnc());
+			c.setAccountHolder(account.getAccountHolder());
+			c.setHolderVerifiedAt(account.getHolderVerifiedAt());
+		} else {
+			c.setRefundMethod("PG_CANCEL");
+			if (amount > 0) {
+				TossPaymentsClient.Result r = toss.cancel(pay.getPgTxId(), reason == null ? "고객 주문 취소" : reason, amount,
+						"order-cancel-" + o.getOrderNo() + "-" + cancelRequestNo);
+				if (!r.ok()) {
+					throw new OrderException("결제를 취소하지 못했습니다: " + r.message());
+				}
+				JsonNode cancels = r.payment().get("cancels");
+				JsonNode last = cancels != null && cancels.isArray() && !cancels.isEmpty() ? cancels.get(cancels.size() - 1) : null;
+				if (last != null && last.hasNonNull("canceledAt")) {
+					c.setCompletedAt(OffsetDateTime.parse(text(last, "canceledAt")).atZoneSameInstant(SEOUL).toLocalDateTime());
+				}
+				c.setPgTxId(last != null ? text(last, "transactionKey") : null);
+			}
+		}
+		paymentMapper.insertCancel(c);
+		if (amount > 0 && paymentMapper.addCancelled(o.getOrderNo(), pay.getPaymentNo(), amount, actor) == 0) {
+			throw new OrderException("결제 금액보다 많이 환불할 수 없습니다.");
+		}
+		return c.getPaymentNo();
 	}
 
 	/** 교환 배송비 승인: 신청이 아직 신청 상태일 때만 (철회·자동 철회 뒤면 결제사에 승인을 보내지 않음) */

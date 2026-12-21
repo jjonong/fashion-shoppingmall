@@ -1,0 +1,99 @@
+package com.fashionmall.order.web;
+
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.SessionAttribute;
+
+import com.fashionmall.common.web.ApiError;
+import com.fashionmall.common.web.PageData;
+import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.order.dto.CancelOrderRequest;
+import com.fashionmall.order.service.OrderCancelRequestService;
+import com.fashionmall.order.service.OrderException;
+import com.fashionmall.payment.service.PaymentService;
+
+/** 결제 후 주문 취소 API (로그인 회원 본인 주문만: 비로그인 401, 남의 주문 404, 취소할 수 없으면 400 문장) */
+@RestController
+public class CancelApiController {
+
+	private final OrderCancelRequestService cancelService;
+
+	public CancelApiController(OrderCancelRequestService cancelService) {
+		this.cancelService = cancelService;
+	}
+
+	/** 취소 화면 값 (누른 상품의 브랜드 상품 전체) */
+	@GetMapping("/api/my/cancels/form")
+	public ResponseEntity<?> form(@RequestParam String order, @RequestParam String item,
+			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		if (login == null) {
+			return needLogin();
+		}
+		int itemNo;
+		try {
+			itemNo = Integer.parseInt(item);
+		} catch (NumberFormatException e) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("주문을 찾을 수 없습니다."));
+		}
+		return run(() -> PageData.of(cancelService.form(login.getMemberId(), order, itemNo)));
+	}
+
+	/** 고른 줄·사유의 예상 환불 */
+	@PostMapping("/api/my/cancels/estimate")
+	public ResponseEntity<?> estimate(@RequestBody CancelOrderRequest body,
+			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		if (login == null) {
+			return needLogin();
+		}
+		return run(() -> cancelService.estimate(login.getMemberId(), body));
+	}
+
+	/** 취소 → {orderNo, cancelRequestNo, completed, refundAmount, pointRefund} */
+	@PostMapping("/api/my/cancels")
+	public ResponseEntity<?> request(@RequestBody CancelOrderRequest body,
+			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		if (login == null) {
+			return needLogin();
+		}
+		return run(() -> cancelService.request(login.getMemberId(), body));
+	}
+
+	/** 브랜드 승인 전 취소 신청 철회 */
+	@PostMapping("/api/my/cancels/{orderNo}/{requestNo}/withdraw")
+	public ResponseEntity<?> withdraw(@PathVariable String orderNo, @PathVariable int requestNo,
+			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		if (login == null) {
+			return needLogin();
+		}
+		return run(() -> {
+			cancelService.withdraw(login.getMemberId(), orderNo, requestNo);
+			return Map.of("ok", true);
+		});
+	}
+
+	interface Action {
+		Object run();
+	}
+
+	private static ResponseEntity<?> run(Action action) {
+		try {
+			return ResponseEntity.ok(action.run());
+		} catch (PaymentService.OrderNotFoundException e) {
+			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of(e.getMessage()));
+		} catch (OrderException e) {
+			return ResponseEntity.badRequest().body(ApiError.of(e.getMessage()));
+		}
+	}
+
+	private static ResponseEntity<ApiError> needLogin() {
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiError.of("로그인이 필요합니다."));
+	}
+}

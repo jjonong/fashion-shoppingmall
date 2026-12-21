@@ -149,13 +149,18 @@ public class MyOrderService {
 		if (r.getClaimType() != null && !"RETURNED".equals(status)) {
 			notes.add(("RETURN".equals(r.getClaimType()) ? "반품 " : "교환 ") + CLAIM_STATUS.getOrDefault(r.getClaimStatus(), ""));
 		}
+		if (r.getRequestedCancelQty() > 0) {
+			notes.add(r.getRequestedCancelQty() + "개 취소 신청 중(브랜드 확인 대기)");
+		}
+		boolean canCancel = paid && ("ORDERED".equals(status) || "PREPARING".equals(status)) && !r.isShippedOut()
+				&& r.getQuantity() - r.getCancelledQty() - r.getRequestedCancelQty() > 0;
 		boolean hasReview = r.getReviewStatus() != null && !"DELETED".equals(r.getReviewStatus());
 		long unit = r.getSalePrice() + r.getExtraPrice();
 		return new MyOrderView.Item(r.getItemNo(), r.getBrandId(), r.getBrandNameEn(), r.getProductCode(), r.getProductName(),
 				r.getBrandColorName() + " / " + r.getSizeLabel(), r.getQuantity(), (r.getListPrice() + r.getExtraPrice()) * r.getQuantity(),
 				unit * r.getQuantity(), photos.product(r.getProductCode(), 0, 180, 240), status, statusText, String.join(" · ", notes),
 				paid && "DELIVERED".equals(status) && !openClaim, paid && "CONFIRMED".equals(status) && r.getReviewStatus() == null,
-				hasReview, paid && "DELIVERED".equals(status) && !openClaim);
+				hasReview, paid && "DELIVERED".equals(status) && !openClaim, canCancel);
 	}
 
 	// ---------------------------------------------------------------- 주문 상세
