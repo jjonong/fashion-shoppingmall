@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 결제 후 주문 취소 (주문 취소 신청 · 결제 취소 상세) -->
+<mapper namespace="com.fashionmall.order.mapper.CancelMapper">
+
+  <!-- 주문 상세 + 취소한 수량(완료된 결제 취소 상세: 반품 환불 포함) + 진행 중 취소 신청 수량 + 송장이 붙은 일반 출고 -->
+  <select id="findItems" resultType="com.fashionmall.order.dto.CancelRows$ItemRow">
+    SELECT i.*,
+           COALESCE((SELECT SUM(ci.quantity) FROM payment_cancel_item ci
+                       JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+                      WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no), 0) AS cancelled_qty,
+           COALESCE((SELECT SUM(ri.quantity) FROM order_cancel_request_item ri
+                       JOIN order_cancel_request r ON r.order_no = ri.order_no AND r.cancel_request_no = ri.cancel_request_no
+                      WHERE ri.order_no = i.order_no AND ri.item_no = i.item_no AND r.status = 'REQUESTED'), 0) AS requested_qty,
+           EXISTS (SELECT 1 FROM delivery_shipment_item si
+                     JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no
+                    WHERE si.order_no = i.order_no AND si.item_no = i.item_no AND s.claim_no IS NULL AND s.status &lt;&gt; 'READY') AS shipped_out
+      FROM order_item i
+     WHERE i.order_no = #{orderNo}
+     ORDER BY i.item_no
+  </select>
+
+  <select id="findOpenCoupons" resultType="com.fashionmall.order.dto.CancelRows$CouponRow">
+    SELECT oc.use_no, oc.member_id, oc.member_coupon_no, c.coupon_name, c.coupon_type, c.min_order_amount, oc.discount_amount
+      FROM order_coupon oc
+      JOIN member_coupon mc ON mc.member_id = oc.member_id AND mc.member_coupon_no = oc.member_coupon_no
+      JOIN coupon c ON c.coupon_code = mc.coupon_code
+     WHERE oc.order_no = #{orderNo} AND oc.restored_at IS NULL AND oc.cancel_payment_no IS NULL
+     ORDER BY oc.use_no
+  </select>
+
+  <select id="findAllocs" resultType="com.fashionmall.order.dto.CancelRows$AllocRow">
+    SELECT item_no, use_no, discount_amount FROM order_item_coupon WHERE order_no = #{orderNo} ORDER BY use_no, item_no
+  </select>
+
+  <select id="findShippingDone" resultType="com.fashionmall.order.dto.CancelRows$ShippingDone">
+    SELECT COALESCE(SUM(ci.shipping_refund_amount), 0) AS refunded, COALESCE(SUM(ci.shipping_deduct_amount), 0) AS deducted
+      FROM payment_cancel_item ci
+      JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+      JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no
+     WHERE ci.order_no = #{orderNo} AND i.brand_id = #{brandId}
+  </select>
+
+  <select id="nextRequestNo" resultType="int">
+    SELECT COALESCE(MAX(cancel_request_no), 0) + 1 FROM order_cancel_request WHERE order_no = #{orderNo}
+  </select>
+
+  <insert id="insertRequest">
+    INSERT INTO order_cancel_request (order_no, cancel_request_no, brand_id, requester_type, cancel_reason_type, cancel_reason,
+           is_approval_required, status, closed_at, created_by, updated_by, created_at, updated_at)
+    VALUES (#{orderNo}, #{cancelRequestNo}, #{brandId}, #{requesterType}, #{cancelReasonType}, #{cancelReason},
+           #{isApprovalRequired}, #{status}, #{closedAt}, #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
+  </insert>
+
+  <insert id="insertRequestItem">
+    INSERT INTO order_cancel_request_item (order_no, cancel_request_no, item_no, brand_id, quantity, created_by, updated_by)
+    VALUES (#{orderNo}, #{requestNo}, #{itemNo}, #{brandId}, #{quantity}, #{actor}, #{actor})
+  </insert>
+
+  <insert id="insertHistory">
+    INSERT INTO order_cancel_request_history (order_no, cancel_request_no, history_no, action_type, prev_status, status, actor_type, reason,
+           cancel_payment_no, created_by, updated_by)
+    SELECT #{orderNo}, #{requestNo}, COALESCE(MAX(history_no), 0) + 1, #{actionType}, #{prevStatus}, #{status}, #{actorType}, #{reason},
+           #{cancelPaymentNo}, #{actor}, #{actor}
+      FROM order_cancel_request_history WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo}
+  </insert>
+
+  <select id="lockRequest" resultType="OrderCancelRequest">
+    SELECT * FROM order_cancel_request WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} FOR UPDATE
+  </select>
+
+  <update id="closeRequest">
+    UPDATE order_cancel_request SET status = #{status}, closed_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} AND status = 'REQUESTED'
+  </update>
+
+  <insert id="insertCancelItem">
+    INSERT INTO payment_cancel_item (order_no, payment_no, item_no, quantity, cancel_amount, point_refund_amount, shipping_refund_amount,
+           shipping_deduct_amount, coupon_deduct_amount, created_by, updated_by)
+    VALUES (#{orderNo}, #{paymentNo}, #{itemNo}, #{quantity}, #{cancelAmount}, #{pointRefund}, #{shippingRefund},
+           #{shippingDeduct}, #{couponDeduct}, #{actor}, #{actor})
+  </insert>
+
+  <update id="markItemCancelled">
+    UPDATE order_item SET status = 'CANCELLED', updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status IN ('ORDERED', 'PREPARING')
+  </update>
+
+  <update id="updateEarnPoint">
+    UPDATE order_item SET earn_point = #{earnPoint}, updated_by = #{actor} WHERE order_no = #{orderNo} AND item_no = #{itemNo}
+  </update>
+
+  <update id="markOrderCancelled">
+    UPDATE orders SET status = 'CANCELLED', cancelled_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND status = 'PAID'
+  </update>
+
+  <update id="markCouponRecovered">
+    UPDATE order_coupon SET cancel_payment_no = #{cancelPaymentNo}, restored_at = #{restoredAt}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND use_no = #{useNo}
+  </update>
+
+</mapper>

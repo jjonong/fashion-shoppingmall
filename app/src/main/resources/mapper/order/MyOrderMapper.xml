@@ -49,6 +49,12 @@
              WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no ORDER BY c.claim_no DESC LIMIT 1) AS claim_type,
            (SELECT c.status FROM delivery_claim_item ci JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
              WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no ORDER BY c.claim_no DESC LIMIT 1) AS claim_status,
+           COALESCE((SELECT SUM(ri.quantity) FROM order_cancel_request_item ri
+                       JOIN order_cancel_request r ON r.order_no = ri.order_no AND r.cancel_request_no = ri.cancel_request_no
+                      WHERE ri.order_no = i.order_no AND ri.item_no = i.item_no AND r.status = 'REQUESTED'), 0) AS requested_cancel_qty,
+           EXISTS (SELECT 1 FROM delivery_shipment_item si
+                     JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no
+                    WHERE si.order_no = i.order_no AND si.item_no = i.item_no AND s.claim_no IS NULL AND s.status &lt;&gt; 'READY') AS shipped_out,
            (SELECT MAX(s.delivered_at) FROM delivery_shipment_item si
               JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no AND s.claim_no IS NULL
              WHERE si.order_no = i.order_no AND si.item_no = i.item_no) AS delivered_at

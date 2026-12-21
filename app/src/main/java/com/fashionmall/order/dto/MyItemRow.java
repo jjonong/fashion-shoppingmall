@@ -18,6 +18,8 @@ public class MyItemRow extends OrderItem {
 	private String claimType; // RETURN/EXCHANGE, 신청이 없으면 null
 	private String claimStatus;
 	private LocalDateTime deliveredAt;
+	private int requestedCancelQty; // 브랜드 확인을 기다리는 취소 신청 수량
+	private boolean shippedOut; // 송장이 붙은 일반 출고가 있음
 
 	public String getBrandNameEn() { return brandNameEn; }
 	public void setBrandNameEn(String brandNameEn) { this.brandNameEn = brandNameEn; }
@@ -33,6 +35,10 @@ public class MyItemRow extends OrderItem {
 	public void setClaimType(String claimType) { this.claimType = claimType; }
 	public String getClaimStatus() { return claimStatus; }
 	public void setClaimStatus(String claimStatus) { this.claimStatus = claimStatus; }
+	public int getRequestedCancelQty() { return requestedCancelQty; }
+	public void setRequestedCancelQty(int requestedCancelQty) { this.requestedCancelQty = requestedCancelQty; }
+	public boolean isShippedOut() { return shippedOut; }
+	public void setShippedOut(boolean shippedOut) { this.shippedOut = shippedOut; }
 	public LocalDateTime getDeliveredAt() { return deliveredAt; }
 	public void setDeliveredAt(LocalDateTime deliveredAt) { this.deliveredAt = deliveredAt; }
 }
