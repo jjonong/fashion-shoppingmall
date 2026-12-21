@@ -9,6 +9,9 @@ import Login from './pages/Login.jsx'
 import JoinIdentity from './pages/JoinIdentity.jsx'
 import JoinForm from './pages/JoinForm.jsx'
 import Cart from './pages/Cart.jsx'
+import OrderSheet from './pages/OrderSheet.jsx'
+import OrderComplete from './pages/OrderComplete.jsx'
+import { OrderFail, OrderSuccess } from './pages/OrderPayReturn.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -33,8 +36,12 @@ export default function App() {
           <Route path="/join" element={<JoinIdentity />} />
           <Route path="/join/form" element={<JoinForm />} />
           <Route path="/cart" element={<Cart />} />
+          <Route path="/order/success" element={<OrderSuccess />} />
+          <Route path="/order/fail" element={<OrderFail />} />
+          <Route path="/order/complete/:orderNo" element={<OrderComplete />} />
+          <Route path="/order/:sheetKey" element={<OrderSheet />} />
           {/* 아직 만들지 않은 화면: 안내 + 화면 시안 링크 */}
-          {['/order', '/search', '/brands', '/brands/*', '/mypage', '/mypage/*', '/partner', '/partner/*'].map((p) => (
+          {['/search', '/brands', '/brands/*', '/mypage', '/mypage/*', '/partner', '/partner/*'].map((p) => (
             <Route key={p} path={p} element={<ComingSoon />} />
           ))}
           <Route path="*" element={<NotFound />} />

@@ -11,7 +11,7 @@
 /* ---------- 폭 고정 풀기 ---------- */
 body{min-width:0}
 .wrap{width:auto;max-width:1520px;padding:0 40px}
-.wrap.narrow{max-width:840px}
+.wrap.narrow{width:auto;max-width:840px}
 .wrap.auth{width:auto;max-width:560px}
 img{max-width:100%}
 .detail img{height:auto}
@@ -154,8 +154,8 @@ img{max-width:100%}
 
 /* 장바구니: 태블릿부터 합계 상자를 아래로, 모바일은 한 줄을 두 줄로(사진·이름 / 수량·금액) */
 @media (max-width:1024px){
-  .cart .two-col{grid-template-columns:1fr;gap:24px}
-  .cart .sum-box{position:static}
+  .cart .two-col,.order .two-col{grid-template-columns:1fr;gap:24px}
+  .cart .sum-box,.order .sum-box{position:static}
 }
 @media (max-width:768px){
   .cart .row{flex-wrap:wrap;gap:10px 12px;align-items:flex-start}
@@ -169,4 +169,20 @@ img{max-width:100%}
   .cart-acts{gap:12px;font-size:12px}
   .bgrp-f{font-size:12px}
   .cart-msg{flex-wrap:wrap}
+}
+
+/* 주문서 · 주문 완료: 모바일은 표 머리 칸을 줄이고 긴 셀렉트는 칸 폭에 맞춤 */
+@media (max-width:768px){
+  .order .tb.kv th,.order-done .tb.kv th{width:84px;padding:10px 8px}
+  .order .tb.kv td,.order-done .tb.kv td{padding:10px 8px}
+  .order select.wide,.order .cp-sel{min-width:0;width:100%;margin-right:0}
+  .order .row{align-items:flex-start;gap:12px}
+  .order .row .thumb{width:72px}
+  .order .row .row-tx{min-width:0}
+  .order .row .row-pr{width:auto;flex:none}
+  .adr-save .in{width:100%!important}
+  .order .adr-tb .in.zip{width:100px}
+  .toss-widget{margin:0 -16px}
+  .order-done .done h1{font-size:24px}
+  .order-done .done-items a{width:96px}
 }
