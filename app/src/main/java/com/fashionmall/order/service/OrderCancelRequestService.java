@@ -200,11 +200,14 @@ public class OrderCancelRequestService {
 				cancelMapper.markItemCancelled(orderNo, l.item.getItemNo(), member);
 				orderMapper.insertItemHistory(orderNo, l.item.getItemNo(), l.item.getStatus(), "CANCELLED", "CUSTOMER", "고객 주문 취소", member);
 			}
+			cancelMapper.shrinkReadyShipment(orderNo, l.item.getItemNo(), l.remainAfter);
 			int earn = l.item.getEarnPoint() == null ? 0 : l.item.getEarnPoint();
 			if (earn > 0) {
 				cancelMapper.updateEarnPoint(orderNo, l.item.getItemNo(), (int) ((long) earn * l.remainAfter / before), member);
 			}
 		}
+
+		cancelMapper.deleteEmptyReadyShipments(orderNo);
 
 		// 재고 복원 (차감과 같은 순서: 상품·옵션)
 		List<LineCalc> byOption = new ArrayList<>(c.lines);

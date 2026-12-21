@@ -90,6 +90,25 @@
     UPDATE order_item SET earn_point = #{earnPoint}, updated_by = #{actor} WHERE order_no = #{orderNo} AND item_no = #{itemNo}
   </update>
 
+  <delete id="deleteReadyShipmentItem">
+    DELETE si FROM delivery_shipment_item si
+      JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no
+     WHERE si.order_no = #{orderNo} AND si.item_no = #{itemNo} AND s.status = 'READY' AND s.claim_no IS NULL
+  </delete>
+
+  <update id="capReadyShipmentItem">
+    UPDATE delivery_shipment_item si
+      JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no
+       SET si.quantity = LEAST(si.quantity, #{remain})
+     WHERE si.order_no = #{orderNo} AND si.item_no = #{itemNo} AND s.status = 'READY' AND s.claim_no IS NULL
+  </update>
+
+  <delete id="deleteEmptyReadyShipments">
+    DELETE s FROM delivery_shipment s
+     WHERE s.order_no = #{orderNo} AND s.status = 'READY' AND s.claim_no IS NULL
+       AND NOT EXISTS (SELECT 1 FROM delivery_shipment_item si WHERE si.order_no = s.order_no AND si.shipment_no = s.shipment_no)
+  </delete>
+
   <update id="markOrderCancelled">
     UPDATE orders SET status = 'CANCELLED', cancelled_at = #{now}, updated_by = #{actor}
      WHERE order_no = #{orderNo} AND status = 'PAID'

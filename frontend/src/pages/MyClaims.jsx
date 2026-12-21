@@ -63,6 +63,11 @@ export default function MyClaims() {
     await widget.current.pay(start, { success: '/claim/success', fail: '/claim/fail' })
     return null
   })
+  const withdrawCancel = (r) => act(async () => {
+    if (!window.confirm('취소 신청을 철회할까요? 상품은 그대로 배송됩니다.')) return null
+    await api(`/my/cancels/${r.orderNo}/${r.cancelRequestNo}/withdraw`, { method: 'POST', body: {} })
+    return '취소 신청을 철회했습니다.'
+  })
   const saveInvoice = (c) => act(async () => {
     await api(`/my/claims/${c.orderNo}/${c.claimNo}/invoice`, { method: 'POST', body: inv })
     setInvoiceFor(null)
@@ -76,7 +81,7 @@ export default function MyClaims() {
     <MyLayout summary={v.summary}>
       <h1 className="pt">취소 · 반품 · 교환 <small>{v.claims.length + v.cancels.length}건</small></h1>
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role="status">{msg.text}</div>}
-      <p className="sub cl-guide">반품·교환은 주문 내역의 배송 완료 상품에서 신청합니다. 브랜드가 승인하기 전까지 철회할 수 있습니다.</p>
+      <p className="sub cl-guide">주문 취소는 출고 전 상품, 반품·교환은 배송 완료 상품에서 주문 내역의 버튼으로 신청합니다. 브랜드가 승인하기 전까지 철회할 수 있습니다.</p>
       {v.claims.length + v.cancels.length === 0 && <div className="my-empty">취소·반품·교환 내역이 없습니다.</div>}
 
       {v.claims.map((c) => {
@@ -145,7 +150,7 @@ export default function MyClaims() {
       {v.cancels.map((r) => (
         <div className="orow cl" key={'c' + r.orderNo + '-' + r.cancelRequestNo}>
           <div className="orow-h"><b>{day(r.createdAt)}</b> <span className="cl-type CANCEL">취소</span> <Link to={'/mypage/orders/' + r.orderNo}>{r.orderNo}</Link>
-            <span className="r"><b>{r.statusText}</b></span>
+            <span className="r"><b className={r.status === 'REJECTED' ? 'cl-warn' : undefined}>{r.statusText}</b></span>
           </div>
           {r.lines.map((l) => (
             <div className="row" key={l.itemNo}>
@@ -158,8 +163,14 @@ export default function MyClaims() {
           ))}
           <table className="tb kv cl-kv"><tbody>
             <tr><th>사유</th><td>{r.reasonText}</td></tr>
+            {(r.refundAmount > 0 || r.pointRefund > 0) && (
+              <tr><th>환불</th><td><b>{won(r.refundAmount)}원</b>{r.pointRefund > 0 && <> · 포인트 {won(r.pointRefund)}P 환원</>}</td></tr>
+            )}
             {r.rejectReason && <tr><th>거부 사유</th><td className="cl-warn">{r.rejectReason}</td></tr>}
           </tbody></table>
+          {r.canWithdraw && (
+            <div className="acts cl-acts"><button type="button" className="btn sm" disabled={busy} onClick={() => withdrawCancel(r)}>취소 신청 철회</button></div>
+          )}
         </div>
       ))}
     </MyLayout>

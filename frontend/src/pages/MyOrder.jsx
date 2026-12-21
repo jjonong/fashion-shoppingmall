@@ -52,7 +52,7 @@ export default function MyOrder() {
       <h1 className="pt">주문 상세 <small>{v.orderNo} · {at(v.orderedAt)}</small></h1>
       {v.statusText && (
         <div className="msg" role="status">
-          {v.statusText === '주문 취소' ? '결제 전에 취소된 주문입니다.' : <>{v.statusText} 중인 주문입니다. <Link className="lnk" to={'/order/complete/' + v.orderNo}>{v.vaccount ? '입금 안내 보기' : '결제하기'}</Link></>}
+          {v.statusText === '주문 취소' ? (v.cancels.length > 0 ? '모든 상품을 취소한 주문입니다. 환불 내역은 아래 취소 상세에 있습니다.' : '결제 전에 취소된 주문입니다.') : <>{v.statusText} 중인 주문입니다. <Link className="lnk" to={'/order/complete/' + v.orderNo}>{v.vaccount ? '입금 안내 보기' : '결제하기'}</Link></>}
         </div>
       )}
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role="status">{msg.text}</div>}

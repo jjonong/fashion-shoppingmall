@@ -12,8 +12,9 @@ export default function MyOrderRow({ orderNo, i, onConfirm, busy }) {
       <div className="row-st">
         <b>{i.statusText}</b>
         {i.note && <><br /><small>{i.note}</small></>}
-        {(i.canConfirm || i.canClaim || i.canReview || i.hasReview) && (
+        {(i.canConfirm || i.canClaim || i.canReview || i.hasReview || i.canCancel) && (
           <div className="acts">
+            {i.canCancel && <Link className="btn sm" to={`/mypage/cancels/new?order=${orderNo}&item=${i.itemNo}`}>주문 취소</Link>}
             {i.canConfirm && <button type="button" className="btn sm blk" disabled={busy} onClick={() => onConfirm(orderNo, i)}>구매 확정</button>}
             {i.canClaim && <Link className="btn sm" to={`/mypage/claims/new?order=${orderNo}&item=${i.itemNo}`}>반품 · 교환 신청</Link>}
             {i.canReview && <Link className="btn sm blk" to={`/mypage/reviews/write?order=${orderNo}&item=${i.itemNo}`}>리뷰 쓰기</Link>}
