@@ -1,5 +1,5 @@
 {
-  "_설명": "예시 사진(Unsplash 핫링크, Unsplash License, 작가 표기). 기초 데이터의 이미지 주소는 가짜(cdn.example.com)라 화면 시안(tools/mockup/build.js)과 쇼핑몰(app)이 이 표로 상품 코드별 사진을 고름. 실제 브랜드 로고가 보이는 사진은 넣지 않음",
+  "_설명": "예시 사진(Unsplash 핫링크, Unsplash License, 작가 표기). 기초 데이터의 이미지 주소는 가짜(cdn.example.com)라 화면 시안(tools/mockup/build.js)과 쇼핑몰(app)이 이 표로 상품 코드별 사진을 고름. 실제 브랜드 로고가 보이는 사진은 넣지 않음. rect(선택)는 원본에서 잘라 쓸 범위 x,y,폭,높이(픽셀, Unsplash 이미지 주소 rect 파라미터)",
   "product": {
     "1000123": [{ "id": "1637499948395-9b4bb51c76a2", "who": "Adele Shafiee" }, { "id": "1762605135012-56a59a059e60", "who": "Mina Rad" }, { "id": "1539533113208-f6df8cc8b543", "who": "Bundo Kim" }],
     "1000124": [{ "id": "1773747310674-b42a55d72003", "who": "Yuliia Pakhomova" }],
@@ -11,7 +11,7 @@
     "1000302": [{ "id": "1677182820164-98dab74d6fa7", "who": "Yves Cedric Schulze" }],
     "1000401": [{ "id": "1789110853687-71692f0e86be", "who": "engin akyurt" }],
     "1000402": [{ "id": "1790502041531-5ee783ba1344", "who": "McFollis" }],
-    "1000403": [{ "id": "1711443813147-def27861b9af", "who": "saeed karimi" }],
+    "1000403": [{ "id": "1773859095306-12533b728ea9", "who": "K Studios", "rect": "1040,2450,2500,2943" }],
     "1000501": [{ "id": "1788478963160-1c38139e2932", "who": "Lachlan Rennie" }],
     "1000502": [{ "id": "1608256246200-53e635b5b65f", "who": "Zac Wolff" }],
     "1000601": [{ "id": "1624687943971-e86af76d57de", "who": "Ugluk Potroshitel" }]

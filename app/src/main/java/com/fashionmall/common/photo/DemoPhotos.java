@@ -29,8 +29,8 @@ public class DemoPhotos {
 
 	public static final String CREDITS = "photoCredits";
 
-	/** 사진 한 장: Unsplash 사진 아이디와 작가 */
-	public record Photo(String id, String who) {
+	/** 사진 한 장: Unsplash 사진 아이디와 작가, 잘라 쓸 범위(원본 픽셀 x,y,폭,높이, 없으면 null) */
+	public record Photo(String id, String who, String rect) {
 	}
 
 	private final Map<String, List<Photo>> product = new LinkedHashMap<>();
@@ -53,7 +53,7 @@ public class DemoPhotos {
 	}
 
 	private static Photo photo(JsonNode n) {
-		return new Photo(n.get("id").asString(), n.get("who").asString());
+		return new Photo(n.get("id").asString(), n.get("who").asString(), n.has("rect") ? n.get("rect").asString() : null);
 	}
 
 	/** 상품의 k번째 사진 (사진 수보다 크면 처음부터 다시) */
@@ -81,7 +81,7 @@ public class DemoPhotos {
 
 	public String url(Photo p, int w, int h) {
 		credit(p.who());
-		return "https://images.unsplash.com/photo-" + p.id() + "?auto=format&fit=crop&q=75&w=" + w + (h > 0 ? "&h=" + h : "");
+		return "https://images.unsplash.com/photo-" + p.id() + "?" + (p.rect() == null ? "" : "rect=" + p.rect() + "&") + "auto=format&fit=crop&q=75&w=" + w + (h > 0 ? "&h=" + h : "");
 	}
 
 	/** 이번 요청에서 쓴 사진의 작가 (화면 꼬리말 표기) */
