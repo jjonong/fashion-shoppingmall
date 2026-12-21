@@ -103,7 +103,9 @@ class MemberJoinServiceTest {
 				.isEqualTo("YYNN1");
 		assertThat(jdbc.queryForList("SELECT style_code FROM member_style WHERE member_id = 'newbie01'", String.class))
 				.containsExactlyInAnyOrder("MINIMAL", "CASUAL");
-		assertThat(jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = 'newbie01'", Integer.class)).isZero();
+		// 가입 축하 포인트(테스트 설정 3,000P)와 가입 쿠폰 3장
+		assertThat(jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = 'newbie01'", Integer.class)).isEqualTo(3000);
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM member_coupon WHERE member_id = 'newbie01'", Integer.class)).isEqualTo(3);
 	}
 
 	@Test

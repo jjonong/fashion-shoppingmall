@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<!-- 회원 포인트 잔액(1:1 캐시, 원본은 포인트 내역) -->
+<!-- 회원 포인트 잔액(1:1 캐시, 원본은 포인트 내역) + 포인트 내역 -->
 <mapper namespace="com.fashionmall.benefit.mapper.MemberPointMapper">
 
 	<insert id="insert">
@@ -11,5 +11,40 @@
 	<select id="findById" resultType="MemberPoint">
 		SELECT * FROM member_point WHERE member_id = #{memberId}
 	</select>
+
+	<update id="addBalance">
+		UPDATE member_point SET point_balance = point_balance + #{delta}, updated_by = #{actor}
+		 WHERE member_id = #{memberId} AND point_balance + #{delta} &gt;= 0
+	</update>
+
+	<select id="nextHistoryNo" resultType="int">
+		SELECT COALESCE(MAX(history_no), 0) + 1 FROM member_point_history WHERE member_id = #{memberId}
+	</select>
+
+	<insert id="insertHistory">
+		INSERT INTO member_point_history (member_id, history_no, change_type, change_point, after_point_balance, remaining_point,
+		       expires_at, order_no, item_no, reason, created_by, updated_by)
+		VALUES (#{memberId}, #{historyNo}, #{changeType}, #{changePoint}, #{afterPointBalance}, #{remainingPoint},
+		       #{expiresAt}, #{orderNo}, #{itemNo}, #{reason}, #{createdBy}, #{updatedBy})
+	</insert>
+
+	<select id="lockEarnRowsToUse" resultType="MemberPointHistory">
+		SELECT * FROM member_point_history
+		 WHERE member_id = #{memberId} AND remaining_point &gt; 0 AND expires_at &gt; #{now}
+		 ORDER BY expires_at, history_no
+		   FOR UPDATE
+	</select>
+
+	<select id="lockEarnRowsToRestore" resultType="MemberPointHistory">
+		SELECT * FROM member_point_history
+		 WHERE member_id = #{memberId} AND remaining_point IS NOT NULL AND remaining_point &lt; change_point AND expires_at &gt; #{now}
+		 ORDER BY expires_at DESC, history_no DESC
+		   FOR UPDATE
+	</select>
+
+	<update id="updateRemaining">
+		UPDATE member_point_history SET remaining_point = #{remaining}, updated_by = #{actor}
+		 WHERE member_id = #{memberId} AND history_no = #{historyNo}
+	</update>
 
 </mapper>

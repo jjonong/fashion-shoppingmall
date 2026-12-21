@@ -1,0 +1,301 @@
+package com.fashionmall.payment.service;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.order.domain.OrderItem;
+import com.fashionmall.order.domain.Orders;
+import com.fashionmall.order.dto.PayMethodPick;
+import com.fashionmall.order.dto.PaymentStart;
+import com.fashionmall.order.mapper.OrderMapper;
+import com.fashionmall.order.service.OrderException;
+import com.fashionmall.payment.domain.Payment;
+import com.fashionmall.payment.domain.PaymentCard;
+import com.fashionmall.payment.domain.PaymentVaccount;
+import com.fashionmall.payment.mapper.PaymentMapper;
+import com.fashionmall.payment.pg.TossCodes;
+import com.fashionmall.payment.pg.TossPaymentsClient;
+
+import tools.jackson.databind.JsonNode;
+
+/**
+ * 결제 (결제 원장 1행 = 승인 시도 1번, PG는 토스페이먼츠 결제위젯).
+ * <ol>
+ * <li>결제하기(주문 생성) 또는 다시 결제 → 결제 대기 행을 만들고 결제창을 열 값(결제사 주문 아이디·금액)을 돌려줌
+ * <li>결제창 성공 → 화면이 받은 결제 키로 승인 요청: 금액을 주문의 결제 금액과 대조한 뒤 토스 승인 API
+ * <ul>
+ * <li>DONE → 결제 완료 + 주문 결제 완료 + 주문 상세 상태 이력(주문 접수)
+ * <li>WAITING_FOR_DEPOSIT(가상계좌) → 가상계좌 정보만 저장, 입금 알림이 오면 완료
+ * <li>실패 → 결제 실패(실패 사유), 주문은 결제 대기 그대로라 다시 결제하거나 취소
+ * </ul>
+ * <li>결제창 실패·닫음 → 결제 실패
+ * </ol>
+ * 결제 대기 주문을 30분 안에 결제하지 않으면 배치가 주문을 취소한다(재고·쿠폰·포인트 복원).
+ */
+@Service
+public class PaymentService {
+
+	public static final String PG_TOSS = "TOSS";
+	private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
+
+	private final PaymentMapper paymentMapper;
+	private final OrderMapper orderMapper;
+	private final TossPaymentsClient toss;
+	private final PaymentIds ids;
+	private final PersonalDataCrypto crypto;
+	private final Clock clock;
+
+	public PaymentService(PaymentMapper paymentMapper, OrderMapper orderMapper, TossPaymentsClient toss, PaymentIds ids,
+			PersonalDataCrypto crypto, Clock clock) {
+		this.paymentMapper = paymentMapper;
+		this.orderMapper = orderMapper;
+		this.toss = toss;
+		this.ids = ids;
+		this.crypto = crypto;
+		this.clock = clock;
+	}
+
+	private LocalDateTime now() {
+		return LocalDateTime.now(clock).withNano(0);
+	}
+
+	// ---------------------------------------------------------------- 승인 시도 만들기
+
+	/** 결제 대기 행을 새로 만듦 (앞의 결제 대기 시도는 실패로). 주문 생성·다시 결제 트랜잭션 안에서 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public PaymentStart startAttempt(Orders order, PayMethodPick pick, String actor) {
+		if (pick == null || pick.method() == null) {
+			throw new OrderException("결제 수단을 골라 주세요.");
+		}
+		paymentMapper.failWaiting(order.getOrderNo(), "결제창을 다시 열어 새로 시도", now(), actor);
+		String[] method = TossCodes.fromWidget(pick.method(), pick.easyPay());
+		Payment p = new Payment();
+		p.setOrderNo(order.getOrderNo());
+		p.setPaymentNo(paymentMapper.nextPaymentNo(order.getOrderNo()));
+		p.setPayMethod(method[0]);
+		p.setEasyPayProvider(method[1]);
+		p.setPgProvider(PG_TOSS);
+		p.setAmount(order.getPayAmount());
+		p.setCreatedBy(actor);
+		p.setUpdatedBy(actor);
+		paymentMapper.insert(p);
+
+		List<OrderItem> items = orderMapper.findItems(order.getOrderNo());
+		String name = items.get(0).getProductName() + (items.size() > 1 ? " 외 " + (items.size() - 1) + "건" : "");
+		String phone = null;
+		try {
+			phone = crypto.decrypt(order.getOrdererPhoneEnc());
+		} catch (RuntimeException ignored) {
+			// 휴대폰 번호는 선택 값
+		}
+		return new PaymentStart(order.getOrderNo(), ids.orderId(order.getOrderNo(), p.getPaymentNo()), order.getPayAmount(),
+				name.length() > 100 ? name.substring(0, 100) : name, order.getOrdererName(), order.getOrdererEmail(), phone);
+	}
+
+	/** 다시 결제 (결제창 실패·닫음 뒤, 회원 본인 주문만) */
+	@Transactional
+	public PaymentStart retry(String memberId, String orderNo, PayMethodPick pick) {
+		Orders o = ownOrder(memberId, orderNo, true);
+		requireWaiting(o);
+		for (Payment p : paymentMapper.findByOrder(orderNo)) {
+			if ("WAITING".equals(p.getStatus()) && paymentMapper.findVaccount(orderNo, p.getPaymentNo()) != null) {
+				throw new OrderException("가상계좌 입금을 기다리는 주문입니다. 안내된 계좌로 입금해 주세요.");
+			}
+		}
+		return startAttempt(o, pick, memberId);
+	}
+
+	// ---------------------------------------------------------------- 승인
+
+	/** 승인 결과: 결제 완료(PAID) 또는 가상계좌 입금 대기(WAITING_FOR_DEPOSIT) */
+	public record Confirmed(String orderNo, String status) {
+	}
+
+	/**
+	 * 결제창 성공 → 승인. 같은 결제를 두 번 승인 요청하면(새로 고침) 이미 끝난 결과를 그대로 돌려줌.
+	 *
+	 * @throws PaymentFailedException 결제사가 승인하지 않음 (결제 실패로 기록하고 커밋, 다시 결제 가능)
+	 */
+	@Transactional(noRollbackFor = PaymentFailedException.class)
+	public Confirmed confirm(String memberId, String orderId, String paymentKey, long amount) {
+		PaymentIds.Parsed id = ids.parse(orderId);
+		if (id == null || paymentKey == null || paymentKey.isBlank()) {
+			throw new OrderException("결제 정보가 올바르지 않습니다.");
+		}
+		Orders o = ownOrder(memberId, id.orderNo(), true);
+		Payment p = paymentMapper.find(id.orderNo(), id.paymentNo());
+		if (p == null) {
+			throw new OrderException("결제 정보가 올바르지 않습니다.");
+		}
+		if ("COMPLETED".equals(p.getStatus()) || (p.getPgTxId() != null && paymentKey.equals(p.getPgTxId()))) {
+			return new Confirmed(o.getOrderNo(), "PAID".equals(o.getStatus()) ? "PAID" : "WAITING_FOR_DEPOSIT");
+		}
+		if (!"WAITING".equals(p.getStatus())) {
+			throw new OrderException("이미 끝난 결제 시도입니다. 주문 내역에서 다시 결제해 주세요.");
+		}
+		requireWaiting(o);
+		if (amount != o.getPayAmount() || amount != p.getAmount()) {
+			paymentMapper.markFailed(o.getOrderNo(), p.getPaymentNo(), "결제 금액 불일치(결제창 " + amount + "원)", now(), memberId);
+			throw new PaymentFailedException("결제 금액이 주문 금액과 다릅니다. 다시 결제해 주세요.", o.getOrderNo());
+		}
+
+		TossPaymentsClient.Result r = toss.confirm(paymentKey, orderId, amount);
+		if (!r.ok()) {
+			paymentMapper.markFailed(o.getOrderNo(), p.getPaymentNo(), reason(r.message(), r.code()), now(), memberId);
+			throw new PaymentFailedException(r.message(), o.getOrderNo());
+		}
+		return apply(o, p, r.payment(), memberId);
+	}
+
+	/** 토스 결제 객체를 결제 원장·주문에 반영 */
+	private Confirmed apply(Orders o, Payment p, JsonNode pay, String actor) {
+		String status = text(pay, "status");
+		String paymentKey = text(pay, "paymentKey");
+		JsonNode easy = pay.get("easyPay");
+		String[] method = TossCodes.fromResponse(text(pay, "method"), easy == null || easy.isNull() ? null : text(easy, "provider"));
+		if (method[0] != null) {
+			p.setPayMethod(method[0]);
+			p.setEasyPayProvider(method[1]);
+		}
+		JsonNode transfer = pay.get("transfer");
+		p.setBankCode(transfer == null || transfer.isNull() ? null : TossCodes.bank(text(transfer, "bankCode")));
+		p.setUpdatedBy(actor);
+		paymentMapper.updateMethod(p);
+
+		JsonNode card = pay.get("card");
+		if (card != null && !card.isNull() && text(card, "approveNo") != null && paymentMapper.findCard(o.getOrderNo(), p.getPaymentNo()) == null) {
+			PaymentCard c = new PaymentCard();
+			c.setOrderNo(o.getOrderNo());
+			c.setPaymentNo(p.getPaymentNo());
+			c.setCardCompanyCode(text(card, "issuerCode") == null ? "UNKNOWN" : text(card, "issuerCode"));
+			c.setCardNoMasked(text(card, "number"));
+			c.setInstallmentMonths(card.hasNonNull("installmentPlanMonths") ? card.get("installmentPlanMonths").asInt() : 0);
+			c.setApprovalNo(text(card, "approveNo"));
+			c.setCreatedBy(actor);
+			c.setUpdatedBy(actor);
+			paymentMapper.insertCard(c);
+		}
+
+		if ("WAITING_FOR_DEPOSIT".equals(status)) {
+			JsonNode va = pay.get("virtualAccount");
+			paymentMapper.setPgTxId(o.getOrderNo(), p.getPaymentNo(), paymentKey, actor);
+			if (va != null && !va.isNull() && paymentMapper.findVaccount(o.getOrderNo(), p.getPaymentNo()) == null) {
+				PaymentVaccount v = new PaymentVaccount();
+				v.setOrderNo(o.getOrderNo());
+				v.setPaymentNo(p.getPaymentNo());
+				v.setBankCode(TossCodes.bank(text(va, "bankCode")));
+				v.setVaccountNo(text(va, "accountNumber"));
+				v.setDepositDueAt(LocalDateTime.parse(text(va, "dueDate").substring(0, 19)));
+				v.setCreatedBy(actor);
+				v.setUpdatedBy(actor);
+				paymentMapper.insertVaccount(v);
+			}
+			return new Confirmed(o.getOrderNo(), "WAITING_FOR_DEPOSIT");
+		}
+		if (!"DONE".equals(status)) {
+			paymentMapper.markFailed(o.getOrderNo(), p.getPaymentNo(), "결제사 상태 " + status, now(), actor);
+			throw new PaymentFailedException("결제가 끝나지 않았습니다(" + status + "). 다시 결제해 주세요.", o.getOrderNo());
+		}
+		LocalDateTime approvedAt = pay.hasNonNull("approvedAt")
+				? OffsetDateTime.parse(text(pay, "approvedAt")).atZoneSameInstant(SEOUL).toLocalDateTime()
+				: now();
+		paymentMapper.markCompleted(o.getOrderNo(), p.getPaymentNo(), paymentKey, approvedAt, actor);
+		orderMapper.markPaid(o.getOrderNo(), approvedAt, actor);
+		String actorType = "SYSTEM".equals(actor) ? "SYSTEM" : "CUSTOMER";
+		for (OrderItem i : orderMapper.findItems(o.getOrderNo())) {
+			orderMapper.insertItemHistory(o.getOrderNo(), i.getItemNo(), null, "ORDERED", actorType, null, actor);
+		}
+		return new Confirmed(o.getOrderNo(), "PAID");
+	}
+
+	// ---------------------------------------------------------------- 실패 · 입금 알림
+
+	/** 결제창 실패·닫음 (결제 대기 시도만 실패로, 주문은 그대로) */
+	@Transactional
+	public String fail(String memberId, String orderId, String code, String message) {
+		PaymentIds.Parsed id = ids.parse(orderId);
+		if (id == null) {
+			throw new OrderException("결제 정보가 올바르지 않습니다.");
+		}
+		ownOrder(memberId, id.orderNo(), true);
+		paymentMapper.markFailed(id.orderNo(), id.paymentNo(), reason(message, code), now(), memberId);
+		return id.orderNo();
+	}
+
+	/**
+	 * 가상계좌 입금 알림(토스 웹훅 DEPOSIT_CALLBACK): 알림 내용은 믿지 않고 결제 키로 토스에 다시 물어 입금 완료면 결제 완료.
+	 */
+	@Transactional
+	public void depositCallback(String orderId) {
+		PaymentIds.Parsed id = ids.parse(orderId);
+		if (id == null) {
+			return;
+		}
+		Orders o = orderMapper.lockOrder(id.orderNo());
+		Payment p = paymentMapper.find(id.orderNo(), id.paymentNo());
+		if (o == null || p == null || p.getPgTxId() == null || !"WAITING".equals(p.getStatus()) || !"PAYMENT_WAITING".equals(o.getStatus())) {
+			return;
+		}
+		TossPaymentsClient.Result r = toss.get(p.getPgTxId());
+		if (r.ok() && "DONE".equals(text(r.payment(), "status")) && r.payment().get("totalAmount").asLong() == o.getPayAmount()) {
+			apply(o, p, r.payment(), "SYSTEM");
+		}
+	}
+
+	// ----------------------------------------------------------------
+
+	private Orders ownOrder(String memberId, String orderNo, boolean lock) {
+		Orders o = lock ? orderMapper.lockOrder(orderNo) : orderMapper.findOrder(orderNo);
+		if (o == null || memberId == null || !memberId.equals(o.getMemberId())) {
+			throw new OrderNotFoundException();
+		}
+		return o;
+	}
+
+	private static void requireWaiting(Orders o) {
+		if ("CANCELLED".equals(o.getStatus())) {
+			throw new OrderException("취소된 주문입니다(결제 시간 초과 등). 다시 주문해 주세요.");
+		}
+		if (!"PAYMENT_WAITING".equals(o.getStatus())) {
+			throw new OrderException("이미 결제한 주문입니다.");
+		}
+	}
+
+	private static String reason(String message, String code) {
+		String r = (message == null ? "결제 실패" : message) + (code == null ? "" : "(" + code + ")");
+		return r.length() > 200 ? r.substring(0, 200) : r;
+	}
+
+	private static String text(JsonNode n, String field) {
+		return n != null && n.hasNonNull(field) ? n.get(field).asString() : null;
+	}
+
+	/** 결제사가 승인하지 않음: 결제 실패는 기록·커밋하고 화면에는 문장 + 주문 번호(다시 결제) */
+	public static class PaymentFailedException extends OrderException {
+		private final String orderNo;
+
+		public PaymentFailedException(String message, String orderNo) {
+			super(message);
+			this.orderNo = orderNo;
+		}
+
+		public String getOrderNo() {
+			return orderNo;
+		}
+	}
+
+	/** 없는 주문이거나 다른 회원의 주문 */
+	public static class OrderNotFoundException extends OrderException {
+		public OrderNotFoundException() {
+			super("주문을 찾을 수 없습니다.");
+		}
+	}
+}

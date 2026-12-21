@@ -11,11 +11,14 @@ import java.util.Set;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fashionmall.benefit.domain.MemberPoint;
 import com.fashionmall.benefit.mapper.MemberPointMapper;
+import com.fashionmall.benefit.service.CouponIssueService;
+import com.fashionmall.benefit.service.PointService;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
 import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.domain.MemberGradeHistory;
@@ -38,8 +41,9 @@ import com.fashionmall.member.mapper.TermsMapper;
  * 회원가입과 아이디·이메일·닉네임 중복 확인.
  * <p>
  * 가입 한 번에 만드는 행 (한 트랜잭션): 회원 · 회원 로그인 상태 · 회원 상태 이력(ACTIVE, 고객) · 회원 등급 이력(GREEN, 가입) ·
- * 회원 약관 동의(동의한 약관만) · 회원 알림 설정 · 회원 선호 스타일(고른 경우) · 회원 포인트(잔액 0).
- * 이메일은 가입 화면에서 인증번호로 확인한 주소만 받는다(인증 안 된 이메일로 가입한 회원은 없음). 가입 쿠폰 자동 발급은 나중 기능.
+ * 회원 약관 동의(동의한 약관만) · 회원 알림 설정 · 회원 선호 스타일(고른 경우) · 회원 포인트 ·
+ * 가입 쿠폰(발급 중인 자동 발급 유형 JOIN 쿠폰) · 가입 축하 포인트(설정 fashionmall.join.welcome-point, 0이면 없음, 이벤트 적립).
+ * 이메일은 가입 화면에서 인증번호로 확인한 주소만 받는다(인증 안 된 이메일로 가입한 회원은 없음).
  */
 @Service
 public class MemberJoinService {
@@ -51,16 +55,24 @@ public class MemberJoinService {
 	private final MemberLoginMapper loginMapper;
 	private final TermsMapper termsMapper;
 	private final MemberPointMapper pointMapper;
+	private final CouponIssueService couponIssueService;
+	private final PointService pointService;
+	private final int welcomePoint;
 	private final PasswordEncoder passwordEncoder;
 	private final PersonalDataCrypto crypto;
 	private final Clock clock;
 
 	public MemberJoinService(MemberMapper memberMapper, MemberLoginMapper loginMapper, TermsMapper termsMapper,
-			MemberPointMapper pointMapper, PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, Clock clock) {
+			MemberPointMapper pointMapper, CouponIssueService couponIssueService, PointService pointService,
+			@Value("${fashionmall.join.welcome-point:0}") int welcomePoint, PasswordEncoder passwordEncoder, PersonalDataCrypto crypto,
+			Clock clock) {
 		this.memberMapper = memberMapper;
 		this.loginMapper = loginMapper;
 		this.termsMapper = termsMapper;
 		this.pointMapper = pointMapper;
+		this.couponIssueService = couponIssueService;
+		this.pointService = pointService;
+		this.welcomePoint = welcomePoint;
 		this.passwordEncoder = passwordEncoder;
 		this.crypto = crypto;
 		this.clock = clock;
@@ -295,6 +307,8 @@ public class MemberJoinService {
 		point.setCreatedBy(memberId);
 		point.setUpdatedBy(memberId);
 		pointMapper.insert(point);
+		pointService.earnEvent(memberId, welcomePoint, "신규 가입 축하 적립", "SYSTEM", now);
+		couponIssueService.issueJoinCoupons(memberId, now);
 
 		return memberId;
 	}

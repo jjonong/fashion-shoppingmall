@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.member.mapper.MemberAddressMapper">
+
+  <select id="findByMember" resultType="MemberAddress">
+    SELECT * FROM member_address WHERE member_id = #{memberId}
+     ORDER BY is_default = 'Y' DESC, created_at DESC, address_no DESC
+  </select>
+
+  <select id="find" resultType="MemberAddress">
+    SELECT * FROM member_address WHERE member_id = #{memberId} AND address_no = #{addressNo}
+  </select>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*) FROM member_address WHERE member_id = #{memberId}
+  </select>
+
+  <select id="nextNo" resultType="int">
+    SELECT COALESCE(MAX(address_no), 0) + 1 FROM member_address WHERE member_id = #{memberId}
+  </select>
+
+  <update id="clearDefault">
+    UPDATE member_address SET is_default = 'N', updated_by = #{actor} WHERE member_id = #{memberId} AND is_default = 'Y'
+  </update>
+
+  <insert id="insert">
+    INSERT INTO member_address (member_id, address_no, address_name, recipient_name, recipient_phone_enc, zipcode, address1, address2,
+           is_default, delivery_request, created_by, updated_by)
+    VALUES (#{memberId}, #{addressNo}, #{addressName}, #{recipientName}, #{recipientPhoneEnc}, #{zipcode}, #{address1}, #{address2},
+           #{isDefault}, #{deliveryRequest}, #{createdBy}, #{updatedBy})
+  </insert>
+
+</mapper>
