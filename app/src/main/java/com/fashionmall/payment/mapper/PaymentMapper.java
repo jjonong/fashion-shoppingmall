@@ -44,6 +44,20 @@ public interface PaymentMapper {
 	int failWaiting(@Param("orderNo") String orderNo, @Param("reason") String reason, @Param("now") LocalDateTime now,
 			@Param("actor") String actor);
 
+	/** 반품·교환 신청의 배송비 결제 대기 시도를 실패로 */
+	int failWaitingClaim(@Param("orderNo") String orderNo, @Param("claimNo") int claimNo, @Param("reason") String reason,
+			@Param("now") LocalDateTime now, @Param("actor") String actor);
+
+	/** 완료된 반품·교환 배송비 결제 (없으면 null) */
+	Payment findClaimFeePay(@Param("orderNo") String orderNo, @Param("claimNo") int claimNo);
+
+	/** 결제 취소 행 */
+	void insertCancel(Payment cancel);
+
+	/** 승인 행 누적 취소 금액 + (넘치면 0행) */
+	int addCancelled(@Param("orderNo") String orderNo, @Param("paymentNo") int paymentNo, @Param("amount") long amount,
+			@Param("actor") String actor);
+
 	void insertCard(PaymentCard card);
 
 	void insertVaccount(PaymentVaccount vaccount);

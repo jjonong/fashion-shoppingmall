@@ -13,7 +13,7 @@ import org.springframework.web.client.RestClientException;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 토스페이먼츠 결제 API (결제위젯 시크릿 키). 결제 승인·조회만.
+ * 토스페이먼츠 결제 API (결제위젯 시크릿 키). 결제 승인·조회·취소.
  * 인증은 Basic base64(시크릿 키 + ":"). 실패하면 토스가 주는 {code, message}를 그대로 돌려준다.
  */
 @Component
@@ -51,6 +51,16 @@ public class TossPaymentsClient {
 	/** 결제 조회 (가상계좌 입금 알림을 받으면 토스에서 다시 확인) */
 	public Result get(String paymentKey) {
 		return call(() -> client.get().uri("/v1/payments/{key}", paymentKey));
+	}
+
+	/**
+	 * 결제 취소 (금액을 주면 부분 취소). 같은 멱등 키로 다시 보내면 토스가 같은 결과를 줌.
+	 * 응답의 cancels 마지막 항목이 이번 취소(transactionKey·canceledAt).
+	 */
+	public Result cancel(String paymentKey, String reason, long amount, String idempotencyKey) {
+		return call(() -> client.post().uri("/v1/payments/{key}/cancel", paymentKey).contentType(MediaType.APPLICATION_JSON)
+				.header("Idempotency-Key", idempotencyKey)
+				.body(Map.of("cancelReason", reason, "cancelAmount", amount)));
 	}
 
 	private interface Spec {
