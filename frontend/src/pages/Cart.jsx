@@ -62,6 +62,19 @@ export default function Cart() {
   const toggleAll = () => setOff(allOn ? orderable.map((l) => l.key) : [])
   const selectedKeys = lines.filter((l) => l.selected).map((l) => l.key)
   const unbuyableKeys = lines.filter((l) => l.status === 'SOLD_OUT' || l.status === 'ENDED').map((l) => l.key)
+  // 주문서 열기: 고른 줄로 서버가 주문서를 만들고 키를 줌 (품절·재고 초과면 서버 문장)
+  const order = async () => {
+    if (busy) return
+    setBusy(true)
+    setError(null)
+    try {
+      const r = await api('/order-sheets', { method: 'POST', body: { cartKeys: selectedKeys } })
+      navigate('/order/' + r.sheetKey)
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
   const remove = (keys, ask) => {
     if (keys.length === 0 || (ask && !window.confirm(ask))) return
     change('/cart/remove', { keys })
@@ -109,7 +122,7 @@ export default function Cart() {
             <dt>배송비</dt><dd>{cart.shippingFee > 0 ? won(cart.shippingFee) + '원' : '무료'}</dd>
           </dl>
           <div className="sum-tot"><span>합계</span><b>{won(cart.payAmount)}원</b></div>
-          <button type="button" className="btn blk full" disabled={cart.selectedCount === 0} onClick={() => navigate('/order')}>선택 상품 주문하기 ({cart.selectedCount})</button>
+          <button type="button" className="btn blk full" disabled={cart.selectedCount === 0 || busy} onClick={order}>선택 상품 주문하기 ({cart.selectedCount})</button>
           <Link className="btn full" to="/products">쇼핑 계속하기</Link>
         </aside></div>
       )}

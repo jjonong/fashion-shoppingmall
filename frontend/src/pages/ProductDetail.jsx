@@ -107,9 +107,21 @@ export default function ProductDetail() {
       setPressing(null)
     }
   }
-  const buyNow = () => {
+  // 바로 구매: 고른 줄로 주문서를 열고 주문서 화면으로 (장바구니에는 담지 않음)
+  const buyNow = async () => {
+    if (!member) return toLogin()
     if (pick.lines.length === 0) return setCartMsg({ ok: false, text: '컬러와 사이즈를 골라 주세요.' })
-    navigate('/order')
+    if (pressing) return
+    setPressing('buy')
+    setCartMsg(null)
+    try {
+      const r = await api('/order-sheets', { method: 'POST', body: { lines: pick.lines.map((l) => ({ productCode: p.productCode, optionNo: l.optionNo, quantity: l.qty })) } })
+      navigate('/order/' + r.sheetKey)
+    } catch (e) {
+      if (e.status === 401) toLogin()
+      else setCartMsg({ ok: false, text: e.message })
+      setPressing(null)
+    }
   }
   const fitTotal = s.sizeSmallCount + s.sizeTrueCount + s.sizeLargeCount
   const pct = (n) => Math.round((n * 100) / fitTotal)
@@ -199,11 +211,11 @@ export default function ProductDetail() {
               )
             })}</div>}
             <div className="tot">총 상품 금액{totalQty > 0 && <small> ({totalQty}개)</small>} <b>{won(total)}</b>원</div>
-            {/* 찜·장바구니: 로그인 전이면 로그인 화면으로. 바로 구매는 주문서를 만들 때까지 준비 중 화면으로 */}
+            {/* 찜·장바구니·바로 구매: 로그인 전이면 로그인 화면으로 */}
             <div className="btns"><button type="button" className={'like btn-like' + (v.liked ? ' on' : '')} onClick={toggleLike} disabled={pressing === 'like'}
               aria-pressed={v.liked} title={member ? (v.liked ? '찜 해제' : '찜하기') : '로그인하고 찜하기'}><i></i><span>{s.likeCount}</span></button>
               <button type="button" className="btn" onClick={addToCart} disabled={pressing === 'cart'}>장바구니</button>
-              <button type="button" className="btn blk" onClick={buyNow}>바로 구매</button>
+              <button type="button" className="btn blk" onClick={buyNow} disabled={pressing === 'buy'}>바로 구매</button>
             </div>
             {cartMsg && <div className={'cart-msg' + (cartMsg.ok ? ' ok' : ' err')} role="status">{cartMsg.text}
               {cartMsg.ok && <Link to="/cart">장바구니 보기 ›</Link>}</div>}
