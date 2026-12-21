@@ -22,7 +22,7 @@ const visible = T.product.filter((p) => p.inspect_status === 'APPROVED' && p.sta
 // ---------- 사진 (Unsplash, 작가 표기): docs/demo-photos.json (쇼핑몰 app과 같이 씀) ----------
 const PH = JSON.parse(fs.readFileSync(ROOT + 'docs/demo-photos.json', 'utf8'));
 const PHOTO = PH.product, HERO = PH.hero, BANNER = PH.banner, REVIEW = PH.review;
-const src = (u, w, h) => `https://images.unsplash.com/photo-${u.id}?auto=format&fit=crop&q=75&w=${w}${h ? `&h=${h}` : ''}`;
+const src = (u, w, h) => `https://images.unsplash.com/photo-${u.id}?${u.rect ? `rect=${u.rect}&` : ''}auto=format&fit=crop&q=75&w=${w}${h ? `&h=${h}` : ''}`;
 let credits = new Set();
 const img = (u, w, h, alt, bg = '#eeeeee', cls = '') => { credits.add(u.who); return `<div class="im ${cls}" style="background:${bg}"><img src="${src(u, w, h)}" alt="${esc(alt)}" loading="lazy"></div>`; };
 const pimg = (p, w = 600, h = 800, k = 0, cls = '') => img((PHOTO[p.product_code] || [])[k] || PHOTO[p.product_code][0], w, h, p.product_name, hexOf(colorsOf(p.product_code)[0]?.color_code), cls);
