@@ -355,12 +355,12 @@ public class OrderPlaceService {
 			throw new OrderException("배송지 이름은 20자까지 쓸 수 있습니다.");
 		}
 		String phoneEnc = crypto.encrypt(phone);
-		if (n.save()) {
+		if (Boolean.TRUE.equals(n.save())) {
 			int count = addressMapper.count(memberId);
 			if (count >= OrderSheetService.MAX_ADDRESSES) {
 				throw new OrderException("배송지는 " + OrderSheetService.MAX_ADDRESSES + "개까지 저장할 수 있습니다. 저장하지 않고 주문하거나 배송지를 정리해 주세요.");
 			}
-			boolean makeDefault = n.makeDefault() || count == 0;
+			boolean makeDefault = Boolean.TRUE.equals(n.makeDefault()) || count == 0;
 			if (makeDefault) {
 				addressMapper.clearDefault(memberId, memberId);
 			}

@@ -1,5 +1,7 @@
 package com.fashionmall.member.web;
 
+import com.fashionmall.common.web.Channels;
+
 import java.time.format.DateTimeFormatter;
 
 import org.springframework.http.ResponseEntity;

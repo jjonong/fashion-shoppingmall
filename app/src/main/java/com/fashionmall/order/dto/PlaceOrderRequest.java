@@ -18,6 +18,6 @@ public record PlaceOrderRequest(String sheetKey, Integer addressNo, NewAddress n
 	 * @param makeDefault 기본 배송지로 (저장할 때만)
 	 */
 	public record NewAddress(String addressName, String recipientName, String phone, String zipcode, String address1,
-			String address2, boolean save, boolean makeDefault) {
+			String address2, Boolean save, Boolean makeDefault) {
 	}
 }

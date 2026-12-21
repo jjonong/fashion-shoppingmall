@@ -1,5 +1,7 @@
 package com.fashionmall.member.web;
 
+import com.fashionmall.common.web.Channels;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
