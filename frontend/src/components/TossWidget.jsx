@@ -31,7 +31,7 @@ function pickOf(m) {
 
 /**
  * @param amount 결제 금액 (바뀌면 위젯에도 알림)
- * ref: pick() → 고른 결제 수단, pay(start) → 결제창 (성공·실패 주소로 이동)
+ * ref: pick() → 고른 결제 수단, pay(start[, {success, fail}]) → 결제창 (성공·실패 주소로 이동, 기본은 주문 결제 주소)
  */
 const TossWidget = forwardRef(function TossWidget({ clientKey, customerKey, amount }, ref) {
   const widgetsRef = useRef(null)
@@ -101,7 +101,7 @@ const TossWidget = forwardRef(function TossWidget({ clientKey, customerKey, amou
         return { method: 'CARD', easyPay: null }
       }
     },
-    async pay(start) {
+    async pay(start, urls) {
       const w = widgetsRef.current
       if (!w) throw new Error('결제창을 아직 불러오는 중입니다. 잠시 후 다시 눌러 주세요.')
       await w.setAmount({ currency: 'KRW', value: start.amount })
@@ -109,8 +109,8 @@ const TossWidget = forwardRef(function TossWidget({ clientKey, customerKey, amou
       await w.requestPayment({
         orderId: start.orderId,
         orderName: start.orderName,
-        successUrl: origin + '/order/success',
-        failUrl: origin + '/order/fail?orderNo=' + start.orderNo,
+        successUrl: origin + (urls?.success ?? '/order/success'),
+        failUrl: origin + (urls?.fail ?? '/order/fail?orderNo=' + start.orderNo),
         customerName: start.customerName || undefined,
         customerEmail: start.customerEmail || undefined,
         customerMobilePhone: start.customerMobilePhone || undefined,

@@ -67,3 +67,42 @@ export function OrderFail() {
 
   return <div className="wrap narrow"><div className="done"><h1>결제 결과를 확인하는 중입니다…</h1></div></div>
 }
+
+// 반품·교환 배송비 결제창에서 돌아오는 주소 (/claim/success · /claim/fail) → 취소·반품·교환 내역에 문장
+export function ClaimPaySuccess() {
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const sent = useRef(false)
+  useTitle('결제 확인')
+
+  useEffect(() => {
+    if (sent.current) return
+    sent.current = true
+    const body = { orderId: params.get('orderId'), paymentKey: params.get('paymentKey'), amount: Number(params.get('amount')) }
+    api('/payments/confirm', { method: 'POST', body })
+      .then(() => navigate('/mypage/claims', { replace: true, state: { message: '교환 배송비를 결제하고 교환을 신청했습니다. 브랜드가 확인한 뒤 회수를 시작합니다.' } }))
+      .catch((e) => navigate('/mypage/claims', { replace: true, state: { message: e.message, error: true } }))
+  }, [params, navigate])
+
+  return <div className="wrap narrow"><div className="done"><h1>결제를 확인하는 중입니다…</h1></div></div>
+}
+
+export function ClaimPayFail() {
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const sent = useRef(false)
+  useTitle('결제 실패')
+
+  useEffect(() => {
+    if (sent.current) return
+    sent.current = true
+    const orderId = params.get('orderId')
+    const text = (params.get('code') === 'PAY_PROCESS_CANCELED' ? '배송비 결제를 취소했습니다.' : (params.get('message') || '배송비를 결제하지 못했습니다.'))
+      + ' 30분 안에 [배송비 결제]를 누르지 않으면 신청이 자동으로 철회됩니다.'
+    const go = () => navigate('/mypage/claims', { replace: true, state: { message: text, error: true } })
+    if (orderId) api('/payments/fail', { method: 'POST', body: { orderId, code: params.get('code'), message: params.get('message') } }).finally(go)
+    else go()
+  }, [params, navigate])
+
+  return <div className="wrap narrow"><div className="done"><h1>결제 결과를 확인하는 중입니다…</h1></div></div>
+}

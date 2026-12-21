@@ -255,3 +255,37 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .bgrp-f details.my-ship summary::after{content:none}
 .tb.kv.my-amt td{text-align:right}
 .my .tb td.r{white-space:nowrap}
+
+/* ---- 반품·교환 신청 · 취소·반품·교환 내역 */
+.my .two-col{grid-template-columns:1fr 340px;gap:32px}
+.my .box .toss-widget,.cl-pay .toss-widget{margin:0}
+.my .chips .chip{cursor:pointer;font:inherit;font-size:12px}
+.my .chips .chip:disabled{color:#ccc;border-color:#eee;cursor:not-allowed;background:#fafafa}
+.cl-ex,.cl-qty{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cl-ex .sub{flex:1 1 100%}.cl-ex select,.cl-qty select{padding:8px 10px;min-width:220px}
+.cl-qty select{min-width:90px}
+.cl-chg{margin-left:10px;padding:3px 10px!important;vertical-align:middle}
+.cl-adr{display:grid;gap:6px;max-width:460px}.cl-adr .lnk{justify-self:start;background:none;border:0;padding:0;font-size:12px;text-decoration:underline;cursor:pointer}
+.cl-inv{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.cl-inv select{padding:7px 8px}.cl-inv .sub{flex:1 1 100%}
+.cl-acc{display:grid;grid-template-columns:160px 1fr 140px;gap:6px;max-width:620px}.cl-acc select{padding:8px}
+.cl-acc .sub{grid-column:1/-1;margin:0}.cl-acc .lnk{justify-self:start;background:none;border:0;padding:0;font-size:12px;text-decoration:underline;cursor:pointer}
+.sum-box .cl-back{margin-top:8px}
+.sum-box dt small{display:block;font-size:11px;color:#999}
+.cl-guide{margin:0 0 16px}
+.orow.cl{margin-bottom:28px}
+.cl-type{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border:1px solid #111;margin:0 6px}
+.cl-type.EXCHANGE{border-color:var(--point,#C39F5D);color:var(--point-ink,#9A7838)}
+.cl-type.CANCEL{border-color:#999;color:#666}
+.cl-warn{color:#c0392b}
+.cl-flow{display:flex;list-style:none;margin:0;padding:12px 0;border-bottom:1px solid #eee;font-size:12px;color:#bbb}
+.cl-flow li{flex:1;text-align:center;position:relative;padding-top:14px}
+.cl-flow li::before{content:'';position:absolute;top:4px;left:0;right:0;height:2px;background:#eee}
+.cl-flow li::after{content:'';position:absolute;top:0;left:50%;width:10px;height:10px;margin-left:-5px;background:#fff;border:2px solid #ddd;box-sizing:border-box}
+.cl-flow li.done{color:#111}.cl-flow li.done::before,.cl-flow li.on::before{background:#111}.cl-flow li.done::after{background:#111;border-color:#111}
+.cl-flow li.on{color:var(--point-ink,#9A7838);font-weight:700}.cl-flow li.on::after{border-color:var(--point,#C39F5D);background:var(--point,#C39F5D)}
+.cl-kv{margin-top:8px;font-size:13px}.cl-kv th{width:90px}
+.cl-acts{margin-top:10px;display:flex;gap:6px;justify-content:flex-end}
+.cl-pay{margin-top:12px;border:1px solid #ddd;padding:16px}.cl-pay>.btn{margin-top:10px;width:100%}
+.cl .cl-inv{margin-top:10px;justify-content:flex-end}
+.cl-steps{margin-top:8px}.cl-steps .tl{margin-top:6px}
+.cl-steps .tl div{grid-template-columns:100px 110px 1fr}

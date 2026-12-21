@@ -123,6 +123,7 @@ class ClaimServiceTest {
 		assertThat(c.statusText()).isEqualTo("신청");
 		assertThat(c.feeText()).contains("3,000원");
 		assertThat(c.canWithdraw()).isTrue();
+		assertThat(c.lines()).singleElement().satisfies(l -> assertThat(l.exchangeOption()).isNull()); // 반품은 교환 옵션 없음
 		MyOrderView.Item coat = my.orders("doha90", 3, "ALL", 1).orders().get(0).items().get(0);
 		assertThat(coat.note()).isEqualTo("반품 신청");
 
