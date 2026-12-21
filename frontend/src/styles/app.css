@@ -237,3 +237,21 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .order-done .done-items small{display:block;color:#999;font-size:11px;margin-top:2px}
 .order-done .done .va{margin-top:16px;font-size:14px}
 .order-done .box .btns{margin-top:8px}
+
+/* ---- 마이페이지 */
+.my-menu ul{margin-bottom:4px}
+.my-empty{border-top:1px solid #111;padding:60px 0;text-align:center;color:#888;font-size:14px}
+.orow-h .r{display:flex;gap:10px;align-items:center}
+.row-st small{color:#888}
+
+.my-ship-items{color:#888}
+.my-amt{margin-top:16px}
+.my-amt .r{text-align:right}
+.my-sub{display:block;color:#888;font-size:12px}
+.my-back{margin-top:32px;text-align:center}
+.my-main .msg{margin-bottom:12px}
+.bgrp-f .my-ship{margin-top:6px}
+.bgrp-f details.my-ship summary{justify-content:flex-end;padding:0;font-weight:400}
+.bgrp-f details.my-ship summary::after{content:none}
+.tb.kv.my-amt td{text-align:right}
+.my .tb td.r{white-space:nowrap}

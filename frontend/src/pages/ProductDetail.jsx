@@ -55,6 +55,12 @@ export default function ProductDetail() {
     return () => { alive = false }
   }, [productCode, photo, similar, setCredits])
   useEffect(() => setCartMsg(null), [productCode])
+  // 다른 화면에서 #review 같은 주소로 들어오면 데이터를 받은 뒤 그 칸으로 (마이페이지 [리뷰 보기])
+  const loaded = v?.product?.productCode
+  useEffect(() => {
+    if (loaded && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded])
 
   if (notFound) return <NotFound message="판매하지 않는 상품입니다." />
   if (error) return <div className="wrap"><div className="msg err home-msg">{error}</div></div>
