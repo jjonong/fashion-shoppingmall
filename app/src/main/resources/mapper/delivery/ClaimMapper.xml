@@ -139,7 +139,7 @@
 
   <select id="findLines" resultType="com.fashionmall.delivery.dto.ClaimRows$LineRow">
     SELECT ci.order_no, ci.claim_no, ci.item_no, i.product_code, i.product_name, i.brand_color_name, i.size_label, ci.quantity,
-           ci.accepted_quantity, xc.brand_color_name, xs.size_label
+           ci.accepted_quantity, xc.brand_color_name AS exchange_color_name, xs.size_label AS exchange_size_label
       FROM delivery_claim_item ci
       JOIN orders o ON o.order_no = ci.order_no
       JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no

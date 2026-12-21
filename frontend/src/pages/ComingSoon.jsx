@@ -9,8 +9,6 @@ const SCREENS = [
   ['/search', '검색 결과', 'search.html'],
   ['/brands/', '브랜드관', 'brand.html'],
   ['/brands', '브랜드 목록', 'brands.html'],
-  ['/mypage/claims/new', '반품 신청', 'claim.html'],
-  ['/mypage/claims', '취소·반품·교환', 'mypage-orders.html'],
   ['/mypage/reviews', '리뷰 쓰기', 'review-write.html'],
   ['/mypage/benefit', '찜·쿠폰·포인트', 'mypage-benefit.html'],
   ['/mypage', '회원 정보', 'mypage-info.html'],

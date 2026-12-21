@@ -215,3 +215,16 @@ img{max-width:100%}
   .trk ol{width:auto}
   .tb.kv th{width:110px}
 }
+
+/* 반품·교환 */
+@media (max-width:1024px){
+  .my .two-col{grid-template-columns:1fr}
+  .my .two-col .sum-box{position:static}
+}
+@media (max-width:768px){
+  .cl-acc{grid-template-columns:1fr}
+  .cl-ex select{min-width:0;width:100%}
+  .cl-steps .tl div{grid-template-columns:90px 1fr}.cl-steps .tl small{grid-column:2}
+  .cl-flow{font-size:11px}
+  .cl-acts{flex-wrap:wrap}
+}

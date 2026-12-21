@@ -11,9 +11,11 @@ import JoinForm from './pages/JoinForm.jsx'
 import Cart from './pages/Cart.jsx'
 import OrderSheet from './pages/OrderSheet.jsx'
 import OrderComplete from './pages/OrderComplete.jsx'
-import { OrderFail, OrderSuccess } from './pages/OrderPayReturn.jsx'
+import { ClaimPayFail, ClaimPaySuccess, OrderFail, OrderSuccess } from './pages/OrderPayReturn.jsx'
 import MyOrders from './pages/MyOrders.jsx'
 import MyOrder from './pages/MyOrder.jsx'
+import MyClaims from './pages/MyClaims.jsx'
+import ClaimNew from './pages/ClaimNew.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -45,6 +47,10 @@ export default function App() {
           <Route path="/mypage" element={<Navigate to="/mypage/orders" replace />} />
           <Route path="/mypage/orders" element={<MyOrders />} />
           <Route path="/mypage/orders/:orderNo" element={<MyOrder />} />
+          <Route path="/mypage/claims" element={<MyClaims />} />
+          <Route path="/mypage/claims/new" element={<ClaimNew />} />
+          <Route path="/claim/success" element={<ClaimPaySuccess />} />
+          <Route path="/claim/fail" element={<ClaimPayFail />} />
           {/* 아직 만들지 않은 화면: 안내 + 화면 시안 링크 */}
           {['/search', '/brands', '/brands/*', '/mypage/*', '/partner', '/partner/*'].map((p) => (
             <Route key={p} path={p} element={<ComingSoon />} />
