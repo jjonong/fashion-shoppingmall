@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 반품·교환 신청(고객 쪽): 신청 화면 값, 신청·회수 정보·상세·처리 이력 저장, 철회·회수 송장, 신청 내역 -->
+<mapper namespace="com.fashionmall.delivery.mapper.ClaimMapper">
+
+  <!-- 진행 중이거나 끝난(완료) 신청: 거부·철회는 수량을 돌려줌 -->
+  <sql id="liveClaim">c.status NOT IN ('REJECTED', 'WITHDRAWN')</sql>
+
+  <!-- ================================================================ 신청 화면 · 검사 -->
+
+  <select id="cancelledQty" resultType="int">
+    SELECT COALESCE(SUM(ci.quantity), 0) FROM payment_cancel_item ci
+      JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+     WHERE ci.order_no = #{orderNo} AND ci.item_no = #{itemNo}
+       AND (p.claim_no IS NULL OR p.cancel_reason_type &lt;&gt; 'RETURN')
+  </select>
+
+  <select id="claimedQty" resultType="int">
+    SELECT COALESCE(SUM(ci.quantity), 0) FROM delivery_claim_item ci
+      JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
+     WHERE ci.order_no = #{orderNo} AND ci.item_no = #{itemNo} AND <include refid="liveClaim"/>
+  </select>
+
+  <!-- 일반 출고(교환 재배송 제외)가 배송 완료된 시각 -->
+  <select id="deliveredAt" resultType="java.time.LocalDateTime">
+    SELECT MAX(s.delivered_at) FROM delivery_shipment_item si
+      JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no AND s.claim_no IS NULL
+     WHERE si.order_no = #{orderNo} AND si.item_no = #{itemNo}
+  </select>
+
+  <select id="findExchangeOptions" resultType="com.fashionmall.delivery.dto.ClaimRows$OptionRow">
+    SELECT o.option_no, c.brand_color_name, s.size_label, COALESCE(st.stock_qty, 0)
+      FROM product_option o
+      JOIN product_color c ON c.product_code = o.product_code AND c.color_no = o.color_no
+      JOIN product_size s ON s.product_code = o.product_code AND s.size_no = o.size_no
+      LEFT JOIN product_option_stock st ON st.product_code = o.product_code AND st.option_no = o.option_no
+     WHERE o.product_code = #{productCode} AND o.option_no &lt;&gt; #{optionNo} AND o.status = 'ACTIVE'
+       AND o.extra_price = #{extraPrice}
+     ORDER BY c.sort_order, c.color_no, s.sort_order, s.size_no
+  </select>
+
+  <select id="findRefundAccount" resultType="MemberRefundAccount">
+    SELECT * FROM member_refund_account WHERE member_id = #{memberId}
+  </select>
+
+  <insert id="saveRefundAccount">
+    INSERT INTO member_refund_account (member_id, bank_code, account_no_enc, account_holder, holder_verified_at, created_by, updated_by)
+    VALUES (#{memberId}, #{bankCode}, #{accountNoEnc}, #{accountHolder}, #{holderVerifiedAt}, #{createdBy}, #{updatedBy})
+    ON DUPLICATE KEY UPDATE bank_code = VALUES(bank_code), account_no_enc = VALUES(account_no_enc),
+           account_holder = VALUES(account_holder), holder_verified_at = VALUES(holder_verified_at), updated_by = VALUES(updated_by)
+  </insert>
+
+  <select id="findCarriers" resultType="DeliveryCarrier">
+    SELECT * FROM delivery_carrier WHERE is_active = 'Y' ORDER BY sort_order, carrier_code
+  </select>
+
+  <!-- ================================================================ 신청 저장 -->
+
+  <select id="nextClaimNo" resultType="int">
+    SELECT COALESCE(MAX(claim_no), 0) + 1 FROM delivery_claim WHERE order_no = #{orderNo}
+  </select>
+
+  <insert id="insertClaim">
+    INSERT INTO delivery_claim (order_no, claim_no, brand_id, claim_type, claim_reason_type, claim_reason, fault_type,
+           claim_shipping_fee, fee_pay_method, status, created_by, updated_by, created_at, updated_at)
+    VALUES (#{orderNo}, #{claimNo}, #{brandId}, #{claimType}, #{claimReasonType}, #{claimReason}, #{faultType},
+           #{claimShippingFee}, #{feePayMethod}, #{status}, #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
+  </insert>
+
+  <insert id="insertPickup">
+    INSERT INTO delivery_claim_pickup (order_no, claim_no, pickup_method, pickup_name, pickup_phone_enc, pickup_zipcode, pickup_address1,
+           pickup_address2, carrier_code, invoice_no, created_by, updated_by)
+    VALUES (#{orderNo}, #{claimNo}, #{pickupMethod}, #{pickupName}, #{pickupPhoneEnc}, #{pickupZipcode}, #{pickupAddress1},
+           #{pickupAddress2}, #{carrierCode}, #{invoiceNo}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <insert id="insertItem">
+    INSERT INTO delivery_claim_item (order_no, claim_no, item_no, brand_id, product_code, exchange_option_no, quantity,
+           created_by, updated_by)
+    VALUES (#{orderNo}, #{claimNo}, #{itemNo}, #{brandId}, #{productCode}, #{exchangeOptionNo}, #{quantity}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <insert id="insertHistory">
+    INSERT INTO delivery_claim_history (order_no, claim_no, history_no, prev_status, status, actor_type, reason, created_by, updated_by)
+    SELECT #{orderNo}, #{claimNo}, COALESCE(MAX(history_no), 0) + 1, #{prevStatus}, #{status}, #{actorType}, #{reason}, #{actor}, #{actor}
+      FROM delivery_claim_history WHERE order_no = #{orderNo} AND claim_no = #{claimNo}
+  </insert>
+
+  <!-- ================================================================ 철회 · 회수 송장 -->
+
+  <select id="lockClaim" resultType="DeliveryClaim">
+    SELECT * FROM delivery_claim WHERE order_no = #{orderNo} AND claim_no = #{claimNo} FOR UPDATE
+  </select>
+
+  <select id="findPickup" resultType="DeliveryClaimPickup">
+    SELECT * FROM delivery_claim_pickup WHERE order_no = #{orderNo} AND claim_no = #{claimNo}
+  </select>
+
+  <select id="findClaimItems" resultType="DeliveryClaimItem">
+    SELECT * FROM delivery_claim_item WHERE order_no = #{orderNo} AND claim_no = #{claimNo} ORDER BY item_no
+  </select>
+
+  <update id="close">
+    UPDATE delivery_claim SET status = #{status}, closed_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND claim_no = #{claimNo} AND status = 'REQUESTED'
+  </update>
+
+  <update id="updateInvoice">
+    UPDATE delivery_claim_pickup SET carrier_code = #{carrierCode}, invoice_no = #{invoiceNo}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND claim_no = #{claimNo}
+  </update>
+
+  <!-- 배송비 결제를 끝내지 않은 채 시간이 지난 교환 신청 (배치가 철회) -->
+  <select id="findFeeUnpaidBefore" resultType="DeliveryClaim">
+    SELECT c.* FROM delivery_claim c
+     WHERE c.status = 'REQUESTED' AND c.fee_pay_method = 'PAYMENT' AND c.created_at &lt; #{before}
+       AND NOT EXISTS (SELECT 1 FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                          AND p.tx_type = 'PAY' AND p.payment_type = 'CLAIM_FEE' AND p.status = 'COMPLETED')
+     ORDER BY c.created_at
+  </select>
+
+  <!-- ================================================================ 신청 내역 (회원의 모든 주문) -->
+
+  <select id="findClaims" resultType="com.fashionmall.delivery.dto.ClaimRows$ClaimRow">
+    SELECT c.*, ob.brand_name_en, pk.pickup_method, pk.carrier_code, pk.invoice_no,
+           COALESCE((SELECT SUM(p.amount) FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                       AND p.tx_type = 'PAY' AND p.payment_type = 'CLAIM_FEE' AND p.status = 'COMPLETED'), 0) AS fee_paid,
+           COALESCE((SELECT -SUM(p.amount) FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                       AND p.tx_type = 'CANCEL' AND p.payment_type = 'CLAIM_FEE' AND p.status = 'COMPLETED'), 0) AS fee_refunded,
+           COALESCE((SELECT -SUM(p.amount) FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                       AND p.tx_type = 'CANCEL' AND p.payment_type = 'ORDER' AND p.status = 'COMPLETED'), 0) AS refund_amount
+      FROM delivery_claim c
+      JOIN orders o ON o.order_no = c.order_no
+      JOIN order_brand ob ON ob.order_no = c.order_no AND ob.brand_id = c.brand_id
+      LEFT JOIN delivery_claim_pickup pk ON pk.order_no = c.order_no AND pk.claim_no = c.claim_no
+     WHERE o.member_id = #{memberId}
+     ORDER BY c.created_at DESC, c.order_no DESC, c.claim_no DESC
+  </select>
+
+  <select id="findLines" resultType="com.fashionmall.delivery.dto.ClaimRows$LineRow">
+    SELECT ci.order_no, ci.claim_no, ci.item_no, i.product_code, i.product_name, i.brand_color_name, i.size_label, ci.quantity,
+           ci.accepted_quantity, xc.brand_color_name, xs.size_label
+      FROM delivery_claim_item ci
+      JOIN orders o ON o.order_no = ci.order_no
+      JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no
+      LEFT JOIN product_option xo ON xo.product_code = ci.product_code AND xo.option_no = ci.exchange_option_no
+      LEFT JOIN product_color xc ON xc.product_code = xo.product_code AND xc.color_no = xo.color_no
+      LEFT JOIN product_size xs ON xs.product_code = xo.product_code AND xs.size_no = xo.size_no
+     WHERE o.member_id = #{memberId}
+     ORDER BY ci.order_no, ci.claim_no, ci.item_no
+  </select>
+
+  <select id="findSteps" resultType="com.fashionmall.delivery.dto.ClaimRows$StepRow">
+    SELECT h.order_no, h.claim_no, h.history_no, h.prev_status, h.status, h.actor_type, h.reason, h.created_at
+      FROM delivery_claim_history h
+      JOIN orders o ON o.order_no = h.order_no
+     WHERE o.member_id = #{memberId}
+     ORDER BY h.order_no, h.claim_no, h.history_no
+  </select>
+
+  <select id="findCancelRequests" resultType="com.fashionmall.delivery.dto.ClaimRows$CancelRow">
+    SELECT r.order_no, r.cancel_request_no, ob.brand_name_en, r.cancel_reason_type, r.cancel_reason, r.status, r.reject_reason,
+           r.created_at, r.closed_at
+      FROM order_cancel_request r
+      JOIN orders o ON o.order_no = r.order_no
+      JOIN order_brand ob ON ob.order_no = r.order_no AND ob.brand_id = r.brand_id
+     WHERE o.member_id = #{memberId}
+     ORDER BY r.created_at DESC, r.order_no DESC, r.cancel_request_no DESC
+  </select>
+
+  <select id="findCancelLines" resultType="com.fashionmall.delivery.dto.ClaimRows$CancelLineRow">
+    SELECT ri.order_no, ri.cancel_request_no, ri.item_no, i.product_code, i.product_name, i.brand_color_name, i.size_label, ri.quantity
+      FROM order_cancel_request_item ri
+      JOIN orders o ON o.order_no = ri.order_no
+      JOIN order_item i ON i.order_no = ri.order_no AND i.item_no = ri.item_no
+     WHERE o.member_id = #{memberId}
+     ORDER BY ri.order_no, ri.cancel_request_no, ri.item_no
+  </select>
+
+</mapper>

@@ -319,7 +319,7 @@ public class OrderSheetService {
 	}
 
 	/** 01012345678 → 010-****-5678 */
-	static String maskPhone(String digits) {
+	public static String maskPhone(String digits) {
 		if (digits == null || digits.length() < 8) {
 			return digits == null ? "" : digits;
 		}

@@ -8,9 +8,9 @@
   </select>
 
   <insert id="insert">
-    INSERT INTO payment (order_no, payment_no, tx_type, payment_type, pay_method, easy_pay_provider, pg_provider, pg_tx_id, amount,
+    INSERT INTO payment (order_no, payment_no, tx_type, payment_type, claim_no, pay_method, easy_pay_provider, pg_provider, pg_tx_id, amount,
            status, created_by, updated_by)
-    VALUES (#{orderNo}, #{paymentNo}, #{txType}, #{paymentType}, #{payMethod}, #{easyPayProvider}, #{pgProvider}, #{pgTxId}, #{amount},
+    VALUES (#{orderNo}, #{paymentNo}, #{txType}, #{paymentType}, #{claimNo}, #{payMethod}, #{easyPayProvider}, #{pgProvider}, #{pgTxId}, #{amount},
            #{status}, #{createdBy}, #{updatedBy})
   </insert>
 
@@ -47,7 +47,34 @@
 
   <update id="failWaiting">
     UPDATE payment SET status = 'FAILED', fail_reason = #{reason}, failed_at = #{now}, updated_by = #{actor}
-     WHERE order_no = #{orderNo} AND tx_type = 'PAY' AND status = 'WAITING'
+     WHERE order_no = #{orderNo} AND tx_type = 'PAY' AND payment_type = 'ORDER' AND status = 'WAITING'
+  </update>
+
+  <!-- 반품·교환 배송비: 그 신청의 결제 대기 시도만 실패로 (다시 결제·철회) -->
+  <update id="failWaitingClaim">
+    UPDATE payment SET status = 'FAILED', fail_reason = #{reason}, failed_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND claim_no = #{claimNo} AND tx_type = 'PAY' AND payment_type = 'CLAIM_FEE' AND status = 'WAITING'
+  </update>
+
+  <select id="findClaimFeePay" resultType="Payment">
+    SELECT * FROM payment WHERE order_no = #{orderNo} AND claim_no = #{claimNo} AND tx_type = 'PAY' AND payment_type = 'CLAIM_FEE'
+       AND status = 'COMPLETED'
+  </select>
+
+  <!-- 결제 취소 행 (원장 −) -->
+  <insert id="insertCancel">
+    INSERT INTO payment (order_no, payment_no, tx_type, payment_type, claim_no, cancel_request_no, orig_payment_no, pay_method,
+           easy_pay_provider, pg_provider, pg_tx_id, amount, status, cancel_reason_type, cancel_reason, refund_method, completed_at,
+           created_by, updated_by)
+    VALUES (#{orderNo}, #{paymentNo}, 'CANCEL', #{paymentType}, #{claimNo}, #{cancelRequestNo}, #{origPaymentNo}, #{payMethod},
+           #{easyPayProvider}, #{pgProvider}, #{pgTxId}, #{amount}, #{status}, #{cancelReasonType}, #{cancelReason}, #{refundMethod},
+           #{completedAt}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <!-- 승인 행의 누적 취소 금액 (승인 금액을 넘으면 0행) -->
+  <update id="addCancelled">
+    UPDATE payment SET cancelled_amount = cancelled_amount + #{amount}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND payment_no = #{paymentNo} AND tx_type = 'PAY' AND cancelled_amount + #{amount} &lt;= amount
   </update>
 
   <insert id="insertCard">

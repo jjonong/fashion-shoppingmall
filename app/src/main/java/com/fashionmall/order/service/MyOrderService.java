@@ -232,6 +232,9 @@ public class MyOrderService {
 				remain += p.getAmount();
 				if ("PAY".equals(p.getTxType())) {
 					ledger.add(new MyOrderView.Ledger(payLabel(p), p.getCompletedAt(), p.getAmount(), false));
+				} else if ("CLAIM_FEE".equals(p.getPaymentType())) {
+					ledger.add(new MyOrderView.Ledger("반품·교환 배송비 환불" + (p.getCancelReason() == null ? "" : " · " + p.getCancelReason()),
+							p.getCompletedAt(), p.getAmount(), false));
 				} else {
 					Payment orig = p.getOrigPaymentNo() == null ? null : byNo.get(p.getOrigPaymentNo());
 					boolean all = orig != null && orig.getCancelledAmount() != null && orig.getCancelledAmount().equals(orig.getAmount());

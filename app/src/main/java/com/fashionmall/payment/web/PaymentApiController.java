@@ -1,5 +1,6 @@
 package com.fashionmall.payment.web;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -65,8 +66,12 @@ public class PaymentApiController {
 			if (keys != null) {
 				cartService.remove(login.getMemberId(), keys);
 			}
-			return ResponseEntity.ok(Map.of("orderNo", c.orderNo(), "status", c.status(), "cartCount",
-					cartService.count(login.getMemberId())));
+			Map<String, Object> res = new HashMap<>();
+			res.put("orderNo", c.orderNo());
+			res.put("status", c.status());
+			res.put("claimNo", c.claimNo()); // 반품·교환 배송비 결제면 신청 번호
+			res.put("cartCount", cartService.count(login.getMemberId()));
+			return ResponseEntity.ok(res);
 		} catch (PaymentService.PaymentFailedException e) {
 			return ResponseEntity.badRequest().body(new PaymentError(e.getMessage(), e.getOrderNo()));
 		} catch (PaymentService.OrderNotFoundException e) {
