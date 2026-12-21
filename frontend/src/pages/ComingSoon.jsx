@@ -9,7 +9,9 @@ const SCREENS = [
   ['/search', '검색 결과', 'search.html'],
   ['/brands/', '브랜드관', 'brand.html'],
   ['/brands', '브랜드 목록', 'brands.html'],
-  ['/mypage/orders', '주문 내역', 'mypage-orders.html'],
+  ['/mypage/claims/new', '반품 신청', 'claim.html'],
+  ['/mypage/claims', '취소·반품·교환', 'mypage-orders.html'],
+  ['/mypage/reviews', '리뷰 쓰기', 'review-write.html'],
   ['/mypage/benefit', '찜·쿠폰·포인트', 'mypage-benefit.html'],
   ['/mypage', '회원 정보', 'mypage-info.html'],
   ['/partner', '브랜드 관리자', 'partner-index.html'],
@@ -23,7 +25,7 @@ export default function ComingSoon() {
   return (
     <div className="wrap coming">
       <h1>{name} 화면은 아직 구현 전이에요</h1>
-      <p>지금은 회원가입 · 로그인 · 상품 목록 · 상품 상세까지 만들었어요. 이 화면의 모양은 화면 시안에서 볼 수 있어요.</p>
+      <p>지금은 회원가입 · 로그인 · 상품 목록 · 상품 상세 · 장바구니 · 주문 · 결제 · 주문 내역까지 만들었어요. 이 화면의 모양은 화면 시안에서 볼 수 있어요.</p>
       <div className="btns"><Link className="btn" to="/">메인으로</Link><a className="btn blk" href={MOCKUP + file} target="_blank" rel="noopener noreferrer">화면 시안 보기 ↗</a></div>
     </div>
   )

@@ -1,0 +1,34 @@
+import { Link } from 'react-router-dom'
+import { won } from '../api.js'
+
+// 주문 상품 한 줄 (주문 내역·주문 상세 같이 씀): 사진·이름·옵션 / 상태 + 버튼 / 금액
+export default function MyOrderRow({ orderNo, i, onConfirm, busy }) {
+  return (
+    <div className="row">
+      <Link to={'/products/' + i.productCode} className="thumb"><div className="im"><img src={i.imageUrl} alt={i.productName} loading="lazy" /></div></Link>
+      <div className="row-tx"><div className="c-brand">{i.brandNameEn}</div><Link to={'/products/' + i.productCode}>{i.productName}</Link>
+        <div className="opt-tx">{i.option} · {i.quantity}개</div>
+      </div>
+      <div className="row-st">
+        <b>{i.statusText}</b>
+        {i.note && <><br /><small>{i.note}</small></>}
+        {(i.canConfirm || i.canClaim || i.canReview || i.hasReview) && (
+          <div className="acts">
+            {i.canConfirm && <button type="button" className="btn sm blk" disabled={busy} onClick={() => onConfirm(orderNo, i)}>구매 확정</button>}
+            {i.canClaim && <Link className="btn sm" to={`/mypage/claims/new?order=${orderNo}&item=${i.itemNo}`}>반품 · 교환 신청</Link>}
+            {i.canReview && <Link className="btn sm blk" to={`/mypage/reviews/write?order=${orderNo}&item=${i.itemNo}`}>리뷰 쓰기</Link>}
+            {i.hasReview && <Link className="btn sm" to={`/products/${i.productCode}#review`}>리뷰 보기</Link>}
+          </div>
+        )}
+      </div>
+      <div className="row-pr">{i.listAmount > i.amount && <s>{won(i.listAmount)}</s>}<b>{won(i.amount)}원</b></div>
+    </div>
+  )
+}
+
+/** 구매 확정 묻고 보내기 → 적립 안내 문장 (실패면 서버 문장을 던짐) */
+export async function confirmPurchase(api, orderNo, i) {
+  if (!window.confirm(`${i.productName}을(를) 구매 확정할까요?\n확정하면 반품·교환을 신청할 수 없습니다.`)) return null
+  const r = await api(`/my/orders/${orderNo}/items/${i.itemNo}/confirm`, { method: 'POST', body: {} })
+  return r.earnPoint > 0 ? `구매 확정했습니다. ${won(r.earnPoint)}P를 적립했습니다.` : '구매 확정했습니다.'
+}

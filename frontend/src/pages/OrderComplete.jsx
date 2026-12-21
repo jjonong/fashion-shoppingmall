@@ -114,7 +114,7 @@ export default function OrderComplete() {
       {!(waiting && !vaccount) && (
         <div className="btns c">
           <Link className="btn" to="/">쇼핑 계속하기</Link>
-          <Link className="btn blk" to="/mypage">주문 내역 보기</Link>
+          <Link className="btn blk" to={`/mypage/orders/${orderNo}`}>주문 상세 보기</Link>
         </div>
       )}
     </div>
