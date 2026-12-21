@@ -49,6 +49,22 @@ public interface CancelMapper {
 	void updateEarnPoint(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo, @Param("earnPoint") int earnPoint,
 			@Param("actor") String actor);
 
+	/** 송장을 넣기 전(출고 준비) 출고에서 취소한 수량을 뺌: 남은 수량이 0이면 그 상품 줄을 지움 */
+	default void shrinkReadyShipment(String orderNo, int itemNo, int remain) {
+		if (remain == 0) {
+			deleteReadyShipmentItem(orderNo, itemNo);
+		} else {
+			capReadyShipmentItem(orderNo, itemNo, remain);
+		}
+	}
+
+	void deleteReadyShipmentItem(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo);
+
+	void capReadyShipmentItem(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo, @Param("remain") int remain);
+
+	/** 상품이 하나도 남지 않은 출고 준비 출고를 지움 */
+	void deleteEmptyReadyShipments(String orderNo);
+
 	/** 결제 완료 주문을 주문 취소로 (모든 상품을 취소했을 때) */
 	int markOrderCancelled(@Param("orderNo") String orderNo, @Param("now") LocalDateTime now, @Param("actor") String actor);
 

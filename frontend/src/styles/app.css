@@ -289,3 +289,12 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .cl .cl-inv{margin-top:10px;justify-content:flex-end}
 .cl-steps{margin-top:8px}.cl-steps .tl{margin-top:6px}
 .cl-steps .tl div{grid-template-columns:100px 110px 1fr}
+
+/* ---- 주문 취소 */
+.cl-ck{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;margin-right:12px}
+.cl-ck input{width:16px;height:16px;accent-color:#111}
+.bgrp .row .cl-ck{margin-right:4px;flex:none}
+.row.cl-off{opacity:.55}
+.row-st .cl-qty{margin-top:6px;justify-content:center}
+.row-st .cl-qty select{min-width:0;padding:5px 8px;font-size:12px}
+.sum-box .cl-note{margin-top:6px;line-height:1.5}

@@ -284,6 +284,31 @@ class OrderCancelRequestServiceTest {
 	}
 
 	@Test
+	void 계좌_환불_결제면_환불_계좌를_받고_출고_준비_행을_지운다() {
+		// 기초 데이터 haeun21 주문을 주문 접수 + 가상계좌 결제로 바꿔서 (출고 준비 출고가 있음)
+		String orderNo = "20261129000001";
+		jdbc.update("UPDATE order_item SET status = 'ORDERED' WHERE order_no = ?", orderNo);
+		jdbc.update("UPDATE payment SET pay_method = 'VIRTUAL_ACCOUNT' WHERE order_no = ? AND payment_no = 1", orderNo);
+		jdbc.update("DELETE FROM member_refund_account WHERE member_id = 'haeun21'");
+		CancelOrderRequest noAccount = new CancelOrderRequest(orderNo, "maison-pori", List.of(new CancelOrderRequest.Pick(1, 1)),
+				"CHANGE_MIND", null, null);
+		assertThat(cancelService.form("haeun21", orderNo, 1).needsAccount()).isTrue();
+		assertThatThrownBy(() -> cancelService.request("haeun21", noAccount)).hasMessageContaining("환불 계좌");
+
+		CancelView.Done r = cancelService.request("haeun21", new CancelOrderRequest(orderNo, "maison-pori",
+				List.of(new CancelOrderRequest.Pick(1, 1)), "CHANGE_MIND", null,
+				new com.fashionmall.delivery.dto.ClaimRequest.Account("088", "110-123-456789", "정하은")));
+		assertThat(r.completed()).isTrue();
+		verify(toss, never()).cancel(anyString(), anyString(), anyLong(), anyString());
+		var c = jdbc.queryForMap("SELECT * FROM payment WHERE order_no = ? AND tx_type = 'CANCEL'", orderNo);
+		assertThat(c.get("refund_method")).isEqualTo("ACCOUNT_TRANSFER");
+		assertThat(c.get("bank_code")).isEqualTo("088");
+		assertThat((String) c.get("account_no_enc")).doesNotContain("110123456789");
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM delivery_shipment WHERE order_no = ?", Integer.class, orderNo)).isZero();
+		assertThat(jdbc.queryForObject("SELECT status FROM orders WHERE order_no = ?", String.class, orderNo)).isEqualTo("CANCELLED");
+	}
+
+	@Test
 	void 출고했거나_다른_사람_주문이거나_수량이_넘치면_막는다() {
 		String orderNo = paidOrder(List.of(new CartAddLine("1000126", 1, 1)), null, 0);
 		int shirt = itemNo(orderNo, "1000126");
