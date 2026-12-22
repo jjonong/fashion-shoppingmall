@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import MyLayout from '../components/MyLayout.jsx'
 
-// 결제 후 주문 취소 (/mypage/cancels/new?order=&item=): 누른 상품의 브랜드 상품을 줄마다 고르고 수량·사유를 정하면
-// 서버가 예상 환불(쿠폰·포인트·배송비)을 다시 계산. 주문 접수 상품만이면 바로 취소·환불, 상품 준비중이 섞이면 취소 신청(브랜드 확인).
+// 결제 후 주문 취소 (/mypage/cancels/new?order=&items=1,2): 주문의 상품을 브랜드별로 보여 주고 줄마다 고르고 수량·사유를 정하면
+// 서버가 예상 환불(쿠폰·포인트·배송비)을 다시 계산. items가 없으면 취소할 수 있는 상품 전체를 처음부터 고름.
+// 브랜드마다 취소 신청 1건: 주문 접수 상품만인 브랜드는 바로 취소·환불, 상품 준비중이 섞인 브랜드는 취소 신청(브랜드 확인).
 const day = (s) => (s ? s.slice(0, 10) : '')
 
 export default function CancelNew() {
@@ -14,7 +15,7 @@ export default function CancelNew() {
   const navigate = useNavigate()
   const location = useLocation()
   const orderNo = params.get('order')
-  const itemNo = params.get('item')
+  const items = params.get('items') ?? params.get('item') ?? ''
   const [v, setV] = useState(null)
   const [error, setError] = useState(null)
   const [msg, setMsg] = useState(null)
@@ -34,20 +35,19 @@ export default function CancelNew() {
       navigate('/login?redirect=' + encodeURIComponent(location.pathname + location.search), { replace: true })
       return
     }
-    api(`/my/cancels/form?order=${encodeURIComponent(orderNo ?? '')}&item=${encodeURIComponent(itemNo ?? '')}`)
+    api(`/my/cancels/form?order=${encodeURIComponent(orderNo ?? '')}&items=${encodeURIComponent(items)}`)
       .then((r) => {
         setV(r.data)
         setCredits(r.photoCredits)
-        const first = r.data.lines.find((l) => l.itemNo === r.data.pickItemNo)
-        setPicks(first ? { [first.itemNo]: first.cancellable } : {})
+        setPicks(Object.fromEntries(r.data.lines.filter((l) => r.data.picked.includes(l.itemNo)).map((l) => [l.itemNo, l.cancellable])))
         setNewAccount(r.data.needsAccount && !r.data.refundAccount)
       })
       .catch((e) => setError(e.message))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [member, orderNo, itemNo])
+  }, [member, orderNo, items])
 
   const lines = Object.entries(picks).map(([no, q]) => ({ itemNo: Number(no), quantity: q }))
-  const body = v && { orderNo: v.orderNo, brandId: v.brandId, lines, reasonType }
+  const body = v && { orderNo: v.orderNo, lines, reasonType }
 
   // 고른 줄·사유가 바뀔 때마다 예상 환불을 다시 받음
   const key = JSON.stringify(body)
@@ -84,18 +84,27 @@ export default function CancelNew() {
     setPicks(next)
   }
   const pickable = v.lines.filter((l) => l.cancellable > 0)
-  const allPicked = pickable.length > 0 && pickable.every((l) => picks[l.itemNo] === l.cancellable)
-  const pickAll = () => setPicks(allPicked ? {} : Object.fromEntries(pickable.map((l) => [l.itemNo, l.cancellable])))
+  const allOf = (ls) => ls.length > 0 && ls.every((l) => picks[l.itemNo])
+  const pickGroup = (ls) => {
+    const next = { ...picks }
+    if (allOf(ls)) ls.forEach((l) => delete next[l.itemNo])
+    else ls.forEach((l) => { next[l.itemNo] = next[l.itemNo] ?? l.cancellable })
+    setPicks(next)
+  }
   const approval = est?.needsApproval
+  const onlyApproval = approval && !est?.immediate
+  const many = (est?.brands.length ?? 0) > 1
 
   const submit = async () => {
     if (busy) return
     setMsg(null)
     if (lines.length === 0) return setMsg('취소할 상품을 골라 주세요.')
     if (reasonType === 'ETC' && !reason.trim()) return setMsg('기타 사유를 적어 주세요.')
-    const ask = approval
+    const now = est.brands.filter((b) => !b.needsApproval).reduce((sum, b) => sum + b.refundAmount, 0)
+    const ask = onlyApproval
       ? '취소를 신청할까요?\n상품 준비중인 상품이 있어 브랜드가 확인한 뒤 취소됩니다.'
-      : `고른 상품을 취소할까요?\n${won(est?.refundAmount ?? 0)}원을 바로 환불합니다. 취소한 뒤에는 되돌릴 수 없습니다.`
+      : `고른 상품을 취소할까요?\n${won(now)}원을 바로 환불합니다. 취소한 뒤에는 되돌릴 수 없습니다.`
+        + (approval ? '\n상품 준비중인 브랜드 상품은 브랜드가 확인한 뒤 취소됩니다.' : '')
     if (!window.confirm(ask)) return
     setBusy(true)
     try {
@@ -103,9 +112,14 @@ export default function CancelNew() {
         method: 'POST',
         body: { ...body, reason: reason.trim() || null, refundAccount: v.needsAccount && newAccount ? acc : null },
       })
-      const text = r.completed
-        ? `주문을 취소했습니다. ${won(r.refundAmount)}원을 환불했습니다(${v.refundTo}).` + (r.pointRefund > 0 ? ` 포인트 ${won(r.pointRefund)}P를 돌려드렸습니다.` : '')
-        : '취소를 신청했습니다. 브랜드가 확인하면 환불합니다.'
+      const doneNow = r.parts.filter((p) => p.completed)
+      const refunded = doneNow.reduce((sum, p) => sum + p.refundAmount, 0)
+      const points = doneNow.reduce((sum, p) => sum + p.pointRefund, 0)
+      let text = doneNow.length > 0
+        ? `주문을 취소했습니다. ${won(refunded)}원을 환불했습니다(${v.refundTo}).` + (points > 0 ? ` 포인트 ${won(points)}P를 돌려드렸습니다.` : '')
+        : ''
+      if (r.parts.some((p) => !p.completed)) text += (text ? ' ' : '') + '상품 준비중인 상품은 취소를 신청했습니다. 브랜드가 확인하면 환불합니다.'
+      if (r.failed) text += ' ' + r.failed + ' 주문 상세에서 다시 취소해 주세요.'
       navigate('/mypage/claims', { replace: true, state: { message: text } })
     } catch (e) {
       setMsg(e.message)
@@ -116,34 +130,45 @@ export default function CancelNew() {
   return (
     <MyLayout summary={v.summary}>
       <h1 className="pt">주문 취소 <small>{v.orderNo} · {day(v.orderedAt)} 주문</small></h1>
-      <div className="bgrp">
-        <div className="bgrp-h">
-          {pickable.length > 1 && <label className="cl-ck"><input type="checkbox" checked={allPicked} onChange={pickAll} /> 전체</label>}
-          <b>{v.brandNameEn}</b>
+      {pickable.length > 1 && (
+        <div className="od-cancel">
+          <label className="cl-ck"><input type="checkbox" checked={allOf(pickable)} onChange={() => pickGroup(pickable)} /> 취소할 수 있는 상품 전체 선택</label>
+          <span className="sub">브랜드마다 따로 취소되고, 상품 준비중인 상품은 브랜드가 확인한 뒤 취소됩니다</span>
         </div>
-        {v.lines.map((l) => (
-          <div className={'row' + (l.cancellable > 0 ? '' : ' cl-off')} key={l.itemNo}>
-            <label className="cl-ck"><input type="checkbox" disabled={l.cancellable === 0} checked={!!picks[l.itemNo]} onChange={() => toggle(l)} aria-label={l.productName + ' 고르기'} /></label>
-            <Link to={'/products/' + l.productCode} className="thumb"><div className="im"><img src={l.imageUrl} alt={l.productName} loading="lazy" /></div></Link>
-            <div className="row-tx"><div className="c-brand">{v.brandNameEn}</div><Link to={'/products/' + l.productCode}>{l.productName}</Link>
-              <div className="opt-tx">{l.option} · {l.quantity}개</div>
+      )}
+      {v.brands.map((b) => {
+        const ls = v.lines.filter((l) => l.brandId === b.brandId)
+        const open = ls.filter((l) => l.cancellable > 0)
+        return (
+          <div className="bgrp" key={b.brandId}>
+            <div className="bgrp-h">
+              {open.length > 0 && <label className="cl-ck"><input type="checkbox" checked={allOf(open)} onChange={() => pickGroup(open)} aria-label={b.brandNameEn + ' 상품 전체 고르기'} /></label>}
+              <b>{b.brandNameEn}</b>
             </div>
-            <div className="row-st">
-              <b>{l.statusText}</b>
-              {l.blockedText && <><br /><small>{l.blockedText}</small></>}
-              {picks[l.itemNo] && l.cancellable > 1 && (
-                <div className="cl-qty">
-                  <select value={picks[l.itemNo]} onChange={(e) => setPicks({ ...picks, [l.itemNo]: Number(e.target.value) })} aria-label="취소 수량">
-                    {Array.from({ length: l.cancellable }, (_, k) => k + 1).map((n) => <option key={n} value={n}>{n}개 취소</option>)}
-                  </select>
+            {ls.map((l) => (
+              <div className={'row' + (l.cancellable > 0 ? '' : ' cl-off')} key={l.itemNo}>
+                <label className="cl-ck">{l.cancellable > 0 && <input type="checkbox" checked={!!picks[l.itemNo]} onChange={() => toggle(l)} aria-label={l.productName + ' 고르기'} />}</label>
+                <Link to={'/products/' + l.productCode} className="thumb"><div className="im"><img src={l.imageUrl} alt={l.productName} loading="lazy" /></div></Link>
+                <div className="row-tx"><div className="c-brand">{b.brandNameEn}</div><Link to={'/products/' + l.productCode}>{l.productName}</Link>
+                  <div className="opt-tx">{l.option} · {l.quantity}개</div>
                 </div>
-              )}
-            </div>
-            <div className="row-pr"><b>{won(l.unitPrice * l.quantity)}원</b></div>
+                <div className="row-st">
+                  <b>{l.statusText}</b>
+                  {l.blockedText && <><br /><small>{l.blockedText}</small></>}
+                  {picks[l.itemNo] && l.cancellable > 1 && (
+                    <div className="cl-qty">
+                      <select value={picks[l.itemNo]} onChange={(e) => setPicks({ ...picks, [l.itemNo]: Number(e.target.value) })} aria-label="취소 수량">
+                        {Array.from({ length: l.cancellable }, (_, k) => k + 1).map((n) => <option key={n} value={n}>{n}개 취소</option>)}
+                      </select>
+                    </div>
+                  )}
+                </div>
+                <div className="row-pr"><b>{won(l.unitPrice * l.quantity)}원</b></div>
+              </div>
+            ))}
           </div>
-        ))}
-        <div className="bgrp-f">한 번에 한 브랜드의 상품을 취소합니다. 상품 준비중인 상품은 브랜드가 확인한 뒤 취소됩니다.</div>
-      </div>
+        )
+      })}
 
       <div className="two-col">
         <div>
@@ -160,7 +185,7 @@ export default function CancelNew() {
               : '단순 변심: 일부만 취소해 무료 배송 기준 아래로 떨어지면 처음 배송비를 환불에서 뺍니다.'}</p>
           </section>
 
-          {v.needsAccount && !approval && (
+          {v.needsAccount && !onlyApproval && (
             <section className="box"><h3>환불 계좌 <small>{v.accountReason}</small></h3>
               {v.refundAccount && !newAccount ? (
                 <table className="tb kv"><tbody><tr><th>환불 계좌</th><td>
@@ -185,7 +210,7 @@ export default function CancelNew() {
         </div>
 
         <aside className="sum-box">
-          <h3>{approval ? '예상 환불 금액' : '환불 금액'}</h3>
+          <h3>{onlyApproval ? '예상 환불 금액' : '환불 금액'}</h3>
           {est ? (
             <>
               <dl>
@@ -196,7 +221,12 @@ export default function CancelNew() {
                 {est.shippingDeduct > 0 && <><dt>처음 배송비 <small>무료 배송 기준 미달</small></dt><dd>−{won(est.shippingDeduct)}원</dd></>}
                 {est.couponDeduct > 0 && <><dt>쿠폰 할인 회수 <small>최소 주문 금액 미달</small></dt><dd>−{won(est.couponDeduct)}원</dd></>}
               </dl>
-              <div className="sum-tot"><span>{approval ? '환불 예정' : '환불'}</span><b>{won(est.refundAmount)}원</b></div>
+              <div className="sum-tot"><span>{onlyApproval ? '환불 예정' : '환불'}</span><b>{won(est.refundAmount)}원</b></div>
+              {many && (
+                <dl className="cl-parts">
+                  {est.brands.map((b) => <Fragment key={b.brandId}><dt>{b.brandNameEn} {b.needsApproval && <small>브랜드 확인 후</small>}</dt><dd>{won(b.refundAmount)}원</dd></Fragment>)}
+                </dl>
+              )}
               {est.pointRefund > 0 && <p className="sub">포인트 {won(est.pointRefund)}P 환원</p>}
               <p className="sub">환불 방법: {v.refundTo}</p>
               {est.notes.map((n) => <p className="sub cl-note" key={n}>{n}</p>)}
@@ -207,7 +237,7 @@ export default function CancelNew() {
           {estError && est === null && lines.length > 0 && <div className="msg err" role="alert">{estError}</div>}
           {msg && <div className="msg err" role="alert">{msg}</div>}
           <button type="button" className="btn blk full" disabled={busy || !est} onClick={submit}>
-            {busy ? '처리하는 중…' : approval ? '취소 신청하기' : '주문 취소하기'}
+            {busy ? '처리하는 중…' : onlyApproval ? '취소 신청하기' : approval ? '취소하기(일부는 신청)' : '주문 취소하기'}
           </button>
           <Link className="btn full cl-back" to={'/mypage/orders/' + v.orderNo}>주문 상세로</Link>
         </aside>

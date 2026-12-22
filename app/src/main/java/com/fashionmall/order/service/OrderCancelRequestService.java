@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +20,7 @@ import com.fashionmall.benefit.service.PointService;
 import com.fashionmall.brand.domain.BrandShippingPolicy;
 import com.fashionmall.brand.mapper.BrandMapper;
 import com.fashionmall.common.photo.DemoPhotos;
+import com.fashionmall.delivery.dto.ClaimRequest;
 import com.fashionmall.delivery.dto.ClaimView;
 import com.fashionmall.member.domain.MemberRefundAccount;
 import com.fashionmall.member.service.RefundAccountService;
@@ -39,7 +41,9 @@ import com.fashionmall.product.domain.ProductStockHistory;
 import com.fashionmall.product.mapper.StockMapper;
 
 /**
- * 결제 후 주문 취소 (고객). 신청 1건 = 주문 브랜드 1개, 주문 상세 여러 줄·일부 수량.
+ * 결제 후 주문 취소 (고객). 신청 1건 = 주문 브랜드 1개, 주문 상세 여러 줄·일부 수량. 여러 브랜드를 한 번에 고르면 브랜드마다 신청을 만들어
+ * 브랜드마다 따로 커밋(토스 취소가 브랜드마다 한 번이라, 한 트랜잭션으로 묶으면 뒤 브랜드 실패 때 이미 환불한 돈을 DB만 되돌리게 됨).
+ * 바로 취소할 브랜드를 먼저, 금액이 큰 브랜드부터 처리하고 예상 환불도 같은 순서로 앞 브랜드 결과를 반영해 계산하므로 실제 환불과 같음.
  * <ul>
  * <li>고른 상품이 모두 주문 접수면 바로 취소 완료: 같은 트랜잭션에서 결제 취소(토스 부분 취소 또는 계좌 환불) + 결제 취소 상세 +
  * 다 취소한 줄은 주문 상세 취소 완료 + 재고 복원 + 쿠폰 돌려주기 + 포인트 환원 + 처리 이력. 모든 상품이 취소되면 주문도 주문 취소
@@ -71,10 +75,12 @@ public class OrderCancelRequestService {
 	private final MyOrderService myOrderService;
 	private final DemoPhotos photos;
 	private final Clock clock;
+	private final OrderCancelRequestService self;
 
 	public OrderCancelRequestService(CancelMapper cancelMapper, OrderMapper orderMapper, PaymentMapper paymentMapper, BrandMapper brandMapper,
 			StockMapper stockMapper, CouponMapper couponMapper, PointService pointService, PaymentService paymentService,
-			RefundAccountService accounts, MyOrderService myOrderService, DemoPhotos photos, Clock clock) {
+			RefundAccountService accounts, MyOrderService myOrderService, DemoPhotos photos, Clock clock,
+			@Lazy OrderCancelRequestService self) {
 		this.cancelMapper = cancelMapper;
 		this.orderMapper = orderMapper;
 		this.paymentMapper = paymentMapper;
@@ -87,6 +93,7 @@ public class OrderCancelRequestService {
 		this.myOrderService = myOrderService;
 		this.photos = photos;
 		this.clock = clock;
+		this.self = self;
 	}
 
 	private LocalDateTime now() {
@@ -95,62 +102,149 @@ public class OrderCancelRequestService {
 
 	// ---------------------------------------------------------------- 화면
 
-	/** 주문 상세 한 줄을 눌러 연 취소 화면: 그 줄의 브랜드 상품 전체 */
+	/** 주문 상세 한 줄을 눌러 연 취소 화면 */
 	@Transactional(readOnly = true)
 	public CancelView.Form form(String memberId, String orderNo, int itemNo) {
+		return form(memberId, orderNo, List.of(itemNo));
+	}
+
+	/** 취소 화면: 주문의 모든 상품. 고른 상품이 없으면 취소할 수 있는 상품 전체를 처음부터 고름 */
+	@Transactional(readOnly = true)
+	public CancelView.Form form(String memberId, String orderNo, List<Integer> itemNos) {
 		Orders o = ownOrder(memberId, orderNo, false);
 		requirePaid(o);
 		List<CancelRows.ItemRow> items = cancelMapper.findItems(orderNo);
-		CancelRows.ItemRow picked = items.stream().filter(i -> i.getItemNo() == itemNo).findFirst().orElseThrow(OrderNotFoundException::new);
-		if (picked.cancellable() <= 0) {
-			throw new OrderException(blocked(picked));
+		List<Integer> picked;
+		if (itemNos == null || itemNos.isEmpty()) {
+			picked = items.stream().filter(i -> i.cancellable() > 0).map(CancelRows.ItemRow::getItemNo).toList();
+			if (picked.isEmpty()) {
+				throw new OrderException("취소할 수 있는 상품이 없습니다. 이미 출고된 상품은 배송 완료 후 반품으로 신청해 주세요.");
+			}
+		} else {
+			List<CancelRows.ItemRow> asked = new ArrayList<>();
+			for (Integer n : itemNos) {
+				asked.add(items.stream().filter(i -> n != null && i.getItemNo() == n).findFirst().orElseThrow(OrderNotFoundException::new));
+			}
+			picked = asked.stream().filter(i -> i.cancellable() > 0).map(CancelRows.ItemRow::getItemNo).distinct().toList();
+			if (picked.isEmpty()) {
+				throw new OrderException(blocked(asked.get(0)));
+			}
 		}
-		String brandId = picked.getBrandId();
-		OrderBrand b = brand(orderNo, brandId);
-		List<CancelView.Line> lines = items.stream().filter(i -> i.getBrandId().equals(brandId))
-				.map(i -> new CancelView.Line(i.getItemNo(), i.getProductCode(), i.getProductName(), i.getBrandColorName() + " / " + i.getSizeLabel(),
-						photos.product(i.getProductCode(), 0, 180, 240), i.getQuantity(), i.cancellable(), i.getSalePrice() + i.getExtraPrice(),
-						MyOrderService.ITEM_STATUS.getOrDefault(i.getStatus(), i.getStatus()), "PREPARING".equals(i.getStatus()),
-						i.cancellable() > 0 ? null : blocked(i)))
-				.toList();
+		List<OrderBrand> brands = orderMapper.findBrands(orderNo);
+		List<CancelView.Line> lines = new ArrayList<>();
+		for (OrderBrand b : brands) {
+			items.stream().filter(i -> i.getBrandId().equals(b.getBrandId()))
+					.map(i -> new CancelView.Line(i.getItemNo(), i.getBrandId(), i.getProductCode(), i.getProductName(),
+							i.getBrandColorName() + " / " + i.getSizeLabel(), photos.product(i.getProductCode(), 0, 180, 240), i.getQuantity(),
+							i.cancellable(), i.getSalePrice() + i.getExtraPrice(), MyOrderService.ITEM_STATUS.getOrDefault(i.getStatus(), i.getStatus()),
+							"PREPARING".equals(i.getStatus()), i.cancellable() > 0 ? null : blocked(i)))
+					.forEach(lines::add);
+		}
 		Payment pay = paymentMapper.findCompletedPay(orderNo);
 		String accountReason = RefundAccountService.accountReason(pay, now());
-		return new CancelView.Form(myOrderService.summary(memberId), orderNo, o.getCreatedAt(), brandId, b.getBrandNameEn(), lines, itemNo,
+		return new CancelView.Form(myOrderService.summary(memberId), orderNo, o.getCreatedAt(),
+				brands.stream().map(b -> new CancelView.Brand(b.getBrandId(), b.getBrandNameEn())).toList(), lines, picked,
 				REASONS.entrySet().stream().map(e -> new ClaimView.Code(e.getKey(), e.getValue())).toList(), accountReason != null,
 				accountReason, accounts.view(memberId), RefundAccountService.banks(), refundTo(pay, accountReason != null));
 	}
 
-	/** 고른 줄·사유의 예상 환불 */
+	/** 고른 줄·사유의 예상 환불 (브랜드를 처리하는 순서대로 앞 브랜드 결과를 반영) */
 	@Transactional(readOnly = true)
 	public CancelView.Estimate estimate(String memberId, CancelOrderRequest req) {
 		Orders o = ownOrder(memberId, req == null ? null : req.orderNo(), false);
 		requirePaid(o);
-		Calc c = calc(o, req.brandId(), picks(req), reasonType(req, false));
-		return c.view();
+		State st = new State(o);
+		List<Step> steps = plan(st, picks(req), reasonType(req, false));
+		List<Calc> calcs = steps.stream().map(Step::calc).toList();
+		long amount = 0, discount = 0, ship = 0, deduct = 0, coupon = 0, refund = 0, point = 0;
+		Set<String> notes = new java.util.LinkedHashSet<>();
+		calcs.stream().filter(Calc::needsApproval).forEach(c -> notes.add(c.notes().get(0)));
+		List<CancelView.BrandEstimate> parts = new ArrayList<>();
+		for (Calc c : calcs) {
+			CancelView.Estimate v = c.view();
+			amount += v.productAmount();
+			discount += v.discountAmount();
+			ship += v.shippingRefund();
+			deduct += v.shippingDeduct();
+			coupon += v.couponDeduct();
+			refund += v.refundAmount();
+			point += v.pointRefund();
+			List<String> ns = new ArrayList<>(c.notes());
+			// 앞 브랜드에서 최소 주문 금액이 깨져 회수한 쿠폰도 이번에 적용 상품을 모두 취소하면 화면에는 그냥 쿠폰 할인으로 (금액은 같음)
+			for (CouponHit h : c.coupons()) {
+				if (h.deduct() > 0 && st.allocs.stream().filter(a -> a.useNo() == h.coupon().useNo())
+						.allMatch(a -> st.byNo.get(a.itemNo()).getCancelledQty() >= st.byNo.get(a.itemNo()).getQuantity())) {
+					coupon -= h.deduct();
+					discount += h.deduct();
+					ns.removeIf(n -> n.startsWith("남은 상품 금액이 " + h.coupon().couponName()));
+					ns.add(h.coupon().couponName() + "은(는) 적용 상품을 모두 취소해 돌려드립니다(사용 기한이 남았을 때).");
+				}
+			}
+			notes.addAll(ns);
+			parts.add(new CancelView.BrandEstimate(c.brandId(), c.brandNameEn(), v.productAmount(), v.refundAmount(), v.pointRefund(),
+					c.needsApproval()));
+		}
+		return new CancelView.Estimate(amount, discount, point, ship, deduct, coupon, refund, point,
+				calcs.stream().anyMatch(Calc::needsApproval), calcs.stream().anyMatch(c -> !c.needsApproval()), parts, List.copyOf(notes));
 	}
 
 	// ---------------------------------------------------------------- 신청
 
-	@Transactional
+	/**
+	 * 고른 상품 취소: 먼저 모든 브랜드를 계산해 막히는 것이 없는지 확인한 뒤 브랜드마다 따로 커밋.
+	 * 첫 브랜드가 실패하면 예외(아무것도 처리하지 않음), 뒤 브랜드가 실패하면 앞 브랜드는 그대로 두고 결과의 failed에 문장
+	 */
 	public CancelView.Done request(String memberId, CancelOrderRequest req) {
-		Orders o = ownOrder(memberId, req == null ? null : req.orderNo(), true);
+		Orders o = ownOrder(memberId, req == null ? null : req.orderNo(), false);
 		requirePaid(o);
 		String reasonType = reasonType(req, true);
-		String reason = req.reason() == null || req.reason().isBlank() ? null : req.reason().strip();
-		if ("ETC".equals(reasonType) && reason == null) {
-			throw new OrderException("기타 사유를 적어 주세요.");
+		String reason = reason(req, reasonType);
+		List<Step> steps = plan(new State(o), picks(req), reasonType);
+
+		// 계좌 환불이면 환불 계좌가 있어야 시작 (입력한 계좌는 첫 바로 취소 브랜드에서 저장)
+		boolean anyNow = steps.stream().anyMatch(st -> !st.calc().needsApproval());
+		if (anyNow && RefundAccountService.accountReason(paymentMapper.findCompletedPay(o.getOrderNo()), now()) != null
+				&& req.refundAccount() == null && accounts.find(memberId) == null) {
+			throw new OrderException("계좌로 환불해야 하는 결제입니다. 환불 계좌를 입력해 주세요.");
 		}
-		if (reason != null && reason.length() > 200) {
-			throw new OrderException("취소 사유는 200자까지 쓸 수 있습니다.");
+
+		List<CancelView.Part> parts = new ArrayList<>();
+		String failed = null;
+		ClaimRequest.Account account = req.refundAccount();
+		for (Step st : steps) {
+			try {
+				parts.add(self.requestBrand(memberId, o.getOrderNo(), st.brandId(), st.picks(), reasonType, reason,
+						st.calc().needsApproval() ? null : account));
+				if (!st.calc().needsApproval()) {
+					account = null;
+				}
+			} catch (OrderException e) {
+				if (parts.isEmpty()) {
+					throw e;
+				}
+				failed = st.calc().brandNameEn() + " 상품은 취소하지 못했습니다: " + e.getMessage();
+				break;
+			}
 		}
-		Calc c = calc(o, req.brandId(), picks(req), reasonType);
+		CancelView.Part first = parts.get(0);
+		return new CancelView.Done(o.getOrderNo(), first.cancelRequestNo(), failed == null && parts.stream().allMatch(CancelView.Part::completed),
+				parts.stream().mapToLong(CancelView.Part::refundAmount).sum(), parts.stream().mapToLong(CancelView.Part::pointRefund).sum(),
+				parts, failed);
+	}
+
+	/** 브랜드 하나 취소 (한 트랜잭션): 신청 + 신청 상세 + 이력, 주문 접수 상품만이면 바로 취소 완료까지 */
+	@Transactional
+	public CancelView.Part requestBrand(String memberId, String orderNo, String brandId, Map<Integer, Integer> picks, String reasonType,
+			String reason, ClaimRequest.Account accountInput) {
+		Orders o = ownOrder(memberId, orderNo, true);
+		requirePaid(o);
+		Calc c = calc(new State(o), brandId, picks, reasonType);
 		LocalDateTime now = now();
 
 		// 계좌 환불이면 환불 계좌 (입력하면 저장)
 		MemberRefundAccount account = null;
-		if (!c.needsApproval && RefundAccountService.accountReason(paymentMapper.findCompletedPay(o.getOrderNo()), now) != null) {
-			account = req.refundAccount() != null
-					? accounts.save(memberId, req.refundAccount().bankCode(), req.refundAccount().accountNo(), req.refundAccount().holder(), now)
+		if (!c.needsApproval && RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) != null) {
+			account = accountInput != null ? accounts.save(memberId, accountInput.bankCode(), accountInput.accountNo(), accountInput.holder(), now)
 					: accounts.find(memberId);
 			if (account == null) {
 				throw new OrderException("계좌로 환불해야 하는 결제입니다. 환불 계좌를 입력해 주세요.");
@@ -158,11 +252,11 @@ public class OrderCancelRequestService {
 		}
 
 		// 신청 + 신청 상세 + 신청 이력
-		int no = cancelMapper.nextRequestNo(o.getOrderNo());
+		int no = cancelMapper.nextRequestNo(orderNo);
 		OrderCancelRequest r = new OrderCancelRequest();
-		r.setOrderNo(o.getOrderNo());
+		r.setOrderNo(orderNo);
 		r.setCancelRequestNo(no);
-		r.setBrandId(req.brandId());
+		r.setBrandId(brandId);
 		r.setRequesterType("CUSTOMER");
 		r.setCancelReasonType(reasonType);
 		r.setCancelReason(reason);
@@ -174,16 +268,25 @@ public class OrderCancelRequestService {
 		r.setUpdatedBy(memberId);
 		cancelMapper.insertRequest(r);
 		for (LineCalc l : c.lines) {
-			cancelMapper.insertRequestItem(o.getOrderNo(), no, l.item.getItemNo(), l.item.getBrandId(), l.qty, memberId);
+			cancelMapper.insertRequestItem(orderNo, no, l.item.getItemNo(), l.item.getBrandId(), l.qty, memberId);
 		}
-		cancelMapper.insertHistory(o.getOrderNo(), no, "REQUEST", null, "REQUESTED", "CUSTOMER", null, null, memberId);
-		if (c.needsApproval) {
-			return new CancelView.Done(o.getOrderNo(), no, false, c.refund, c.pointRefund);
+		cancelMapper.insertHistory(orderNo, no, "REQUEST", null, "REQUESTED", "CUSTOMER", null, null, memberId);
+		if (!c.needsApproval) {
+			cancelMapper.insertHistory(orderNo, no, "COMPLETE", "REQUESTED", "COMPLETED", "SYSTEM", "주문 접수 상품만이라 바로 취소 완료", null, "SYSTEM");
+			complete(o, no, c, reasonType, reason, account, now);
 		}
-		cancelMapper.insertHistory(o.getOrderNo(), no, "COMPLETE", "REQUESTED", "COMPLETED", "SYSTEM", "주문 접수 상품만이라 바로 취소 완료", null,
-				"SYSTEM");
-		complete(o, no, c, reasonType, reason, account, now);
-		return new CancelView.Done(o.getOrderNo(), no, true, c.refund, c.pointRefund);
+		return new CancelView.Part(brandId, c.brandNameEn, no, !c.needsApproval, c.refund, c.pointRefund);
+	}
+
+	private static String reason(CancelOrderRequest req, String reasonType) {
+		String reason = req.reason() == null || req.reason().isBlank() ? null : req.reason().strip();
+		if ("ETC".equals(reasonType) && reason == null) {
+			throw new OrderException("기타 사유를 적어 주세요.");
+		}
+		if (reason != null && reason.length() > 200) {
+			throw new OrderException("취소 사유는 200자까지 쓸 수 있습니다.");
+		}
+		return reason;
 	}
 
 	/** 취소 완료 처리: 환불 → 결제 취소 상세 → 주문 상세 → 재고 → 쿠폰 → 포인트 → 이력 → 주문 (브랜드 승인 때도 같은 순서) */
@@ -284,23 +387,108 @@ public class OrderCancelRequestService {
 	private record CouponHit(CancelRows.CouponRow coupon, long deduct) {
 	}
 
-	private record Calc(List<LineCalc> lines, List<CouponHit> coupons, long refund, long pointRefund, boolean needsApproval,
-			boolean orderAllCancelled, List<String> notes) {
+	private record Calc(String brandId, String brandNameEn, List<LineCalc> lines, List<CouponHit> coupons, long refund, long pointRefund,
+			boolean needsApproval, boolean orderAllCancelled, List<String> notes) {
 		CancelView.Estimate view() {
 			long amount = lines.stream().mapToLong(LineCalc::amount).sum();
 			long discount = lines.stream().mapToLong(LineCalc::discount).sum();
 			long ship = lines.stream().mapToLong(LineCalc::shipRefund).sum();
 			long deduct = lines.stream().mapToLong(LineCalc::shipDeduct).sum();
 			long coupon = lines.stream().mapToLong(LineCalc::couponDeduct).sum();
-			return new CancelView.Estimate(amount, discount, pointRefund, ship, deduct, coupon, refund, pointRefund, needsApproval, notes);
+			return new CancelView.Estimate(amount, discount, pointRefund, ship, deduct, coupon, refund, pointRefund, needsApproval, !needsApproval, List.of(), notes);
 		}
 	}
 
-	private Calc calc(Orders o, String brandId, Map<Integer, Integer> picks, String reasonType) {
-		String orderNo = o.getOrderNo();
-		List<CancelRows.ItemRow> items = cancelMapper.findItems(orderNo);
-		Map<Integer, CancelRows.ItemRow> byNo = new HashMap<>();
-		items.forEach(i -> byNo.put(i.getItemNo(), i));
+	/** 한 번에 처리할 브랜드 하나 (고른 줄과 계산) */
+	private record Step(String brandId, Map<Integer, Integer> picks, Calc calc) {
+	}
+
+	/**
+	 * 고른 줄을 브랜드로 나눠 처리 순서대로 계산: 바로 취소할 브랜드(고른 상품이 모두 주문 접수)를 먼저, 금액이 큰 브랜드부터
+	 * (여러 브랜드에 걸친 장바구니 쿠폰의 최소 주문 금액이 깨지면 남은 할인을 앞 브랜드 환불에서 빼므로 큰 브랜드가 먼저).
+	 * 앞 브랜드 결과를 상태에 반영해 다음 브랜드를 계산하므로 브랜드마다 따로 처리한 실제 환불과 같음
+	 */
+	private List<Step> plan(State st, Map<Integer, Integer> picks, String reasonType) {
+		if (picks.isEmpty()) {
+			throw new OrderException("취소할 상품을 골라 주세요.");
+		}
+		Map<String, Map<Integer, Integer>> byBrand = new LinkedHashMap<>();
+		for (var e : picks.entrySet()) {
+			CancelRows.ItemRow i = st.byNo.get(e.getKey());
+			if (i == null) {
+				throw new OrderException("주문에 없는 상품입니다.");
+			}
+			byBrand.computeIfAbsent(i.getBrandId(), k -> new LinkedHashMap<>()).put(e.getKey(), e.getValue());
+		}
+		List<String> brands = new ArrayList<>(byBrand.keySet());
+		brands.sort(Comparator.comparing((String b) -> byBrand.get(b).keySet().stream().anyMatch(n -> "PREPARING".equals(st.byNo.get(n).getStatus())))
+				.thenComparing(b -> -byBrand.get(b).entrySet().stream()
+						.mapToLong(e -> (st.byNo.get(e.getKey()).getSalePrice() + st.byNo.get(e.getKey()).getExtraPrice()) * e.getValue()).sum()));
+		List<Step> steps = new ArrayList<>();
+		for (String b : brands) {
+			Calc c = calc(st, b, byBrand.get(b), reasonType);
+			st.apply(c);
+			steps.add(new Step(b, byBrand.get(b), c));
+		}
+		return steps;
+	}
+
+	/** 취소 계산에 쓰는 주문의 지금 상태 (여러 브랜드를 차례로 계산할 때 앞 브랜드 결과를 반영) */
+	private final class State {
+		final String orderNo;
+		final List<CancelRows.ItemRow> items;
+		final Map<Integer, CancelRows.ItemRow> byNo = new HashMap<>();
+		final List<CancelRows.CouponRow> openCoupons;
+		final List<CancelRows.AllocRow> allocs;
+		final List<OrderBrand> brands;
+		final Map<String, CancelRows.ShippingDone> shipDone = new HashMap<>();
+
+		State(Orders o) {
+			orderNo = o.getOrderNo();
+			items = cancelMapper.findItems(orderNo);
+			items.forEach(i -> byNo.put(i.getItemNo(), i));
+			openCoupons = new ArrayList<>(cancelMapper.findOpenCoupons(orderNo));
+			allocs = cancelMapper.findAllocs(orderNo);
+			brands = orderMapper.findBrands(orderNo);
+		}
+
+		CancelRows.ShippingDone shipDone(String brandId) {
+			return shipDone.computeIfAbsent(brandId, b -> cancelMapper.findShippingDone(orderNo, b));
+		}
+
+		OrderBrand brand(String brandId) {
+			return brands.stream().filter(x -> x.getBrandId().equals(brandId)).findFirst().orElseThrow(OrderNotFoundException::new);
+		}
+
+		/** 바로 취소면 취소 수량·상태·쿠폰·배송비를, 취소 신청이면 신청 중 수량을 반영 */
+		void apply(Calc c) {
+			for (LineCalc l : c.lines) {
+				CancelRows.ItemRow i = byNo.get(l.item.getItemNo());
+				if (c.needsApproval) {
+					i.setRequestedQty(i.getRequestedQty() + l.qty);
+					continue;
+				}
+				i.setCancelledQty(i.getCancelledQty() + l.qty);
+				if (l.remainAfter == 0) {
+					i.setStatus("CANCELLED");
+				}
+			}
+			if (c.needsApproval) {
+				return;
+			}
+			Set<Integer> hit = new HashSet<>();
+			c.coupons.forEach(h -> hit.add(h.coupon.useNo()));
+			openCoupons.removeIf(cp -> hit.contains(cp.useNo()));
+			CancelRows.ShippingDone d = shipDone(c.brandId);
+			shipDone.put(c.brandId, new CancelRows.ShippingDone(d.refunded() + c.lines.stream().mapToLong(LineCalc::shipRefund).sum(),
+					d.deducted() + c.lines.stream().mapToLong(LineCalc::shipDeduct).sum()));
+		}
+	}
+
+	private Calc calc(State st, String brandId, Map<Integer, Integer> picks, String reasonType) {
+		String orderNo = st.orderNo;
+		List<CancelRows.ItemRow> items = st.items;
+		Map<Integer, CancelRows.ItemRow> byNo = st.byNo;
 		if (brandId == null || items.stream().noneMatch(i -> brandId.equals(i.getBrandId()))) {
 			throw new OrderException("취소할 브랜드 상품을 골라 주세요.");
 		}
@@ -309,12 +497,12 @@ public class OrderCancelRequestService {
 		}
 
 		// 쿠폰 배분: 아직 회수하지 않은 쿠폰만 줄의 할인 몫이 됨(회수한 쿠폰의 남은 할인은 그 회차에 이미 뺌)
-		List<CancelRows.CouponRow> openCoupons = cancelMapper.findOpenCoupons(orderNo);
+		List<CancelRows.CouponRow> openCoupons = st.openCoupons;
 		Set<Integer> openUse = new HashSet<>();
 		openCoupons.forEach(cp -> openUse.add(cp.useNo()));
 		Map<Integer, List<CancelRows.AllocRow>> allocs = new HashMap<>();
 		Map<Integer, List<CancelRows.AllocRow>> itemAllocs = new HashMap<>();
-		for (CancelRows.AllocRow a : cancelMapper.findAllocs(orderNo)) {
+		for (CancelRows.AllocRow a : st.allocs) {
 			allocs.computeIfAbsent(a.useNo(), k -> new ArrayList<>()).add(a);
 			if (openUse.contains(a.useNo())) {
 				itemAllocs.computeIfAbsent(a.itemNo(), k -> new ArrayList<>()).add(a);
@@ -329,7 +517,7 @@ public class OrderCancelRequestService {
 		for (var e : picks.entrySet()) {
 			CancelRows.ItemRow i = byNo.get(e.getKey());
 			if (i == null || !brandId.equals(i.getBrandId())) {
-				throw new OrderException("한 번에 한 브랜드의 상품만 취소할 수 있습니다.");
+				throw new OrderException("주문에 없는 상품입니다.");
 			}
 			int q = e.getValue();
 			if (i.cancellable() <= 0) {
@@ -350,8 +538,8 @@ public class OrderCancelRequestService {
 		List<String> notes = new ArrayList<>();
 
 		// 2. 배송비: 브랜드 상품을 모두 취소하면 돌려줌, 무료 배송 기준 아래로 떨어지면 처음 배송비를 뺌(고객 사유)
-		OrderBrand b = brand(orderNo, brandId);
-		CancelRows.ShippingDone done = cancelMapper.findShippingDone(orderNo, brandId);
+		OrderBrand b = st.brand(brandId);
+		CancelRows.ShippingDone done = st.shipDone(brandId);
 		boolean brandGone = items.stream().filter(i -> brandId.equals(i.getBrandId())).allMatch(i -> remain.get(i.getItemNo()) == 0);
 		long shipRefund = 0;
 		long shipDeduct = 0;
@@ -417,10 +605,10 @@ public class OrderCancelRequestService {
 			throw new OrderException("이 상품만 취소하면 돌려받을 쿠폰 할인이 환불액보다 많습니다. 함께 산 상품을 모두 취소하거나 고객센터로 문의해 주세요.");
 		}
 		if (needsApproval) {
-			notes.add(0, "상품 준비중인 상품이 있어 브랜드가 확인한 뒤 취소됩니다. 이미 출고했으면 취소가 거부될 수 있습니다.");
+			notes.add(0, b.getBrandNameEn() + "에 상품 준비중인 상품이 있어 브랜드가 확인한 뒤 취소됩니다. 이미 출고했으면 취소가 거부될 수 있습니다.");
 		}
 		boolean allCancelled = items.stream().allMatch(i -> remain.get(i.getItemNo()) == 0 && !"RETURNED".equals(i.getStatus()));
-		return new Calc(fin, coupons, refund, pointRefund, needsApproval, allCancelled, notes);
+		return new Calc(brandId, b.getBrandNameEn(), fin, coupons, refund, pointRefund, needsApproval, allCancelled, notes);
 	}
 
 	/** 금액 total의 qty분 중 n분 몫 (원 미만 버림, 누적으로 쓰면 마지막에 남은 끝수까지 정확히) */
@@ -500,11 +688,6 @@ public class OrderCancelRequestService {
 		case "MOBILE" -> "휴대폰 결제 취소";
 		default -> "결제 취소";
 		};
-	}
-
-	private OrderBrand brand(String orderNo, String brandId) {
-		return orderMapper.findBrands(orderNo).stream().filter(x -> x.getBrandId().equals(brandId)).findFirst()
-				.orElseThrow(OrderNotFoundException::new);
 	}
 
 	private Orders ownOrder(String memberId, String orderNo, boolean lock) {

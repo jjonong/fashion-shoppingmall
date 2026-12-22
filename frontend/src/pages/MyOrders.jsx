@@ -66,6 +66,7 @@ export default function MyOrders() {
         <div className="orow" key={o.orderNo}>
           <div className="orow-h"><b>{day(o.orderedAt)}</b> <Link to={'/mypage/orders/' + o.orderNo}>{o.orderNo}</Link>
             <span className="r">
+              {o.items.some((i) => i.canCancel) && <Link className="btn sm" to={'/mypage/cancels/new?order=' + o.orderNo}>주문 취소</Link>}
               {o.status === 'PAYMENT_WAITING' && <Link className="btn sm blk" to={'/order/complete/' + o.orderNo}>{o.statusText === '입금 대기' ? '입금 안내' : '결제하기'}</Link>}
               결제 {won(o.payAmount)}원 · <Link className="lnk" to={'/mypage/orders/' + o.orderNo}>주문 상세 ›</Link>
             </span>

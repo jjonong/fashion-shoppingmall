@@ -25,7 +25,7 @@ import com.fashionmall.member.web.LoginMember;
 class CancelApiTest {
 
 	static final String BODY = """
-			{"orderNo":"20261129000001","brandId":"maison-pori","lines":[{"itemNo":1,"quantity":1}],"reasonType":"CHANGE_MIND"}""";
+			{"orderNo":"20261129000001","lines":[{"itemNo":1,"quantity":1}],"reasonType":"CHANGE_MIND"}""";
 
 	@Autowired
 	MockMvc mvc;
@@ -49,7 +49,7 @@ class CancelApiTest {
 	void 취소_화면_예상_환불_신청_철회() throws Exception {
 		MockHttpSession s = as("haeun21");
 		mvc.perform(get("/api/my/cancels/form").param("order", "20261129000001").param("item", "1").session(s)).andExpect(status().isOk())
-				.andExpect(jsonPath("$.data.brandId").value("maison-pori"))
+				.andExpect(jsonPath("$.data.picked[0]").value(1))
 				.andExpect(jsonPath("$.data.lines[0].cancellable").value(1))
 				.andExpect(jsonPath("$.data.lines[0].preparing").value(true));
 		mvc.perform(post("/api/my/cancels/estimate").session(s).contentType(MediaType.APPLICATION_JSON).content(BODY))

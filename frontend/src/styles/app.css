@@ -298,3 +298,9 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .row-st .cl-qty{margin-top:6px;justify-content:center}
 .row-st .cl-qty select{min-width:0;padding:5px 8px;font-size:12px}
 .sum-box .cl-note{margin-top:6px;line-height:1.5}
+.od-cancel{display:flex;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid #eee;margin-bottom:8px;flex-wrap:wrap}
+.od-cancel .btn{margin-left:auto}
+.row > .cl-ck{width:16px;flex:none;margin-right:4px}
+@media (max-width:768px){.od-cancel .sub{width:100%;order:3}}
+.sum-box .cl-parts{margin-top:10px;font-size:12px;color:#666}
+.sum-box .cl-parts dt small{color:#999}
