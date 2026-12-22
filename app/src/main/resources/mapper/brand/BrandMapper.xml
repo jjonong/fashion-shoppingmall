@@ -14,4 +14,22 @@
     SELECT * FROM brand_shipping_policy WHERE brand_id = #{brandId}
   </select>
 
+  <!-- ================================================================ 브랜드 찜 (찜 수는 브랜드 행 캐시: 수정일시·수정자는 그대로) -->
+
+  <insert id="insertLike">
+    INSERT INTO brand_like (member_id, brand_id, created_by, updated_by) VALUES (#{memberId}, #{brandId}, #{memberId}, #{memberId})
+  </insert>
+
+  <delete id="deleteLike">
+    DELETE FROM brand_like WHERE member_id = #{memberId} AND brand_id = #{brandId}
+  </delete>
+
+  <update id="addLikeCount">
+    UPDATE brand SET like_count = like_count + #{delta}, updated_at = updated_at WHERE brand_id = #{brandId}
+  </update>
+
+  <select id="existsLike" resultType="boolean">
+    SELECT COUNT(*) &gt; 0 FROM brand_like WHERE member_id = #{memberId} AND brand_id = #{brandId}
+  </select>
+
 </mapper>

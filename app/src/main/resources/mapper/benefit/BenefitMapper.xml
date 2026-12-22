@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 마이페이지 찜 · 재입고 알림 · 쿠폰 · 포인트 -->
+<mapper namespace="com.fashionmall.benefit.mapper.BenefitMapper">
+
+  <!-- ================================================================ 찜한 상품 · 브랜드 -->
+
+  <!--
+    판매 상태: ON_SALE(목록 노출 조건과 같음) / ENDED(판매 종료) / HIDDEN(판매 중지·검수 전·브랜드 운영 중 아님: 상세를 열 수 없음)
+    품절: 판매 중 옵션에 재고가 하나도 없음
+  -->
+  <select id="findLikedProducts" resultType="LikedProduct">
+    SELECT p.product_code, p.brand_id, b.brand_name_en, p.product_name, p.list_price, p.sale_price,
+           ROUND((p.list_price - p.sale_price) * 100 / p.list_price) AS discount_rate,
+           p.is_exclusive = 'Y' AS exclusive,
+           (SELECT sc.hex_code FROM product_color pc JOIN product_std_color sc ON sc.color_code = pc.color_code
+             WHERE pc.product_code = p.product_code ORDER BY pc.sort_order, pc.color_no LIMIT 1) AS bg_color,
+           s.rating_avg, s.review_count, s.like_count, TRUE AS liked,
+           l.liked_price, l.created_at AS liked_at,
+           CASE WHEN p.inspect_status = 'APPROVED' AND p.status = 'ACTIVE' AND p.sale_started_at &lt;= #{now} AND b.status = 'ACTIVE' THEN 'ON_SALE'
+                WHEN p.inspect_status = 'APPROVED' AND p.status = 'ENDED' AND p.sale_started_at &lt;= #{now} THEN 'ENDED'
+                ELSE 'HIDDEN' END AS sale_state,
+           NOT EXISTS (SELECT 1 FROM product_option o JOIN product_option_stock st ON st.product_code = o.product_code AND st.option_no = o.option_no
+                        WHERE o.product_code = p.product_code AND o.status = 'ACTIVE' AND st.stock_qty &gt; 0) AS sold_out
+      FROM product_like l
+      JOIN product p ON p.product_code = l.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN product_stat s ON s.product_code = p.product_code
+     WHERE l.member_id = #{memberId}
+     ORDER BY l.created_at DESC, l.product_code
+  </select>
+
+  <select id="findLikedBrands" resultType="LikedBrand">
+    SELECT b.brand_id, b.brand_name_en, b.brand_name_ko, b.like_count, b.status, l.created_at AS liked_at,
+           (SELECT COUNT(*) FROM product p WHERE p.brand_id = b.brand_id AND p.inspect_status = 'APPROVED' AND p.status = 'ACTIVE'
+               AND p.sale_started_at &lt;= #{now}) AS product_count
+      FROM brand_like l
+      JOIN brand b ON b.brand_id = l.brand_id
+     WHERE l.member_id = #{memberId}
+     ORDER BY l.created_at DESC, l.brand_id
+  </select>
+
+  <!-- ================================================================ 재입고 알림 -->
+
+  <select id="findRestockAlerts" resultType="RestockAlertRow">
+    SELECT a.product_code, a.option_no, p.product_name, b.brand_name_en, c.brand_color_name, z.size_label,
+           st.stock_qty, o.status AS option_status, a.notified_at, a.created_at,
+           CASE WHEN p.inspect_status = 'APPROVED' AND p.status = 'ACTIVE' AND p.sale_started_at &lt;= #{now} AND b.status = 'ACTIVE' THEN 'ON_SALE'
+                WHEN p.inspect_status = 'APPROVED' AND p.status = 'ENDED' AND p.sale_started_at &lt;= #{now} THEN 'ENDED'
+                ELSE 'HIDDEN' END AS sale_state
+      FROM product_restock_alert a
+      JOIN product p ON p.product_code = a.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN product_option o ON o.product_code = a.product_code AND o.option_no = a.option_no
+      JOIN product_option_stock st ON st.product_code = a.product_code AND st.option_no = a.option_no
+      JOIN product_color c ON c.product_code = o.product_code AND c.color_no = o.color_no
+      JOIN product_size z ON z.product_code = o.product_code AND z.size_no = o.size_no
+     WHERE a.member_id = #{memberId}
+     ORDER BY a.notified_at IS NULL DESC, COALESCE(a.notified_at, a.created_at) DESC, a.product_code, a.option_no
+  </select>
+
+  <!-- 신청할 옵션 (상품은 상세 노출 조건으로 서비스가 먼저 확인) -->
+  <select id="findOptionStock" resultType="OptionCell">
+    SELECT o.option_no, o.color_no, o.size_no, o.extra_price, o.status = 'ACTIVE' AS on_sale, st.stock_qty
+      FROM product_option o
+      JOIN product_option_stock st ON st.product_code = o.product_code AND st.option_no = o.option_no
+     WHERE o.product_code = #{productCode} AND o.option_no = #{optionNo}
+  </select>
+
+  <select id="findRestockAlert" resultType="ProductRestockAlert">
+    SELECT * FROM product_restock_alert WHERE member_id = #{memberId} AND product_code = #{productCode} AND option_no = #{optionNo}
+  </select>
+
+  <insert id="insertRestockAlert">
+    INSERT INTO product_restock_alert (member_id, product_code, option_no, created_by, updated_by)
+    VALUES (#{memberId}, #{productCode}, #{optionNo}, #{memberId}, #{memberId})
+  </insert>
+
+  <!-- 다시 신청: 발송일시를 비우고 신청일시를 지금으로 -->
+  <update id="reopenRestockAlert">
+    UPDATE product_restock_alert SET notified_at = NULL, created_at = #{now}, updated_by = #{memberId}
+     WHERE member_id = #{memberId} AND product_code = #{productCode} AND option_no = #{optionNo} AND notified_at IS NOT NULL
+  </update>
+
+  <delete id="deleteRestockAlert">
+    DELETE FROM product_restock_alert WHERE member_id = #{memberId} AND product_code = #{productCode} AND option_no = #{optionNo}
+  </delete>
+
+  <select id="findAlertedOptions" resultType="int">
+    SELECT option_no FROM product_restock_alert WHERE member_id = #{memberId} AND product_code = #{productCode} AND notified_at IS NULL
+  </select>
+
+  <!-- 배치: 재고가 생긴 판매 중 옵션의 대기 중 신청을 보냄(연습용: 실제 문자·푸시 대신 발송일시만) -->
+  <update id="markRestocked">
+    UPDATE product_restock_alert a
+      JOIN product_option o ON o.product_code = a.product_code AND o.option_no = a.option_no
+      JOIN product_option_stock st ON st.product_code = a.product_code AND st.option_no = a.option_no
+      JOIN product p ON p.product_code = a.product_code
+       SET a.notified_at = #{now}, a.updated_by = 'SYSTEM'
+     WHERE a.notified_at IS NULL AND st.stock_qty &gt; 0 AND o.status = 'ACTIVE'
+       AND p.inspect_status = 'APPROVED' AND p.status = 'ACTIVE'
+  </update>
+
+  <delete id="deleteOldNotified">
+    DELETE FROM product_restock_alert WHERE notified_at &lt; #{before}
+  </delete>
+
+  <!-- ================================================================ 쿠폰 -->
+
+  <select id="findMyCoupons" resultType="MyCoupon">
+    SELECT mc.member_coupon_no, c.coupon_code, c.coupon_name, c.coupon_type, c.discount_type, c.discount_value, c.max_discount_amount,
+           c.min_order_amount, b.brand_name_en, mc.status, mc.expires_at, mc.used_at, mc.created_at AS issued_at,
+           (SELECT oc.order_no FROM order_coupon oc WHERE oc.member_id = mc.member_id AND oc.member_coupon_no = mc.member_coupon_no
+             AND oc.restored_at IS NULL AND oc.cancel_payment_no IS NULL ORDER BY oc.order_no DESC LIMIT 1) AS order_no
+      FROM member_coupon mc
+      JOIN coupon c ON c.coupon_code = mc.coupon_code
+      LEFT JOIN brand b ON b.brand_id = c.brand_id
+     WHERE mc.member_id = #{memberId}
+     ORDER BY mc.status = 'ACTIVE' AND mc.expires_at &gt; #{now} DESC, mc.expires_at, mc.member_coupon_no DESC
+  </select>
+
+  <resultMap id="issuable" type="IssuableCoupon">
+    <id property="couponCode" column="coupon_code"/>
+    <result property="couponName" column="coupon_name"/>
+    <result property="couponType" column="coupon_type"/>
+    <result property="discountType" column="discount_type"/>
+    <result property="discountValue" column="discount_value"/>
+    <result property="maxDiscountAmount" column="max_discount_amount"/>
+    <result property="minOrderAmount" column="min_order_amount"/>
+    <result property="brandId" column="brand_id"/>
+    <result property="brandNameEn" column="brand_name_en"/>
+    <result property="brandBurdenRate" column="brand_burden_rate"/>
+    <result property="issueType" column="issue_type"/>
+    <result property="gradeCode" column="grade_code"/>
+    <result property="issueLimitCount" column="issue_limit_count"/>
+    <result property="issuedCount" column="issued_count"/>
+    <result property="perMemberLimit" column="per_member_limit"/>
+    <result property="issueStartAt" column="issue_start_at"/>
+    <result property="issueEndAt" column="issue_end_at"/>
+    <result property="validDays" column="valid_days"/>
+    <result property="validEndAt" column="valid_end_at"/>
+    <result property="status" column="status"/>
+    <collection property="targets" ofType="CouponTarget" notNullColumn="target_no">
+      <id property="targetNo" column="target_no"/>
+      <result property="categoryCode" column="category_code"/>
+      <result property="productCode" column="product_code"/>
+      <result property="isExcluded" column="is_excluded"/>
+    </collection>
+  </resultMap>
+
+  <sql id="issuableSelect">
+    SELECT c.coupon_code, c.coupon_name, c.coupon_type, c.discount_type, c.discount_value, c.max_discount_amount, c.min_order_amount,
+           c.brand_id, b.brand_name_en, c.brand_burden_rate, c.issue_type, c.grade_code, c.issue_limit_count, c.issued_count,
+           c.per_member_limit, c.issue_start_at, c.issue_end_at, c.valid_days, c.valid_end_at, c.status,
+           t.target_no, t.category_code, t.product_code, t.is_excluded
+      FROM coupon c
+      LEFT JOIN brand b ON b.brand_id = c.brand_id
+      LEFT JOIN coupon_target t ON t.coupon_code = c.coupon_code
+  </sql>
+
+  <!-- 지금 내려받을 수 있는 쿠폰 (발급 기간 안, 사용 중, 사용 종료일시가 지나지 않음). 등급·회원당 수·선착순은 서비스가 -->
+  <select id="findDownloadable" resultMap="issuable">
+    <include refid="issuableSelect"/>
+     WHERE c.issue_type = 'DOWNLOAD' AND c.status = 'ACTIVE' AND c.issue_start_at &lt;= #{now}
+       AND (c.issue_end_at IS NULL OR #{now} &lt; c.issue_end_at) AND (c.valid_end_at IS NULL OR #{now} &lt; c.valid_end_at)
+       AND (c.brand_id IS NULL OR EXISTS (SELECT 1 FROM brand bb WHERE bb.brand_id = c.brand_id AND bb.status = 'ACTIVE'))
+     ORDER BY c.issue_end_at IS NULL, c.issue_end_at, c.coupon_code, t.target_no
+  </select>
+
+  <select id="findIssuable" resultMap="issuable">
+    <include refid="issuableSelect"/>
+     WHERE c.coupon_code = #{couponCode}
+     ORDER BY t.target_no
+  </select>
+
+  <!-- 쿠폰 번호는 대소문자 무시 (콜레이션) -->
+  <select id="findByPromoCode" resultMap="issuable">
+    <include refid="issuableSelect"/>
+     WHERE c.issue_type = 'CODE' AND c.promo_code = #{promoCode}
+     ORDER BY t.target_no
+  </select>
+
+  <select id="findIssuedCounts" resultType="CodeCount">
+    SELECT coupon_code AS code, COUNT(*) AS count FROM member_coupon WHERE member_id = #{memberId} GROUP BY coupon_code
+  </select>
+
+  <!-- ================================================================ 포인트 -->
+
+  <select id="countPointHistory" resultType="int">
+    SELECT COUNT(*) FROM member_point_history WHERE member_id = #{memberId}
+  </select>
+
+  <select id="findPointHistory" resultType="MemberPointHistory">
+    SELECT * FROM member_point_history WHERE member_id = #{memberId}
+     ORDER BY history_no DESC LIMIT #{size} OFFSET #{offset}
+  </select>
+
+  <select id="sumExpiring" resultType="int">
+    SELECT COALESCE(SUM(remaining_point), 0) FROM member_point_history
+     WHERE member_id = #{memberId} AND remaining_point &gt; 0 AND expires_at &gt; #{now} AND expires_at &lt;= #{until}
+  </select>
+
+</mapper>

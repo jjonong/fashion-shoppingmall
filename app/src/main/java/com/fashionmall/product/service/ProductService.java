@@ -23,6 +23,7 @@ import com.fashionmall.brand.domain.Brand;
 import com.fashionmall.brand.domain.BrandShippingPolicy;
 import com.fashionmall.brand.domain.Seller;
 import com.fashionmall.brand.mapper.BrandMapper;
+import com.fashionmall.benefit.service.CouponIssueService;
 import com.fashionmall.common.photo.DemoPhotos;
 import com.fashionmall.common.web.Link;
 import com.fashionmall.common.web.Row;
@@ -81,16 +82,21 @@ public class ProductService {
 	private final MemberMapper memberMapper;
 	private final ReviewService reviewService;
 	private final DemoPhotos photos;
+	private final CouponIssueService couponService;
+	private final RestockAlertService restockService;
 	private final Clock clock;
 
 	public ProductService(ProductMapper productMapper, ProductLikeMapper likeMapper, BrandMapper brandMapper,
-			MemberMapper memberMapper, ReviewService reviewService, DemoPhotos photos, Clock clock) {
+			MemberMapper memberMapper, ReviewService reviewService, DemoPhotos photos, CouponIssueService couponService,
+			RestockAlertService restockService, Clock clock) {
 		this.productMapper = productMapper;
 		this.likeMapper = likeMapper;
 		this.brandMapper = brandMapper;
 		this.memberMapper = memberMapper;
 		this.reviewService = reviewService;
 		this.photos = photos;
+		this.couponService = couponService;
+		this.restockService = restockService;
 		this.clock = clock;
 	}
 
@@ -264,6 +270,10 @@ public class ProductService {
 		v.setLiked(memberId != null && likeMapper.existsLike(memberId, pc));
 		v.setPath(tree.path(p.getCategoryCode()));
 		v.setDiscountRate(discountRate(p));
+		// 이 상품에 쓸 수 있는 내려받기 쿠폰, 신청해 둔 재입고 알림
+		List<String> categoryPath = v.getPath().stream().map(com.fashionmall.product.domain.ProductCategory::getCategoryCode).toList();
+		v.setCoupons(couponService.offers(memberId, c -> c.appliesTo(p.getBrandId(), pc, categoryPath)));
+		v.setAlertedOptions(restockService.alertedOptions(memberId, pc));
 		point(v, p, memberId);
 
 		// 갤러리: 상품 갤러리 이미지 순서대로(예시 사진)

@@ -47,6 +47,24 @@ public class ProductDetailView {
 	private List<Row> sellerRows; // 판매자 정보
 	private List<Row> shippingRows; // 배송·교환/반품
 	private ReviewSection reviews;
+	private List<com.fashionmall.benefit.service.CouponIssueService.Offer> coupons; // 이 상품에 쓸 수 있는 내려받기 쿠폰
+	private List<Integer> alertedOptions; // 보는 회원이 재입고 알림을 신청해 둔(대기 중) 옵션 번호
+
+	public List<com.fashionmall.benefit.service.CouponIssueService.Offer> getCoupons() {
+		return coupons;
+	}
+
+	public void setCoupons(List<com.fashionmall.benefit.service.CouponIssueService.Offer> coupons) {
+		this.coupons = coupons;
+	}
+
+	public List<Integer> getAlertedOptions() {
+		return alertedOptions;
+	}
+
+	public void setAlertedOptions(List<Integer> alertedOptions) {
+		this.alertedOptions = alertedOptions;
+	}
 
 	public Product getProduct() {
 		return product;

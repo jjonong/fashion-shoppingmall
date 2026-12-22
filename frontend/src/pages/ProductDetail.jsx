@@ -35,6 +35,8 @@ export default function ProductDetail() {
   // 고른 것: 갤러리 사진, 보고 있는 컬러, 고른 옵션 줄들 [{ optionNo, qty }]
   const [pick, setPick] = useState({ code: null, gallery: 0, colorNo: 0, lines: [] })
   const [cartMsg, setCartMsg] = useState(null) // 담기 결과 { ok, text }
+  const [soldPick, setSoldPick] = useState(null) // 누른 품절 옵션 번호 (재입고 알림 신청)
+  const [couponOpen, setCouponOpen] = useState(false)
   useTitle(v?.product.productName)
 
   useEffect(() => {
@@ -81,7 +83,9 @@ export default function ProductDetail() {
   // 사이즈를 누르면 (보고 있는 컬러 × 그 사이즈) 옵션 줄이 생김. 품절이면 아무것도, 이미 고른 옵션이면 안내만
   const addLine = (sizeNo) => {
     const c = cellOf(pick.colorNo, sizeNo)
-    if (!c?.onSale) return
+    if (!c) return
+    if (!c.onSale) return setSoldPick(soldPick === c.optionNo ? null : c.optionNo) // 품절: 재입고 알림 안내
+    setSoldPick(null)
     setCartMsg(null)
     if (pick.lines.some((l) => l.optionNo === c.optionNo)) {
       setCartMsg({ ok: false, text: '이미 고른 옵션입니다. 아래에서 수량을 바꿔 주세요.' })
@@ -147,6 +151,16 @@ export default function ProductDetail() {
       setPressing(null)
     }
   }
+  // 재입고 알림 신청·취소 (품절 옵션만, 재고가 생기면 한 번 알림)
+  const setAlert = (optionNo, on) => press('alert', async () => {
+    const r = await api(`/products/${p.productCode}/restock-alert`, { method: 'POST', body: { optionNo, on } })
+    setV((old) => ({ ...old, alertedOptions: r.alerted ? [...old.alertedOptions.filter((n) => n !== optionNo), optionNo] : old.alertedOptions.filter((n) => n !== optionNo) }))
+  })
+  // 쿠폰 받기
+  const download = (code) => press('cp-' + code, async () => {
+    const r = await api(`/coupons/${code}/download`, { method: 'POST' })
+    setV((old) => ({ ...old, coupons: old.coupons.map((c) => c.couponCode === code ? r : c) }))
+  })
   // 누를 때마다 뒤집지 않고 원하는 상태(찜함/안 함)를 보냄: 서버가 이미 그 상태면 그대로 둠
   const toggleLike = () => press('like', async () => {
     const r = await api(`/products/${p.productCode}/like`, { method: 'POST', body: { liked: !v.liked } })
@@ -190,10 +204,24 @@ export default function ProductDetail() {
             <dt>적립</dt><dd>{v.pointAmount != null && <>{won(v.pointAmount)}P </>}<small>{v.pointNote}</small></dd>
             {v.shipping && <><dt>배송</dt><dd>{v.shippingRows[0].value}<br /><small>{v.shippingRows[1].value}</small></dd></>}
           </dl>
+          {v.coupons.length > 0 && p.status !== 'ENDED' && (
+            <div className="pd-cp">
+              <button type="button" className="pd-cp-h" onClick={() => setCouponOpen(!couponOpen)} aria-expanded={couponOpen}>
+                <span>이 상품에 쓸 수 있는 쿠폰 <b>{v.coupons.length}</b>장</span><span className="lnk">{couponOpen ? '닫기' : '쿠폰 받기'}</span></button>
+              {couponOpen && <ul>{v.coupons.map((c) => (
+                <li key={c.couponCode}>
+                  <div><b>{c.discountText}</b> {c.couponName}
+                    <small>{c.minOrderAmount > 0 ? `${won(c.minOrderAmount)}원 이상 · ` : ''}{c.couponType === 'CART' ? '장바구니' : c.couponType === 'SHIPPING' ? '배송비' : '상품'} 쿠폰{c.expiresAt && ` · 받으면 ${c.expiresAt.slice(0, 10)}까지`}</small></div>
+                  {c.state === 'AVAILABLE' ? <button type="button" className="btn sm blk" disabled={pressing === 'cp-' + c.couponCode} onClick={() => download(c.couponCode)}>받기</button>
+                    : <span className="cp-st">{c.state === 'DOWNLOADED' ? '받음 ✓' : c.state === 'SOLD_OUT' ? '소진' : `${c.gradeCode} 등급 전용`}</span>}
+                </li>
+              ))}</ul>}
+            </div>
+          )}
           {p.status === 'ENDED' ? <p className="soldout">판매가 끝난 상품입니다.</p> : <>
             <div className="opt"><div className="opt-h">컬러 <b>{color?.brandColorName}</b></div>
               <div className="sw big">{v.colors.map((c) => (
-                <label key={c.colorNo} className={c.colorNo === pick.colorNo ? 'on' : undefined} onClick={() => set({ colorNo: c.colorNo })}><i style={{ background: v.colorHex[c.colorCode] }}></i>{c.brandColorName}</label>
+                <label key={c.colorNo} className={c.colorNo === pick.colorNo ? 'on' : undefined} onClick={() => { set({ colorNo: c.colorNo }); setSoldPick(null) }}><i style={{ background: v.colorHex[c.colorCode] }}></i>{c.brandColorName}</label>
               ))}</div>
             </div>
             <div className="opt"><div className="opt-h">사이즈 <a className="lnk" href="#size">사이즈 정보</a></div>
@@ -202,6 +230,20 @@ export default function ProductDetail() {
                 const chosen = pick.lines.some((l) => l.optionNo === cellOf(pick.colorNo, z.sizeNo)?.optionNo)
                 return <label key={z.sizeNo} className={[chosen && 'on', soldOut && 'x'].filter(Boolean).join(' ') || undefined} onClick={() => addLine(z.sizeNo)}>{z.sizeLabel}</label>
               })}</div>
+              {/* 품절 사이즈를 누르면 재입고 알림 */}
+              {soldPick && cellByNo(soldPick) && (() => {
+                const c = cellByNo(soldPick)
+                const alerted = v.alertedOptions.includes(soldPick)
+                return (
+                  <div className="restock" role="status">
+                    <span><b>{colorName(c.colorNo)} / {sizeLabel(c.sizeNo)}</b> {c.stockQty > 0 ? '판매를 멈춘 옵션입니다.' : '품절입니다.'}
+                      {alerted && <small> 재입고 알림을 신청했습니다. 다시 들어오면 한 번 알려 드려요.</small>}</span>
+                    {c.stockQty === 0 && (alerted
+                      ? <button type="button" className="btn sm" disabled={pressing === 'alert'} onClick={() => setAlert(soldPick, false)}>알림 취소</button>
+                      : <button type="button" className="btn sm blk" disabled={pressing === 'alert'} onClick={() => setAlert(soldPick, true)}>재입고 알림 신청</button>)}
+                  </div>
+                )
+              })()}
             </div>
             {/* 고른 옵션 줄: 줄마다 수량·삭제 */}
             {pick.lines.length > 0 && <div className="sels">{pick.lines.map((l) => {

@@ -20,6 +20,7 @@ import CancelNew from './pages/CancelNew.jsx'
 import MyReviews from './pages/MyReviews.jsx'
 import ReviewWrite from './pages/ReviewWrite.jsx'
 import MyInfo from './pages/MyInfo.jsx'
+import MyBenefit from './pages/MyBenefit.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -57,6 +58,7 @@ export default function App() {
           <Route path="/mypage/reviews" element={<MyReviews />} />
           <Route path="/mypage/reviews/write" element={<ReviewWrite />} />
           <Route path="/mypage/info" element={<MyInfo />} />
+          <Route path="/mypage/benefit" element={<MyBenefit />} />
           <Route path="/claim/success" element={<ClaimPaySuccess />} />
           <Route path="/claim/fail" element={<ClaimPayFail />} />
           {/* 아직 만들지 않은 화면: 안내 + 화면 시안 링크 */}
