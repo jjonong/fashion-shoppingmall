@@ -1,0 +1,83 @@
+/*
+ * 헤더 (Figma 시안 「전체 상품 · FASHION MALL-sub」의 header, 2026-12-22)
+ *   높이 80 · 로고 30 · 메뉴 18px Medium(-3%) 간격 32 · 둥근 검색창 240×40 · 아이콘 24 간격 20
+ *   서브비주얼 화면(.hd-over): 사진 위에서 투명(흰 10% + 흐림), 글자색은 사진에 맞춰 검정 / 흰색(.hd-light)
+ * responsive.css 다음에 읽어서 헤더 규칙은 여기서 끝까지 정함 (좁은 화면 규칙도 아래에)
+ */
+:root{--hd-h:81px}
+
+.hd{transition:background-color .2s,border-color .2s}
+.hd-in{height:80px;gap:48px}
+.logo img{height:30px}
+.gnb{gap:32px;font-size:18px;font-weight:500;line-height:32px;letter-spacing:-.03em;color:#111}
+.hd-r{gap:20px}
+
+/* 둥근 검색창 */
+.hd-r .search{display:flex;align-items:center;width:240px;height:40px;padding:0 14px 0 20px;background:#f5f5f5;border-radius:20px}
+.hd-r .search input{flex:1;min-width:0;width:auto;height:100%;border:0;padding:0;background:transparent;font-size:12px;color:#111}
+.hd-r .search input::placeholder{color:#999}
+.hd-r .search input::-webkit-search-cancel-button{display:none}
+.hd-r .search input:focus{border:0}
+.search-go{flex:none;display:flex;background:none;border:0;padding:0;cursor:pointer}
+.search-go img,.hd-ic img{display:block}
+
+/* 아이콘 (사람 · 찜 · 장바구니) */
+.hd-icons{display:flex;align-items:center;gap:20px}
+.hd-ic{position:relative;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.hd-r a.hd-ic:hover{text-decoration:none}
+.hd-r>.hd-sbtn{display:none}
+.hd-cart .cnt{position:absolute;top:-6px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:10px;line-height:17px;color:#fff}
+.hd-me-wrap{position:relative;display:flex}
+.hd-me-menu{position:absolute;top:calc(100% + 12px);right:-10px;z-index:30;min-width:180px;display:flex;flex-direction:column;background:#fff;border:1px solid #111;padding:14px 18px;font-size:13px;color:#111;text-align:left}
+.hd-me-menu::before{content:'';position:absolute;left:0;right:0;top:-14px;height:14px}
+.hd-me-menu .hd-me{margin:0 0 8px;padding-bottom:10px;border-bottom:1px solid #eee}
+.hd-me-menu a,.hd-me-menu .lnk-btn{padding:5px 0;text-align:left;font-size:13px;color:#111}
+.hd-me-menu a:hover,.hd-me-menu .lnk-btn:hover{text-decoration:underline}
+
+/* 사진 위 투명 헤더 */
+.hd.hd-over{background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);border-bottom-color:rgba(255,255,255,.3)}
+.hd-light .gnb{color:#fff}
+.hd-light .hd-r>.hd-ic img,.hd-light .hd-icons .hd-ic img{filter:brightness(0) invert(1)}
+
+/* 서브비주얼 */
+.sv{position:relative;height:420px;margin-top:calc(-1 * var(--hd-h));overflow:hidden;background:#d9d9d9}
+.sv img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;display:block}
+.sv-credit{position:absolute;right:0;bottom:0;padding:3px 10px;font-size:11px;color:rgba(255,255,255,.9);background:rgba(0,0,0,.35)}
+.sv-credit a{color:inherit;text-decoration:underline}
+
+@media (max-width:1280px){
+  .hd-in{gap:28px}
+  .gnb{gap:20px;font-size:16px}
+  .hd-r .search{width:190px}
+  .hd-r{gap:16px}
+  .hd-icons{gap:16px}
+}
+
+/* 태블릿: 1줄 로고 + 검색·아이콘, 2줄 메뉴(옆으로 밀기). 검색창은 돋보기를 누르면 헤더 아래로 */
+@media (max-width:1024px){
+  :root{--hd-h:101px}
+  .hd-in{height:auto;gap:0}
+  .logo{height:56px}
+  .logo img{height:24px}
+  .gnb{gap:24px;font-size:15px;line-height:1.5}
+  .hd-light .gnb{border-top-color:rgba(255,255,255,.3)}
+  .hd-over .gnb{border-top-color:rgba(255,255,255,.3)}
+  .hd-r .search{display:none;position:absolute;top:100%;left:0;right:0;width:auto;height:auto;padding:10px 24px;background:#fff;border-radius:0;border-bottom:1px solid #111}
+  .hd.search-on .hd-r .search{display:flex}
+  .hd-r>.hd-sbtn{display:flex}
+  .hd-r .search input{height:40px;padding:0 16px;background:#f5f5f5;border-radius:20px}
+  .hd-r .search .search-go{position:absolute;right:38px}
+  .hd-r{gap:16px}
+  .sv{height:300px}
+}
+@media (max-width:768px){
+  .hd-r .search{padding:10px 16px}
+  .hd-r .search .search-go{position:absolute;right:30px}
+  .hd-r,.hd-icons{gap:14px}
+  .hd-ic img{width:22px;height:22px}
+  .hd-sbtn img{width:16px;height:16px}
+  .gnb{font-size:14px;gap:20px}
+  .sv{height:200px}
+  .sv-credit{font-size:10px;padding:2px 8px}
+}
+.tabs{top:var(--hd-h)}
