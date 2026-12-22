@@ -24,4 +24,9 @@ public interface BrandMapper {
 	void addLikeCount(@Param("brandId") String brandId, @Param("delta") int delta);
 
 	boolean existsLike(@Param("memberId") String memberId, @Param("brandId") String brandId);
+
+	java.util.List<Brand> findActiveBrands(@Param("type") String type);
+
+	java.util.List<String> findLikedBrandIds(@Param("memberId") String memberId);
+
 }

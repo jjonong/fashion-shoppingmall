@@ -28,6 +28,9 @@
       AND p.status = 'ACTIVE'
       AND p.sale_started_at &lt;= #{now}
       AND b.status = 'ACTIVE'
+    <if test="c.brand != null">
+      AND p.brand_id = #{c.brand}
+    </if>
     <!-- 검색어: 낱말마다 상품 이름·브랜드(영문·한글)·카테고리(상위 포함)·소재·컬러 중 하나에 (대소문자 무시 콜레이션) -->
     <foreach collection="c.terms" item="t">
       AND (p.product_name LIKE CONCAT('%', #{t}, '%') OR b.brand_name_en LIKE CONCAT('%', #{t}, '%') OR b.brand_name_ko LIKE CONCAT('%', #{t}, '%')
@@ -89,6 +92,17 @@
       FROM product p
       JOIN brand b ON b.brand_id = p.brand_id
     <include refid="listWhere"/>
+  </select>
+
+  <!-- 조건에 맞는 상품의 카테고리별 수 (브랜드관 카테고리 칩: 상품이 있는 말단 카테고리만) -->
+  <select id="categoryCounts" resultType="CategoryCount">
+    SELECT k.category_code, k.category_name, COUNT(*) AS product_count
+      FROM product p
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN product_category k ON k.category_code = p.category_code
+    <include refid="listWhere"/>
+     GROUP BY k.category_code, k.category_name, k.sort_order
+     ORDER BY MIN(k.sort_order), k.category_code
   </select>
 
   <select id="searchProducts" resultType="ProductCard">

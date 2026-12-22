@@ -274,3 +274,30 @@ img{max-width:100%}
   .srch .sq .btn{min-width:72px}
   .srch-pop ol{grid-template-columns:repeat(2,1fr)}
 }
+
+/* 브랜드 목록·브랜드관 */
+@media (max-width:1520px){
+  .b-ban-tx{left:40px}
+}
+@media (max-width:1024px){
+  .brow{flex-wrap:wrap;gap:14px}
+  .brow-n{width:auto;flex:1 1 calc(100% - 120px)}
+  .brow-p{order:3;flex:1 1 100%}
+  .b-banner{height:320px}
+  .b-ban-tx{left:24px;bottom:28px;font-size:30px}
+  .sortbar:has(.b-cats){flex-wrap:wrap}
+  .sortbar .b-cats + .r{margin-left:0}
+}
+@media (max-width:768px){
+  .blist .flt{flex-direction:column;align-items:flex-start}
+  .az{flex-wrap:wrap}
+  .brow-p a{width:calc((100% - 24px) / 4)}
+  .b-banner{height:220px}
+  .b-ban-tx{left:16px;bottom:20px;font-size:24px}
+  .b-head{flex-wrap:wrap;gap:16px;padding:24px 0}
+  .b-logo{width:64px;height:64px;font-size:20px}
+  .b-tx{flex:1 1 calc(100% - 80px)}
+  .b-head h1{font-size:24px}
+  .b-like{margin-left:0}
+  .b-cats{gap:12px}
+}
