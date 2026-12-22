@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestAttributes;
@@ -21,7 +22,7 @@ import tools.jackson.databind.json.JsonMapper;
  * 예시 사진(docs/demo-photos.json, Unsplash).
  * <p>
  * 기초 데이터의 이미지 주소(cdn.example.com)는 가짜라 화면에서는 상품 코드별 예시 사진으로 바꿔 보여 준다.
- * 실제 이미지 서버를 붙이면 이 클래스 대신 저장된 주소를 그대로 쓴다.
+ * 브랜드 관리자가 사진을 올린 상품은 올린 사진을 그대로 쓴다(UploadedProductPhotos).
  * 사진을 쓴 작가는 요청마다 모아 화면 아래에 표기한다(요청 속성 {@value #CREDITS}).
  */
 @Component
@@ -37,6 +38,7 @@ public class DemoPhotos {
 	private final List<Photo> hero = new ArrayList<>();
 	private final Photo banner;
 	private final Photo review;
+	private UploadedProductPhotos uploaded;
 
 	public DemoPhotos() throws IOException {
 		try (InputStream in = new ClassPathResource("demo-photos.json").getInputStream()) {
@@ -56,14 +58,52 @@ public class DemoPhotos {
 		return new Photo(n.get("id").asString(), n.get("who").asString(), n.has("rect") ? n.get("rect").asString() : null);
 	}
 
-	/** 상품의 k번째 사진 (사진 수보다 크면 처음부터 다시) */
+	@Autowired(required = false)
+	void setUploaded(UploadedProductPhotos uploaded) {
+		this.uploaded = uploaded;
+	}
+
+	private UploadedProductPhotos.Uploaded uploaded(String productCode) {
+		return uploaded == null ? null : uploaded.find(productCode);
+	}
+
+	/** 상품 목록·장바구니 등의 상품 사진: k = 0이면 목록 이미지(따로 올린 것이 있으면 그것), 그 밖에는 갤러리 k번째 */
 	public String product(String productCode, int k, int w, int h) {
+		UploadedProductPhotos.Uploaded u = uploaded(productCode);
+		if (u != null && k == 0 && u.listImage() != null) {
+			return u.listImage();
+		}
+		return gallery(productCode, k, w, h);
+	}
+
+	/** 상품 상세 갤러리 k번째 사진 (사진 수보다 크면 처음부터 다시) */
+	public String gallery(String productCode, int k, int w, int h) {
+		UploadedProductPhotos.Uploaded u = uploaded(productCode);
+		if (u != null && !u.gallery().isEmpty()) {
+			int i = Math.floorMod(k, u.gallery().size());
+			String url = u.gallery().get(i);
+			return url != null ? url : demo(productCode, i, w, h);
+		}
+		return demo(productCode, k, w, h);
+	}
+
+	private String demo(String productCode, int k, int w, int h) {
 		List<Photo> list = product.getOrDefault(productCode, List.of(banner));
 		return url(list.get(Math.floorMod(k, list.size())), w, h);
 	}
 
+	/** 상품 상세 갤러리 사진 수 */
 	public int productCount(String productCode) {
+		UploadedProductPhotos.Uploaded u = uploaded(productCode);
+		if (u != null && !u.gallery().isEmpty()) {
+			return u.gallery().size();
+		}
 		return product.getOrDefault(productCode, List.of(banner)).size();
+	}
+
+	/** 기초 데이터 상품의 상세 본문 속 가짜 이미지 대신 쓸 예시 사진 */
+	public String detailDemo(String productCode, int k, int w, int h) {
+		return demo(productCode, k, w, h);
 	}
 
 	/** 메인 슬라이드 k번째 사진 */

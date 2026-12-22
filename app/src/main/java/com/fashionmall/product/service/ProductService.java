@@ -292,12 +292,12 @@ public class ProductService {
 		v.setAlertedOptions(restockService.alertedOptions(memberId, pc));
 		point(v, p, memberId);
 
-		// 갤러리: 상품 갤러리 이미지 순서대로(예시 사진)
+		// 갤러리: 상품 갤러리 이미지 순서대로(올린 사진, 기초 데이터는 예시 사진)
 		int n = Math.max(productMapper.findImages(pc).size(), 1);
 		List<String> thumbs = new ArrayList<>(), larges = new ArrayList<>();
 		for (int k = 0; k < n; k++) {
-			thumbs.add(photos.product(pc, k, 160, 213));
-			larges.add(photos.product(pc, k, 1000, 1333));
+			thumbs.add(photos.gallery(pc, k, 160, 213));
+			larges.add(photos.gallery(pc, k, 1000, 1333));
 		}
 		v.setGalleryThumbs(thumbs);
 		v.setGalleryImages(larges);
@@ -417,11 +417,12 @@ public class ProductService {
 	}
 
 	private static final Pattern IMG = Pattern.compile("<img [^>]*>");
-	private static final Pattern ALLOWED = Pattern.compile("&lt;(/?)(p|h3|b|strong|br)&gt;");
+	private static final Pattern IMG_SRC = Pattern.compile("src=\"(/api/files/products/\\d{6}/[0-9a-f]{32}\\.jpg)\"");
+	private static final Pattern ALLOWED = Pattern.compile("&lt;(/?)(p|h3|b|strong|br|hr)&gt;");
 
 	/**
-	 * 상세 본문 그리기: 저장할 때 허용한 태그(p·h3·b·strong·br·img)만 살리고 나머지는 글자로.
-	 * 기초 데이터의 이미지 주소는 가짜라 그 상품 예시 사진으로 바꿈(첫 장은 갤러리 대표라 두 번째 사진부터).
+	 * 상세 본문 그리기: 저장할 때 허용한 태그(p·h3·b·strong·br·hr·img)만 살리고 나머지는 글자로.
+	 * 브랜드 관리자가 올린 이미지는 그대로, 기초 데이터의 가짜 이미지 주소는 그 상품 예시 사진으로 바꿈(첫 장은 갤러리 대표라 두 번째 사진부터).
 	 */
 	private String renderDetail(String html, String pc) {
 		StringBuilder out = new StringBuilder();
@@ -429,7 +430,9 @@ public class ProductService {
 		int last = 0, k = 0;
 		while (m.find()) {
 			out.append(text(html.substring(last, m.start())));
-			out.append("<div class=\"im det\" style=\"background:#eee\"><img src=\"").append(photos.product(pc, 1 + k++, 1100, 1375))
+			Matcher src = IMG_SRC.matcher(m.group());
+			String url = src.find() ? src.group(1) : photos.detailDemo(pc, 1 + k++, 1100, 1375);
+			out.append("<div class=\"im det\" style=\"background:#eee\"><img src=\"").append(url)
 					.append("\" alt=\"상세 이미지\" loading=\"lazy\"></div>");
 			last = m.end();
 		}
@@ -438,7 +441,8 @@ public class ProductService {
 	}
 
 	private static String text(String s) {
-		return ALLOWED.matcher(HtmlUtils.htmlEscape(s, "UTF-8")).replaceAll("<$1$2>");
+		// 저장된 글은 이미 이스케이프되어 있어(&amp; 등) 한 번 풀고 다시 이스케이프 (두 번 이스케이프되면 &amp;가 글자로 보임)
+		return ALLOWED.matcher(HtmlUtils.htmlEscape(HtmlUtils.htmlUnescape(s), "UTF-8")).replaceAll("<$1$2>");
 	}
 
 	private static String plain(BigDecimal n) {

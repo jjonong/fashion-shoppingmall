@@ -6,6 +6,8 @@ import PartnerLogin from './PartnerLogin.jsx'
 import PartnerDashboard from './PartnerDashboard.jsx'
 import PartnerOrders from './PartnerOrders.jsx'
 import PartnerCancels from './PartnerCancels.jsx'
+import PartnerProducts from './PartnerProducts.jsx'
+import PartnerProductForm from './PartnerProductForm.jsx'
 
 /** 브랜드 관리자 센터 공용 값: 로그인한 관리자, 고른 브랜드(빈 값 = 전체) */
 const PartnerContext = createContext(null)
@@ -49,6 +51,9 @@ export default function PartnerApp() {
           <Route index element={<PartnerDashboard />} />
           <Route path="orders" element={<PartnerOrders />} />
           <Route path="cancels" element={<PartnerCancels />} />
+          <Route path="products" element={<PartnerProducts />} />
+          <Route path="products/new" element={<PartnerProductForm key="new" />} />
+          <Route path="products/:code" element={<PartnerProductForm />} />
           <Route path="*" element={<PartnerSoon />} />
         </Routes>
       </PartnerLayout>
@@ -95,7 +100,7 @@ function PartnerSoon() {
     <>
       <h1 className="pt">{label}</h1>
       <section className="box">
-        <p>{label}는 다음 단계에서 만듭니다. 지금은 대시보드 · 주문·출고 · 취소 신청을 쓸 수 있습니다.</p>
+        <p>{label}는 다음 단계에서 만듭니다. 지금은 대시보드 · 상품 관리·등록 · 주문·출고 · 취소 신청을 쓸 수 있습니다.</p>
         <p className="sub">화면 구성은 <a className="lnk" href="https://jjonong.github.io/fashion-shoppingmall/mockup/partner-index.html" target="_blank" rel="noreferrer">화면 시안</a>에서 볼 수 있습니다.</p>
       </section>
     </>
