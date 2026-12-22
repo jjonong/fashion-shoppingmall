@@ -1995,18 +1995,23 @@ INSERT INTO delivery_claim_history (order_no, claim_no, history_no, prev_status,
   ('20261125000001', 1, 3, 'COLLECTING', 'COLLECTED', 'SYSTEM', '회수 송장 배송 완료', 'SYSTEM', 'SYSTEM', '2026-11-29 14:00:00', '2026-11-29 14:00:00'),
   ('20261125000001', 1, 4, 'COLLECTED', 'COMPLETED', 'SYSTEM', '검수 후 계좌 환불 완료', 'SYSTEM', 'SYSTEM', '2026-11-30 15:05:00', '2026-11-30 15:05:00');
 
--- 쿠폰 (6행)
-INSERT INTO coupon (coupon_code, brand_id, coupon_name, coupon_type, discount_type, discount_value, max_discount_amount, min_order_amount, burden_type, brand_burden_rate, issue_type, auto_issue_type, grade_code, issue_limit_count, issued_count, per_member_limit, issue_start_at, issue_end_at, valid_days, valid_end_at, status, created_by, updated_by, created_at, updated_at) VALUES
-  ('CP2026110001', DEFAULT, '11월 장바구니 10,000원 할인', 'CART', 'AMOUNT', 10000, DEFAULT, 100000, 'PLATFORM', 0, 'DOWNLOAD', DEFAULT, DEFAULT, 1000, 1, 1, '2026-11-01 00:00:00', '2026-11-30 23:59:59', DEFAULT, '2026-12-07 23:59:59', 'ACTIVE', 'A:admin01', 'A:admin01', DEFAULT, DEFAULT),
-  ('CP2026110002', 'haru-bag', '하루 백 가방 10% 할인', 'PRODUCT', 'RATE', 10, 30000, 0, 'BRAND', 100, 'DOWNLOAD', DEFAULT, DEFAULT, DEFAULT, 0, 1, '2026-11-15 00:00:00', '2026-12-15 23:59:59', 14, DEFAULT, 'ACTIVE', 'B:hb_admin', 'B:hb_admin', DEFAULT, DEFAULT),
-  ('CP2026110003', DEFAULT, 'BLUE 등급 3,000원 쿠폰', 'CART', 'AMOUNT', 3000, DEFAULT, 30000, 'PLATFORM', 0, 'AUTO', 'GRADE', 'BLUE', DEFAULT, 1, 1, '2026-11-01 00:00:00', DEFAULT, 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', DEFAULT, DEFAULT),
-  ('CP2026120001', DEFAULT, '신규 가입 10% 할인', 'CART', 'RATE', 10, 10000, 30000, 'PLATFORM', 0, 'AUTO', 'JOIN', DEFAULT, DEFAULT, 0, 1, '2026-12-01 00:00:00', DEFAULT, 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', '2026-11-28 10:00:00', '2026-11-28 10:00:00'),
-  ('CP2026120002', DEFAULT, '신규 가입 상품 5,000원 할인', 'PRODUCT', 'AMOUNT', 5000, DEFAULT, 50000, 'PLATFORM', 0, 'AUTO', 'JOIN', DEFAULT, DEFAULT, 0, 1, '2026-12-01 00:00:00', DEFAULT, 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', '2026-11-28 10:00:00', '2026-11-28 10:00:00'),
-  ('CP2026120003', DEFAULT, '신규 가입 무료 배송', 'SHIPPING', 'AMOUNT', 3000, DEFAULT, 0, 'PLATFORM', 0, 'AUTO', 'JOIN', DEFAULT, DEFAULT, 0, 1, '2026-12-01 00:00:00', DEFAULT, 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', '2026-11-28 10:00:00', '2026-11-28 10:00:00');
+-- 쿠폰 (10행)
+INSERT INTO coupon (coupon_code, brand_id, coupon_name, coupon_type, discount_type, discount_value, max_discount_amount, min_order_amount, burden_type, brand_burden_rate, issue_type, auto_issue_type, grade_code, promo_code, issue_limit_count, issued_count, per_member_limit, issue_start_at, issue_end_at, valid_days, valid_end_at, status, created_by, updated_by, created_at, updated_at) VALUES
+  ('CP2026110001', DEFAULT, '11월 장바구니 10,000원 할인', 'CART', 'AMOUNT', 10000, DEFAULT, 100000, 'PLATFORM', 0, 'DOWNLOAD', DEFAULT, DEFAULT, DEFAULT, 1000, 1, 1, '2026-11-01 00:00:00', '2026-11-30 23:59:59', DEFAULT, '2026-12-07 23:59:59', 'ACTIVE', 'A:admin01', 'A:admin01', DEFAULT, DEFAULT),
+  ('CP2026110002', 'haru-bag', '하루 백 가방 10% 할인', 'PRODUCT', 'RATE', 10, 30000, 0, 'BRAND', 100, 'DOWNLOAD', DEFAULT, DEFAULT, DEFAULT, DEFAULT, 0, 1, '2026-11-15 00:00:00', '2026-12-15 23:59:59', 14, DEFAULT, 'ACTIVE', 'B:hb_admin', 'B:hb_admin', DEFAULT, DEFAULT),
+  ('CP2026110003', DEFAULT, 'BLUE 등급 3,000원 쿠폰', 'CART', 'AMOUNT', 3000, DEFAULT, 30000, 'PLATFORM', 0, 'AUTO', 'GRADE', 'BLUE', DEFAULT, DEFAULT, 1, 1, '2026-11-01 00:00:00', DEFAULT, 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', DEFAULT, DEFAULT),
+  ('CP2026120001', DEFAULT, '신규 가입 10% 할인', 'CART', 'RATE', 10, 10000, 30000, 'PLATFORM', 0, 'AUTO', 'JOIN', DEFAULT, DEFAULT, DEFAULT, 0, 1, '2026-12-01 00:00:00', DEFAULT, 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', '2026-11-28 10:00:00', '2026-11-28 10:00:00'),
+  ('CP2026120002', DEFAULT, '신규 가입 상품 5,000원 할인', 'PRODUCT', 'AMOUNT', 5000, DEFAULT, 50000, 'PLATFORM', 0, 'AUTO', 'JOIN', DEFAULT, DEFAULT, DEFAULT, 0, 1, '2026-12-01 00:00:00', DEFAULT, 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', '2026-11-28 10:00:00', '2026-11-28 10:00:00'),
+  ('CP2026120003', DEFAULT, '신규 가입 무료 배송', 'SHIPPING', 'AMOUNT', 3000, DEFAULT, 0, 'PLATFORM', 0, 'AUTO', 'JOIN', DEFAULT, DEFAULT, DEFAULT, 0, 1, '2026-12-01 00:00:00', DEFAULT, 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', '2026-11-28 10:00:00', '2026-11-28 10:00:00'),
+  ('CP2026120004', DEFAULT, '겨울 아우터 10% 할인', 'PRODUCT', 'RATE', 10, 30000, 0, 'PLATFORM', 0, 'DOWNLOAD', DEFAULT, DEFAULT, DEFAULT, 500, 0, 1, '2026-12-01 00:00:00', '2027-01-31 23:59:59', 14, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+  ('CP2026120005', DEFAULT, '12월 장바구니 5,000원 할인', 'CART', 'AMOUNT', 5000, DEFAULT, 50000, 'PLATFORM', 0, 'DOWNLOAD', DEFAULT, DEFAULT, DEFAULT, 1000, 0, 1, '2026-12-01 00:00:00', '2026-12-31 23:59:59', DEFAULT, '2027-01-07 23:59:59', 'ACTIVE', 'A:admin01', 'A:admin01', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+  ('CP2026120006', 'atelier-noon', '아뜰리에 눈 15,000원 할인', 'PRODUCT', 'AMOUNT', 15000, DEFAULT, 150000, 'BRAND', 100, 'DOWNLOAD', DEFAULT, DEFAULT, DEFAULT, 100, 0, 1, '2026-12-15 00:00:00', '2027-01-15 23:59:59', 7, DEFAULT, 'ACTIVE', 'B:an_admin', 'B:an_admin', '2026-12-10 11:00:00', '2026-12-10 11:00:00'),
+  ('CP2026120007', DEFAULT, '쿠폰 번호 겨울 7% 할인', 'CART', 'RATE', 7, 10000, 30000, 'PLATFORM', 0, 'CODE', DEFAULT, DEFAULT, 'HMALLWINTER', DEFAULT, 0, 1, '2026-12-01 00:00:00', '2027-02-28 23:59:59', 30, DEFAULT, 'ACTIVE', 'A:admin01', 'A:admin01', '2026-12-01 09:00:00', '2026-12-01 09:00:00');
 
--- 쿠폰 적용 대상 (1행)
+-- 쿠폰 적용 대상 (2행)
 INSERT INTO coupon_target (coupon_code, target_no, category_code, is_excluded, created_by, updated_by) VALUES
-  ('CP2026110002', 1, 'BAG', 'N', 'B:hb_admin', 'B:hb_admin');
+  ('CP2026110002', 1, 'BAG', 'N', 'B:hb_admin', 'B:hb_admin'),
+  ('CP2026120004', 1, 'OUTER', 'N', 'A:admin01', 'A:admin01');
 
 -- 회원 쿠폰 (2행)
 INSERT INTO member_coupon (member_id, member_coupon_no, coupon_code, expires_at, status, used_at, created_by, updated_by, created_at, updated_at) VALUES

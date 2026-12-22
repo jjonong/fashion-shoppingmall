@@ -34,10 +34,15 @@ public class ProductLikeService {
 
 	/**
 	 * @param like true = 찜, false = 찜 해제
-	 * @return 고객에게 보이지 않는 상품(상세 노출 조건과 같음)이면 빈 값
+	 * @return 고객에게 보이지 않는 상품(상세 노출 조건과 같음)이면 빈 값 (찜한 적 있는 상품의 해제는 보이지 않아도 됨)
 	 */
 	@Transactional
 	public Optional<LikeResult> setLike(String memberId, String productCode, boolean like) {
+		if (!like && productCode != null && likeMapper.deleteLike(memberId, productCode) > 0) {
+			// 해제는 판매 중지·검수 전이 된 상품도 (마이페이지 찜 목록에서)
+			likeMapper.addLikeCount(productCode, -1, memberId);
+			return Optional.of(new LikeResult(false, likeMapper.findLikeCount(productCode)));
+		}
 		Product p = productMapper.findVisibleProduct(productCode, LocalDateTime.now(clock));
 		if (p == null) {
 			return Optional.empty();

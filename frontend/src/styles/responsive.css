@@ -247,3 +247,18 @@ img{max-width:100%}
   .cp-in.my-acc .in, .my-acc select.in{width:100%}
   .body-in .in{width:72px}
 }
+
+/* 찜 · 쿠폰 · 포인트 */
+@media (max-width:1024px){
+  .my-likes.g4{grid-template-columns:repeat(3,1fr)}
+  .brands.b3{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:768px){
+  .my-likes.g4{grid-template-columns:repeat(2,1fr)}
+  .cps{grid-template-columns:1fr}
+  .brands.b3{grid-template-columns:1fr}
+  .row{flex-wrap:wrap}
+  .row .row-st{width:100%;text-align:left}
+  .pt-bal{flex-wrap:wrap;gap:8px}
+  .my-promo .in{width:auto;flex:1}
+}

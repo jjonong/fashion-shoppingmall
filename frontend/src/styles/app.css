@@ -371,3 +371,37 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .soc .chip{cursor:pointer;font:inherit;font-size:12px}
 .soc .chip.on{background:#111;color:#fff;border-color:#111}
 .auth .soc-practice{margin-top:12px}
+
+/* ---------------------------------------------------------------- 찜 · 재입고 알림 · 쿠폰 · 포인트 (/mypage/benefit) */
+.my-tabs .at small{color:var(--point-ink);margin-left:2px}
+.my-likes .lk-note{margin-top:4px}
+.my-likes .drop{color:var(--point-ink)}
+.my-like.off .card{opacity:.55}
+.brand-tile{position:relative}
+.brand-tile.off a{opacity:.5}
+.brand-tile .like{align-self:flex-start;background:none;border:0;cursor:pointer;padding:0;font:inherit}
+.row-st .lnk{background:none;border:0;cursor:pointer;padding:0}
+.cpn .cp-get{position:absolute;top:16px;right:16px;margin:0}
+.cpn small a{text-decoration:underline}
+.my-promo{margin:0 0 8px}
+.my-cp-tabs{margin-bottom:12px}
+.chip{cursor:pointer;font:inherit;font-size:12px}
+.chip.on{background:#111;color:#fff;border-color:#111}
+.my-pt td.minus{color:#c00}
+.my-pt td small a{color:#888;text-decoration:underline}
+.pager button{min-width:36px;padding:8px;text-align:center;border:1px solid #ddd;font-size:13px;background:#fff;cursor:pointer}
+.pager button.on{background:#111;color:#fff;border-color:#111}
+
+/* 상품 상세: 쿠폰 받기 · 재입고 알림 */
+.pd-cp{border:1px solid #ddd;margin:14px 0 4px}
+.pd-cp-h{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 14px;background:none;border:0;cursor:pointer;font:inherit;font-size:13px}
+.pd-cp-h b{color:var(--point-ink)}
+.pd-cp ul{list-style:none;margin:0;padding:0 14px 6px;border-top:1px solid #eee}
+.pd-cp li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #f3f3f3;font-size:13px}
+.pd-cp li:last-child{border-bottom:0}
+.pd-cp li small{display:block;color:#888;margin-top:2px}
+.pd-cp li .btn{margin:0;flex:none}
+.pd-cp .cp-st{color:#888;font-size:12px;flex:none}
+.restock{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 12px;background:#f6f6f6;font-size:13px}
+.restock small{display:block;color:#666;margin-top:2px}
+.restock .btn{margin:0;flex:none}

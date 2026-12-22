@@ -1,31 +1,53 @@
 package com.fashionmall.benefit.service;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fashionmall.benefit.domain.Coupon;
 import com.fashionmall.benefit.domain.MemberCoupon;
+import com.fashionmall.benefit.dto.CodeCount;
+import com.fashionmall.benefit.dto.IssuableCoupon;
+import com.fashionmall.benefit.mapper.BenefitMapper;
 import com.fashionmall.benefit.mapper.CouponMapper;
+import com.fashionmall.member.domain.MemberAccount;
+import com.fashionmall.member.mapper.MemberInfoMapper;
+import com.fashionmall.member.mapper.MemberMapper;
 
 /**
- * 쿠폰 자동 발급 (혜택 · 쿠폰). 지금은 가입 쿠폰만(자동 발급 유형 JOIN): 가입 트랜잭션 안에서 발급 중인 가입 쿠폰을 한 장씩.
- * 만료일시는 발급 때 고정(사용 가능 일수면 발급일 + 일수의 23:59:59, 아니면 쿠폰의 사용 종료일시).
- * 선착순 수량이 다 찼거나 회원당 발급 수를 채운 쿠폰은 건너뜀.
+ * 쿠폰 발급: 가입 자동 발급, 내려받기(상품 상세·마이페이지), 쿠폰 번호 입력.
+ * 한 회원의 발급은 회원 행을 잠가 차례로(두 번 눌러도 회원당 발급 수를 넘지 않게), 선착순 수량은 조건부 UPDATE.
  */
 @Service
-@Transactional(propagation = Propagation.MANDATORY)
 public class CouponIssueService {
 
 	public static final String AUTO_JOIN = "JOIN";
 
-	private final CouponMapper couponMapper;
+	/** 받을 수 있는 쿠폰 한 장의 화면 값. state: AVAILABLE / DOWNLOADED(회원당 수만큼 받음) / SOLD_OUT / GRADE(등급이 아님) */
+	public record Offer(String couponCode, String couponName, String couponType, String discountText, long minOrderAmount,
+			String brandNameEn, LocalDateTime issueEndAt, LocalDateTime expiresAt, String gradeCode, String state) {
+	}
 
-	public CouponIssueService(CouponMapper couponMapper) {
+	private final CouponMapper couponMapper;
+	private final BenefitMapper benefitMapper;
+	private final MemberInfoMapper infoMapper;
+	private final MemberMapper memberMapper;
+	private final Clock clock;
+
+	public CouponIssueService(CouponMapper couponMapper, BenefitMapper benefitMapper, MemberInfoMapper infoMapper, MemberMapper memberMapper,
+			Clock clock) {
 		this.couponMapper = couponMapper;
+		this.benefitMapper = benefitMapper;
+		this.infoMapper = infoMapper;
+		this.memberMapper = memberMapper;
+		this.clock = clock;
 	}
 
 	/** @return 발급한 장 수 */
@@ -38,18 +60,112 @@ public class CouponIssueService {
 			if (couponMapper.increaseIssued(c.getCouponCode()) == 0) {
 				continue; // 선착순 소진
 			}
-			MemberCoupon mc = new MemberCoupon();
-			mc.setMemberId(memberId);
-			mc.setMemberCouponNo(couponMapper.nextMemberCouponNo(memberId));
-			mc.setCouponCode(c.getCouponCode());
-			mc.setExpiresAt(c.getValidDays() != null
+			insert(memberId, c.getCouponCode(), c.getValidDays() != null
 					? now.toLocalDate().plusDays(c.getValidDays()).atTime(LocalTime.of(23, 59, 59))
-					: c.getValidEndAt());
-			mc.setCreatedBy("SYSTEM");
-			mc.setUpdatedBy("SYSTEM");
-			couponMapper.insertMemberCoupon(mc);
+					: c.getValidEndAt(), "SYSTEM");
 			issued++;
 		}
 		return issued;
+	}
+
+	// ---------------------------------------------------------------- 내려받기 · 쿠폰 번호
+
+	/**
+	 * 지금 내려받을 수 있는 쿠폰
+	 *
+	 * @param memberId 비회원이면 null (모두 AVAILABLE)
+	 * @param filter 상품 상세면 그 상품에 쓸 수 있는 쿠폰만
+	 */
+	@Transactional(readOnly = true)
+	public List<Offer> offers(String memberId, Predicate<IssuableCoupon> filter) {
+		LocalDateTime now = LocalDateTime.now(clock);
+		Map<String, Long> mine = new HashMap<>();
+		String grade = null;
+		if (memberId != null) {
+			for (CodeCount c : benefitMapper.findIssuedCounts(memberId)) {
+				mine.put(c.code(), c.count());
+			}
+			MemberAccount m = memberMapper.findById(memberId);
+			grade = m == null ? null : m.getGradeCode();
+		}
+		String g = grade;
+		return benefitMapper.findDownloadable(now).stream().filter(filter).map(c -> {
+			String state = mine.getOrDefault(c.getCouponCode(), 0L) >= c.getPerMemberLimit() ? "DOWNLOADED"
+					: c.soldOut() ? "SOLD_OUT"
+					: c.getGradeCode() != null && memberId != null && !c.getGradeCode().equals(g) ? "GRADE"
+					: "AVAILABLE";
+			return offer(c, now, state);
+		}).toList();
+	}
+
+	/** 내려받기 */
+	@Transactional
+	public Offer download(String memberId, String couponCode) {
+		IssuableCoupon c = couponCode == null ? null : benefitMapper.findIssuable(couponCode);
+		if (c == null || !"DOWNLOAD".equals(c.getIssueType())) {
+			throw new BenefitException("받을 수 없는 쿠폰입니다.");
+		}
+		return issue(memberId, c);
+	}
+
+	/** 쿠폰 번호 입력 (대소문자 무시) */
+	@Transactional
+	public Offer register(String memberId, String promoCode) {
+		String code = promoCode == null ? "" : promoCode.strip();
+		if (code.isEmpty()) {
+			throw new BenefitException("쿠폰 번호를 입력해 주세요.");
+		}
+		IssuableCoupon c = code.length() > 30 ? null : benefitMapper.findByPromoCode(code);
+		if (c == null) {
+			throw new BenefitException("쿠폰 번호를 다시 확인해 주세요.");
+		}
+		return issue(memberId, c);
+	}
+
+	private Offer issue(String memberId, IssuableCoupon c) {
+		LocalDateTime now = LocalDateTime.now(clock);
+		MemberAccount m = infoMapper.lockAccount(memberId); // 같은 회원의 발급을 차례로
+		if (!"ACTIVE".equals(c.getStatus()) || now.isBefore(c.getIssueStartAt())) {
+			throw new BenefitException("아직 받을 수 없는 쿠폰입니다.");
+		}
+		if ((c.getIssueEndAt() != null && !now.isBefore(c.getIssueEndAt())) || (c.getValidEndAt() != null && !now.isBefore(c.getValidEndAt()))) {
+			throw new BenefitException("발급이 끝난 쿠폰입니다.");
+		}
+		if (c.getGradeCode() != null && !c.getGradeCode().equals(m.getGradeCode())) {
+			throw new BenefitException(c.getGradeCode() + " 등급 회원만 받을 수 있는 쿠폰입니다.");
+		}
+		if (couponMapper.countIssuedTo(memberId, c.getCouponCode()) >= c.getPerMemberLimit()) {
+			throw new BenefitException("이미 받은 쿠폰입니다.");
+		}
+		if (couponMapper.increaseIssued(c.getCouponCode()) == 0) {
+			throw new BenefitException("준비한 수량이 모두 나간 쿠폰입니다.");
+		}
+		LocalDateTime expires = c.expiresAtIfIssued(now.toLocalDate());
+		insert(memberId, c.getCouponCode(), expires, memberId);
+		return offer(c, now, "DOWNLOADED");
+	}
+
+	private void insert(String memberId, String couponCode, LocalDateTime expiresAt, String actor) {
+		MemberCoupon mc = new MemberCoupon();
+		mc.setMemberId(memberId);
+		mc.setMemberCouponNo(couponMapper.nextMemberCouponNo(memberId));
+		mc.setCouponCode(couponCode);
+		mc.setExpiresAt(expiresAt);
+		mc.setCreatedBy(actor);
+		mc.setUpdatedBy(actor);
+		couponMapper.insertMemberCoupon(mc);
+	}
+
+	private static Offer offer(IssuableCoupon c, LocalDateTime now, String state) {
+		return new Offer(c.getCouponCode(), c.getCouponName(), c.getCouponType(), c.getDiscountText(), c.getMinOrderAmount(),
+				c.getBrandNameEn(), c.getIssueEndAt(), c.expiresAtIfIssued(now.toLocalDate()), c.getGradeCode(), state);
+	}
+
+	/** 할인 문구: 정률은 % (최대 할인), 정액은 원 */
+	public static String discountText(String discountType, int value, Long max) {
+		if ("RATE".equals(discountType)) {
+			return value + "%" + (max == null ? "" : String.format(" (최대 %,d원)", max));
+		}
+		return String.format("%,d원", value);
 	}
 }

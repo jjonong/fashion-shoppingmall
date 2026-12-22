@@ -1,6 +1,7 @@
 package com.fashionmall.brand.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.fashionmall.brand.domain.Brand;
 import com.fashionmall.brand.domain.BrandShippingPolicy;
@@ -15,4 +16,12 @@ public interface BrandMapper {
 	Seller findSeller(String sellerId);
 
 	BrandShippingPolicy findShippingPolicy(String brandId);
+
+	void insertLike(@Param("memberId") String memberId, @Param("brandId") String brandId);
+
+	int deleteLike(@Param("memberId") String memberId, @Param("brandId") String brandId);
+
+	void addLikeCount(@Param("brandId") String brandId, @Param("delta") int delta);
+
+	boolean existsLike(@Param("memberId") String memberId, @Param("brandId") String brandId);
 }
