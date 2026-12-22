@@ -4,7 +4,7 @@
 // 사진은 Unsplash(Unsplash License, 무채색 위주, 실제 브랜드 로고가 보이지 않는 사진), 오른쪽 아래에 작가 표기
 const PHOTOS = {
   ALL: { id: '1529720317453-c8da503f2051', who: 'No Revisions', tone: 'dark' }, // 옷걸이에 걸린 검정 옷 (전체·NEW·카테고리)
-  WOMEN: { id: '1552394211-1f9c6b916c09', who: 'micah williams', tone: 'light' }, // 흑백 인물
+  WOMEN: { id: '1611077675529-5b794e61db47', who: 'Dmitriy Frantsev', tone: 'dark', fpY: 0.15 }, // 흑백, 흰 셔츠 (얼굴이 헤더에 가리지 않게 위쪽을 잘라 씀)
   MEN: { id: '1645561305502-63a9ba09ab09', who: 'mojtaba mosayebzadeh', tone: 'light' }, // 회색 코트
   BEST: { id: '1765100935321-2c85dad6b6e6', who: 'Navid Abedi', tone: 'dark', fpY: 0.6 }, // 흰 트렌치코트 (메인 사진과 같은 사진을 아래쪽으로 잘라 헤더 뒤가 밝게)
   EXCLUSIVE: { id: '1782364742355-da62665b2862', who: 'Anton Borzenkov', tone: 'light' }, // 쇼윈도 마네킹
@@ -30,7 +30,7 @@ const src = (photo, w, h) => `https://images.unsplash.com/photo-${photo.id}?w=${
 export default function SubVisual({ photo }) {
   return (
     <div className={'sv sv-' + photo.tone}>
-      <img src={src(photo, 1920, 420)} srcSet={`${src(photo, 1280, 280)} 1280w, ${src(photo, 1920, 420)} 1920w, ${src(photo, 2880, 630)} 2880w`}
+      <img src={src(photo, 1920, 680)} srcSet={`${src(photo, 1280, 453)} 1280w, ${src(photo, 1920, 680)} 1920w, ${src(photo, 2880, 1020)} 2880w`}
         sizes="100vw" alt="" />
       <small className="sv-credit">Photo: {photo.who} · <a href="https://unsplash.com/?utm_source=hmall&utm_medium=referral" target="_blank" rel="noreferrer">Unsplash</a></small>
     </div>
