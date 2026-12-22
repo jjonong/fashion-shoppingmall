@@ -2,12 +2,34 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=1920">
 <title>브랜드관 · FASHION MALL 화면 시안</title><link rel="stylesheet" href="style.css"><style>
 #bc-all:checked ~ .wrap label[for="bc-all"],
+#bc-LONG_DRESS:checked ~ .wrap label[for="bc-LONG_DRESS"],
+#bc-MIDI_SKIRT:checked ~ .wrap label[for="bc-MIDI_SKIRT"],
+#bc-WIDE_PANTS:checked ~ .wrap label[for="bc-WIDE_PANTS"],
+#bc-MUFFLER:checked ~ .wrap label[for="bc-MUFFLER"],
+#bc-SCARF:checked ~ .wrap label[for="bc-SCARF"],
+#bc-CHAIN_BELT:checked ~ .wrap label[for="bc-CHAIN_BELT"],
+#bc-CARDIGAN:checked ~ .wrap label[for="bc-CARDIGAN"],
+#bc-BLOUSE:checked ~ .wrap label[for="bc-BLOUSE"],
+#bc-VEST:checked ~ .wrap label[for="bc-VEST"],
+#bc-BEANIE:checked ~ .wrap label[for="bc-BEANIE"],
+#bc-TRENCH_COAT:checked ~ .wrap label[for="bc-TRENCH_COAT"],
 #bc-SHIRT:checked ~ .wrap label[for="bc-SHIRT"],
 #bc-JACKET:checked ~ .wrap label[for="bc-JACKET"],
 #bc-KNIT:checked ~ .wrap label[for="bc-KNIT"],
 #bc-COAT:checked ~ .wrap label[for="bc-COAT"],#bs-n:checked ~ .wrap label[for="bs-n"],
 #bs-pa:checked ~ .wrap label[for="bs-pa"],
 #bs-pd:checked ~ .wrap label[for="bs-pd"]{color:#111;font-weight:700}
+#bc-LONG_DRESS:checked ~ .wrap .card:not([data-c3="LONG_DRESS"]){display:none}
+#bc-MIDI_SKIRT:checked ~ .wrap .card:not([data-c3="MIDI_SKIRT"]){display:none}
+#bc-WIDE_PANTS:checked ~ .wrap .card:not([data-c3="WIDE_PANTS"]){display:none}
+#bc-MUFFLER:checked ~ .wrap .card:not([data-c3="MUFFLER"]){display:none}
+#bc-SCARF:checked ~ .wrap .card:not([data-c3="SCARF"]){display:none}
+#bc-CHAIN_BELT:checked ~ .wrap .card:not([data-c3="CHAIN_BELT"]){display:none}
+#bc-CARDIGAN:checked ~ .wrap .card:not([data-c3="CARDIGAN"]){display:none}
+#bc-BLOUSE:checked ~ .wrap .card:not([data-c3="BLOUSE"]){display:none}
+#bc-VEST:checked ~ .wrap .card:not([data-c3="VEST"]){display:none}
+#bc-BEANIE:checked ~ .wrap .card:not([data-c3="BEANIE"]){display:none}
+#bc-TRENCH_COAT:checked ~ .wrap .card:not([data-c3="TRENCH_COAT"]){display:none}
 #bc-SHIRT:checked ~ .wrap .card:not([data-c3="SHIRT"]){display:none}
 #bc-JACKET:checked ~ .wrap .card:not([data-c3="JACKET"]){display:none}
 #bc-KNIT:checked ~ .wrap .card:not([data-c3="KNIT"]){display:none}
@@ -23,36 +45,91 @@
   <nav class="gnb"><a href="list.html">WOMEN</a><a href="list.html">MEN</a><a href="list.html">NEW</a><a href="list.html">BEST</a><a href="brands.html">BRAND</a><a href="list.html">EXCLUSIVE</a></nav>
   <div class="hd-r"><label class="search"><input type="search" placeholder="브랜드, 상품을 검색하세요"></label><a href="search.html">검색</a><a href="login.html">로그인</a><a href="mypage-orders.html">MY</a><a href="mypage-benefit.html">찜</a><a href="cart.html">장바구니 <b>3</b></a></div>
 </div></header>
-<main><input type="radio" class="tg" name="bc" id="bc-all" checked><input type="radio" class="tg" name="bc" id="bc-SHIRT"><input type="radio" class="tg" name="bc" id="bc-JACKET"><input type="radio" class="tg" name="bc" id="bc-KNIT"><input type="radio" class="tg" name="bc" id="bc-COAT"><input type="radio" class="tg" name="bs" id="bs-n" checked><input type="radio" class="tg" name="bs" id="bs-pa"><input type="radio" class="tg" name="bs" id="bs-pd">
+<main><input type="radio" class="tg" name="bc" id="bc-all" checked><input type="radio" class="tg" name="bc" id="bc-LONG_DRESS"><input type="radio" class="tg" name="bc" id="bc-MIDI_SKIRT"><input type="radio" class="tg" name="bc" id="bc-WIDE_PANTS"><input type="radio" class="tg" name="bc" id="bc-MUFFLER"><input type="radio" class="tg" name="bc" id="bc-SCARF"><input type="radio" class="tg" name="bc" id="bc-CHAIN_BELT"><input type="radio" class="tg" name="bc" id="bc-CARDIGAN"><input type="radio" class="tg" name="bc" id="bc-BLOUSE"><input type="radio" class="tg" name="bc" id="bc-VEST"><input type="radio" class="tg" name="bc" id="bc-BEANIE"><input type="radio" class="tg" name="bc" id="bc-TRENCH_COAT"><input type="radio" class="tg" name="bc" id="bc-SHIRT"><input type="radio" class="tg" name="bc" id="bc-JACKET"><input type="radio" class="tg" name="bc" id="bc-KNIT"><input type="radio" class="tg" name="bc" id="bc-COAT"><input type="radio" class="tg" name="bs" id="bs-n" checked><input type="radio" class="tg" name="bs" id="bs-pa"><input type="radio" class="tg" name="bs" id="bs-pd">
   <section class="b-banner"><div class="im " style="background:#3d3d3d"><img src="https://images.unsplash.com/photo-1770910195240-ddec777b77f6?auto=format&fit=crop&q=75&w=1920&h=480" alt="brand banner" loading="lazy"></div><div class="b-ban-tx"><b>ATELIER NOON</b></div></section>
   <div class="wrap"><div class="b-head"><div class="b-logo">AN</div>
       <div><h1>ATELIER NOON</h1><p class="b-ko">아뜰리에 눈 · 디자이너 브랜드</p><p>손바느질 마감의 울 코트와 니트를 만드는 디자이너 브랜드</p></div>
-      <input type="checkbox" class="tg" id="lk45"><label for="lk45" class="like btn-like b-like" title="찜"><i></i><span>5</span></label></div>
-    <div class="sortbar"><label for="bc-all" class="srt">전체 4</label><label for="bc-SHIRT" class="srt">셔츠</label><label for="bc-JACKET" class="srt">재킷</label><label for="bc-KNIT" class="srt">니트</label><label for="bc-COAT" class="srt">코트</label><span class="r"><label for="bs-n" class="srt">신상품순</label><label for="bs-pa" class="srt">낮은 가격순</label><label for="bs-pd" class="srt">높은 가격순</label></span></div>
-    <div class="grid g4"><div class="card" data-g="UNISEX" data-c1="CLOTHING" data-c2="TOP" data-c3="SHIRT" style="--o-n:-17898;--o-l:-79;--o-pa:79;--o-pd:-79;--o-r:-103" >
-    <a href="product.html"><div class="im " style="background:#FFFFFF"><img src="https://images.unsplash.com/photo-1521731610793-f6ec09461c4f?auto=format&fit=crop&q=75&w=600&h=800" alt="코튼 오버핏 셔츠" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk46"><label for="lk46" class="like on-img" title="찜"><i></i></label>
+      <input type="checkbox" class="tg" id="lk114"><label for="lk114" class="like btn-like b-like" title="찜"><i></i><span>5</span></label></div>
+    <div class="sortbar"><label for="bc-all" class="srt">전체 15</label><label for="bc-LONG_DRESS" class="srt">롱 원피스</label><label for="bc-MIDI_SKIRT" class="srt">미디스커트</label><label for="bc-WIDE_PANTS" class="srt">와이드 팬츠</label><label for="bc-MUFFLER" class="srt">머플러</label><label for="bc-SCARF" class="srt">스카프</label><label for="bc-CHAIN_BELT" class="srt">체인 벨트</label><label for="bc-CARDIGAN" class="srt">가디건</label><label for="bc-BLOUSE" class="srt">블라우스</label><label for="bc-VEST" class="srt">베스트</label><label for="bc-BEANIE" class="srt">비니</label><label for="bc-TRENCH_COAT" class="srt">트렌치코트</label><label for="bc-SHIRT" class="srt">셔츠</label><label for="bc-JACKET" class="srt">재킷</label><label for="bc-KNIT" class="srt">니트</label><label for="bc-COAT" class="srt">코트</label><span class="r"><label for="bs-n" class="srt">신상품순</label><label for="bs-pa" class="srt">낮은 가격순</label><label for="bs-pd" class="srt">높은 가격순</label></span></div>
+    <div class="grid g4"><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="DRESS" data-c3="LONG_DRESS" style="--o-n:-17970;--o-l:-169;--o-pa:169;--o-pd:-169;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#F4EFE3"><img src="https://images.unsplash.com/photo-1726591383658-37fc19442523?auto=format&fit=crop&q=75&w=600&h=800" alt="린넨 셔츠 롱 원피스" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk115"><label for="lk115" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">린넨 셔츠 롱 원피스</div>
+    <div class="c-price"><b class="rate">15%</b><b>169,000</b><s>199,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="SKIRT" data-c3="MIDI_SKIRT" style="--o-n:-17966;--o-l:-109;--o-pa:109;--o-pd:-109;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1708363390932-15e8a29c0f56?auto=format&fit=crop&q=75&w=600&h=800" alt="새틴 미디스커트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk116"><label for="lk116" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">새틴 미디스커트</div>
+    <div class="c-price"><b class="rate">16%</b><b>109,000</b><s>129,000</s></div>
+    <div class="c-meta"><span class="tag">단독</span></div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="BOTTOM" data-c3="WIDE_PANTS" style="--o-n:-17959;--o-l:-129;--o-pa:129;--o-pd:-129;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#D8C3A5"><img src="https://images.unsplash.com/photo-1551854838-212c50b4c184?auto=format&fit=crop&q=75&w=600&h=800" alt="린넨 와이드 팬츠" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk117"><label for="lk117" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">린넨 와이드 팬츠</div>
+    <div class="c-price"><b class="rate">13%</b><b>129,000</b><s>149,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="UNISEX" data-c1="ACC" data-c2="SCARF_MUFFLER" data-c3="MUFFLER" style="--o-n:-17955;--o-l:-199;--o-pa:199;--o-pd:-199;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#8C8C8C"><img src="https://images.unsplash.com/photo-1611610486932-4d2057dc5ba0?auto=format&fit=crop&q=75&w=600&h=800" alt="캐시미어 머플러" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk118"><label for="lk118" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">캐시미어 머플러</div>
+    <div class="c-price"><b class="rate">13%</b><b>199,000</b><s>229,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="ACC" data-c2="SCARF_MUFFLER" data-c3="SCARF" style="--o-n:-17953;--o-l:-119;--o-pa:119;--o-pd:-119;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#B0302C"><img src="https://images.unsplash.com/photo-1689193502879-362660fad4a8?auto=format&fit=crop&q=75&w=600&h=800" alt="실크 스카프" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk119"><label for="lk119" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">실크 스카프</div>
+    <div class="c-price"><b class="rate">14%</b><b>119,000</b><s>139,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="ACC" data-c2="BELT" data-c3="CHAIN_BELT" style="--o-n:-17949;--o-l:-109;--o-pa:109;--o-pd:-109;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#C9A646"><img src="https://images.unsplash.com/photo-1779406273777-38a6f61fb5fa?auto=format&fit=crop&q=75&w=600&h=800" alt="체인 벨트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk120"><label for="lk120" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">체인 벨트</div>
+    <div class="c-price"><b class="rate">16%</b><b>109,000</b><s>129,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="TOP" data-c3="CARDIGAN" style="--o-n:-17947;--o-l:-189;--o-pa:189;--o-pd:-189;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#F4EFE3"><img src="https://images.unsplash.com/photo-1672380300750-6294c5614695?auto=format&fit=crop&q=75&w=600&h=800" alt="캐시미어 브이넥 가디건" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk121"><label for="lk121" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">캐시미어 브이넥 가디건</div>
+    <div class="c-price"><b class="rate">14%</b><b>189,000</b><s>219,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="TOP" data-c3="BLOUSE" style="--o-n:-17943;--o-l:-139;--o-pa:139;--o-pd:-139;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#F4EFE3"><img src="https://images.unsplash.com/photo-1675379086716-95bf8a4d22f2?auto=format&fit=crop&q=75&w=600&h=800" alt="실크 타이 블라우스" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk122"><label for="lk122" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">실크 타이 블라우스</div>
+    <div class="c-price"><b class="rate">13%</b><b>139,000</b><s>159,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="VEST" style="--o-n:-17936;--o-l:-149;--o-pa:149;--o-pd:-149;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1734314019859-1dd670248657?auto=format&fit=crop&q=75&w=600&h=800" alt="울 테일러드 베스트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk123"><label for="lk123" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 테일러드 베스트</div>
+    <div class="c-price"><b class="rate">12%</b><b>149,000</b><s>169,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="UNISEX" data-c1="ACC" data-c2="HAT" data-c3="BEANIE" style="--o-n:-17935;--o-l:-49;--o-pa:49;--o-pd:-49;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#3F6B4E"><img src="https://images.unsplash.com/photo-1510598969022-c4c6c5d05769?auto=format&fit=crop&q=75&w=600&h=800" alt="울 비니" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk124"><label for="lk124" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 비니</div>
+    <div class="c-price"><b class="rate">17%</b><b>49,000</b><s>59,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="TRENCH_COAT" style="--o-n:-17926;--o-l:-259;--o-pa:259;--o-pd:-259;--o-r:0" >
+    <a href="product.html"><div class="im " style="background:#D8C3A5"><img src="https://images.unsplash.com/photo-1687742180233-45ad6deec0ee?auto=format&fit=crop&q=75&w=600&h=800" alt="벨티드 코튼 트렌치코트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk125"><label for="lk125" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">벨티드 코튼 트렌치코트</div>
+    <div class="c-price"><b class="rate">10%</b><b>259,000</b><s>289,000</s></div>
+    <div class="c-meta"></div></a>
+  </div><div class="card" data-g="UNISEX" data-c1="CLOTHING" data-c2="TOP" data-c3="SHIRT" style="--o-n:-17898;--o-l:-79;--o-pa:79;--o-pd:-79;--o-r:-103" >
+    <a href="product.html"><div class="im " style="background:#FFFFFF"><img src="https://images.unsplash.com/photo-1521731610793-f6ec09461c4f?auto=format&fit=crop&q=75&w=600&h=800" alt="코튼 오버핏 셔츠" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk126"><label for="lk126" class="like on-img" title="찜"><i></i></label>
     <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">코튼 오버핏 셔츠</div>
     <div class="c-price"><b class="rate">11%</b><b>79,000</b><s>89,000</s></div>
     <div class="c-meta">★ 3.0 (1)</div></a>
   </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="JACKET" style="--o-n:-17898;--o-l:-2259;--o-pa:259;--o-pd:-259;--o-r:-105" >
-    <a href="product.html"><div class="im " style="background:#8C8C8C"><img src="https://images.unsplash.com/photo-1592343516109-362f7bd871aa?auto=format&fit=crop&q=75&w=600&h=800" alt="울 블렌드 테일러드 재킷" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk47"><label for="lk47" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="im " style="background:#8C8C8C"><img src="https://images.unsplash.com/photo-1592343516109-362f7bd871aa?auto=format&fit=crop&q=75&w=600&h=800" alt="울 블렌드 테일러드 재킷" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk127"><label for="lk127" class="like on-img" title="찜"><i></i></label>
     <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 블렌드 테일러드 재킷</div>
     <div class="c-price"><b class="rate">10%</b><b>259,000</b><s>289,000</s></div>
     <div class="c-meta">★ 5.0 (1) · ♡ 2</div></a>
   </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="TOP" data-c3="KNIT" style="--o-n:-17882;--o-l:-99;--o-pa:99;--o-pd:-99;--o-r:-105" >
-    <a href="product.html"><div class="im " style="background:#F4EFE3"><img src="https://images.unsplash.com/photo-1773747310674-b42a55d72003?auto=format&fit=crop&q=75&w=600&h=800" alt="라운드넥 울 니트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk48"><label for="lk48" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="im " style="background:#F4EFE3"><img src="https://images.unsplash.com/photo-1773747310674-b42a55d72003?auto=format&fit=crop&q=75&w=600&h=800" alt="라운드넥 울 니트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk128"><label for="lk128" class="like on-img" title="찜"><i></i></label>
     <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">라운드넥 울 니트</div>
     <div class="c-price"><b class="rate">23%</b><b>99,000</b><s>129,000</s></div>
     <div class="c-meta">★ 5.0 (1)</div></a>
   </div><div class="card" data-g="WOMEN" data-c1="CLOTHING" data-c2="OUTER" data-c3="COAT" style="--o-n:-17882;--o-l:-2398;--o-pa:398;--o-pd:-398;--o-r:-1146" >
-    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=600&h=800" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk49"><label for="lk49" class="like on-img" title="찜"><i></i></label>
+    <a href="product.html"><div class="im " style="background:#000000"><img src="https://images.unsplash.com/photo-1637499948395-9b4bb51c76a2?auto=format&fit=crop&q=75&w=600&h=800" alt="울 캐시미어 핸드메이드 코트" loading="lazy"></div></a><input type="checkbox" class="tg" id="lk129"><label for="lk129" class="like on-img" title="찜"><i></i></label>
     <a href="product.html"><div class="c-brand">ATELIER NOON</div><div class="c-name">울 캐시미어 핸드메이드 코트</div>
     <div class="c-price"><b class="rate">20%</b><b>398,000</b><s>498,000</s></div>
     <div class="c-meta"><span class="tag">단독</span>★ 4.2 (11) · ♡ 2</div></a>
   </div></div></div></main>
 <footer class="ft"><div class="wrap">
   <div class="ft-tables"><b>이 화면이 쓰는 테이블</b> <code>brand</code> <code>brand_like</code> <code>product</code> <code>product_stat</code> <code>product_color</code> <code>product_category</code></div>
-  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Adrien Olichon, Photos by Lanty, Victoria Priessnitz, Yuliia Pakhomova, Adele Shafiee (Unsplash License)</p>
+  <p class="credit">사진: <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> — Adrien Olichon, mahdi chaghari, Liviu Boldis, Emmeline T., Mathias Reding, Anna Keibalo, ola szkolda, Saket Krishnam, Quartier Libre Paris, Ali Hadadi Kia, Jordan Whitfield, ALLAN LAINEZ, Photos by Lanty, Victoria Priessnitz, Yuliia Pakhomova, Adele Shafiee (Unsplash License)</p>
   <p>(주)패션몰 · 통신판매중개자로서 상품·거래 정보와 거래에 대한 책임은 각 판매자(입점사)에게 있습니다. · 포트폴리오용 가상 쇼핑몰</p>
 </div></footer>
 </body></html>

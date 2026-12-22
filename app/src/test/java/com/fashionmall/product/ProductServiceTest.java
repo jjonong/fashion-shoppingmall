@@ -20,7 +20,7 @@ import com.fashionmall.product.dto.ProductSearch;
 import com.fashionmall.product.service.ProductService;
 
 /**
- * 상품 목록·상세: 테스트 DB의 기초 데이터(상품 14개, 모두 검수 승인·판매 중)로 확인하고 롤백.
+ * 상품 목록·상세: 테스트 DB의 기초 데이터(상품 66개, 모두 검수 승인·판매 중)로 확인하고 롤백.
  */
 @SpringBootTest
 @ActiveProfiles("test")
@@ -34,7 +34,9 @@ class ProductServiceTest {
 	JdbcTemplate jdbc;
 
 	private static ProductSearch search() {
-		return new ProductSearch();
+		ProductSearch s = new ProductSearch();
+		s.setSize(100); // 한 쪽에 모두
+		return s;
 	}
 
 	private List<String> codes(ProductSearch cond) {
@@ -44,9 +46,10 @@ class ProductServiceTest {
 	@Test
 	void 전체_목록은_신상품순() {
 		ProductListPage page = productService.list(search());
-		assertThat(page.getTotal()).isEqualTo(14);
-		assertThat(page.getItems()).hasSize(14);
-		assertThat(page.getItems().get(0).getProductCode()).isEqualTo("1000601"); // 판매 시작 2026-10-15
+		assertThat(page.getTotal()).isEqualTo(66);
+		assertThat(page.getItems()).hasSize(66);
+		assertThat(page.getItems().get(0).getProductCode()).isEqualTo("1000133"); // 롱 원피스, 판매 시작 2026-12-12
+		assertThat(page.getItems().get(65).getProductCode()).isEqualTo("1000123"); // 2026-09-01, 같은 시각이면 상품 코드 큰 순이라 1000124 다음
 		ProductCard coat = page.getItems().stream().filter(c -> c.getProductCode().equals("1000123")).findFirst().orElseThrow();
 		assertThat(coat.getBrandNameEn()).isNotBlank();
 		assertThat(coat.getDiscountRate()).isEqualTo(20); // 498,000 → 398,000
@@ -63,14 +66,14 @@ class ProductServiceTest {
 		c.setCategory("OUTER");
 		c.setColor(java.util.List.of("BLACK"));
 		var nav = productService.list(c).getCategoryNav();
-		assertThat(nav).extracting("label").containsExactly("전체", "의류", "신발", "가방");
+		assertThat(nav).extracting("label").containsExactly("전체", "의류", "신발", "가방", "잡화");
 		var clothing = nav.get(1);
 		assertThat(clothing.open()).isTrue();
 		assertThat(clothing.on()).isFalse();
 		var outer = clothing.children().stream().filter(n -> n.code().equals("OUTER")).findFirst().orElseThrow();
 		assertThat(outer.on()).isTrue();
 		assertThat(outer.open()).isTrue();
-		assertThat(outer.children()).extracting("code").containsExactlyInAnyOrder("COAT", "JACKET");
+		assertThat(outer.children()).extracting("code").containsExactly("COAT", "TRENCH_COAT", "JACKET", "JUMPER", "PADDING", "VEST"); // 정렬 순서
 		assertThat(outer.children().get(0).open()).isFalse(); // 3단계는 하위가 없어 펼칠 것 없음
 		assertThat(nav.get(2).open()).isFalse(); // 신발은 접혀 있지만 하위는 담겨 있음
 		assertThat(nav.get(2).children()).extracting("code").contains("SNEAKERS", "BOOTS");
@@ -82,14 +85,14 @@ class ProductServiceTest {
 	void 가격_슬라이더_양_끝은_가격을_뺀_조건의_최저_최고가를_만원_단위로() {
 		ProductSearch c = search();
 		var all = productService.list(c).getPriceBounds();
-		assertThat(all.min()).isEqualTo(70000L); // 79,000 내림
+		assertThat(all.min()).isEqualTo(30000L); // 티셔츠 35,000 내림
 		assertThat(all.max()).isEqualTo(400000L); // 398,000 올림
 
-		c.setCategory("OUTER"); // 코트 398,000 · 재킷 259,000
+		c.setCategory("OUTER"); // 베스트 149,000 ~ 코트 398,000
 		c.setPrice("300000-");
 		var page = productService.list(c);
 		assertThat(page.getTotal()).isEqualTo(1);
-		assertThat(page.getPriceBounds().min()).isEqualTo(250000L); // 가격 조건을 걸어도 범위는 그대로
+		assertThat(page.getPriceBounds().min()).isEqualTo(140000L); // 가격 조건을 걸어도 범위는 그대로
 		assertThat(page.getPriceBounds().max()).isEqualTo(400000L);
 		assertThat(page.getCond().isFiltered()).isTrue();
 
@@ -103,69 +106,71 @@ class ProductServiceTest {
 		ProductSearch c = search();
 		c.setCategory("CLOTHING");
 		ProductListPage page = productService.list(c);
-		assertThat(page.getTotal()).isEqualTo(7);
+		assertThat(page.getTotal()).isEqualTo(24);
 		assertThat(page.getTitle()).isEqualTo("의류");
 
 		c = search();
 		c.setCategory("OUTER");
-		assertThat(codes(c)).containsExactlyInAnyOrder("1000123", "1000125");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000123", "1000125", "1000127", "1000128", "1000404", "1000602");
 		assertThat(productService.list(c).getPath()).extracting("categoryCode").containsExactly("CLOTHING", "OUTER");
 
 		c = search();
 		c.setCategory("NOPE");
 		assertThat(productService.list(c).getCategoryNav().get(0).on()).isTrue(); // "전체"
 		c.setCategory("NOPE");
-		assertThat(productService.list(c).getTotal()).isEqualTo(14); // 없는 카테고리는 전체로
+		assertThat(productService.list(c).getTotal()).isEqualTo(66); // 없는 카테고리는 전체로
 	}
 
 	@Test
 	void 성별은_남녀공용을_양쪽에_보여준다() {
 		ProductSearch c = search();
 		c.setGender("MEN");
-		assertThat(codes(c)).containsExactlyInAnyOrder("1000502", "1000403", "1000202", "1000126", "1000201");
+		assertThat(productService.list(c).getTotal()).isEqualTo(31); // 남성 7 + 남녀공용 24
+		assertThat(codes(c)).contains("1000502", "1000403", "1000202", "1000126", "1000201", "1000404").doesNotContain("1000123");
 		c.setGender("WOMEN");
-		assertThat(productService.list(c).getTotal()).isEqualTo(12);
+		assertThat(productService.list(c).getTotal()).isEqualTo(58); // 여성 34 + 남녀공용 24
 	}
 
 	@Test
 	void 색상_소재_가격대_단독으로_거른다() {
 		ProductSearch c = search();
 		c.setColor(List.of("BLACK"));
-		assertThat(productService.list(c).getTotal()).isEqualTo(7);
+		assertThat(productService.list(c).getTotal()).isEqualTo(43);
 
 		c = search();
 		c.setMaterial(List.of("CASHMERE"));
-		assertThat(codes(c)).containsExactly("1000123");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000123", "1000130", "1000137"); // 코트·가디건·머플러
 
 		c = search();
 		c.setPrice("-100000");
-		assertThat(codes(c)).containsExactlyInAnyOrder("1000124", "1000126");
+		assertThat(productService.list(c).getTotal()).isEqualTo(21);
+		assertThat(codes(c)).contains("1000124", "1000126", "1000603").allMatch(x -> !x.equals("1000123"));
 		c.setPrice("239000-269000"); // 양 끝 포함
-		assertThat(codes(c)).containsExactlyInAnyOrder("1000501", "1000125", "1000502");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000501", "1000125", "1000502", "1000127", "1000504");
 		c.setPrice("269000-239000"); // 최소가 더 크면 바꿈
-		assertThat(codes(c)).containsExactlyInAnyOrder("1000501", "1000125", "1000502");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000501", "1000125", "1000502", "1000127", "1000504");
 		c.setPrice("300000-");
-		assertThat(codes(c)).containsExactly("1000123");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000123", "1000305", "1000503");
 		for (String wrong : new String[] { "abc", "1-2-3", "-", "" }) { // 틀린 형식은 버림
 			c.setPrice(wrong);
-			assertThat(productService.list(c).getTotal()).isEqualTo(14);
+			assertThat(productService.list(c).getTotal()).isEqualTo(66);
 		}
 
 		c = search();
 		c.setExclusive("Y");
-		assertThat(codes(c)).containsExactly("1000123");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000123", "1000132", "1000304", "1000307", "1000505", "1000603", "1000613");
 
 		c = search();
 		c.setColor(List.of("BLACK"));
 		c.setCategory("BAG");
-		assertThat(codes(c)).containsExactlyInAnyOrder("1000301", "1000302", "1000601");
+		assertThat(codes(c)).containsExactlyInAnyOrder("1000301", "1000302", "1000303", "1000304", "1000305", "1000306", "1000601", "1000604", "1000606");
 	}
 
 	@Test
 	void 정렬과_쪽_나누기() {
 		ProductSearch c = search();
 		c.setSort("low");
-		assertThat(codes(c).get(0)).isEqualTo("1000126");
+		assertThat(codes(c).get(0)).isEqualTo("1000603"); // 티셔츠 35,000
 		c.setSort("high");
 		assertThat(codes(c).get(0)).isEqualTo("1000123");
 		c.setSort("review");
@@ -176,13 +181,13 @@ class ProductServiceTest {
 		assertThat(productService.list(c).getCond().getSort()).isEqualTo("new");
 
 		c = search();
-		c.setSize(5);
-		c.setPage(3);
+		c.setSize(20);
+		c.setPage(4);
 		ProductListPage page = productService.list(c);
-		assertThat(page.getItems()).hasSize(4);
-		assertThat(page.getPageLinks()).hasSize(3);
+		assertThat(page.getItems()).hasSize(6); // 66 = 20 × 3 + 6
+		assertThat(page.getPageLinks()).hasSize(4);
 		c.setPage(99); // 마지막 쪽으로
-		assertThat(productService.list(c).getCond().getPage()).isEqualTo(3);
+		assertThat(productService.list(c).getCond().getPage()).isEqualTo(4);
 		c.setSize(100000);
 		assertThat(productService.list(c).getCond().getSize()).isEqualTo(100);
 	}
@@ -200,7 +205,7 @@ class ProductServiceTest {
 		// 브랜드 일시 중지: 목록에서 빠짐
 		jdbc.update("UPDATE brand SET status = 'PAUSED' WHERE brand_id = 'tread-lab'");
 
-		assertThat(codes(search())).doesNotContain("1000601", "1000302", "1000202", "1000201", "1000501", "1000502").hasSize(8);
+		assertThat(codes(search())).doesNotContain("1000601", "1000302", "1000202", "1000201", "1000501", "1000502", "1000510").hasSize(52); // 66 − 4 − 트레드 랩 10
 		assertThat(productService.detail("1000601", false, false, null)).isEmpty();
 		assertThat(productService.detail("1000302", false, false, null)).isEmpty();
 		assertThat(productService.detail("1000202", false, false, null)).isEmpty();

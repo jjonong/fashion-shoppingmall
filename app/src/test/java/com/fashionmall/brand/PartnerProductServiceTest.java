@@ -190,7 +190,7 @@ class PartnerProductServiceTest {
 		assertThatThrownBy(() -> service.edit(login("ms_admin"), "1000123")).isInstanceOf(PartnerException.NotFound.class);
 		assertThatThrownBy(() -> service.edit(login("ss_admin"), "1000123")).isInstanceOf(PartnerException.NotFound.class);
 		assertThat(service.products(login("ss_admin"), null, null, null, 1).products()).extracting(PartnerProductView.Row::productCode)
-				.containsExactlyInAnyOrder("1000401", "1000402", "1000403");
+				.hasSize(12).contains("1000401", "1000402", "1000403").allMatch(c -> c.startsWith("10004")); // 소라 스튜디오 상품만
 	}
 
 	@Test

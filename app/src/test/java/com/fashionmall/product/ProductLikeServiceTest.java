@@ -54,9 +54,12 @@ class ProductLikeServiceTest {
 	@Test
 	void 목록과_메인_카드에_내가_찜한_상품이_표시된다() {
 		// 기초 데이터: jiwoo01은 1000123·1000125를 찜함
-		var cards = productService.list(new com.fashionmall.product.dto.ProductSearch(), "jiwoo01").getItems();
+		var all = new com.fashionmall.product.dto.ProductSearch();
+		all.setSize(100);
+		var cards = productService.list(all, "jiwoo01").getItems();
 		assertThat(cards).filteredOn(c -> c.isLiked()).extracting(c -> c.getProductCode()).containsExactlyInAnyOrder("1000123", "1000125");
 		assertThat(productService.list(new com.fashionmall.product.dto.ProductSearch(), null).getItems()).noneMatch(c -> c.isLiked());
-		assertThat(productService.newArrivals(10, "jiwoo01")).filteredOn(c -> c.isLiked()).isNotEmpty();
+		likeService.setLike("jiwoo01", "1000309", true); // 최근 상품(레더 스트랩 시계)
+		assertThat(productService.newArrivals(10, "jiwoo01")).filteredOn(c -> c.isLiked()).extracting(c -> c.getProductCode()).containsExactly("1000309");
 	}
 }
