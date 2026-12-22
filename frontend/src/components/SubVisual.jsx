@@ -1,7 +1,7 @@
 // 서브비주얼: 목록형 화면(상품 목록·검색·브랜드 목록) 맨 위 사진. 헤더가 이 위에 투명하게 올라감 (Figma 시안 「전체 상품 · FASHION MALL-sub」)
 // tone: 사진 윗부분 밝기에 맞춘 헤더 글자색 (light = 흰 글자: 어두운 사진, dark = 검정 글자: 밝은 사진)
 // 헤더 메뉴 뒤(사진 위쪽 80px)에 어두운·밝은 부분이 섞이지 않는 사진만 (섞이면 메뉴 글자가 묻힘), fpY = 세로로 잘라 쓸 중심(0 위 ~ 1 아래)
-// 사진은 Unsplash(Unsplash License, 무채색 위주, 실제 브랜드 로고가 보이지 않는 사진), 오른쪽 아래에 작가 표기
+// 사진은 Unsplash(Unsplash License, 무채색 위주, 실제 브랜드 로고가 보이지 않는 사진), 작가는 꼬리말 사진 작가 목록에 (사진 위에는 쓰지 않음)
 const PHOTOS = {
   ALL: { id: '1529720317453-c8da503f2051', who: 'No Revisions', tone: 'dark' }, // 옷걸이에 걸린 검정 옷 (전체·NEW·카테고리)
   WOMEN: { id: '1611077675529-5b794e61db47', who: 'Dmitriy Frantsev', tone: 'dark', fpY: 0.15 }, // 흑백, 흰 셔츠 (얼굴이 헤더에 가리지 않게 위쪽을 잘라 씀)
@@ -32,7 +32,6 @@ export default function SubVisual({ photo }) {
     <div className={'sv sv-' + photo.tone}>
       <img src={src(photo, 1920, 680)} srcSet={`${src(photo, 1280, 453)} 1280w, ${src(photo, 1920, 680)} 1920w, ${src(photo, 2880, 1020)} 2880w`}
         sizes="100vw" alt="" />
-      <small className="sv-credit">Photo: {photo.who} · <a href="https://unsplash.com/?utm_source=hmall&utm_medium=referral" target="_blank" rel="noreferrer">Unsplash</a></small>
     </div>
   )
 }
