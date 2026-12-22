@@ -79,11 +79,15 @@ class RecoveryApiTest {
 
 	@Test
 	void 재설정_링크() throws Exception {
+		// 틀려도 같은 문장 (회원인지 알 수 없게), 연습용 링크만 없음
+		String same = "입력한 아이디와 가입 이메일이 맞으면 비밀번호 재설정 링크를 메일로 보냈습니다.";
 		mvc.perform(post("/api/password/reset/request").contentType(MediaType.APPLICATION_JSON).content(json("memberId", "jiwoo01", "email", "nope@example.com")))
-				.andExpect(status().isBadRequest());
+				.andExpect(status().isOk()).andExpect(jsonPath("$.message").value(same)).andExpect(jsonPath("$.demoLink").doesNotExist());
+		mvc.perform(post("/api/password/reset/request").contentType(MediaType.APPLICATION_JSON).content(json("memberId", "nobody99", "email", "nope@example.com")))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.message").value(same));
 		String res = mvc.perform(post("/api/password/reset/request").contentType(MediaType.APPLICATION_JSON)
 				.content(json("memberId", "jiwoo01", "email", "jiwoo01@example.com")))
-				.andExpect(status().isOk()).andExpect(jsonPath("$.demoLink", startsWith("/password/reset?token=")))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.message").value(same)).andExpect(jsonPath("$.demoLink", startsWith("/password/reset?token=")))
 				.andReturn().getResponse().getContentAsString();
 		JsonNode n = JsonMapper.builder().build().readTree(res);
 		String token = n.get("demoLink").asString().substring("/password/reset?token=".length());

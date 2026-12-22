@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fashionmall.common.security.RateLimiter;
 import com.fashionmall.common.web.ApiError;
 import com.fashionmall.member.dto.VerifiedIdentity;
 import com.fashionmall.member.service.MemberInfoException;
@@ -32,10 +33,12 @@ public class RecoveryApiController {
 
 	private final MemberRecoveryService recoveryService;
 	private final java.time.Clock clock;
+	private final RateLimiter rateLimiter;
 
-	public RecoveryApiController(MemberRecoveryService recoveryService, java.time.Clock clock) {
+	public RecoveryApiController(MemberRecoveryService recoveryService, java.time.Clock clock, RateLimiter rateLimiter) {
 		this.recoveryService = recoveryService;
 		this.clock = clock;
+		this.rateLimiter = rateLimiter;
 	}
 
 	private LocalDateTime now() {
@@ -97,18 +100,24 @@ public class RecoveryApiController {
 	public record ResetRequestBody(String memberId, String email) {
 	}
 
-	/** @param demoLink 연습용: 메일 대신 화면에 보여 주는 재설정 링크 */
-	public record ResetRequested(String email, LocalDateTime expiresAt, String demoLink) {
+	/**
+	 * 아이디·이메일이 맞든 틀리든 같은 문장 (회원인지 알 수 없게).
+	 * @param demoLink 연습용: 메일 서버가 없어 맞았을 때만 화면에 보여 주는 재설정 링크(실서비스에서는 메일로만, 응답에 넣지 않음)
+	 */
+	public record ResetRequested(String message, int validMinutes, String demoLink) {
 	}
 
 	@PostMapping("/api/password/reset/request")
 	public ResponseEntity<?> requestReset(@RequestBody ResetRequestBody body) {
-		try {
-			MemberRecoveryService.ResetLink link = recoveryService.requestReset(body.memberId(), body.email());
-			return ResponseEntity.ok(new ResetRequested(maskEmail(link.email()), link.expiresAt(), "/password/reset?token=" + link.token()));
-		} catch (MemberInfoException e) {
-			return bad(e.getMessage());
+		// 한 아이디에 메일을 퍼붓지 못하게 아이디별로도 제한 (IP 제한은 RateLimitFilter)
+		String id = JoinApiController.s(body.memberId()).toLowerCase();
+		long wait = id.isEmpty() ? 0 : rateLimiter.acquire("reset-member", id);
+		if (wait > 0) {
+			return ResponseEntity.status(429).header("Retry-After", String.valueOf(wait)).body(ApiError.of(RateLimiter.message(wait)));
 		}
+		MemberRecoveryService.ResetLink link = recoveryService.requestReset(body.memberId(), body.email());
+		return ResponseEntity.ok(new ResetRequested("입력한 아이디와 가입 이메일이 맞으면 비밀번호 재설정 링크를 메일로 보냈습니다.",
+				MemberRecoveryService.RESET_MINUTES, link == null ? null : "/password/reset?token=" + link.token()));
 	}
 
 	@GetMapping("/api/password/reset")
@@ -137,16 +146,6 @@ public class RecoveryApiController {
 		}
 	}
 
-	/** ab****@gmail.com: 앞 2글자만 */
-	static String maskEmail(String email) {
-		int at = email.indexOf('@');
-		if (at <= 0) {
-			return email;
-		}
-		String local = email.substring(0, at);
-		String keep = local.length() <= 2 ? local.substring(0, 1) : local.substring(0, 2);
-		return keep + "*".repeat(Math.max(2, local.length() - keep.length())) + email.substring(at);
-	}
 
 	private static ResponseEntity<ApiError> bad(String message) {
 		return ResponseEntity.badRequest().body(ApiError.of(message));

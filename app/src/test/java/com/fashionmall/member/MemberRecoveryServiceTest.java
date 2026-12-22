@@ -65,8 +65,10 @@ class MemberRecoveryServiceTest {
 
 	@Test
 	void 이메일이_맞아야_재설정_링크() {
-		assertThatThrownBy(() -> recoveryService.requestReset(ME, "other@example.com")).hasMessage("아이디와 가입 이메일이 맞지 않습니다.");
-		assertThatThrownBy(() -> recoveryService.requestReset("nobody99", ME + "@example.com")).hasMessage("아이디와 가입 이메일이 맞지 않습니다.");
+		// 틀리면 예외가 아니라 null (화면 응답을 같게 하려고), 토큰도 만들지 않음
+		assertThat(recoveryService.requestReset(ME, "other@example.com")).isNull();
+		assertThat(recoveryService.requestReset("nobody99", ME + "@example.com")).isNull();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM member_token WHERE member_id = ?", Integer.class, ME)).isZero();
 		var link = recoveryService.requestReset(" " + ME.toUpperCase() + " ", (ME + "@EXAMPLE.com"));
 		assertThat(link.token()).hasSizeGreaterThan(40);
 		// DB에는 원문이 아니라 SHA-256만

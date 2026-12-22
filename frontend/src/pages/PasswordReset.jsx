@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { useTitle } from '../AppContext.jsx'
 import { passwordProblem } from '../rules.js'
@@ -11,7 +11,14 @@ import { passwordProblem } from '../rules.js'
  */
 export default function PasswordReset() {
   const [params] = useSearchParams()
-  const token = params.get('token')
+  const location = useLocation()
+  const navigate = useNavigate()
+  // 메일 링크의 토큰은 주소창에서 바로 지우고 방문 기록 상태로만 둠 (새로 고침해도 그대로, 주소 공유·Referer·방문 기록으로 새지 않게)
+  const urlToken = params.get('token')
+  const token = urlToken ?? location.state?.token
+  useEffect(() => {
+    if (urlToken) navigate('/password/reset', { replace: true, state: { token: urlToken } })
+  }, [urlToken, navigate])
   useTitle('비밀번호 재설정')
   return (
     <div className="wrap auth"><h1 className="pt c">비밀번호 재설정</h1>
@@ -42,12 +49,15 @@ function RequestLink() {
   if (sent) {
     return (
       <div className="find-ok">
-        <p><b>{sent.email}</b>로 비밀번호 재설정 링크를 보냈습니다. {sent.expiresAt.replace('T', ' ').slice(11, 16)}까지(30분) 쓸 수 있습니다.</p>
-        <div className="demo-mail">
-          <p className="demo-note"><b>연습용 메일함</b> · 메일 서버가 없어서 보낸 메일을 여기에 보여 줍니다.</p>
-          <p>H MALL 비밀번호 재설정 안내<br />아래 링크에서 새 비밀번호를 정해 주세요. 요청하지 않았다면 이 메일을 무시하세요.</p>
-          <Link className="btn blk full" to={sent.demoLink}>비밀번호 재설정하기</Link>
-        </div>
+        <p>{sent.message} 링크는 {sent.validMinutes}분 동안 쓸 수 있습니다.</p>
+        <p className="sub">메일이 오지 않으면 아이디와 가입 이메일을 다시 확인해 주세요. 회원 정보 보호를 위해 맞는지 여부는 알려 드리지 않습니다.</p>
+        {sent.demoLink && (
+          <div className="demo-mail">
+            <p className="demo-note"><b>연습용 메일함</b> · 메일 서버가 없어서 보낸 메일을 여기에 보여 줍니다. 실서비스에서는 메일로만 보내고 화면에는 나오지 않습니다.</p>
+            <p>H MALL 비밀번호 재설정 안내<br />아래 링크에서 새 비밀번호를 정해 주세요. 요청하지 않았다면 이 메일을 무시하세요.</p>
+            <Link className="btn blk full" to={sent.demoLink}>비밀번호 재설정하기</Link>
+          </div>
+        )}
         <button type="button" className="btn full" onClick={() => setSent(null)}>다시 요청</button>
       </div>
     )
