@@ -38,6 +38,13 @@ public interface CancelMapper {
 	int closeRequest(@Param("orderNo") String orderNo, @Param("requestNo") int requestNo, @Param("status") String status,
 			@Param("now") LocalDateTime now, @Param("actor") String actor);
 
+	/** 취소 신청에 담은 줄 (주문 상세 번호·수량) */
+	List<CancelRows.RequestPick> findRequestItems(@Param("orderNo") String orderNo, @Param("requestNo") int requestNo);
+
+	/** 신청 상태일 때만 거부로 (바뀐 행 수) */
+	int rejectRequest(@Param("orderNo") String orderNo, @Param("requestNo") int requestNo, @Param("reason") String reason,
+			@Param("now") LocalDateTime now, @Param("actor") String actor);
+
 	void insertCancelItem(@Param("orderNo") String orderNo, @Param("paymentNo") int paymentNo, @Param("itemNo") int itemNo,
 			@Param("quantity") int quantity, @Param("cancelAmount") long cancelAmount, @Param("pointRefund") long pointRefund,
 			@Param("shippingRefund") long shippingRefund, @Param("shippingDeduct") long shippingDeduct, @Param("couponDeduct") long couponDeduct,

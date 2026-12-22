@@ -1,0 +1,65 @@
+/* 브랜드 관리자 센터 (/partner/...): 시안 style.css의 p-top·p-nav·p-main·kpi를 쓰고, 쇼핑몰 화면에서 추가로 필요한 것만 */
+.pt-app{background:#f7f7f7;min-height:100vh}
+.pt-app .p-top{position:sticky;top:0;z-index:20}
+.p-top .logo{display:flex;align-items:center;gap:8px}
+.p-top .logo img{height:22px;width:auto;display:block}
+.p-top .logo span,.p-login-h span{font-weight:400;font-size:12px;letter-spacing:.12em;color:#666}
+.p-brand{border:1px solid #ccc;padding:6px 8px;font-size:13px;background:#fff;font-family:inherit}
+.p-top .lnk{font-size:13px}
+.p-main{min-width:0}
+.pt-app .two-col>*{min-width:0}
+.pt-app button.lnk{background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:#888;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pt-app button.lnk:disabled{color:#aaa;cursor:default}
+.kpi.hot{border-color:var(--point)}
+.kpi.hot b{color:var(--point-ink)}
+.p-count{margin:0 0 8px}
+.p-search{display:flex;gap:4px;align-items:center}
+.p-search .btn.sm,.p-inv .btn.sm,.p-acts .btn.sm,.p-reject .btn.sm{margin-top:0}
+.p-orders td,.p-tb td{vertical-align:top}
+.p-bn{display:block;font-size:12px;letter-spacing:.02em;margin-bottom:2px}
+.p-item{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;padding:2px 0}
+.p-item .st{margin-left:auto}
+.p-ship{padding:8px 0;font-size:13px}
+.p-ship+.p-ship{border-top:1px solid #eee}
+.p-inv,.p-acts{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.p-inv select{border:1px solid #ccc;padding:6px 8px;font-size:12px;background:#fff;font-family:inherit}
+.p-inv .in.sm{margin:0}
+.p-warn{color:#c00;font-size:12px;margin:4px 0}
+.p-recv{background:#f6f6f6;padding:8px 10px;font-size:12px;margin-top:6px;line-height:1.6}
+.p-reject{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:260px}
+.p-reject .in{margin:0}
+.pager button{min-width:36px;padding:8px;text-align:center;border:1px solid #ddd;font-size:13px;background:#fff;cursor:pointer;font-family:inherit}
+.pager button.on{background:#111;color:#fff;border-color:#111}
+.pt-app .pager{margin-top:24px}
+/* 로그인 */
+.p-login{display:flex;align-items:center;justify-content:center;padding:40px 20px}
+.p-login-box{background:#fff;border:1px solid #e5e5e5;width:440px;max-width:100%;padding:40px}
+.p-login-h{display:flex;align-items:center;gap:8px}
+.p-login-h img{height:28px;width:auto}
+.p-login-box h1{font-size:22px;font-weight:800;margin:20px 0 4px}
+.p-login-box form{margin-top:20px}
+.p-login-box .demo-note{display:block;margin-top:12px;font-size:12px;line-height:1.6;background:#f6f6f6;padding:10px 12px}
+.p-login-step{font-size:13px;margin-bottom:8px;line-height:1.6}
+.p-login-f{margin-top:24px;font-size:13px;text-align:center}
+
+@media (max-width:1280px){
+  .p-main{padding:24px}
+}
+@media (max-width:1024px){
+  .pt-app .p-top{height:auto;flex-wrap:wrap;gap:8px 16px;padding:10px 16px}
+  .p-who{order:5;width:100%;margin-left:0;font-size:12px}
+  .p-wrap{flex-direction:column;min-height:0}
+  .p-nav{display:flex}
+  .p-nav{width:auto;flex-direction:row;overflow-x:auto;padding:0;border-right:0;border-bottom:1px solid #ddd}
+  .p-nav a{white-space:nowrap;padding:12px 16px}
+  .p-nav-f{display:none}
+  .p-main{padding:20px 16px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .pt-app .two-col.eq{grid-template-columns:1fr;gap:0}
+  .p-orders th,.p-orders td,.p-tb th,.p-tb td{white-space:normal}
+  .p-orders{min-width:860px}
+}
+@media (max-width:768px){
+  .p-login-box{padding:28px 20px}
+  .kpi b{font-size:20px}
+}

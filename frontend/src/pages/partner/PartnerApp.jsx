@@ -1,0 +1,118 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { api } from '../../api.js'
+import logo from '../../assets/logo.svg'
+import PartnerLogin from './PartnerLogin.jsx'
+import PartnerDashboard from './PartnerDashboard.jsx'
+import PartnerOrders from './PartnerOrders.jsx'
+import PartnerCancels from './PartnerCancels.jsx'
+
+/** 브랜드 관리자 센터 공용 값: 로그인한 관리자, 고른 브랜드(빈 값 = 전체) */
+const PartnerContext = createContext(null)
+export const usePartner = () => useContext(PartnerContext)
+
+const MENU = [
+  ['/partner', '대시보드', true],
+  ['/partner/products', '상품 관리'],
+  ['/partner/products/new', '상품 등록'],
+  ['/partner/orders', '주문 · 출고'],
+  ['/partner/cancels', '취소 · 반품 · 교환'],
+  ['/partner/reviews', '리뷰 관리'],
+  ['/partner/settlement', '정산'],
+]
+
+/** 고객 화면과 따로 그리는 브랜드 관리자 센터 (/partner/...): 쇼핑몰 머리말·꼬리말 없이 왼쪽 메뉴 */
+export default function PartnerApp() {
+  const [user, setUser] = useState(undefined) // undefined = 확인 중, null = 로그인 전
+  const [brand, setBrand] = useState('')
+  const location = useLocation()
+
+  useEffect(() => {
+    api('/partner/me').then((d) => setUser(d.user ?? null)).catch(() => setUser(null))
+  }, [])
+
+  useEffect(() => { document.title = '브랜드 관리자 센터 · H MALL' }, [location.pathname])
+
+  if (user === undefined) return <div className="pt-app" />
+  const ctx = { user, setUser, brand, setBrand }
+
+  if (location.pathname === '/partner/login') {
+    return <PartnerContext.Provider value={ctx}><PartnerLogin /></PartnerContext.Provider>
+  }
+  if (!user) {
+    return <Navigate to={'/partner/login?redirect=' + encodeURIComponent(location.pathname + location.search)} replace />
+  }
+  return (
+    <PartnerContext.Provider value={ctx}>
+      <PartnerLayout>
+        <Routes>
+          <Route index element={<PartnerDashboard />} />
+          <Route path="orders" element={<PartnerOrders />} />
+          <Route path="cancels" element={<PartnerCancels />} />
+          <Route path="*" element={<PartnerSoon />} />
+        </Routes>
+      </PartnerLayout>
+    </PartnerContext.Provider>
+  )
+}
+
+function PartnerLayout({ children }) {
+  const { user, setUser, brand, setBrand } = usePartner()
+  const navigate = useNavigate()
+  const logout = async () => {
+    await api('/partner/logout', { method: 'POST' }).catch(() => {})
+    setUser(null)
+    navigate('/partner/login', { replace: true })
+  }
+  return (
+    <div className="pt-app">
+      <div className="p-top">
+        <Link className="logo" to="/partner"><img src={logo} alt="H MALL" /><span>PARTNER</span></Link>
+        <select className="p-brand" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="브랜드 고르기">
+          <option value="">{user.brands.length > 1 ? '전체 브랜드' : '맡은 브랜드'}</option>
+          {user.brands.map((b) => <option key={b.brandId} value={b.brandId}>{b.brandNameEn}</option>)}
+        </select>
+        <span className="p-who">{user.sellerName} · <b>{user.name}</b> ({user.roleType === 'MASTER' ? '대표 관리자' : '담당자'} · B:{user.brandUserId})</span>
+        <a className="lnk" href="/" target="_blank" rel="noreferrer">쇼핑몰 보기</a>
+        <button type="button" className="lnk p-out" onClick={logout}>로그아웃</button>
+      </div>
+      <div className="p-wrap">
+        <nav className="p-nav">
+          {MENU.map(([to, label, end]) => <NavLink key={to} to={to} end={end || to === '/partner/products'} className={({ isActive }) => (isActive ? 'on' : '')}>{label}</NavLink>)}
+          <div className="p-nav-f">고객 정보를 열면 접속 기록이 남습니다(2년 보관)</div>
+        </nav>
+        <main className="p-main">{children}</main>
+      </div>
+    </div>
+  )
+}
+
+/** 다음 단계에서 만들 메뉴 */
+function PartnerSoon() {
+  const { pathname } = useLocation()
+  const label = MENU.find(([to]) => to === pathname)?.[1] ?? '이 메뉴'
+  return (
+    <>
+      <h1 className="pt">{label}</h1>
+      <section className="box">
+        <p>{label}는 다음 단계에서 만듭니다. 지금은 대시보드 · 주문·출고 · 취소 신청을 쓸 수 있습니다.</p>
+        <p className="sub">화면 구성은 <a className="lnk" href="https://jjonong.github.io/fashion-shoppingmall/mockup/partner-index.html" target="_blank" rel="noreferrer">화면 시안</a>에서 볼 수 있습니다.</p>
+      </section>
+    </>
+  )
+}
+
+/** 고른 브랜드를 붙인 조회 주소 */
+export function useBrandQuery() {
+  const { brand } = usePartner()
+  return useCallback((path, params = {}) => {
+    const q = new URLSearchParams()
+    if (brand) q.set('brand', brand)
+    Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') q.set(k, v) })
+    const s = q.toString()
+    return path + (s ? '?' + s : '')
+  }, [brand])
+}
+
+/** 2026-12-22T15:30:00 → 12-22 15:30 */
+export const dt = (s) => (s ? s.slice(5, 16).replace('T', ' ') : '')

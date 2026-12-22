@@ -29,6 +29,7 @@ import PasswordReset from './pages/PasswordReset.jsx'
 import BrandHome from './pages/BrandHome.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import NotFound from './pages/NotFound.jsx'
+import PartnerApp from './pages/partner/PartnerApp.jsx'
 
 /** 다른 화면으로 가면 맨 위로 (같은 화면에서 거르기만 바꿀 때는 그대로) */
 function ScrollToTop() {
@@ -45,6 +46,16 @@ function TopVisual() {
 }
 
 export default function App() {
+  const { pathname } = useLocation()
+  // 브랜드 관리자 센터는 쇼핑몰 머리말·꼬리말 없이 따로
+  if (pathname === '/partner' || pathname.startsWith('/partner/')) {
+    return (
+      <>
+        <ScrollToTop />
+        <Routes><Route path="/partner/*" element={<PartnerApp />} /></Routes>
+      </>
+    )
+  }
   return (
     <>
       <ScrollToTop />
@@ -82,7 +93,7 @@ export default function App() {
           <Route path="/claim/success" element={<ClaimPaySuccess />} />
           <Route path="/claim/fail" element={<ClaimPayFail />} />
           {/* 아직 만들지 않은 화면: 안내 + 화면 시안 링크 */}
-          {['/mypage/*', '/partner', '/partner/*'].map((p) => (
+          {['/mypage/*'].map((p) => (
             <Route key={p} path={p} element={<ComingSoon />} />
           ))}
           <Route path="*" element={<NotFound />} />

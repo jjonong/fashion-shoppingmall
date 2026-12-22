@@ -1,0 +1,113 @@
+package com.fashionmall.brand;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** 브랜드 관리자 센터 API: 비밀번호 → 인증번호 로그인, 세션 확인, 주문 목록·송장 입력 (기초 데이터 비밀번호 partner1234!) */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class PartnerApiTest {
+
+	@Autowired
+	MockMvc mvc;
+	@Autowired
+	JdbcTemplate jdbc;
+
+	private static final String GUEST_ORDER = "20261128000001"; // 모노웍스 레더 스니커즈, 상품 준비중 + 출고 준비 출고 1
+
+	private static String json(String... kv) {
+		StringBuilder sb = new StringBuilder("{");
+		for (int i = 0; i < kv.length; i += 2) {
+			sb.append(i == 0 ? "" : ",").append('"').append(kv[i]).append("\":\"").append(kv[i + 1]).append('"');
+		}
+		return sb.append('}').toString();
+	}
+
+	private MockHttpSession login(String id) throws Exception {
+		MockHttpSession s = new MockHttpSession();
+		String body = mvc.perform(post("/api/partner/login").session(s).contentType(MediaType.APPLICATION_JSON)
+				.content(json("brandUserId", id, "password", "partner1234!"))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.codeRequired").value(true)).andReturn().getResponse().getContentAsString();
+		String code = JsonMapper.builder().build().readTree(body).get("demoCode").asString();
+		mvc.perform(post("/api/partner/login/verify").session(s).contentType(MediaType.APPLICATION_JSON).content(json("code", code)))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.user.brandUserId").value(id));
+		return s;
+	}
+
+	@Test
+	void 로그인하지_않으면_401_고객_로그인과_따로() throws Exception {
+		mvc.perform(get("/api/partner/dashboard")).andExpect(status().isUnauthorized())
+				.andExpect(jsonPath("$.message").value("브랜드 관리자로 로그인해 주세요."));
+		mvc.perform(get("/api/partner/me")).andExpect(status().isOk()).andExpect(jsonPath("$.user").doesNotExist())
+				.andExpect(header().string("Cache-Control", "no-store"));
+		mvc.perform(post("/api/partner/login").contentType(MediaType.APPLICATION_JSON).content(json("brandUserId", "ms_admin", "password", "nope")))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 맞지 않습니다."));
+	}
+
+	@Test
+	void 인증번호를_다섯_번_틀리면_처음부터() throws Exception {
+		MockHttpSession s = new MockHttpSession();
+		mvc.perform(post("/api/partner/login").session(s).contentType(MediaType.APPLICATION_JSON)
+				.content(json("brandUserId", "hb_admin", "password", "partner1234!"))).andExpect(status().isOk());
+		for (int i = 1; i <= 4; i++) {
+			mvc.perform(post("/api/partner/login/verify").session(s).contentType(MediaType.APPLICATION_JSON).content(json("code", "x")))
+					.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("인증번호가 맞지 않습니다. (" + i + "/5)"));
+		}
+		mvc.perform(post("/api/partner/login/verify").session(s).contentType(MediaType.APPLICATION_JSON).content(json("code", "x")))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("인증번호를 5번 틀렸습니다. 처음부터 다시 로그인해 주세요."));
+		mvc.perform(post("/api/partner/login/verify").session(s).contentType(MediaType.APPLICATION_JSON).content(json("code", "x")))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("아이디·비밀번호부터 다시 입력해 주세요."));
+		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void 주문_목록과_송장_입력() throws Exception {
+		MockHttpSession s = login("ms_admin");
+		mvc.perform(get("/api/partner/me").session(s)).andExpect(jsonPath("$.user.brands.length()").value(2));
+		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isOk()).andExpect(jsonPath("$.counts.ready").isNumber());
+		String body = mvc.perform(get("/api/partner/orders?status=READY&q=" + GUEST_ORDER).session(s)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.rows[0].orderNo").value(GUEST_ORDER)).andExpect(jsonPath("$.rows[0].member").value(false))
+				.andExpect(jsonPath("$.carriers.length()").value(5)).andReturn().getResponse().getContentAsString();
+		JsonNode ship = JsonMapper.builder().build().readTree(body).get("rows").get(0).get("shipments").get(0);
+		int shipmentNo = ship.get("shipmentNo").asInt();
+		assertThat(ship.get("status").asString()).isEqualTo("READY");
+
+		mvc.perform(post("/api/partner/shipments/" + GUEST_ORDER + "/" + shipmentNo + "/invoice").session(s)
+				.contentType(MediaType.APPLICATION_JSON).content(json("carrierCode", "LOTTE", "invoiceNo", "abc")))
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("송장 번호는 숫자 8~20자리로 적어 주세요."));
+		mvc.perform(post("/api/partner/shipments/" + GUEST_ORDER + "/" + shipmentNo + "/invoice").session(s)
+				.contentType(MediaType.APPLICATION_JSON).content(json("carrierCode", "LOTTE", "invoiceNo", "409900001111")))
+				.andExpect(status().isNoContent());
+		assertThat(jdbc.queryForObject("SELECT status FROM delivery_shipment WHERE order_no = ? AND shipment_no = ?", String.class, GUEST_ORDER,
+				shipmentNo)).isEqualTo("INVOICED");
+
+		// 다른 입점사 관리자는 이 출고가 없는 것과 같음
+		MockHttpSession other = login("an_admin");
+		mvc.perform(post("/api/partner/shipments/" + GUEST_ORDER + "/" + shipmentNo + "/demo-pickup").session(other))
+				.andExpect(status().isNotFound());
+		mvc.perform(post("/api/partner/orders/" + GUEST_ORDER + "/receiver").session(other)).andExpect(status().isNotFound());
+
+		mvc.perform(post("/api/partner/logout").session(s)).andExpect(status().isNoContent());
+		mvc.perform(get("/api/partner/orders").session(s)).andExpect(status().isUnauthorized());
+	}
+}
