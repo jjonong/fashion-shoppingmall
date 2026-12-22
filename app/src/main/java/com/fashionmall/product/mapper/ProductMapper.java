@@ -51,6 +51,8 @@ public interface ProductMapper {
 	/** 조건에 맞는 상품의 최저·최고 판매가 (가격 슬라이더 양 끝) */
 	PriceBounds priceBounds(@Param("c") ProductSearch cond, @Param("now") LocalDateTime now);
 
+	List<com.fashionmall.product.dto.CategoryCount> categoryCounts(@Param("c") ProductSearch cond, @Param("now") LocalDateTime now);
+
 	List<ProductCard> searchProducts(@Param("c") ProductSearch cond, @Param("now") LocalDateTime now);
 
 	// ---- 상품 상세

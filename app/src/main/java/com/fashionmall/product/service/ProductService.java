@@ -107,6 +107,20 @@ public class ProductService {
 	// ---------------------------------------------------------------- 상품 카드
 
 	/** 목록 이미지: 기초 데이터의 주소가 가짜라 상품 코드별 예시 사진으로 */
+	/** 조건에 맞는 상품 카드만 (쪽 나누기·거르기 화면 값 없이, 브랜드 목록 미리 보기 등) */
+	public List<ProductCard> cards(ProductSearch cond, String memberId) {
+		return withLiked(withPhotos(productMapper.searchProducts(cond, LocalDateTime.now(clock))), memberId);
+	}
+
+	public int count(ProductSearch cond) {
+		return productMapper.countProducts(cond, LocalDateTime.now(clock));
+	}
+
+	/** 조건에 맞는 상품의 말단 카테고리별 수 */
+	public List<com.fashionmall.product.dto.CategoryCount> categoryCounts(ProductSearch cond) {
+		return productMapper.categoryCounts(cond, LocalDateTime.now(clock));
+	}
+
 	private List<ProductCard> withPhotos(List<ProductCard> cards) {
 		for (ProductCard c : cards) {
 			c.setImageUrl(photos.product(c.getProductCode(), 0, 600, 800));
@@ -223,7 +237,7 @@ public class ProductService {
 
 	/** @param keepFilters 색상·가격·소재 거르기도 유지 */
 	private static String url(ProductSearch c, String name, String value, boolean keepFilters) {
-		UriComponentsBuilder b = UriComponentsBuilder.fromPath(c.getQ() != null ? "/search" : "/products");
+		UriComponentsBuilder b = UriComponentsBuilder.fromPath(c.getQ() != null ? "/search" : c.getBrand() != null ? "/brands/" + c.getBrand() : "/products");
 		Map<String, Object> single = new LinkedHashMap<>();
 		single.put("q", c.getQ());
 		single.put("category", c.getCategory());

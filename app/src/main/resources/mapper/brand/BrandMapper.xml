@@ -14,6 +14,17 @@
     SELECT * FROM brand_shipping_policy WHERE brand_id = #{brandId}
   </select>
 
+  <!-- 브랜드 목록: 운영 중인 브랜드만, 영문명 순 (유형을 고르면 그 유형만) -->
+  <select id="findActiveBrands" resultType="Brand">
+    SELECT * FROM brand WHERE status = 'ACTIVE'
+    <if test="type != null">AND brand_type = #{type}</if>
+     ORDER BY brand_name_en
+  </select>
+
+  <select id="findLikedBrandIds" resultType="string">
+    SELECT brand_id FROM brand_like WHERE member_id = #{memberId}
+  </select>
+
   <!-- ================================================================ 브랜드 찜 (찜 수는 브랜드 행 캐시: 수정일시·수정자는 그대로) -->
 
   <insert id="insertLike">
