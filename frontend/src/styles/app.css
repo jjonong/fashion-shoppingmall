@@ -441,3 +441,18 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .b-tx p{margin:0 0 4px;font-size:14px;color:#333}
 .b-ship{font-size:13px!important;color:#888!important;margin-top:6px!important}
 .b-cats{display:flex;gap:16px;flex-wrap:wrap}
+
+/* 로그인 탭 · 아이디 찾기 · 비밀번호 재설정 */
+.auth-tabs .at.on{border-bottom:2px solid #111;color:#111}
+.auth-tabs a.at{text-decoration:none}
+.auth .fe{margin:-4px 0 10px;font-size:12px}
+.find-ok{display:grid;gap:12px}
+.find-ok p{margin:0;font-size:14px;line-height:1.6}
+.find-id{border:1px solid #111;padding:20px;display:flex;justify-content:space-between;align-items:baseline}
+.find-id b{font-size:22px;letter-spacing:.02em}
+.find-id small{color:#888}
+.demo-mail{border:1px dashed #bbb;padding:16px;display:grid;gap:12px}
+.demo-mail .demo-note{margin:0}
+.auth .idt-in .fl{display:block;margin-bottom:12px;font-size:13px;font-weight:700}
+.auth .idt-in .fl > .in{margin-top:4px}
+.guest-order{padding-top:20px}

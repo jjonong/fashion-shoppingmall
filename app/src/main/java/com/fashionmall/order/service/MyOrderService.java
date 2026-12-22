@@ -178,6 +178,21 @@ public class MyOrderService {
 		if (o == null || memberId == null || !memberId.equals(o.getMemberId())) {
 			throw new OrderNotFoundException();
 		}
+		return build(o, summary(memberId));
+	}
+
+	/** 비회원 주문 상세 (주문 번호 + 주문 비밀번호 확인은 GuestOrderService, 회원 주문이면 404) */
+	@Transactional(readOnly = true)
+	public MyOrderView.Detail guestDetail(String orderNo) {
+		Orders o = orderMapper.findOrder(orderNo);
+		if (o == null || o.getMemberId() != null) {
+			throw new OrderNotFoundException();
+		}
+		return build(o, null);
+	}
+
+	private MyOrderView.Detail build(Orders o, MyOrderView.Summary summary) {
+		String orderNo = o.getOrderNo();
 		List<MyItemRow> rows = myMapper.findItems(List.of(orderNo));
 		Map<Integer, String> names = new HashMap<>();
 		rows.forEach(r -> names.put(r.getItemNo(), r.getProductName()));
@@ -271,7 +286,7 @@ public class MyOrderService {
 		MyOrderView.Delivery delivery = d == null ? null
 				: new MyOrderView.Delivery(d.getRecipientName(), OrderSheetService.maskPhone(decryptOrNull(d.getRecipientPhoneEnc())),
 						d.getZipcode(), d.getAddress1(), d.getAddress2(), d.getDeliveryRequest());
-		return new MyOrderView.Detail(summary(memberId), orderNo, o.getCreatedAt(), o.getStatus(), orderStatusText(o),
+		return new MyOrderView.Detail(summary, orderNo, o.getCreatedAt(), o.getStatus(), orderStatusText(o),
 				new ArrayList<>(groups.values()), o.getProductAmount(), o.getDiscountAmount(), o.getPointAmount(), o.getShippingFee(),
 				o.getPayAmount(), earn, ledger, remain, cancels, delivery, vaccount);
 	}

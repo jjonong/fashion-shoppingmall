@@ -9,7 +9,14 @@ import MyOrderRow, { confirmPurchase } from '../components/MyOrderRow.jsx'
 const at = (s) => (s ? s.replace('T', ' ').slice(0, 16) : '')
 const short = (s) => (s ? s.replace('T', ' ').slice(5, 16) : '')
 
-export default function MyOrder() {
+/** 비회원 주문 조회 화면 틀 (마이페이지 메뉴 없이) */
+function GuestWrap({ children }) {
+  return <div className="wrap guest-order"><p className="sub"><Link className="lnk" to="/login?tab=guest">비회원 주문 조회</Link> › 주문 상세</p>{children}</div>
+}
+
+/** @param guest 비회원 주문 조회 (주문 번호 + 비밀번호로 연 주문, 보기만) */
+export default function MyOrder({ guest = false }) {
+  const Wrap = guest ? GuestWrap : MyLayout
   const { orderNo } = useParams()
   const { member, setCredits } = useApp()
   const navigate = useNavigate()
@@ -20,8 +27,12 @@ export default function MyOrder() {
   const [sel, setSel] = useState([]) // 취소할 상품으로 고른 주문 상세 번호
   useTitle('주문 상세')
 
-  const load = () => api('/my/orders/' + orderNo).then((r) => { setV(r.data); setCredits(r.photoCredits) })
+  const load = () => api((guest ? '/guest/orders/' : '/my/orders/') + orderNo).then((r) => { setV(r.data); setCredits(r.photoCredits) })
   useEffect(() => {
+    if (guest) {
+      load().catch((e) => (e.status === 403 ? navigate('/login?tab=guest', { replace: true }) : setError(e.message)))
+      return
+    }
     if (member === undefined) return
     if (member === null) {
       navigate('/login?redirect=' + encodeURIComponent('/mypage/orders/' + orderNo), { replace: true })
@@ -45,16 +56,16 @@ export default function MyOrder() {
     }
   }
 
-  if (error) return <MyLayout><div className="msg err" role="alert">{error}</div><p><Link className="lnk" to="/mypage/orders">주문 내역으로</Link></p></MyLayout>
-  if (!v) return <MyLayout />
-  const cancellable = v.groups.flatMap((g) => g.items).filter((i) => i.canCancel).map((i) => i.itemNo)
+  if (error) return <Wrap><div className="msg err" role="alert">{error}</div>{!guest && <p><Link className="lnk" to="/mypage/orders">주문 내역으로</Link></p>}</Wrap>
+  if (!v) return <Wrap />
+  const cancellable = guest ? [] : v.groups.flatMap((g) => g.items).filter((i) => i.canCancel).map((i) => i.itemNo)
 
   return (
-    <MyLayout summary={v.summary}>
+    <Wrap summary={v.summary}>
       <h1 className="pt">주문 상세 <small>{v.orderNo} · {at(v.orderedAt)}</small></h1>
       {v.statusText && (
         <div className="msg" role="status">
-          {v.statusText === '주문 취소' ? (v.cancels.length > 0 ? '모든 상품을 취소한 주문입니다. 환불 내역은 아래 취소 상세에 있습니다.' : '결제 전에 취소된 주문입니다.') : <>{v.statusText} 중인 주문입니다. <Link className="lnk" to={'/order/complete/' + v.orderNo}>{v.vaccount ? '입금 안내 보기' : '결제하기'}</Link></>}
+          {v.statusText === '주문 취소' ? (v.cancels.length > 0 ? '모든 상품을 취소한 주문입니다. 환불 내역은 아래 취소 상세에 있습니다.' : '결제 전에 취소된 주문입니다.') : <>{v.statusText} 중인 주문입니다. {!guest && <Link className="lnk" to={'/order/complete/' + v.orderNo}>{v.vaccount ? '입금 안내 보기' : '결제하기'}</Link>}</>}
         </div>
       )}
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role="status">{msg.text}</div>}
@@ -71,7 +82,7 @@ export default function MyOrder() {
       {v.groups.map((g) => (
         <div className="bgrp" key={g.brandId}>
           <div className="bgrp-h"><b>{g.brandNameEn}</b>{g.brandNameKo && <span>{g.brandNameKo}</span>}</div>
-          {g.items.map((i) => <MyOrderRow key={i.itemNo} orderNo={v.orderNo} i={i} onConfirm={confirm} busy={busy}
+          {g.items.map((i) => <MyOrderRow key={i.itemNo} orderNo={v.orderNo} i={i} onConfirm={confirm} busy={busy} readOnly={guest}
             pick={cancellable.length > 0 ? { checked: sel.includes(i.itemNo), onChange: () => setSel(sel.includes(i.itemNo) ? sel.filter((n) => n !== i.itemNo) : [...sel, i.itemNo]) } : undefined} />)}
           <div className="bgrp-f">
             <div>배송비 <b>{g.shippingFee > 0 ? won(g.shippingFee) + '원' : '무료'}</b></div>
@@ -140,8 +151,8 @@ export default function MyOrder() {
           </tbody></table>
         </section>
       )}
-      <p className="my-back"><Link className="btn" to="/mypage/orders">주문 내역으로</Link></p>
-    </MyLayout>
+      {!guest && <p className="my-back"><Link className="btn" to="/mypage/orders">주문 내역으로</Link></p>}
+    </Wrap>
   )
 }
 

@@ -3,7 +3,8 @@ import { won } from '../api.js'
 
 // 주문 상품 한 줄 (주문 내역·주문 상세 같이 씀): 사진·이름·옵션 / 상태 + 버튼 / 금액.
 // pick({checked, onChange})을 주면 맨 앞에 취소할 상품을 고르는 체크박스 (취소할 수 없는 줄은 빈 칸)
-export default function MyOrderRow({ orderNo, i, onConfirm, busy, pick }) {
+// readOnly: 비회원 주문 조회 (구매 확정·반품·리뷰 버튼 없음)
+export default function MyOrderRow({ orderNo, i, onConfirm, busy, pick, readOnly }) {
   return (
     <div className="row">
       {pick && (
@@ -18,7 +19,7 @@ export default function MyOrderRow({ orderNo, i, onConfirm, busy, pick }) {
       <div className="row-st">
         <b>{i.statusText}</b>
         {i.note && <><br /><small>{i.note}</small></>}
-        {(i.canConfirm || i.canClaim || i.canReview || i.hasReview) && (
+        {!readOnly && (i.canConfirm || i.canClaim || i.canReview || i.hasReview) && (
           <div className="acts">
             {i.canConfirm && <button type="button" className="btn sm blk" disabled={busy} onClick={() => onConfirm(orderNo, i)}>구매 확정</button>}
             {i.canClaim && <Link className="btn sm" to={`/mypage/claims/new?order=${orderNo}&item=${i.itemNo}`}>반품 · 교환 신청</Link>}
