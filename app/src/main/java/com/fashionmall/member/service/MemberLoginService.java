@@ -265,7 +265,7 @@ public class MemberLoginService {
 		return os == null ? browser : browser + " on " + os;
 	}
 
-	private static String newToken() {
+	static String newToken() {
 		byte[] b = new byte[32];
 		RANDOM.nextBytes(b);
 		return Base64.getUrlEncoder().withoutPadding().encodeToString(b);

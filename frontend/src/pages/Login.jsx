@@ -23,7 +23,25 @@ export default function Login() {
   const [providers, setProviders] = useState([])
   const [social, setSocial] = useState(null) // 연습용 소셜 로그인 창을 연 제공자
   const [socialAccount, setSocialAccount] = useState('')
-  useTitle('로그인')
+  const guestTab = params.get('tab') === 'guest'
+  const [guest, setGuest] = useState({ orderNo: '', password: '' })
+  useTitle(guestTab ? '비회원 주문 조회' : '로그인')
+  useEffect(() => { setError(null) }, [guestTab])
+
+  // 비회원 주문 조회: 맞으면 서버 세션에 그 주문을 두고 주문 상세로
+  const lookup = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    try {
+      const r = await api('/guest/orders/lookup', { method: 'POST', body: guest })
+      navigate('/guest/orders/' + r.orderNo)
+    } catch (err) {
+      setError(err.message)
+      setGuest((g) => ({ ...g, password: '' }))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   // 저장한 아이디: 쿠키는 HttpOnly라 서버에 물어봄 (가입 직후 넘어온 아이디가 있으면 그것을)
   useEffect(() => {
@@ -63,7 +81,20 @@ export default function Login() {
 
   return (
     <div className="wrap auth"><h1 className="pt c">LOGIN</h1>
-      <div className="auth-tabs"><span className="at" style={{ borderBottom: '2px solid #111', color: '#111' }}>회원 로그인</span></div>
+      <div className="auth-tabs">
+        <Link className={'at' + (!guestTab ? ' on' : '')} to={'/login' + (params.get('redirect') ? '?redirect=' + encodeURIComponent(params.get('redirect')) : '')} replace>회원 로그인</Link>
+        <Link className={'at' + (guestTab ? ' on' : '')} to="/login?tab=guest" replace>비회원 주문 조회</Link>
+      </div>
+      {guestTab && <>
+        {error && <div className="msg err">{error}</div>}
+        <form onSubmit={lookup}>
+          <input className="in" value={guest.orderNo} onChange={(e) => setGuest({ ...guest, orderNo: e.target.value.replace(/[^0-9]/g, '').slice(0, 14) })} placeholder="주문 번호 14자리 (예: 20261128000001)" inputMode="numeric" autoFocus />
+          <input className="in" type="password" value={guest.password} onChange={(e) => setGuest({ ...guest, password: e.target.value })} placeholder="주문 비밀번호" autoComplete="off" />
+          <button type="submit" className="btn blk full" disabled={busy || guest.orderNo.length !== 14 || !guest.password}>주문 조회</button>
+          <p className="sub">비회원 주문은 주문 번호와 주문할 때 정한 비밀번호로 조회합니다. 5번 틀리면 10분 동안 조회할 수 없습니다.<br />주문 번호는 주문 완료 문자·메일에 있습니다.</p>
+        </form>
+      </>}
+      {!guestTab && <>
       {joined && !error && <div className="msg"><b>{joined}</b>님, 가입을 환영합니다. 로그인해 주세요.</div>}
       {error && <div className="msg err">{error}</div>}
       <form onSubmit={submit}>
@@ -72,6 +103,7 @@ export default function Login() {
         <div className="auth-row">
           <input type="checkbox" className="tg ckb" id="save-id" checked={saveId} onChange={(e) => setSaveId(e.target.checked)} /><label htmlFor="save-id" className="ck"></label><label htmlFor="save-id">아이디 저장</label>
           <input type="checkbox" className="tg ckb" id="auto" checked={autoLogin} onChange={(e) => setAutoLogin(e.target.checked)} /><label htmlFor="auto" className="ck"></label><label htmlFor="auto">자동 로그인</label>
+          <span className="r"><Link className="lnk" to="/find/id">아이디 찾기</Link> · <Link className="lnk" to="/password/reset">비밀번호 재설정</Link></span>
         </div>
         {autoLogin && <p className="sub auth-warn">30일 동안 로그인 상태를 유지합니다. 여러 사람이 쓰는 PC에서는 사용하지 마세요.</p>}
         <button type="submit" className="btn blk full" disabled={busy}>로그인</button>
@@ -89,6 +121,7 @@ export default function Login() {
             <button type="submit" className="btn sm blk" disabled={busy || !socialAccount.trim()}>{social.name}로 로그인</button></div>
         </form>
       )}
+      </>}
     </div>
   )
 }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 아이디 찾기 · 비밀번호 재설정 -->
+<mapper namespace="com.fashionmall.member.mapper.MemberRecoveryMapper">
+
+  <!-- 본인인증 결과(CI)로 탈퇴하지 않은 회원 -->
+  <select id="findByCiHash" resultType="MemberAccount">
+    SELECT * FROM member_account WHERE ci_hash = #{ciHash} AND status &lt;&gt; 'WITHDRAWN'
+  </select>
+
+  <select id="findProviders" resultType="string">
+    SELECT provider FROM member_social_account WHERE member_id = #{memberId} ORDER BY created_at
+  </select>
+
+  <!-- 같은 유형의 아직 안 쓴 토큰은 지움 (마지막에 받은 링크만 쓰게) -->
+  <delete id="deleteUnusedTokens">
+    DELETE FROM member_token WHERE member_id = #{memberId} AND token_type = #{type} AND used_at IS NULL
+  </delete>
+
+  <!-- 토큰 번호는 회원별 MAX+1 (회원 행을 잠근 뒤라 겹치지 않음) -->
+  <insert id="insertToken">
+    INSERT INTO member_token (member_id, token_no, token_type, token_hash, expires_at, created_by, updated_by, created_at, updated_at)
+    SELECT #{memberId}, COALESCE(MAX(token_no), 0) + 1, #{type}, #{hash}, #{expiresAt}, #{memberId}, #{memberId}, #{now}, #{now}
+      FROM member_token WHERE member_id = #{memberId}
+  </insert>
+
+  <select id="findTokenForUpdate" resultType="MemberToken">
+    SELECT * FROM member_token WHERE token_hash = #{hash} FOR UPDATE
+  </select>
+
+  <select id="findToken" resultType="MemberToken">
+    SELECT * FROM member_token WHERE token_hash = #{hash}
+  </select>
+
+  <update id="useToken">
+    UPDATE member_token SET used_at = #{now}, updated_by = member_id, updated_at = #{now}
+     WHERE member_id = #{memberId} AND token_no = #{tokenNo}
+  </update>
+
+  <!-- 비밀번호를 새로 정하면 로그인 잠금을 풂 -->
+  <update id="clearLoginLock">
+    UPDATE member_login SET login_fail_count = 0, locked_until = NULL, updated_by = member_id
+     WHERE member_id = #{memberId} AND (login_fail_count &lt;&gt; 0 OR locked_until IS NOT NULL)
+  </update>
+
+</mapper>
