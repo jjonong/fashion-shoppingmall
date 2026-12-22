@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
+import SubVisual, { subVisualOf } from './components/SubVisual.jsx'
 import Footer from './components/Footer.jsx'
 import Main from './pages/Main.jsx'
 import ProductList from './pages/ProductList.jsx'
@@ -36,11 +37,19 @@ function ScrollToTop() {
   return null
 }
 
+/** 목록형 화면(상품 목록·검색·브랜드 목록)의 서브비주얼, 헤더가 그 위에 투명하게 올라감 */
+function TopVisual() {
+  const { pathname, search } = useLocation()
+  const photo = subVisualOf(pathname, search)
+  return photo ? <SubVisual key={photo.id} photo={photo} /> : null
+}
+
 export default function App() {
   return (
     <>
       <ScrollToTop />
       <Header />
+      <TopVisual />
       <main>
         <Routes>
           <Route path="/" element={<Main />} />

@@ -7,6 +7,7 @@ import './styles/style.css'
 import './styles/app.css'
 import './styles/point.css'
 import './styles/responsive.css'
+import './styles/header.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
