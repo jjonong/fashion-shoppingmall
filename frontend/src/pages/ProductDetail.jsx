@@ -168,10 +168,10 @@ export default function ProductDetail() {
       <div className="pd">
         <div className="pd-gal">
           <div className="thumbs">{v.galleryThumbs.map((u, i) => (
-            <label key={u} className={pick.gallery === i ? 'on' : undefined} onClick={() => set({ gallery: i })}><div className="im" style={{ background: '#eee' }}><img src={u} alt={p.productName} /></div></label>
+            <label key={i} className={pick.gallery === i ? 'on' : undefined} onClick={() => set({ gallery: i })}><div className="im" style={{ background: '#eee' }}><img src={u} alt={p.productName} /></div></label>
           ))}</div>
           <div className="pd-main">{v.galleryImages.map((u, i) => (
-            <div key={u} className={'im' + (pick.gallery === i ? ' on' : '')} style={{ background: '#eee' }}><img src={u} alt={p.productName} /></div>
+            <div key={i} className={'im' + (pick.gallery === i ? ' on' : '')} style={{ background: '#eee' }}><img src={u} alt={p.productName} /></div>
           ))}</div>
         </div>
         <div className="pd-info">
@@ -298,7 +298,7 @@ export default function ProductDetail() {
                 {rv.widthFitLabel && <> · <b>{rv.widthFitLabel}</b></>}
                 {rv.similar && <> · <span className="sim-tag">나와 비슷한 체형</span></>}
               </div>
-              {rv.imageUrls.length > 0 && <div className="rv-ph">{rv.imageUrls.map((u) => <div key={u} className="im" style={{ background: '#ddd' }}><img src={u} alt="리뷰 사진" loading="lazy" /></div>)}</div>}
+              {rv.imageUrls.length > 0 && <div className="rv-ph">{rv.imageUrls.map((u, k) => <div key={k} className="im" style={{ background: '#ddd' }}><img src={u} alt="리뷰 사진" loading="lazy" /></div>)}</div>}
               <p>{r.content}</p>
               <div className="rv-f">
                 {/* 내가 쓴 리뷰는 누를 수 없음(숫자만) */}

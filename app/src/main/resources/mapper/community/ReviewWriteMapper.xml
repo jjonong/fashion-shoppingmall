@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.community.mapper.ReviewWriteMapper">
+
+  <sql id="target">
+    SELECT i.order_no, i.item_no, o.member_id, o.status AS order_status, i.brand_id, ob.brand_name_en, i.product_code, i.product_name,
+           i.brand_color_name, i.size_label, i.quantity, i.list_price, i.sale_price, i.extra_price, i.status, i.confirmed_at,
+           (SELECT MAX(s.delivered_at) FROM delivery_shipment_item si
+              JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no
+             WHERE si.order_no = i.order_no AND si.item_no = i.item_no AND s.claim_no IS NULL) AS delivered_at,
+           c.item_type, r.status AS review_status
+      FROM order_item i
+      JOIN orders o ON o.order_no = i.order_no
+      JOIN order_brand ob ON ob.order_no = i.order_no AND ob.brand_id = i.brand_id
+      JOIN product p ON p.product_code = i.product_code
+      JOIN product_category c ON c.category_code = p.category_code
+      LEFT JOIN product_review r ON r.order_no = i.order_no AND r.item_no = i.item_no
+  </sql>
+
+  <select id="findTarget" resultType="com.fashionmall.community.dto.ReviewRows$Target">
+    <include refid="target" />
+     WHERE i.order_no = #{orderNo} AND i.item_no = #{itemNo}
+  </select>
+
+  <select id="findUnreviewed" resultType="com.fashionmall.community.dto.ReviewRows$Target">
+    <include refid="target" />
+     WHERE o.member_id = #{memberId} AND i.status = 'CONFIRMED' AND r.order_no IS NULL
+     ORDER BY i.confirmed_at DESC, i.order_no DESC, i.item_no
+  </select>
+
+  <select id="findMine" resultType="ProductReview">
+    SELECT * FROM product_review WHERE member_id = #{memberId} AND status &lt;&gt; 'DELETED' ORDER BY created_at DESC, order_no DESC, item_no
+  </select>
+
+  <select id="findTargetsOfMine" resultType="com.fashionmall.community.dto.ReviewRows$Target">
+    <include refid="target" />
+     WHERE r.member_id = #{memberId} AND r.status &lt;&gt; 'DELETED'
+  </select>
+
+  <select id="findImagesOfMine" resultType="ProductReviewImage">
+    SELECT im.* FROM product_review_image im
+      JOIN product_review r ON r.order_no = im.order_no AND r.item_no = im.item_no
+     WHERE r.member_id = #{memberId} AND r.status &lt;&gt; 'DELETED'
+     ORDER BY im.order_no, im.item_no, im.sort_order, im.image_no
+  </select>
+
+  <select id="findImages" resultType="ProductReviewImage">
+    SELECT * FROM product_review_image WHERE order_no = #{orderNo} AND item_no = #{itemNo} ORDER BY sort_order, image_no
+  </select>
+
+  <select id="findReview" resultType="ProductReview">
+    SELECT * FROM product_review WHERE order_no = #{orderNo} AND item_no = #{itemNo}
+  </select>
+
+  <select id="lockReview" resultType="ProductReview">
+    SELECT * FROM product_review WHERE order_no = #{orderNo} AND item_no = #{itemNo} FOR UPDATE
+  </select>
+
+  <insert id="insertReview">
+    INSERT INTO product_review (order_no, item_no, member_id, product_code, rating, content, size_fit_type, width_fit_type,
+                                height_cm, weight_kg, top_size, bottom_size, shoe_size_mm, is_body_public, is_photo_review,
+                                created_by, updated_by, created_at, updated_at)
+    VALUES (#{orderNo}, #{itemNo}, #{memberId}, #{productCode}, #{rating}, #{content}, #{sizeFitType}, #{widthFitType},
+            #{heightCm}, #{weightKg}, #{topSize}, #{bottomSize}, #{shoeSizeMm}, #{isBodyPublic}, #{isPhotoReview},
+            #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
+  </insert>
+
+  <update id="updateReview">
+    UPDATE product_review
+       SET rating = #{rating}, content = #{content}, size_fit_type = #{sizeFitType}, width_fit_type = #{widthFitType},
+           is_body_public = #{isBodyPublic}, is_photo_review = #{isPhotoReview}, updated_by = #{updatedBy}, updated_at = #{updatedAt}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status = 'ACTIVE'
+  </update>
+
+  <update id="markDeleted">
+    UPDATE product_review SET status = 'DELETED', deleted_at = #{now}, updated_by = #{actor}, updated_at = #{now}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status &lt;&gt; 'DELETED'
+  </update>
+
+  <insert id="insertImage">
+    INSERT INTO product_review_image (order_no, item_no, image_no, image_url, sort_order, created_by, updated_by)
+    SELECT #{orderNo}, #{itemNo}, COALESCE(MAX(image_no), 0) + 1, #{imageUrl}, #{sortOrder}, #{createdBy}, #{createdBy}
+      FROM product_review_image WHERE order_no = #{orderNo} AND item_no = #{itemNo}
+  </insert>
+
+  <delete id="deleteImage">
+    DELETE FROM product_review_image WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND image_no = #{imageNo}
+  </delete>
+
+  <update id="updateImageOrder">
+    UPDATE product_review_image SET sort_order = #{sortOrder}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND image_no = #{imageNo} AND sort_order &lt;&gt; #{sortOrder}
+  </update>
+
+  <!-- MySQL은 앞에서 바꾼 값으로 뒤 칸을 계산 (리뷰 수·별점 합계를 먼저 바꾸고 평균) -->
+  <update id="addStat">
+    UPDATE product_stat
+       SET review_count = GREATEST(review_count + #{count}, 0),
+           rating_sum = GREATEST(rating_sum + #{rating}, 0),
+           rating_avg = CASE WHEN review_count = 0 THEN 0 ELSE ROUND(rating_sum / review_count, 1) END,
+           size_small_count = GREATEST(size_small_count + #{small}, 0),
+           size_true_count = GREATEST(size_true_count + #{trueSize}, 0),
+           size_large_count = GREATEST(size_large_count + #{large}, 0),
+           updated_by = #{actor}
+     WHERE product_code = #{productCode}
+  </update>
+
+  <select id="findImageOwner" resultType="com.fashionmall.community.dto.ReviewRows$ImageOwner">
+    SELECT r.member_id, r.status FROM product_review_image im
+      JOIN product_review r ON r.order_no = im.order_no AND r.item_no = im.item_no
+     WHERE im.image_url = #{imageUrl}
+     LIMIT 1
+  </select>
+</mapper>

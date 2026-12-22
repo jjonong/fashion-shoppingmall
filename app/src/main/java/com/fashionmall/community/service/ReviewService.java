@@ -95,8 +95,11 @@ public class ReviewService {
 			}
 			v.setSizeFitLabel(r.getSizeFitType() == null ? null : SIZE_FIT.get(r.getSizeFitType()));
 			v.setWidthFitLabel(r.getWidthFitType() == null ? null : WIDTH_FIT.get(r.getWidthFitType()));
-			for (int k = 0; k < images.getOrDefault(key, List.of()).size(); k++) {
-				v.getImageUrls().add(photos.review(productCode, photoNo++, 240, 240)); // 저장된 주소가 가짜라 예시 사진
+			for (ProductReviewImage im : images.getOrDefault(key, List.of())) {
+				// 고객이 올린 사진은 그대로, 기초 데이터는 저장된 주소가 가짜라 예시 사진
+				String url = im.getImageUrl();
+				v.getImageUrls().add(url != null && url.startsWith(com.fashionmall.common.upload.ReviewPhotoStore.URL_PREFIX) ? url
+						: photos.review(productCode, photoNo++, 240, 240));
 			}
 			v.setReply(replies.get(key));
 		}

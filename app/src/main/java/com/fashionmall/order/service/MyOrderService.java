@@ -1,6 +1,7 @@
 package com.fashionmall.order.service;
 
 import java.time.Clock;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -159,8 +160,14 @@ public class MyOrderService {
 		return new MyOrderView.Item(r.getItemNo(), r.getBrandId(), r.getBrandNameEn(), r.getProductCode(), r.getProductName(),
 				r.getBrandColorName() + " / " + r.getSizeLabel(), r.getQuantity(), (r.getListPrice() + r.getExtraPrice()) * r.getQuantity(),
 				unit * r.getQuantity(), photos.product(r.getProductCode(), 0, 180, 240), status, statusText, String.join(" · ", notes),
-				paid && "DELIVERED".equals(status) && !openClaim, paid && "CONFIRMED".equals(status) && r.getReviewStatus() == null,
+				paid && "DELIVERED".equals(status) && !openClaim, paid && "CONFIRMED".equals(status) && r.getReviewStatus() == null && reviewOpen(r),
 				hasReview, paid && "DELIVERED".equals(status) && !openClaim, canCancel);
+	}
+
+	/** 리뷰 작성 기한: 배송 완료(출고 기록이 없으면 구매 확정) 후 90일까지 */
+	private boolean reviewOpen(MyItemRow r) {
+		LocalDateTime from = r.getDeliveredAt() != null ? r.getDeliveredAt() : r.getConfirmedAt();
+		return from != null && !LocalDate.now(clock).isAfter(from.toLocalDate().plusDays(com.fashionmall.community.service.ReviewWriteService.DAYS));
 	}
 
 	// ---------------------------------------------------------------- 주문 상세
