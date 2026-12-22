@@ -5,7 +5,7 @@
 const PHOTOS = {
   ALL: { id: '1529720317453-c8da503f2051', who: 'No Revisions', tone: 'dark' }, // 옷걸이에 걸린 검정 옷 (전체·NEW·카테고리)
   WOMEN: { id: '1611077675529-5b794e61db47', who: 'Dmitriy Frantsev', tone: 'dark', fpY: 0.15 }, // 흑백, 흰 셔츠 (얼굴이 헤더에 가리지 않게 위쪽을 잘라 씀)
-  MEN: { id: '1645561305502-63a9ba09ab09', who: 'mojtaba mosayebzadeh', tone: 'light' }, // 회색 코트
+  MEN: { id: '1579731342642-7931d1f3ba4e', who: 'Andrew Wagner', tone: 'light' }, // 어두운 벽 앞 네이비 수트 남성
   BEST: { id: '1765100935321-2c85dad6b6e6', who: 'Navid Abedi', tone: 'dark', fpY: 0.6 }, // 흰 트렌치코트 (메인 사진과 같은 사진을 아래쪽으로 잘라 헤더 뒤가 밝게)
   EXCLUSIVE: { id: '1782364742355-da62665b2862', who: 'Anton Borzenkov', tone: 'light' }, // 쇼윈도 마네킹
   SEARCH: { id: '1556630184-066f7ac4e15f', who: 'Vanessa Rauer', tone: 'dark' }, // 흰 벽 옷걸이 봉
