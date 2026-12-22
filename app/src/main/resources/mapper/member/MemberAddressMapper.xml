@@ -30,4 +30,18 @@
            #{isDefault}, #{deliveryRequest}, #{createdBy}, #{updatedBy})
   </insert>
 
+  <update id="update">
+    UPDATE member_address
+       SET address_name = #{addressName}, recipient_name = #{recipientName}, recipient_phone_enc = #{recipientPhoneEnc}, zipcode = #{zipcode},
+           address1 = #{address1}, address2 = #{address2}, is_default = #{isDefault}, delivery_request = #{deliveryRequest}, updated_by = #{updatedBy}
+     WHERE member_id = #{memberId} AND address_no = #{addressNo}
+  </update>
+  <delete id="delete">
+    DELETE FROM member_address WHERE member_id = #{memberId} AND address_no = #{addressNo}
+  </delete>
+  <!-- 기본 배송지를 지웠을 때 가장 최근 배송지를 기본으로 -->
+  <update id="makeLatestDefault">
+    UPDATE member_address SET is_default = 'Y', updated_by = #{actor}
+     WHERE member_id = #{memberId} ORDER BY created_at DESC, address_no DESC LIMIT 1
+  </update>
 </mapper>

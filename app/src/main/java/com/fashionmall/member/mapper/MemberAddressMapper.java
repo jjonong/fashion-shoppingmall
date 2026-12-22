@@ -24,4 +24,10 @@ public interface MemberAddressMapper {
 	void clearDefault(@Param("memberId") String memberId, @Param("actor") String actor);
 
 	void insert(MemberAddress address);
+
+	int update(MemberAddress address);
+
+	int delete(@Param("memberId") String memberId, @Param("addressNo") int addressNo);
+
+	void makeLatestDefault(@Param("memberId") String memberId, @Param("actor") String actor);
 }

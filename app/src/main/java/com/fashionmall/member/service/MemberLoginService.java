@@ -19,6 +19,8 @@ import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.domain.MemberLogin;
 import com.fashionmall.member.domain.MemberLoginHistory;
 import com.fashionmall.member.domain.MemberSession;
+import com.fashionmall.member.domain.MemberSocialAccount;
+import com.fashionmall.member.mapper.MemberInfoMapper;
 import com.fashionmall.member.dto.AutoLoginResult;
 import com.fashionmall.member.dto.LoginRequest;
 import com.fashionmall.member.dto.LoginResult;
@@ -58,13 +60,15 @@ public class MemberLoginService {
 
 	private final MemberMapper memberMapper;
 	private final MemberLoginMapper loginMapper;
+	private final MemberInfoMapper infoMapper;
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
 
-	public MemberLoginService(MemberMapper memberMapper, MemberLoginMapper loginMapper, PasswordEncoder passwordEncoder,
-			Clock clock) {
+	public MemberLoginService(MemberMapper memberMapper, MemberLoginMapper loginMapper, MemberInfoMapper infoMapper,
+			PasswordEncoder passwordEncoder, Clock clock) {
 		this.memberMapper = memberMapper;
 		this.loginMapper = loginMapper;
+		this.infoMapper = infoMapper;
 		this.passwordEncoder = passwordEncoder;
 		this.clock = clock;
 	}
@@ -119,6 +123,38 @@ public class MemberLoginService {
 		}
 		loginMapper.updateLogin(login);
 		record(req, LOGIN_METHOD_PASSWORD, memberId, type);
+		return result(type, account, login, 0);
+	}
+
+	// ---------------------------------------------------------------- 소셜 로그인 (연동한 계정으로)
+
+	/**
+	 * 소셜 로그인: 제공자 회원 식별값으로 연동한 회원을 찾음(가입은 아이디·비밀번호로만, 소셜은 가입 뒤 연동). 연동한 회원이 없으면 NOT_FOUND(기록 없음).
+	 * 비밀번호를 쓰지 않아 연속 실패 잠금은 보지 않고, 휴면·정지는 알려 줌. 로그인 기록의 로그인 수단은 제공자.
+	 */
+	@Transactional
+	public LoginResult socialLogin(String provider, String providerUserId, LoginRequest req) {
+		MemberSocialAccount social = infoMapper.findSocialOwner(provider, providerUserId);
+		MemberAccount account = social == null ? null : memberMapper.findById(social.getMemberId());
+		if (account == null || "WITHDRAWN".equals(account.getStatus())) {
+			return result(LoginResultType.NOT_FOUND, null, null, 0);
+		}
+		String memberId = account.getMemberId();
+		MemberLogin login = loginMapper.findForUpdate(memberId);
+		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
+		LoginResultType type = switch (account.getStatus()) {
+			case "ACTIVE" -> LoginResultType.SUCCESS;
+			case "DORMANT" -> LoginResultType.DORMANT;
+			case "SUSPENDED" -> LoginResultType.SUSPENDED;
+			default -> throw new IllegalStateException("모르는 회원 상태: " + account.getStatus());
+		};
+		if (type == LoginResultType.SUCCESS) {
+			login.setLastLoginAt(now);
+			login.setDormantNoticeSentAt(null);
+			login.setUpdatedBy(memberId);
+			loginMapper.updateLogin(login);
+		}
+		record(req, provider, memberId, type);
 		return result(type, account, login, 0);
 	}
 

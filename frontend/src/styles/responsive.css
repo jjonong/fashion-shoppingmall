@@ -228,3 +228,22 @@ img{max-width:100%}
   .cl-flow{font-size:11px}
   .cl-acts{flex-wrap:wrap}
 }
+
+/* 회원 정보 */
+@media (max-width:1024px){
+  .grades{grid-template-columns:repeat(2,1fr)}
+  .gd:nth-child(2){border-right:0}
+  .gd:nth-child(-n+2){border-bottom:1px solid #ddd}
+}
+@media (max-width:768px){
+  .my-kv th{width:72px}
+  .my-row{flex-wrap:wrap}
+  .my-row .in{flex-basis:100%}
+  .my-row .in.zip{flex:1}
+  .my-dev{display:block;overflow-x:auto;white-space:nowrap}
+  .swr{flex-wrap:wrap}
+  .soc-n{width:80px}
+  .soc-st{flex-basis:100%;order:3}
+  .cp-in.my-acc .in, .my-acc select.in{width:100%}
+  .body-in .in{width:72px}
+}

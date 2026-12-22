@@ -18,4 +18,7 @@ public interface TermsMapper {
 
 	void insertAgreements(List<MemberTermsAgreement> agreements);
 
+
+	/** 회원별 다음 동의 번호(MAX+1) */
+	int nextAgreementNo(String memberId);
 }
