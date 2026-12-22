@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 브랜드 관리자 센터: 로그인·접속 기록, 맡은 브랜드의 주문·출고·취소 신청 (조회는 모두 맡은 브랜드 목록 brandIds로 거름) -->
+<mapper namespace="com.fashionmall.brand.mapper.PartnerMapper">
+
+  <sql id="inBrands">
+    <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+  </sql>
+
+  <sql id="inOrders">
+    <foreach collection="orderNos" item="n" open="(" separator="," close=")">#{n}</foreach>
+  </sql>
+
+  <!-- ============================================================ 로그인 -->
+
+  <select id="findUser" resultType="BrandUser">
+    SELECT * FROM brand_user WHERE brand_user_id = #{brandUserId}
+  </select>
+
+  <select id="lockLogin" resultType="BrandUserLogin">
+    SELECT * FROM brand_user_login WHERE brand_user_id = #{brandUserId} FOR UPDATE
+  </select>
+
+  <update id="updateLogin">
+    UPDATE brand_user_login
+       SET last_login_at = #{lastLoginAt}, login_fail_count = #{loginFailCount}, locked_until = #{lockedUntil}, updated_by = #{updatedBy}
+     WHERE brand_user_id = #{brandUserId}
+  </update>
+
+  <insert id="insertAccessLog">
+    INSERT INTO brand_user_access_log (brand_user_id, log_no, access_type, order_no, access_detail, ip_address, user_agent, created_by, updated_by)
+    SELECT #{brandUserId}, COALESCE(MAX(log_no), 0) + 1, #{accessType}, #{orderNo}, #{accessDetail}, #{ipAddress}, #{userAgent}, #{createdBy}, #{createdBy}
+      FROM brand_user_access_log WHERE brand_user_id = #{brandUserId}
+  </insert>
+
+  <select id="findSellerName" resultType="string">
+    SELECT seller_name FROM seller WHERE seller_id = #{sellerId}
+  </select>
+
+  <select id="findBrands" resultType="com.fashionmall.brand.web.PartnerUser$PartnerBrand">
+    SELECT b.brand_id, b.brand_name_en, b.brand_name_ko
+      FROM brand b
+     WHERE b.seller_id = #{sellerId}
+    <if test="staffId != null">
+       AND b.brand_id IN (SELECT ub.brand_id FROM brand_user_brand ub WHERE ub.brand_user_id = #{staffId})
+    </if>
+     ORDER BY b.brand_name_en
+  </select>
+
+  <!-- ============================================================ 대시보드 -->
+
+  <select id="counts" resultType="com.fashionmall.brand.dto.PartnerRows$Counts">
+    SELECT
+      (SELECT COUNT(DISTINCT i.order_no, i.brand_id) FROM order_item i JOIN orders o ON o.order_no = i.order_no AND o.status = 'PAID'
+        WHERE i.status = 'ORDERED' AND i.brand_id IN <include refid="inBrands"/>) AS new_orders,
+      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'READY' AND s.brand_id IN <include refid="inBrands"/>) AS ready,
+      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'INVOICED' AND s.brand_id IN <include refid="inBrands"/>) AS invoiced,
+      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'SHIPPING' AND s.brand_id IN <include refid="inBrands"/>) AS shipping,
+      (SELECT COUNT(*) FROM order_item i WHERE i.status = 'DELIVERED' AND i.brand_id IN <include refid="inBrands"/>) AS delivered,
+      (SELECT COUNT(*) FROM order_cancel_request r WHERE r.status = 'REQUESTED' AND r.brand_id IN <include refid="inBrands"/>) AS cancel_requests,
+      (SELECT COUNT(*) FROM delivery_claim c WHERE c.status = 'REQUESTED' AND c.brand_id IN <include refid="inBrands"/>) AS claim_requests,
+      (SELECT COUNT(*) FROM product_review rv JOIN product p ON p.product_code = rv.product_code
+        WHERE rv.status = 'ACTIVE' AND p.brand_id IN <include refid="inBrands"/>
+          AND NOT EXISTS (SELECT 1 FROM product_review_reply rr WHERE rr.order_no = rv.order_no AND rr.item_no = rv.item_no)) AS unanswered_reviews
+  </select>
+
+  <select id="findOpenSettle" resultType="com.fashionmall.brand.dto.PartnerRows$Settle">
+    SELECT settle_ym, status, settle_amount, pay_due_date
+      FROM settlement
+     WHERE seller_id = #{sellerId} AND status IN ('CALCULATED', 'CONFIRMED', 'HELD')
+     ORDER BY settle_ym DESC
+     LIMIT 1
+  </select>
+
+  <sql id="itemCols">
+    i.order_no, i.item_no, i.brand_id, ob.brand_name_en, i.product_code, i.product_name, i.brand_color_name, i.size_label,
+    i.sale_price, i.extra_price, i.quantity,
+    COALESCE((SELECT SUM(ci.quantity) FROM payment_cancel_item ci
+                JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+               WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no), 0) AS cancelled_qty,
+    COALESCE((SELECT SUM(ri.quantity) FROM order_cancel_request_item ri
+                JOIN order_cancel_request r ON r.order_no = ri.order_no AND r.cancel_request_no = ri.cancel_request_no
+               WHERE ri.order_no = i.order_no AND ri.item_no = i.item_no AND r.status = 'REQUESTED'), 0) AS requested_qty,
+    COALESCE((SELECT SUM(si.quantity) FROM delivery_shipment_item si
+                JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no AND s.claim_no IS NULL
+               WHERE si.order_no = i.order_no AND si.item_no = i.item_no), 0) AS shipped_qty,
+    i.status, o.created_at AS ordered_at
+  </sql>
+
+  <select id="recentItems" resultType="com.fashionmall.brand.dto.PartnerRows$ItemLine">
+    SELECT <include refid="itemCols"/>
+      FROM order_item i
+      JOIN orders o ON o.order_no = i.order_no AND o.paid_at IS NOT NULL
+      JOIN order_brand ob ON ob.order_no = i.order_no AND ob.brand_id = i.brand_id
+     WHERE i.brand_id IN <include refid="inBrands"/>
+     ORDER BY o.created_at DESC, i.order_no DESC, i.item_no
+     LIMIT #{limit}
+  </select>
+
+  <!-- ============================================================ 주문·출고 -->
+
+  <!-- 결제한 적 있는 주문의 맡은 브랜드 묶음. status: NEW(주문 접수 상품이 있음) / 출고 상태(그 상태인 일반 출고가 있음) -->
+  <sql id="orderBrandWhere">
+     WHERE ob.brand_id IN <include refid="inBrands"/>
+    <if test="q != null">
+       AND ob.order_no LIKE CONCAT(#{q}, '%')
+    </if>
+    <choose>
+      <when test="status == 'NEW'">
+       AND o.status = 'PAID'
+       AND EXISTS (SELECT 1 FROM order_item i WHERE i.order_no = ob.order_no AND i.brand_id = ob.brand_id AND i.status = 'ORDERED')
+      </when>
+      <when test="status != null">
+       AND EXISTS (SELECT 1 FROM delivery_shipment s WHERE s.order_no = ob.order_no AND s.brand_id = ob.brand_id
+                      AND s.claim_no IS NULL AND s.status = #{status})
+      </when>
+    </choose>
+  </sql>
+
+  <select id="countOrderBrands" resultType="int">
+    SELECT COUNT(*)
+      FROM order_brand ob
+      JOIN orders o ON o.order_no = ob.order_no AND o.paid_at IS NOT NULL
+    <include refid="orderBrandWhere"/>
+  </select>
+
+  <select id="findOrderBrands" resultType="com.fashionmall.brand.dto.PartnerRows$OrderBrandRow">
+    SELECT ob.order_no, ob.brand_id, ob.brand_name_en, o.member_id IS NOT NULL AS member, o.status AS order_status,
+           o.created_at AS ordered_at, o.paid_at, ob.product_amount, ob.shipping_fee, d.recipient_name, d.recipient_phone_enc
+      FROM order_brand ob
+      JOIN orders o ON o.order_no = ob.order_no AND o.paid_at IS NOT NULL
+      LEFT JOIN order_delivery d ON d.order_no = ob.order_no
+    <include refid="orderBrandWhere"/>
+     ORDER BY o.created_at DESC, ob.order_no DESC, ob.brand_id
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findItems" resultType="com.fashionmall.brand.dto.PartnerRows$ItemLine">
+    SELECT <include refid="itemCols"/>
+      FROM order_item i
+      JOIN orders o ON o.order_no = i.order_no
+      JOIN order_brand ob ON ob.order_no = i.order_no AND ob.brand_id = i.brand_id
+     WHERE i.order_no IN <include refid="inOrders"/> AND i.brand_id IN <include refid="inBrands"/>
+     ORDER BY i.order_no, i.item_no
+  </select>
+
+  <select id="findShipments" resultType="com.fashionmall.brand.dto.PartnerRows$ShipmentRow">
+    SELECT s.order_no, s.shipment_no, s.brand_id, s.claim_no, s.status, s.carrier_code, c.carrier_name, s.invoice_no,
+           s.invoiced_at, s.shipped_at, s.delivered_at
+      FROM delivery_shipment s
+      LEFT JOIN delivery_carrier c ON c.carrier_code = s.carrier_code
+     WHERE s.order_no IN <include refid="inOrders"/> AND s.brand_id IN <include refid="inBrands"/>
+     ORDER BY s.order_no, s.shipment_no
+  </select>
+
+  <select id="findShipmentItems" resultType="com.fashionmall.brand.dto.PartnerRows$ShipmentItem">
+    SELECT order_no, shipment_no, item_no, quantity
+      FROM delivery_shipment_item
+     WHERE order_no IN <include refid="inOrders"/> AND brand_id IN <include refid="inBrands"/>
+     ORDER BY order_no, shipment_no, item_no
+  </select>
+
+  <select id="findReceiver" resultType="com.fashionmall.brand.dto.PartnerRows$Receiver">
+    SELECT o.orderer_name, d.recipient_name, d.recipient_phone_enc, d.zipcode, d.address1, d.address2, d.delivery_request
+      FROM orders o
+      JOIN order_delivery d ON d.order_no = o.order_no
+     WHERE o.order_no = #{orderNo}
+       AND EXISTS (SELECT 1 FROM order_brand ob WHERE ob.order_no = o.order_no AND ob.brand_id IN <include refid="inBrands"/>)
+  </select>
+
+  <update id="updateItemStatus">
+    UPDATE order_item SET status = #{to}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status = #{from}
+  </update>
+
+  <select id="nextShipmentNo" resultType="int">
+    SELECT COALESCE(MAX(shipment_no), 0) + 1 FROM delivery_shipment WHERE order_no = #{orderNo}
+  </select>
+
+  <insert id="insertShipment">
+    INSERT INTO delivery_shipment (order_no, shipment_no, brand_id, status, created_by, updated_by)
+    VALUES (#{orderNo}, #{shipmentNo}, #{brandId}, 'READY', #{actor}, #{actor})
+  </insert>
+
+  <insert id="insertShipmentItem">
+    INSERT INTO delivery_shipment_item (order_no, item_no, shipment_no, brand_id, quantity, created_by, updated_by)
+    VALUES (#{orderNo}, #{itemNo}, #{shipmentNo}, #{brandId}, #{quantity}, #{actor}, #{actor})
+  </insert>
+
+  <select id="lockShipment" resultType="com.fashionmall.brand.dto.PartnerRows$ShipmentRow">
+    SELECT s.order_no, s.shipment_no, s.brand_id, s.claim_no, s.status, s.carrier_code, NULL AS carrier_name, s.invoice_no,
+           s.invoiced_at, s.shipped_at, s.delivered_at
+      FROM delivery_shipment s
+     WHERE s.order_no = #{orderNo} AND s.shipment_no = #{shipmentNo}
+       FOR UPDATE
+  </select>
+
+  <select id="findCarriers" resultType="com.fashionmall.brand.dto.PartnerView$Carrier">
+    SELECT carrier_code AS code, carrier_name AS name FROM delivery_carrier WHERE is_active = 'Y' ORDER BY sort_order, carrier_code
+  </select>
+
+  <select id="carrierActive" resultType="boolean">
+    SELECT COUNT(*) > 0 FROM delivery_carrier WHERE carrier_code = #{carrierCode} AND is_active = 'Y'
+  </select>
+
+  <select id="invoiceInUse" resultType="boolean">
+    SELECT COUNT(*) > 0 FROM delivery_shipment
+     WHERE carrier_code = #{carrierCode} AND invoice_no = #{invoiceNo} AND status IN ('INVOICED', 'SHIPPING')
+       AND NOT (order_no = #{orderNo} AND shipment_no = #{shipmentNo})
+  </select>
+
+  <update id="updateInvoice">
+    UPDATE delivery_shipment
+       SET status = 'INVOICED', carrier_code = #{carrierCode}, invoice_no = #{invoiceNo}, invoiced_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND shipment_no = #{shipmentNo} AND status IN ('READY', 'INVOICED')
+  </update>
+
+  <update id="updateShipmentStatus">
+    UPDATE delivery_shipment
+       SET status = #{to}, updated_by = #{actor}
+    <if test="to == 'SHIPPING'">, shipped_at = #{now}</if>
+    <if test="to == 'DELIVERED'">, delivered_at = #{now}</if>
+     WHERE order_no = #{orderNo} AND shipment_no = #{shipmentNo} AND status = #{from}
+  </update>
+
+  <insert id="insertTracking">
+    INSERT INTO delivery_tracking (order_no, shipment_no, tracking_no, event_type, event_location, event_message, event_at, created_by, updated_by)
+    SELECT #{orderNo}, #{shipmentNo}, COALESCE(MAX(tracking_no), 0) + 1, #{eventType}, #{location}, #{message}, #{eventAt}, 'SYSTEM', 'SYSTEM'
+      FROM delivery_tracking WHERE order_no = #{orderNo} AND shipment_no = #{shipmentNo}
+  </insert>
+
+  <select id="deliveredQty" resultType="int">
+    SELECT COALESCE(SUM(si.quantity), 0)
+      FROM delivery_shipment_item si
+      JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no
+     WHERE si.order_no = #{orderNo} AND si.item_no = #{itemNo} AND s.claim_no IS NULL AND s.status = 'DELIVERED'
+  </select>
+
+  <!-- ============================================================ 취소 신청 -->
+
+  <sql id="cancelWhere">
+     WHERE r.brand_id IN <include refid="inBrands"/>
+    <if test="status != null">
+       AND r.status = #{status}
+    </if>
+  </sql>
+
+  <select id="findCancels" resultType="com.fashionmall.brand.dto.PartnerRows$CancelRow">
+    SELECT r.order_no, r.cancel_request_no, r.brand_id, ob.brand_name_en, r.requester_type, r.cancel_reason_type, r.cancel_reason,
+           r.is_approval_required, r.status, r.reject_reason, r.created_at, r.closed_at
+      FROM order_cancel_request r
+      JOIN order_brand ob ON ob.order_no = r.order_no AND ob.brand_id = r.brand_id
+    <include refid="cancelWhere"/>
+     ORDER BY r.status = 'REQUESTED' DESC, r.created_at DESC
+     LIMIT 100
+  </select>
+
+  <select id="findCancelItems" resultType="com.fashionmall.brand.dto.PartnerRows$CancelItem">
+    SELECT ri.order_no, ri.cancel_request_no, ri.item_no, i.product_name, i.brand_color_name, i.size_label, i.sale_price, i.extra_price,
+           ri.quantity, i.status AS item_status
+      FROM order_cancel_request_item ri
+      JOIN order_cancel_request r ON r.order_no = ri.order_no AND r.cancel_request_no = ri.cancel_request_no
+      JOIN order_item i ON i.order_no = ri.order_no AND i.item_no = ri.item_no
+    <include refid="cancelWhere"/>
+     ORDER BY ri.order_no, ri.cancel_request_no, ri.item_no
+  </select>
+
+</mapper>

@@ -33,6 +33,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
 	private static final List<Route> ROUTES = List.of(
 			new Route("POST", "/api/login", "login", false),
 			new Route("POST", "/api/login/social", "login", false),
+			new Route("POST", "/api/partner/login", "login", false),
+			new Route("POST", "/api/partner/login/verify", "login", false),
+			new Route("POST", "/api/partner/login/resend", "verify-send", false),
 			new Route("POST", "/api/guest/orders/lookup", "guest-order", false),
 			new Route("POST", "/api/password/reset/request", "reset", false),
 			new Route("POST", "/api/join/identity/send", "verify-send", false),

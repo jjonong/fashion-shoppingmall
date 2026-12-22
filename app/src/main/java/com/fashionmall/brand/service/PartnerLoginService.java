@@ -1,0 +1,128 @@
+package com.fashionmall.brand.service;
+
+import java.time.Clock;
+import java.time.LocalDateTime;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fashionmall.brand.domain.BrandUser;
+import com.fashionmall.brand.domain.BrandUserAccessLog;
+import com.fashionmall.brand.domain.BrandUserLogin;
+import com.fashionmall.brand.mapper.PartnerMapper;
+import com.fashionmall.brand.web.PartnerUser;
+
+/**
+ * 브랜드 관리자 로그인 (고객 로그인과 계정·세션이 따로).
+ * <ol>
+ * <li>아이디·비밀번호: 없는 아이디·퇴사 계정은 기록 없이 실패(틀린 비밀번호와 같은 문장), 로그인 상태 행을 잠그고 잠금 해제일시 확인,
+ * 틀리면 연속 실패 +1·접속 기록 LOGIN_FAIL, 5번째면 30분 잠금(횟수는 0으로), 이용 정지는 비밀번호가 맞을 때만 알려 줌</li>
+ * <li>비밀번호가 맞으면 연속 실패를 끊고 2차 인증(휴대폰 인증번호, 연습용은 화면에 보여 줌)으로. 인증번호는 화면(API) 쪽 세션에</li>
+ * <li>인증번호가 맞으면 {@link #complete}: 마지막 로그인일시·접속 기록 LOGIN, 맡은 브랜드를 정해 세션 값</li>
+ * </ol>
+ * 실패도 실패 횟수·접속 기록을 남겨야 해서 예외 대신 결과를 돌려주고 트랜잭션은 커밋한다.
+ */
+@Service
+public class PartnerLoginService {
+
+	public static final int FAIL_LIMIT = 5;
+	public static final int LOCK_MINUTES = 30;
+
+	public enum Result {
+		/** 비밀번호가 맞음 → 2차 인증 */
+		PASSWORD_OK, NOT_FOUND, WRONG_PASSWORD, LOCKED, SUSPENDED
+	}
+
+	/**
+	 * @param remaining 잠기기까지 남은 횟수 (틀린 비밀번호)
+	 * @param lockedUntil 잠금 해제일시 (잠김)
+	 */
+	public record LoginResult(Result result, int remaining, LocalDateTime lockedUntil) {
+	}
+
+	private final PartnerMapper mapper;
+	private final PasswordEncoder passwordEncoder;
+	private final Clock clock;
+
+	public PartnerLoginService(PartnerMapper mapper, PasswordEncoder passwordEncoder, Clock clock) {
+		this.mapper = mapper;
+		this.passwordEncoder = passwordEncoder;
+		this.clock = clock;
+	}
+
+	@Transactional
+	public LoginResult checkPassword(String brandUserId, String password, String ip, String userAgent) {
+		String id = brandUserId == null ? "" : brandUserId.strip().toLowerCase();
+		BrandUser user = id.isEmpty() ? null : mapper.findUser(id);
+		if (user == null || "RETIRED".equals(user.getStatus())) {
+			return new LoginResult(Result.NOT_FOUND, 0, null);
+		}
+		BrandUserLogin login = mapper.lockLogin(id);
+		if (login == null) {
+			throw new IllegalStateException("브랜드 관리자 로그인 상태 행이 없음: " + id);
+		}
+		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
+		if (login.getLockedUntil() != null && login.getLockedUntil().isAfter(now)) {
+			log(id, "LOGIN_FAIL", null, "잠긴 계정 로그인 시도", ip, userAgent);
+			return new LoginResult(Result.LOCKED, 0, login.getLockedUntil());
+		}
+		if (password == null || user.getPasswordHash() == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
+			int fails = login.getLoginFailCount() + 1;
+			boolean lockNow = fails >= FAIL_LIMIT;
+			login.setLoginFailCount(lockNow ? 0 : fails);
+			login.setLockedUntil(lockNow ? now.plusMinutes(LOCK_MINUTES) : null);
+			login.setUpdatedBy("B:" + id);
+			mapper.updateLogin(login);
+			log(id, "LOGIN_FAIL", null, lockNow ? "비밀번호 " + FAIL_LIMIT + "회 틀림, 30분 잠금" : "비밀번호 틀림", ip, userAgent);
+			return lockNow ? new LoginResult(Result.LOCKED, 0, login.getLockedUntil())
+					: new LoginResult(Result.WRONG_PASSWORD, FAIL_LIMIT - fails, null);
+		}
+		login.setLoginFailCount(0);
+		login.setLockedUntil(null);
+		login.setUpdatedBy("B:" + id);
+		mapper.updateLogin(login);
+		if ("SUSPENDED".equals(user.getStatus())) {
+			log(id, "LOGIN_FAIL", null, "이용 정지 계정", ip, userAgent);
+			return new LoginResult(Result.SUSPENDED, 0, null);
+		}
+		return new LoginResult(Result.PASSWORD_OK, 0, null);
+	}
+
+	/** 2차 인증을 여러 번 틀려 처음부터 다시: 접속 기록 LOGIN_FAIL */
+	@Transactional
+	public void codeFailed(String brandUserId, String ip, String userAgent) {
+		mapper.lockLogin(brandUserId);
+		log(brandUserId, "LOGIN_FAIL", null, "휴대폰 인증번호 " + FAIL_LIMIT + "회 틀림", ip, userAgent);
+	}
+
+	/** 2차 인증까지 끝남: 마지막 로그인일시·접속 기록 LOGIN, 세션에 둘 값 (그 사이 퇴사·정지되었으면 null) */
+	@Transactional
+	public PartnerUser complete(String brandUserId, String ip, String userAgent) {
+		BrandUser user = mapper.findUser(brandUserId);
+		if (user == null || !"ACTIVE".equals(user.getStatus())) {
+			return null;
+		}
+		BrandUserLogin login = mapper.lockLogin(brandUserId);
+		login.setLastLoginAt(LocalDateTime.now(clock).withNano(0));
+		login.setUpdatedBy("B:" + brandUserId);
+		mapper.updateLogin(login);
+		log(brandUserId, "LOGIN", null, null, ip, userAgent);
+		boolean master = "MASTER".equals(user.getRoleType());
+		return new PartnerUser(user.getBrandUserId(), user.getBrandUserName(), user.getRoleType(), user.getSellerId(),
+				mapper.findSellerName(user.getSellerId()), mapper.findBrands(user.getSellerId(), master ? null : user.getBrandUserId()));
+	}
+
+	/** 접속 기록 1행 (로그인 상태 행을 잠근 트랜잭션 안에서) */
+	void log(String brandUserId, String type, String orderNo, String detail, String ip, String userAgent) {
+		BrandUserAccessLog l = new BrandUserAccessLog();
+		l.setBrandUserId(brandUserId);
+		l.setAccessType(type);
+		l.setOrderNo(orderNo);
+		l.setAccessDetail(detail);
+		l.setIpAddress(ip == null || ip.isBlank() ? "0.0.0.0" : ip);
+		l.setUserAgent(userAgent == null ? null : userAgent.length() > 500 ? userAgent.substring(0, 500) : userAgent);
+		l.setCreatedBy("B:" + brandUserId);
+		mapper.insertAccessLog(l);
+	}
+}

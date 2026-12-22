@@ -74,6 +74,15 @@
      WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} AND status = 'REQUESTED'
   </update>
 
+  <select id="findRequestItems" resultType="com.fashionmall.order.dto.CancelRows$RequestPick">
+    SELECT item_no, quantity FROM order_cancel_request_item WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} ORDER BY item_no
+  </select>
+
+  <update id="rejectRequest">
+    UPDATE order_cancel_request SET status = 'REJECTED', reject_reason = #{reason}, closed_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} AND status = 'REQUESTED'
+  </update>
+
   <insert id="insertCancelItem">
     INSERT INTO payment_cancel_item (order_no, payment_no, item_no, quantity, cancel_amount, point_refund_amount, shipping_refund_amount,
            shipping_deduct_amount, coupon_deduct_amount, created_by, updated_by)

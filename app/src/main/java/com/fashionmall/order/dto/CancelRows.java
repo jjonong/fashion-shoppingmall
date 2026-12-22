@@ -37,6 +37,10 @@ public final class CancelRows {
 	public record AllocRow(int itemNo, int useNo, long discountAmount) {
 	}
 
+	/** 취소 신청 상세 한 줄 */
+	public record RequestPick(int itemNo, int quantity) {
+	}
+
 	/** 브랜드 상품 줄에 이미 돌려준·뺀 배송비 합계 */
 	public record ShippingDone(long refunded, long deducted) {
 	}

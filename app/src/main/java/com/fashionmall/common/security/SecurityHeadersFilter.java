@@ -22,7 +22,7 @@ import jakarta.servlet.http.HttpServletResponse;
 public class SecurityHeadersFilter extends OncePerRequestFilter {
 
 	private static final List<String> NO_STORE = List.of("/api/me", "/api/my/", "/api/guest/", "/api/find/", "/api/password/",
-			"/api/join", "/api/order-sheets", "/api/orders", "/api/cart", "/api/login", "/api/payments", "/api/claim");
+			"/api/join", "/api/order-sheets", "/api/orders", "/api/cart", "/api/login", "/api/payments", "/api/claim", "/api/partner");
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)

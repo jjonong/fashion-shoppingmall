@@ -273,7 +273,7 @@ public class OrderCancelRequestService {
 		cancelMapper.insertHistory(orderNo, no, "REQUEST", null, "REQUESTED", "CUSTOMER", null, null, memberId);
 		if (!c.needsApproval) {
 			cancelMapper.insertHistory(orderNo, no, "COMPLETE", "REQUESTED", "COMPLETED", "SYSTEM", "주문 접수 상품만이라 바로 취소 완료", null, "SYSTEM");
-			complete(o, no, c, reasonType, reason, account, now);
+			complete(o, no, c, reasonType, reason, account, now, memberId, "CUSTOMER", "고객 주문 취소");
 		}
 		return new CancelView.Part(brandId, c.brandNameEn, no, !c.needsApproval, c.refund, c.pointRefund);
 	}
@@ -290,23 +290,24 @@ public class OrderCancelRequestService {
 	}
 
 	/** 취소 완료 처리: 환불 → 결제 취소 상세 → 주문 상세 → 재고 → 쿠폰 → 포인트 → 이력 → 주문 (브랜드 승인 때도 같은 순서) */
-	private void complete(Orders o, int requestNo, Calc c, String reasonType, String reason, MemberRefundAccount account, LocalDateTime now) {
+	private void complete(Orders o, int requestNo, Calc c, String reasonType, String reason, MemberRefundAccount account, LocalDateTime now,
+			String actor, String actorType, String itemReason) {
 		String orderNo = o.getOrderNo();
 		String member = o.getMemberId();
-		int cancelNo = paymentService.refundOrder(o, requestNo, c.refund, reasonType, reason, account, member);
+		int cancelNo = paymentService.refundOrder(o, requestNo, c.refund, reasonType, reason, account, actor);
 
 		for (LineCalc l : c.lines) {
 			cancelMapper.insertCancelItem(orderNo, cancelNo, l.item.getItemNo(), l.qty, l.cancelAmount(), l.point, l.shipRefund, l.shipDeduct,
-					l.couponDeduct, member);
+					l.couponDeduct, actor);
 			int before = l.item.getQuantity() - l.item.getCancelledQty();
 			if (l.remainAfter == 0) {
-				cancelMapper.markItemCancelled(orderNo, l.item.getItemNo(), member);
-				orderMapper.insertItemHistory(orderNo, l.item.getItemNo(), l.item.getStatus(), "CANCELLED", "CUSTOMER", "고객 주문 취소", member);
+				cancelMapper.markItemCancelled(orderNo, l.item.getItemNo(), actor);
+				orderMapper.insertItemHistory(orderNo, l.item.getItemNo(), l.item.getStatus(), "CANCELLED", actorType, itemReason, actor);
 			}
 			cancelMapper.shrinkReadyShipment(orderNo, l.item.getItemNo(), l.remainAfter);
 			int earn = l.item.getEarnPoint() == null ? 0 : l.item.getEarnPoint();
 			if (earn > 0) {
-				cancelMapper.updateEarnPoint(orderNo, l.item.getItemNo(), (int) ((long) earn * l.remainAfter / before), member);
+				cancelMapper.updateEarnPoint(orderNo, l.item.getItemNo(), (int) ((long) earn * l.remainAfter / before), actor);
 			}
 		}
 
@@ -316,7 +317,7 @@ public class OrderCancelRequestService {
 		List<LineCalc> byOption = new ArrayList<>(c.lines);
 		byOption.sort(Comparator.comparing((LineCalc l) -> l.item.getProductCode()).thenComparing(l -> l.item.getOptionNo()));
 		for (LineCalc l : byOption) {
-			stockMapper.restore(l.item.getProductCode(), l.item.getOptionNo(), l.qty, member);
+			stockMapper.restore(l.item.getProductCode(), l.item.getOptionNo(), l.qty, actor);
 			ProductStockHistory h = new ProductStockHistory();
 			h.setProductCode(l.item.getProductCode());
 			h.setOptionNo(l.item.getOptionNo());
@@ -327,28 +328,28 @@ public class OrderCancelRequestService {
 			h.setOrderNo(orderNo);
 			h.setItemNo(l.item.getItemNo());
 			h.setCancelPaymentNo(cancelNo);
-			h.setActorType("CUSTOMER");
+			h.setActorType(actorType);
 			h.setReason("주문 취소");
-			h.setCreatedBy(member);
-			h.setUpdatedBy(member);
+			h.setCreatedBy(actor);
+			h.setUpdatedBy(actor);
 			stockMapper.insertHistory(h);
 		}
 
 		// 쿠폰: 적용 상품을 모두 취소했거나 최소 주문 금액이 깨지면 회원 쿠폰을 돌려줌(기한이 남았을 때)
 		for (CouponHit h : c.coupons) {
-			boolean restored = couponMapper.restore(h.coupon.memberId(), h.coupon.memberCouponNo(), now, member) > 0;
+			boolean restored = couponMapper.restore(h.coupon.memberId(), h.coupon.memberCouponNo(), now, actor) > 0;
 			if (restored || h.deduct > 0) {
-				cancelMapper.markCouponRecovered(orderNo, h.coupon.useNo(), h.deduct > 0 ? cancelNo : null, restored ? now : null, member);
+				cancelMapper.markCouponRecovered(orderNo, h.coupon.useNo(), h.deduct > 0 ? cancelNo : null, restored ? now : null, actor);
 			}
 		}
 
 		if (member != null && c.pointRefund > 0) {
-			pointService.restore(member, (int) c.pointRefund, orderNo, "주문 취소 포인트 환원", member, now);
+			pointService.restore(member, (int) c.pointRefund, orderNo, "주문 취소 포인트 환원", actor, now);
 		}
 		cancelMapper.insertHistory(orderNo, requestNo, "REFUND_COMPLETE", "COMPLETED", "COMPLETED", "SYSTEM", null, cancelNo, "SYSTEM");
 		cancelMapper.insertHistory(orderNo, requestNo, "STOCK_RESTORE", "COMPLETED", "COMPLETED", "SYSTEM", null, cancelNo, "SYSTEM");
 		if (c.orderAllCancelled) {
-			cancelMapper.markOrderCancelled(orderNo, now, member);
+			cancelMapper.markOrderCancelled(orderNo, now, actor);
 		}
 	}
 
@@ -365,6 +366,75 @@ public class OrderCancelRequestService {
 		}
 		cancelMapper.closeRequest(orderNo, requestNo, "WITHDRAWN", now(), memberId);
 		cancelMapper.insertHistory(orderNo, requestNo, "WITHDRAW", "REQUESTED", "WITHDRAWN", "CUSTOMER", null, null, memberId);
+	}
+
+	// ---------------------------------------------------------------- 브랜드 승인·거부 (브랜드 관리자 센터)
+
+	/**
+	 * 브랜드 승인: 신청 상태이고 신청한 상품에 송장이 붙지 않았으면 신청한 줄을 그대로 취소 완료(고객 바로 취소와 같은 순서로 환불·재고·쿠폰·포인트,
+	 * 처리 주체 BRAND). 계좌 환불 결제인데 고객 환불 계좌가 없으면 승인할 수 없음
+	 *
+	 * @param brandIds 이 브랜드 관리자가 맡은 브랜드 (다른 브랜드 신청이면 없는 신청)
+	 */
+	@Transactional
+	public CancelView.Part approveByBrand(String orderNo, int requestNo, Set<String> brandIds, String actor) {
+		Orders o = orderNo == null ? null : orderMapper.lockOrder(orderNo);
+		OrderCancelRequest r = o == null ? null : cancelMapper.lockRequest(orderNo, requestNo);
+		if (r == null || !brandIds.contains(r.getBrandId())) {
+			throw new OrderNotFoundException();
+		}
+		requireOpen(r);
+		if (!"PAID".equals(o.getStatus())) {
+			throw new OrderException("결제 완료 상태가 아닌 주문입니다.");
+		}
+		Map<Integer, Integer> picks = new LinkedHashMap<>();
+		cancelMapper.findRequestItems(orderNo, requestNo).forEach(p -> picks.put(p.itemNo(), p.quantity()));
+		State st = new State(o);
+		for (var e : picks.entrySet()) { // 이 신청 수량은 진행 중 신청 수량에서 빼고 계산
+			CancelRows.ItemRow i = st.byNo.get(e.getKey());
+			i.setRequestedQty(i.getRequestedQty() - e.getValue());
+			if (i.isShippedOut()) {
+				throw new OrderException("송장을 입력한 상품이 있어 승인할 수 없습니다. 거부하고 배송 완료 후 반품을 안내해 주세요.");
+			}
+		}
+		Calc c = calc(st, r.getBrandId(), picks, r.getCancelReasonType());
+		LocalDateTime now = now();
+		MemberRefundAccount account = null;
+		if (RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) != null) {
+			account = o.getMemberId() == null ? null : accounts.find(o.getMemberId());
+			if (account == null) {
+				throw new OrderException("계좌로 환불해야 하는 결제인데 고객의 환불 계좌가 없어 승인할 수 없습니다.");
+			}
+		}
+		cancelMapper.closeRequest(orderNo, requestNo, "COMPLETED", now, actor);
+		cancelMapper.insertHistory(orderNo, requestNo, "COMPLETE", "REQUESTED", "COMPLETED", "BRAND", null, null, actor);
+		complete(o, requestNo, c, r.getCancelReasonType(), r.getCancelReason(), account, now, actor, "BRAND", "브랜드 취소 승인");
+		return new CancelView.Part(r.getBrandId(), c.brandNameEn, requestNo, true, c.refund, c.pointRefund);
+	}
+
+	/** 브랜드 거부 (이미 출고했거나 출고 직전): 거부 사유는 고객에게 보이는 문장 */
+	@Transactional
+	public void rejectByBrand(String orderNo, int requestNo, Set<String> brandIds, String reason, String actor) {
+		String text = reason == null ? "" : reason.strip();
+		if (text.isEmpty()) {
+			throw new OrderException("거부 사유를 적어 주세요. 고객에게 그대로 보입니다.");
+		}
+		if (text.length() > 200) {
+			throw new OrderException("거부 사유는 200자까지 쓸 수 있습니다.");
+		}
+		OrderCancelRequest r = orderNo == null ? null : cancelMapper.lockRequest(orderNo, requestNo);
+		if (r == null || !brandIds.contains(r.getBrandId())) {
+			throw new OrderNotFoundException();
+		}
+		requireOpen(r);
+		cancelMapper.rejectRequest(orderNo, requestNo, text, now(), actor);
+		cancelMapper.insertHistory(orderNo, requestNo, "REJECT", "REQUESTED", "REJECTED", "BRAND", text, null, actor);
+	}
+
+	private static void requireOpen(OrderCancelRequest r) {
+		if (!"REQUESTED".equals(r.getStatus())) {
+			throw new OrderException("WITHDRAWN".equals(r.getStatus()) ? "고객이 철회한 신청입니다." : "이미 처리된 신청입니다.");
+		}
 	}
 
 	// ---------------------------------------------------------------- 환불 계산
