@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.brand.mapper.PartnerProductMapper">
+
+  <!-- ===== 목록 ===== -->
+  <sql id="productWhere">
+    WHERE p.brand_id IN <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+    <if test="inspect == 'APPROVED' or inspect == 'PENDING' or inspect == 'REJECTED'">AND p.inspect_status = #{inspect}</if>
+    <if test="inspect == 'REJECTED_ONCE'">
+      AND EXISTS (SELECT 1 FROM product_inspect_history h WHERE h.product_code = p.product_code AND h.action_type = 'REJECT')
+    </if>
+    <if test="q != null">AND (p.product_code LIKE CONCAT(#{q}, '%') OR p.product_name LIKE CONCAT('%', #{q}, '%') OR p.style_no = #{q})</if>
+  </sql>
+
+  <select id="countProducts" resultType="int">
+    SELECT COUNT(*) FROM product p <include refid="productWhere"/>
+  </select>
+
+  <select id="findProducts" resultType="com.fashionmall.brand.dto.PartnerProductRows$ProductRow">
+    SELECT p.product_code, p.brand_id, b.brand_name_en, p.product_name, c.category_name, p.gender, p.list_price, p.sale_price,
+           p.inspect_status, p.inspect_approved_at, p.status, p.sale_started_at,
+           (SELECT COALESCE(SUM(s.stock_qty), 0) FROM product_option_stock s JOIN product_option o
+               ON o.product_code = s.product_code AND o.option_no = s.option_no
+             WHERE s.product_code = p.product_code AND o.status = 'ACTIVE') AS total_stock,
+           COALESCE(st.like_count, 0), COALESCE(st.review_count, 0),
+           (SELECT COUNT(*) FROM product_inspect_history h WHERE h.product_code = p.product_code AND h.action_type = 'REJECT')
+      FROM product p
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN product_category c ON c.category_code = p.category_code
+      LEFT JOIN product_stat st ON st.product_code = p.product_code
+    <include refid="productWhere"/>
+     ORDER BY FIELD(p.inspect_status, 'REJECTED', 'PENDING', 'APPROVED'), p.created_at DESC, p.product_code DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findOptions" resultType="com.fashionmall.brand.dto.PartnerProductRows$OptionRow">
+    SELECT o.product_code, o.option_no, o.color_no, c.brand_color_name, o.size_no, z.size_label, o.extra_price, o.status, COALESCE(s.stock_qty, 0)
+      FROM product_option o
+      JOIN product_color c ON c.product_code = o.product_code AND c.color_no = o.color_no
+      JOIN product_size z ON z.product_code = o.product_code AND z.size_no = o.size_no
+      LEFT JOIN product_option_stock s ON s.product_code = o.product_code AND s.option_no = o.option_no
+     WHERE o.product_code IN <foreach collection="codes" item="c" open="(" separator="," close=")">#{c}</foreach>
+     ORDER BY o.product_code, c.sort_order, c.color_no, z.sort_order, z.size_no
+  </select>
+
+  <select id="findHistories" resultType="ProductInspectHistory">
+    SELECT * FROM product_inspect_history
+     WHERE product_code IN <foreach collection="codes" item="c" open="(" separator="," close=")">#{c}</foreach>
+     ORDER BY product_code, history_no
+  </select>
+
+  <!-- ===== 기준 데이터 ===== -->
+  <select id="findCategories" resultType="ProductCategory">
+    SELECT * FROM product_category WHERE is_active = 'Y' ORDER BY depth, sort_order, category_code
+  </select>
+
+  <select id="findCategoryMeasures" resultType="com.fashionmall.brand.dto.PartnerProductRows$MeasureRef">
+    SELECT m.category_code, m.measure_item_code, i.measure_item_name, m.sort_order
+      FROM product_category_measure_item m
+      JOIN product_measure_item i ON i.measure_item_code = m.measure_item_code AND i.is_active = 'Y'
+     ORDER BY m.category_code, m.sort_order, m.measure_item_code
+  </select>
+
+  <select id="findStdColors" resultType="ProductStdColor">
+    SELECT * FROM product_std_color WHERE is_active = 'Y' ORDER BY sort_order, color_code
+  </select>
+
+  <select id="findStdMaterials" resultType="ProductStdMaterial">
+    SELECT * FROM product_std_material WHERE is_active = 'Y' ORDER BY sort_order, material_code
+  </select>
+
+  <select id="findStdCares" resultType="ProductStdCare">
+    SELECT * FROM product_std_care WHERE is_active = 'Y'
+     ORDER BY FIELD(care_group_type, 'WASH', 'BLEACH', 'TUMBLE_DRY', 'NATURAL_DRY', 'IRON', 'DRYCLEAN', 'WETCLEAN'), sort_order, care_code
+  </select>
+
+  <select id="findBrands" resultType="Brand">
+    SELECT * FROM brand WHERE brand_id IN <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+     ORDER BY brand_name_en
+  </select>
+
+  <!-- ===== 상품 한 개 ===== -->
+  <select id="findProduct" resultType="Product">
+    SELECT * FROM product WHERE product_code = #{productCode}
+  </select>
+
+  <select id="lockProduct" resultType="Product">
+    SELECT * FROM product WHERE product_code = #{productCode} FOR UPDATE
+  </select>
+
+  <select id="findStat" resultType="ProductStat">
+    SELECT * FROM product_stat WHERE product_code = #{productCode}
+  </select>
+
+  <select id="findDetailHtml" resultType="string">
+    SELECT detail_html FROM product_detail WHERE product_code = #{productCode}
+  </select>
+
+  <select id="findColors" resultType="ProductColor">
+    SELECT * FROM product_color WHERE product_code = #{productCode} ORDER BY sort_order, color_no
+  </select>
+
+  <select id="findSizes" resultType="ProductSize">
+    SELECT * FROM product_size WHERE product_code = #{productCode} ORDER BY sort_order, size_no
+  </select>
+
+  <select id="findImages" resultType="ProductImage">
+    SELECT * FROM product_image WHERE product_code = #{productCode} ORDER BY sort_order, image_no
+  </select>
+
+  <select id="findMaterials" resultType="ProductMaterial">
+    SELECT * FROM product_material WHERE product_code = #{productCode}
+     ORDER BY FIELD(part_type, 'OUTER', 'LINING', 'FILLING', 'UPPER', 'SOLE'), sort_order, material_code
+  </select>
+
+  <select id="findCares" resultType="ProductCare">
+    SELECT * FROM product_care WHERE product_code = #{productCode}
+  </select>
+
+  <select id="findMeasures" resultType="ProductSizeMeasure">
+    SELECT * FROM product_size_measure WHERE product_code = #{productCode}
+  </select>
+
+  <select id="findNotice" resultType="ProductNotice">
+    SELECT * FROM product_notice WHERE product_code = #{productCode}
+  </select>
+
+  <!-- ===== 저장 ===== -->
+  <!-- 상품 코드: 숫자만, 지금까지 가장 큰 번호 + 1 (동시에 같은 번호면 PK 충돌 → 서비스가 한 번 더) -->
+  <select id="nextProductCode" resultType="string">
+    SELECT CAST(COALESCE(MAX(CAST(product_code AS UNSIGNED)), 1000000) + 1 AS CHAR) FROM product WHERE product_code REGEXP '^[0-9]+$'
+  </select>
+
+  <insert id="insertProduct">
+    INSERT INTO product (product_code, brand_id, category_code, style_no, gender, list_image_url, product_name, list_price, sale_price,
+           is_exclusive, inspect_status, inspect_approved_at, status, sale_started_at, ended_at, created_by, updated_by)
+    VALUES (#{productCode}, #{brandId}, #{categoryCode}, #{styleNo}, #{gender}, #{listImageUrl}, #{productName}, #{listPrice}, #{salePrice},
+           #{isExclusive}, 'PENDING', NULL, 'ACTIVE', #{saleStartedAt}, NULL, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <update id="updateProduct">
+    UPDATE product
+       SET category_code = #{categoryCode}, style_no = #{styleNo}, gender = #{gender}, list_image_url = #{listImageUrl},
+           product_name = #{productName}, list_price = #{listPrice}, sale_price = #{salePrice}, is_exclusive = #{isExclusive},
+           status = #{status}, sale_started_at = #{saleStartedAt}, ended_at = #{endedAt}, updated_by = #{updatedBy}
+     WHERE product_code = #{productCode}
+  </update>
+
+  <update id="updateStatus">
+    UPDATE product
+       SET ended_at = CASE WHEN #{status} = 'ENDED' THEN COALESCE(ended_at, NOW()) END,
+           status = #{status}, updated_by = #{actor}
+     WHERE product_code = #{productCode} AND status &lt;&gt; #{status}
+  </update>
+
+  <update id="updateInspect">
+    UPDATE product
+       SET inspect_approved_at = CASE WHEN #{inspectStatus} = 'APPROVED' THEN COALESCE(inspect_approved_at, NOW()) END,
+           inspect_status = #{inspectStatus}, updated_by = #{actor}
+     WHERE product_code = #{productCode}
+  </update>
+
+  <insert id="upsertDetail">
+    INSERT INTO product_detail (product_code, detail_html, created_by, updated_by) VALUES (#{productCode}, #{html}, #{actor}, #{actor})
+    ON DUPLICATE KEY UPDATE detail_html = VALUES(detail_html), updated_by = VALUES(updated_by)
+  </insert>
+
+  <insert id="insertStat">
+    INSERT INTO product_stat (product_code, created_by, updated_by) VALUES (#{productCode}, #{actor}, #{actor})
+  </insert>
+
+  <insert id="insertColor">
+    INSERT INTO product_color (product_code, color_no, brand_color_name, color_code, sort_order, created_by, updated_by)
+    VALUES (#{productCode}, #{colorNo}, #{brandColorName}, #{colorCode}, #{sortOrder}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <update id="updateColor">
+    UPDATE product_color SET brand_color_name = #{brandColorName}, color_code = #{colorCode}, sort_order = #{sortOrder}, updated_by = #{updatedBy}
+     WHERE product_code = #{productCode} AND color_no = #{colorNo}
+  </update>
+
+  <insert id="insertSize">
+    INSERT INTO product_size (product_code, size_no, size_label, sort_order, created_by, updated_by)
+    VALUES (#{productCode}, #{sizeNo}, #{sizeLabel}, #{sortOrder}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <update id="updateSize">
+    UPDATE product_size SET size_label = #{sizeLabel}, sort_order = #{sortOrder}, updated_by = #{updatedBy}
+     WHERE product_code = #{productCode} AND size_no = #{sizeNo}
+  </update>
+
+  <update id="tempSizeLabels">
+    UPDATE product_size SET size_label = CONCAT('~', size_no) WHERE product_code = #{productCode}
+  </update>
+
+  <insert id="insertOption">
+    INSERT INTO product_option (product_code, option_no, color_no, size_no, extra_price, status, created_by, updated_by)
+    VALUES (#{productCode}, #{optionNo}, #{colorNo}, #{sizeNo}, #{extraPrice}, #{status}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <update id="updateOption">
+    UPDATE product_option SET extra_price = #{extraPrice}, status = #{status}, updated_by = #{actor}
+     WHERE product_code = #{productCode} AND option_no = #{optionNo}
+       AND (extra_price &lt;&gt; #{extraPrice} OR status &lt;&gt; #{status})
+  </update>
+
+  <insert id="insertStock">
+    INSERT INTO product_option_stock (product_code, option_no, stock_qty, created_by, updated_by)
+    VALUES (#{productCode}, #{optionNo}, #{qty}, #{actor}, #{actor})
+  </insert>
+
+  <update id="adjustStock">
+    UPDATE product_option_stock SET stock_qty = stock_qty + #{delta}, updated_by = #{actor}
+     WHERE product_code = #{productCode} AND option_no = #{optionNo} AND stock_qty + #{delta} &gt;= 0
+  </update>
+
+  <delete id="deleteImages">DELETE FROM product_image WHERE product_code = #{productCode}</delete>
+
+  <insert id="insertImage">
+    INSERT INTO product_image (product_code, image_no, color_no, image_type, image_url, sort_order, created_by, updated_by)
+    VALUES (#{productCode}, #{imageNo}, #{colorNo}, #{imageType}, #{imageUrl}, #{sortOrder}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <delete id="deleteMaterials">DELETE FROM product_material WHERE product_code = #{productCode}</delete>
+
+  <insert id="insertMaterial">
+    INSERT INTO product_material (product_code, part_type, material_code, ratio, sort_order, created_by, updated_by)
+    VALUES (#{productCode}, #{partType}, #{materialCode}, #{ratio}, #{sortOrder}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <delete id="deleteCares">DELETE FROM product_care WHERE product_code = #{productCode}</delete>
+
+  <insert id="insertCare">
+    INSERT INTO product_care (product_code, care_group_type, care_code, created_by, updated_by)
+    VALUES (#{productCode}, #{careGroupType}, #{careCode}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <delete id="deleteMeasures">DELETE FROM product_size_measure WHERE product_code = #{productCode}</delete>
+
+  <insert id="insertMeasure">
+    INSERT INTO product_size_measure (product_code, size_no, measure_item_code, measure_value, created_by, updated_by)
+    VALUES (#{productCode}, #{sizeNo}, #{item}, #{value}, #{actor}, #{actor})
+  </insert>
+
+  <delete id="deleteNotice">DELETE FROM product_notice WHERE product_code = #{productCode}</delete>
+
+  <insert id="insertNotice">
+    INSERT INTO product_notice (product_code, notice_type, item_kind, material_text, color_text, size_text, weight_text, manufacturer_name,
+           importer_name, made_in, care_text, manufactured_ym, spec_text, is_warranty_card, quality_warranty, as_manager_name, as_phone,
+           created_by, updated_by)
+    VALUES (#{productCode}, #{noticeType}, #{itemKind}, #{materialText}, #{colorText}, #{sizeText}, #{weightText}, #{manufacturerName},
+           #{importerName}, #{madeIn}, #{careText}, #{manufacturedYm}, #{specText}, #{isWarrantyCard}, #{qualityWarranty}, #{asManagerName},
+           #{asPhone}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <select id="nextInspectNo" resultType="int">
+    SELECT COALESCE(MAX(history_no), 0) + 1 FROM product_inspect_history WHERE product_code = #{productCode}
+  </select>
+
+  <insert id="insertInspect">
+    INSERT INTO product_inspect_history (product_code, history_no, action_type, actor_type, reason, created_by, updated_by)
+    VALUES (#{productCode}, #{historyNo}, #{actionType}, #{actorType}, #{reason}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <select id="findImageUrls" resultType="string">
+    SELECT image_url FROM product_image WHERE product_code = #{productCode} ORDER BY sort_order, image_no
+  </select>
+
+  <select id="findListImageUrl" resultType="string">
+    SELECT list_image_url FROM product WHERE product_code = #{productCode}
+  </select>
+
+</mapper>
