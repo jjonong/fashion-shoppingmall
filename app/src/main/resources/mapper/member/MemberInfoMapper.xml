@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 회원 정보 (마이페이지): 닉네임·비밀번호·이메일·휴대폰 변경, 체형·알림 설정, 로그인 기기, 소셜 연동, 등급, 탈퇴 -->
+<mapper namespace="com.fashionmall.member.mapper.MemberInfoMapper">
+
+	<select id="lockAccount" resultType="MemberAccount">
+		SELECT * FROM member_account WHERE member_id = #{memberId} FOR UPDATE
+	</select>
+
+	<update id="updateNickname">
+		UPDATE member_account SET nickname = #{nickname}, nickname_changed_at = #{now}, updated_by = #{memberId} WHERE member_id = #{memberId}
+	</update>
+
+	<update id="updatePassword">
+		UPDATE member_account SET password_hash = #{hash}, updated_by = #{memberId} WHERE member_id = #{memberId}
+	</update>
+
+	<update id="updateEmail">
+		UPDATE member_account SET email = #{email}, email_verified_at = #{now}, updated_by = #{memberId} WHERE member_id = #{memberId}
+	</update>
+
+	<update id="updatePhone">
+		UPDATE member_account SET phone_enc = #{phoneEnc}, phone_hash = #{phoneHash}, ci_hash = #{ciHash}, verified_at = #{now}, updated_by = #{memberId}
+		 WHERE member_id = #{memberId}
+	</update>
+
+	<!-- 이 사람(CI)으로 가입한 다른 회원 -->
+	<select id="existsOtherCi" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM member_account WHERE ci_hash = #{ciHash} AND member_id &lt;&gt; #{memberId})
+	</select>
+
+	<!-- ================================================================ 비밀번호 이력 (최근 3개) -->
+	<select id="findPasswordHistory" resultType="String">
+		SELECT password_hash FROM member_password_history WHERE member_id = #{memberId} ORDER BY history_no DESC
+	</select>
+
+	<insert id="insertPasswordHistory">
+		INSERT INTO member_password_history (member_id, history_no, password_hash, created_by, updated_by)
+		SELECT #{memberId}, COALESCE(MAX(history_no), 0) + 1, #{hash}, #{memberId}, #{memberId}
+		  FROM member_password_history WHERE member_id = #{memberId}
+	</insert>
+
+	<!-- 최근 keep개만 남김 (MySQL은 같은 표를 서브쿼리로 바로 못 지워서 파생 표로 감쌈) -->
+	<delete id="deleteOldPasswordHistory">
+		DELETE FROM member_password_history
+		 WHERE member_id = #{memberId}
+		   AND history_no &lt;= (SELECT n FROM (SELECT COALESCE(MAX(history_no), 0) - #{keep} AS n
+		                                       FROM member_password_history WHERE member_id = #{memberId}) t)
+	</delete>
+
+	<!-- ================================================================ 로그인 기기 (자동 로그인 세션) -->
+	<select id="findActiveSessions" resultType="MemberSession">
+		SELECT * FROM member_session
+		 WHERE member_id = #{memberId} AND revoked_at IS NULL AND expires_at &gt; #{now}
+		 ORDER BY last_used_at DESC
+	</select>
+
+	<select id="findSessionHash" resultType="String">
+		SELECT refresh_token_hash FROM member_session WHERE member_id = #{memberId} AND session_no = #{sessionNo}
+	</select>
+
+	<!-- 이 회원의 자동 로그인을 모두 끊음 (keepNo가 있으면 그 세션만 남김) -->
+	<update id="revokeSessions">
+		UPDATE member_session SET revoked_at = #{now}, updated_by = #{actor}
+		 WHERE member_id = #{memberId} AND revoked_at IS NULL
+		<if test="keepNo != null">AND session_no &lt;&gt; #{keepNo}</if>
+	</update>
+
+	<!-- ================================================================ 체형 · 알림 설정 -->
+	<insert id="saveBody">
+		INSERT INTO member_body (member_id, height_cm, weight_kg, top_size, bottom_size, shoe_size_mm, is_review_public, created_by, updated_by)
+		VALUES (#{memberId}, #{heightCm}, #{weightKg}, #{topSize}, #{bottomSize}, #{shoeSizeMm}, #{isReviewPublic}, #{createdBy}, #{updatedBy})
+		ON DUPLICATE KEY UPDATE height_cm = VALUES(height_cm), weight_kg = VALUES(weight_kg), top_size = VALUES(top_size),
+		       bottom_size = VALUES(bottom_size), shoe_size_mm = VALUES(shoe_size_mm), is_review_public = VALUES(is_review_public),
+		       updated_by = VALUES(updated_by)
+	</insert>
+
+	<delete id="deleteBody">
+		DELETE FROM member_body WHERE member_id = #{memberId}
+	</delete>
+
+	<select id="findNotification" resultType="MemberNotificationSetting">
+		SELECT * FROM member_notification_setting WHERE member_id = #{memberId}
+	</select>
+
+	<update id="updateNotification">
+		UPDATE member_notification_setting
+		   SET is_sms_marketing = #{isSmsMarketing}, is_email_marketing = #{isEmailMarketing}, is_push_marketing = #{isPushMarketing},
+		       is_night_push_marketing = #{isNightPushMarketing}, marketing_agreed_at = #{marketingAgreedAt},
+		       marketing_notice_sent_at = #{marketingNoticeSentAt}, is_like_alert = #{isLikeAlert}, updated_by = #{updatedBy}
+		 WHERE member_id = #{memberId}
+	</update>
+
+	<!-- ================================================================ 소셜 연동 -->
+	<select id="findSocials" resultType="MemberSocialAccount">
+		SELECT * FROM member_social_account WHERE member_id = #{memberId}
+	</select>
+
+	<select id="findSocialOwner" resultType="MemberSocialAccount">
+		SELECT * FROM member_social_account WHERE provider = #{provider} AND provider_user_id = #{providerUserId}
+	</select>
+
+	<insert id="insertSocial">
+		INSERT INTO member_social_account (member_id, provider, provider_user_id, provider_email, refresh_token_enc, created_by, updated_by)
+		VALUES (#{memberId}, #{provider}, #{providerUserId}, #{providerEmail}, #{refreshTokenEnc}, #{createdBy}, #{updatedBy})
+	</insert>
+
+	<delete id="deleteSocial">
+		DELETE FROM member_social_account WHERE member_id = #{memberId} AND provider = #{provider}
+	</delete>
+
+	<!-- ================================================================ 등급 -->
+	<select id="findGradeBenefits" resultType="MemberGradeBenefit">
+		SELECT * FROM member_grade_benefit WHERE is_active = 'Y' ORDER BY grade_code, sort_order, benefit_no
+	</select>
+
+	<!-- ================================================================ 탈퇴 -->
+
+	<!-- 끝나지 않은 주문: 결제 대기, 주문 접수 ~ 배송 완료(구매 확정 전), 진행 중인 취소 신청·반품·교환 -->
+	<select id="countOpenOrders" resultType="int">
+		SELECT COUNT(*) FROM orders o
+		 WHERE o.member_id = #{memberId}
+		   AND (o.status = 'PAYMENT_WAITING'
+		        OR EXISTS (SELECT 1 FROM order_item i WHERE i.order_no = o.order_no AND i.status IN ('ORDERED', 'PREPARING', 'SHIPPING', 'DELIVERED'))
+		        OR EXISTS (SELECT 1 FROM order_cancel_request c WHERE c.order_no = o.order_no AND c.status = 'REQUESTED')
+		        OR EXISTS (SELECT 1 FROM delivery_claim d WHERE d.order_no = o.order_no AND d.status IN ('REQUESTED', 'COLLECTING', 'COLLECTED', 'RESHIPPING')))
+	</select>
+
+	<select id="findPointBalance" resultType="Integer">
+		SELECT point_balance FROM member_point WHERE member_id = #{memberId} FOR UPDATE
+	</select>
+
+	<!-- 남은 포인트 소멸 기록 (포인트 내역은 주문 연결분이라 회원 행과 함께 남김) -->
+	<insert id="insertPointExpire">
+		INSERT INTO member_point_history (member_id, history_no, change_type, change_point, after_point_balance, reason, created_by, updated_by)
+		SELECT #{memberId}, COALESCE(MAX(history_no), 0) + 1, 'EXPIRE', -#{point}, 0, '회원 탈퇴로 소멸', #{memberId}, #{memberId}
+		  FROM member_point_history WHERE member_id = #{memberId}
+	</insert>
+
+	<update id="zeroPointRemaining">
+		UPDATE member_point_history SET remaining_point = 0, updated_by = #{memberId}
+		 WHERE member_id = #{memberId} AND remaining_point &gt; 0
+	</update>
+
+	<!-- 찜 수 캐시를 줄인 뒤 찜 삭제 -->
+	<update id="decreaseProductLikes">
+		UPDATE product_stat s JOIN product_like l ON l.product_code = s.product_code AND l.member_id = #{memberId}
+		   SET s.like_count = GREATEST(s.like_count - 1, 0), s.updated_by = 'SYSTEM'
+	</update>
+
+	<!-- 브랜드 찜 수만 바꿀 때는 브랜드 수정일시·수정자를 그대로 -->
+	<update id="decreaseBrandLikes">
+		UPDATE brand b JOIN brand_like l ON l.brand_id = b.brand_id AND l.member_id = #{memberId}
+		   SET b.like_count = GREATEST(b.like_count - 1, 0), b.updated_at = b.updated_at
+	</update>
+
+	<!-- 도움돼요 수 캐시도 리뷰 수정일시·수정자는 그대로 -->
+	<update id="decreaseHelpful">
+		UPDATE product_review r JOIN product_review_helpful h ON h.order_no = r.order_no AND h.item_no = r.item_no AND h.member_id = #{memberId}
+		   SET r.helpful_count = GREATEST(r.helpful_count - 1, 0), r.updated_at = r.updated_at
+	</update>
+
+	<!-- 리뷰 내용은 남기고 작성 당시 체형만 지움 -->
+	<update id="clearReviewBody">
+		UPDATE product_review
+		   SET height_cm = NULL, weight_kg = NULL, top_size = NULL, bottom_size = NULL, shoe_size_mm = NULL, is_body_public = 'N', updated_by = 'SYSTEM'
+		 WHERE member_id = #{memberId}
+	</update>
+
+	<!-- 주문에 쓴 적 없는 쿠폰만 삭제 (주문 쿠폰 사용이 참조하는 쿠폰은 남김) -->
+	<delete id="deleteUnusedCoupons">
+		DELETE mc FROM member_coupon mc
+		 WHERE mc.member_id = #{memberId}
+		   AND NOT EXISTS (SELECT 1 FROM order_coupon oc WHERE oc.member_id = mc.member_id AND oc.member_coupon_no = mc.member_coupon_no)
+	</delete>
+
+	<!-- 탈퇴 때 지우는 표 (이름은 서비스가 고정 목록에서만 넘김) -->
+	<delete id="deleteRows">
+		DELETE FROM ${table} WHERE member_id = #{memberId}
+	</delete>
+
+	<update id="maskAccount">
+		UPDATE member_account
+		   SET email = CONCAT('withdrawn_', member_id, '@deleted.local'), member_name = '탈퇴회원', nickname = CONCAT('deleted_', member_id),
+		       password_hash = NULL, phone_enc = NULL, phone_hash = NULL, ci_hash = NULL, profile_image_url = NULL, profile_intro = NULL,
+		       status = 'WITHDRAWN', withdrawn_at = #{now}, updated_by = #{memberId}
+		 WHERE member_id = #{memberId}
+	</update>
+
+	<insert id="insertWithdrawal">
+		INSERT INTO member_withdrawal (member_id, withdraw_reason_type, withdraw_free_text, ci_hash, created_by, updated_by, created_at, updated_at)
+		VALUES (#{memberId}, #{withdrawReasonType}, #{withdrawFreeText}, #{ciHash}, #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
+	</insert>
+
+	<insert id="insertStatusHistory">
+		INSERT INTO member_status_history (member_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by)
+		SELECT #{memberId}, COALESCE(MAX(history_no), 0) + 1, #{prevStatus}, #{status}, 'CUSTOMER', #{reason}, #{memberId}, #{memberId}
+		  FROM member_status_history WHERE member_id = #{memberId}
+	</insert>
+
+</mapper>

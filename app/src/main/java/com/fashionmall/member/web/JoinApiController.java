@@ -52,8 +52,8 @@ public class JoinApiController {
 
 	static final String SESSION_IDENTITY = "joinIdentity";
 	static final String SESSION_EMAIL = "joinEmail";
-	private static final SecureRandom RANDOM = new SecureRandom();
-	private static final LocalDate BIRTH_MIN = LocalDate.of(1900, 1, 1);
+	static final SecureRandom RANDOM = new SecureRandom();
+	static final LocalDate BIRTH_MIN = LocalDate.of(1900, 1, 1);
 
 	/** 통신사 (본인확인기관은 통신사 가입 정보와 대조해 인증번호를 보냄). 인증 요청에만 쓰고 회원 정보로 저장하지 않는다. */
 	static final List<Code> CARRIERS = List.of(new Code("SKT", "SKT"), new Code("KT", "KT"), new Code("LGU", "LG U+"),
@@ -121,7 +121,7 @@ public class JoinApiController {
 	/** [인증번호 받기] (연습용: 문자 발송 서비스는 유료라 인증번호를 응답으로 돌려주고 화면에 보여 준다) */
 	@PostMapping("/api/join/identity/send")
 	public ResponseEntity<?> send(@RequestBody IdentityBody body, HttpSession session) {
-		Checked c = check(body);
+		Checked c = check(body, clock);
 		if (c.error() != null) {
 			return bad(c.error());
 		}
@@ -135,12 +135,12 @@ public class JoinApiController {
 	/** [본인인증 하고 다음]: 인증번호가 맞으면 본인인증 결과를 세션에 둠 */
 	@PostMapping("/api/join/identity/verify")
 	public ResponseEntity<?> verify(@RequestBody IdentityBody body, HttpSession session) {
-		Checked c = check(body);
+		Checked c = check(body, clock);
 		if (c.error() != null) {
 			return bad(c.error());
 		}
 		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
-		String smsError = checkSmsCode(session, c.target(), s(body.smsCode()), now);
+		String smsError = checkSmsCode(session, JoinSmsCode.SESSION_KEY, c.target(), s(body.smsCode()), now);
 		if (smsError != null) {
 			return bad(smsError);
 		}
@@ -158,14 +158,14 @@ public class JoinApiController {
 	}
 
 	/** 입력값 검사 결과: 오류 문장이 있으면 실패 */
-	private record Checked(String error, String name, LocalDate birth, String digits, String target) {
+	record Checked(String error, String name, LocalDate birth, String digits, String target) {
 		static Checked fail(String error) {
 			return new Checked(error, null, null, null, null);
 		}
 	}
 
 	/** 화면 순서(본인확인기관 화면과 같음): 이름 → 생년월일 → 성별 → 통신사 → 휴대폰 번호 */
-	private Checked check(IdentityBody b) {
+	static Checked check(IdentityBody b, Clock clock) {
 		String n = s(b.name());
 		if (!n.matches("^[가-힣A-Za-z ]{2,20}$")) {
 			return Checked.fail("이름을 2~20자 한글·영문으로 입력해 주세요.");
@@ -198,8 +198,8 @@ public class JoinApiController {
 	}
 
 	/** 인증번호 확인. 맞으면 null, 아니면 화면에 보일 문장 */
-	private static String checkSmsCode(HttpSession session, String target, String input, LocalDateTime now) {
-		JoinSmsCode sms = (JoinSmsCode) session.getAttribute(JoinSmsCode.SESSION_KEY);
+	static String checkSmsCode(HttpSession session, String key, String target, String input, LocalDateTime now) {
+		JoinSmsCode sms = (JoinSmsCode) session.getAttribute(key);
 		if (sms == null) {
 			return "[인증번호 받기]를 눌러 휴대폰 인증을 해 주세요.";
 		}
@@ -207,17 +207,17 @@ public class JoinApiController {
 			return "인증번호를 받은 뒤 입력 정보가 바뀌었습니다. 인증번호를 다시 받아 주세요.";
 		}
 		if (now.isAfter(sms.expiresAt())) {
-			session.removeAttribute(JoinSmsCode.SESSION_KEY);
+			session.removeAttribute(key);
 			return "인증 시간이 지났습니다. 인증번호를 다시 받아 주세요.";
 		}
 		if (!input.matches("^[0-9]{6}$") || !MessageDigest.isEqual(input.getBytes(StandardCharsets.US_ASCII),
 				sms.code().getBytes(StandardCharsets.US_ASCII))) {
 			JoinSmsCode failed = sms.failed();
 			if (failed.failCount() >= JoinSmsCode.MAX_FAIL) {
-				session.removeAttribute(JoinSmsCode.SESSION_KEY);
+				session.removeAttribute(key);
 				return "인증번호를 " + JoinSmsCode.MAX_FAIL + "번 틀렸습니다. 인증번호를 다시 받아 주세요.";
 			}
-			session.setAttribute(JoinSmsCode.SESSION_KEY, failed);
+			session.setAttribute(key, failed);
 			return "인증번호가 맞지 않습니다. (" + failed.failCount() + "/" + JoinSmsCode.MAX_FAIL + ")";
 		}
 		return null;
@@ -234,7 +234,7 @@ public class JoinApiController {
 	}
 
 	/** 연습용 CI: 이름·생년월일·휴대폰으로 만든 값 (같은 사람 = 같은 값이라 같은 사람 가입 제한을 확인할 수 있음) */
-	private static String demoCi(String name, LocalDate birth, String phone) {
+	static String demoCi(String name, LocalDate birth, String phone) {
 		try {
 			byte[] hash = MessageDigest.getInstance("SHA-256")
 					.digest((name + "|" + birth + "|" + phone).getBytes(StandardCharsets.UTF_8));
@@ -405,7 +405,7 @@ public class JoinApiController {
 		return ResponseEntity.badRequest().body(ApiError.of(message));
 	}
 
-	private static String s(String v) {
+	static String s(String v) {
 		return v == null ? "" : v.strip();
 	}
 }

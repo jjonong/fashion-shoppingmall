@@ -328,3 +328,46 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .auth .auth-row{display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:13px}
 .auth .auth-row label[for]:not(.ck){cursor:pointer;margin-right:14px}
 .auth .auth-warn{margin:-4px 0 10px;color:var(--point-ink)}
+
+/* ---------------------------------------------------------------- 회원 정보 (/mypage/info) */
+.my-tabs{overflow-x:auto;scrollbar-width:none}
+.my-tabs::-webkit-scrollbar{display:none}
+.my-tabs .at{background:none;border:0;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;font:inherit;font-weight:700}
+.my-tabs .at.on{color:#111;border-bottom-color:var(--point)}
+.t-pane.on{display:block}
+.my-kv td{vertical-align:middle}
+.my-kv td small{color:#888;margin:0 4px}
+.my-kv .dup .dupmsg.on{display:block}
+.my-kv .dup .btn{margin:0}
+.cl-warn{color:#c00}
+.my-sub{display:flex;flex-direction:column;gap:6px;margin-top:10px;padding:14px;background:#fafafa;border:1px solid #eee;max-width:560px}
+.my-sub .in{margin:0}
+.my-sub .ta{width:100%;border:1px solid #ddd;padding:10px;font:inherit;font-size:13px;resize:vertical}
+.my-sub-b{display:flex;gap:6px;justify-content:flex-end;margin-top:4px}
+.my-sub-b .btn{margin:0}
+.my-row{display:flex;gap:6px;align-items:center}
+.my-row .in{flex:1;min-width:0;margin:0}
+.my-row .in.zip{flex:none;width:120px}
+.my-row .btn{margin:0;flex:none}
+.my-sub.idt-in .demo-note{margin-bottom:4px}
+.my-sec{margin-top:32px}
+.my-sec h3{font-size:15px;font-weight:800;margin-bottom:10px}
+.my-sec h3 small{font-weight:400;color:#888;font-size:12px;margin-left:6px}
+.my-dev td small{color:#888;margin-left:4px}
+.my-dev .tag{margin-left:6px}
+.my-dev + .btn{margin-top:8px}
+.my-wd{margin-top:32px}
+.my-wd p{font-size:13px;line-height:1.7;margin:8px 0}
+.agree{display:flex;gap:6px;align-items:center;font-size:13px}
+.adr-card .lnk{background:none;border:0;padding:0;cursor:pointer;font:inherit;text-decoration:underline;color:#555}
+.my-adr-f{display:flex;flex-direction:column;gap:6px;max-width:640px}
+.my-adr-f .in{margin:0}
+.my-acc{flex-wrap:wrap}
+.my-acc select.in{width:160px;background:#fff}
+.swr .tg:disabled + .sw-t{opacity:.4}
+.soc-st{flex:1;color:#555}
+.soc-st small{color:#999;margin-left:6px}
+.soc-practice{margin:8px 0 12px;padding:14px;border:1px solid #eee;background:#fafafa}
+.soc .chip{cursor:pointer;font:inherit;font-size:12px}
+.soc .chip.on{background:#111;color:#fff;border-color:#111}
+.auth .soc-practice{margin-top:12px}

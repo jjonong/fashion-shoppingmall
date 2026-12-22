@@ -24,4 +24,8 @@
 		</foreach>
 	</insert>
 
+	<select id="nextAgreementNo" resultType="int">
+		SELECT COALESCE(MAX(agreement_no), 0) + 1 FROM member_terms_agreement WHERE member_id = #{memberId}
+	</select>
+
 </mapper>

@@ -3,6 +3,7 @@ package com.fashionmall.member.web;
 import com.fashionmall.common.web.Channels;
 
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -13,6 +14,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fashionmall.common.web.ApiError;
 import com.fashionmall.member.dto.LoginRequest;
 import com.fashionmall.member.dto.LoginResult;
+import com.fashionmall.member.dto.LoginResultType;
+import com.fashionmall.member.service.MemberInfoException;
+import com.fashionmall.member.service.MemberInfoService;
 import com.fashionmall.member.service.MemberLoginService;
 import com.fashionmall.member.service.MemberRules;
 import com.fashionmall.order.service.CartService;
@@ -28,10 +32,12 @@ public class AuthApiController {
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("M월 d일 HH:mm");
 
 	private final MemberLoginService loginService;
+	private final MemberInfoService infoService;
 	private final CartService cartService;
 
-	public AuthApiController(MemberLoginService loginService, CartService cartService) {
+	public AuthApiController(MemberLoginService loginService, MemberInfoService infoService, CartService cartService) {
 		this.loginService = loginService;
+		this.infoService = infoService;
 		this.cartService = cartService;
 	}
 
@@ -47,12 +53,37 @@ public class AuthApiController {
 	}
 
 	/** 로그인 화면: 저장한 아이디 (쿠키가 HttpOnly라 화면이 직접 읽지 못해 서버가 알려 줌) */
-	public record LoginForm(String savedId) {
+	public record LoginForm(String savedId, List<Provider> providers) {
+	}
+
+	public record Provider(String code, String name) {
+	}
+
+	/** 소셜 로그인 (연습용 로그인 창에 적은 계정, 연동한 회원만) */
+	public record SocialLoginBody(String provider, String account, Boolean autoLogin) {
 	}
 
 	@GetMapping("/api/login/form")
 	public LoginForm loginForm(HttpServletRequest request) {
-		return new LoginForm(LoginCookies.savedId(request));
+		return new LoginForm(LoginCookies.savedId(request),
+				MemberInfoService.PROVIDERS.entrySet().stream().map(e -> new Provider(e.getKey(), e.getValue())).toList());
+	}
+
+	@PostMapping("/api/login/social")
+	public ResponseEntity<?> socialLogin(@RequestBody SocialLoginBody body, HttpServletRequest request, HttpServletResponse response) {
+		String account;
+		try {
+			account = MemberInfoService.practiceAccount(body.provider(), body.account());
+		} catch (MemberInfoException e) {
+			return fail(e.getMessage());
+		}
+		LoginResult result = loginService.socialLogin(body.provider(), infoService.practiceProviderUserId(body.provider(), account),
+				new LoginRequest(null, null, Channels.of(request), request.getRemoteAddr(), request.getHeader("User-Agent")));
+		if (result.type() == LoginResultType.NOT_FOUND) {
+			return fail("이 " + MemberInfoService.PROVIDERS.get(body.provider())
+					+ " 계정과 연동된 회원이 없습니다. 아이디로 로그인한 뒤 회원 정보 > 소셜 연동에서 연동해 주세요.");
+		}
+		return finish(result, null, body.autoLogin(), request, response);
 	}
 
 	/** 화면 머리말이 처음에 물어봄: 로그인 안 했으면 member가 null */
@@ -73,6 +104,16 @@ public class AuthApiController {
 		LoginResult result = loginService.login(new LoginRequest(id, password, Channels.of(request),
 				request.getRemoteAddr(), request.getHeader("User-Agent")));
 
+		return finish(result, Boolean.TRUE.equals(body.saveId()), body.autoLogin(), request, response);
+	}
+
+	/**
+	 * 로그인 결과 응답. 성공이면 세션·쿠키
+	 *
+	 * @param saveId 아이디 저장 (null이면 쿠키를 건드리지 않음: 소셜 로그인)
+	 */
+	private ResponseEntity<?> finish(LoginResult result, Boolean saveId, Boolean autoLogin, HttpServletRequest request,
+			HttpServletResponse response) {
 		return switch (result.type()) {
 		case SUCCESS -> {
 			// 세션 고정 공격 방지: 로그인하면 세션 아이디를 새로
@@ -80,14 +121,14 @@ public class AuthApiController {
 			request.changeSessionId();
 			LoginMember member = new LoginMember(result.memberId(), result.nickname(), result.gradeCode());
 			request.getSession().setAttribute(LoginMember.SESSION_KEY, member);
-			if (Boolean.TRUE.equals(body.saveId())) {
+			if (Boolean.TRUE.equals(saveId)) {
 				LoginCookies.saveId(request, response, member.getMemberId());
-			} else {
+			} else if (saveId != null) {
 				LoginCookies.clear(request, response, LoginCookies.SAVED_ID);
 			}
 			// 이 기기에 있던 자동 로그인은 끊고, 고르면 새로
 			loginService.endAutoLogin(LoginCookies.read(request, LoginCookies.AUTO_LOGIN));
-			if (Boolean.TRUE.equals(body.autoLogin())) {
+			if (Boolean.TRUE.equals(autoLogin)) {
 				LoginCookies.autoLogin(request, response,
 						loginService.startAutoLogin(member.getMemberId(), Channels.of(request), request.getRemoteAddr(), request.getHeader("User-Agent")));
 			} else {
