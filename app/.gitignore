@@ -34,3 +34,6 @@ build/
 
 ### 로컬 DB 접속 정보 (비밀번호) ###
 application-local.properties
+
+# 리뷰 사진 (서버 폴더)
+uploads/

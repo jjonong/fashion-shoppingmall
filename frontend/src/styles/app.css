@@ -304,3 +304,22 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 @media (max-width:768px){.od-cancel .sub{width:100%;order:3}}
 .sum-box .cl-parts{margin-top:10px;font-size:12px;color:#666}
 .sum-box .cl-parts dt small{color:#999}
+
+/* ---- 리뷰 쓰기 */
+.rv-stars{display:flex;align-items:center;gap:2px}
+.rv-stars button{font-size:34px;line-height:1;color:#ddd;padding:0 2px;background:none;border:0;cursor:pointer}
+.rv-stars button.on{color:var(--point)}
+.rv-star-tx{margin-left:12px;font-size:14px;color:#666}
+.rv-width{margin-top:8px}
+.rv-count{text-align:right}
+.up .rv-del{position:absolute;top:0;right:0;width:24px;height:24px;background:#111;color:#fff;border:0;font-size:16px;line-height:24px;cursor:pointer}
+.ups{flex-wrap:wrap}
+.rv-agree{margin-top:12px;cursor:pointer}
+.rv-agree input{width:16px;height:16px;accent-color:#111}
+.rv-tabs{margin-bottom:16px}
+.rv-mine .mr-body{padding:0 0 18px 106px}
+.mr-head{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.mr-text{margin:10px 0;white-space:pre-wrap;line-height:1.7;font-size:14px}
+.mr-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.mr-foot .acts{display:flex;gap:6px}
+@media (max-width:768px){.rv-mine .mr-body{padding-left:0}.my-main .up{width:calc((100% - 16px) / 3);height:auto;aspect-ratio:1}}

@@ -17,6 +17,8 @@ import MyOrder from './pages/MyOrder.jsx'
 import MyClaims from './pages/MyClaims.jsx'
 import ClaimNew from './pages/ClaimNew.jsx'
 import CancelNew from './pages/CancelNew.jsx'
+import MyReviews from './pages/MyReviews.jsx'
+import ReviewWrite from './pages/ReviewWrite.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -51,6 +53,8 @@ export default function App() {
           <Route path="/mypage/claims" element={<MyClaims />} />
           <Route path="/mypage/claims/new" element={<ClaimNew />} />
           <Route path="/mypage/cancels/new" element={<CancelNew />} />
+          <Route path="/mypage/reviews" element={<MyReviews />} />
+          <Route path="/mypage/reviews/write" element={<ReviewWrite />} />
           <Route path="/claim/success" element={<ClaimPaySuccess />} />
           <Route path="/claim/fail" element={<ClaimPayFail />} />
           {/* 아직 만들지 않은 화면: 안내 + 화면 시안 링크 */}
