@@ -35,7 +35,7 @@ class BrandServiceTest {
 		assertThat(all.brands()).extracting(r -> r.brand().brandNameEn())
 				.containsExactly("ATELIER NOON", "HARU BAG", "MAISON PORI", "MONO SHOES", "SORA STUDIO", "TREAD LAB");
 		var noon = all.brands().get(0);
-		assertThat(noon.productCount()).isEqualTo(4);
+		assertThat(noon.productCount()).isEqualTo(15);
 		assertThat(noon.preview()).hasSize(4).allMatch(p -> p.getImageUrl() != null);
 		assertThat(noon.brand().initials()).isEqualTo("AN");
 		assertThat(noon.brand().typeName()).isEqualTo("디자이너");
@@ -60,9 +60,9 @@ class BrandServiceTest {
 	@Test
 	void 브랜드관_카테고리_정렬_배너() {
 		BrandPage p = brandService.page("atelier-noon", new ProductSearch(), null).orElseThrow();
-		assertThat(p.productTotal()).isEqualTo(4);
+		assertThat(p.productTotal()).isEqualTo(15);
 		assertThat(p.categories()).extracting(CategoryCount::productCount).allMatch(n -> n > 0);
-		assertThat(p.products().getItems()).hasSize(4).allMatch(c -> "atelier-noon".equals(c.getBrandId()));
+		assertThat(p.products().getItems()).hasSize(15).allMatch(c -> "atelier-noon".equals(c.getBrandId()));
 		assertThat(p.bannerUrl()).startsWith("https://images.unsplash.com/");
 		assertThat(p.shipping().baseShippingFee()).isEqualTo(3000L);
 		assertThat(p.products().getSortLinks().get(0).getUrl()).startsWith("/brands/atelier-noon");
@@ -72,12 +72,12 @@ class BrandServiceTest {
 		c.setCategory(coat);
 		c.setSort("low");
 		BrandPage coats = brandService.page("atelier-noon", c, null).orElseThrow();
-		assertThat(coats.productTotal()).isEqualTo(4);
+		assertThat(coats.productTotal()).isEqualTo(15);
 		assertThat(coats.products().getItems()).extracting(ProductCard::getProductCode).containsExactly("1000123");
 		// 이 브랜드에 상품이 없는 카테고리는 전체로
 		ProductSearch other = new ProductSearch();
 		other.setCategory("SNEAKERS");
-		assertThat(brandService.page("atelier-noon", other, null).orElseThrow().products().getTotal()).isEqualTo(4);
+		assertThat(brandService.page("atelier-noon", other, null).orElseThrow().products().getTotal()).isEqualTo(15);
 		// 배너 이미지가 없는 브랜드는 배너 없음
 		assertThat(brandService.page("tread-lab", new ProductSearch(), null).orElseThrow().bannerUrl()).isNull();
 	}

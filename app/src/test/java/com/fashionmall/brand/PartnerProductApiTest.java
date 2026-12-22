@@ -50,7 +50,7 @@ class PartnerProductApiTest {
 	void 목록과_기준_데이터_맡지_않은_상품은_404() throws Exception {
 		MockHttpSession s = login("an_admin");
 		mvc.perform(get("/api/partner/products").session(s).param("brand", "atelier-noon")).andExpect(status().isOk())
-				.andExpect(jsonPath("$.total").value(4)).andExpect(jsonPath("$.products[0].history[0].actionText").value("검수 요청"));
+				.andExpect(jsonPath("$.total").value(15)).andExpect(jsonPath("$.products[0].history[0].actionText").value("검수 요청"));
 		mvc.perform(get("/api/partner/products/form").session(s)).andExpect(status().isOk())
 				.andExpect(jsonPath("$.noticeTypes[0].code").value("CLOTHING"));
 		mvc.perform(get("/api/partner/products/1000201").session(s)).andExpect(status().isNotFound());

@@ -37,14 +37,14 @@ class ProductApiTest {
 	@Test
 	void 목록은_주소_파라미터로_거르고_틀린_값은_기본값으로() throws Exception {
 		mvc.perform(get("/api/products").param("category", "OUTER").param("color", "BLACK"))
-				.andExpect(jsonPath("$.data.total").value(1))
-				.andExpect(jsonPath("$.data.items[0].productCode").value("1000123"))
+				.andExpect(jsonPath("$.data.total").value(5)) // 코트·트렌치코트·점퍼·패딩·베스트의 블랙
+				.andExpect(jsonPath("$.data.items[0].productCode").value("1000128")) // 판매 시작이 가장 늦은 베스트
 				.andExpect(jsonPath("$.data.categoryNav[1].open").value(true))
 				.andExpect(jsonPath("$.data.priceBounds.min").isNumber())
 				.andExpect(jsonPath("$.data.prices[0][1]").value("~5만"))
 				.andExpect(jsonPath("$.data.categoryNav[1].children[0].label").isString());
 		mvc.perform(get("/api/products").param("page", "abc").param("size", "100000")).andExpect(status().isOk())
-				.andExpect(jsonPath("$.data.total").value(14)).andExpect(jsonPath("$.data.cond.size").value(40));
+				.andExpect(jsonPath("$.data.total").value(66)).andExpect(jsonPath("$.data.cond.size").value(40));
 	}
 
 	@Test
