@@ -75,11 +75,12 @@ public class MemberRecoveryService {
 
 	@Transactional
 	public ResetLink requestReset(String memberId, String email) {
+		// 틀려도 예외로 알려 주지 않고 null: 화면 응답이 같아야 회원인지 아닌지 알 수 없음 (보안 기준서 3.4)
 		String id = memberId == null ? "" : memberId.strip().toLowerCase();
 		String e = email == null ? "" : email.strip();
 		MemberAccount a = id.isEmpty() ? null : infoMapper.lockAccount(id);
 		if (a == null || "WITHDRAWN".equals(a.getStatus()) || !e.equalsIgnoreCase(a.getEmail())) {
-			throw new MemberInfoException("아이디와 가입 이메일이 맞지 않습니다.");
+			return null;
 		}
 		LocalDateTime now = now();
 		String token = MemberLoginService.newToken();

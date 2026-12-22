@@ -1,0 +1,128 @@
+package com.fashionmall.common.security;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+
+/**
+ * 요청 횟수 제한 (보안 기준서 5.5 API Rate Limiting, 3.2 로그인 공격 방어).
+ * 정책마다 "키(IP·아이디·주문 번호)별로 창 안에서 N번"을 슬라이딩 창으로 센다.
+ * <p>
+ * 서버 메모리에 두므로 서버 1대 기준이다(여러 대로 늘리면 Redis 같은 공유 저장소로 옮겨야 함). 서버를 다시 켜면 처음부터 센다.
+ * 정책 값은 {@code fashionmall.rate.{정책}=횟수/분}으로 바꿀 수 있고, {@code fashionmall.rate.enabled=false}면 모두 통과(테스트).
+ */
+@Component
+public class RateLimiter {
+
+	/** 정책 이름 → 기본값 (횟수/분) */
+	private static final Map<String, String> DEFAULTS = Map.ofEntries(
+			Map.entry("login", "30/10"), // 로그인·소셜 로그인, IP
+			Map.entry("guest-order", "20/10"), // 비회원 주문 조회, IP
+			Map.entry("guest-order-fail", "10/10"), // 비회원 주문 조회 실패, 주문 번호
+			Map.entry("reset", "10/10"), // 비밀번호 재설정 요청, IP
+			Map.entry("reset-member", "3/10"), // 비밀번호 재설정 요청, 아이디
+			Map.entry("verify-send", "10/10"), // 본인인증·이메일 인증번호 보내기, IP
+			Map.entry("lookup", "30/10"), // 아이디 찾기·중복 확인, IP
+			Map.entry("coupon", "30/1"), // 쿠폰 받기·쿠폰 번호 등록, 회원(없으면 IP)
+			Map.entry("search", "120/1")); // 검색, IP
+
+	public record Policy(String name, int limit, Duration window) {
+	}
+
+	private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();
+	private final Map<String, Policy> policies = new ConcurrentHashMap<>();
+	private final Environment env;
+	private final Clock clock;
+	private final boolean enabled;
+
+	public RateLimiter(Environment env, Clock clock, @Value("${fashionmall.rate.enabled:true}") boolean enabled) {
+		this.env = env;
+		this.clock = clock;
+		this.enabled = enabled;
+	}
+
+	public Policy policy(String name) {
+		return policies.computeIfAbsent(name, n -> {
+			String v = env.getProperty("fashionmall.rate." + n, DEFAULTS.get(n));
+			if (v == null) {
+				throw new IllegalArgumentException("없는 요청 제한 정책: " + n);
+			}
+			String[] p = v.split("/");
+			return new Policy(n, Integer.parseInt(p[0].trim()), Duration.ofMinutes(Long.parseLong(p[1].trim())));
+		});
+	}
+
+	/** 한 번 세고, 허용이면 0 · 넘었으면 다시 시도할 수 있을 때까지 남은 초(이번 요청은 세지 않음) */
+	public long acquire(String policyName, String key) {
+		return check(policy(policyName), key, true);
+	}
+
+	/** 세지 않고 지금 막혀 있는지만: 막혔으면 남은 초, 아니면 0 (실패만 세는 정책용) */
+	public long blockedFor(String policyName, String key) {
+		return check(policy(policyName), key, false);
+	}
+
+	/** 실패 한 번 기록 (실패만 세는 정책) */
+	public void record(String policyName, String key) {
+		if (!enabled) {
+			return;
+		}
+		Deque<Long> q = hits.computeIfAbsent(policyName + "|" + key, k -> new ArrayDeque<>());
+		synchronized (q) {
+			q.addLast(clock.millis());
+		}
+	}
+
+	private long check(Policy p, String key, boolean count) {
+		if (!enabled) {
+			return 0;
+		}
+		long now = clock.millis();
+		long windowMs = p.window().toMillis();
+		Deque<Long> q = hits.computeIfAbsent(p.name() + "|" + key, k -> new ArrayDeque<>());
+		synchronized (q) {
+			while (!q.isEmpty() && q.peekFirst() <= now - windowMs) {
+				q.pollFirst();
+			}
+			if (q.size() >= p.limit()) {
+				return Math.max(1, (q.peekFirst() + windowMs - now + 999) / 1000);
+			}
+			if (count) {
+				q.addLast(now);
+			}
+			return 0;
+		}
+	}
+
+	/** 화면에 보일 문장 */
+	public static String message(long retryAfterSeconds) {
+		String wait = retryAfterSeconds < 60 ? retryAfterSeconds + "초" : ((retryAfterSeconds + 59) / 60) + "분";
+		return "요청이 너무 많습니다. " + wait + " 뒤에 다시 시도해 주세요.";
+	}
+
+	/** 창이 지난 기록 정리 (가장 긴 창 기준) */
+	@Scheduled(fixedDelay = 60_000)
+	void cleanup() {
+		long now = clock.millis();
+		hits.entrySet().removeIf(e -> {
+			Deque<Long> q = e.getValue();
+			synchronized (q) {
+				String name = e.getKey().substring(0, e.getKey().indexOf('|'));
+				long windowMs = policy(name).window().toMillis();
+				while (!q.isEmpty() && q.peekFirst() <= now - windowMs) {
+					q.pollFirst();
+				}
+				return q.isEmpty();
+			}
+		});
+	}
+
+}

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fashionmall.common.security.RateLimiter;
 import com.fashionmall.common.web.ApiError;
 import com.fashionmall.common.web.PageData;
 import com.fashionmall.order.service.GuestOrderService;
@@ -37,11 +38,13 @@ public class GuestOrderApiController {
 	private final GuestOrderService guestService;
 	private final MyOrderService myOrderService;
 	private final Clock clock;
+	private final RateLimiter rateLimiter;
 
-	public GuestOrderApiController(GuestOrderService guestService, MyOrderService myOrderService, Clock clock) {
+	public GuestOrderApiController(GuestOrderService guestService, MyOrderService myOrderService, Clock clock, RateLimiter rateLimiter) {
 		this.guestService = guestService;
 		this.myOrderService = myOrderService;
 		this.clock = clock;
+		this.rateLimiter = rateLimiter;
 	}
 
 	public record LookupBody(String orderNo, String password) {
@@ -61,7 +64,15 @@ public class GuestOrderApiController {
 			}
 			fail = null;
 		}
+		// 세션 제한은 쿠키를 지우면 처음부터라, 주문 번호별 실패도 서버에서 셈 (한 주문의 비밀번호를 맞히려는 시도)
+		String key = body.orderNo() == null ? "" : body.orderNo().replaceAll("[\\s-]", "");
+		long wait = rateLimiter.blockedFor("guest-order-fail", key);
+		if (wait > 0) {
+			return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).header("Retry-After", String.valueOf(wait))
+					.body(ApiError.of("이 주문은 조회 실패가 많아 잠시 조회할 수 없습니다. " + RateLimiter.message(wait).replace("요청이 너무 많습니다. ", "")));
+		}
 		if (!guestService.matches(body.orderNo(), body.password())) {
+			rateLimiter.record("guest-order-fail", key);
 			int count = (fail == null ? 0 : fail.count()) + 1;
 			session.setAttribute(SESSION_FAIL, new Fail(count, count >= MAX_FAIL ? now.plusMinutes(BLOCK_MINUTES) : null));
 			return ResponseEntity.badRequest().body(ApiError.of("주문 번호 또는 주문 비밀번호가 맞지 않습니다. (" + count + "/" + MAX_FAIL + ")"));
