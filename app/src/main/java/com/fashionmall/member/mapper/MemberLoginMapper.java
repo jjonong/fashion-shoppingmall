@@ -1,9 +1,13 @@
 package com.fashionmall.member.mapper;
 
+import java.time.LocalDateTime;
+
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import com.fashionmall.member.domain.MemberLogin;
 import com.fashionmall.member.domain.MemberLoginHistory;
+import com.fashionmall.member.domain.MemberSession;
 
 /** 회원 로그인 상태·로그인 기록 (resources/mapper/member/MemberLoginMapper.xml) */
 @Mapper
@@ -21,5 +25,18 @@ public interface MemberLoginMapper {
 	int nextLoginNo(String memberId);
 
 	void insertHistory(MemberLoginHistory history);
+
+	/** 회원별 다음 세션 번호(MAX+1). 로그인 상태 행을 잠근 뒤에 부름 */
+	int nextSessionNo(String memberId);
+
+	void insertSession(MemberSession session);
+
+	/** 리프레시 토큰 검색값으로 세션을 잠그고 읽음: 같은 토큰으로 동시에 이어 가도 한 번만 바뀜 */
+	MemberSession findSessionByToken(String hash);
+
+	int rotateSession(MemberSession session);
+
+	int revokeSession(@Param("memberId") String memberId, @Param("sessionNo") int sessionNo, @Param("now") LocalDateTime now,
+			@Param("actor") String actor);
 
 }

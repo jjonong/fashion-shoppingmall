@@ -323,3 +323,8 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .mr-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 .mr-foot .acts{display:flex;gap:6px}
 @media (max-width:768px){.rv-mine .mr-body{padding-left:0}.my-main .up{width:calc((100% - 16px) / 3);height:auto;aspect-ratio:1}}
+
+/* ---- 로그인: 아이디 저장 · 자동 로그인 */
+.auth .auth-row{display:flex;align-items:center;gap:8px;margin:4px 0 10px;font-size:13px}
+.auth .auth-row label[for]:not(.ck){cursor:pointer;margin-right:14px}
+.auth .auth-warn{margin:-4px 0 10px;color:var(--point-ink)}
