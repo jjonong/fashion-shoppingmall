@@ -17,6 +17,7 @@ export default function MyOrder() {
   const [error, setError] = useState(null)
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [sel, setSel] = useState([]) // 취소할 상품으로 고른 주문 상세 번호
   useTitle('주문 상세')
 
   const load = () => api('/my/orders/' + orderNo).then((r) => { setV(r.data); setCredits(r.photoCredits) })
@@ -46,6 +47,7 @@ export default function MyOrder() {
 
   if (error) return <MyLayout><div className="msg err" role="alert">{error}</div><p><Link className="lnk" to="/mypage/orders">주문 내역으로</Link></p></MyLayout>
   if (!v) return <MyLayout />
+  const cancellable = v.groups.flatMap((g) => g.items).filter((i) => i.canCancel).map((i) => i.itemNo)
 
   return (
     <MyLayout summary={v.summary}>
@@ -57,10 +59,20 @@ export default function MyOrder() {
       )}
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role="status">{msg.text}</div>}
 
+      {cancellable.length > 0 && (
+        <div className="od-cancel">
+          <label className="cl-ck"><input type="checkbox" checked={sel.length === cancellable.length}
+            onChange={() => setSel(sel.length === cancellable.length ? [] : cancellable)} /> 취소할 수 있는 상품 전체 선택</label>
+          <span className="sub">출고 전(주문 접수·상품 준비중) 상품만 고를 수 있습니다</span>
+          <button type="button" className="btn sm" disabled={sel.length === 0}
+            onClick={() => navigate(`/mypage/cancels/new?order=${v.orderNo}&items=${sel.join(',')}`)}>선택 상품 취소{sel.length > 0 && ` (${sel.length})`}</button>
+        </div>
+      )}
       {v.groups.map((g) => (
         <div className="bgrp" key={g.brandId}>
           <div className="bgrp-h"><b>{g.brandNameEn}</b>{g.brandNameKo && <span>{g.brandNameKo}</span>}</div>
-          {g.items.map((i) => <MyOrderRow key={i.itemNo} orderNo={v.orderNo} i={i} onConfirm={confirm} busy={busy} />)}
+          {g.items.map((i) => <MyOrderRow key={i.itemNo} orderNo={v.orderNo} i={i} onConfirm={confirm} busy={busy}
+            pick={cancellable.length > 0 ? { checked: sel.includes(i.itemNo), onChange: () => setSel(sel.includes(i.itemNo) ? sel.filter((n) => n !== i.itemNo) : [...sel, i.itemNo]) } : undefined} />)}
           <div className="bgrp-f">
             <div>배송비 <b>{g.shippingFee > 0 ? won(g.shippingFee) + '원' : '무료'}</b></div>
             {g.shipments.map((s) => <Shipment key={s.shipmentNo} s={s} many={g.shipments.length > 1} items={g.items} />)}

@@ -1,5 +1,7 @@
 package com.fashionmall.order.web;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -30,20 +32,25 @@ public class CancelApiController {
 		this.cancelService = cancelService;
 	}
 
-	/** 취소 화면 값 (누른 상품의 브랜드 상품 전체) */
+	/** 취소 화면 값: 주문의 모든 상품, items(주문 상세 번호 쉼표 목록, 옛 이름 item)를 처음부터 고름. 없으면 취소할 수 있는 상품 전체 */
 	@GetMapping("/api/my/cancels/form")
-	public ResponseEntity<?> form(@RequestParam String order, @RequestParam String item,
-			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+	public ResponseEntity<?> form(@RequestParam String order, @RequestParam(required = false) String items,
+			@RequestParam(required = false) String item, @SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
 		if (login == null) {
 			return needLogin();
 		}
-		int itemNo;
+		List<Integer> itemNos = new ArrayList<>();
+		String raw = items != null ? items : item;
 		try {
-			itemNo = Integer.parseInt(item);
+			if (raw != null && !raw.isBlank()) {
+				for (String p : raw.split(",")) {
+					itemNos.add(Integer.parseInt(p.strip()));
+				}
+			}
 		} catch (NumberFormatException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("주문을 찾을 수 없습니다."));
 		}
-		return run(() -> PageData.of(cancelService.form(login.getMemberId(), order, itemNo)));
+		return run(() -> PageData.of(cancelService.form(login.getMemberId(), order, itemNos)));
 	}
 
 	/** 고른 줄·사유의 예상 환불 */
@@ -56,7 +63,7 @@ public class CancelApiController {
 		return run(() -> cancelService.estimate(login.getMemberId(), body));
 	}
 
-	/** 취소 → {orderNo, cancelRequestNo, completed, refundAmount, pointRefund} */
+	/** 취소 → {orderNo, cancelRequestNo, completed, refundAmount, pointRefund, parts(브랜드별), failed} */
 	@PostMapping("/api/my/cancels")
 	public ResponseEntity<?> request(@RequestBody CancelOrderRequest body,
 			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {

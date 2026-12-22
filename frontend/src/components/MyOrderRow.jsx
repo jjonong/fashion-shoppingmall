@@ -1,10 +1,16 @@
 import { Link } from 'react-router-dom'
 import { won } from '../api.js'
 
-// 주문 상품 한 줄 (주문 내역·주문 상세 같이 씀): 사진·이름·옵션 / 상태 + 버튼 / 금액
-export default function MyOrderRow({ orderNo, i, onConfirm, busy }) {
+// 주문 상품 한 줄 (주문 내역·주문 상세 같이 씀): 사진·이름·옵션 / 상태 + 버튼 / 금액.
+// pick({checked, onChange})을 주면 맨 앞에 취소할 상품을 고르는 체크박스 (취소할 수 없는 줄은 빈 칸)
+export default function MyOrderRow({ orderNo, i, onConfirm, busy, pick }) {
   return (
     <div className="row">
+      {pick && (
+        <label className="cl-ck">
+          {i.canCancel && <input type="checkbox" checked={pick.checked} onChange={pick.onChange} aria-label={i.productName + ' 취소할 상품으로 고르기'} />}
+        </label>
+      )}
       <Link to={'/products/' + i.productCode} className="thumb"><div className="im"><img src={i.imageUrl} alt={i.productName} loading="lazy" /></div></Link>
       <div className="row-tx"><div className="c-brand">{i.brandNameEn}</div><Link to={'/products/' + i.productCode}>{i.productName}</Link>
         <div className="opt-tx">{i.option} · {i.quantity}개</div>
@@ -12,9 +18,8 @@ export default function MyOrderRow({ orderNo, i, onConfirm, busy }) {
       <div className="row-st">
         <b>{i.statusText}</b>
         {i.note && <><br /><small>{i.note}</small></>}
-        {(i.canConfirm || i.canClaim || i.canReview || i.hasReview || i.canCancel) && (
+        {(i.canConfirm || i.canClaim || i.canReview || i.hasReview) && (
           <div className="acts">
-            {i.canCancel && <Link className="btn sm" to={`/mypage/cancels/new?order=${orderNo}&item=${i.itemNo}`}>주문 취소</Link>}
             {i.canConfirm && <button type="button" className="btn sm blk" disabled={busy} onClick={() => onConfirm(orderNo, i)}>구매 확정</button>}
             {i.canClaim && <Link className="btn sm" to={`/mypage/claims/new?order=${orderNo}&item=${i.itemNo}`}>반품 · 교환 신청</Link>}
             {i.canReview && <Link className="btn sm blk" to={`/mypage/reviews/write?order=${orderNo}&item=${i.itemNo}`}>리뷰 쓰기</Link>}

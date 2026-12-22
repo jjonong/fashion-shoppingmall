@@ -109,12 +109,8 @@ class OrderCancelRequestServiceTest {
 		return jdbc.queryForObject("SELECT item_no FROM order_item WHERE order_no = ? AND product_code = ?", Integer.class, orderNo, productCode);
 	}
 
-	private String brandOf(String orderNo, int itemNo) {
-		return jdbc.queryForObject("SELECT brand_id FROM order_item WHERE order_no = ? AND item_no = ?", String.class, orderNo, itemNo);
-	}
-
 	private CancelOrderRequest req(String orderNo, int itemNo, int qty, String reasonType) {
-		return new CancelOrderRequest(orderNo, brandOf(orderNo, itemNo), List.of(new CancelOrderRequest.Pick(itemNo, qty)), reasonType, null,
+		return new CancelOrderRequest(orderNo, List.of(new CancelOrderRequest.Pick(itemNo, qty)), reasonType, null,
 				null);
 	}
 
@@ -146,8 +142,9 @@ class OrderCancelRequestServiceTest {
 
 		// 셔츠 (아뜰리에 눈): 상품 몫 79,000 − 장바구니 쿠폰 몫 2,523 − 포인트 몫 764, 배송비는 처음부터 무료
 		CancelView.Form f = cancelService.form(ME, orderNo, shirt);
-		assertThat(f.brandId()).isEqualTo("atelier-noon");
-		assertThat(f.lines()).singleElement().satisfies(l -> assertThat(l.cancellable()).isEqualTo(1));
+		assertThat(f.picked()).containsExactly(shirt);
+		assertThat(f.brands()).hasSize(2);
+		assertThat(f.lines()).hasSize(2).allSatisfy(l -> assertThat(l.cancellable()).isEqualTo(1));
 		assertThat(f.needsAccount()).isFalse();
 		assertThat(f.refundTo()).isEqualTo("카드 승인 취소");
 		CancelView.Estimate e = cancelService.estimate(ME, req(orderNo, shirt, 1, "CHANGE_MIND"));
@@ -196,6 +193,56 @@ class OrderCancelRequestServiceTest {
 		assertThat(after.remainAmount()).isZero();
 		assertThat(after.cancels()).hasSize(2);
 		assertThat(claimService.list(ME).cancels()).hasSize(2).allSatisfy(c -> assertThat(c.statusText()).isEqualTo("취소 완료"));
+	}
+
+	@Test
+	void 여러_브랜드를_한_번에_고르면_큰_브랜드부터_브랜드마다_취소하고_예상과_같게_돌려준다() {
+		String orderNo = paidOrder(List.of(new CartAddLine("1000501", 1, 1), new CartAddLine("1000126", 1, 1)), OrderTestData.allCoupons(),
+				3000);
+		jdbc.update("UPDATE coupon SET min_order_amount = 100000 WHERE coupon_code = 'CP2026120001'"); // 부츠 먼저 취소하면 장바구니 쿠폰이 깨짐
+		int boots = itemNo(orderNo, "1000501");
+		int shirt = itemNo(orderNo, "1000126");
+
+		// 고른 상품 없이 열면 취소할 수 있는 상품 전체
+		CancelView.Form f = cancelService.form(ME, orderNo, List.of());
+		assertThat(f.picked()).containsExactlyInAnyOrder(boots, shirt);
+		CancelOrderRequest all = new CancelOrderRequest(orderNo,
+				List.of(new CancelOrderRequest.Pick(shirt, 1), new CancelOrderRequest.Pick(boots, 1)), "CHANGE_MIND", null, null);
+		CancelView.Estimate e = cancelService.estimate(ME, all);
+		assertThat(e.refundAmount()).isEqualTo(300000);
+		assertThat(e.couponDeduct()).isZero(); // 모두 취소라 회수가 아니라 쿠폰 할인
+		assertThat(e.notes()).noneMatch(n -> n.contains("최소 주문 금액"));
+		assertThat(e.brands()).extracting(CancelView.BrandEstimate::brandId).containsExactly("tread-lab", "atelier-noon");
+
+		CancelView.Done r = cancelService.request(ME, all);
+		assertThat(r.completed()).isTrue();
+		assertThat(r.failed()).isNull();
+		assertThat(r.refundAmount()).isEqualTo(300000);
+		assertThat(r.parts()).extracting(CancelView.Part::refundAmount)
+				.containsExactlyElementsOf(e.brands().stream().map(CancelView.BrandEstimate::refundAmount).toList());
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM order_cancel_request WHERE order_no = ? AND status = 'COMPLETED'", Integer.class,
+				orderNo)).isEqualTo(2);
+		assertThat(couponStatus(1)).isEqualTo("ACTIVE");
+		assertThat(balance()).isEqualTo(3000);
+		assertThat(jdbc.queryForObject("SELECT status FROM orders WHERE order_no = ?", String.class, orderNo)).isEqualTo("CANCELLED");
+	}
+
+	@Test
+	void 뒤_브랜드의_결제_취소가_실패하면_앞_브랜드는_취소된_채로_알려_준다() {
+		String orderNo = paidOrder(List.of(new CartAddLine("1000501", 1, 1), new CartAddLine("1000126", 1, 1)), null, 0);
+		int boots = itemNo(orderNo, "1000501");
+		int shirt = itemNo(orderNo, "1000126");
+		given(toss.cancel(anyString(), anyString(), anyLong(), anyString())).willAnswer(inv -> cancelled(inv.getArgument(2)))
+				.willReturn(new TossPaymentsClient.Result(false, null, "PROVIDER_ERROR", "잠시 후 다시 시도해 주세요"));
+
+		CancelView.Done r = cancelService.request(ME, new CancelOrderRequest(orderNo,
+				List.of(new CancelOrderRequest.Pick(boots, 1), new CancelOrderRequest.Pick(shirt, 1)), "CHANGE_MIND", null, null));
+		assertThat(r.parts()).singleElement().satisfies(p -> assertThat(p.brandId()).isEqualTo("tread-lab"));
+		assertThat(r.completed()).isFalse();
+		assertThat(r.failed()).contains("ATELIER NOON").contains("잠시 후");
+		assertThat(jdbc.queryForObject("SELECT status FROM order_item WHERE order_no = ? AND item_no = ?", String.class, orderNo, boots))
+				.isEqualTo("CANCELLED");
+		assertThat(cancelService.form(ME, orderNo, List.of()).picked()).containsExactly(shirt); // 셔츠는 다시 취소할 수 있음
 	}
 
 	@Test
@@ -252,10 +299,10 @@ class OrderCancelRequestServiceTest {
 		// 기초 데이터: haeun21의 원피스 주문 (상품 준비중, 출고 준비)
 		String member = "haeun21";
 		String orderNo = "20261129000001";
-		CancelOrderRequest req = new CancelOrderRequest(orderNo, "maison-pori", List.of(new CancelOrderRequest.Pick(1, 1)), "ETC", null, null);
+		CancelOrderRequest req = new CancelOrderRequest(orderNo, List.of(new CancelOrderRequest.Pick(1, 1)), "ETC", null, null);
 		assertThatThrownBy(() -> cancelService.request(member, req)).isInstanceOf(OrderException.class).hasMessageContaining("기타 사유");
 
-		CancelOrderRequest ok = new CancelOrderRequest(orderNo, "maison-pori", List.of(new CancelOrderRequest.Pick(1, 1)), "CHANGE_MIND",
+		CancelOrderRequest ok = new CancelOrderRequest(orderNo, List.of(new CancelOrderRequest.Pick(1, 1)), "CHANGE_MIND",
 				"마음이 바뀌었어요", null);
 		assertThat(cancelService.estimate(member, ok).needsApproval()).isTrue();
 		CancelView.Done r = cancelService.request(member, ok);
@@ -290,12 +337,12 @@ class OrderCancelRequestServiceTest {
 		jdbc.update("UPDATE order_item SET status = 'ORDERED' WHERE order_no = ?", orderNo);
 		jdbc.update("UPDATE payment SET pay_method = 'VIRTUAL_ACCOUNT' WHERE order_no = ? AND payment_no = 1", orderNo);
 		jdbc.update("DELETE FROM member_refund_account WHERE member_id = 'haeun21'");
-		CancelOrderRequest noAccount = new CancelOrderRequest(orderNo, "maison-pori", List.of(new CancelOrderRequest.Pick(1, 1)),
+		CancelOrderRequest noAccount = new CancelOrderRequest(orderNo, List.of(new CancelOrderRequest.Pick(1, 1)),
 				"CHANGE_MIND", null, null);
 		assertThat(cancelService.form("haeun21", orderNo, 1).needsAccount()).isTrue();
 		assertThatThrownBy(() -> cancelService.request("haeun21", noAccount)).hasMessageContaining("환불 계좌");
 
-		CancelView.Done r = cancelService.request("haeun21", new CancelOrderRequest(orderNo, "maison-pori",
+		CancelView.Done r = cancelService.request("haeun21", new CancelOrderRequest(orderNo,
 				List.of(new CancelOrderRequest.Pick(1, 1)), "CHANGE_MIND", null,
 				new com.fashionmall.delivery.dto.ClaimRequest.Account("088", "110-123-456789", "정하은")));
 		assertThat(r.completed()).isTrue();
@@ -314,7 +361,7 @@ class OrderCancelRequestServiceTest {
 		int shirt = itemNo(orderNo, "1000126");
 		assertThatThrownBy(() -> cancelService.request(ME, req(orderNo, shirt, 2, "CHANGE_MIND"))).hasMessageContaining("1~1개");
 		assertThatThrownBy(() -> cancelService.form("hyunwoo88", orderNo, shirt)).hasMessageContaining("주문을 찾을 수 없습니다");
-		assertThatThrownBy(() -> cancelService.request(ME, new CancelOrderRequest(orderNo, "atelier-noon", List.of(), "CHANGE_MIND", null,
+		assertThatThrownBy(() -> cancelService.request(ME, new CancelOrderRequest(orderNo, List.of(), "CHANGE_MIND", null,
 				null))).hasMessageContaining("취소할 상품");
 		// 배송 완료 상품 (기초 데이터 doha90 코트)
 		assertThatThrownBy(() -> cancelService.form("doha90", "20261117000001", 1)).hasMessageContaining("반품");
