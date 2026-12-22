@@ -14,6 +14,7 @@ public class ProductSearch {
 	/** 가격 빠른 선택(판매가 기준, 원): 코드 = 최소-최대 (양 끝 포함) */
 	public static final String[][] PRICES = { { "-50000", "~5만" }, { "50000-100000", "5~10만" }, { "100000-300000", "10~30만" }, { "300000-", "30만~" } };
 
+	private String q; // 검색어 (검색 화면만, 정규화한 값: 공백 정리·영문 소문자)
 	private String category; // 카테고리 코드(어느 단계든, 하위 카테고리 포함)
 	private String gender; // WOMEN/MEN (남녀공용 UNISEX는 양쪽에 나옴)
 	private List<String> color = new ArrayList<>(); // 표준 색상 코드(상품 컬러 중 하나라도)
@@ -48,6 +49,7 @@ public class ProductSearch {
 	/** 가격 범위만 뺀 같은 조건 (가격 슬라이더 양 끝 계산용) */
 	public ProductSearch withoutPrice() {
 		ProductSearch c = new ProductSearch();
+		c.q = q;
 		c.category = category;
 		c.gender = gender;
 		c.color = color;
@@ -62,6 +64,23 @@ public class ProductSearch {
 
 	public boolean isFiltered() {
 		return !color.isEmpty() || !material.isEmpty() || getPriceRange() != null;
+	}
+
+	/** 검색어 낱말 (공백으로 나눔, 최대 5개, LIKE 특수 문자 이스케이프): 낱말마다 상품 이름·브랜드·카테고리·소재·컬러 중 하나에 들어 있어야 함 */
+	public List<String> getTerms() {
+		if (q == null || q.isBlank()) {
+			return List.of();
+		}
+		return java.util.Arrays.stream(q.strip().split("\\s+")).limit(5)
+				.map(t -> t.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")).toList();
+	}
+
+	public String getQ() {
+		return q;
+	}
+
+	public void setQ(String q) {
+		this.q = q;
 	}
 
 	public String getCategory() {

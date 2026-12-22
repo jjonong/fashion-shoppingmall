@@ -262,3 +262,15 @@ img{max-width:100%}
   .pt-bal{flex-wrap:wrap;gap:8px}
   .my-promo .in{width:auto;flex:1}
 }
+
+/* 검색 (1024 이하: 검색창이 머리말 아래 한 줄이라 목록도 그 폭으로) */
+@media (max-width:1024px){
+  .sg{left:0;right:0;width:auto;top:100%;border-width:0 0 1px;padding:14px 24px}
+  .srch-pop ol{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:768px){
+  .sg{padding:12px 16px;gap:16px}
+  .srch .sq input{font-size:18px}
+  .srch .sq .btn{min-width:72px}
+  .srch-pop ol{grid-template-columns:repeat(2,1fr)}
+}

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 검색: 검색 기록·최근 검색어·인기 검색어·연관 검색어 -->
+<mapper namespace="com.fashionmall.product.mapper.SearchMapper">
+
+  <!-- 검색 번호는 방문자별 MAX+1 (겹치면 서비스가 한 번 다시) -->
+  <insert id="insertLog">
+    INSERT INTO search_log (visitor_key, search_no, member_id, keyword, result_count, search_input_type, search_channel,
+                            created_by, updated_by, created_at, updated_at)
+    SELECT #{visitorKey}, COALESCE(MAX(search_no), 0) + 1, #{memberId}, #{keyword}, #{resultCount}, #{inputType}, #{channel},
+           #{actor}, #{actor}, #{now}, #{now}
+      FROM search_log WHERE visitor_key = #{visitorKey}
+  </insert>
+
+  <!-- 연관 검색어: 운영자 지정 먼저, 그다음 함께 검색 수가 기준 이상인 것 많은 순 -->
+  <select id="findRelated" resultType="string">
+    SELECT related_keyword FROM search_related_keyword
+     WHERE keyword = #{keyword} AND is_active = 'Y' AND (is_pinned = 'Y' OR co_search_count &gt;= #{minCount})
+     ORDER BY is_pinned DESC, co_search_count DESC, related_keyword
+     LIMIT #{limit}
+  </select>
+
+  <!-- 인기 검색어: 기간 안에 검색한 방문자 수가 많은 순 (결과가 있던 검색어만) -->
+  <select id="findPopular" resultType="string">
+    SELECT keyword FROM search_log
+     WHERE created_at &gt;= #{since} AND result_count &gt; 0
+     GROUP BY keyword
+     ORDER BY COUNT(DISTINCT visitor_key) DESC, MAX(created_at) DESC
+     LIMIT #{limit}
+  </select>
+
+  <!-- 최근 검색어: 회원은 회원 아이디로(다른 기기 포함), 비회원은 이 브라우저의 비회원 검색만 -->
+  <sql id="mine">
+    <choose>
+      <when test="memberId != null">member_id = #{memberId}</when>
+      <otherwise>visitor_key = #{visitorKey} AND member_id IS NULL</otherwise>
+    </choose>
+  </sql>
+
+  <select id="findRecent" resultType="string">
+    SELECT keyword FROM search_log WHERE <include refid="mine"/>
+     GROUP BY keyword ORDER BY MAX(created_at) DESC, MAX(search_no) DESC
+     LIMIT #{limit}
+  </select>
+
+  <delete id="deleteRecent">
+    DELETE FROM search_log WHERE <include refid="mine"/>
+    <if test="keyword != null">AND keyword = #{keyword}</if>
+  </delete>
+
+  <!-- 보관 기간(90일)이 지난 기록 -->
+  <delete id="deleteOld">
+    DELETE FROM search_log WHERE created_at &lt; #{before}
+  </delete>
+
+  <!-- 같은 방문자가 검색어 다음 30분 안에 다른 검색어를 검색한 방문자 수 (연관 검색어를 눌러 이어진 검색은 세지 않음) -->
+  <sql id="pairs">
+    SELECT a.keyword, b.keyword AS related_keyword, COUNT(DISTINCT a.visitor_key) AS cnt
+      FROM search_log a
+      JOIN search_log b ON b.visitor_key = a.visitor_key AND b.keyword &lt;&gt; a.keyword AND b.search_no &gt; a.search_no
+                       AND b.created_at &lt;= a.created_at + INTERVAL #{gapMinutes} MINUTE
+     WHERE a.created_at &gt;= #{since} AND a.created_at &lt; #{now} AND b.search_input_type &lt;&gt; 'RELATED'
+     GROUP BY a.keyword, b.keyword
+  </sql>
+
+  <!-- 새로 센 값을 넣거나 고침 (값이 그대로면 수정자·수정일시도 그대로) -->
+  <insert id="upsertRelated">
+    INSERT INTO search_related_keyword (keyword, related_keyword, co_search_count, created_by, updated_by, created_at, updated_at)
+    SELECT n.keyword, n.related_keyword, n.cnt, 'SYSTEM', 'SYSTEM', #{now}, #{now}
+      FROM (<include refid="pairs"/>) n
+    ON DUPLICATE KEY UPDATE
+      updated_by = IF(search_related_keyword.co_search_count &lt;&gt; n.cnt, 'SYSTEM', search_related_keyword.updated_by),
+      updated_at = IF(search_related_keyword.co_search_count &lt;&gt; n.cnt, #{now}, search_related_keyword.updated_at),
+      co_search_count = n.cnt
+  </insert>
+
+  <!-- 이번에 세지 않은 쌍: 운영자 지정·숨김 행은 남기고 수만 0, 나머지는 지움 -->
+  <update id="zeroStaleRelated">
+    UPDATE search_related_keyword r SET r.co_search_count = 0, r.updated_by = 'SYSTEM', r.updated_at = #{now}
+     WHERE (r.is_pinned = 'Y' OR r.is_active = 'N') AND r.co_search_count &lt;&gt; 0
+       AND (r.keyword, r.related_keyword) NOT IN (SELECT p.keyword, p.related_keyword FROM (<include refid="pairs"/>) p)
+  </update>
+
+  <delete id="deleteStaleRelated">
+    DELETE FROM search_related_keyword
+     WHERE is_pinned = 'N' AND is_active = 'Y'
+       AND (keyword, related_keyword) NOT IN (SELECT p.keyword, p.related_keyword FROM (<include refid="pairs"/>) p)
+  </delete>
+
+</mapper>
