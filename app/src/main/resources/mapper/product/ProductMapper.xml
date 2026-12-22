@@ -28,6 +28,18 @@
       AND p.status = 'ACTIVE'
       AND p.sale_started_at &lt;= #{now}
       AND b.status = 'ACTIVE'
+    <!-- 검색어: 낱말마다 상품 이름·브랜드(영문·한글)·카테고리(상위 포함)·소재·컬러 중 하나에 (대소문자 무시 콜레이션) -->
+    <foreach collection="c.terms" item="t">
+      AND (p.product_name LIKE CONCAT('%', #{t}, '%') OR b.brand_name_en LIKE CONCAT('%', #{t}, '%') OR b.brand_name_ko LIKE CONCAT('%', #{t}, '%')
+        OR EXISTS (SELECT 1 FROM product_category k1 LEFT JOIN product_category k2 ON k2.category_code = k1.parent_code
+                     LEFT JOIN product_category k3 ON k3.category_code = k2.parent_code
+                    WHERE k1.category_code = p.category_code
+                      AND (k1.category_name LIKE CONCAT('%', #{t}, '%') OR k2.category_name LIKE CONCAT('%', #{t}, '%') OR k3.category_name LIKE CONCAT('%', #{t}, '%')))
+        OR EXISTS (SELECT 1 FROM product_material pm JOIN product_std_material sm ON sm.material_code = pm.material_code
+                    WHERE pm.product_code = p.product_code AND sm.material_name LIKE CONCAT('%', #{t}, '%'))
+        OR EXISTS (SELECT 1 FROM product_color pc JOIN product_std_color sc ON sc.color_code = pc.color_code
+                    WHERE pc.product_code = p.product_code AND (pc.brand_color_name LIKE CONCAT('%', #{t}, '%') OR sc.color_name LIKE CONCAT('%', #{t}, '%'))))
+    </foreach>
     <if test="c.category != null and c.category != ''">
       <!-- 고른 카테고리 + 모든 하위 카테고리 -->
       AND p.category_code IN (

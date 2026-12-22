@@ -171,7 +171,8 @@ public class ProductService {
 		page.setTotal(total);
 		page.setItems(withLiked(withPhotos(productMapper.searchProducts(cond, now)), memberId));
 		page.setPath(selected == null ? List.of() : tree.path(selected.getCategoryCode()));
-		page.setTitle(selected == null ? ("Y".equals(cond.getExclusive()) ? "단독 상품" : "전체 상품") : selected.getCategoryName());
+		page.setTitle(cond.getQ() != null ? "‘" + cond.getQ() + "’ 검색 결과"
+				: selected == null ? ("Y".equals(cond.getExclusive()) ? "단독 상품" : "전체 상품") : selected.getCategoryName());
 
 		// 카테고리 메뉴: 전체 트리를 보내고 화면이 ＋로 펼침 (지금 카테고리의 상위 경로는 처음부터 펼침)
 		List<CategoryNode> nav = new ArrayList<>();
@@ -222,8 +223,9 @@ public class ProductService {
 
 	/** @param keepFilters 색상·가격·소재 거르기도 유지 */
 	private static String url(ProductSearch c, String name, String value, boolean keepFilters) {
-		UriComponentsBuilder b = UriComponentsBuilder.fromPath("/products");
+		UriComponentsBuilder b = UriComponentsBuilder.fromPath(c.getQ() != null ? "/search" : "/products");
 		Map<String, Object> single = new LinkedHashMap<>();
+		single.put("q", c.getQ());
 		single.put("category", c.getCategory());
 		single.put("gender", c.getGender());
 		single.put("exclusive", c.getExclusive());

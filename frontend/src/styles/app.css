@@ -405,3 +405,25 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .restock{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:10px;padding:10px 12px;background:#f6f6f6;font-size:13px}
 .restock small{display:block;color:#666;margin-top:2px}
 .restock .btn{margin:0;flex:none}
+
+/* 검색: 머리말 검색창 아래 최근·인기 검색어 */
+.search{position:relative}
+.sg{position:absolute;top:calc(100% + 8px);right:0;z-index:30;width:440px;display:grid;grid-template-columns:1fr 1fr;gap:24px;background:#fff;border:1px solid #111;padding:18px 20px;font-size:13px;text-align:left}
+.sg-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sg-h b{font-size:12px}
+.sg-h .lnk-btn{font-size:11px;color:#999}
+.sg ul,.sg ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.sg li{display:flex;align-items:center;gap:6px;min-width:0}
+.sg-k{flex:1;min-width:0;background:none;border:0;padding:0;text-align:left;font:inherit;color:#111;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sg-k:hover{text-decoration:underline}
+.sg-k b{display:inline-block;width:18px;color:var(--point-ink);font-weight:700}
+.sg-x{background:none;border:0;padding:0 2px;color:#999;cursor:pointer;font-size:15px;line-height:1}
+.sg-x:hover{color:#111}
+.sg-none{color:#999;margin:0}
+/* 검색 화면 */
+.srch .sq .btn{min-width:96px}
+.srch .flt .chip{text-decoration:none}
+.srch-pop{margin:40px 0 20px;border-top:1px solid #e5e5e5;padding-top:24px}
+.srch-pop ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:10px 20px}
+.srch-pop a{font-size:14px}
+.srch-pop a b{display:inline-block;width:22px;color:var(--point-ink)}
