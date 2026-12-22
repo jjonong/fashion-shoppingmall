@@ -1,8 +1,14 @@
 import { useApp } from '../AppContext.jsx'
+import { useLocation } from 'react-router-dom'
 import logoFooter from '../assets/logo-footer.svg'
+import { subVisualOf } from './SubVisual.jsx'
 
 export default function Footer() {
-  const { credits } = useApp()
+  const { credits: pageCredits } = useApp()
+  // 서브비주얼 사진 작가도 같은 줄에 (사진 위에는 표기하지 않음)
+  const { pathname, search } = useLocation()
+  const sv = subVisualOf(pathname, search)
+  const credits = sv && !pageCredits.includes(sv.who) ? [sv.who, ...pageCredits] : pageCredits
   return (
     <footer className="ft"><div className="wrap">
       <img className="ft-logo" src={logoFooter} alt="H MALL" />

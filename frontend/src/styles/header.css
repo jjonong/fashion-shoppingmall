@@ -45,8 +45,6 @@
 .sv::after{content:"";position:absolute;left:0;right:0;top:0;height:200px;pointer-events:none}
 .sv-light::after{background:linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,0))}
 .sv-dark::after{background:linear-gradient(rgba(255,255,255,.45),rgba(255,255,255,0))}
-.sv-credit{z-index:1;position:absolute;right:0;bottom:0;padding:3px 10px;font-size:11px;color:rgba(255,255,255,.9);background:rgba(0,0,0,.35)}
-.sv-credit a{color:inherit;text-decoration:underline}
 
 @media (max-width:1280px){
   .hd-in{gap:28px}
@@ -81,6 +79,5 @@
   .hd-sbtn img{width:16px;height:16px}
   .gnb{font-size:14px;gap:20px}
   .sv{height:260px}
-  .sv-credit{font-size:10px;padding:2px 8px}
 }
 .tabs{top:var(--hd-h)}
