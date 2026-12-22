@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
@@ -18,13 +18,24 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [saveId, setSaveId] = useState(false)
+  const [autoLogin, setAutoLogin] = useState(false)
   useTitle('로그인')
+
+  // 저장한 아이디: 쿠키는 HttpOnly라 서버에 물어봄 (가입 직후 넘어온 아이디가 있으면 그것을)
+  useEffect(() => {
+    api('/login/form').then((r) => {
+      if (!r.savedId) return
+      setSaveId(true)
+      setMemberId((id) => id || r.savedId)
+    }).catch(() => {})
+  }, [])
 
   const submit = async (e) => {
     e.preventDefault()
     setBusy(true)
     try {
-      const r = await api('/login', { method: 'POST', body: { memberId, password } })
+      const r = await api('/login', { method: 'POST', body: { memberId, password, saveId, autoLogin } })
       setMember(r.member)
       setCartCount(r.cartCount)
       navigate(safeRedirect(params.get('redirect')), { replace: true })
@@ -44,6 +55,11 @@ export default function Login() {
       <form onSubmit={submit}>
         <input className="in" value={memberId} onChange={(e) => setMemberId(e.target.value)} placeholder="아이디 (영문 소문자·숫자 4~20자)" autoComplete="username" autoFocus={!memberId} />
         <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" autoComplete="current-password" autoFocus={!!memberId} />
+        <div className="auth-row">
+          <input type="checkbox" className="tg ckb" id="save-id" checked={saveId} onChange={(e) => setSaveId(e.target.checked)} /><label htmlFor="save-id" className="ck"></label><label htmlFor="save-id">아이디 저장</label>
+          <input type="checkbox" className="tg ckb" id="auto" checked={autoLogin} onChange={(e) => setAutoLogin(e.target.checked)} /><label htmlFor="auto" className="ck"></label><label htmlFor="auto">자동 로그인</label>
+        </div>
+        {autoLogin && <p className="sub auth-warn">30일 동안 로그인 상태를 유지합니다. 여러 사람이 쓰는 PC에서는 사용하지 마세요.</p>}
         <button type="submit" className="btn blk full" disabled={busy}>로그인</button>
         <Link className="btn full" to="/join">회원가입</Link>
         <p className="sub">5회 연속 틀리면 30분 동안 잠깁니다. 로그인 시도는 성공·실패 모두 로그인 기록에 3개월 보관합니다.</p>

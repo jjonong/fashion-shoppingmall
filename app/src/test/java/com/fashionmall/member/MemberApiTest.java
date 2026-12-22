@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -17,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import jakarta.servlet.http.Cookie;
+
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -389,5 +392,37 @@ class MemberApiTest {
 				.content("{\"memberId\":\"newbie01\",\"password\":\"" + MemberTestData.PASSWORD + "\"}"))
 				.andExpect(status().isUnsupportedMediaType());
 		assertThat(session.getAttribute(LoginMember.SESSION_KEY)).isNull();
+	}
+
+	@Test
+	void 아이디_저장과_자동_로그인_쿠키() throws Exception {
+		joined();
+		mvc.perform(get("/api/login/form")).andExpect(jsonPath("$.savedId").doesNotExist());
+		var res = postJson("/api/login", new MockHttpSession(),
+				Map.of("memberId", "newbie01", "password", MemberTestData.PASSWORD, "saveId", true, "autoLogin", true))
+				.andExpect(status().isOk())
+				.andExpect(cookie().value("SAVED_ID", "newbie01")).andExpect(cookie().httpOnly("SAVED_ID", true))
+				.andExpect(cookie().httpOnly("AUTO_LOGIN", true)).andExpect(cookie().maxAge("AUTO_LOGIN", 30 * 24 * 3600))
+				.andReturn().getResponse();
+		String token = res.getCookie("AUTO_LOGIN").getValue();
+		mvc.perform(get("/api/login/form").cookie(new Cookie("SAVED_ID", "newbie01"))).andExpect(jsonPath("$.savedId").value("newbie01"));
+		mvc.perform(get("/api/login/form").cookie(new Cookie("SAVED_ID", "<script>"))).andExpect(jsonPath("$.savedId").doesNotExist());
+
+		// 세션이 없어도(브라우저를 다시 열면) 자동 로그인 쿠키로 로그인, 새 토큰으로 바꿔 줌
+		var me = mvc.perform(get("/api/me").cookie(new Cookie("AUTO_LOGIN", token)))
+				.andExpect(jsonPath("$.member.memberId").value("newbie01")).andReturn();
+		String next = me.getResponse().getCookie("AUTO_LOGIN").getValue();
+		assertThat(next).isNotEqualTo(token);
+
+		// 로그아웃하면 자동 로그인을 끊고 쿠키를 지움 (저장한 아이디는 그대로)
+		MockHttpSession s = (MockHttpSession) me.getRequest().getSession();
+		mvc.perform(post("/api/logout").session(s).cookie(new Cookie("AUTO_LOGIN", next)))
+				.andExpect(cookie().maxAge("AUTO_LOGIN", 0)).andExpect(cookie().doesNotExist("SAVED_ID"));
+		mvc.perform(get("/api/me").cookie(new Cookie("AUTO_LOGIN", next))).andExpect(jsonPath("$.member").doesNotExist())
+				.andExpect(cookie().maxAge("AUTO_LOGIN", 0));
+
+		// 아이디 저장을 끄고 로그인하면 지움
+		postJson("/api/login", new MockHttpSession(), Map.of("memberId", "newbie01", "password", MemberTestData.PASSWORD))
+				.andExpect(cookie().maxAge("SAVED_ID", 0)).andExpect(cookie().maxAge("AUTO_LOGIN", 0));
 	}
 }

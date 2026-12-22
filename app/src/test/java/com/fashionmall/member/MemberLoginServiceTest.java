@@ -12,6 +12,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.member.dto.AutoLoginResult;
 import com.fashionmall.member.dto.LoginRequest;
 import com.fashionmall.member.dto.LoginResult;
 import com.fashionmall.member.dto.LoginResultType;
@@ -118,4 +119,49 @@ class MemberLoginServiceTest {
 		return jdbc.queryForList("SELECT login_result_type FROM member_login_history WHERE member_id = 'newbie01' ORDER BY login_no", String.class);
 	}
 
+
+	// ---------------------------------------------------------------- 자동 로그인
+
+	static final String UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+
+	@Test
+	void 자동_로그인은_토큰을_쓸_때마다_바꾸고_기록을_남기고_로그아웃하면_끊긴다() {
+		String t1 = loginService.startAutoLogin("newbie01", "PC_WEB", "127.0.0.1", UA);
+		var row = jdbc.queryForMap("SELECT * FROM member_session WHERE member_id = 'newbie01'");
+		assertThat(row.get("refresh_token_hash")).isNotEqualTo(t1).asString().hasSize(64); // 원문은 저장하지 않음
+		assertThat(row.get("device_name")).isEqualTo("Chrome on Windows");
+		assertThat(row.get("expires_at").toString()).isNotNull();
+
+		AutoLoginResult r = loginService.resumeAutoLogin(t1, "PC_WEB", "10.0.0.2", UA);
+		assertThat(r.type()).isEqualTo(AutoLoginResult.Type.SUCCESS);
+		assertThat(r.nickname()).isEqualTo("새봄옷장");
+		assertThat(r.newToken()).isNotNull().isNotEqualTo(t1);
+		assertThat(jdbc.queryForObject("SELECT login_method FROM member_login_history WHERE member_id = 'newbie01' ORDER BY login_no DESC LIMIT 1",
+				String.class)).isEqualTo("AUTO_LOGIN");
+		assertThat(jdbc.queryForObject("SELECT ip_address FROM member_session WHERE member_id = 'newbie01'", String.class)).isEqualTo("10.0.0.2");
+
+		// 방금 바꾼 옛 토큰: 1분 안에는 바꾸지 않고 로그인만 이어 줌(탭 여러 개가 동시에 열릴 때)
+		AutoLoginResult again = loginService.resumeAutoLogin(t1, "PC_WEB", "10.0.0.2", UA);
+		assertThat(again.type()).isEqualTo(AutoLoginResult.Type.SUCCESS);
+		assertThat(again.newToken()).isNull();
+		assertThat(loginService.resumeAutoLogin("모르는토큰", "PC_WEB", "1.1.1.1", UA).type()).isEqualTo(AutoLoginResult.Type.NOT_FOUND);
+
+		loginService.endAutoLogin(r.newToken());
+		assertThat(loginService.resumeAutoLogin(r.newToken(), "PC_WEB", "10.0.0.2", UA).type()).isEqualTo(AutoLoginResult.Type.ENDED);
+	}
+
+	@Test
+	void 만료되거나_이용_정지면_자동_로그인이_끝난다() {
+		String t = loginService.startAutoLogin("newbie01", "PC_WEB", "127.0.0.1", UA);
+		jdbc.update("UPDATE member_session SET expires_at = '2026-01-01 00:00:00' WHERE member_id = 'newbie01'");
+		assertThat(loginService.resumeAutoLogin(t, "PC_WEB", "127.0.0.1", UA).type()).isEqualTo(AutoLoginResult.Type.ENDED);
+
+		String t2 = loginService.startAutoLogin("newbie01", "PC_WEB", "127.0.0.1", UA);
+		jdbc.update("UPDATE member_account SET status = 'SUSPENDED', suspended_until = '2099-01-01 00:00:00' WHERE member_id = 'newbie01'");
+		assertThat(loginService.resumeAutoLogin(t2, "PC_WEB", "127.0.0.1", UA).type()).isEqualTo(AutoLoginResult.Type.ENDED);
+		assertThat(jdbc.queryForObject("SELECT revoked_at IS NOT NULL FROM member_session WHERE member_id = 'newbie01' AND session_no = 2",
+				Boolean.class)).isTrue();
+		assertThat(jdbc.queryForObject("SELECT login_result_type FROM member_login_history WHERE member_id = 'newbie01' ORDER BY login_no DESC LIMIT 1",
+				String.class)).isEqualTo("SUSPENDED");
+	}
 }

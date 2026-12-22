@@ -34,4 +34,36 @@
 		)
 	</insert>
 
+	<!-- 자동 로그인 세션 (기기 1대 = 1행) -->
+	<select id="nextSessionNo" resultType="int">
+		SELECT COALESCE(MAX(session_no), 0) + 1 FROM member_session WHERE member_id = #{memberId}
+	</select>
+
+	<insert id="insertSession">
+		INSERT INTO member_session (
+			member_id, session_no, refresh_token_hash, login_channel, device_name, ip_address, last_used_at, expires_at,
+			created_by, updated_by, created_at, updated_at
+		) VALUES (
+			#{memberId}, #{sessionNo}, #{refreshTokenHash}, #{loginChannel}, #{deviceName}, #{ipAddress}, #{lastUsedAt}, #{expiresAt},
+			#{createdBy}, #{updatedBy}, #{lastUsedAt}, #{lastUsedAt}
+		)
+	</insert>
+
+	<select id="findSessionByToken" resultType="MemberSession">
+		SELECT * FROM member_session WHERE refresh_token_hash = #{hash} FOR UPDATE
+	</select>
+
+	<!-- 사용할 때마다 새 토큰으로 바꾸고 기한을 연장 -->
+	<update id="rotateSession">
+		UPDATE member_session
+		   SET refresh_token_hash = #{refreshTokenHash}, login_channel = #{loginChannel}, device_name = #{deviceName},
+		       ip_address = #{ipAddress}, last_used_at = #{lastUsedAt}, expires_at = #{expiresAt}, updated_by = #{updatedBy}
+		 WHERE member_id = #{memberId} AND session_no = #{sessionNo} AND revoked_at IS NULL
+	</update>
+
+	<update id="revokeSession">
+		UPDATE member_session SET revoked_at = #{now}, updated_by = #{actor}
+		 WHERE member_id = #{memberId} AND session_no = #{sessionNo} AND revoked_at IS NULL
+	</update>
+
 </mapper>

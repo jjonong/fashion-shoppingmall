@@ -18,6 +18,7 @@ import com.fashionmall.member.service.MemberRules;
 import com.fashionmall.order.service.CartService;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 /** 로그인·로그아웃·지금 로그인한 회원. 로그인 상태는 세션(쿠키)에 둔다. */
@@ -38,7 +39,20 @@ public class AuthApiController {
 	public record Me(LoginMember member, int cartCount) {
 	}
 
-	public record LoginBody(String memberId, String password) {
+	/**
+	 * @param saveId 아이디 저장 (쿠키 1년, 끄면 지움)
+	 * @param autoLogin 자동 로그인 (로그인 상태 유지 30일)
+	 */
+	public record LoginBody(String memberId, String password, Boolean saveId, Boolean autoLogin) {
+	}
+
+	/** 로그인 화면: 저장한 아이디 (쿠키가 HttpOnly라 화면이 직접 읽지 못해 서버가 알려 줌) */
+	public record LoginForm(String savedId) {
+	}
+
+	@GetMapping("/api/login/form")
+	public LoginForm loginForm(HttpServletRequest request) {
+		return new LoginForm(LoginCookies.savedId(request));
 	}
 
 	/** 화면 머리말이 처음에 물어봄: 로그인 안 했으면 member가 null */
@@ -49,7 +63,7 @@ public class AuthApiController {
 	}
 
 	@PostMapping("/api/login")
-	public ResponseEntity<?> login(@RequestBody LoginBody body, HttpServletRequest request) {
+	public ResponseEntity<?> login(@RequestBody LoginBody body, HttpServletRequest request, HttpServletResponse response) {
 		String id = body.memberId() == null ? "" : body.memberId().strip();
 		String password = body.password() == null ? "" : body.password();
 		if (id.isEmpty() || password.isEmpty()) {
@@ -66,6 +80,19 @@ public class AuthApiController {
 			request.changeSessionId();
 			LoginMember member = new LoginMember(result.memberId(), result.nickname(), result.gradeCode());
 			request.getSession().setAttribute(LoginMember.SESSION_KEY, member);
+			if (Boolean.TRUE.equals(body.saveId())) {
+				LoginCookies.saveId(request, response, member.getMemberId());
+			} else {
+				LoginCookies.clear(request, response, LoginCookies.SAVED_ID);
+			}
+			// 이 기기에 있던 자동 로그인은 끊고, 고르면 새로
+			loginService.endAutoLogin(LoginCookies.read(request, LoginCookies.AUTO_LOGIN));
+			if (Boolean.TRUE.equals(body.autoLogin())) {
+				LoginCookies.autoLogin(request, response,
+						loginService.startAutoLogin(member.getMemberId(), Channels.of(request), request.getRemoteAddr(), request.getHeader("User-Agent")));
+			} else {
+				LoginCookies.clear(request, response, LoginCookies.AUTO_LOGIN);
+			}
 			yield ResponseEntity.ok(new Me(member, cartService.count(member.getMemberId())));
 		}
 		// 아이디가 있는지 알려 주지 않게 같은 문장
@@ -80,7 +107,10 @@ public class AuthApiController {
 	}
 
 	@PostMapping("/api/logout")
-	public ResponseEntity<Void> logout(HttpSession session) {
+	public ResponseEntity<Void> logout(HttpSession session, HttpServletRequest request, HttpServletResponse response) {
+		// 자동 로그인도 끊음 (저장한 아이디는 남김)
+		loginService.endAutoLogin(LoginCookies.read(request, LoginCookies.AUTO_LOGIN));
+		LoginCookies.clear(request, response, LoginCookies.AUTO_LOGIN);
 		session.invalidate();
 		return ResponseEntity.noContent().build();
 	}
