@@ -37,6 +37,12 @@
 		   FOR UPDATE
 	</select>
 
+	<select id="countRecentAdmin" resultType="int">
+		SELECT COUNT(*) FROM member_point_history
+		 WHERE member_id = #{memberId} AND change_type = 'ADMIN' AND change_point = #{change} AND reason = #{reason}
+		   AND created_by = #{actor} AND created_at &gt; NOW() - INTERVAL 1 MINUTE
+	</select>
+
 	<select id="nextHistoryNo" resultType="int">
 		SELECT COALESCE(MAX(history_no), 0) + 1 FROM member_point_history WHERE member_id = #{memberId}
 	</select>

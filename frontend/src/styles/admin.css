@@ -79,3 +79,8 @@
 .ad-do{min-width:260px}
 @media (max-width:768px){.ad-app .pc-tb{min-width:0}}
 .ad-app .ad-do .in{width:280px;max-width:100%;margin-left:0}
+/* 포인트 */
+.ad-pt{margin-top:12px}
+.ad-pt a{text-decoration:underline}
+.ad-why .ad-amt .in{width:auto;margin:0}
+.ad-why .ad-amt .btn{margin:0}

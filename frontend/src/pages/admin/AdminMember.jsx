@@ -67,6 +67,7 @@ export default function AdminMember() {
         {!gone && !plain && user.permissions.includes('PERSONAL_UNMASK') && <button type="button" className="btn sm" onClick={() => start('unmask')}>가림 해제</button>}
         {plain && <button type="button" className="btn sm" onClick={() => setPlain(null)}>다시 가리기</button>}
         {manage && <button type="button" className="btn sm" onClick={() => start('grade')}>등급 조정</button>}
+        {!gone && user.permissions.includes('BENEFIT_MANAGE') && <Link className="btn sm" to={'/admin/points?member=' + m.memberId}>포인트 내역 · 조정</Link>}
         {manage && m.status === 'SUSPENDED' && <button type="button" className="btn sm" onClick={() => start('lift')}>정지 해제</button>}
         {manage && (m.status === 'ACTIVE' || m.status === 'SUSPENDED') && <button type="button" className="btn sm" onClick={() => start('suspend')}>{m.status === 'SUSPENDED' ? '정지 기간 변경' : '이용 정지'}</button>}
       </div>

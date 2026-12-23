@@ -226,4 +226,63 @@ class AdminContentApiTest {
 				.isEqualTo("REVOKED|1");
 		bad(send(s, "/coupons/" + code + "/revoke", body), "쓰지 않은 쿠폰만");
 	}
+
+	// ---------------------------------------------------------------- 포인트
+
+	private int balance(String id) {
+		return Integer.parseInt(one("SELECT point_balance FROM member_point WHERE member_id = '" + id + "'"));
+	}
+
+	private String lastPoint(String id) {
+		return one("SELECT CONCAT_WS('|', change_type, change_point, after_point_balance, IFNULL(remaining_point, '-'), reason, created_by) FROM member_point_history"
+				+ " WHERE member_id = '" + id + "' ORDER BY history_no DESC LIMIT 1");
+	}
+
+	@Test
+	void 포인트는_이용_중인_회원에게만_한_번씩_지급() throws Exception {
+		send(admin("cs_admin"), "/points/give", "{'memberIds':['jiwoo01'],'amount':1000,'reason':'x'}").andExpect(status().isForbidden());
+		send(admin("cs_admin"), "/points/view", "{'memberId':'jiwoo01'}").andExpect(status().isForbidden());
+		MockHttpSession s = admin("mk_admin");
+		int before = balance("jiwoo01");
+		String give = "{'memberIds':['JIWOO01','jiwoo01','minjae5','olduser9','nobody99'],'amount':3000,'reason':'배송 지연 보상'}";
+		bad(send(s, "/points/give", give.replace("3000", "100001")), "1~100,000P");
+		bad(send(s, "/points/give", give.replace("3000", "0")), "1~100,000P");
+		bad(send(s, "/points/give", give.replace("배송 지연 보상", " ")), "사유");
+		bad(send(s, "/points/give", "{'memberIds':[],'amount':3000,'reason':'x'}"), "1~100명");
+		send(s, "/points/give", give).andExpect(jsonPath("$.count").value(1)).andExpect(jsonPath("$.failed.length()").value(3));
+		assertThat(balance("jiwoo01")).isEqualTo(before + 3000);
+		assertThat(lastPoint("jiwoo01")).isEqualTo("ADMIN|3000|" + (before + 3000) + "|3000|배송 지연 보상|A:mk_admin");
+		assertThat(one("SELECT DATEDIFF(expires_at, NOW()) BETWEEN 364 AND 366 FROM member_point_history WHERE member_id = 'jiwoo01' ORDER BY history_no DESC LIMIT 1")).isEqualTo("1");
+		assertThat(one("SELECT CONCAT_WS('|', access_type, member_id, access_detail) FROM admin_access_log WHERE admin_id = 'mk_admin' ORDER BY log_no DESC LIMIT 1"))
+				.isEqualTo("UPDATE|jiwoo01|포인트 지급 3,000P. 사유: 배송 지연 보상");
+
+		// 두 번 눌러도 한 번만, 1분이 지나면 다시 가능
+		send(s, "/points/give", give).andExpect(jsonPath("$.count").value(0));
+		assertThat(balance("jiwoo01")).isEqualTo(before + 3000);
+		jdbc.update("UPDATE member_point_history SET created_at = created_at - INTERVAL 2 MINUTE WHERE member_id = 'jiwoo01' AND change_type = 'ADMIN'");
+		send(s, "/points/give", give).andExpect(jsonPath("$.count").value(1));
+	}
+
+	@Test
+	void 회수는_보유_포인트까지만_준_포인트부터_줄임() throws Exception {
+		MockHttpSession s = admin("mk_admin");
+		int before = balance("jiwoo01");
+		String others = "SELECT COALESCE(SUM(remaining_point), 0) FROM member_point_history WHERE member_id = 'jiwoo01' AND change_type <> 'ADMIN' AND expires_at > NOW()";
+		int earned = Integer.parseInt(one(others));
+		send(s, "/points/give", "{'memberIds':['jiwoo01'],'amount':50000,'reason':'잘못 지급'}").andExpect(jsonPath("$.count").value(1));
+		bad(send(s, "/points/take", "{'memberId':'jiwoo01','amount':0,'reason':'x'}"), "1P 이상");
+		bad(send(s, "/points/take", "{'memberId':'jiwoo01','amount':5000}"), "사유");
+		bad(send(s, "/points/take", "{'memberId':'nobody99','amount':5000,'reason':'x'}"), "없는 회원");
+		send(s, "/points/take", "{'memberId':'jiwoo01','amount':45000,'reason':'0을 하나 더 넣음'}").andExpect(status().isOk());
+		bad(send(s, "/points/take", "{'memberId':'jiwoo01','amount':45000,'reason':'0을 하나 더 넣음'}"), "방금");
+		assertThat(lastPoint("jiwoo01")).isEqualTo("ADMIN|-45000|" + (before + 5000) + "|-|0을 하나 더 넣음|A:mk_admin");
+		assertThat(one("SELECT remaining_point FROM member_point_history WHERE member_id = 'jiwoo01' AND change_type = 'ADMIN' AND change_point = 50000")).isEqualTo("5000");
+		assertThat(Integer.parseInt(one(others))).isEqualTo(earned); // 구매로 모은 포인트는 그대로
+		int have = balance("jiwoo01");
+		send(s, "/points/view", "{'memberId':'JIWOO01'}").andExpect(jsonPath("$.points.balance").value(have)).andExpect(jsonPath("$.points.rows[0].changeName").value("운영자 조정"));
+		bad(send(s, "/points/take", "{'memberId':'jiwoo01','amount':" + (have + 1) + ",'reason':'너무 많음'}"), "보다 많이");
+		send(s, "/points/take", "{'memberId':'jiwoo01','amount':" + have + ",'reason':'모두 회수'}").andExpect(status().isOk());
+		assertThat(balance("jiwoo01")).isZero();
+		assertThat(Integer.parseInt(one(others))).isZero();
+	}
 }

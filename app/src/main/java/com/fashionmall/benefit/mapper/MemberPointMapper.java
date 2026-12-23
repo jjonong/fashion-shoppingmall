@@ -36,6 +36,9 @@ public interface MemberPointMapper {
 	/** 만료일시가 지났는데 포인트가 남은 적립 행 */
 	List<MemberPointHistory> lockExpiredRows(@Param("memberId") String memberId, @Param("now") LocalDateTime now);
 
+	/** 1분 안에 이 운영자가 한 같은 조정 (변경 포인트·사유가 같음) */
+	int countRecentAdmin(@Param("memberId") String memberId, @Param("change") int change, @Param("reason") String reason, @Param("actor") String actor);
+
 	int nextHistoryNo(String memberId);
 
 	void insertHistory(MemberPointHistory history);

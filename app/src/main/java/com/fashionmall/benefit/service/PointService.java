@@ -32,6 +32,7 @@ public class PointService {
 	public static final String EARN_REVIEW = "EARN_REVIEW";
 	public static final String EARN_CANCEL = "EARN_CANCEL";
 	public static final String EXPIRE = "EXPIRE";
+	public static final String ADMIN = "ADMIN";
 
 	/** 적립 회수가 구매 적립분인지 리뷰 적립분인지는 이 사유로 구분 (한 주문 상세에 둘 다 있을 수 있음) */
 	static final String CANCEL_ORDER_REASON = "반품으로 구매 적립 회수";
@@ -138,6 +139,30 @@ public class PointService {
 		return take;
 	}
 
+	/** 운영자 지급 (적립 후 1년). 보상이라 등급 산정의 활동포인트(이벤트 적립)에는 들어가지 않게 변경 유형을 따로 둠 */
+	public void giveByAdmin(String memberId, int amount, String reason, String actor, LocalDateTime now) {
+		pointMapper.addBalance(memberId, amount, actor);
+		insert(memberId, ADMIN, amount, amount, now.plusYears(1), null, null, reason, actor);
+	}
+
+	/** 운영자 회수: 보유 포인트까지만. 운영자가 준 포인트 가운데 가장 최근 것부터, 모자라면 만료 빠른 적립분에서 줄임 */
+	public void takeByAdmin(String memberId, int amount, String reason, String actor, LocalDateTime now) {
+		expire(memberId, now);
+		if (pointMapper.addBalance(memberId, -amount, actor) == 0) {
+			throw new PointException("보유 포인트(" + String.format("%,d", balance(memberId)) + "P)보다 많이 회수할 수 없습니다.");
+		}
+		List<MemberPointHistory> rows = new ArrayList<>(pointMapper.lockEarnRowsToUse(memberId, now));
+		rows.sort(Comparator.comparingInt((MemberPointHistory e) -> ADMIN.equals(e.getChangeType()) ? -e.getHistoryNo() : 0)); // 안정 정렬
+		cut(memberId, rows, amount, actor);
+		insert(memberId, ADMIN, -amount, null, null, null, null, reason, actor);
+	}
+
+	/** 같은 운영자가 1분 안에 같은 회원에게 같은 포인트를 같은 사유로 처리했는지 (두 번 눌림·재전송 방지) */
+	@Transactional(propagation = Propagation.SUPPORTS, readOnly = true)
+	public boolean justAdjusted(String memberId, int change, String reason, String actor) {
+		return pointMapper.countRecentAdmin(memberId, change, reason, actor) > 0;
+	}
+
 	/** 리뷰를 지우면 그 리뷰로 적립한 포인트를 되돌림 (이미 써서 모자라면 남은 만큼만) */
 	public int cancelReview(String memberId, String orderNo, int itemNo, LocalDateTime now) {
 		return takeBack(memberId, Integer.MAX_VALUE, orderNo, itemNo, EARN_REVIEW, CANCEL_REVIEW_REASON, memberId, now);
@@ -167,7 +192,14 @@ public class PointService {
 		List<MemberPointHistory> rows = new ArrayList<>(pointMapper.lockEarnRowsToUse(memberId, now));
 		rows.sort(Comparator.comparing((MemberPointHistory e) -> !(earnType.equals(e.getChangeType()) && orderNo.equals(e.getOrderNo())
 				&& Integer.valueOf(itemNo).equals(e.getItemNo())))); // 안정 정렬: 나머지는 만료 빠른 순 그대로
-		int left = take;
+		cut(memberId, rows, take, actor);
+		insert(memberId, EARN_CANCEL, -take, null, null, orderNo, itemNo, reason, actor);
+		return take;
+	}
+
+	/** 적립 행의 남은 포인트를 앞 행부터 줄임 */
+	private void cut(String memberId, List<MemberPointHistory> rows, int amount, String actor) {
+		int left = amount;
 		for (MemberPointHistory e : rows) {
 			if (left == 0) {
 				break;
@@ -176,8 +208,6 @@ public class PointService {
 			pointMapper.updateRemaining(memberId, e.getHistoryNo(), e.getRemainingPoint() - cut, actor);
 			left -= cut;
 		}
-		insert(memberId, EARN_CANCEL, -take, null, null, orderNo, itemNo, reason, actor);
-		return take;
 	}
 
 	private void insert(String memberId, String type, int change, Integer remaining, LocalDateTime expiresAt, String orderNo,
