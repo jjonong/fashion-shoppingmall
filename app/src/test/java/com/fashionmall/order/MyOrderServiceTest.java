@@ -3,6 +3,9 @@ package com.fashionmall.order;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.time.Clock;
+import java.time.LocalDateTime;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -29,6 +32,9 @@ class MyOrderServiceTest {
 
 	@Autowired
 	JdbcTemplate jdbc;
+
+	@Autowired
+	Clock clock;
 
 	@Test
 	void 주문_내역은_최근_주문부터_기간과_상태로_거른다() {
@@ -124,5 +130,75 @@ class MyOrderServiceTest {
 		assertThatThrownBy(() -> my.confirm("hyunwoo88", "20261113000001", 1)).isInstanceOf(PaymentService.OrderNotFoundException.class);
 		// 배송 전 상품
 		assertThatThrownBy(() -> my.confirm("sumin03", "20261126000001", 1)).hasMessageContaining("배송이 끝난");
+	}
+
+	// ---------------------------------------------------------------- 자동 구매 확정
+
+	static final String COAT = "20261117000001";
+
+	/** 코트 주문의 배송 완료를 며칠(+ 몇 분) 전으로 */
+	private void delivered(int days, int minutes) {
+		LocalDateTime at = LocalDateTime.now(clock).withNano(0).minusDays(days).minusMinutes(minutes);
+		jdbc.update("UPDATE delivery_shipment SET delivered_at = ? WHERE order_no = ?", at, COAT);
+	}
+
+	private boolean listed() {
+		return my.findAutoConfirmable().stream().anyMatch(i -> i.getOrderNo().equals(COAT));
+	}
+
+	@Test
+	void 배송_완료_7일이_지나면_자동으로_구매_확정하고_적립한다() {
+		int before = jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = 'doha90'", Integer.class);
+		delivered(7, -5); // 7일이 되기 5분 전: 아직 반품을 신청할 수 있음
+		assertThat(listed()).isFalse();
+		assertThat(my.autoConfirm(COAT, 1)).isFalse();
+
+		delivered(7, 5);
+		assertThat(listed()).isTrue();
+		assertThat(my.autoConfirm(COAT, 1)).isTrue();
+		assertThat(jdbc.queryForMap("SELECT status, updated_by FROM order_item WHERE order_no = ? AND item_no = 1", COAT))
+				.containsEntry("status", "CONFIRMED").containsEntry("updated_by", "SYSTEM");
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM order_item_history WHERE order_no = ? AND item_no = 1 AND status = 'CONFIRMED' "
+				+ "AND actor_type = 'SYSTEM' AND created_by = 'SYSTEM' AND reason LIKE '%자동 구매 확정'", Integer.class, COAT)).isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = 'doha90'", Integer.class))
+				.isEqualTo(before + 7960);
+		// 두 번 적립하지 않음
+		assertThat(listed()).isFalse();
+		assertThat(my.autoConfirm(COAT, 1)).isFalse();
+		// 배송 전 상품
+		assertThat(my.autoConfirm("20261126000001", 1)).isFalse();
+	}
+
+	@Test
+	void 진행_중인_반품_교환이_있으면_건너뛰고_교환은_재배송_도착부터_7일() {
+		delivered(20, 0);
+		jdbc.update("INSERT INTO delivery_claim (order_no, claim_no, brand_id, claim_type, claim_reason_type, fault_type, fee_pay_method, status, created_by, updated_by) "
+				+ "VALUES (?, 1, 'atelier-noon', 'EXCHANGE', 'DEFECT', 'SELLER', 'NONE', 'REQUESTED', 'doha90', 'doha90')", COAT);
+		jdbc.update("INSERT INTO delivery_claim_item (order_no, claim_no, item_no, brand_id, quantity, product_code, exchange_option_no, created_by, updated_by) "
+				+ "SELECT order_no, 1, item_no, brand_id, 1, product_code, option_no, 'doha90', 'doha90' FROM order_item WHERE order_no = ? AND item_no = 1", COAT);
+		assertThat(listed()).isFalse();
+		assertThat(my.autoConfirm(COAT, 1)).isFalse();
+
+		// 교환 완료, 재배송이 3일 전에 도착
+		jdbc.update("UPDATE delivery_claim SET status = 'COMPLETED', approved_at = NOW(), collected_at = NOW(), closed_at = NOW() WHERE order_no = ?", COAT);
+		jdbc.update("INSERT INTO delivery_shipment (order_no, shipment_no, brand_id, claim_no, carrier_code, invoice_no, status, invoiced_at, shipped_at, delivered_at, created_by, updated_by) "
+				+ "SELECT order_no, 9, brand_id, 1, carrier_code, '999999999999', 'DELIVERED', invoiced_at, shipped_at, ?, 'SYSTEM', 'SYSTEM' "
+				+ "FROM delivery_shipment WHERE order_no = ? AND shipment_no = 1", LocalDateTime.now(clock).withNano(0).minusDays(3), COAT);
+		jdbc.update("INSERT INTO delivery_shipment_item (order_no, item_no, shipment_no, brand_id, quantity, created_by, updated_by) "
+				+ "VALUES (?, 1, 9, 'atelier-noon', 1, 'SYSTEM', 'SYSTEM')", COAT);
+		assertThat(listed()).isFalse();
+		assertThat(my.autoConfirm(COAT, 1)).isFalse();
+		jdbc.update("UPDATE delivery_shipment SET delivered_at = delivered_at - INTERVAL 5 DAY WHERE order_no = ? AND shipment_no = 9", COAT);
+		assertThat(listed()).isTrue();
+		assertThat(my.autoConfirm(COAT, 1)).isTrue();
+	}
+
+	@Test
+	void 비회원_주문은_적립_없이_자동_구매_확정() {
+		delivered(8, 0);
+		jdbc.update("UPDATE orders SET member_id = NULL, guest_password_hash = 'x', point_amount = 0 WHERE order_no = ?", COAT);
+		int rows = jdbc.queryForObject("SELECT COUNT(*) FROM member_point_history", Integer.class);
+		assertThat(my.autoConfirm(COAT, 1)).isTrue();
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM member_point_history", Integer.class)).isEqualTo(rows);
 	}
 }

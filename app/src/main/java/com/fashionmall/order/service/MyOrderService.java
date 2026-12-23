@@ -21,6 +21,7 @@ import com.fashionmall.delivery.domain.DeliveryCarrier;
 import com.fashionmall.delivery.domain.DeliveryShipment;
 import com.fashionmall.delivery.domain.DeliveryShipmentItem;
 import com.fashionmall.delivery.domain.DeliveryTracking;
+import com.fashionmall.delivery.service.ClaimService;
 import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.domain.MemberGrade;
 import com.fashionmall.member.mapper.MemberMapper;
@@ -354,11 +355,49 @@ public class MyOrderService {
 		if (myMapper.countOpenClaims(orderNo, itemNo) > 0) {
 			throw new OrderException("반품·교환이 진행 중인 상품은 구매 확정할 수 없습니다.");
 		}
+		return complete(i, memberId, "CUSTOMER", null, memberId);
+	}
+
+	/** 구매 확정 + 주문 상세 이력 + 구매 적립(회원만) */
+	private int complete(OrderItem i, String memberId, String actorType, String reason, String actor) {
 		LocalDateTime now = now();
-		myMapper.markConfirmed(orderNo, itemNo, now, memberId);
-		orderMapper.insertItemHistory(orderNo, itemNo, "DELIVERED", "CONFIRMED", "CUSTOMER", null, memberId);
-		int earn = i.getEarnPoint() == null ? 0 : i.getEarnPoint();
-		pointService.earnOrder(memberId, earn, orderNo, itemNo, memberId, now);
-		return earn;
+		myMapper.markConfirmed(i.getOrderNo(), i.getItemNo(), now, actor);
+		orderMapper.insertItemHistory(i.getOrderNo(), i.getItemNo(), "DELIVERED", "CONFIRMED", actorType, reason, actor);
+		if (memberId == null || i.getEarnPoint() == null) {
+			return 0;
+		}
+		pointService.earnOrder(memberId, i.getEarnPoint(), i.getOrderNo(), i.getItemNo(), actor, now);
+		return i.getEarnPoint();
+	}
+
+	/** 자동 구매 확정 기준: 배송 완료가 이 시각보다 앞이면 대상 (고객 사유 반품·교환 신청 기한과 같은 7일) */
+	private LocalDateTime autoConfirmBefore() {
+		return now().minusDays(ClaimService.CUSTOMER_DAYS);
+	}
+
+	/** 자동 구매 확정할 주문 상세 (오래된 순, 한 번에 500줄까지) */
+	@Transactional(readOnly = true)
+	public List<OrderItem> findAutoConfirmable() {
+		return myMapper.findAutoConfirmable(autoConfirmBefore(), 500);
+	}
+
+	/**
+	 * 자동 구매 확정 (비회원 주문도). 그 사이 고객이 확정했거나 반품·교환을 신청했으면 그대로 둠.
+	 * 주문 상세를 먼저 잠근 뒤 신청을 조회해야, 잠금을 기다리는 동안 저장된 신청이 보인다.
+	 *
+	 * @return 확정했으면 true
+	 */
+	@Transactional
+	public boolean autoConfirm(String orderNo, int itemNo) {
+		OrderItem i = myMapper.lockItem(orderNo, itemNo);
+		if (i == null || !"DELIVERED".equals(i.getStatus()) || myMapper.countOpenClaims(orderNo, itemNo) > 0) {
+			return false;
+		}
+		LocalDateTime deliveredAt = myMapper.lastDeliveredAt(orderNo, itemNo);
+		if (deliveredAt == null || !deliveredAt.isBefore(autoConfirmBefore())) {
+			return false;
+		}
+		complete(i, orderMapper.findOrder(orderNo).getMemberId(), "SYSTEM", "배송 완료 " + ClaimService.CUSTOMER_DAYS + "일 뒤 자동 구매 확정", "SYSTEM");
+		return true;
 	}
 }

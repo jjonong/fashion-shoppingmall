@@ -47,6 +47,12 @@ public interface MyOrderMapper {
 	/** 진행 중인 반품·교환 신청 수 */
 	int countOpenClaims(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo);
 
+	/** 배송 완료가 {@code before}보다 앞이고 진행 중인 반품·교환이 없는 배송 완료 주문 상세 (주문 번호·주문 상세 번호만) */
+	List<OrderItem> findAutoConfirmable(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+	/** 마지막 배송 완료 시각 (교환 재배송 포함) */
+	LocalDateTime lastDeliveredAt(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo);
+
 	int markConfirmed(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo, @Param("now") LocalDateTime now,
 			@Param("actor") String actor);
 }

@@ -100,6 +100,29 @@
        AND c.status IN ('REQUESTED', 'COLLECTING', 'COLLECTED', 'RESHIPPING')
   </select>
 
+  <!-- 교환 재배송 출고도 담긴 상품의 배송 완료라 MAX면 재배송 기준이 됨. 배송 완료 전 출고가 남아 있으면 상품이 배송 완료 상태가 아님 -->
+  <select id="findAutoConfirmable" resultType="OrderItem">
+    SELECT i.order_no, i.item_no
+      FROM order_item i
+      JOIN delivery_shipment_item si ON si.order_no = i.order_no AND si.item_no = i.item_no
+      JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no
+     WHERE i.status = 'DELIVERED'
+       AND NOT EXISTS (SELECT 1 FROM delivery_claim_item ci
+                         JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
+                        WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no
+                          AND c.status IN ('REQUESTED', 'COLLECTING', 'COLLECTED', 'RESHIPPING'))
+     GROUP BY i.order_no, i.item_no
+    HAVING MAX(s.delivered_at) &lt; #{before}
+     ORDER BY MAX(s.delivered_at), i.order_no, i.item_no
+     LIMIT #{limit}
+  </select>
+
+  <select id="lastDeliveredAt" resultType="java.time.LocalDateTime">
+    SELECT MAX(s.delivered_at) FROM delivery_shipment_item si
+      JOIN delivery_shipment s ON s.order_no = si.order_no AND s.shipment_no = si.shipment_no
+     WHERE si.order_no = #{orderNo} AND si.item_no = #{itemNo}
+  </select>
+
   <update id="markConfirmed">
     UPDATE order_item SET status = 'CONFIRMED', confirmed_at = #{now}, updated_by = #{actor}
      WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status = 'DELIVERED'
