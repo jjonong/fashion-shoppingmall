@@ -112,6 +112,11 @@ public class ProductService {
 		return withLiked(withPhotos(productMapper.searchProducts(cond, LocalDateTime.now(clock))), memberId);
 	}
 
+	/** 살 수 있는 옵션이 하나라도 있는지 */
+	public boolean inStock(String productCode) {
+		return productMapper.findOptionCells(productCode).stream().anyMatch(OptionCell::isOnSale);
+	}
+
 	public int count(ProductSearch cond) {
 		return productMapper.countProducts(cond, LocalDateTime.now(clock));
 	}

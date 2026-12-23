@@ -34,6 +34,9 @@ public class RateLimiter {
 			Map.entry("coupon", "30/1"), // 쿠폰 받기·쿠폰 번호 등록, 회원(없으면 IP)
 			Map.entry("search", "120/1"), // 검색, IP
 			Map.entry("guest-cart", "120/1"), // 비회원 장바구니 계산, IP
+			Map.entry("chat", "20/10"), // 쇼핑 도우미 질문, 회원(없으면 IP)
+			Map.entry("chat-day", "50/1440"), // 쇼핑 도우미 하루, 회원(없으면 IP)
+			Map.entry("chat-total", "500/1440"), // 쇼핑 도우미 하루, 쇼핑몰 전체 (AI 요금 상한)
 			Map.entry("order", "10/10"), // 결제하기(주문 생성, 재고 차감), 회원
 			Map.entry("payment", "30/10"), // 다시 결제·결제 승인, 회원
 			Map.entry("claim", "20/10"), // 반품·교환·취소 신청, 회원

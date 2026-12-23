@@ -1,0 +1,230 @@
+package com.fashionmall.chat.service;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.anthropic.client.AnthropicClient;
+import com.anthropic.client.okhttp.AnthropicOkHttpClient;
+import com.anthropic.core.JsonValue;
+import com.anthropic.errors.AnthropicException;
+import com.anthropic.errors.AnthropicServiceException;
+import com.anthropic.errors.RateLimitException;
+import com.anthropic.errors.UnauthorizedException;
+import com.anthropic.models.messages.CacheControlEphemeral;
+import com.anthropic.models.messages.ContentBlock;
+import com.anthropic.models.messages.ContentBlockParam;
+import com.anthropic.models.messages.JsonOutputFormat;
+import com.anthropic.models.messages.Message;
+import com.anthropic.models.messages.MessageCreateParams;
+import com.anthropic.models.messages.MessageParam;
+import com.anthropic.models.messages.OutputConfig;
+import com.anthropic.models.messages.StopReason;
+import com.anthropic.models.messages.TextBlockParam;
+import com.anthropic.models.messages.Tool;
+import com.anthropic.models.messages.ToolChoiceNone;
+import com.anthropic.models.messages.ToolResultBlockParam;
+import com.anthropic.models.messages.ToolUseBlock;
+import com.anthropic.models.messages.Usage;
+import com.fashionmall.chat.dto.ChatTurn;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Claude API로 답 만들기. AI가 상품 찾기 기능을 부르면 서버가 실행해 결과를 돌려주고, 답이 나올 때까지 되풀이한다(최대 {@value #MAX_TOOL_ROUNDS}번).
+ * 답은 정해진 모양(글 + 보여 줄 상품 코드)의 JSON으로 받는다. 질문·답은 로그에 남기지 않고 사용량(토큰 수)만 남긴다.
+ */
+public class ClaudeChatAi implements ChatAi {
+
+	private static final Logger log = LoggerFactory.getLogger(ClaudeChatAi.class);
+
+	static final int MAX_TOOL_ROUNDS = 4;
+	private static final long MAX_TOKENS = 4000; // 생각하는 토큰도 여기 들어감
+
+	private final String model;
+	private final String apiKey;
+	private final String baseUrl;
+	private final JsonMapper json;
+	private volatile AnthropicClient client;
+
+	/** @param apiKey 비우면 환경 변수 ANTHROPIC_API_KEY 등 SDK가 찾는 인증 정보 */
+	public ClaudeChatAi(String model, String apiKey, String baseUrl, JsonMapper json) {
+		this.model = model;
+		this.apiKey = apiKey;
+		this.baseUrl = baseUrl;
+		this.json = json;
+	}
+
+	@Override
+	public boolean demo() {
+		return false;
+	}
+
+	/** 처음 물어볼 때 만듦: 인증 정보가 없어도 쇼핑몰 서버는 켜지게 */
+	private synchronized AnthropicClient client() {
+		if (client == null) {
+			AnthropicOkHttpClient.Builder b = AnthropicOkHttpClient.builder().fromEnv();
+			if (!apiKey.isBlank()) {
+				b.apiKey(apiKey);
+			}
+			if (!baseUrl.isBlank()) {
+				b.baseUrl(baseUrl);
+			}
+			client = b.timeout(Duration.ofSeconds(30)).maxRetries(1).build();
+		}
+		return client;
+	}
+
+	@Override
+	public Answer answer(List<ChatTurn> history, ChatTurn now, ChatTools tools) {
+		List<MessageParam> messages = new ArrayList<>();
+		ChatTurn before = null;
+		for (ChatTurn t : history) {
+			messages.add(user(before, t));
+			messages.add(MessageParam.ofAssistant(com.anthropic.models.messages.AssistantMessageParam.builder().content(t.answer()).build()));
+			before = t;
+		}
+		messages.add(user(before, now));
+		try {
+			return loop(messages, tools);
+		} catch (UnauthorizedException e) {
+			log.error("쇼핑 도우미: Claude API 인증 실패. anthropic.api-key를 확인할 것");
+			throw new ChatAiException("인증 실패", e);
+		} catch (RateLimitException e) {
+			log.warn("쇼핑 도우미: Claude API 사용 한도 초과");
+			throw new ChatAiException("사용 한도 초과", e);
+		} catch (AnthropicServiceException e) {
+			log.error("쇼핑 도우미: Claude API 오류 {} {}", e.statusCode(), e.type().map(Object::toString).orElse(""));
+			throw new ChatAiException("API 오류", e);
+		} catch (AnthropicException e) {
+			log.error("쇼핑 도우미: Claude API에 연결하지 못함 ({})", e.getClass().getSimpleName());
+			throw new ChatAiException("연결 실패", e);
+		}
+	}
+
+	private Answer loop(List<MessageParam> messages, ChatTools tools) {
+		// 안내문은 누구에게나 같아서 따로 캐시 (대화는 아래 cacheControl이 이어서 캐시)
+		List<TextBlockParam> system = List.of(TextBlockParam.builder().text(ChatPrompt.system(tools.catalog()))
+				.cacheControl(CacheControlEphemeral.builder().build()).build());
+		long in = 0, cached = 0, out = 0;
+		for (int round = 0;; round++) {
+			MessageCreateParams.Builder b = MessageCreateParams.builder().model(model).maxTokens(MAX_TOKENS)
+					.systemOfTextBlockParams(system).messages(messages).addTool(SEARCH_TOOL).addTool(DETAIL_TOOL)
+					.outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).format(ANSWER_FORMAT).build())
+					.cacheControl(CacheControlEphemeral.builder().build());
+			if (round >= MAX_TOOL_ROUNDS) {
+				b.toolChoice(ToolChoiceNone.builder().build()); // 그만 찾고 지금까지 찾은 것으로 답하게
+			}
+			Message m = client().messages().create(b.build());
+			Usage u = m.usage();
+			in += u.inputTokens() + u.cacheCreationInputTokens().orElse(0L);
+			cached += u.cacheReadInputTokens().orElse(0L);
+			out += u.outputTokens();
+
+			StopReason stop = m.stopReason().orElse(null);
+			if (StopReason.TOOL_USE.equals(stop) && round < MAX_TOOL_ROUNDS) {
+				messages.add(m.toParam()); // 생각 블록까지 받은 그대로 돌려보내야 함
+				List<ContentBlockParam> results = new ArrayList<>();
+				for (ContentBlock block : m.content()) {
+					block.toolUse().ifPresent(use -> results.add(ContentBlockParam.ofToolResult(run(use, tools))));
+				}
+				messages.add(MessageParam.ofUserOfContentBlockParams(results));
+				continue;
+			}
+			log.info("쇼핑 도우미 사용량: 호출 {}번, 입력 {} · 캐시 {} · 출력 {} 토큰", round + 1, in, cached, out);
+			if (!StopReason.END_TURN.equals(stop)) {
+				throw new ChatAiException("답이 끝나지 않음: " + (stop == null ? "" : stop.asString()));
+			}
+			return parse(m);
+		}
+	}
+
+	private ToolResultBlockParam run(ToolUseBlock use, ChatTools tools) {
+		ToolResultBlockParam.Builder r = ToolResultBlockParam.builder().toolUseId(use.id());
+		try {
+			Map<String, Object> result = tools.run(use.name(), use._input().convert(Map.class));
+			return r.content(json.writeValueAsString(result)).isError(result.containsKey("error")).build();
+		} catch (RuntimeException e) {
+			log.error("쇼핑 도우미: {} 실행 실패", use.name(), e);
+			return r.content("지금 조회할 수 없음").isError(true).build();
+		}
+	}
+
+	private record AnswerJson(String answer, List<String> product_codes) {
+	}
+
+	private Answer parse(Message m) {
+		String text = m.content().stream().flatMap(c -> c.text().stream()).map(t -> t.text()).reduce((a, b) -> b).orElse("");
+		try {
+			AnswerJson a = json.readValue(text, AnswerJson.class);
+			if (a.answer() == null || a.answer().isBlank()) {
+				throw new ChatAiException("빈 답");
+			}
+			return new Answer(a.answer(), a.product_codes() == null ? List.of() : a.product_codes());
+		} catch (JacksonException e) {
+			throw new ChatAiException("답의 모양이 다름");
+		}
+	}
+
+	/** 고객 말 앞에 서버가 아는 것(앞에서 보여 준 상품, 보고 있는 상품)을 붙임. 같은 대화는 늘 같은 글이 되어야 캐시가 맞음 */
+	private static MessageParam user(ChatTurn before, ChatTurn t) {
+		StringBuilder sb = new StringBuilder();
+		if (before != null && !before.shown().isEmpty()) {
+			sb.append("<shown_products>\n");
+			for (int i = 0; i < before.shown().size(); i++) {
+				sb.append(i + 1).append(". ").append(before.shown().get(i).productCode()).append(' ').append(before.shown().get(i).productName()).append('\n');
+			}
+			sb.append("</shown_products>\n");
+		}
+		if (t.pageProduct() != null) {
+			sb.append("<viewing_product>").append(t.pageProduct()).append("</viewing_product>\n");
+		}
+		return MessageParam.ofUser(com.anthropic.models.messages.UserMessageParam.builder().content(sb.append(t.question()).toString()).build());
+	}
+
+	// ---------------------------------------------------------------- AI에 알려 주는 기능과 답의 모양
+
+	private static JsonValue type(String type, String description) {
+		return JsonValue.from(Map.of("type", type, "description", description));
+	}
+
+	private static JsonValue codes(String description) {
+		return JsonValue.from(Map.of("type", "array", "items", Map.of("type", "string"), "description", description));
+	}
+
+	private static final Tool SEARCH_TOOL = Tool.builder().name(ChatTools.SEARCH)
+			.description("지금 판매 중이고 재고가 있는 상품을 찾는다. 준 조건을 모두 만족하는 상품만 최대 8개 나온다. 상품을 추천하기 전에 반드시 부른다. 결과가 없으면 조건을 줄여 다시 부른다.")
+			.inputSchema(Tool.InputSchema.builder().properties(Tool.InputSchema.Properties.builder()
+					.putAdditionalProperty("category", type("string", "카테고리 코드 (하위 카테고리 포함). 고객이 품목을 말했으면 keyword 대신 이것을 쓴다"))
+					.putAdditionalProperty("gender", JsonValue.from(Map.of("type", "string", "enum", List.of("WOMEN", "MEN"), "description", "남녀공용 상품은 양쪽에 나온다")))
+					.putAdditionalProperty("colors", codes("표준 색상 코드, 하나라도 맞으면 나온다"))
+					.putAdditionalProperty("materials", codes("표준 소재 코드, 하나라도 맞으면 나온다"))
+					.putAdditionalProperty("min_price", type("integer", "최소 판매가(원)"))
+					.putAdditionalProperty("max_price", type("integer", "최대 판매가(원)"))
+					.putAdditionalProperty("keyword", type("string", "상품 이름이나 브랜드 이름에 들어 있을 낱말. '하객룩' 같은 분위기 말은 넣지 않는다"))
+					.putAdditionalProperty("sort", JsonValue.from(Map.of("type", "string", "enum", List.of("popular", "new", "low", "high", "review"),
+							"description", "인기(기본)·신상품·낮은 가격·높은 가격·리뷰 많은 순")))
+					.build()).build())
+			.build();
+
+	private static final Tool DETAIL_TOOL = Tool.builder().name(ChatTools.DETAIL)
+			.description("상품 하나의 옵션별 재고, 사이즈 실측(cm), 소재, 세탁, 배송비, 리뷰를 본다. 사이즈·소재·재고·배송비 질문에 답하기 전에 부른다.")
+			.inputSchema(Tool.InputSchema.builder().properties(Tool.InputSchema.Properties.builder()
+					.putAdditionalProperty("product_code", type("string", "상품 코드")).build())
+					.required(List.of("product_code")).build())
+			.build();
+
+	private static final JsonOutputFormat ANSWER_FORMAT = JsonOutputFormat.builder().schema(JsonOutputFormat.Schema.builder()
+			.putAdditionalProperty("type", JsonValue.from("object"))
+			.putAdditionalProperty("properties", JsonValue.from(Map.of(
+					"answer", Map.of("type", "string", "description", "고객에게 보일 답"),
+					"product_codes", Map.of("type", "array", "items", Map.of("type", "string"), "description", "답과 함께 카드로 보여 줄 상품 코드, 추천 순서대로 최대 4개. 없으면 빈 배열"))))
+			.putAdditionalProperty("required", JsonValue.from(List.of("answer", "product_codes")))
+			.putAdditionalProperty("additionalProperties", JsonValue.from(false))
+			.build()).build();
+}

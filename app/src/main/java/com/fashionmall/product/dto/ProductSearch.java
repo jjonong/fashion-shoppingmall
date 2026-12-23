@@ -14,6 +14,7 @@ public class ProductSearch {
 	/** 가격 빠른 선택(판매가 기준, 원): 코드 = 최소-최대 (양 끝 포함) */
 	public static final String[][] PRICES = { { "-50000", "~5만" }, { "50000-100000", "5~10만" }, { "100000-300000", "10~30만" }, { "300000-", "30만~" } };
 
+	private List<String> codes = List.of(); // 이 상품 코드들만 (쇼핑 도우미가 고른 상품 카드, 주소로는 받지 않음)
 	private String brand; // 브랜드 아이디 (브랜드관만)
 	private String q; // 검색어 (검색 화면만, 정규화한 값: 공백 정리·영문 소문자)
 	private String category; // 카테고리 코드(어느 단계든, 하위 카테고리 포함)
@@ -50,6 +51,7 @@ public class ProductSearch {
 	/** 가격 범위만 뺀 같은 조건 (가격 슬라이더 양 끝 계산용) */
 	public ProductSearch withoutPrice() {
 		ProductSearch c = new ProductSearch();
+		c.codes = codes;
 		c.q = q;
 		c.brand = brand;
 		c.category = category;
@@ -75,6 +77,14 @@ public class ProductSearch {
 		}
 		return java.util.Arrays.stream(q.strip().split("\\s+")).limit(5)
 				.map(t -> t.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")).toList();
+	}
+
+	public List<String> getCodes() {
+		return codes;
+	}
+
+	public void setCodes(List<String> codes) {
+		this.codes = codes;
 	}
 
 	public String getBrand() {

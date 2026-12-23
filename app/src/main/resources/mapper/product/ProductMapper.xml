@@ -28,6 +28,9 @@
       AND p.status = 'ACTIVE'
       AND p.sale_started_at &lt;= #{now}
       AND b.status = 'ACTIVE'
+    <if test="!c.codes.isEmpty()">
+      AND p.product_code IN <foreach collection="c.codes" item="v" open="(" separator="," close=")">#{v}</foreach>
+    </if>
     <if test="c.brand != null">
       AND p.brand_id = #{c.brand}
     </if>

@@ -54,6 +54,7 @@ class DemoOffApiTest {
 		assertThat(send("/api/my/info/social/KAKAO")).isEqualTo(404);
 		mvc.perform(get("/api/login/form")).andExpect(status().isOk()).andExpect(jsonPath("$.providers.length()").value(0));
 		mvc.perform(get("/api/partner/me")).andExpect(jsonPath("$.demo").value(false));
+		mvc.perform(get("/api/chat")).andExpect(jsonPath("$.enabled").value(false)); // 쇼핑 도우미의 연습용 응답도 꺼짐
 
 		// 이름이 demo-로 시작하는 주소는 하나도 빠짐없이
 		List<String> demos = mappings.getHandlerMethods().keySet().stream().flatMap(i -> i.getPatternValues().stream())
