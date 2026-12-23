@@ -124,4 +124,9 @@
      ORDER BY o.created_at
   </select>
 
+  <update id="markItemReturned">
+    UPDATE order_item SET status = 'RETURNED', updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status = 'DELIVERED'
+  </update>
+
 </mapper>

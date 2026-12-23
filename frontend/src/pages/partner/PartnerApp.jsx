@@ -6,6 +6,7 @@ import PartnerLogin from './PartnerLogin.jsx'
 import PartnerDashboard from './PartnerDashboard.jsx'
 import PartnerOrders from './PartnerOrders.jsx'
 import PartnerCancels from './PartnerCancels.jsx'
+import PartnerClaims from './PartnerClaims.jsx'
 import PartnerProducts from './PartnerProducts.jsx'
 import PartnerProductForm from './PartnerProductForm.jsx'
 
@@ -51,6 +52,7 @@ export default function PartnerApp() {
           <Route index element={<PartnerDashboard />} />
           <Route path="orders" element={<PartnerOrders />} />
           <Route path="cancels" element={<PartnerCancels />} />
+          <Route path="claims" element={<PartnerClaims />} />
           <Route path="products" element={<PartnerProducts />} />
           <Route path="products/new" element={<PartnerProductForm key="new" />} />
           <Route path="products/:code" element={<PartnerProductForm />} />
@@ -64,6 +66,7 @@ export default function PartnerApp() {
 function PartnerLayout({ children }) {
   const { user, setUser, brand, setBrand } = usePartner()
   const navigate = useNavigate()
+  const location = useLocation()
   const logout = async () => {
     await api('/partner/logout', { method: 'POST' }).catch(() => {})
     setUser(null)
@@ -83,7 +86,7 @@ function PartnerLayout({ children }) {
       </div>
       <div className="p-wrap">
         <nav className="p-nav">
-          {MENU.map(([to, label, end]) => <NavLink key={to} to={to} end={end || to === '/partner/products'} className={({ isActive }) => (isActive ? 'on' : '')}>{label}</NavLink>)}
+          {MENU.map(([to, label, end]) => <NavLink key={to} to={to} end={end || to === '/partner/products'} className={({ isActive }) => (isActive || (to === '/partner/cancels' && location.pathname === '/partner/claims') ? 'on' : '')}>{label}</NavLink>)}
           <div className="p-nav-f">고객 정보를 열면 접속 기록이 남습니다(2년 보관)</div>
         </nav>
         <main className="p-main">{children}</main>
@@ -100,7 +103,7 @@ function PartnerSoon() {
     <>
       <h1 className="pt">{label}</h1>
       <section className="box">
-        <p>{label}는 다음 단계에서 만듭니다. 지금은 대시보드 · 상품 관리·등록 · 주문·출고 · 취소 신청을 쓸 수 있습니다.</p>
+        <p>{label}는 다음 단계에서 만듭니다. 지금은 대시보드 · 상품 관리·등록 · 주문·출고 · 취소·반품·교환을 쓸 수 있습니다.</p>
         <p className="sub">화면 구성은 <a className="lnk" href="https://jjonong.github.io/fashion-shoppingmall/mockup/partner-index.html" target="_blank" rel="noreferrer">화면 시안</a>에서 볼 수 있습니다.</p>
       </section>
     </>

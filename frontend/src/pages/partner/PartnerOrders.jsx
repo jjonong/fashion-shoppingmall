@@ -141,18 +141,18 @@ function OrderRow({ r, carriers, act }) {
   )
 }
 
-function ShipmentBox({ orderNo, s, carriers, act }) {
+export function ShipmentBox({ orderNo, s, carriers, act }) {
   const [carrier, setCarrier] = useState(s.carrierCode || carriers[0]?.code || '')
   const [invoice, setInvoice] = useState(s.invoiceNo || '')
   const [editing, setEditing] = useState(false)
   const base = `/partner/shipments/${orderNo}/${s.shipmentNo}`
-  const canInvoice = s.claimNo == null && (s.status === 'READY' || (s.status === 'INVOICED' && editing))
+  const canInvoice = s.status === 'READY' || (s.status === 'INVOICED' && editing)
   return (
     <div className="p-ship">
       <div>
         출고 {s.shipmentNo}{s.claimNo != null && ' · 교환 재배송'} <span className={'st st-' + s.status}>{s.statusName}</span>
         {s.invoiceNo && <small> {s.carrierName} {s.invoiceNo}</small>}
-        <small className="sub"> · {s.items.map((i) => `${i.productName}(${i.option}) ${i.quantity}`).join(', ')}</small>
+        {s.items && <small className="sub"> · {s.items.map((i) => `${i.productName}(${i.option}) ${i.quantity}`).join(', ')}</small>}
       </div>
       {s.cancelPending && <p className="p-warn">처리 전 취소 신청이 있어 송장을 넣을 수 없습니다. <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}
       {canInvoice && !s.cancelPending && (
@@ -173,10 +173,10 @@ function ShipmentBox({ orderNo, s, carriers, act }) {
       {s.status === 'SHIPPING' && (
         <div className="p-acts">
           <button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-deliver', { method: 'POST' }), `${orderNo} 출고 ${s.shipmentNo}: 배송 완료 처리했습니다(연습용).`)}>배송 완료</button>
-          <small className="sub">연습용: 택배사 배송 완료 웹훅 대신 · {dt(s.shippedAt)} 집하</small>
+          <small className="sub">연습용: 택배사 배송 완료 웹훅 대신{s.shippedAt && ` · ${dt(s.shippedAt)} 집하`}</small>
         </div>
       )}
-      {s.status === 'DELIVERED' && <small className="sub">{dt(s.deliveredAt)} 배송 완료 · 7일 뒤 자동 구매 확정</small>}
+      {s.status === 'DELIVERED' && <small className="sub">{s.deliveredAt && dt(s.deliveredAt) + ' '}배송 완료 · 7일 뒤 자동 구매 확정</small>}
     </div>
   )
 }

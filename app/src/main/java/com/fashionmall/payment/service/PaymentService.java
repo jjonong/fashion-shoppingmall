@@ -233,6 +233,20 @@ public class PaymentService {
 	@Transactional(propagation = Propagation.MANDATORY)
 	public int refundOrder(Orders o, int cancelRequestNo, long amount, String reasonType, String reason, MemberRefundAccount account,
 			String actor) {
+		return refund(o, cancelRequestNo, null, amount, reasonType, reason == null ? "고객 주문 취소" : reason, reason, account,
+				"order-cancel-" + o.getOrderNo() + "-" + cancelRequestNo, actor);
+	}
+
+	/** 반품 환불 (취소 사유 유형 RETURN + 반품 신청 번호). 환불 방법은 주문 취소와 같음 → 취소 행의 결제 번호 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public int refundReturn(Orders o, int claimNo, long amount, String reason, MemberRefundAccount account, String actor) {
+		String r = reason != null && reason.length() > 200 ? reason.substring(0, 200) : reason;
+		return refund(o, null, claimNo, amount, "RETURN", r == null ? "반품 환불" : r, r, account,
+				"claim-return-" + o.getOrderNo() + "-" + claimNo, actor);
+	}
+
+	private int refund(Orders o, Integer cancelRequestNo, Integer claimNo, long amount, String reasonType, String pgReason, String reason,
+			MemberRefundAccount account, String idempotencyKey, String actor) {
 		Payment pay = paymentMapper.findCompletedPay(o.getOrderNo());
 		if (pay == null) {
 			throw new OrderException("결제 내역을 찾을 수 없습니다.");
@@ -243,6 +257,7 @@ public class PaymentService {
 		c.setOrderNo(o.getOrderNo());
 		c.setPaymentNo(paymentMapper.nextPaymentNo(o.getOrderNo()));
 		c.setCancelRequestNo(cancelRequestNo);
+		c.setClaimNo(claimNo);
 		c.setOrigPaymentNo(pay.getPaymentNo());
 		c.setPayMethod(pay.getPayMethod());
 		c.setEasyPayProvider(pay.getEasyPayProvider());
@@ -266,8 +281,7 @@ public class PaymentService {
 		} else {
 			c.setRefundMethod("PG_CANCEL");
 			if (amount > 0) {
-				TossPaymentsClient.Result r = toss.cancel(pay.getPgTxId(), reason == null ? "고객 주문 취소" : reason, amount,
-						"order-cancel-" + o.getOrderNo() + "-" + cancelRequestNo);
+				TossPaymentsClient.Result r = toss.cancel(pay.getPgTxId(), pgReason, amount, idempotencyKey);
 				if (!r.ok()) {
 					throw new OrderException("결제를 취소하지 못했습니다: " + r.message());
 				}

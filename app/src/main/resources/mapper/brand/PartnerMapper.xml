@@ -53,12 +53,18 @@
     SELECT
       (SELECT COUNT(DISTINCT i.order_no, i.brand_id) FROM order_item i JOIN orders o ON o.order_no = i.order_no AND o.status = 'PAID'
         WHERE i.status = 'ORDERED' AND i.brand_id IN <include refid="inBrands"/>) AS new_orders,
-      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'READY' AND s.brand_id IN <include refid="inBrands"/>) AS ready,
-      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'INVOICED' AND s.brand_id IN <include refid="inBrands"/>) AS invoiced,
-      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'SHIPPING' AND s.brand_id IN <include refid="inBrands"/>) AS shipping,
+      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'READY' AND s.claim_no IS NULL AND s.brand_id IN <include refid="inBrands"/>) AS ready,
+      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'INVOICED' AND s.claim_no IS NULL AND s.brand_id IN <include refid="inBrands"/>) AS invoiced,
+      (SELECT COUNT(*) FROM delivery_shipment s WHERE s.status = 'SHIPPING' AND s.claim_no IS NULL AND s.brand_id IN <include refid="inBrands"/>) AS shipping,
       (SELECT COUNT(*) FROM order_item i WHERE i.status = 'DELIVERED' AND i.brand_id IN <include refid="inBrands"/>) AS delivered,
       (SELECT COUNT(*) FROM order_cancel_request r WHERE r.status = 'REQUESTED' AND r.brand_id IN <include refid="inBrands"/>) AS cancel_requests,
-      (SELECT COUNT(*) FROM delivery_claim c WHERE c.status = 'REQUESTED' AND c.brand_id IN <include refid="inBrands"/>) AS claim_requests,
+      (SELECT COUNT(*) FROM delivery_claim c WHERE c.brand_id IN <include refid="inBrands"/>
+          AND (c.status = 'COLLECTED'
+               OR (c.status = 'REQUESTED' AND (c.fee_pay_method &lt;&gt; 'PAYMENT'
+                   OR EXISTS (SELECT 1 FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                                 AND p.tx_type = 'PAY' AND p.payment_type = 'CLAIM_FEE' AND p.status = 'COMPLETED')))
+               OR (c.status = 'RESHIPPING' AND EXISTS (SELECT 1 FROM delivery_shipment s WHERE s.order_no = c.order_no
+                                                          AND s.claim_no = c.claim_no AND s.status = 'READY')))) AS claim_requests,
       (SELECT COUNT(*) FROM product_review rv JOIN product p ON p.product_code = rv.product_code
         WHERE rv.status = 'ACTIVE' AND p.brand_id IN <include refid="inBrands"/>
           AND NOT EXISTS (SELECT 1 FROM product_review_reply rr WHERE rr.order_no = rv.order_no AND rr.item_no = rv.item_no)) AS unanswered_reviews

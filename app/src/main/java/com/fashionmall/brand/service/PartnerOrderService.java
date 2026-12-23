@@ -18,6 +18,7 @@ import com.fashionmall.brand.dto.PartnerView;
 import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.delivery.mapper.ClaimMapper;
 import com.fashionmall.order.domain.Orders;
 import com.fashionmall.order.dto.CancelView;
 import com.fashionmall.order.mapper.OrderMapper;
@@ -54,15 +55,17 @@ public class PartnerOrderService {
 
 	private final PartnerMapper mapper;
 	private final OrderMapper orderMapper;
+	private final ClaimMapper claimMapper;
 	private final OrderCancelRequestService cancelService;
 	private final PartnerLoginService loginService;
 	private final PersonalDataCrypto crypto;
 	private final Clock clock;
 
-	public PartnerOrderService(PartnerMapper mapper, OrderMapper orderMapper, OrderCancelRequestService cancelService,
-			PartnerLoginService loginService, PersonalDataCrypto crypto, Clock clock) {
+	public PartnerOrderService(PartnerMapper mapper, OrderMapper orderMapper, ClaimMapper claimMapper,
+			OrderCancelRequestService cancelService, PartnerLoginService loginService, PersonalDataCrypto crypto, Clock clock) {
 		this.mapper = mapper;
 		this.orderMapper = orderMapper;
+		this.claimMapper = claimMapper;
 		this.cancelService = cancelService;
 		this.loginService = loginService;
 		this.crypto = crypto;
@@ -231,9 +234,6 @@ public class PartnerOrderService {
 		}
 		Orders o = lockOrder(orderNo);
 		PartnerRows.ShipmentRow s = lockShipment(user, orderNo, shipmentNo);
-		if (s.claimNo() != null) {
-			throw new PartnerException("교환 재배송 출고는 반품·교환 화면에서 처리합니다.");
-		}
 		if (!"READY".equals(s.status()) && !"INVOICED".equals(s.status())) {
 			throw new PartnerException("이미 배송이 시작된 출고는 송장을 바꿀 수 없습니다.");
 		}
@@ -287,6 +287,12 @@ public class PartnerOrderService {
 		LocalDateTime now = now();
 		mapper.updateShipmentStatus(orderNo, shipmentNo, "SHIPPING", "DELIVERED", now, "SYSTEM");
 		mapper.insertTracking(orderNo, shipmentNo, "DELIVERED", "배송지", "배송을 완료했습니다 (연습용)", now);
+		if (s.claimNo() != null) { // 교환 재배송: 주문 상세는 이미 배송 완료, 교환 신청을 완료로
+			if (claimMapper.updateStatus(orderNo, s.claimNo(), "RESHIPPING", "COMPLETED", null, now, "SYSTEM") > 0) {
+				claimMapper.insertHistory(orderNo, s.claimNo(), "RESHIPPING", "COMPLETED", "SYSTEM", "교환 상품 배송 완료", "SYSTEM");
+			}
+			return;
+		}
 		Map<Integer, PartnerRows.ItemLine> byNo = new HashMap<>();
 		mapper.findItems(List.of(orderNo), Set.of(s.brandId())).forEach(i -> byNo.put(i.itemNo(), i));
 		for (int itemNo : itemsOf(orderNo, s)) {

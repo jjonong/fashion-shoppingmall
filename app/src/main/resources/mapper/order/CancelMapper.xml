@@ -33,8 +33,13 @@
     SELECT item_no, use_no, discount_amount FROM order_item_coupon WHERE order_no = #{orderNo} ORDER BY use_no, item_no
   </select>
 
+  <!-- 돌려준·뺀 배송비. 뺀 금액에서 반품 배송비(환불에서 차감)는 빼고 처음 배송비만: 처음 배송비를 두 번 빼거나 반품 배송비를 돌려주지 않게 -->
   <select id="findShippingDone" resultType="com.fashionmall.order.dto.CancelRows$ShippingDone">
-    SELECT COALESCE(SUM(ci.shipping_refund_amount), 0) AS refunded, COALESCE(SUM(ci.shipping_deduct_amount), 0) AS deducted
+    SELECT COALESCE(SUM(ci.shipping_refund_amount), 0) AS refunded, 
+           GREATEST(COALESCE(SUM(ci.shipping_deduct_amount), 0)
+                    - (SELECT COALESCE(SUM(c.claim_shipping_fee), 0) FROM delivery_claim c
+                        WHERE c.order_no = #{orderNo} AND c.brand_id = #{brandId} AND c.claim_type = 'RETURN'
+                          AND c.status = 'COMPLETED' AND c.fee_pay_method = 'REFUND_DEDUCT'), 0) AS deducted
       FROM payment_cancel_item ci
       JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
       JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no
