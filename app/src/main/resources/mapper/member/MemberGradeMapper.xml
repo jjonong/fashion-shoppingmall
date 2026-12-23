@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 회원 등급 월 산정: 최근 6개월 배송 완료 금액 + 활동포인트 -->
+<mapper namespace="com.fashionmall.member.mapper.MemberGradeMapper">
+
+	<select id="findUngraded" resultType="string">
+		SELECT a.member_id FROM member_account a
+		 WHERE a.status &lt;&gt; 'WITHDRAWN' AND a.created_at &lt; #{monthStart}
+		   AND NOT EXISTS (SELECT 1 FROM member_grade_history h WHERE h.member_id = a.member_id AND h.applied_at &gt;= #{monthStart})
+		 ORDER BY a.member_id
+	</select>
+
+	<select id="existsAppliedSince" resultType="boolean">
+		SELECT EXISTS (SELECT 1 FROM member_grade_history WHERE member_id = #{memberId} AND applied_at &gt;= #{monthStart})
+	</select>
+
+	<select id="purchaseScore" resultType="long">
+		SELECT COALESCE(SUM(FLOOR(((x.sale_price + x.extra_price) * x.quantity - x.discount_amount - x.point_amount)
+		                          * (x.quantity - x.cancelled_qty) / x.quantity)), 0)
+		  FROM (SELECT i.sale_price, i.extra_price, i.quantity, i.discount_amount, i.point_amount,
+		               COALESCE((SELECT SUM(ci.quantity) FROM payment_cancel_item ci
+		                           JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+		                          WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no), 0) AS cancelled_qty,
+		               (SELECT MIN(h.created_at) FROM order_item_history h
+		                 WHERE h.order_no = i.order_no AND h.item_no = i.item_no AND h.status = 'DELIVERED') AS delivered_at
+		          FROM orders o JOIN order_item i ON i.order_no = o.order_no
+		         WHERE o.member_id = #{memberId}) x
+		 WHERE x.delivered_at &gt;= #{from} AND x.delivered_at &lt; #{to}
+	</select>
+
+	<select id="activityScore" resultType="long">
+		SELECT COALESCE(SUM(h.change_point), 0) FROM member_point_history h
+		 WHERE h.member_id = #{memberId} AND h.created_at &gt;= #{from} AND h.created_at &lt; #{to}
+		   AND (h.change_type = 'EARN_EVENT'
+		        OR (h.change_type = 'EARN_REVIEW'
+		            AND NOT EXISTS (SELECT 1 FROM product_review r
+		                             WHERE r.order_no = h.order_no AND r.item_no = h.item_no AND r.status = 'DELETED')))
+	</select>
+
+	<select id="nextHistoryNo" resultType="int">
+		SELECT COALESCE(MAX(history_no), 0) + 1 FROM member_grade_history WHERE member_id = #{memberId}
+	</select>
+
+	<update id="updateGrade">
+		UPDATE member_account SET grade_code = #{gradeCode}, updated_by = 'SYSTEM' WHERE member_id = #{memberId}
+	</update>
+
+	<select id="findLastMonthly" resultType="MemberGradeHistory">
+		SELECT * FROM member_grade_history WHERE member_id = #{memberId} AND change_type = 'MONTHLY'
+		 ORDER BY applied_at DESC, history_no DESC LIMIT 1
+	</select>
+
+</mapper>

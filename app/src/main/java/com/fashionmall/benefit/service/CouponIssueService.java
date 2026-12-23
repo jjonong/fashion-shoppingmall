@@ -22,13 +22,16 @@ import com.fashionmall.member.mapper.MemberInfoMapper;
 import com.fashionmall.member.mapper.MemberMapper;
 
 /**
- * 쿠폰 발급: 가입 자동 발급, 내려받기(상품 상세·마이페이지), 쿠폰 번호 입력.
+ * 쿠폰 발급: 자동 발급(가입·매월 등급·생일·첫 리뷰), 내려받기(상품 상세·마이페이지), 쿠폰 번호 입력.
  * 한 회원의 발급은 회원 행을 잠가 차례로(두 번 눌러도 회원당 발급 수를 넘지 않게), 선착순 수량은 조건부 UPDATE.
  */
 @Service
 public class CouponIssueService {
 
 	public static final String AUTO_JOIN = "JOIN";
+	public static final String AUTO_GRADE = "GRADE";
+	public static final String AUTO_BIRTHDAY = "BIRTHDAY";
+	public static final String AUTO_REVIEW = "REVIEW";
 
 	/** 받을 수 있는 쿠폰 한 장의 화면 값. state: AVAILABLE / DOWNLOADED(회원당 수만큼 받음) / SOLD_OUT / GRADE(등급이 아님) */
 	public record Offer(String couponCode, String couponName, String couponType, String discountText, long minOrderAmount,
@@ -50,11 +53,29 @@ public class CouponIssueService {
 		this.clock = clock;
 	}
 
-	/** @return 발급한 장 수 */
+	/** 가입 쿠폰 */
 	public int issueJoinCoupons(String memberId, LocalDateTime now) {
+		return issueAuto(memberId, AUTO_JOIN, null, now);
+	}
+
+	/**
+	 * 자동 발급: 이 유형의 발급 중인 쿠폰을 회원 등급에 맞는 것만. 회원당 발급 수는 since부터 센다
+	 * (가입·리뷰는 평생이라 null, 등급은 이번 달, 생일은 올해 생일).
+	 *
+	 * @return 발급한 장 수
+	 */
+	@Transactional
+	public int issueAuto(String memberId, String autoType, LocalDateTime since, LocalDateTime now) {
+		MemberAccount m = infoMapper.lockAccount(memberId);
 		int issued = 0;
-		for (Coupon c : couponMapper.findAutoIssue(AUTO_JOIN, now)) {
-			if (couponMapper.countIssuedTo(memberId, c.getCouponCode()) >= c.getPerMemberLimit()) {
+		for (Coupon c : couponMapper.findAutoIssue(autoType, now)) {
+			if (c.getGradeCode() != null && !c.getGradeCode().equals(m.getGradeCode())) {
+				continue;
+			}
+			if (c.getValidEndAt() != null && !now.isBefore(c.getValidEndAt())) {
+				continue; // 사용 기한이 끝난 쿠폰
+			}
+			if (couponMapper.countIssuedSince(memberId, c.getCouponCode(), since) >= c.getPerMemberLimit()) {
 				continue;
 			}
 			if (couponMapper.increaseIssued(c.getCouponCode()) == 0) {

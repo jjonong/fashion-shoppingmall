@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 회원 상태: 휴면 예정 안내 → 휴면 전환 → 휴면 해제, 정지 기간 만료 -->
+<mapper namespace="com.fashionmall.member.mapper.MemberStatusMapper">
+
+	<select id="findSuspensionEnded" resultType="string">
+		SELECT member_id FROM member_account WHERE status = 'SUSPENDED' AND suspended_until &lt;= #{now}
+	</select>
+
+	<select id="findToNotice" resultType="string">
+		SELECT a.member_id FROM member_account a JOIN member_login l ON l.member_id = a.member_id
+		 WHERE a.status = 'ACTIVE' AND l.dormant_notice_sent_at IS NULL
+		   AND (l.last_login_at &lt;= #{idleSince} OR (l.last_login_at IS NULL AND a.created_at &lt;= #{idleSince}))
+	</select>
+
+	<select id="findToDormant" resultType="string">
+		SELECT a.member_id FROM member_account a JOIN member_login l ON l.member_id = a.member_id
+		 WHERE a.status = 'ACTIVE' AND l.dormant_notice_sent_at &lt;= #{noticedBefore}
+		   AND (l.last_login_at &lt;= #{idleSince} OR (l.last_login_at IS NULL AND a.created_at &lt;= #{idleSince}))
+	</select>
+
+	<update id="markNotice">
+		UPDATE member_login SET dormant_notice_sent_at = #{now}, updated_by = 'SYSTEM'
+		 WHERE member_id = #{memberId} AND dormant_notice_sent_at IS NULL AND (last_login_at IS NULL OR last_login_at &lt;= #{idleSince})
+	</update>
+
+	<update id="clearNotice">
+		UPDATE member_login SET dormant_notice_sent_at = NULL, updated_by = member_id WHERE member_id = #{memberId}
+	</update>
+
+	<update id="changeStatus">
+		UPDATE member_account SET status = #{to}, suspended_until = NULL, updated_by = #{actor}
+		 WHERE member_id = #{memberId} AND status = #{from}
+	</update>
+
+	<insert id="insertHistory">
+		INSERT INTO member_status_history (member_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by)
+		SELECT #{memberId}, COALESCE(MAX(history_no), 0) + 1, #{prevStatus}, #{status}, #{actorType}, #{reason}, #{actor}, #{actor}
+		  FROM member_status_history WHERE member_id = #{memberId}
+	</insert>
+
+</mapper>

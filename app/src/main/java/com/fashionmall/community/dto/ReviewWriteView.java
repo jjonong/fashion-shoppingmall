@@ -33,7 +33,7 @@ public final class ReviewWriteView {
 	 * @param body 회원 체형 한 줄(없으면 null), bodyPublic 체형 공개 기본값(회원 체형의 리뷰 공개 기본 여부)
 	 */
 	public record Form(MyOrderView.Summary summary, Item item, LocalDate deadline, List<Code> sizeFits, List<Code> widthFits, String body,
-			boolean bodyPublic, int maxImages, int minContent, int maxContent, Current current) {
+			boolean bodyPublic, int maxImages, int minContent, int maxContent, int textPoint, int photoPoint, Current current) {
 	}
 
 	/** 내가 쓴 리뷰 한 개 */
@@ -50,6 +50,6 @@ public final class ReviewWriteView {
 	}
 
 	/** 저장 결과 → 상품 상세로 */
-	public record Saved(String orderNo, int itemNo, String productCode) {
+	public record Saved(String orderNo, int itemNo, String productCode, int earnedPoint, int issuedCoupons) {
 	}
 }

@@ -275,7 +275,11 @@ public class MemberLoginService {
 		return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
 	}
 
-	/** 무작위 토큰이라 SHA-256으로 충분 (HMAC은 휴대폰 번호처럼 경우의 수가 적은 값) */
+	@Transactional(readOnly = true)
+	public String currentGrade(String memberId) {
+		return memberMapper.findById(memberId).getGradeCode();
+	}
+
 	/** 로그인 세션 확인값: 이용 중인 회원의 비밀번호 해시를 다시 해시한 값. 이용 중이 아니면(정지·휴면·탈퇴) null */
 	@Transactional(readOnly = true)
 	public String sessionStamp(String memberId) {
@@ -283,6 +287,7 @@ public class MemberLoginService {
 		return a == null || !"ACTIVE".equals(a.getStatus()) || a.getPasswordHash() == null ? null : sha256(a.getPasswordHash());
 	}
 
+	/** 무작위 토큰이라 SHA-256으로 충분 (HMAC은 휴대폰 번호처럼 경우의 수가 적은 값) */
 	static String sha256(String token) {
 		try {
 			return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));

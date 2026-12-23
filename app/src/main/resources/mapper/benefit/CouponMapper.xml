@@ -76,6 +76,24 @@
     SELECT COUNT(*) FROM member_coupon WHERE member_id = #{memberId} AND coupon_code = #{couponCode}
   </select>
 
+  <select id="countIssuedSince" resultType="int">
+    SELECT COUNT(*) FROM member_coupon WHERE member_id = #{memberId} AND coupon_code = #{couponCode}
+    <if test="since != null">AND created_at &gt;= #{since}</if>
+  </select>
+
+  <select id="findBirthdayMembers" resultType="string">
+    SELECT a.member_id FROM member_account a
+     WHERE a.status = 'ACTIVE' AND DATE_FORMAT(a.birth_date, '%m-%d') IN
+       <foreach collection="days" item="d" open="(" separator="," close=")">#{d}</foreach>
+       AND NOT EXISTS (SELECT 1 FROM member_coupon mc JOIN coupon c ON c.coupon_code = mc.coupon_code
+                        WHERE mc.member_id = a.member_id AND c.auto_issue_type = 'BIRTHDAY' AND mc.created_at &gt;= #{since})
+  </select>
+
+  <update id="expireOverdue">
+    UPDATE member_coupon SET status = 'EXPIRED', updated_by = 'SYSTEM'
+     WHERE status = 'ACTIVE' AND expires_at &lt;= #{now} LIMIT #{limit}
+  </update>
+
   <select id="nextMemberCouponNo" resultType="int">
     SELECT COALESCE(MAX(member_coupon_no), 0) + 1 FROM member_coupon WHERE member_id = #{memberId}
   </select>

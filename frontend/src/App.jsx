@@ -26,6 +26,7 @@ import Search from './pages/Search.jsx'
 import Brands from './pages/Brands.jsx'
 import FindId from './pages/FindId.jsx'
 import PasswordReset from './pages/PasswordReset.jsx'
+import Dormant from './pages/Dormant.jsx'
 import BrandHome from './pages/BrandHome.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import NotFound from './pages/NotFound.jsx'
@@ -88,6 +89,7 @@ export default function App() {
           <Route path="/brands" element={<Brands />} />
           <Route path="/find/id" element={<FindId />} />
           <Route path="/password/reset" element={<PasswordReset />} />
+          <Route path="/dormant" element={<Dormant />} />
           <Route path="/guest/orders/:orderNo" element={<MyOrder guest />} />
           <Route path="/brands/:brandId" element={<BrandHome />} />
           <Route path="/claim/success" element={<ClaimPaySuccess />} />

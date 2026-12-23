@@ -18,6 +18,7 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
+  const [dormant, setDormant] = useState(null) // 휴면 계정: {} = 안내, {message, demoLink} = 해제 링크를 보냄
   const [saveId, setSaveId] = useState(false)
   const [autoLogin, setAutoLogin] = useState(false)
   const [providers, setProviders] = useState([])
@@ -66,14 +67,33 @@ export default function Login() {
 
   const run = async (path, body) => {
     setBusy(true)
+    setDormant(null)
     try {
       const r = await api(path, { method: 'POST', body })
       setMember(r.member)
       setCartCount(r.cartCount)
       navigate(safeRedirect(params.get('redirect')), { replace: true })
     } catch (err) {
-      setError(err.message)
       setPassword('')
+      if (err.data?.field === 'dormant') {
+        setError(null)
+        setDormant({})
+      } else {
+        setError(err.message)
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // 휴면 해제 링크: 방금 비밀번호를 맞힌 이 브라우저에서만 받을 수 있음
+  const requestRelease = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      setDormant(await api('/dormant/request', { method: 'POST', body: {} }))
+    } catch (err) {
+      setError(err.message)
     } finally {
       setBusy(false)
     }
@@ -97,6 +117,22 @@ export default function Login() {
       {!guestTab && <>
       {joined && !error && <div className="msg"><b>{joined}</b>님, 가입을 환영합니다. 로그인해 주세요.</div>}
       {error && <div className="msg err">{error}</div>}
+      {dormant && (
+        <div className="find-ok dormant-box" role="status">
+          {!dormant.message && <>
+            <p><b>휴면 상태인 계정입니다.</b><br />1년 이상 로그인하지 않아 계정을 쉬게 해 두었습니다. 가입한 이메일로 받은 링크를 열면 바로 다시 쓸 수 있습니다. 포인트와 쿠폰은 유효기간이 남은 만큼 그대로입니다.</p>
+            <button type="button" className="btn blk full" disabled={busy} onClick={requestRelease}>휴면 해제 링크 받기</button>
+          </>}
+          {dormant.message && <p>{dormant.message}</p>}
+          {dormant.demoLink && (
+            <div className="demo-mail">
+              <p className="demo-note"><b>연습용 메일함</b> · 메일 서버가 없어서 보낸 메일을 여기에 보여 줍니다. 실서비스에서는 메일로만 보내고 화면에는 나오지 않습니다.</p>
+              <p>H MALL 휴면 해제 안내<br />아래 링크에서 휴면을 해제해 주세요. 요청하지 않았다면 이 메일을 무시하세요.</p>
+              <Link className="btn blk full" to={dormant.demoLink}>휴면 해제하기</Link>
+            </div>
+          )}
+        </div>
+      )}
       <form onSubmit={submit}>
         <input className="in" value={memberId} onChange={(e) => setMemberId(e.target.value)} placeholder="아이디 (영문 소문자·숫자 4~20자)" autoComplete="username" autoFocus={!memberId} />
         <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" autoComplete="current-password" autoFocus={!!memberId} />

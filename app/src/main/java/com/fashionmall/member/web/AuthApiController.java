@@ -96,7 +96,16 @@ public class AuthApiController {
 	@GetMapping("/api/me")
 	public Me me(HttpSession session) {
 		LoginMember login = (LoginMember) session.getAttribute(LoginMember.SESSION_KEY);
-		return new Me(login, login == null ? 0 : cartService.count(login.getMemberId()));
+		if (login == null) {
+			return new Me(null, 0);
+		}
+		// 로그인해 있는 동안 등급이 바뀌었으면(매월 1일) 새 등급으로
+		String grade = loginService.currentGrade(login.getMemberId());
+		if (!grade.equals(login.getGradeCode())) {
+			login = new LoginMember(login.getMemberId(), login.getNickname(), grade);
+			session.setAttribute(LoginMember.SESSION_KEY, login);
+		}
+		return new Me(login, cartService.count(login.getMemberId()));
 	}
 
 	@PostMapping("/api/login")
@@ -143,7 +152,10 @@ public class AuthApiController {
 		case WRONG_PASSWORD, NOT_FOUND -> fail("아이디 또는 비밀번호가 맞지 않습니다.");
 		case LOCKED -> fail("로그인을 " + MemberRules.LOGIN_FAIL_LIMIT + "회 연속 실패해 "
 				+ result.lockedUntil().format(TIME) + "까지 로그인할 수 없습니다.");
-		case DORMANT -> fail("1년 이상 로그인하지 않아 휴면 상태인 계정입니다. 휴면 해제 기능은 준비 중입니다.");
+		case DORMANT -> {
+			request.getSession().setAttribute(DormantApiController.SESSION_KEY, result.memberId());
+			yield ResponseEntity.badRequest().body(new ApiError("dormant", "1년 이상 로그인하지 않아 휴면 상태인 계정입니다.", null));
+		}
 		case SUSPENDED -> fail("이용이 정지된 계정입니다"
 				+ (result.suspendedUntil() == null ? "" : " (" + result.suspendedUntil().format(TIME) + "까지)")
 				+ ". 고객센터로 문의해 주세요.");

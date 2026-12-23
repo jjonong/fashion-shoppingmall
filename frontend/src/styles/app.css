@@ -456,3 +456,6 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .auth .idt-in .fl{display:block;margin-bottom:12px;font-size:13px;font-weight:700}
 .auth .idt-in .fl > .in{margin-top:4px}
 .guest-order{padding-top:20px}
+
+/* 로그인 화면의 휴면 계정 안내 (아래 로그인 칸과 간격) */
+.dormant-box { margin-bottom: 24px; }

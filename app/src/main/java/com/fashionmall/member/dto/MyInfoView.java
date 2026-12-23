@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import com.fashionmall.member.service.MemberGradeService;
 import com.fashionmall.delivery.dto.ClaimView;
 import com.fashionmall.order.dto.MyOrderView;
 
@@ -52,6 +53,6 @@ public final class MyInfoView {
 	 */
 	public record Info(MyOrderView.Summary summary, Account account, List<Address> addresses, int maxAddresses,
 			ClaimView.RefundAccount refundAccount, List<ClaimView.Code> banks, Body body, Notification notification, List<Device> devices,
-			List<Social> socials, List<Grade> grades, List<Code> withdrawReasons, int openOrders, int pointBalance) {
+			List<Social> socials, List<Grade> grades, MemberGradeService.Status gradeStatus, List<Code> withdrawReasons, int openOrders, int pointBalance) {
 	}
 }
