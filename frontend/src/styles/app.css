@@ -459,3 +459,13 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 
 /* 로그인 화면의 휴면 계정 안내 (아래 로그인 칸과 간격) */
 .dormant-box { margin-bottom: 24px; }
+
+/* 비회원 주문서의 주문자 칸 */
+.gst-login { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; padding: 12px 16px; background: #f6f6f6; font-size: 13px; margin-bottom: 12px; }
+.gst-row { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; }
+.gst-row + .gst-row { margin-top: 6px; }
+.gst-time { color: #c00; font-weight: 700; font-size: 13px; }
+.err-tx { color: #c00; font-size: 12px; margin-top: 6px; }
+.order .adr-tb { table-layout: fixed; }
+.gst-tb td > .in { display: block; }
+.order .gst-row .in { margin: 0; }

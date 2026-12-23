@@ -8,11 +8,12 @@ import java.util.List;
  *
  * @param status      주문 상태 PAYMENT_WAITING/PAID/CANCELLED
  * @param payment     마지막 결제 시도 (없으면 null)
+ * @param guest       비회원 주문 (주문 상세를 비회원 주소로)
  * @param toss        다시 결제할 때 쓸 결제위젯 키 (결제 대기 주문만, 아니면 null)
  */
 public record OrderResultView(String orderNo, String status, LocalDateTime orderedAt, LocalDateTime paidAt, List<Item> items,
 		long productAmount, long discountAmount, long pointAmount, long shippingFee, long payAmount, long earnPoint, Delivery delivery,
-		Payment payment, OrderSheetView.Toss toss) {
+		Payment payment, OrderSheetView.Toss toss, boolean guest) {
 
 	public record Item(String productCode, String productName, String brandNameEn, String option, int quantity, String imageUrl) {
 	}

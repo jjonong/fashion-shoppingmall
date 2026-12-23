@@ -100,4 +100,7 @@ public interface OrderMapper {
 
 	/** 회원의 결제 대기 주문 수 (회원 행을 잠근 뒤에 셈) */
 	int countWaiting(String memberId);
+
+	/** 같은 휴대폰 번호로 만든 비회원 결제 대기 주문 수 */
+	int countGuestWaiting(String phoneHash);
 }

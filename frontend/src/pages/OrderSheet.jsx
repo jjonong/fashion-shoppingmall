@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import TossWidget from '../components/TossWidget.jsx'
+import GuestOrdererForm from '../components/GuestOrdererForm.jsx'
+import { passwordProblem } from '../rules.js'
 import { findAddress } from '../postcode.js'
 
 // 주문서: 주문자 · 배송지(저장된 배송지 또는 새로 입력) · 브랜드별 상품(줄마다 상품 쿠폰) · 장바구니/배송비 쿠폰 · 포인트 ·
@@ -31,14 +33,12 @@ export default function OrderSheet() {
   const [point, setPoint] = useState(0)
   const [agreed, setAgreed] = useState([])
   const [busy, setBusy] = useState(false)
+  const [verified, setVerified] = useState(null) // 비회원: 휴대폰 인증을 마친 주문자
+  const [guest, setGuest] = useState({ email: '', password: '', passwordConfirm: '' })
   const widget = useRef(null)
 
   useEffect(() => {
-    if (member === undefined) return
-    if (member === null) {
-      navigate('/login?redirect=' + encodeURIComponent('/order/' + sheetKey), { replace: true })
-      return
-    }
+    if (member === undefined) return undefined
     let alive = true
     api('/order-sheets/' + sheetKey)
       .then((r) => {
@@ -54,7 +54,7 @@ export default function OrderSheet() {
         } else {
           setAddr('new')
         }
-        setNa((n) => ({ ...n, recipientName: d.orderer.name }))
+        setNa((n) => ({ ...n, recipientName: d.orderer ? d.orderer.name : n.recipientName, save: !d.guest }))
       })
       .catch((e) => alive && setError(e.message))
     return () => { alive = false }
@@ -130,6 +130,13 @@ export default function OrderSheet() {
   const pay = async () => {
     if (busy) return
     setMsg(null)
+    if (v.guest) {
+      if (!verified) return setMsg('주문자 휴대폰 인증을 해 주세요.')
+      if (!/^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(guest.email.trim())) return setMsg('주문자 이메일을 확인해 주세요.')
+      const problem = passwordProblem(guest.password)
+      if (problem) return setMsg('주문 ' + problem)
+      if (guest.password !== guest.passwordConfirm) return setMsg('주문 비밀번호 확인이 다릅니다.')
+    }
     if (addr === 'new') {
       if (!na.recipientName.trim()) return setMsg('받는 분 이름을 입력해 주세요.')
       if (!/^01\d{8,9}$/.test(na.phone.replace(/\D/g, ''))) return setMsg('받는 분 휴대폰 번호를 확인해 주세요.')
@@ -151,6 +158,7 @@ export default function OrderSheet() {
           point,
           payMethod,
           agreedTerms: agreed,
+          guest: v.guest ? guest : null,
         },
       })
       try {
@@ -170,16 +178,24 @@ export default function OrderSheet() {
       <h1 className="pt">주문서</h1>
       <div className="steps"><span>01 장바구니</span><b>02 주문서</b><span>03 주문 완료</span></div>
       <div className="two-col"><div>
-        <section className="box"><h3>주문자</h3>
-          <table className="tb kv"><tbody>
+        <section className="box"><h3>주문자 {v.guest && <small>비회원 주문</small>}</h3>
+          {v.guest ? (
+            <>
+              <p className="gst-login"><span>회원이면 로그인하고 쿠폰·포인트를 쓸 수 있습니다.</span> <Link className="btn sm" to={'/login?redirect=' + encodeURIComponent('/order/' + sheetKey)}>로그인하고 주문하기</Link></p>
+              <GuestOrdererForm verified={verified} guest={guest} setGuest={setGuest} onVerified={(o) => {
+                setVerified(o)
+                if (o) setNa((n) => ({ ...n, recipientName: n.recipientName || o.name, phone: n.phone || o.digits || '' }))
+              }} />
+            </>
+          ) : <table className="tb kv"><tbody>
             <tr><th>이름</th><td>{v.orderer.name}</td></tr>
             <tr><th>휴대폰</th><td>{v.orderer.phone || '-'} <small className="sub">회원 정보의 번호로 주문합니다</small></td></tr>
             <tr><th>이메일</th><td>{v.orderer.email}</td></tr>
-          </tbody></table>
+          </tbody></table>}
         </section>
 
         <section className="box"><h3>배송지</h3>
-          <div className="chips">
+          {!v.guest && <div className="chips">
             {v.addresses.map((a) => (
               <button type="button" key={a.addressNo} className={'chip' + (addr === a.addressNo ? ' on' : '')}
                 onClick={() => { setAddr(a.addressNo); if (a.deliveryRequest) pickRequest(a.deliveryRequest) }}>
@@ -187,7 +203,7 @@ export default function OrderSheet() {
               </button>
             ))}
             <button type="button" className={'chip' + (addr === 'new' ? ' on' : '')} onClick={() => setAddr('new')}>+ 새 배송지</button>
-          </div>
+          </div>}
           <table className="tb kv adr-tb"><tbody>
             {saved ? (
               <>
@@ -203,12 +219,12 @@ export default function OrderSheet() {
                   <input className="in full" value={na.address1} readOnly placeholder="주소 찾기로 입력" onClick={searchAddress} />
                   <input className="in full" value={na.address2} maxLength={200} onChange={(e) => setN('address2', e.target.value)} placeholder="상세 주소 (동·호수)" />
                 </td></tr>
-                <tr><th>저장</th><td className="adr-save">
+                {!v.guest && <tr><th>저장</th><td className="adr-save">
                   <label><input type="checkbox" checked={na.save} onChange={(e) => setN('save', e.target.checked)} disabled={v.addresses.length >= v.maxAddresses} /> 배송지 목록에 저장</label>
                   {na.save && v.addresses.length > 0 && <label><input type="checkbox" checked={na.makeDefault} onChange={(e) => setN('makeDefault', e.target.checked)} /> 기본 배송지로</label>}
                   {na.save && <input className="in" value={na.addressName} maxLength={20} onChange={(e) => setN('addressName', e.target.value)} placeholder="배송지 이름 (집·회사)" />}
                   {v.addresses.length >= v.maxAddresses && <small className="sub">배송지는 {v.maxAddresses}개까지 저장할 수 있습니다</small>}
-                </td></tr>
+                </td></tr>}
               </>
             )}
             <tr><th>배송 요청사항</th><td>
@@ -267,7 +283,7 @@ export default function OrderSheet() {
           })}
         </section>
 
-        <section className="box"><h3>쿠폰 · 포인트</h3>
+        {!v.guest && <section className="box"><h3>쿠폰 · 포인트</h3>
           <table className="tb kv"><tbody>
             <tr><th>장바구니 쿠폰</th><td>
               <select className="wide" value={coupons.cart ?? ''} onChange={(e) => setCoupons({ ...coupons, cart: e.target.value ? Number(e.target.value) : null })}>
@@ -294,7 +310,7 @@ export default function OrderSheet() {
               <small className="sub"> 보유 {won(v.pointBalance)}P · 이 주문에 {won(calc.pointMax)}P까지 · 만료 빠른 적립분부터</small>
             </td></tr>
           </tbody></table>
-        </section>
+        </section>}
 
         <section className="box"><h3>결제 수단</h3>
           <TossWidget ref={widget} clientKey={v.toss.clientKey} customerKey={v.toss.customerKey} amount={calc.payAmount} />
@@ -321,15 +337,15 @@ export default function OrderSheet() {
         <dl>
           <dt>상품 금액 (정가)</dt><dd>{won(calc.listAmount)}원</dd>
           <dt>상품 할인</dt><dd>{calc.listAmount > calc.productAmount ? '−' + won(calc.listAmount - calc.productAmount) + '원' : '0원'}</dd>
-          <dt>쿠폰 할인</dt><dd>{calc.couponDiscount > 0 ? '−' + won(calc.couponDiscount) + '원' : '0원'}</dd>
-          <dt>포인트 사용</dt><dd>{calc.pointAmount > 0 ? '−' + won(calc.pointAmount) + 'P' : '0P'}</dd>
+          {!v.guest && <><dt>쿠폰 할인</dt><dd>{calc.couponDiscount > 0 ? '−' + won(calc.couponDiscount) + '원' : '0원'}</dd>
+          <dt>포인트 사용</dt><dd>{calc.pointAmount > 0 ? '−' + won(calc.pointAmount) + 'P' : '0P'}</dd></>}
           <dt>배송비</dt><dd>{fee(calc.shippingFee)}</dd>
         </dl>
         <div className="sum-tot"><span>결제 금액</span><b>{won(calc.payAmount)}원</b></div>
-        <p className="sub">적립 예정 {won(calc.earnPoint)}P ({v.gradeName} {Number(v.pointRate)}%, 구매 확정 때 지급)</p>
+        {!v.guest && <p className="sub">적립 예정 {won(calc.earnPoint)}P ({v.gradeName} {Number(v.pointRate)}%, 구매 확정 때 지급)</p>}
         {msg && <div className="msg err" role="alert">{msg}</div>}
         <button type="button" className="btn blk full" onClick={pay} disabled={busy}>{won(calc.payAmount)}원 결제하기</button>
-        <p className="sub">결제하기를 누르면 주문 번호를 발급하고 재고·쿠폰·포인트를 먼저 잡아 둡니다. 30분 안에 결제하지 않으면 자동으로 취소됩니다.</p>
+        <p className="sub">결제하기를 누르면 주문 번호를 발급하고 {v.guest ? '재고를' : '재고·쿠폰·포인트를'} 먼저 잡아 둡니다. 30분 안에 결제하지 않으면 자동으로 취소됩니다.</p>
       </aside></div>
     </div>
   )

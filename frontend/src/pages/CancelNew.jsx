@@ -2,14 +2,19 @@ import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import GuestLayout from '../components/GuestLayout.jsx'
 import MyLayout from '../components/MyLayout.jsx'
+import { orderPaths } from '../orderPaths.js'
 
 // 결제 후 주문 취소 (/mypage/cancels/new?order=&items=1,2): 주문의 상품을 브랜드별로 보여 주고 줄마다 고르고 수량·사유를 정하면
 // 서버가 예상 환불(쿠폰·포인트·배송비)을 다시 계산. items가 없으면 취소할 수 있는 상품 전체를 처음부터 고름.
 // 브랜드마다 취소 신청 1건: 주문 접수 상품만인 브랜드는 바로 취소·환불, 상품 준비중이 섞인 브랜드는 취소 신청(브랜드 확인).
 const day = (s) => (s ? s.slice(0, 10) : '')
 
-export default function CancelNew() {
+/** @param guest 비회원 주문 (/guest/cancels/new) */
+export default function CancelNew({ guest = false }) {
+  const Wrap = guest ? GuestLayout : MyLayout
+  const paths = orderPaths(guest)
   const { member, setCredits } = useApp()
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -31,7 +36,7 @@ export default function CancelNew() {
 
   useEffect(() => {
     if (member === undefined) return
-    if (member === null) {
+    if (!guest && member === null) {
       navigate('/login?redirect=' + encodeURIComponent(location.pathname + location.search), { replace: true })
       return
     }
@@ -42,7 +47,7 @@ export default function CancelNew() {
         setPicks(Object.fromEntries(r.data.lines.filter((l) => r.data.picked.includes(l.itemNo)).map((l) => [l.itemNo, l.cancellable])))
         setNewAccount(r.data.needsAccount && !r.data.refundAccount)
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => (guest && e.status === 401 ? navigate('/login?tab=guest', { replace: true }) : setError(e.message)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member, orderNo, items])
 
@@ -68,14 +73,14 @@ export default function CancelNew() {
 
   if (error) {
     return (
-      <MyLayout>
+      <Wrap>
         <h1 className="pt">주문 취소</h1>
         <div className="msg err" role="alert">{error}</div>
-        <div className="btns"><Link className="btn" to={orderNo ? '/mypage/orders/' + orderNo : '/mypage/orders'}>주문 상세로</Link></div>
-      </MyLayout>
+        <div className="btns"><Link className="btn" to={orderNo ? paths.order(orderNo) : '/mypage/orders'}>주문 상세로</Link></div>
+      </Wrap>
     )
   }
-  if (!v) return <MyLayout />
+  if (!v) return <Wrap />
 
   const toggle = (l) => {
     const next = { ...picks }
@@ -120,7 +125,7 @@ export default function CancelNew() {
         : ''
       if (r.parts.some((p) => !p.completed)) text += (text ? ' ' : '') + '상품 준비중인 상품은 취소를 신청했습니다. 브랜드가 확인하면 환불합니다.'
       if (r.failed) text += ' ' + r.failed + ' 주문 상세에서 다시 취소해 주세요.'
-      navigate('/mypage/claims', { replace: true, state: { message: text } })
+      navigate(paths.claims(v.orderNo), { replace: true, state: { message: text } })
     } catch (e) {
       setMsg(e.message)
       setBusy(false)
@@ -128,7 +133,7 @@ export default function CancelNew() {
   }
 
   return (
-    <MyLayout summary={v.summary}>
+    <Wrap summary={v.summary}>
       <h1 className="pt">주문 취소 <small>{v.orderNo} · {day(v.orderedAt)} 주문</small></h1>
       {pickable.length > 1 && (
         <div className="od-cancel">
@@ -201,7 +206,7 @@ export default function CancelNew() {
                   </select>
                   <input className="in" value={acc.accountNo} inputMode="numeric" maxLength={20} onChange={(e) => setAcc({ ...acc, accountNo: e.target.value.replace(/[^\d-]/g, '') })} placeholder="계좌번호 (숫자만)" />
                   <input className="in" value={acc.holder} maxLength={50} onChange={(e) => setAcc({ ...acc, holder: e.target.value })} placeholder="예금주" />
-                  <p className="sub">회원 환불 계좌로 저장합니다(계좌번호는 암호화). 연습용이라 예금주 확인과 이체는 바로 끝납니다.</p>
+                  <p className="sub">{guest ? '이 환불에만 쓰고, 환불 기록에 암호화해 법정 기간 동안 보관합니다.' : '회원 환불 계좌로 저장합니다(계좌번호는 암호화).'} 연습용이라 예금주 확인과 이체는 바로 끝납니다.</p>
                   {v.refundAccount && <button type="button" className="lnk" onClick={() => setNewAccount(false)}>등록된 계좌 쓰기</button>}
                 </div>
               )}
@@ -239,9 +244,9 @@ export default function CancelNew() {
           <button type="button" className="btn blk full" disabled={busy || !est} onClick={submit}>
             {busy ? '처리하는 중…' : onlyApproval ? '취소 신청하기' : approval ? '취소하기(일부는 신청)' : '주문 취소하기'}
           </button>
-          <Link className="btn full cl-back" to={'/mypage/orders/' + v.orderNo}>주문 상세로</Link>
+          <Link className="btn full cl-back" to={paths.order(v.orderNo)}>주문 상세로</Link>
         </aside>
       </div>
-    </MyLayout>
+    </Wrap>
   )
 }

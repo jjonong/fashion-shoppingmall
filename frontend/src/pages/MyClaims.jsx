@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import GuestLayout from '../components/GuestLayout.jsx'
 import MyLayout from '../components/MyLayout.jsx'
+import { orderPaths } from '../orderPaths.js'
 import TossWidget from '../components/TossWidget.jsx'
 
 // 취소·반품·교환 내역: 반품·교환 신청(진행 단계·처리 기록, 철회·배송비 결제·회수 송장) + 주문 취소 신청
@@ -11,7 +13,12 @@ const time = (s) => (s ? s.slice(5, 16).replace('T', ' ') : '')
 const FLOW = { RETURN: ['REQUESTED', 'COLLECTING', 'COLLECTED', 'COMPLETED'], EXCHANGE: ['REQUESTED', 'COLLECTING', 'COLLECTED', 'RESHIPPING', 'COMPLETED'] }
 const STEP = { REQUESTED: '신청', COLLECTING: '회수 중', COLLECTED: '검수', RESHIPPING: '재배송', COMPLETED: '완료' }
 
-export default function MyClaims() {
+/** @param guest 비회원 주문 한 건의 내역 (/guest/claims?order=) */
+export default function MyClaims({ guest = false }) {
+  const Wrap = guest ? GuestLayout : MyLayout
+  const paths = orderPaths(guest)
+  const [params] = useSearchParams()
+  const orderNo = params.get('order')
   const { member, setCredits } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
@@ -25,16 +32,16 @@ export default function MyClaims() {
   const widget = useRef(null)
   useTitle('취소 · 반품 · 교환')
 
-  const load = () => api('/my/claims').then((r) => { setV(r.data); setCredits(r.photoCredits) })
+  const load = () => api('/my/claims' + (guest ? '?order=' + encodeURIComponent(orderNo ?? '') : '')).then((r) => { setV(r.data); setCredits(r.photoCredits) })
   useEffect(() => {
     if (member === undefined) return
-    if (member === null) {
+    if (!guest && member === null) {
       navigate('/login?redirect=' + encodeURIComponent(location.pathname), { replace: true })
       return
     }
-    load().catch((e) => setError(e.message))
+    load().catch((e) => (guest && e.status === 401 ? navigate('/login?tab=guest', { replace: true }) : setError(e.message)))
     // 돌아온 문장은 한 번만 (새로 고침하면 사라짐)
-    if (location.state?.message) navigate(location.pathname, { replace: true, state: null })
+    if (location.state?.message) navigate(location.pathname + location.search, { replace: true, state: null })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member])
 
@@ -60,7 +67,7 @@ export default function MyClaims() {
   })
   const pay = (c) => act(async () => {
     const start = await api(`/my/claims/${c.orderNo}/${c.claimNo}/payment`, { method: 'POST', body: { payMethod: await widget.current.pick() } })
-    await widget.current.pay(start, { success: '/claim/success', fail: '/claim/fail' })
+    await widget.current.pay(start, { success: '/claim/success' + (guest ? '?guest=' + c.orderNo : ''), fail: '/claim/fail' + (guest ? '?guest=' + c.orderNo : '') })
     return null
   })
   const withdrawCancel = (r) => act(async () => {
@@ -74,14 +81,14 @@ export default function MyClaims() {
     return '회수 송장을 저장했습니다.'
   })
 
-  if (error) return <MyLayout><div className="msg err" role="alert">{error}</div></MyLayout>
-  if (!v) return <MyLayout />
+  if (error) return <Wrap><div className="msg err" role="alert">{error}</div></Wrap>
+  if (!v) return <Wrap />
 
   return (
-    <MyLayout summary={v.summary}>
+    <Wrap summary={v.summary}>
       <h1 className="pt">취소 · 반품 · 교환 <small>{v.claims.length + v.cancels.length}건</small></h1>
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role="status">{msg.text}</div>}
-      <p className="sub cl-guide">주문 취소는 출고 전 상품, 반품·교환은 배송 완료 상품에서 주문 내역의 버튼으로 신청합니다. 브랜드가 승인하기 전까지 철회할 수 있습니다.</p>
+      <p className="sub cl-guide">주문 취소는 출고 전 상품, 반품·교환은 배송 완료 상품에서 주문 상세의 버튼으로 신청합니다. 브랜드가 승인하기 전까지 철회할 수 있습니다.</p>
       {v.claims.length + v.cancels.length === 0 && <div className="my-empty">취소·반품·교환 내역이 없습니다.</div>}
 
       {v.claims.map((c) => {
@@ -90,7 +97,7 @@ export default function MyClaims() {
         const at = flow.indexOf(c.status)
         return (
           <div className="orow cl" key={key}>
-            <div className="orow-h"><b>{day(c.createdAt)}</b> <span className={'cl-type ' + c.claimType}>{c.typeText}</span> <Link to={'/mypage/orders/' + c.orderNo}>{c.orderNo}</Link>
+            <div className="orow-h"><b>{day(c.createdAt)}</b> <span className={'cl-type ' + c.claimType}>{c.typeText}</span> <Link to={paths.order(c.orderNo)}>{c.orderNo}</Link>
               <span className="r"><b className={c.feeWaiting || c.status === 'REJECTED' ? 'cl-warn' : undefined}>{c.statusText}</b></span>
             </div>
             {at >= 0 && (
@@ -149,7 +156,7 @@ export default function MyClaims() {
 
       {v.cancels.map((r) => (
         <div className="orow cl" key={'c' + r.orderNo + '-' + r.cancelRequestNo}>
-          <div className="orow-h"><b>{day(r.createdAt)}</b> <span className="cl-type CANCEL">취소</span> <Link to={'/mypage/orders/' + r.orderNo}>{r.orderNo}</Link>
+          <div className="orow-h"><b>{day(r.createdAt)}</b> <span className="cl-type CANCEL">취소</span> <Link to={paths.order(r.orderNo)}>{r.orderNo}</Link>
             <span className="r"><b className={r.status === 'REJECTED' ? 'cl-warn' : undefined}>{r.statusText}</b></span>
           </div>
           {r.lines.map((l) => (
@@ -173,6 +180,6 @@ export default function MyClaims() {
           )}
         </div>
       ))}
-    </MyLayout>
+    </Wrap>
   )
 }

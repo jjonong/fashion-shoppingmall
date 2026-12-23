@@ -2,16 +2,17 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import { MAX_QTY, changeGuestOption, guestLines, removeGuestLines, setGuestQuantity } from '../guestCart.js'
 import QtyBox from '../components/QtyBox.jsx'
 
 /**
- * 장바구니 (회원만). 브랜드별 묶음, 가격·배송비는 서버가 늘 현재가로 계산.
+ * 장바구니. 회원은 서버에, 비회원은 이 브라우저에 저장(guestCart.js)하고 서버는 계산만. 브랜드별 묶음, 가격·배송비는 서버가 늘 현재가로 계산.
  * 체크박스는 저장하지 않고 화면이 끈 줄 키 목록(off)을 서버에 보내 합계에서 뺌. 고치면 서버가 고친 뒤의 장바구니를 돌려줌.
  */
 const STATUS_TEXT = { SOLD_OUT: '품절', ENDED: '판매 종료' }
 
 export default function Cart() {
-  const { member, setCartCount, setCredits } = useApp()
+  const { member, setCartCount, setCredits, cartMerging } = useApp()
   const navigate = useNavigate()
   const [cart, setCart] = useState(null)
   const [off, setOff] = useState([]) // 체크를 끈 줄 키
@@ -21,33 +22,35 @@ export default function Cart() {
 
   const apply = useCallback((view) => {
     setCart(view)
-    setCartCount(view.lineCount)
-  }, [setCartCount])
+    if (member) setCartCount(view.lineCount)
+  }, [member, setCartCount])
+  const load = useCallback(() => (member ? api('/cart?off=' + encodeURIComponent(off.join(',')))
+    : api('/cart/guest', { method: 'POST', body: { lines: guestLines(), off } })), [member, off])
 
   // 처음·체크를 바꿀 때: 서버가 고른 줄로 다시 계산
   useEffect(() => {
-    if (member === undefined) return
-    if (member === null) {
-      navigate('/login?redirect=' + encodeURIComponent('/cart'), { replace: true })
-      return
-    }
+    if (member === undefined || cartMerging) return undefined
     let alive = true
-    api('/cart?off=' + encodeURIComponent(off.join(',')))
+    load()
       .then((r) => { if (alive) { apply(r.data); setCredits(r.photoCredits) } })
       .catch((e) => alive && setError(e.message))
     return () => { alive = false }
-  }, [member, off, apply, setCredits, navigate])
+  }, [member, cartMerging, load, apply, setCredits])
 
   // 고치는 요청: 실패하면 서버 문장을 보여 주고 장바구니는 다시 받아 맞춤
-  const change = async (path, body) => {
+  const change = async (path, body, guestChange) => {
     if (busy) return
     setBusy(true)
     setError(null)
     try {
-      apply(await api(path, { method: 'POST', body: { ...body, off } }))
+      if (member) apply(await api(path, { method: 'POST', body: { ...body, off } }))
+      else {
+        guestChange()
+        apply((await load()).data)
+      }
     } catch (e) {
       setError(e.message)
-      api('/cart?off=' + encodeURIComponent(off.join(','))).then((r) => apply(r.data)).catch(() => {})
+      load().then((r) => apply(r.data)).catch(() => {})
     } finally {
       setBusy(false)
     }
@@ -68,7 +71,8 @@ export default function Cart() {
     setBusy(true)
     setError(null)
     try {
-      const r = await api('/order-sheets', { method: 'POST', body: { cartKeys: selectedKeys } })
+      const r = await api('/order-sheets', { method: 'POST', body: member ? { cartKeys: selectedKeys }
+        : { guestCart: true, lines: lines.filter((l) => l.selected).map((l) => ({ productCode: l.productCode, optionNo: l.optionNo, quantity: l.quantity })) } })
       navigate('/order/' + r.sheetKey)
     } catch (e) {
       setError(e.message)
@@ -77,7 +81,7 @@ export default function Cart() {
   }
   const remove = (keys, ask) => {
     if (keys.length === 0 || (ask && !window.confirm(ask))) return
-    change('/cart/remove', { keys })
+    change('/cart/remove', { keys }, () => removeGuestLines(keys))
     setOff(off.filter((k) => !keys.includes(k)))
   }
 
@@ -124,6 +128,7 @@ export default function Cart() {
           <div className="sum-tot"><span>합계</span><b>{won(cart.payAmount)}원</b></div>
           <button type="button" className="btn blk full" disabled={cart.selectedCount === 0 || busy} onClick={order}>선택 상품 주문하기 ({cart.selectedCount})</button>
           <Link className="btn full" to="/products">쇼핑 계속하기</Link>
+          {!member && <p className="sub">로그인하지 않아도 주문할 수 있습니다. <Link className="lnk" to="/login?redirect=%2Fcart">로그인</Link>하면 쿠폰·포인트를 쓰고, 담은 상품은 회원 장바구니로 옮겨집니다.</p>}
         </aside></div>
       )}
     </div>
@@ -149,7 +154,7 @@ function CartRow({ l, busy, toggle, change, remove }) {
       </div>
       {ended ? <div className="qty-box ph" /> : (
         <QtyBox value={l.quantity} max={Math.max(l.maxQty, 1)} disabled={busy || l.status === 'SOLD_OUT'}
-          onChange={(n) => change(`/cart/lines/${l.key}/quantity`, { quantity: n })} />
+          onChange={(n) => change(`/cart/lines/${l.key}/quantity`, { quantity: n }, () => setGuestQuantity(l.key, n))} />
       )}
       <div className="row-pr">{l.listAmount > l.lineAmount && <s>{won(l.listAmount)}</s>}<b>{won(l.lineAmount)}원</b></div>
       <button type="button" className="x" title="삭제" aria-label="삭제" onClick={() => remove([l.key])}>×</button>
@@ -182,7 +187,7 @@ function OptionChange({ l, busy, change }) {
           })}
         </select>
         <button type="button" className="btn sm blk" disabled={busy || !cell?.onSale || cell.optionNo === l.optionNo}
-          onClick={() => change(`/cart/lines/${l.key}/option`, { optionNo: cell.optionNo })}>변경</button>
+          onClick={() => change(`/cart/lines/${l.key}/option`, { optionNo: cell.optionNo }, () => changeGuestOption(l.key, cell.optionNo, Math.min(MAX_QTY, cell.stockQty)))}>변경</button>
       </div>}
     </details>
   )

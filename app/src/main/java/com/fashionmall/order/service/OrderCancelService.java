@@ -55,7 +55,7 @@ public class OrderCancelService {
 	@Transactional
 	public void cancelByCustomer(String memberId, String orderNo) {
 		Orders o = orderMapper.lockOrder(orderNo);
-		if (o == null || !memberId.equals(o.getMemberId())) {
+		if (!OrderOwner.owns(memberId, o)) {
 			throw new OrderNotFoundException();
 		}
 		if (!"PAYMENT_WAITING".equals(o.getStatus())) {

@@ -21,7 +21,7 @@ import com.fashionmall.order.service.CartException;
 import com.fashionmall.order.service.CartService;
 
 /**
- * 장바구니 API (로그인 회원만, 아니면 401). 고치는 요청은 JSON 본문만 받음(다른 사이트의 폼이 대신 보내지 못하게).
+ * 장바구니 API (로그인 회원만, 아니면 401. 비회원 장바구니 계산 {@code /api/cart/guest}만 누구나). 고치는 요청은 JSON 본문만 받음(다른 사이트의 폼이 대신 보내지 못하게).
  * <p>
  * 체크박스로 고르지 않은 줄은 저장하지 않고 화면이 {@code off}(줄 키 목록)로 보냄: 고치는 요청은 고친 뒤의 장바구니를 같은 기준으로 돌려줌.
  * 줄 키 = 상품 코드-옵션 번호.
@@ -36,6 +36,10 @@ public class CartApiController {
 	}
 
 	public record AddBody(List<CartAddLine> lines) {
+	}
+
+	/** 비회원 장바구니: 브라우저에 둔 줄 + 고르지 않은 줄 키 */
+	public record GuestBody(List<CartAddLine> lines, List<String> off) {
 	}
 
 	public record QuantityBody(int quantity, List<String> off) {
@@ -66,6 +70,25 @@ public class CartApiController {
 		}
 		return run(() -> {
 			cartService.add(login.getMemberId(), body.lines());
+			return Map.of("cartCount", cartService.count(login.getMemberId()));
+		});
+	}
+
+	/** 비회원 장바구니 보기 (저장하지 않고 지금 값으로 계산만) */
+	@PostMapping("/api/cart/guest")
+	public PageData<?> guest(@RequestBody GuestBody body) {
+		return PageData.of(cartService.viewGuest(body.lines(), body.off()));
+	}
+
+	/** 로그인한 뒤 브라우저에 있던 비회원 장바구니를 회원 장바구니에 합침 → 담긴 줄 수 */
+	@PostMapping("/api/cart/merge")
+	public ResponseEntity<?> merge(@RequestBody AddBody body,
+			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		if (login == null) {
+			return needLogin();
+		}
+		return run(() -> {
+			cartService.merge(login.getMemberId(), body.lines());
 			return Map.of("cartCount", cartService.count(login.getMemberId()));
 		});
 	}

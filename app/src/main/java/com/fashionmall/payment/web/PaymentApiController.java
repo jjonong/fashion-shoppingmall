@@ -17,6 +17,8 @@ import com.fashionmall.common.web.ApiError;
 import com.fashionmall.member.web.LoginMember;
 import com.fashionmall.order.service.CartService;
 import com.fashionmall.order.service.OrderException;
+import com.fashionmall.order.service.OrderOwner;
+import com.fashionmall.order.web.OrderAccess;
 import com.fashionmall.order.web.OrderApiController;
 import com.fashionmall.payment.service.PaymentService;
 
@@ -54,23 +56,29 @@ public class PaymentApiController {
 	@PostMapping("/api/payments/confirm")
 	public ResponseEntity<?> confirm(@RequestBody ConfirmBody body, HttpSession session,
 			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
-		if (login == null) {
-			return needLogin();
+		String owner = OrderAccess.owner(session, login, orderNoOf(body.orderId()));
+		if (owner == null) {
+			return OrderAccess.needLogin();
 		}
 		if (body.orderId() == null || body.paymentKey() == null || body.amount() == null) {
 			return ResponseEntity.badRequest().body(ApiError.of("결제 정보가 올바르지 않습니다."));
 		}
 		try {
-			PaymentService.Confirmed c = paymentService.confirm(login.getMemberId(), body.orderId(), body.paymentKey(), body.amount());
+			PaymentService.Confirmed c = paymentService.confirm(owner, body.orderId(), body.paymentKey(), body.amount());
 			List<String> keys = OrderApiController.cartKeys(session).remove(c.orderNo());
-			if (keys != null) {
-				cartService.remove(login.getMemberId(), keys);
+			boolean guest = OrderOwner.isGuest(owner);
+			if (keys != null && !guest) {
+				cartService.remove(owner, keys);
 			}
 			Map<String, Object> res = new HashMap<>();
 			res.put("orderNo", c.orderNo());
 			res.put("status", c.status());
 			res.put("claimNo", c.claimNo()); // 반품·교환 배송비 결제면 신청 번호
-			res.put("cartCount", cartService.count(login.getMemberId()));
+			if (guest) {
+				res.put("guestCartKeys", keys == null ? List.of() : keys); // 비회원 장바구니는 브라우저에 있어 화면이 지움
+			} else {
+				res.put("cartCount", cartService.count(owner));
+			}
 			return ResponseEntity.ok(res);
 		} catch (PaymentService.PaymentFailedException e) {
 			return ResponseEntity.badRequest().body(new PaymentError(e.getMessage(), e.getOrderNo()));
@@ -83,13 +91,14 @@ public class PaymentApiController {
 
 	/** 결제창 실패 (결제사가 주문 아이디를 준 경우만: 창을 그냥 닫으면 주문 아이디가 없음) */
 	@PostMapping("/api/payments/fail")
-	public ResponseEntity<?> fail(@RequestBody FailBody body,
+	public ResponseEntity<?> fail(@RequestBody FailBody body, HttpSession session,
 			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
-		if (login == null) {
-			return needLogin();
+		String owner = OrderAccess.owner(session, login, orderNoOf(body.orderId()));
+		if (owner == null) {
+			return OrderAccess.needLogin();
 		}
 		try {
-			return ResponseEntity.ok(Map.of("orderNo", paymentService.fail(login.getMemberId(), body.orderId(), body.code(), body.message())));
+			return ResponseEntity.ok(Map.of("orderNo", paymentService.fail(owner, body.orderId(), body.code(), body.message())));
 		} catch (PaymentService.OrderNotFoundException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of(e.getMessage()));
 		} catch (OrderException e) {
@@ -115,7 +124,8 @@ public class PaymentApiController {
 		return ResponseEntity.ok().build();
 	}
 
-	private static ResponseEntity<ApiError> needLogin() {
-		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiError.of("로그인이 필요합니다."));
+	/** 결제사 주문 아이디(주문 번호-결제 번호-확인값)의 주문 번호. 확인값은 서비스가 검사 */
+	private static String orderNoOf(String orderId) {
+		return orderId == null ? null : orderId.split("-", 2)[0];
 	}
 }

@@ -108,13 +108,14 @@ public interface ClaimMapper {
 	/** 배송비 결제 없이 시간이 지난 교환 신청 */
 	List<DeliveryClaim> findFeeUnpaidBefore(LocalDateTime before);
 
-	List<ClaimRows.ClaimRow> findClaims(String memberId);
+	/** 아래 다섯 조회: 회원이면 회원의 모든 주문, 비회원(memberId = null)이면 비회원 주문 orderNo 한 건 */
+	List<ClaimRows.ClaimRow> findClaims(@Param("memberId") String memberId, @Param("orderNo") String orderNo);
 
-	List<ClaimRows.LineRow> findLines(String memberId);
+	List<ClaimRows.LineRow> findLines(@Param("memberId") String memberId, @Param("orderNo") String orderNo);
 
-	List<ClaimRows.StepRow> findSteps(String memberId);
+	List<ClaimRows.StepRow> findSteps(@Param("memberId") String memberId, @Param("orderNo") String orderNo);
 
-	List<ClaimRows.CancelRow> findCancelRequests(String memberId);
+	List<ClaimRows.CancelRow> findCancelRequests(@Param("memberId") String memberId, @Param("orderNo") String orderNo);
 
-	List<ClaimRows.CancelLineRow> findCancelLines(String memberId);
+	List<ClaimRows.CancelLineRow> findCancelLines(@Param("memberId") String memberId, @Param("orderNo") String orderNo);
 }

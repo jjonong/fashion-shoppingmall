@@ -20,6 +20,7 @@ public class DemoGate implements HandlerInterceptor {
 	/** 인증번호·재설정 링크를 화면에 보여 주는 요청: 문자·메일 발송을 연결하기 전에는 받지 않음 */
 	public static final List<String> SENDS = List.of("/api/join/identity/send", "/api/join/identity/verify", "/api/join/email/send",
 			"/api/find/identity/send", "/api/my/info/phone/send", "/api/my/info/email/send", "/api/password/reset/request", "/api/dormant/request",
+			"/api/guest/phone/send",
 			"/api/partner/login", "/api/partner/login/resend");
 
 	/** 실제 연동·운영자 처리 대신 만든 요청: 없는 주소처럼 */

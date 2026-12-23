@@ -43,6 +43,6 @@ final class OrderTestData {
 
 	static PlaceOrderRequest place(String sheetKey, OrderPricing.Choice coupons, int point) {
 		return new PlaceOrderRequest(sheetKey, null, newAddress("04779"), "문 앞에 놓아 주세요", coupons, point, CARD,
-				List.of("ORDER_PURCHASE", "ORDER_SELLER_PRIVACY"));
+				List.of("ORDER_PURCHASE", "ORDER_SELLER_PRIVACY"), null);
 	}
 }

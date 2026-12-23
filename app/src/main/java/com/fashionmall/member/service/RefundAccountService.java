@@ -13,6 +13,7 @@ import com.fashionmall.delivery.dto.ClaimView;
 import com.fashionmall.delivery.mapper.ClaimMapper;
 import com.fashionmall.member.domain.MemberRefundAccount;
 import com.fashionmall.order.service.OrderException;
+import com.fashionmall.order.service.OrderOwner;
 import com.fashionmall.payment.domain.Payment;
 import com.fashionmall.payment.pg.TossCodes;
 
@@ -50,19 +51,19 @@ public class RefundAccountService {
 
 	@Transactional(readOnly = true)
 	public MemberRefundAccount find(String memberId) {
-		return claimMapper.findRefundAccount(memberId);
+		return OrderOwner.isGuest(memberId) ? null : claimMapper.findRefundAccount(memberId);
 	}
 
 	/** 화면용 (은행 이름·끝 4자리) */
 	@Transactional(readOnly = true)
 	public ClaimView.RefundAccount view(String memberId) {
-		MemberRefundAccount a = claimMapper.findRefundAccount(memberId);
+		MemberRefundAccount a = find(memberId);
 		return a == null ? null
 				: new ClaimView.RefundAccount(TossCodes.bankName(a.getBankCode()), maskAccount(decryptOrNull(a.getAccountNoEnc())),
 						a.getAccountHolder(), a.getHolderVerifiedAt() == null ? null : a.getHolderVerifiedAt().toLocalDate());
 	}
 
-	/** 입력한 계좌를 검사해 저장(있으면 바꿈) */
+	/** 입력한 계좌를 검사해 저장(있으면 바꿈). 비회원이면 저장하지 않고 이번 환불(결제 취소 행)에만 씀 */
 	@Transactional
 	public MemberRefundAccount save(String memberId, String bankCode, String accountNo, String holder, LocalDateTime now) {
 		String no = accountNo == null ? "" : accountNo.replaceAll("[\\s-]", "");
@@ -84,7 +85,9 @@ public class RefundAccountService {
 		a.setHolderVerifiedAt(now); // 연습용: 바로 확인 처리
 		a.setCreatedBy(memberId);
 		a.setUpdatedBy(memberId);
-		claimMapper.saveRefundAccount(a);
+		if (!OrderOwner.isGuest(memberId)) {
+			claimMapper.saveRefundAccount(a);
+		}
 		return a;
 	}
 

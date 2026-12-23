@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, rating, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import { addGuestLines } from '../guestCart.js'
 import QtyBox from '../components/QtyBox.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -98,14 +99,23 @@ export default function ProductDetail() {
   const total = pick.lines.reduce((sum, l) => sum + unitOf(cellByNo(l.optionNo)) * l.qty, 0)
   const totalQty = pick.lines.reduce((sum, l) => sum + l.qty, 0)
 
-  // 장바구니 담기: 고른 줄을 한 번에 (하나라도 안 되면 하나도 안 담김). 로그인 전이면 로그인 → 이 상품으로
+  // 장바구니 담기: 고른 줄을 한 번에 (하나라도 안 되면 하나도 안 담김). 로그인 전이면 이 브라우저의 비회원 장바구니에
   const addToCart = async () => {
-    if (!member) return toLogin()
+    if (member === undefined) return
     if (pick.lines.length === 0) return setCartMsg({ ok: false, text: '컬러와 사이즈를 골라 주세요.' })
     if (pressing) return
     setPressing('cart')
     setCartMsg(null)
     try {
+      if (!member) {
+        addGuestLines(pick.lines.map((l) => {
+          const c = cellByNo(l.optionNo)
+          return { productCode: p.productCode, optionNo: l.optionNo, quantity: l.qty, max: maxQtyOf(c), label: `${colorName(c.colorNo)} / ${sizeLabel(c.sizeNo)}` }
+        }))
+        setCartMsg({ ok: true, text: '장바구니에 담았습니다.' })
+        set({ lines: firstLines(v) })
+        return
+      }
       const r = await api('/cart', { method: 'POST', body: { lines: pick.lines.map((l) => ({ productCode: p.productCode, optionNo: l.optionNo, quantity: l.qty })) } })
       setCartCount(r.cartCount)
       setCartMsg({ ok: true, text: '장바구니에 담았습니다.' })
@@ -117,9 +127,9 @@ export default function ProductDetail() {
       setPressing(null)
     }
   }
-  // 바로 구매: 고른 줄로 주문서를 열고 주문서 화면으로 (장바구니에는 담지 않음)
+  // 바로 구매: 고른 줄로 주문서를 열고 주문서 화면으로 (장바구니에는 담지 않음, 로그인 전이면 비회원 주문서)
   const buyNow = async () => {
-    if (!member) return toLogin()
+    if (member === undefined) return
     if (pick.lines.length === 0) return setCartMsg({ ok: false, text: '컬러와 사이즈를 골라 주세요.' })
     if (pressing) return
     setPressing('buy')

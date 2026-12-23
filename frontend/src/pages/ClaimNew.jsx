@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import GuestLayout from '../components/GuestLayout.jsx'
 import MyLayout from '../components/MyLayout.jsx'
+import { orderPaths } from '../orderPaths.js'
 import TossWidget from '../components/TossWidget.jsx'
 import { findAddress } from '../postcode.js'
 
@@ -10,7 +12,10 @@ import { findAddress } from '../postcode.js'
 // 고객 사유 교환이면 왕복 배송비를 결제위젯으로 결제(신청 → 결제창 → /claim/success). 판매자 사유는 배송비 없음.
 const day = (s) => (s ? s.slice(0, 10) : '')
 
-export default function ClaimNew() {
+/** @param guest 비회원 주문 (/guest/claims/new) */
+export default function ClaimNew({ guest = false }) {
+  const Wrap = guest ? GuestLayout : MyLayout
+  const paths = orderPaths(guest)
   const { member, setCredits } = useApp()
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -37,7 +42,7 @@ export default function ClaimNew() {
 
   useEffect(() => {
     if (member === undefined) return
-    if (member === null) {
+    if (!guest && member === null) {
       navigate('/login?redirect=' + encodeURIComponent(location.pathname + location.search), { replace: true })
       return
     }
@@ -52,7 +57,7 @@ export default function ClaimNew() {
         const first = r.data.exchangeOptions.find((o) => !o.soldOut)
         setOption(first ? String(first.optionNo) : '')
       })
-      .catch((e) => setError(e.message))
+      .catch((e) => (guest && e.status === 401 ? navigate('/login?tab=guest', { replace: true }) : setError(e.message)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member, orderNo, itemNo])
 
@@ -70,15 +75,17 @@ export default function ClaimNew() {
 
   if (error) {
     return (
-      <MyLayout>
+      <Wrap>
         <h1 className="pt">반품 · 교환 신청</h1>
         <div className="msg err" role="alert">{error}</div>
-        <div className="btns"><Link className="btn" to="/mypage/orders">주문 내역으로</Link></div>
-      </MyLayout>
+        <div className="btns"><Link className="btn" to={guest ? paths.order(orderNo) : '/mypage/orders'}>{guest ? '주문 상세로' : '주문 내역으로'}</Link></div>
+      </Wrap>
     )
   }
-  if (!v) return <MyLayout />
+  if (!v) return <Wrap />
   const i = v.item
+  // 비회원 계좌는 검수가 끝날 때까지 보관할 곳이 없어 화면에서 받지 않음
+  const noGuestReturn = guest && type === 'RETURN' && v.needsAccount
 
   const reasonDisabled = (code) => !v.customerReasonOpen && !v.sellerReasons.includes(code)
   const searchAddress = async () => {
@@ -108,10 +115,10 @@ export default function ClaimNew() {
       }
       const r = await api('/my/claims', { method: 'POST', body })
       if (r.payment) {
-        await widget.current.pay(r.payment, { success: '/claim/success', fail: '/claim/fail' })
+        await widget.current.pay(r.payment, { success: '/claim/success' + (guest ? '?guest=' + v.orderNo : ''), fail: '/claim/fail' + (guest ? '?guest=' + v.orderNo : '') })
         return // 결제창으로 이동
       }
-      navigate('/mypage/claims', { replace: true, state: { message: `${type === 'RETURN' ? '반품' : '교환'}을 신청했습니다. 브랜드가 확인한 뒤 회수를 시작합니다.` } })
+      navigate(paths.claims(v.orderNo), { replace: true, state: { message: `${type === 'RETURN' ? '반품' : '교환'}을 신청했습니다. 브랜드가 확인한 뒤 회수를 시작합니다.` } })
     } catch (e) {
       setMsg(e.message)
       setBusy(false)
@@ -119,7 +126,7 @@ export default function ClaimNew() {
   }
 
   return (
-    <MyLayout summary={v.summary}>
+    <Wrap summary={v.summary}>
       <h1 className="pt">반품 · 교환 신청 <small>{v.orderNo} · {day(v.orderedAt)} 주문</small></h1>
       <div className="bgrp">
         <div className="bgrp-h"><b>{i.brandNameEn}</b></div>
@@ -223,7 +230,8 @@ export default function ClaimNew() {
             )}
           </section>
 
-          {type === 'RETURN' && v.needsAccount && (
+          {noGuestReturn && <div className="msg">{v.accountReason} 비회원 주문의 계좌 환불 반품은 고객센터로 문의해 주세요. 교환은 여기서 신청할 수 있습니다.</div>}
+          {type === 'RETURN' && v.needsAccount && !guest && (
             <section className="box"><h3>환불 계좌 <small>{v.accountReason}</small></h3>
               {v.refundAccount && !newAccount ? (
                 <table className="tb kv"><tbody><tr><th>환불 계좌</th><td>
@@ -284,12 +292,12 @@ export default function ClaimNew() {
             </>
           )}
           {msg && <div className="msg err" role="alert">{msg}</div>}
-          <button type="button" className="btn blk full" disabled={busy || (type === 'EXCHANGE' && !option)} onClick={submit}>
+          <button type="button" className="btn blk full" disabled={busy || noGuestReturn || (type === 'EXCHANGE' && !option)} onClick={submit}>
             {busy ? '신청하는 중…' : payFee ? `${won(fee)}원 결제하고 신청하기` : '신청하기'}
           </button>
-          <Link className="btn full cl-back" to={'/mypage/orders/' + v.orderNo}>주문 상세로</Link>
+          <Link className="btn full cl-back" to={paths.order(v.orderNo)}>주문 상세로</Link>
         </aside>
       </div>
-    </MyLayout>
+    </Wrap>
   )
 }

@@ -23,7 +23,7 @@ import com.fashionmall.order.dto.CartView;
 import com.fashionmall.order.mapper.CartMapper;
 
 /**
- * 장바구니 (회원만, 비회원은 나중에 브라우저 저장).
+ * 장바구니. 회원은 DB에, 비회원은 브라우저에(상품 코드·옵션 번호·수량만) 두고 서버는 지금 값으로 계산만 해 준다. 로그인하면 합침.
  * <ul>
  * <li>같은 옵션을 다시 담으면 수량을 더함. 한 옵션은 최대 {@value #MAX_QTY}개와 재고 중 작은 수까지(상품 상세와 같음)
  * <li>담을 수 있는 줄은 최대 {@value #MAX_LINES}개
@@ -58,8 +58,30 @@ public class CartService {
 	 */
 	@Transactional(readOnly = true)
 	public CartView view(String memberId, Collection<String> unselected) {
+		return view(cartMapper.findLines(memberId, LocalDateTime.now(clock)), unselected);
+	}
+
+	/** 비회원 장바구니: 브라우저가 보낸 줄(최근 담은 순)을 지금 값으로. 없는 옵션은 뺌 */
+	@Transactional(readOnly = true)
+	public CartView viewGuest(List<CartAddLine> saved, Collection<String> unselected) {
+		LocalDateTime now = LocalDateTime.now(clock);
+		Map<String, CartLine> lines = new LinkedHashMap<>();
+		for (CartAddLine a : saved == null ? List.<CartAddLine>of() : saved) {
+			String key = a.productCode() + "-" + a.optionNo();
+			if (lines.size() >= MAX_LINES || lines.containsKey(key) || a.quantity() < 1) {
+				continue;
+			}
+			CartLine l = cartMapper.findOption(a.productCode(), a.optionNo(), now);
+			if (l != null) {
+				l.setQuantity(Math.min(a.quantity(), MAX_QTY));
+				lines.put(key, l);
+			}
+		}
+		return view(new ArrayList<>(lines.values()), unselected);
+	}
+
+	private CartView view(List<CartLine> lines, Collection<String> unselected) {
 		Set<String> off = unselected == null ? Set.of() : Set.copyOf(unselected);
-		List<CartLine> lines = cartMapper.findLines(memberId, LocalDateTime.now(clock));
 
 		// 브랜드별로 묶음 (최근 담은 줄이 있는 브랜드가 위)
 		Map<String, List<CartLine>> byBrand = new LinkedHashMap<>();
@@ -162,6 +184,30 @@ public class CartService {
 		}
 		if (cartMapper.countLines(memberId) > MAX_LINES) {
 			throw new CartException("장바구니에는 최대 " + MAX_LINES + "개까지 담을 수 있습니다. 담아 둔 상품을 정리해 주세요.");
+		}
+	}
+
+	/** 로그인할 때 비회원 장바구니를 합침: 살 수 없는 줄은 건너뛰고, 같은 옵션은 더하되 한도(10개와 재고 중 작은 수)까지만 */
+	@Transactional
+	public void merge(String memberId, List<CartAddLine> saved) {
+		List<CartAddLine> lines = saved == null ? List.of() : saved;
+		int count = cartMapper.countLines(memberId);
+		// 최근 담은 줄이 위에 오도록 오래된 것부터
+		for (int i = Math.min(lines.size(), MAX_LINES) - 1; i >= 0; i--) {
+			CartAddLine a = lines.get(i);
+			CartLine o = a.quantity() < 1 ? null : cartMapper.findOption(a.productCode(), a.optionNo(), LocalDateTime.now(clock));
+			if (o == null || !o.isProductOnSale() || !o.isOptionActive() || o.getStockQty() <= 0) {
+				continue;
+			}
+			Integer had = cartMapper.findQuantity(memberId, o.getProductCode(), o.getOptionNo());
+			if (had == null && count >= MAX_LINES) {
+				continue;
+			}
+			int add = Math.min(Math.min(a.quantity(), MAX_QTY), Math.min(MAX_QTY, o.getStockQty()) - (had == null ? 0 : had));
+			if (add > 0) {
+				cartMapper.upsertLine(memberId, o.getProductCode(), o.getOptionNo(), add);
+				count += had == null ? 1 : 0;
+			}
 		}
 	}
 

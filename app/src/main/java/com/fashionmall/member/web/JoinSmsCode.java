@@ -14,8 +14,8 @@ import java.time.LocalDateTime;
 public record JoinSmsCode(String target, String code, LocalDateTime expiresAt, int failCount) implements Serializable {
 
 	static final String SESSION_KEY = "joinSms";
-	static final int VALID_MINUTES = 3;
-	static final int MAX_FAIL = 5;
+	public static final int VALID_MINUTES = 3;
+	public static final int MAX_FAIL = 5;
 
 	JoinSmsCode failed() {
 		return new JoinSmsCode(target, code, expiresAt, failCount + 1);

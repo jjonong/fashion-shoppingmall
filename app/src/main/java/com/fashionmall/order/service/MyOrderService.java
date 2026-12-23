@@ -94,6 +94,9 @@ public class MyOrderService {
 
 	@Transactional(readOnly = true)
 	public MyOrderView.Summary summary(String memberId) {
+		if (OrderOwner.isGuest(memberId)) {
+			return null; // 비회원은 마이페이지 메뉴가 없음
+		}
 		MemberAccount m = memberMapper.findById(memberId);
 		MemberGrade g = memberMapper.findGradeOf(memberId);
 		return new MyOrderView.Summary(m.getNickname(), g.getGradeCode(), g.getGradeName(), g.getSlogan(), pointService.balance(memberId),

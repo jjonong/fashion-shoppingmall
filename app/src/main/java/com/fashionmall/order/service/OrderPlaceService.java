@@ -12,6 +12,7 @@ import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,13 +29,14 @@ import com.fashionmall.member.domain.Terms;
 import com.fashionmall.member.mapper.MemberAddressMapper;
 import com.fashionmall.member.mapper.MemberInfoMapper;
 import com.fashionmall.member.mapper.MemberMapper;
-import com.fashionmall.member.mapper.TermsMapper;
+import com.fashionmall.member.service.MemberRules;
 import com.fashionmall.order.domain.OrderBrand;
 import com.fashionmall.order.domain.OrderDelivery;
 import com.fashionmall.order.domain.OrderItem;
 import com.fashionmall.order.domain.OrderTermsAgreement;
 import com.fashionmall.order.domain.Orders;
 import com.fashionmall.order.dto.ExtraArea;
+import com.fashionmall.order.dto.GuestOrderer;
 import com.fashionmall.order.dto.OrderSheet;
 import com.fashionmall.order.dto.PaymentStart;
 import com.fashionmall.order.dto.PlaceOrderRequest;
@@ -63,17 +65,18 @@ public class OrderPlaceService {
 	private final StockMapper stockMapper;
 	private final MemberMapper memberMapper;
 	private final MemberAddressMapper addressMapper;
-	private final TermsMapper termsMapper;
 	private final PaymentService paymentService;
 	private final PersonalDataCrypto crypto;
 	private final MemberInfoMapper memberInfoMapper;
+	private final PasswordEncoder passwordEncoder;
 	private final int maxWaiting;
 
 	public OrderPlaceService(OrderSheetService sheetService, OrderNoService orderNoService, OrderMapper orderMapper,
 			CouponMapper couponMapper, PointService pointService, StockMapper stockMapper, MemberMapper memberMapper,
-			MemberAddressMapper addressMapper, TermsMapper termsMapper, PaymentService paymentService, PersonalDataCrypto crypto,
-			MemberInfoMapper memberInfoMapper, @Value("${fashionmall.order.max-waiting:3}") int maxWaiting) {
+			MemberAddressMapper addressMapper, PaymentService paymentService, PersonalDataCrypto crypto,
+			MemberInfoMapper memberInfoMapper, PasswordEncoder passwordEncoder, @Value("${fashionmall.order.max-waiting:3}") int maxWaiting) {
 		this.memberInfoMapper = memberInfoMapper;
+		this.passwordEncoder = passwordEncoder;
 		this.maxWaiting = maxWaiting;
 		this.sheetService = sheetService;
 		this.orderNoService = orderNoService;
@@ -83,7 +86,6 @@ public class OrderPlaceService {
 		this.stockMapper = stockMapper;
 		this.memberMapper = memberMapper;
 		this.addressMapper = addressMapper;
-		this.termsMapper = termsMapper;
 		this.paymentService = paymentService;
 		this.crypto = crypto;
 	}
@@ -98,28 +100,45 @@ public class OrderPlaceService {
 	 */
 	@Transactional
 	public PaymentStart place(OrderSheet sheet, PlaceOrderRequest req, String channel, String ip) {
-		String memberId = sheet.memberId();
+		return place(sheet, req, channel, ip, null);
+	}
+
+	/** @param orderer 비회원 주문이면 휴대폰 인증을 마친 주문자 (세션 값), 회원이면 null */
+	@Transactional
+	public PaymentStart place(OrderSheet sheet, PlaceOrderRequest req, String channel, String ip, GuestOrderer orderer) {
+		String memberId = sheet.memberId(); // 비회원이면 GUEST (등록자로 남고, 회원 표는 이 값으로 조회하지 않음)
+		boolean guest = OrderOwner.isGuest(memberId);
 		LocalDateTime now = sheetService.now();
-		memberInfoMapper.lockAccount(memberId); // 한 회원의 주문은 차례로: 동시에 보내도 결제 대기 주문 수를 넘지 못하게
+		if (!guest) {
+			memberInfoMapper.lockAccount(memberId); // 한 회원의 주문은 차례로: 동시에 보내도 결제 대기 주문 수를 넘지 못하게
+		}
 
 		// 0. 같은 주문서로 이미 만든 주문: 결제 대기면 결제창만 다시
 		Orders existing = orderMapper.findBySheetKey(sheet.key());
 		if (existing != null) {
 			Orders locked = orderMapper.lockOrder(existing.getOrderNo());
+			if (!OrderOwner.owns(memberId, locked)) { // 비회원으로 주문한 뒤 로그인한 경우 등
+				throw new OrderException("이미 주문한 주문서입니다. 상품을 다시 골라 주문해 주세요.");
+			}
 			if (!"PAYMENT_WAITING".equals(locked.getStatus())) {
 				throw new OrderException("이미 주문을 마친 주문서입니다. 주문 내역을 확인해 주세요.");
 			}
 			return paymentService.startAttempt(locked, req.payMethod(), memberId);
 		}
-		if (orderMapper.countWaiting(memberId) >= maxWaiting) {
-			throw new OrderException("결제하지 않은 주문이 " + maxWaiting + "건 있습니다. 주문 내역에서 결제하거나 취소한 뒤 다시 주문해 주세요.");
+		String ordererPhoneHash = null;
+		if (guest) {
+			checkGuest(req.guest(), orderer);
+			ordererPhoneHash = crypto.hmac(orderer.phone());
+		}
+		if ((guest ? orderMapper.countGuestWaiting(ordererPhoneHash) : orderMapper.countWaiting(memberId)) >= maxWaiting) {
+			throw new OrderException("결제하지 않은 주문이 " + maxWaiting + "건 있습니다. " + (guest ? "비회원 주문 조회" : "주문 내역") + "에서 결제하거나 취소한 뒤 다시 주문해 주세요.");
 		}
 		if (req.payMethod() == null || req.payMethod().method() == null) {
 			throw new OrderException("결제 수단을 골라 주세요.");
 		}
 
 		// 1. 주문 약관: 지금 시행 중인 필수 약관 모두 동의
-		List<Terms> terms = termsMapper.findCurrent(OrderSheetService.AGREE_POINT_ORDER, now);
+		List<Terms> terms = sheetService.terms(memberId, now);
 		Set<String> agreed = req.agreedTerms() == null ? Set.of() : Set.copyOf(req.agreedTerms());
 		for (Terms t : terms) {
 			if ("Y".equals(t.getIsRequired()) && !agreed.contains(t.getTermsType())) {
@@ -147,25 +166,37 @@ public class OrderPlaceService {
 		if (choice.shipping() != null) {
 			nos.add(choice.shipping());
 		}
+		if (guest && (!nos.isEmpty() || (req.point() != null && req.point() != 0))) {
+			throw new OrderException("쿠폰과 포인트는 로그인한 회원만 쓸 수 있습니다.");
+		}
 		Map<Integer, UsableCoupon> coupons = nos.isEmpty() ? Map.of()
 				: OrderSheetService.byNo(couponMapper.lockUsable(memberId, nos, now));
 		ExtraArea area = sheetService.extraArea(dest.zipcode());
 		int point = req.point() == null ? 0 : req.point();
 		OrderPricing.Result r = OrderPricing.calc(
-				sheetService.input(loaded, coupons, area, choice, point, pointService.balance(memberId)), true);
+				sheetService.input(loaded, coupons, area, choice, point, sheetService.pointBalance(memberId)), true);
 
 		// 4. 주문 번호 (따로 커밋) + 주문
 		String orderNo = orderNoService.next(now.toLocalDate());
-		MemberAccount m = memberMapper.findById(memberId);
 		Orders o = new Orders();
 		o.setOrderNo(orderNo);
 		o.setOrderSheetKey(sheet.key());
-		o.setMemberId(memberId);
 		o.setOrderChannel(channel);
-		o.setOrdererName(m.getMemberName());
-		o.setOrdererPhoneEnc(m.getPhoneEnc());
-		o.setOrdererPhoneHash(m.getPhoneHash());
-		o.setOrdererEmail(m.getEmail());
+		if (guest) {
+			o.setGuestPasswordHash(passwordEncoder.encode(req.guest().password()));
+			o.setOrdererName(orderer.name());
+			o.setOrdererPhoneEnc(crypto.encrypt(orderer.phone()));
+			o.setOrdererPhoneHash(ordererPhoneHash);
+			o.setOrdererEmail(req.guest().email().trim());
+			o.setOrdererVerifiedAt(orderer.verifiedAt());
+		} else {
+			MemberAccount m = memberMapper.findById(memberId);
+			o.setMemberId(memberId);
+			o.setOrdererName(m.getMemberName());
+			o.setOrdererPhoneEnc(m.getPhoneEnc());
+			o.setOrdererPhoneHash(m.getPhoneHash());
+			o.setOrdererEmail(m.getEmail());
+		}
 		o.setProductAmount(r.productAmount());
 		o.setDiscountAmount(r.couponDiscount());
 		o.setPointAmount(r.pointAmount());
@@ -297,10 +328,12 @@ public class OrderPlaceService {
 		}
 
 		// 6. 포인트 사용
-		try {
-			pointService.use(memberId, (int) r.pointAmount(), orderNo, now);
-		} catch (PointException e) {
-			throw new OrderException(e.getMessage());
+		if (!guest) {
+			try {
+				pointService.use(memberId, (int) r.pointAmount(), orderNo, now);
+			} catch (PointException e) {
+				throw new OrderException(e.getMessage());
+			}
 		}
 
 		// 7. 재고 차감: 상품 코드·옵션 번호 순서로(동시 주문끼리 교착 방지)
@@ -330,10 +363,29 @@ public class OrderPlaceService {
 		return paymentService.startAttempt(o, req.payMethod(), memberId);
 	}
 
+	/** 비회원 주문자: 휴대폰 인증 + 이메일 + 주문 비밀번호(가입 비밀번호와 같은 규칙) */
+	private static void checkGuest(PlaceOrderRequest.Guest g, GuestOrderer orderer) {
+		if (orderer == null) {
+			throw new OrderException("주문자 휴대폰 인증을 해 주세요.");
+		}
+		String email = g == null ? null : trimToNull(g.email());
+		if (email == null || email.length() > MemberRules.EMAIL_MAX || !MemberRules.EMAIL.matcher(email).matches()) {
+			throw new OrderException("주문자 이메일을 확인해 주세요.");
+		}
+		String problem = MemberRules.passwordProblem(g.password(), null);
+		if (problem != null) {
+			throw new OrderException("주문 " + problem);
+		}
+		if (!g.password().equals(g.passwordConfirm())) {
+			throw new OrderException("주문 비밀번호 확인이 다릅니다.");
+		}
+	}
+
 	// ---------------------------------------------------------------- 배송지
 
 	private Destination destination(String memberId, PlaceOrderRequest req) {
-		if (req.addressNo() != null) {
+		boolean guest = OrderOwner.isGuest(memberId);
+		if (req.addressNo() != null && !guest) {
 			MemberAddress a = addressMapper.find(memberId, req.addressNo());
 			if (a == null) {
 				throw new OrderException("배송지를 다시 골라 주세요.");
@@ -366,7 +418,7 @@ public class OrderPlaceService {
 			throw new OrderException("배송지 이름은 20자까지 쓸 수 있습니다.");
 		}
 		String phoneEnc = crypto.encrypt(phone);
-		if (Boolean.TRUE.equals(n.save())) {
+		if (Boolean.TRUE.equals(n.save()) && !guest) {
 			int count = addressMapper.count(memberId);
 			if (count >= OrderSheetService.MAX_ADDRESSES) {
 				throw new OrderException("배송지는 " + OrderSheetService.MAX_ADDRESSES + "개까지 저장할 수 있습니다. 저장하지 않고 주문하거나 배송지를 정리해 주세요.");
