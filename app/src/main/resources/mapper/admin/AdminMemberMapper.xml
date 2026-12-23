@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminMemberMapper">
+
+  <!-- 아이디·닉네임은 앞부분, 이름·이메일·휴대폰은 전부 맞아야 (개인정보를 조금씩 넣어 보며 훑지 못하게) -->
+  <sql id="where">
+    <where>
+      <if test="q != null">
+        AND (LEFT(a.member_id, CHAR_LENGTH(#{q})) = #{q} OR LEFT(a.nickname, CHAR_LENGTH(#{q})) = #{q} OR a.member_name = #{q} OR a.email = #{q}
+             <if test="phoneHash != null">OR a.phone_hash = #{phoneHash}</if>)
+      </if>
+      <if test="status != null">AND a.status = #{status}</if>
+      <if test="grade != null">AND a.grade_code = #{grade} AND a.status &lt;&gt; 'WITHDRAWN'</if>
+    </where>
+  </sql>
+
+  <sql id="select">
+    SELECT a.member_id, a.nickname, a.member_name, a.email, g.grade_name, a.status, a.suspended_until, a.created_at AS joined_at, l.last_login_at
+      FROM member_account a
+      JOIN member_grade g ON g.grade_code = a.grade_code
+      LEFT JOIN member_login l ON l.member_id = a.member_id
+  </sql>
+
+  <select id="count" resultType="int">SELECT COUNT(*) FROM member_account a <include refid="where"/></select>
+
+  <select id="find" resultType="com.fashionmall.admin.dto.AdminMemberView$MemberRow">
+    <include refid="select"/> <include refid="where"/>
+     ORDER BY a.created_at DESC, a.member_id LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findOne" resultType="com.fashionmall.admin.dto.AdminMemberView$MemberRow">
+    <include refid="select"/> WHERE a.member_id = #{memberId}
+  </select>
+
+  <select id="lockedUntil" resultType="java.time.LocalDateTime">
+    SELECT locked_until FROM member_login WHERE member_id = #{memberId} AND locked_until &gt; NOW()
+  </select>
+
+  <select id="summary" resultType="com.fashionmall.admin.dto.AdminMemberView$Summary">
+    SELECT (SELECT COUNT(*) FROM orders o WHERE o.member_id = #{memberId} AND o.paid_at IS NOT NULL) AS order_count,
+           (SELECT COALESCE(SUM(p.amount), 0) FROM payment p JOIN orders o ON o.order_no = p.order_no
+             WHERE o.member_id = #{memberId} AND p.status = 'COMPLETED' AND p.payment_type = 'ORDER') AS paid_amount,
+           COALESCE((SELECT point_balance FROM member_point WHERE member_id = #{memberId}), 0) AS point,
+           (SELECT COUNT(*) FROM member_coupon c WHERE c.member_id = #{memberId} AND c.status = 'ACTIVE' AND c.expires_at &gt; NOW()) AS coupons,
+           (SELECT COUNT(*) FROM product_review r WHERE r.member_id = #{memberId} AND r.status &lt;&gt; 'DELETED') AS reviews,
+           (SELECT COUNT(*) FROM member_session s WHERE s.member_id = #{memberId} AND s.revoked_at IS NULL AND s.expires_at &gt; NOW()) AS sessions
+  </select>
+
+  <select id="statuses" resultType="com.fashionmall.admin.dto.AdminMemberView$StatusHistory">
+    SELECT prev_status, status, suspended_until, actor_type, reason, created_by, created_at
+      FROM member_status_history WHERE member_id = #{memberId} ORDER BY history_no DESC
+  </select>
+
+  <select id="grades" resultType="com.fashionmall.admin.dto.AdminMemberView$GradeHistory">
+    SELECT p.grade_name AS prev_grade_name, g.grade_name, h.change_type, h.reason, h.total_score, h.created_by, h.applied_at
+      FROM member_grade_history h
+      JOIN member_grade g ON g.grade_code = h.grade_code
+      LEFT JOIN member_grade p ON p.grade_code = h.prev_grade_code
+     WHERE h.member_id = #{memberId} ORDER BY h.history_no DESC LIMIT 12
+  </select>
+
+  <select id="logins" resultType="com.fashionmall.admin.dto.AdminMemberView$Login">
+    SELECT login_method, login_result_type, login_channel, ip_address, created_at
+      FROM member_login_history WHERE member_id = #{memberId} ORDER BY login_no DESC LIMIT #{limit}
+  </select>
+
+  <select id="orders" resultType="com.fashionmall.admin.dto.AdminMemberView$Order">
+    SELECT o.order_no, o.status, o.pay_amount,
+           (SELECT COUNT(*) FROM order_item i WHERE i.order_no = o.order_no) AS item_count,
+           (SELECT i.product_name FROM order_item i WHERE i.order_no = o.order_no ORDER BY i.item_no LIMIT 1) AS product_name, o.created_at
+      FROM orders o WHERE o.member_id = #{memberId} ORDER BY o.created_at DESC LIMIT #{limit}
+  </select>
+</mapper>

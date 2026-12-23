@@ -17,7 +17,7 @@ import jakarta.servlet.http.HttpSession;
 @Component
 public class AdminSession {
 
-	static final String ID_KEY = "loginAdmin";
+	public static final String ID_KEY = "loginAdmin";
 	private static final String STAMP_KEY = "loginAdminStamp";
 	private static final String SEEN_KEY = "loginAdminSeen";
 

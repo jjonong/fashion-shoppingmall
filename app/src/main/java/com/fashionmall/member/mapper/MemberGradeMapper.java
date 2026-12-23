@@ -25,7 +25,7 @@ public interface MemberGradeMapper {
 
 	int nextHistoryNo(String memberId);
 
-	void updateGrade(@Param("memberId") String memberId, @Param("gradeCode") String gradeCode);
+	void updateGrade(@Param("memberId") String memberId, @Param("gradeCode") String gradeCode, @Param("actor") String actor);
 
 	/** 가장 최근 월 산정 (없으면 null) */
 	MemberGradeHistory findLastMonthly(String memberId);

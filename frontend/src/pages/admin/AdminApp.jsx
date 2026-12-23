@@ -7,6 +7,8 @@ import AdminLogin from './AdminLogin.jsx'
 import AdminDashboard from './AdminDashboard.jsx'
 import AdminProducts from './AdminProducts.jsx'
 import AdminProduct from './AdminProduct.jsx'
+import AdminMembers from './AdminMembers.jsx'
+import AdminMember from './AdminMember.jsx'
 import AdminAccounts from './AdminAccounts.jsx'
 import AdminRoles from './AdminRoles.jsx'
 import AdminLogs from './AdminLogs.jsx'
@@ -19,6 +21,7 @@ export const useAdmin = () => useContext(AdminContext)
 const MENU = [
   ['/admin', '대시보드', null],
   ['/admin/products', '상품 검수', 'PRODUCT_INSPECT'],
+  ['/admin/members', '회원 관리', 'MEMBER_VIEW'],
   ['/admin/accounts', '운영자 계정', 'ADMIN_MANAGE'],
   ['/admin/roles', '역할 · 권한', 'ADMIN_MANAGE'],
   ['/admin/logs', '접속 기록', 'ADMIN_MANAGE'],
@@ -56,6 +59,8 @@ export default function AdminApp() {
           <Route index element={<AdminDashboard />} />
           <Route path="products" element={allow('PRODUCT_INSPECT', <AdminProducts />)} />
           <Route path="products/:code" element={allow('PRODUCT_INSPECT', <AdminProduct />)} />
+          <Route path="members" element={allow('MEMBER_VIEW', <AdminMembers />)} />
+          <Route path="members/:id" element={allow('MEMBER_VIEW', <AdminMember />)} />
           <Route path="accounts" element={allow('ADMIN_MANAGE', <AdminAccounts />)} />
           <Route path="roles" element={allow('ADMIN_MANAGE', <AdminRoles />)} />
           <Route path="logs" element={allow('ADMIN_MANAGE', <AdminLogs />)} />

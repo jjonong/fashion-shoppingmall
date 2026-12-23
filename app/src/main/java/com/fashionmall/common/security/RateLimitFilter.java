@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.fashionmall.admin.web.AdminSession;
 import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.member.web.LoginMember;
 
@@ -30,7 +31,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
 	/** 무엇별로 세는지 (로그인하지 않았으면 IP) */
 	private enum Who {
-		IP, MEMBER, PARTNER
+		IP, MEMBER, PARTNER, ADMIN
 	}
 
 	private record Route(String method, String pattern, String policy, Who who) {
@@ -78,6 +79,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/my/reviews", "review-upload", true),
 			new Route("POST", "/api/my/reviews/*/*", "review-upload", true),
 			new Route("POST", "/api/partner/images", "partner-upload", Who.PARTNER),
+			new Route("POST", "/api/admin/members/*/unmask", "admin-unmask", Who.ADMIN),
 			// 로그인한 세션에서 지금 비밀번호를 대입해 보는 것
 			new Route("POST", "/api/my/info/password", "password", true),
 			new Route("POST", "/api/my/info/withdraw", "password", true));
@@ -120,6 +122,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			}
 			if (who == Who.PARTNER && session.getAttribute(PartnerUser.SESSION_KEY) instanceof PartnerUser p) {
 				return "b:" + p.brandUserId();
+			}
+			if (who == Who.ADMIN && session.getAttribute(AdminSession.ID_KEY) instanceof String id) {
+				return "a:" + id;
 			}
 		}
 		return "ip:" + request.getRemoteAddr();

@@ -29,4 +29,11 @@ public interface MemberStatusMapper {
 
 	void insertHistory(@Param("memberId") String memberId, @Param("prevStatus") String prevStatus, @Param("status") String status,
 			@Param("actorType") String actorType, @Param("reason") String reason, @Param("actor") String actor);
+
+	/** @param until 정지 종료일시, null이면 기한 없음 */
+	void suspend(@Param("memberId") String memberId, @Param("until") LocalDateTime until, @Param("actor") String actor);
+
+	void insertSuspendHistory(@Param("memberId") String memberId, @Param("prevStatus") String prevStatus, @Param("until") LocalDateTime until,
+			@Param("reason") String reason, @Param("actor") String actor);
+
 }
