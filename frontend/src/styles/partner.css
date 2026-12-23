@@ -159,3 +159,26 @@
   .pc-panel .tl div{grid-template-columns:84px 1fr}
   .pc-panel .tl small{grid-column:2}
 }
+
+/* 리뷰 관리 */
+.pr-list .rv:last-child{border-bottom:0}
+.pr-list .rv-h .lnk{color:inherit}
+.pr-list .rv-ph .im{background:#ddd}
+.pr-tx{white-space:pre-line;overflow-wrap:anywhere}
+.pr-list .p-acts{margin-top:10px}
+.pr-list .btn:disabled{opacity:.4;cursor:default}
+
+/* 정산 */
+.ps-tabs{overflow-x:auto}
+.ps-tabs .at{background:none;border:0;font:inherit;font-weight:700;white-space:nowrap;cursor:pointer}
+.ps-tabs .at small{font-weight:400;margin-left:4px}
+/* 시안의 .kpis.st는 상태 표시 .st와 이름이 겹쳐 따로 */
+.ps-kpis{grid-template-columns:repeat(7,1fr)}
+.ps-kpis b{font-size:18px;white-space:nowrap}
+.ps-kpis .kpi.tot{margin-top:0;text-align:left}
+.tb td.ps-l{text-align:left}
+.tb td:first-child{white-space:nowrap}
+.ps-tb td{white-space:nowrap}
+@media (max-width:1280px){.ps-kpis{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:1024px){.ps-kpis{grid-template-columns:repeat(2,1fr)}.ps-kpis .tot{grid-column:1/-1}}
+@media (max-width:768px){.pt-app .tb.kv th{width:100px}.pt-app .tb.kv td{white-space:normal}.pr-list .ta{font-size:16px}}

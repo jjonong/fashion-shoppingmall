@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.brand.mapper.PartnerReviewMapper">
+
+  <sql id="base">
+      FROM product_review r
+      JOIN product p ON p.product_code = r.product_code
+      LEFT JOIN product_review_reply y ON y.order_no = r.order_no AND y.item_no = r.item_no
+     WHERE r.status = 'ACTIVE' AND p.brand_id IN <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+  </sql>
+
+  <sql id="filter">
+    <if test='reply == "N"'>AND y.order_no IS NULL</if>
+    <if test='reply == "Y"'>AND y.order_no IS NOT NULL</if>
+    <if test="rating != null">AND r.rating = #{rating}</if>
+    <if test="q != null">AND (r.product_code LIKE CONCAT(#{q}, '%') OR p.product_name LIKE CONCAT('%', #{q}, '%'))</if>
+  </sql>
+
+  <select id="summary" resultType="com.fashionmall.brand.dto.PartnerReviewView$Summary">
+    SELECT COUNT(*) AS count, COALESCE(SUM(y.order_no IS NULL), 0) AS unanswered, COALESCE(ROUND(AVG(r.rating), 1), 0) AS rating_avg
+    <include refid="base"/>
+  </select>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*) <include refid="base"/> <include refid="filter"/>
+  </select>
+
+  <select id="find" resultType="com.fashionmall.brand.dto.PartnerReviewView$Row">
+    SELECT x.order_no, x.item_no, ob.brand_name_en, x.product_code, x.product_name, i.brand_color_name, i.size_label, x.member_id, x.rating,
+           x.content, x.size_fit_type, x.width_fit_type, x.height_cm, x.weight_kg, x.top_size, x.is_body_public, x.helpful_count,
+           x.created_at, x.reply_content, x.reply_by, x.reply_at, x.reply_updated_at
+      FROM (SELECT r.*, p.product_name, y.reply_content, y.updated_by AS reply_by, y.created_at AS reply_at, y.updated_at AS reply_updated_at
+            <include refid="base"/> <include refid="filter"/>
+             ORDER BY r.created_at DESC, r.order_no DESC, r.item_no
+             LIMIT #{limit} OFFSET #{offset}) x
+      JOIN order_item i ON i.order_no = x.order_no AND i.item_no = x.item_no
+      JOIN order_brand ob ON ob.order_no = i.order_no AND ob.brand_id = i.brand_id
+     ORDER BY x.created_at DESC, x.order_no DESC, x.item_no
+  </select>
+
+  <select id="findImages" resultType="com.fashionmall.brand.dto.PartnerReviewView$ImageRow">
+    SELECT order_no, item_no, image_url FROM product_review_image
+     WHERE (order_no, item_no) IN <foreach collection="rows" item="r" open="(" separator="," close=")">(#{r.orderNo}, #{r.itemNo})</foreach>
+     ORDER BY order_no, item_no, sort_order, image_no
+  </select>
+
+  <select id="lockActiveBrand" resultType="string">
+    SELECT p.brand_id FROM product_review r
+      JOIN product p ON p.product_code = r.product_code
+     WHERE r.order_no = #{orderNo} AND r.item_no = #{itemNo} AND r.status = 'ACTIVE'
+       FOR UPDATE OF r
+  </select>
+
+  <update id="updateReply">
+    UPDATE product_review_reply SET reply_content = #{content}, updated_by = #{actor} WHERE order_no = #{orderNo} AND item_no = #{itemNo}
+  </update>
+
+  <insert id="insertReply">
+    INSERT INTO product_review_reply (order_no, item_no, reply_content, created_by, updated_by)
+    VALUES (#{orderNo}, #{itemNo}, #{content}, #{actor}, #{actor})
+  </insert>
+
+  <delete id="deleteReply">
+    DELETE FROM product_review_reply WHERE order_no = #{orderNo} AND item_no = #{itemNo}
+  </delete>
+
+</mapper>

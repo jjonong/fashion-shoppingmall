@@ -33,8 +33,8 @@ import com.fashionmall.member.mapper.MemberMapper;
 @Service
 public class ReviewService {
 
-	private static final Map<String, String> SIZE_FIT = Map.of("SMALL", "작아요", "TRUE_TO_SIZE", "정사이즈", "LARGE", "커요");
-	private static final Map<String, String> WIDTH_FIT = Map.of("NARROW", "발볼 좁아요", "NORMAL", "발볼 보통이에요", "WIDE", "발볼 넓어요");
+	public static final Map<String, String> SIZE_FIT = Map.of("SMALL", "작아요", "TRUE_TO_SIZE", "정사이즈", "LARGE", "커요");
+	public static final Map<String, String> WIDTH_FIT = Map.of("NARROW", "발볼 좁아요", "NORMAL", "발볼 보통이에요", "WIDE", "발볼 넓어요");
 
 	private final ReviewMapper reviewMapper;
 	private final MemberMapper memberMapper;
@@ -81,7 +81,7 @@ public class ReviewService {
 			var r = v.getReview();
 			String key = key(r.getOrderNo(), r.getItemNo());
 			String id = r.getMemberId();
-			v.setWriter(id.substring(0, Math.min(3, id.length())) + "***");
+			v.setWriter(maskWriter(id));
 			v.setReviewKey(reviewKey(key));
 			v.setMine(id.equals(memberId));
 			v.setHelpfulByMe(helpful.contains(key));
@@ -143,6 +143,11 @@ public class ReviewService {
 
 	private String reviewKey(String key) {
 		return crypto.hmac("review:" + key).substring(0, 20);
+	}
+
+	/** 작성자 표시: 아이디 앞 3자 + *** */
+	public static String maskWriter(String memberId) {
+		return memberId.substring(0, Math.min(3, memberId.length())) + "***";
 	}
 
 	private static String key(String orderNo, Integer itemNo) {

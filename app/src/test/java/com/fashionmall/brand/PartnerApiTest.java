@@ -126,4 +126,24 @@ class PartnerApiTest {
 		mvc.perform(post(base + "/pickup").session(s)).andExpect(status().isOk()).andExpect(jsonPath("$.zipcode").value("13529"));
 		mvc.perform(post(base + "/approve").session(login("an_admin"))).andExpect(status().isNotFound());
 	}
+
+	@Test
+	void 리뷰_답글과_정산() throws Exception {
+		mvc.perform(get("/api/partner/reviews")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/partner/settlements")).andExpect(status().isUnauthorized());
+		MockHttpSession s = login("an_admin");
+		String body = mvc.perform(get("/api/partner/reviews").session(s).param("reply", "N").param("rating", "x")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.reviews[0].memberId").doesNotExist()).andReturn().getResponse().getContentAsString();
+		JsonNode r = JsonMapper.builder().build().readTree(body).get("reviews").get(0);
+		String url = "/api/partner/reviews/" + r.get("orderNo").asString() + "/" + r.get("itemNo").asInt() + "/reply";
+		mvc.perform(post(url).session(s).contentType(MediaType.APPLICATION_JSON).content(json("content", "감사합니다."))).andExpect(status().isOk());
+		mvc.perform(post(url).session(login("hb_admin")).contentType(MediaType.APPLICATION_JSON).content(json("content", "x")))
+				.andExpect(status().isNotFound());
+		mvc.perform(post(url + "/delete").session(s)).andExpect(status().isOk());
+
+		mvc.perform(get("/api/partner/settlements").session(s).param("ym", "202610")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.sheet.settleAmount").value(504600)).andExpect(jsonPath("$.sheet.lines.length()").value(4));
+		mvc.perform(post("/api/partner/settlements/202610/confirm").session(s)).andExpect(status().isBadRequest());
+		mvc.perform(get("/api/partner/settlements").session(login("ss_admin"))).andExpect(status().isForbidden());
+	}
 }
