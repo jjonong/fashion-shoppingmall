@@ -67,12 +67,6 @@ public class PartnerDeskApiController {
 		return settlements.confirm(user, ym);
 	}
 
-	/** 연습용: 운영자의 정산금 이체 대신 */
-	@PostMapping("/settlements/{ym}/demo-pay")
-	public PartnerClaimView.Done pay(@RequestAttribute(USER) PartnerUser user, @PathVariable String ym) {
-		return settlements.demoPay(user, ym);
-	}
-
 	@ExceptionHandler(PartnerException.class)
 	public ResponseEntity<ApiError> failed(PartnerException e) {
 		HttpStatus status = e instanceof PartnerException.NotFound ? HttpStatus.NOT_FOUND

@@ -9,7 +9,7 @@ const minus = (n) => (n > 0 ? '−' + won(n) : won(Math.abs(n)))
 
 /** 정산 (시안 partner-settlement.html): 달마다 정산서 한 장, 대표 관리자가 확정. 위쪽 브랜드 고르기는 상세 줄만 거름 */
 export default function PartnerSettlement() {
-  const { brand, user, demo } = usePartner()
+  const { brand, user } = usePartner()
   const [params, setParams] = useSearchParams()
   const ym = params.get('ym') || ''
   const [data, setData] = useState(null)
@@ -63,7 +63,6 @@ export default function PartnerSettlement() {
                   {s.status === 'OPEN' && <p className="sub">지금까지 구매 확정된 금액입니다. 다음 달 1일에 집계해 정산서를 만듭니다.</p>}
                   {s.status === 'CALCULATED' && <div className="p-acts"><button type="button" className="btn sm blk" onClick={() => act('/confirm')}>정산 확정</button><small className="sub">금액을 확인한 뒤 눌러 주세요. 확정하면 되돌릴 수 없습니다.</small></div>}
                   {s.settleAmount < 0 && <p className="p-warn">환불이 판매보다 많아 지급하지 않고 다음 정산에서 뺍니다.</p>}
-                  {demo && s.status === 'CONFIRMED' && s.settleAmount > 0 && <div className="p-acts"><button type="button" className="btn sm" onClick={() => act('/demo-pay')}>지급 처리</button><small className="sub">연습용: 운영자의 정산금 이체 대신</small></div>}
                 </td></tr>
                 <tr><th>지급 예정일</th><td>{s.payDueDate}</td></tr>
                 {s.payoutAccount && <tr><th>지급 계좌</th><td>{s.payoutAccount}</td></tr>}

@@ -38,3 +38,8 @@
 .ad-sum{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:1280px){.ad-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:768px){.ad-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-find{width:100%}.ad-find .in{width:auto;flex:1;min-width:0}}
+/* 입점사 · 정산 */
+.ad-amt{display:flex;gap:8px;align-items:stretch;margin-top:6px}
+.ad-amt .p-brand{width:auto;height:auto;margin:0}
+.ad-amt .in{flex:1;min-width:0;margin:0}
+.ad-mid{justify-content:center;margin-top:0}
