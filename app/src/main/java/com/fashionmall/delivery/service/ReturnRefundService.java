@@ -17,6 +17,7 @@ import com.fashionmall.benefit.mapper.CouponMapper;
 import com.fashionmall.benefit.service.PointService;
 import com.fashionmall.brand.domain.BrandShippingPolicy;
 import com.fashionmall.brand.mapper.BrandMapper;
+import com.fashionmall.delivery.domain.DeliveryClaim;
 import com.fashionmall.member.domain.MemberRefundAccount;
 import com.fashionmall.member.service.RefundAccountService;
 import com.fashionmall.order.domain.OrderBrand;
@@ -202,15 +203,21 @@ public class ReturnRefundService {
 	}
 
 	/** 환불해야 하는데 계좌가 필요하고 없으면 그 문장 (아니면 null) */
-	public String accountProblem(Orders o, LocalDateTime now) {
+	public String accountProblem(Orders o, DeliveryClaim claim, LocalDateTime now) {
 		if (RefundAccountService.accountReason(paymentMapper.findCompletedPay(o.getOrderNo()), now) == null) {
 			return null;
 		}
-		if (o.getMemberId() == null) {
-			return "계좌로 환불해야 하는 비회원 주문입니다. 비회원 환불 계좌는 저장해 두지 않아 고객센터에서 처리해야 합니다.";
+		if (account(o, claim) != null) {
+			return null;
 		}
-		return accounts.find(o.getMemberId()) != null ? null
+		return o.getMemberId() == null ? "계좌로 환불해야 하는 결제인데 고객의 환불 계좌가 없습니다. 고객이 비회원 주문의 취소·반품·교환 내역에서 계좌를 입력한 뒤 처리해 주세요."
 				: "계좌로 환불해야 하는 결제인데 고객의 환불 계좌가 없습니다. 고객이 회원 정보에서 환불 계좌를 등록한 뒤 처리해 주세요.";
+	}
+
+	/** 환불 받을 계좌: 회원은 회원 환불 계좌, 비회원은 이 신청에 적어 둔 계좌 (없으면 null) */
+	private MemberRefundAccount account(Orders o, DeliveryClaim c) {
+		return o.getMemberId() != null ? accounts.find(o.getMemberId())
+				: RefundAccountService.of(c.getBankCode(), c.getAccountNoEnc(), c.getAccountHolder(), c.getHolderVerifiedAt());
 	}
 
 	/**
@@ -220,14 +227,13 @@ public class ReturnRefundService {
 	 * @return 취소 행의 결제 번호
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
-	public int refund(Orders o, int claimNo, Calc c, String reason, String actor, LocalDateTime now) {
+	public int refund(Orders o, DeliveryClaim claim, Calc c, String reason, String actor, LocalDateTime now) {
 		String orderNo = o.getOrderNo();
-		String problem = accountProblem(o, now);
+		String problem = accountProblem(o, claim, now);
 		if (problem != null) {
 			throw new OrderException(problem);
 		}
-		MemberRefundAccount account = o.getMemberId() == null ? null : accounts.find(o.getMemberId());
-		int cancelNo = paymentService.refundReturn(o, claimNo, c.refund(), reason, account, actor);
+		int cancelNo = paymentService.refundReturn(o, claim.getClaimNo(), c.refund(), reason, account(o, claim), actor);
 
 		Map<Integer, Long> weights = new LinkedHashMap<>();
 		c.lines.forEach(l -> weights.put(l.item.getItemNo(), Math.max(l.base(), 1)));

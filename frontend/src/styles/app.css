@@ -469,3 +469,6 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .order .adr-tb { table-layout: fixed; }
 .gst-tb td > .in { display: block; }
 .order .gst-row .in { margin: 0; }
+.cl-gacc { margin-top: 8px; }
+.cl-gacc .in { margin: 0; }
+.cl-gacc .gst-row { grid-column: 1 / -1; }

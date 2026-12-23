@@ -6,6 +6,7 @@ import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
+import com.fashionmall.member.domain.MemberRefundAccount;
 import com.fashionmall.order.domain.OrderCancelRequest;
 import com.fashionmall.order.dto.CancelRows;
 
@@ -78,4 +79,8 @@ public interface CancelMapper {
 	/** 주문 쿠폰 사용: 할인을 회수한 결제 취소 행(없으면 null)·회원 쿠폰을 돌려준 시각(기한이 지나 못 돌려주면 null) */
 	void markCouponRecovered(@Param("orderNo") String orderNo, @Param("useNo") int useNo, @Param("cancelPaymentNo") Integer cancelPaymentNo,
 			@Param("restoredAt") LocalDateTime restoredAt, @Param("actor") String actor);
+
+	/** 브랜드 확인을 기다리는 취소 신청의 비회원 환불 계좌 */
+	int updateRefundAccount(@Param("orderNo") String orderNo, @Param("requestNo") int requestNo, @Param("account") MemberRefundAccount account,
+			@Param("actor") String actor);
 }

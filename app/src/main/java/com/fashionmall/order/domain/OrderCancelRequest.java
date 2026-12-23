@@ -15,6 +15,10 @@ public class OrderCancelRequest {
 	private String status = "REQUESTED"; // 상태 (DB 기본값)
 	private String rejectReason; // 거부 사유
 	private LocalDateTime closedAt; // 종료일시
+	private String bankCode; // 은행 코드
+	private String accountNoEnc; // 환불 계좌번호(암호화)
+	private String accountHolder; // 환불 계좌 예금주
+	private LocalDateTime holderVerifiedAt; // 환불 계좌 예금주 확인일시
 	private String createdBy; // 등록자
 	private String updatedBy; // 수정자
 	private LocalDateTime createdAt; // 등록일시
@@ -98,6 +102,38 @@ public class OrderCancelRequest {
 
 	public void setClosedAt(LocalDateTime closedAt) {
 		this.closedAt = closedAt;
+	}
+
+	public String getBankCode() {
+		return bankCode;
+	}
+
+	public void setBankCode(String bankCode) {
+		this.bankCode = bankCode;
+	}
+
+	public String getAccountNoEnc() {
+		return accountNoEnc;
+	}
+
+	public void setAccountNoEnc(String accountNoEnc) {
+		this.accountNoEnc = accountNoEnc;
+	}
+
+	public String getAccountHolder() {
+		return accountHolder;
+	}
+
+	public void setAccountHolder(String accountHolder) {
+		this.accountHolder = accountHolder;
+	}
+
+	public LocalDateTime getHolderVerifiedAt() {
+		return holderVerifiedAt;
+	}
+
+	public void setHolderVerifiedAt(LocalDateTime holderVerifiedAt) {
+		this.holderVerifiedAt = holderVerifiedAt;
 	}
 
 	public String getCreatedBy() {

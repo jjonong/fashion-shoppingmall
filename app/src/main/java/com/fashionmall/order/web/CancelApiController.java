@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.fashionmall.common.web.ApiError;
 import com.fashionmall.common.web.PageData;
+import com.fashionmall.delivery.dto.ClaimRequest;
 import com.fashionmall.member.web.LoginMember;
 import com.fashionmall.order.dto.CancelOrderRequest;
 import com.fashionmall.order.service.OrderCancelRequestService;
@@ -76,6 +77,23 @@ public class CancelApiController {
 			return OrderAccess.needLogin();
 		}
 		return run(() -> cancelService.request(owner, body));
+	}
+
+	public record AccountBody(ClaimRequest.Account refundAccount) {
+	}
+
+	/** 비회원: 진행 중인 신청의 환불 계좌 넣기·바꾸기 */
+	@PostMapping("/api/my/cancels/{orderNo}/{requestNo}/refund-account")
+	public ResponseEntity<?> refundAccount(@PathVariable String orderNo, @PathVariable int requestNo, @RequestBody AccountBody body,
+			HttpSession session, @SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		String owner = OrderAccess.owner(session, login, orderNo);
+		if (owner == null) {
+			return OrderAccess.needLogin();
+		}
+		return run(() -> {
+			cancelService.changeGuestAccount(owner, orderNo, requestNo, body.refundAccount());
+			return Map.of("ok", true);
+		});
 	}
 
 	/** 브랜드 승인 전 취소 신청 철회 */

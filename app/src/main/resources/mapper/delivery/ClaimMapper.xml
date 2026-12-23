@@ -70,9 +70,9 @@
 
   <insert id="insertClaim">
     INSERT INTO delivery_claim (order_no, claim_no, brand_id, claim_type, claim_reason_type, claim_reason, fault_type,
-           claim_shipping_fee, fee_pay_method, status, created_by, updated_by, created_at, updated_at)
+           claim_shipping_fee, fee_pay_method, status, bank_code, account_no_enc, account_holder, holder_verified_at, created_by, updated_by, created_at, updated_at)
     VALUES (#{orderNo}, #{claimNo}, #{brandId}, #{claimType}, #{claimReasonType}, #{claimReason}, #{faultType},
-           #{claimShippingFee}, #{feePayMethod}, #{status}, #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
+           #{claimShippingFee}, #{feePayMethod}, #{status}, #{bankCode}, #{accountNoEnc}, #{accountHolder}, #{holderVerifiedAt}, #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
   </insert>
 
   <insert id="insertPickup">
@@ -112,8 +112,17 @@
     SELECT * FROM delivery_claim_item WHERE order_no = #{orderNo} AND claim_no = #{claimNo} ORDER BY item_no
   </select>
 
+  <!-- 신청이 끝나면 비회원 환불 계좌를 비움 (보낸 계좌는 결제 취소 행에) -->
+  <sql id="clearAccount">bank_code = NULL, account_no_enc = NULL, account_holder = NULL, holder_verified_at = NULL</sql>
+
+  <update id="updateRefundAccount">
+    UPDATE delivery_claim SET bank_code = #{account.bankCode}, account_no_enc = #{account.accountNoEnc}, account_holder = #{account.accountHolder},
+           holder_verified_at = #{account.holderVerifiedAt}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND claim_no = #{claimNo} AND claim_type = 'RETURN' AND closed_at IS NULL
+  </update>
+
   <update id="close">
-    UPDATE delivery_claim SET status = #{status}, closed_at = #{now}, updated_by = #{actor}
+    UPDATE delivery_claim SET status = #{status}, closed_at = #{now}, <include refid="clearAccount"/>, updated_by = #{actor}
      WHERE order_no = #{orderNo} AND claim_no = #{claimNo} AND status = 'REQUESTED'
   </update>
 
@@ -204,7 +213,7 @@
     UPDATE delivery_claim SET status = #{to}, updated_by = #{actor}
     <if test="to == 'COLLECTING'">, approved_at = #{now}</if>
     <if test="to == 'COLLECTED'">, collected_at = #{now}</if>
-    <if test="to == 'COMPLETED' or to == 'REJECTED'">, closed_at = #{now}</if>
+    <if test="to == 'COMPLETED' or to == 'REJECTED'">, closed_at = #{now}, <include refid="clearAccount"/></if>
     <if test="to == 'REJECTED'">, reject_reason = #{rejectReason}</if>
      WHERE order_no = #{orderNo} AND claim_no = #{claimNo} AND status = #{from}
   </update>
@@ -285,7 +294,8 @@
                         AND p.tx_type = 'CANCEL' AND p.status = 'COMPLETED'), 0) AS refund_amount,
            COALESCE((SELECT SUM(ci.point_refund_amount) FROM payment p
                        JOIN payment_cancel_item ci ON ci.order_no = p.order_no AND ci.payment_no = p.payment_no
-                      WHERE p.order_no = r.order_no AND p.cancel_request_no = r.cancel_request_no AND p.status = 'COMPLETED'), 0) AS point_refund
+                      WHERE p.order_no = r.order_no AND p.cancel_request_no = r.cancel_request_no AND p.status = 'COMPLETED'), 0) AS point_refund,
+           r.bank_code, r.account_no_enc, r.account_holder, r.holder_verified_at
       FROM order_cancel_request r
       JOIN orders o ON o.order_no = r.order_no
       JOIN order_brand ob ON ob.order_no = r.order_no AND ob.brand_id = r.brand_id

@@ -36,6 +36,10 @@ public interface ClaimMapper {
 	/** 회원 환불 계좌 저장 (있으면 바꿈) */
 	void saveRefundAccount(MemberRefundAccount account);
 
+	/** 진행 중인 반품 신청의 비회원 환불 계좌 */
+	int updateRefundAccount(@Param("orderNo") String orderNo, @Param("claimNo") int claimNo, @Param("account") MemberRefundAccount account,
+			@Param("actor") String actor);
+
 	List<DeliveryCarrier> findCarriers();
 
 	int nextClaimNo(String orderNo);

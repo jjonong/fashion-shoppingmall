@@ -352,7 +352,7 @@ public class PartnerClaimService {
 		return wrap(() -> {
 			ReturnRefundService.Calc r = refunds.calc(o, c.getBrandId(), k.accepted(), "SELLER".equals(k.faultType), returnFeeFor(c, k));
 			return new PartnerClaimView.Refund(r.productAmount(), r.discountAmount(), r.pointRefund(), r.returnFee(), r.shippingDeduct(),
-					r.couponDeduct(), r.shippingRefund(), r.refund(), refunds.accountProblem(o, now()));
+					r.couponDeduct(), r.shippingRefund(), r.refund(), refunds.accountProblem(o, c, now()));
 		});
 	}
 
@@ -404,7 +404,7 @@ public class PartnerClaimService {
 			ReturnRefundService.Calc r = wrap(() -> {
 				ReturnRefundService.Calc x = refunds.calc(k.order, c.getBrandId(), ck.accepted(), "SELLER".equals(ck.faultType),
 						returnFeeFor(c, new Checked(ck.qty, ck.faultType, false, ck.partial)));
-				refunds.refund(k.order, claimNo, x, c.getClaimReason() != null ? c.getClaimReason() : ClaimService.REASONS.get(c.getClaimReasonType()),
+				refunds.refund(k.order, c, x, c.getClaimReason() != null ? c.getClaimReason() : ClaimService.REASONS.get(c.getClaimReasonType()),
 						actor, now);
 				return x;
 			});

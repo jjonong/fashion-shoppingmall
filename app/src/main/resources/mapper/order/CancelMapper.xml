@@ -52,9 +52,9 @@
 
   <insert id="insertRequest">
     INSERT INTO order_cancel_request (order_no, cancel_request_no, brand_id, requester_type, cancel_reason_type, cancel_reason,
-           is_approval_required, status, closed_at, created_by, updated_by, created_at, updated_at)
+           is_approval_required, status, closed_at, bank_code, account_no_enc, account_holder, holder_verified_at, created_by, updated_by, created_at, updated_at)
     VALUES (#{orderNo}, #{cancelRequestNo}, #{brandId}, #{requesterType}, #{cancelReasonType}, #{cancelReason},
-           #{isApprovalRequired}, #{status}, #{closedAt}, #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
+           #{isApprovalRequired}, #{status}, #{closedAt}, #{bankCode}, #{accountNoEnc}, #{accountHolder}, #{holderVerifiedAt}, #{createdBy}, #{updatedBy}, #{createdAt}, #{createdAt})
   </insert>
 
   <insert id="insertRequestItem">
@@ -74,8 +74,11 @@
     SELECT * FROM order_cancel_request WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} FOR UPDATE
   </select>
 
+  <!-- 신청이 끝나면 비회원 환불 계좌를 비움 (보낸 계좌는 결제 취소 행에) -->
+  <sql id="clearAccount">bank_code = NULL, account_no_enc = NULL, account_holder = NULL, holder_verified_at = NULL</sql>
+
   <update id="closeRequest">
-    UPDATE order_cancel_request SET status = #{status}, closed_at = #{now}, updated_by = #{actor}
+    UPDATE order_cancel_request SET status = #{status}, closed_at = #{now}, <include refid="clearAccount"/>, updated_by = #{actor}
      WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} AND status = 'REQUESTED'
   </update>
 
@@ -84,7 +87,13 @@
   </select>
 
   <update id="rejectRequest">
-    UPDATE order_cancel_request SET status = 'REJECTED', reject_reason = #{reason}, closed_at = #{now}, updated_by = #{actor}
+    UPDATE order_cancel_request SET status = 'REJECTED', reject_reason = #{reason}, closed_at = #{now}, <include refid="clearAccount"/>, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} AND status = 'REQUESTED'
+  </update>
+
+  <update id="updateRefundAccount">
+    UPDATE order_cancel_request SET bank_code = #{account.bankCode}, account_no_enc = #{account.accountNoEnc}, account_holder = #{account.accountHolder},
+           holder_verified_at = #{account.holderVerifiedAt}, updated_by = #{actor}
      WHERE order_no = #{orderNo} AND cancel_request_no = #{requestNo} AND status = 'REQUESTED'
   </update>
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import GuestAccount from '../components/GuestAccount.jsx'
 import GuestLayout from '../components/GuestLayout.jsx'
 import MyLayout from '../components/MyLayout.jsx'
 import { orderPaths } from '../orderPaths.js'
@@ -53,8 +54,10 @@ export default function MyClaims({ guest = false }) {
       const text = await fn()
       if (text) setMsg({ ok: true, text })
       await load()
+      return true
     } catch (e) {
       setMsg({ ok: false, text: e.message })
+      return false
     } finally {
       setBusy(false)
     }
@@ -74,6 +77,10 @@ export default function MyClaims({ guest = false }) {
     if (!window.confirm('취소 신청을 철회할까요? 상품은 그대로 배송됩니다.')) return null
     await api(`/my/cancels/${r.orderNo}/${r.cancelRequestNo}/withdraw`, { method: 'POST', body: {} })
     return '취소 신청을 철회했습니다.'
+  })
+  const saveAccount = (path) => (refundAccount) => act(async () => {
+    await api(path + '/refund-account', { method: 'POST', body: { refundAccount } })
+    return '환불 계좌를 저장했습니다.'
   })
   const saveInvoice = (c) => act(async () => {
     await api(`/my/claims/${c.orderNo}/${c.claimNo}/invoice`, { method: 'POST', body: inv })
@@ -117,6 +124,7 @@ export default function MyClaims({ guest = false }) {
               <tr><th>사유</th><td>{c.reasonText} <small className="sub">({c.faultText})</small></td></tr>
               {c.feeText && <tr><th>배송비</th><td>{c.feeText}</td></tr>}
               <tr><th>회수</th><td>{c.pickupText}{c.invoiceNo && <> · {c.carrierName} {c.invoiceNo}</>}</td></tr>
+              {c.accountReason && <GuestAccount row={c} banks={v.banks} busy={busy} onSave={saveAccount(`/my/claims/${c.orderNo}/${c.claimNo}`)} />}
               {c.rejectReason && <tr><th>거부 사유</th><td className="cl-warn">{c.rejectReason}</td></tr>}
             </tbody></table>
             {invoiceFor === key && (
@@ -173,6 +181,7 @@ export default function MyClaims({ guest = false }) {
             {(r.refundAmount > 0 || r.pointRefund > 0) && (
               <tr><th>환불</th><td><b>{won(r.refundAmount)}원</b>{r.pointRefund > 0 && <> · 포인트 {won(r.pointRefund)}P 환원</>}</td></tr>
             )}
+            {r.accountReason && <GuestAccount row={r} banks={v.banks} busy={busy} onSave={saveAccount(`/my/cancels/${r.orderNo}/${r.cancelRequestNo}`)} />}
             {r.rejectReason && <tr><th>거부 사유</th><td className="cl-warn">{r.rejectReason}</td></tr>}
           </tbody></table>
           {r.canWithdraw && (

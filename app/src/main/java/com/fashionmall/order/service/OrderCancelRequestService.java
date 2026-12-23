@@ -201,12 +201,10 @@ public class OrderCancelRequestService {
 		String reason = reason(req, reasonType);
 		List<Step> steps = plan(new State(o), picks(req), reasonType);
 
-		for (Step st : steps) {
-			requireGuestRefundable(memberId, o.getOrderNo(), st.calc().needsApproval(), now());
-		}
-		// 계좌 환불이면 환불 계좌가 있어야 시작 (입력한 계좌는 첫 바로 취소 브랜드에서 저장)
-		boolean anyNow = steps.stream().anyMatch(st -> !st.calc().needsApproval());
-		if (anyNow && RefundAccountService.accountReason(paymentMapper.findCompletedPay(o.getOrderNo()), now()) != null
+		// 계좌 환불이면 환불 계좌가 있어야 시작 (회원이 입력한 계좌는 첫 바로 취소 브랜드에서 저장, 비회원은 브랜드 확인을 기다리는 신청에도 필요)
+		boolean guest = OrderOwner.isGuest(memberId);
+		boolean needNow = guest || steps.stream().anyMatch(st -> !st.calc().needsApproval());
+		if (needNow && RefundAccountService.accountReason(paymentMapper.findCompletedPay(o.getOrderNo()), now()) != null
 				&& req.refundAccount() == null && accounts.find(memberId) == null) {
 			throw new OrderException("계좌로 환불해야 하는 결제입니다. 환불 계좌를 입력해 주세요.");
 		}
@@ -217,8 +215,8 @@ public class OrderCancelRequestService {
 		for (Step st : steps) {
 			try {
 				parts.add(self.requestBrand(memberId, o.getOrderNo(), st.brandId(), st.picks(), reasonType, reason,
-						st.calc().needsApproval() ? null : account));
-				if (!st.calc().needsApproval() && !OrderOwner.isGuest(memberId)) { // 비회원 계좌는 저장하지 않으므로 브랜드마다 넘김
+						st.calc().needsApproval() && !guest ? null : account));
+				if (!st.calc().needsApproval() && !guest) { // 비회원 계좌는 신청·취소마다 따로 적으므로 브랜드마다 넘김
 					account = null;
 				}
 			} catch (OrderException e) {
@@ -243,11 +241,11 @@ public class OrderCancelRequestService {
 		requirePaid(o);
 		Calc c = calc(new State(o), brandId, picks, reasonType);
 		LocalDateTime now = now();
-		requireGuestRefundable(memberId, orderNo, c.needsApproval, now);
 
-		// 계좌 환불이면 환불 계좌 (입력하면 저장)
+		// 계좌 환불이면 환불 계좌 (입력하면 저장, 비회원은 브랜드 확인을 기다리는 동안 신청에 적어 둠)
+		boolean guest = OrderOwner.isGuest(memberId);
 		MemberRefundAccount account = null;
-		if (!c.needsApproval && RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) != null) {
+		if ((guest || !c.needsApproval) && RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) != null) {
 			account = accountInput != null ? accounts.save(memberId, accountInput.bankCode(), accountInput.accountNo(), accountInput.holder(), now)
 					: accounts.find(memberId);
 			if (account == null) {
@@ -267,6 +265,12 @@ public class OrderCancelRequestService {
 		r.setIsApprovalRequired(c.needsApproval ? "Y" : "N");
 		r.setStatus(c.needsApproval ? "REQUESTED" : "COMPLETED");
 		r.setClosedAt(c.needsApproval ? null : now);
+		if (c.needsApproval && account != null) { // 비회원만
+			r.setBankCode(account.getBankCode());
+			r.setAccountNoEnc(account.getAccountNoEnc());
+			r.setAccountHolder(account.getAccountHolder());
+			r.setHolderVerifiedAt(account.getHolderVerifiedAt());
+		}
 		r.setCreatedAt(now);
 		r.setCreatedBy(memberId);
 		r.setUpdatedBy(memberId);
@@ -282,12 +286,25 @@ public class OrderCancelRequestService {
 		return new CancelView.Part(brandId, c.brandNameEn, no, !c.needsApproval, c.refund, c.pointRefund);
 	}
 
-	/** 브랜드 승인을 기다리는 동안 비회원의 환불 계좌를 둘 곳이 없어, 계좌로 환불해야 하는 비회원 결제는 바로 취소만 받음 */
-	private void requireGuestRefundable(String owner, String orderNo, boolean needsApproval, LocalDateTime now) {
-		if (needsApproval && OrderOwner.isGuest(owner)
-				&& RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) != null) {
-			throw new OrderException("계좌로 환불해야 하는 비회원 주문이라 상품 준비중인 상품은 화면에서 취소할 수 없습니다. 고객센터로 문의해 주세요.");
+	/** 브랜드 확인을 기다리는 비회원 취소 신청의 환불 계좌를 넣거나 바꿈 (신청한 뒤 달이 바뀌어 계좌 환불이 된 휴대폰 결제 포함) */
+	@Transactional
+	public void changeGuestAccount(String owner, String orderNo, int requestNo, ClaimRequest.Account in) {
+		ownOrder(owner, orderNo, true);
+		OrderCancelRequest r = cancelMapper.lockRequest(orderNo, requestNo);
+		if (r == null) {
+			throw new OrderNotFoundException();
 		}
+		LocalDateTime now = now();
+		if (!OrderOwner.isGuest(owner)) {
+			throw new OrderException("회원 주문은 회원 정보에 등록한 환불 계좌로 환불합니다.");
+		}
+		if (!"REQUESTED".equals(r.getStatus()) || RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) == null) {
+			throw new OrderException("환불 계좌가 필요한 신청이 아닙니다.");
+		}
+		if (in == null) {
+			throw new OrderException("환불 계좌를 입력해 주세요.");
+		}
+		cancelMapper.updateRefundAccount(orderNo, requestNo, accounts.save(owner, in.bankCode(), in.accountNo(), in.holder(), now), owner);
 	}
 
 	private static String reason(CancelOrderRequest req, String reasonType) {
@@ -413,9 +430,11 @@ public class OrderCancelRequestService {
 		LocalDateTime now = now();
 		MemberRefundAccount account = null;
 		if (RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) != null) {
-			account = o.getMemberId() == null ? null : accounts.find(o.getMemberId());
+			account = o.getMemberId() != null ? accounts.find(o.getMemberId())
+					: RefundAccountService.of(r.getBankCode(), r.getAccountNoEnc(), r.getAccountHolder(), r.getHolderVerifiedAt());
 			if (account == null) {
-				throw new OrderException("계좌로 환불해야 하는 결제인데 고객의 환불 계좌가 없어 승인할 수 없습니다.");
+				throw new OrderException("계좌로 환불해야 하는 결제인데 고객의 환불 계좌가 없어 승인할 수 없습니다."
+						+ (o.getMemberId() == null ? " 고객이 비회원 주문의 취소·반품·교환 내역에서 계좌를 입력한 뒤 처리해 주세요." : ""));
 			}
 		}
 		cancelMapper.closeRequest(orderNo, requestNo, "COMPLETED", now, actor);

@@ -25,6 +25,7 @@ import com.fashionmall.delivery.dto.ClaimRequest;
 import com.fashionmall.delivery.dto.ClaimRows;
 import com.fashionmall.delivery.dto.ClaimView;
 import com.fashionmall.delivery.mapper.ClaimMapper;
+import com.fashionmall.member.domain.MemberRefundAccount;
 import com.fashionmall.member.service.RefundAccountService;
 import com.fashionmall.order.domain.OrderDelivery;
 import com.fashionmall.order.domain.OrderItem;
@@ -281,13 +282,13 @@ public class ClaimService {
 			PaymentService.claimFeeMethod(req.payMethod());
 		}
 
-		// 환불 계좌
+		// 환불 계좌 (비회원은 이 신청에 적어 두었다가 끝나면 비움)
+		MemberRefundAccount guestAccount = null;
 		if ("RETURN".equals(type) && accountReason(o.getOrderNo(), now) != null) {
-			if (OrderOwner.isGuest(memberId)) { // 검수가 끝날 때까지 비회원의 환불 계좌를 둘 곳이 없음
-				throw new OrderException("계좌로 환불해야 하는 비회원 주문이라 화면에서 반품을 신청할 수 없습니다. 고객센터로 문의해 주세요. 교환은 신청할 수 있습니다.");
-			}
 			if (req.refundAccount() != null) {
-				accounts.save(memberId, req.refundAccount().bankCode(), req.refundAccount().accountNo(), req.refundAccount().holder(), now);
+				MemberRefundAccount a = accounts.save(memberId, req.refundAccount().bankCode(), req.refundAccount().accountNo(),
+						req.refundAccount().holder(), now);
+				guestAccount = OrderOwner.isGuest(memberId) ? a : null;
 			} else if (accounts.find(memberId) == null) {
 				throw new OrderException("계좌로 환불해야 하는 결제입니다. 환불 계좌를 입력해 주세요.");
 			}
@@ -318,6 +319,12 @@ public class ClaimService {
 		c.setClaimShippingFee(fee);
 		c.setFeePayMethod(feePayMethod);
 		c.setStatus("REQUESTED");
+		if (guestAccount != null) {
+			c.setBankCode(guestAccount.getBankCode());
+			c.setAccountNoEnc(guestAccount.getAccountNoEnc());
+			c.setAccountHolder(guestAccount.getAccountHolder());
+			c.setHolderVerifiedAt(guestAccount.getHolderVerifiedAt());
+		}
 		c.setCreatedBy(memberId);
 		c.setUpdatedBy(memberId);
 		c.setCreatedAt(now);
@@ -467,6 +474,24 @@ public class ClaimService {
 		claimMapper.updateInvoice(orderNo, claimNo, inv[0], inv[1], memberId);
 	}
 
+	/** 비회원 반품 신청의 환불 계좌를 넣거나 바꿈 (끝나기 전까지. 교환이 반품으로 바뀌었거나, 달이 바뀌어 계좌 환불이 된 휴대폰 결제 포함) */
+	@Transactional
+	public void changeGuestAccount(String owner, String orderNo, int claimNo, ClaimRequest.Account in) {
+		ownOrder(owner, orderNo, true);
+		DeliveryClaim c = ownClaim(orderNo, claimNo);
+		LocalDateTime now = now();
+		if (!OrderOwner.isGuest(owner)) {
+			throw new OrderException("회원 주문은 회원 정보에 등록한 환불 계좌로 환불합니다.");
+		}
+		if (!"RETURN".equals(c.getClaimType()) || c.getClosedAt() != null || accountReason(orderNo, now) == null) {
+			throw new OrderException("환불 계좌가 필요한 신청이 아닙니다.");
+		}
+		if (in == null) {
+			throw new OrderException("환불 계좌를 입력해 주세요.");
+		}
+		claimMapper.updateRefundAccount(orderNo, claimNo, accounts.save(owner, in.bankCode(), in.accountNo(), in.holder(), now), owner);
+	}
+
 	// ---------------------------------------------------------------- 자동 철회 (배치)
 
 	/** 배송비 결제 없이 30분이 지난 교환 신청 */
@@ -498,6 +523,7 @@ public class ClaimService {
 	public ClaimView.Page list(String owner, String guestOrderNo) {
 		String memberId = OrderOwner.isGuest(owner) ? null : owner;
 		String orderNo = memberId == null ? guestOrderNo : null;
+		String guestAccountReason = orderNo == null ? null : accountReason(orderNo, now()); // 비회원은 신청에 계좌를 적어 둠
 		Map<String, String> carrierNames = new HashMap<>();
 		for (DeliveryCarrier dc : claimMapper.findCarriers()) {
 			carrierNames.put(dc.getCarrierCode(), dc.getCarrierName());
@@ -536,7 +562,9 @@ public class ClaimService {
 					c.getCarrierCode() == null ? null : carrierNames.getOrDefault(c.getCarrierCode(), c.getCarrierCode()), c.getInvoiceNo(),
 					c.getRejectReason(), c.getRefundAmount(), lines.getOrDefault(key, List.of()), steps.getOrDefault(key, List.of()),
 					requested, feeWaiting,
-					"SELF_SEND".equals(c.getPickupMethod()) && (requested || "COLLECTING".equals(c.getStatus()))));
+					"SELF_SEND".equals(c.getPickupMethod()) && (requested || "COLLECTING".equals(c.getStatus())),
+					ret && c.getClosedAt() == null ? guestAccountReason : null,
+					accounts.view(RefundAccountService.of(c.getBankCode(), c.getAccountNoEnc(), c.getAccountHolder(), c.getHolderVerifiedAt()))));
 		}
 
 		Map<String, List<ClaimView.Line>> cancelLines = new HashMap<>();
@@ -550,10 +578,12 @@ public class ClaimService {
 						"REQUESTED".equals(r.status()) ? "취소 신청(브랜드 확인 중)" : CANCEL_STATUS.getOrDefault(r.status(), r.status()),
 						r.createdAt(), r.brandNameEn(),
 						CANCEL_REASON.getOrDefault(r.cancelReasonType(), "") + (r.cancelReason() == null ? "" : " · " + r.cancelReason()),
-						r.rejectReason(), r.refundAmount(), r.pointRefund(), "REQUESTED".equals(r.status()), cancelLines.getOrDefault(r.orderNo() + "-" + r.cancelRequestNo(), List.of())))
+						r.rejectReason(), r.refundAmount(), r.pointRefund(), "REQUESTED".equals(r.status()), cancelLines.getOrDefault(r.orderNo() + "-" + r.cancelRequestNo(), List.of()),
+						"REQUESTED".equals(r.status()) ? guestAccountReason : null,
+						accounts.view(RefundAccountService.of(r.bankCode(), r.accountNoEnc(), r.accountHolder(), r.holderVerifiedAt()))))
 				.toList();
 		return new ClaimView.Page(myOrderService.summary(owner), claims, cancels, carriers(),
-				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(owner, orderNo)));
+				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(owner, orderNo)), RefundAccountService.banks());
 	}
 
 	// ----------------------------------------------------------------
