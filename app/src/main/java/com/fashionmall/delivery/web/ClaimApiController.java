@@ -115,6 +115,23 @@ public class ClaimApiController {
 		});
 	}
 
+	public record AccountBody(ClaimRequest.Account refundAccount) {
+	}
+
+	/** 비회원: 진행 중인 신청의 환불 계좌 넣기·바꾸기 */
+	@PostMapping("/api/my/claims/{orderNo}/{claimNo}/refund-account")
+	public ResponseEntity<?> refundAccount(@PathVariable String orderNo, @PathVariable int claimNo, @RequestBody AccountBody body,
+			HttpSession session, @SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		String owner = OrderAccess.owner(session, login, orderNo);
+		if (owner == null) {
+			return OrderAccess.needLogin();
+		}
+		return run(() -> {
+			claimService.changeGuestAccount(owner, orderNo, claimNo, body.refundAccount());
+			return Map.of("ok", true);
+		});
+	}
+
 	interface Action {
 		Object run();
 	}

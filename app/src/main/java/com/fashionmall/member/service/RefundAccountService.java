@@ -57,13 +57,29 @@ public class RefundAccountService {
 	/** 화면용 (은행 이름·끝 4자리) */
 	@Transactional(readOnly = true)
 	public ClaimView.RefundAccount view(String memberId) {
-		MemberRefundAccount a = find(memberId);
+		return view(find(memberId));
+	}
+
+	/** 취소·반품 신청에 넣어 둔 비회원 환불 계좌 (없으면 null) */
+	public static MemberRefundAccount of(String bankCode, String accountNoEnc, String holder, LocalDateTime verifiedAt) {
+		if (accountNoEnc == null) {
+			return null;
+		}
+		MemberRefundAccount a = new MemberRefundAccount();
+		a.setBankCode(bankCode);
+		a.setAccountNoEnc(accountNoEnc);
+		a.setAccountHolder(holder);
+		a.setHolderVerifiedAt(verifiedAt);
+		return a;
+	}
+
+	public ClaimView.RefundAccount view(MemberRefundAccount a) {
 		return a == null ? null
 				: new ClaimView.RefundAccount(TossCodes.bankName(a.getBankCode()), maskAccount(decryptOrNull(a.getAccountNoEnc())),
 						a.getAccountHolder(), a.getHolderVerifiedAt() == null ? null : a.getHolderVerifiedAt().toLocalDate());
 	}
 
-	/** 입력한 계좌를 검사해 저장(있으면 바꿈). 비회원이면 저장하지 않고 이번 환불(결제 취소 행)에만 씀 */
+	/** 입력한 계좌를 검사해 저장(있으면 바꿈). 비회원이면 여기서는 저장하지 않고 돌려준 값을 부른 쪽이 신청 또는 결제 취소 행에 씀 */
 	@Transactional
 	public MemberRefundAccount save(String memberId, String bankCode, String accountNo, String holder, LocalDateTime now) {
 		String no = accountNo == null ? "" : accountNo.replaceAll("[\\s-]", "");

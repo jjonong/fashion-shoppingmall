@@ -190,7 +190,7 @@ export default function CancelNew({ guest = false }) {
               : '단순 변심: 일부만 취소해 무료 배송 기준 아래로 떨어지면 처음 배송비를 환불에서 뺍니다.'}</p>
           </section>
 
-          {v.needsAccount && !onlyApproval && (
+          {v.needsAccount && (guest || !onlyApproval) && (
             <section className="box"><h3>환불 계좌 <small>{v.accountReason}</small></h3>
               {v.refundAccount && !newAccount ? (
                 <table className="tb kv"><tbody><tr><th>환불 계좌</th><td>
@@ -206,7 +206,7 @@ export default function CancelNew({ guest = false }) {
                   </select>
                   <input className="in" value={acc.accountNo} inputMode="numeric" maxLength={20} onChange={(e) => setAcc({ ...acc, accountNo: e.target.value.replace(/[^\d-]/g, '') })} placeholder="계좌번호 (숫자만)" />
                   <input className="in" value={acc.holder} maxLength={50} onChange={(e) => setAcc({ ...acc, holder: e.target.value })} placeholder="예금주" />
-                  <p className="sub">{guest ? '이 환불에만 쓰고, 환불 기록에 암호화해 법정 기간 동안 보관합니다.' : '회원 환불 계좌로 저장합니다(계좌번호는 암호화).'} 연습용이라 예금주 확인과 이체는 바로 끝납니다.</p>
+                  <p className="sub">{guest ? '환불이 끝날 때까지만 신청에 암호화해 두고, 보낸 계좌는 환불 기록에 법정 기간 동안 보관합니다.' : '회원 환불 계좌로 저장합니다(계좌번호는 암호화).'} 연습용이라 예금주 확인과 이체는 바로 끝납니다.</p>
                   {v.refundAccount && <button type="button" className="lnk" onClick={() => setNewAccount(false)}>등록된 계좌 쓰기</button>}
                 </div>
               )}

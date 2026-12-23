@@ -84,8 +84,6 @@ export default function ClaimNew({ guest = false }) {
   }
   if (!v) return <Wrap />
   const i = v.item
-  // 비회원 계좌는 검수가 끝날 때까지 보관할 곳이 없어 화면에서 받지 않음
-  const noGuestReturn = guest && type === 'RETURN' && v.needsAccount
 
   const reasonDisabled = (code) => !v.customerReasonOpen && !v.sellerReasons.includes(code)
   const searchAddress = async () => {
@@ -230,8 +228,7 @@ export default function ClaimNew({ guest = false }) {
             )}
           </section>
 
-          {noGuestReturn && <div className="msg">{v.accountReason} 비회원 주문의 계좌 환불 반품은 고객센터로 문의해 주세요. 교환은 여기서 신청할 수 있습니다.</div>}
-          {type === 'RETURN' && v.needsAccount && !guest && (
+          {type === 'RETURN' && v.needsAccount && (
             <section className="box"><h3>환불 계좌 <small>{v.accountReason}</small></h3>
               {v.refundAccount && !newAccount ? (
                 <table className="tb kv"><tbody><tr><th>환불 계좌</th><td>
@@ -247,7 +244,7 @@ export default function ClaimNew({ guest = false }) {
                   </select>
                   <input className="in" value={acc.accountNo} inputMode="numeric" maxLength={20} onChange={(e) => setAcc({ ...acc, accountNo: e.target.value.replace(/[^\d-]/g, '') })} placeholder="계좌번호 (숫자만)" />
                   <input className="in" value={acc.holder} maxLength={50} onChange={(e) => setAcc({ ...acc, holder: e.target.value })} placeholder="예금주" />
-                  <p className="sub">회원 환불 계좌로 저장합니다(계좌번호는 암호화). 연습용이라 예금주 확인은 바로 끝납니다.</p>
+                  <p className="sub">{guest ? '환불이 끝날 때까지만 신청에 암호화해 두고, 보낸 계좌는 환불 기록에 법정 기간 동안 보관합니다.' : '회원 환불 계좌로 저장합니다(계좌번호는 암호화).'} 연습용이라 예금주 확인은 바로 끝납니다.</p>
                   {v.refundAccount && <button type="button" className="lnk" onClick={() => setNewAccount(false)}>등록된 계좌 쓰기</button>}
                 </div>
               )}
@@ -292,7 +289,7 @@ export default function ClaimNew({ guest = false }) {
             </>
           )}
           {msg && <div className="msg err" role="alert">{msg}</div>}
-          <button type="button" className="btn blk full" disabled={busy || noGuestReturn || (type === 'EXCHANGE' && !option)} onClick={submit}>
+          <button type="button" className="btn blk full" disabled={busy || (type === 'EXCHANGE' && !option)} onClick={submit}>
             {busy ? '신청하는 중…' : payFee ? `${won(fee)}원 결제하고 신청하기` : '신청하기'}
           </button>
           <Link className="btn full cl-back" to={paths.order(v.orderNo)}>주문 상세로</Link>

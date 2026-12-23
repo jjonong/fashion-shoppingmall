@@ -1,6 +1,7 @@
 package com.fashionmall.order;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.startsWith;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -11,6 +12,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +30,10 @@ import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fashionmall.TestSessions;
+import com.fashionmall.brand.dto.PartnerClaimView;
+import com.fashionmall.brand.service.PartnerClaimService;
+import com.fashionmall.brand.service.PartnerOrderService;
+import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
 import com.fashionmall.member.service.MemberJoinService;
 import com.fashionmall.member.web.LoginMember;
@@ -57,6 +63,10 @@ class GuestOrderApiTest {
 	PersonalDataCrypto crypto;
 	@Autowired
 	JdbcTemplate jdbc;
+	@Autowired
+	PartnerOrderService orders;
+	@Autowired
+	PartnerClaimService claims;
 	@MockitoBean
 	TossPaymentsClient toss;
 
@@ -119,6 +129,29 @@ class GuestOrderApiTest {
 	}
 
 	private static final String CARD = "\"card\":{\"issuerCode\":\"41\",\"number\":\"54091234****123*\",\"installmentPlanMonths\":0,\"approveNo\":\"00012345\"}";
+
+	private static final String ACCOUNT = ",\"refundAccount\":{\"bankCode\":\"088\",\"accountNo\":\"110-123-456789\",\"holder\":\"손님\"}}";
+	private static final String VACCOUNT = "\"virtualAccount\":{\"bankCode\":\"20\",\"accountNumber\":\"X123\",\"dueDate\":\"2026-12-30T23:59:59+09:00\"}";
+
+	private PartnerUser partner(String brandId) {
+		return jdbc.queryForObject("""
+				SELECT u.brand_user_id, u.brand_user_name, s.seller_id, s.seller_name FROM brand b JOIN seller s ON s.seller_id = b.seller_id
+				  JOIN brand_user u ON u.seller_id = s.seller_id AND u.role_type = 'MASTER' WHERE b.brand_id = ?""",
+				(rs, n) -> new PartnerUser(rs.getString(1), rs.getString(2), "MASTER", rs.getString(3), rs.getString(4), List.of(new PartnerUser.PartnerBrand(brandId, brandId, brandId))), brandId);
+	}
+
+	/** 신청에 적어 둔 계좌번호 (없으면 null) */
+	private String savedAccount(String table, String no) {
+		String enc = jdbc.queryForObject("SELECT MAX(account_no_enc) FROM " + table + " WHERE order_no = ?", String.class, no);
+		return enc == null ? null : crypto.decrypt(enc);
+	}
+
+	/** 완료된 계좌 환불 행의 계좌번호 */
+	private String refundedTo(String no) {
+		return crypto.decrypt(jdbc.queryForObject("""
+				SELECT account_no_enc FROM payment WHERE order_no = ? AND tx_type = 'CANCEL' AND refund_method = 'ACCOUNT_TRANSFER' AND status = 'COMPLETED'""",
+				String.class, no));
+	}
 
 	private void cancelOk() {
 		given(toss.cancel(anyString(), anyString(), anyLong(), anyString())).willAnswer(i -> new TossPaymentsClient.Result(true, JSON.readTree("""
@@ -270,13 +303,7 @@ class GuestOrderApiTest {
 		String lines = "{\"orderNo\":\"" + no + "\",\"lines\":[{\"itemNo\":1,\"quantity\":1},{\"itemNo\":2,\"quantity\":1}],\"reasonType\":\"CHANGE_MIND\"";
 		send("/api/my/cancels", lines + "}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(containsString("계좌")));
 
-		// 상품 준비중이면 브랜드 확인을 기다려야 해서 화면에서는 받지 않음
-		jdbc.update("UPDATE order_item SET status = 'PREPARING' WHERE order_no = ? AND item_no = 2", no);
-		String account = ",\"refundAccount\":{\"bankCode\":\"088\",\"accountNo\":\"110-123-456789\",\"holder\":\"손님\"}}";
-		send("/api/my/cancels", lines + account).andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value(containsString("고객센터")));
-		jdbc.update("UPDATE order_item SET status = 'ORDERED' WHERE order_no = ?", no);
-
+		String account = ACCOUNT;
 		// 브랜드 둘 모두 같은 계좌로
 		send("/api/my/cancels", lines + account).andExpect(status().isOk()).andExpect(jsonPath("$.parts.length()").value(2))
 				.andExpect(jsonPath("$.failed").doesNotExist());
@@ -303,10 +330,6 @@ class GuestOrderApiTest {
 				.andExpect(jsonPath("$.data.claims[0].steps.length()").value(1));
 		mvc.perform(get("/api/my/claims").session(s)).andExpect(status().isUnauthorized());
 		send("/api/my/claims/" + no + "/1/withdraw", "{}").andExpect(status().isOk());
-
-		// 계좌로 환불해야 하는 결제면 반품은 고객센터로 (비회원 계좌를 검수 때까지 둘 곳이 없음)
-		jdbc.update("UPDATE payment SET pay_method = 'VIRTUAL_ACCOUNT' WHERE order_no = ?", no);
-		send("/api/my/claims", body).andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(containsString("고객센터")));
 	}
 
 	@Test
@@ -315,5 +338,85 @@ class GuestOrderApiTest {
 		mvc.perform(get("/api/orders/" + SEED_GUEST_ORDER + "/result").session(s)).andExpect(status().isOk());
 		mvc.perform(get("/api/orders/20261117000001/result").session(s)).andExpect(status().isUnauthorized());
 		mvc.perform(get("/api/my/claims").param("order", "20261117000001").session(s)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void 상품_준비중_취소는_계좌를_신청에_두었다가_브랜드가_승인하면_환불하고_비움() throws Exception {
+		verifyPhone();
+		JsonNode start = place(line("1000501", 1, 1));
+		String no = start.get("orderNo").asString();
+		pay(start, "가상계좌", VACCOUNT);
+		jdbc.update("UPDATE order_item SET status = 'PREPARING' WHERE order_no = ?", no);
+		String body = "{\"orderNo\":\"" + no + "\",\"lines\":[{\"itemNo\":1,\"quantity\":1}],\"reasonType\":\"CHANGE_MIND\"";
+		send("/api/my/cancels", body + "}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(containsString("환불 계좌")));
+		send("/api/my/cancels", body + ACCOUNT).andExpect(status().isOk()).andExpect(jsonPath("$.completed").value(false));
+		assertThat(savedAccount("order_cancel_request", no)).isEqualTo("110123456789");
+		mvc.perform(get("/api/my/claims").param("order", no).session(s)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.cancels[0].refundAccount.accountNo").value("********6789"))
+				.andExpect(jsonPath("$.data.cancels[0].accountReason").value(containsString("가상계좌")));
+
+		// 철회하면 비우고, 다시 신청해 계좌를 바꾼 뒤 브랜드가 승인
+		send("/api/my/cancels/" + no + "/1/withdraw", "{}").andExpect(status().isOk());
+		assertThat(savedAccount("order_cancel_request", no)).isNull();
+		send("/api/my/cancels", body + ACCOUNT).andExpect(status().isOk());
+		String url = "/api/my/cancels/" + no + "/2/refund-account";
+		String changed = "{" + ACCOUNT.substring(1).replace("456789", "456000");
+		send(new MockHttpSession(), url, changed).andExpect(status().isUnauthorized());
+		send(url, changed.replace("088", "999")).andExpect(status().isBadRequest());
+		send(url, changed).andExpect(status().isOk());
+
+		orders.approveCancel(partner("tread-lab"), no, 2);
+		assertThat(refundedTo(no)).isEqualTo("110123456000");
+		assertThat(savedAccount("order_cancel_request", no)).isNull();
+		send(url, changed).andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void 계좌_환불_반품은_신청에_둔_계좌로_검수_뒤_환불하고_비움() throws Exception {
+		verifyPhone();
+		JsonNode start = place(line("1000501", 1, 1));
+		String no = start.get("orderNo").asString();
+		pay(start, "가상계좌", VACCOUNT);
+		deliver(no, "tread-lab", 1);
+		String body = "{\"orderNo\":\"" + no + "\",\"itemNo\":1,\"claimType\":\"RETURN\",\"quantity\":1,\"reasonType\":\"SIZE\",\"pickupMethod\":\"PICKUP\"";
+		send("/api/my/claims", body + "}").andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(containsString("환불 계좌")));
+		send("/api/my/claims", body + ACCOUNT).andExpect(status().isOk());
+		assertThat(savedAccount("delivery_claim", no)).isEqualTo("110123456789");
+
+		PartnerUser user = partner("tread-lab");
+		claims.approve(user, no, 1);
+		claims.collected(user, no, 1);
+		var ok = new PartnerClaimView.Inspect(List.of(new PartnerClaimView.InspectLine(1, 1, 1)), "CUSTOMER", null);
+		// 계좌가 비어 있으면(달이 바뀐 휴대폰 결제, 교환에서 바뀐 반품) 환불을 막고, 고객이 내역에서 넣으면 진행
+		jdbc.update("UPDATE delivery_claim SET bank_code = NULL, account_no_enc = NULL, account_holder = NULL, holder_verified_at = NULL WHERE order_no = ?", no);
+		assertThat(claims.estimate(user, no, 1, ok).accountProblem()).contains("비회원 주문");
+		assertThatThrownBy(() -> claims.inspect(user, no, 1, ok)).hasMessageContaining("환불 계좌가 없습니다");
+	}
+
+	@Test
+	void 반품_계좌를_내역에서_넣으면_검수_완료_때_그_계좌로_환불() throws Exception {
+		verifyPhone();
+		JsonNode start = place(line("1000501", 1, 1));
+		String no = start.get("orderNo").asString();
+		pay(start, "카드", CARD);
+		deliver(no, "tread-lab", 1);
+		String body = "{\"orderNo\":\"" + no + "\",\"itemNo\":1,\"claimType\":\"RETURN\",\"quantity\":1,\"reasonType\":\"SIZE\",\"pickupMethod\":\"PICKUP\"}";
+		send("/api/my/claims", body).andExpect(status().isOk());
+		String url = "/api/my/claims/" + no + "/1/refund-account";
+		String account = "{" + ACCOUNT.substring(1);
+		send(url, account).andExpect(status().isBadRequest()); // 카드 결제는 계좌가 필요 없음
+		jdbc.update("UPDATE payment SET pay_method = 'MOBILE', completed_at = NOW() - INTERVAL 40 DAY WHERE order_no = ?", no); // 달이 바뀜
+		mvc.perform(get("/api/my/claims").param("order", no).session(s)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.claims[0].accountReason").value(containsString("휴대폰")))
+				.andExpect(jsonPath("$.data.claims[0].refundAccount").doesNotExist());
+		send(url, account).andExpect(status().isOk());
+
+		PartnerUser user = partner("tread-lab");
+		claims.approve(user, no, 1);
+		claims.collected(user, no, 1);
+		claims.inspect(user, no, 1, new PartnerClaimView.Inspect(List.of(new PartnerClaimView.InspectLine(1, 1, 1)), "CUSTOMER", null));
+		assertThat(refundedTo(no)).isEqualTo("110123456789");
+		assertThat(savedAccount("delivery_claim", no)).isNull();
+		assertThat(jdbc.queryForObject("SELECT status FROM delivery_claim WHERE order_no = ?", String.class, no)).isEqualTo("COMPLETED");
 	}
 }

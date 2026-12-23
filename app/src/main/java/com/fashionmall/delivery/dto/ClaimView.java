@@ -82,19 +82,22 @@ public final class ClaimView {
 	/**
 	 * @param feeWaiting 교환 배송비를 아직 결제하지 않음 (30분 안에 결제하지 않으면 자동 철회)
 	 * @param feeText    "왕복 6,000원 결제 완료" 같은 배송비 안내 (없으면 null)
+	 * @param accountReason 계좌로 환불해야 하는 비회원의 진행 중인 반품이면 그 이유(환불 계좌를 넣거나 바꿀 수 있음), 아니면 null
+	 * @param refundAccount 그 신청에 넣어 둔 환불 계좌 (끝 4자리만, 없으면 null)
 	 */
 	public record Claim(String orderNo, int claimNo, String claimType, String typeText, String status, String statusText,
 			LocalDateTime createdAt, String brandNameEn, String reasonText, String faultText, long fee, String feeText,
 			boolean feeWaiting, String pickupText, String carrierName, String invoiceNo, String rejectReason, long refundAmount,
-			List<Line> lines, List<Step> steps, boolean canWithdraw, boolean canPay, boolean canInvoice) {
+			List<Line> lines, List<Step> steps, boolean canWithdraw, boolean canPay, boolean canInvoice, String accountReason,
+			RefundAccount refundAccount) {
 	}
 
 	public record CancelRequest(String orderNo, int cancelRequestNo, String status, String statusText, LocalDateTime createdAt,
 			String brandNameEn, String reasonText, String rejectReason, long refundAmount, long pointRefund, boolean canWithdraw,
-			List<Line> lines) {
+			List<Line> lines, String accountReason, RefundAccount refundAccount) {
 	}
 
 	public record Page(MyOrderView.Summary summary, List<Claim> claims, List<CancelRequest> cancels, List<Code> carriers,
-			OrderSheetView.Toss toss) {
+			OrderSheetView.Toss toss, List<Code> banks) {
 	}
 }

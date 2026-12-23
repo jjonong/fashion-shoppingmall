@@ -1456,6 +1456,10 @@ CREATE TABLE order_cancel_request (
   status varchar(20) NOT NULL DEFAULT 'REQUESTED' COMMENT '상태',
   reject_reason varchar(200) NULL COMMENT '거부 사유',
   closed_at datetime NULL COMMENT '종료일시',
+  bank_code char(3) NULL COMMENT '은행 코드',
+  account_no_enc varchar(255) NULL COMMENT '환불 계좌번호(암호화)',
+  account_holder varchar(50) NULL COMMENT '환불 계좌 예금주',
+  holder_verified_at datetime NULL COMMENT '환불 계좌 예금주 확인일시',
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
@@ -1471,7 +1475,9 @@ CREATE TABLE order_cancel_request (
   CONSTRAINT ck_order_cancel_request_is_approval_required CHECK (is_approval_required = 'Y' OR status = 'COMPLETED'),
   CONSTRAINT ck_order_cancel_request_status_in CHECK (status IN ('REQUESTED', 'COMPLETED', 'REJECTED', 'WITHDRAWN')),
   CONSTRAINT ck_order_cancel_request_reject_reason CHECK ((status = 'REJECTED') = (reject_reason IS NOT NULL)),
-  CONSTRAINT ck_order_cancel_request_closed_at CHECK ((status = 'REQUESTED') = (closed_at IS NULL))
+  CONSTRAINT ck_order_cancel_request_closed_at CHECK ((status = 'REQUESTED') = (closed_at IS NULL)),
+  CONSTRAINT ck_order_cancel_request_bank_code CHECK ((bank_code IS NULL) = (account_no_enc IS NULL) AND (account_holder IS NULL) = (account_no_enc IS NULL)),
+  CONSTRAINT ck_order_cancel_request_account_no_enc CHECK (closed_at IS NULL OR account_no_enc IS NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='주문 취소 신청';
 
 -- 주문 취소 신청 상세
@@ -1758,6 +1764,10 @@ CREATE TABLE delivery_claim (
   approved_at datetime NULL COMMENT '승인일시',
   collected_at datetime NULL COMMENT '회수 완료일시',
   closed_at datetime NULL COMMENT '종료일시',
+  bank_code char(3) NULL COMMENT '은행 코드',
+  account_no_enc varchar(255) NULL COMMENT '환불 계좌번호(암호화)',
+  account_holder varchar(50) NULL COMMENT '환불 계좌 예금주',
+  holder_verified_at datetime NULL COMMENT '환불 계좌 예금주 확인일시',
   created_by varchar(30) NOT NULL COMMENT '등록자',
   updated_by varchar(30) NOT NULL COMMENT '수정자',
   created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
@@ -1776,7 +1786,10 @@ CREATE TABLE delivery_claim (
   CONSTRAINT ck_delivery_claim_status_in CHECK (status IN ('REQUESTED', 'COLLECTING', 'COLLECTED', 'RESHIPPING', 'COMPLETED', 'REJECTED', 'WITHDRAWN')),
   CONSTRAINT ck_delivery_claim_status CHECK (status <> 'RESHIPPING' OR claim_type = 'EXCHANGE'),
   CONSTRAINT ck_delivery_claim_reject_reason CHECK ((status = 'REJECTED') = (reject_reason IS NOT NULL)),
-  CONSTRAINT ck_delivery_claim_closed_at CHECK ((status IN ('COMPLETED', 'REJECTED', 'WITHDRAWN')) = (closed_at IS NOT NULL))
+  CONSTRAINT ck_delivery_claim_closed_at CHECK ((status IN ('COMPLETED', 'REJECTED', 'WITHDRAWN')) = (closed_at IS NOT NULL)),
+  CONSTRAINT ck_delivery_claim_bank_code CHECK ((bank_code IS NULL) = (account_no_enc IS NULL) AND (account_holder IS NULL) = (account_no_enc IS NULL)),
+  CONSTRAINT ck_delivery_claim_account_no_enc CHECK (closed_at IS NULL OR account_no_enc IS NULL),
+  CONSTRAINT ck_delivery_claim_account_no_enc_2 CHECK (claim_type = 'RETURN' OR account_no_enc IS NULL)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='반품·교환 신청';
 
 -- 반품·교환 회수 정보

@@ -173,7 +173,8 @@ public final class ClaimRows {
 
 	/** 주문 취소 신청 + 브랜드 이름 */
 	public record CancelRow(String orderNo, int cancelRequestNo, String brandNameEn, String cancelReasonType, String cancelReason,
-			String status, String rejectReason, LocalDateTime createdAt, LocalDateTime closedAt, long refundAmount, long pointRefund) {
+			String status, String rejectReason, LocalDateTime createdAt, LocalDateTime closedAt, long refundAmount, long pointRefund,
+			String bankCode, String accountNoEnc, String accountHolder, LocalDateTime holderVerifiedAt) {
 	}
 
 	/** 주문 취소 신청 상세 줄 */

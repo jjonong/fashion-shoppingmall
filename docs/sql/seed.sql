@@ -4163,7 +4163,7 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('EASY_PAY_PROVIDER', '간편결제 종류', 'payment.easy_pay_provider', 'Y', 'A:admin01', 'A:admin01'),
   ('PG_PROVIDER', 'PG사', 'payment.pg_provider', 'Y', 'A:admin01', 'A:admin01'),
   ('PAYMENT_STATUS', '결제 상태', 'payment.status', 'Y', 'A:admin01', 'A:admin01'),
-  ('BANK_CODE', '은행', 'member_refund_account.bank_code, settlement.bank_code, seller_settle_account.bank_code, payment.bank_code, payment_vaccount.bank_code', 'Y', 'A:admin01', 'A:admin01'),
+  ('BANK_CODE', '은행', 'member_refund_account.bank_code, settlement.bank_code, seller_settle_account.bank_code, order_cancel_request.bank_code, payment.bank_code, payment_vaccount.bank_code, delivery_claim.bank_code', 'Y', 'A:admin01', 'A:admin01'),
   ('CARD_COMPANY_CODE', '카드사', 'payment_card.card_company_code', 'Y', 'A:admin01', 'A:admin01'),
   ('REFUND_METHOD', '환불 방법', 'payment.refund_method', 'Y', 'A:admin01', 'A:admin01'),
   ('RECEIPT_ISSUE_TYPE', '현금영수증 발급 유형', 'payment_cash_receipt.issue_type', 'Y', 'A:admin01', 'A:admin01'),
