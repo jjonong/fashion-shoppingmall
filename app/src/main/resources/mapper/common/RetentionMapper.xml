@@ -10,6 +10,14 @@
 		DELETE FROM brand_user_access_log WHERE created_at &lt; #{before} LIMIT #{limit}
 	</delete>
 
+	<delete id="deleteAdminAccessLog">
+		DELETE FROM admin_access_log WHERE created_at &lt; #{before} LIMIT #{limit}
+	</delete>
+
+	<delete id="deleteAdminRoleHistory">
+		DELETE FROM admin_role_history WHERE created_at &lt; #{before} LIMIT #{limit}
+	</delete>
+
 	<!-- 만료 또는 폐기(로그아웃·비밀번호 변경) 중 먼저 끝난 때부터 -->
 	<delete id="deleteSessions">
 		DELETE FROM member_session WHERE expires_at &lt; #{before} OR revoked_at &lt; #{before} LIMIT #{limit}

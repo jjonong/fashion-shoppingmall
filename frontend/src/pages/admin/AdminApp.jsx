@@ -1,0 +1,115 @@
+import { createContext, useContext, useEffect, useState } from 'react'
+import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { api } from '../../api.js'
+import logo from '../../assets/logo.svg'
+import '../../styles/admin.css'
+import AdminLogin from './AdminLogin.jsx'
+import AdminDashboard from './AdminDashboard.jsx'
+import AdminProducts from './AdminProducts.jsx'
+import AdminProduct from './AdminProduct.jsx'
+import AdminAccounts from './AdminAccounts.jsx'
+import AdminRoles from './AdminRoles.jsx'
+import AdminLogs from './AdminLogs.jsx'
+import AdminPassword from './AdminPassword.jsx'
+
+const AdminContext = createContext(null)
+export const useAdmin = () => useContext(AdminContext)
+
+/** [주소, 이름, 필요한 권한] 권한이 없으면 메뉴에도 없음 (서버가 요청마다 다시 확인) */
+const MENU = [
+  ['/admin', '대시보드', null],
+  ['/admin/products', '상품 검수', 'PRODUCT_INSPECT'],
+  ['/admin/accounts', '운영자 계정', 'ADMIN_MANAGE'],
+  ['/admin/roles', '역할 · 권한', 'ADMIN_MANAGE'],
+  ['/admin/logs', '접속 기록', 'ADMIN_MANAGE'],
+  ['/admin/password', '비밀번호 변경', null],
+]
+
+/** 운영자 페이지 (/admin/...): 고객·브랜드 관리자와 따로 로그인 */
+export default function AdminApp() {
+  const [user, setUser] = useState(undefined) // undefined = 확인 중, null = 로그인 전
+  const [info, setInfo] = useState({ passwordOld: false, idleMinutes: 30 })
+  const location = useLocation()
+
+  useEffect(() => {
+    api('/admin/me').then((d) => { setInfo({ passwordOld: d.passwordOld, idleMinutes: d.idleMinutes }); setUser(d.user ?? null) }).catch(() => setUser(null))
+    const ended = () => setUser(null)
+    window.addEventListener('admin-401', ended)
+    return () => window.removeEventListener('admin-401', ended)
+  }, [])
+
+  useEffect(() => { document.title = '운영자 페이지 · H MALL' }, [location.pathname])
+
+  if (user === undefined) return <div className="pt-app" />
+  const ctx = { user, setUser, info, setInfo }
+  if (location.pathname === '/admin/login') {
+    return <AdminContext.Provider value={ctx}><AdminLogin /></AdminContext.Provider>
+  }
+  if (!user) {
+    return <Navigate to={'/admin/login?redirect=' + encodeURIComponent(location.pathname + location.search)} replace />
+  }
+  const allow = (permission, el) => (user.permissions.includes(permission) ? el : <Navigate to="/admin" replace />)
+  return (
+    <AdminContext.Provider value={ctx}>
+      <AdminLayout>
+        <Routes>
+          <Route index element={<AdminDashboard />} />
+          <Route path="products" element={allow('PRODUCT_INSPECT', <AdminProducts />)} />
+          <Route path="products/:code" element={allow('PRODUCT_INSPECT', <AdminProduct />)} />
+          <Route path="accounts" element={allow('ADMIN_MANAGE', <AdminAccounts />)} />
+          <Route path="roles" element={allow('ADMIN_MANAGE', <AdminRoles />)} />
+          <Route path="logs" element={allow('ADMIN_MANAGE', <AdminLogs />)} />
+          <Route path="password" element={<AdminPassword />} />
+          <Route path="*" element={<Navigate to="/admin" replace />} />
+        </Routes>
+      </AdminLayout>
+    </AdminContext.Provider>
+  )
+}
+
+function AdminLayout({ children }) {
+  const { user, setUser, info } = useAdmin()
+  const navigate = useNavigate()
+  const logout = async () => {
+    await api('/admin/logout', { method: 'POST' }).catch(() => {})
+    setUser(null)
+    navigate('/admin/login', { replace: true })
+  }
+  return (
+    <div className="pt-app ad-app">
+      <div className="p-top">
+        <Link className="logo" to="/admin"><img src={logo} alt="H MALL" /><span>ADMIN</span></Link>
+        <span className="p-who"><b>{user.name}</b> ({user.roleName} · A:{user.adminId})</span>
+        <a className="lnk" href="/" target="_blank" rel="noreferrer">쇼핑몰 보기</a>
+        <button type="button" className="lnk p-out" onClick={logout}>로그아웃</button>
+      </div>
+      <div className="p-wrap">
+        <nav className="p-nav">
+          {MENU.filter(([, , p]) => !p || user.permissions.includes(p)).map(([to, label]) => (
+            <NavLink key={to} to={to} end={to === '/admin'} className={({ isActive }) => (isActive ? 'on' : '')}>{label}</NavLink>
+          ))}
+          <div className="p-nav-f">{info.idleMinutes}분 동안 쓰지 않으면 로그아웃됩니다</div>
+        </nav>
+        <main className="p-main">
+          {info.passwordOld && <div className="msg">비밀번호를 바꾼 지 90일이 지났습니다. <Link className="lnk" to="/admin/password">비밀번호 변경</Link></div>}
+          {children}
+        </main>
+      </div>
+    </div>
+  )
+}
+
+/** 2026-12-23T15:30:00 → 2026-12-23 15:30 */
+export const at = (s) => (s ? s.slice(0, 16).replace('T', ' ') : '-')
+
+export function Pager({ page, pages, go }) {
+  if (pages <= 1) return null
+  const from = Math.max(1, Math.min(page - 4, pages - 9))
+  return (
+    <div className="pager">
+      {Array.from({ length: Math.min(10, pages) }, (_, i) => from + i).map((n) => (
+        <button key={n} type="button" className={n === page ? 'on' : ''} onClick={() => go(n)}>{n}</button>
+      ))}
+    </div>
+  )
+}

@@ -47,9 +47,6 @@ public class PartnerProductApiController {
 	public record StatusBody(String status) {
 	}
 
-	public record InspectBody(Boolean approve, String reason) {
-	}
-
 	@GetMapping("/api/partner/products")
 	public PartnerProductView.Page products(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user,
 			@RequestParam(required = false) String brand, @RequestParam(required = false) String inspect,
@@ -89,14 +86,6 @@ public class PartnerProductApiController {
 	public Map<String, Object> status(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, @PathVariable String productCode,
 			@RequestBody StatusBody body) {
 		service.setStatus(user, productCode, body == null ? null : body.status());
-		return Map.of("ok", true);
-	}
-
-	/** 연습용 운영자 검수 (운영자 페이지를 만들면 그쪽으로 옮김) */
-	@PostMapping("/api/partner/products/{productCode}/demo-inspect")
-	public Map<String, Object> demoInspect(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, @PathVariable String productCode,
-			@RequestBody InspectBody body) {
-		service.demoInspect(user, productCode, body != null && Boolean.TRUE.equals(body.approve()), body == null ? null : body.reason());
 		return Map.of("ok", true);
 	}
 

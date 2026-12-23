@@ -1,0 +1,38 @@
+import { useState } from 'react'
+import { api } from '../../api.js'
+import { passwordProblem } from '../../rules.js'
+import { useAdmin } from './AdminApp.jsx'
+
+const EMPTY = { current: '', password: '', passwordConfirm: '' }
+
+export default function AdminPassword() {
+  const { user, info, setInfo } = useAdmin()
+  const [f, setF] = useState(EMPTY)
+  const [msg, setMsg] = useState(null)
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const problem = f.password ? passwordProblem(f.password, user.adminId) : null
+  const submit = async (e) => {
+    e.preventDefault()
+    try {
+      await api('/admin/password', { method: 'POST', body: f })
+      setF(EMPTY)
+      setInfo({ ...info, passwordOld: false })
+      setMsg({ text: '비밀번호를 바꿨습니다. 다른 브라우저의 로그인은 끊었습니다.' })
+    } catch (err) {
+      setMsg({ err: true, text: err.message })
+    }
+  }
+  return (
+    <>
+      <h1 className="pt">비밀번호 변경</h1>
+      {msg && <div className={'msg' + (msg.err ? ' err' : '')}>{msg.text}</div>}
+      <form className="box ad-narrow" onSubmit={submit}>
+        <input className="in" type="password" value={f.current} onChange={set('current')} placeholder="지금 비밀번호" aria-label="지금 비밀번호" autoComplete="current-password" />
+        <input className="in" type="password" value={f.password} onChange={set('password')} placeholder="새 비밀번호 (8~20자, 2종류 이상)" aria-label="새 비밀번호" autoComplete="new-password" />
+        <input className="in" type="password" value={f.passwordConfirm} onChange={set('passwordConfirm')} placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" autoComplete="new-password" />
+        {(problem || (f.passwordConfirm && f.passwordConfirm !== f.password)) && <p className="p-warn">{problem || '새 비밀번호가 서로 다릅니다.'}</p>}
+        <button type="submit" className="btn blk full" disabled={!f.current || !f.password || !!problem || f.password !== f.passwordConfirm}>바꾸기</button>
+      </form>
+    </>
+  )
+}

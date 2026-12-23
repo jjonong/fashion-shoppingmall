@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminMapper">
+
+  <!-- ===== 계정·로그인 ===== -->
+  <select id="findUser" resultType="AdminUser">SELECT * FROM admin_user WHERE admin_id = #{adminId}</select>
+
+  <select id="findRole" resultType="AdminRole">SELECT * FROM admin_role WHERE role_code = #{roleCode}</select>
+
+  <select id="findPermissions" resultType="string">SELECT permission_type FROM admin_role_permission WHERE role_code = #{roleCode}</select>
+
+  <select id="lockLogin" resultType="AdminLogin">SELECT * FROM admin_login WHERE admin_id = #{adminId} FOR UPDATE</select>
+
+  <update id="updateLogin">
+    UPDATE admin_login SET last_login_at = #{lastLoginAt}, login_fail_count = #{loginFailCount}, locked_at = #{lockedAt}, updated_by = #{updatedBy}
+     WHERE admin_id = #{adminId}
+  </update>
+
+  <!-- 번호는 운영자 로그인 상태 행을 잠근 트랜잭션 안에서 -->
+  <insert id="insertAccessLog">
+    INSERT INTO admin_access_log (admin_id, log_no, access_type, member_id, order_no, access_detail, ip_address, user_agent, created_by, updated_by)
+    SELECT #{adminId}, COALESCE(MAX(log_no), 0) + 1, #{accessType}, #{memberId}, #{orderNo}, #{accessDetail}, #{ipAddress}, #{userAgent}, #{createdBy}, #{createdBy}
+      FROM admin_access_log WHERE admin_id = #{adminId}
+  </insert>
+
+  <select id="lockAccounts" resultType="string">SELECT role_code FROM admin_role WHERE role_code = 'SUPER' FOR UPDATE</select>
+
+  <insert id="insertUser">
+    INSERT INTO admin_user (admin_id, password_hash, admin_name, email, role_code, status, password_changed_at, created_by, updated_by)
+    VALUES (#{adminId}, #{passwordHash}, #{adminName}, #{email}, #{roleCode}, #{status}, #{passwordChangedAt}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <insert id="insertLogin">INSERT INTO admin_login (admin_id, created_by, updated_by) VALUES (#{adminId}, #{actor}, #{actor})</insert>
+
+  <update id="updateUser">
+    UPDATE admin_user
+       SET password_hash = #{passwordHash}, admin_name = #{adminName}, email = #{email}, role_code = #{roleCode}, otp_secret_enc = #{otpSecretEnc},
+           status = #{status}, retired_at = #{retiredAt}, password_changed_at = #{passwordChangedAt}, updated_by = #{updatedBy}
+     WHERE admin_id = #{adminId}
+  </update>
+
+  <insert id="insertHistory">
+    INSERT INTO admin_role_history (admin_id, history_no, action_type, prev_role_code, role_code, reason, created_by, updated_by)
+    SELECT #{adminId}, COALESCE(MAX(history_no), 0) + 1, #{actionType}, #{prevRoleCode}, #{roleCode}, #{reason}, #{createdBy}, #{createdBy}
+      FROM admin_role_history WHERE admin_id = #{adminId}
+  </insert>
+
+  <select id="findAccounts" resultType="com.fashionmall.admin.dto.AdminView$Account">
+    SELECT u.admin_id, u.admin_name, u.email, u.role_code, r.role_name, u.status, u.retired_at, u.otp_secret_enc IS NOT NULL,
+           l.last_login_at, l.locked_at, DATE(u.created_at)
+      FROM admin_user u
+      JOIN admin_role r ON r.role_code = u.role_code
+      JOIN admin_login l ON l.admin_id = u.admin_id
+     ORDER BY FIELD(u.status, 'ACTIVE', 'SUSPENDED', 'RETIRED'), r.sort_order, u.admin_id
+  </select>
+
+  <select id="findHistories" resultType="com.fashionmall.admin.dto.AdminView$History">
+    SELECT h.admin_id, h.history_no, h.action_type, p.role_name AS prev_role_name, r.role_name, h.reason, h.created_by, h.created_at
+      FROM admin_role_history h
+      LEFT JOIN admin_role p ON p.role_code = h.prev_role_code
+      LEFT JOIN admin_role r ON r.role_code = h.role_code
+     ORDER BY h.created_at DESC, h.admin_id, h.history_no DESC
+     LIMIT #{limit}
+  </select>
+
+  <select id="findRoles" resultType="AdminRole">SELECT * FROM admin_role WHERE is_active = 'Y' ORDER BY sort_order</select>
+
+  <select id="findActiveIds" resultType="string">
+    SELECT admin_id FROM admin_user WHERE role_code = #{roleCode} AND status = 'ACTIVE' ORDER BY admin_id
+  </select>
+
+  <delete id="deletePermission">DELETE FROM admin_role_permission WHERE role_code = #{roleCode} AND permission_type = #{permission}</delete>
+
+  <insert id="insertPermission">
+    INSERT INTO admin_role_permission (role_code, permission_type, created_by, updated_by) VALUES (#{roleCode}, #{permission}, #{actor}, #{actor})
+  </insert>
+
+  <!-- ===== 접속 기록 ===== -->
+  <sql id="logWhere">
+    <where>
+      <if test="adminId != null">AND g.admin_id = #{adminId}</if>
+      <if test="type != null">AND g.access_type = #{type}</if>
+    </where>
+  </sql>
+
+  <select id="countLogs" resultType="int">SELECT COUNT(*) FROM admin_access_log g <include refid="logWhere"/></select>
+
+  <select id="findLogs" resultType="com.fashionmall.admin.dto.AdminView$LogRow">
+    SELECT g.admin_id, u.admin_name, g.log_no, g.access_type, g.member_id, g.order_no, g.access_detail, g.ip_address, g.created_at
+      FROM admin_access_log g JOIN admin_user u ON u.admin_id = g.admin_id
+    <include refid="logWhere"/>
+     ORDER BY g.created_at DESC, g.admin_id, g.log_no DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <!-- ===== 대시보드 ===== -->
+  <select id="countPendingProducts" resultType="long">SELECT COUNT(*) FROM product WHERE inspect_status = 'PENDING'</select>
+
+  <select id="countOldCancelRequests" resultType="long">
+    SELECT COUNT(*) FROM order_cancel_request WHERE status = 'REQUESTED' AND created_at &lt; #{before}
+  </select>
+
+  <select id="countPaidOrders" resultType="long">SELECT COUNT(*) FROM orders WHERE paid_at >= #{from}</select>
+
+  <select id="countSettlements" resultType="long">SELECT COUNT(*) FROM settlement WHERE status = #{status}</select>
+
+  <select id="countMembers" resultType="long">SELECT COUNT(*) FROM member_account WHERE status = #{status}</select>
+
+  <select id="countLockedAdmins" resultType="long">
+    SELECT COUNT(*) FROM admin_login l JOIN admin_user u ON u.admin_id = l.admin_id WHERE l.locked_at IS NOT NULL AND u.status = 'ACTIVE'
+  </select>
+
+  <select id="findInspectLogs" resultType="com.fashionmall.admin.dto.AdminView$InspectLog">
+    SELECT h.created_at, h.product_code, p.product_name, b.brand_name_en, h.action_type, h.created_by, h.reason
+      FROM product_inspect_history h
+      JOIN product p ON p.product_code = h.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+     ORDER BY h.created_at DESC, h.product_code DESC, h.history_no DESC
+     LIMIT #{limit}
+  </select>
+
+  <!-- ===== 상품 검수 (검수 대기는 오래 기다린 순, 나머지는 최근 순) ===== -->
+  <sql id="inspectWhere">
+    <where>
+      <if test="status != null">AND p.inspect_status = #{status}</if>
+      <if test="q != null">
+        AND (p.product_code LIKE CONCAT(#{q}, '%') OR p.product_name LIKE CONCAT('%', #{q}, '%') OR p.style_no = #{q}
+             OR b.brand_name_en LIKE CONCAT('%', #{q}, '%') OR b.brand_name_ko LIKE CONCAT('%', #{q}, '%'))
+      </if>
+    </where>
+  </sql>
+
+  <sql id="inspectSelect">
+    SELECT p.product_code, p.product_name, b.brand_name_en, s.seller_name, c.category_name, p.list_price, p.sale_price, p.inspect_status, p.status,
+           p.sale_started_at,
+           COALESCE((SELECT MAX(h.created_at) FROM product_inspect_history h WHERE h.product_code = p.product_code AND h.action_type = 'REQUEST'),
+                    p.created_at) AS requested_at,
+           (SELECT COUNT(*) FROM product_inspect_history h WHERE h.product_code = p.product_code AND h.action_type = 'REJECT') AS reject_count,
+           b.status AS brand_status
+      FROM product p
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN seller s ON s.seller_id = b.seller_id
+      JOIN product_category c ON c.category_code = p.category_code
+  </sql>
+
+  <select id="countInspect" resultType="int">
+    SELECT COUNT(*) FROM product p JOIN brand b ON b.brand_id = p.brand_id <include refid="inspectWhere"/>
+  </select>
+
+  <select id="findInspect" resultType="com.fashionmall.admin.dto.AdminView$InspectRow">
+    <include refid="inspectSelect"/>
+    <include refid="inspectWhere"/>
+     ORDER BY p.inspect_status = 'PENDING' DESC, CASE WHEN p.inspect_status = 'PENDING' THEN requested_at END, requested_at DESC, p.product_code DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findInspectRow" resultType="com.fashionmall.admin.dto.AdminView$InspectRow">
+    <include refid="inspectSelect"/> WHERE p.product_code = #{productCode}
+  </select>
+</mapper>

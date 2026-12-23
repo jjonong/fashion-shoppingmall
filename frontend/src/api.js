@@ -12,7 +12,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     error.status = res.status
     error.data = data
     // 로그인이 끝남(정지·비밀번호 변경·시간 지남): 화면이 로그인 상태를 비우게 알림
-    if (res.status === 401) window.dispatchEvent(new CustomEvent(path.startsWith('/partner') ? 'partner-401' : 'member-401'))
+    if (res.status === 401) window.dispatchEvent(new CustomEvent(path.startsWith('/partner') ? 'partner-401' : path.startsWith('/admin') ? 'admin-401' : 'member-401'))
     throw error
   }
   return data
