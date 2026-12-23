@@ -39,6 +39,14 @@
      ORDER BY c.sort_order, c.color_no, s.sort_order, s.size_no
   </select>
 
+  <!-- 회원이면 회원의 모든 주문, 비회원이면 비회원 주문 한 건 -->
+  <sql id="owned">
+    <choose>
+      <when test="memberId != null">o.member_id = #{memberId}</when>
+      <otherwise>o.order_no = #{orderNo} AND o.member_id IS NULL</otherwise>
+    </choose>
+  </sql>
+
   <select id="findRefundAccount" resultType="MemberRefundAccount">
     SELECT * FROM member_refund_account WHERE member_id = #{memberId}
   </select>
@@ -245,7 +253,7 @@
       JOIN orders o ON o.order_no = c.order_no
       JOIN order_brand ob ON ob.order_no = c.order_no AND ob.brand_id = c.brand_id
       LEFT JOIN delivery_claim_pickup pk ON pk.order_no = c.order_no AND pk.claim_no = c.claim_no
-     WHERE o.member_id = #{memberId}
+     WHERE <include refid="owned"/>
      ORDER BY c.created_at DESC, c.order_no DESC, c.claim_no DESC
   </select>
 
@@ -258,7 +266,7 @@
       LEFT JOIN product_option xo ON xo.product_code = ci.product_code AND xo.option_no = ci.exchange_option_no
       LEFT JOIN product_color xc ON xc.product_code = xo.product_code AND xc.color_no = xo.color_no
       LEFT JOIN product_size xs ON xs.product_code = xo.product_code AND xs.size_no = xo.size_no
-     WHERE o.member_id = #{memberId}
+     WHERE <include refid="owned"/>
      ORDER BY ci.order_no, ci.claim_no, ci.item_no
   </select>
 
@@ -266,7 +274,7 @@
     SELECT h.order_no, h.claim_no, h.history_no, h.prev_status, h.status, h.actor_type, h.reason, h.created_at
       FROM delivery_claim_history h
       JOIN orders o ON o.order_no = h.order_no
-     WHERE o.member_id = #{memberId}
+     WHERE <include refid="owned"/>
      ORDER BY h.order_no, h.claim_no, h.history_no
   </select>
 
@@ -281,7 +289,7 @@
       FROM order_cancel_request r
       JOIN orders o ON o.order_no = r.order_no
       JOIN order_brand ob ON ob.order_no = r.order_no AND ob.brand_id = r.brand_id
-     WHERE o.member_id = #{memberId}
+     WHERE <include refid="owned"/>
      ORDER BY r.created_at DESC, r.order_no DESC, r.cancel_request_no DESC
   </select>
 
@@ -290,7 +298,7 @@
       FROM order_cancel_request_item ri
       JOIN orders o ON o.order_no = ri.order_no
       JOIN order_item i ON i.order_no = ri.order_no AND i.item_no = ri.item_no
-     WHERE o.member_id = #{memberId}
+     WHERE <include refid="owned"/>
      ORDER BY ri.order_no, ri.cancel_request_no, ri.item_no
   </select>
 

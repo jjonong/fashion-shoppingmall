@@ -47,7 +47,7 @@ public class OrderQueryService {
 	@Transactional(readOnly = true)
 	public OrderResultView result(String memberId, String orderNo) {
 		Orders o = orderMapper.findOrder(orderNo);
-		if (o == null || memberId == null || !memberId.equals(o.getMemberId())) {
+		if (!OrderOwner.owns(memberId, o)) {
 			throw new OrderNotFoundException();
 		}
 		Map<String, String> brandNames = new HashMap<>();
@@ -70,7 +70,8 @@ public class OrderQueryService {
 		boolean waiting = "PAYMENT_WAITING".equals(o.getStatus());
 		return new OrderResultView(orderNo, o.getStatus(), o.getCreatedAt(), o.getPaidAt(), items, o.getProductAmount(),
 				o.getDiscountAmount(), o.getPointAmount(), o.getShippingFee(), o.getPayAmount(), earn, delivery, payment,
-				waiting ? new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId)) : null);
+				waiting ? new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId, o.getOrderSheetKey())) : null,
+				o.getMemberId() == null);
 	}
 
 	private OrderResultView.Payment payment(Payment p) {

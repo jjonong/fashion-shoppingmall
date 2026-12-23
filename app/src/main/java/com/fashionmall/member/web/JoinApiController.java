@@ -53,6 +53,12 @@ public class JoinApiController {
 	static final String SESSION_IDENTITY = "joinIdentity";
 	static final String SESSION_EMAIL = "joinEmail";
 	static final SecureRandom RANDOM = new SecureRandom();
+
+	/** 연습용 인증번호 6자리 */
+	public static String newSmsCode() {
+		return String.format("%06d", RANDOM.nextInt(1_000_000));
+	}
+
 	static final LocalDate BIRTH_MIN = LocalDate.of(1900, 1, 1);
 
 	/** 통신사 (본인확인기관은 통신사 가입 정보와 대조해 인증번호를 보냄). 인증 요청에만 쓰고 회원 정보로 저장하지 않는다. */
@@ -198,7 +204,7 @@ public class JoinApiController {
 	}
 
 	/** 인증번호 확인. 맞으면 null, 아니면 화면에 보일 문장 */
-	static String checkSmsCode(HttpSession session, String key, String target, String input, LocalDateTime now) {
+	public static String checkSmsCode(HttpSession session, String key, String target, String input, LocalDateTime now) {
 		JoinSmsCode sms = (JoinSmsCode) session.getAttribute(key);
 		if (sms == null) {
 			return "[인증번호 받기]를 눌러 휴대폰 인증을 해 주세요.";

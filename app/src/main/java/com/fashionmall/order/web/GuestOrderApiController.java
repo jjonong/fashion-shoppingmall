@@ -3,8 +3,6 @@ package com.fashionmall.order.web;
 import java.io.Serializable;
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +28,6 @@ import jakarta.servlet.http.HttpSession;
 @RestController
 public class GuestOrderApiController {
 
-	static final String SESSION_ORDERS = "guestOrders";
 	static final String SESSION_FAIL = "guestLookupFail";
 	static final int MAX_FAIL = 5;
 	static final int BLOCK_MINUTES = 10;
@@ -79,23 +76,17 @@ public class GuestOrderApiController {
 		}
 		session.removeAttribute(SESSION_FAIL);
 		String no = body.orderNo().replaceAll("[\\s-]", "");
-		@SuppressWarnings("unchecked")
-		Set<String> orders = (Set<String>) session.getAttribute(SESSION_ORDERS);
-		HashSet<String> next = orders == null ? new HashSet<>() : new HashSet<>(orders);
-		next.add(no);
-		session.setAttribute(SESSION_ORDERS, next);
+		OrderAccess.open(session, no);
 		return ResponseEntity.ok(new LookupResult(no));
 	}
 
 	public record LookupResult(String orderNo) {
 	}
 
-	/** 조회에 성공한 비회원 주문만 */
+	/** 조회에 성공했거나 이 브라우저에서 주문한 비회원 주문만 */
 	@GetMapping("/api/guest/orders/{orderNo}")
 	public ResponseEntity<?> detail(@PathVariable String orderNo, HttpSession session) {
-		@SuppressWarnings("unchecked")
-		Set<String> orders = (Set<String>) session.getAttribute(SESSION_ORDERS);
-		if (orders == null || !orders.contains(orderNo)) {
+		if (!OrderAccess.isOpened(session, orderNo)) {
 			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("주문 번호와 주문 비밀번호로 다시 조회해 주세요."));
 		}
 		try {

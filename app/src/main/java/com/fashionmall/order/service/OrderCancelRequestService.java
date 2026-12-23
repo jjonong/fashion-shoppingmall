@@ -201,6 +201,9 @@ public class OrderCancelRequestService {
 		String reason = reason(req, reasonType);
 		List<Step> steps = plan(new State(o), picks(req), reasonType);
 
+		for (Step st : steps) {
+			requireGuestRefundable(memberId, o.getOrderNo(), st.calc().needsApproval(), now());
+		}
 		// 계좌 환불이면 환불 계좌가 있어야 시작 (입력한 계좌는 첫 바로 취소 브랜드에서 저장)
 		boolean anyNow = steps.stream().anyMatch(st -> !st.calc().needsApproval());
 		if (anyNow && RefundAccountService.accountReason(paymentMapper.findCompletedPay(o.getOrderNo()), now()) != null
@@ -215,7 +218,7 @@ public class OrderCancelRequestService {
 			try {
 				parts.add(self.requestBrand(memberId, o.getOrderNo(), st.brandId(), st.picks(), reasonType, reason,
 						st.calc().needsApproval() ? null : account));
-				if (!st.calc().needsApproval()) {
+				if (!st.calc().needsApproval() && !OrderOwner.isGuest(memberId)) { // 비회원 계좌는 저장하지 않으므로 브랜드마다 넘김
 					account = null;
 				}
 			} catch (OrderException e) {
@@ -240,6 +243,7 @@ public class OrderCancelRequestService {
 		requirePaid(o);
 		Calc c = calc(new State(o), brandId, picks, reasonType);
 		LocalDateTime now = now();
+		requireGuestRefundable(memberId, orderNo, c.needsApproval, now);
 
 		// 계좌 환불이면 환불 계좌 (입력하면 저장)
 		MemberRefundAccount account = null;
@@ -276,6 +280,14 @@ public class OrderCancelRequestService {
 			complete(o, no, c, reasonType, reason, account, now, memberId, "CUSTOMER", "고객 주문 취소");
 		}
 		return new CancelView.Part(brandId, c.brandNameEn, no, !c.needsApproval, c.refund, c.pointRefund);
+	}
+
+	/** 브랜드 승인을 기다리는 동안 비회원의 환불 계좌를 둘 곳이 없어, 계좌로 환불해야 하는 비회원 결제는 바로 취소만 받음 */
+	private void requireGuestRefundable(String owner, String orderNo, boolean needsApproval, LocalDateTime now) {
+		if (needsApproval && OrderOwner.isGuest(owner)
+				&& RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) != null) {
+			throw new OrderException("계좌로 환불해야 하는 비회원 주문이라 상품 준비중인 상품은 화면에서 취소할 수 없습니다. 고객센터로 문의해 주세요.");
+		}
 	}
 
 	private static String reason(CancelOrderRequest req, String reasonType) {
@@ -764,7 +776,7 @@ public class OrderCancelRequestService {
 
 	private Orders ownOrder(String memberId, String orderNo, boolean lock) {
 		Orders o = orderNo == null ? null : lock ? orderMapper.lockOrder(orderNo) : orderMapper.findOrder(orderNo);
-		if (o == null || memberId == null || !memberId.equals(o.getMemberId())) {
+		if (!OrderOwner.owns(memberId, o)) {
 			throw new OrderNotFoundException();
 		}
 		return o;

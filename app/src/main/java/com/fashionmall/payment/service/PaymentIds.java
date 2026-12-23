@@ -3,6 +3,7 @@ package com.fashionmall.payment.service;
 import org.springframework.stereotype.Component;
 
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.order.service.OrderOwner;
 
 /**
  * 결제사에 보내는 주문 아이디 = 주문 번호-결제 번호-확인값 (예: 20261221000001-1-3fa9c2d1).
@@ -41,6 +42,11 @@ public class PaymentIds {
 	/** 결제사의 구매자 키 (회원마다 같고 회원 아이디를 짐작할 수 없는 값, 22자 이상) */
 	public String customerKey(String memberId) {
 		return "m_" + crypto.hmac("toss-customer:" + memberId).substring(0, 40);
+	}
+
+	/** 주문한 사람의 구매자 키: 비회원이면 주문서마다 다른 값 */
+	public String customerKey(String owner, String orderSheetKey) {
+		return OrderOwner.isGuest(owner) ? "g_" + crypto.hmac("toss-guest:" + orderSheetKey).substring(0, 40) : customerKey(owner);
 	}
 
 	private String check(String orderNo, int paymentNo) {

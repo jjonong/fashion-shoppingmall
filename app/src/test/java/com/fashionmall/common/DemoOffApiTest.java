@@ -43,7 +43,7 @@ class DemoOffApiTest {
 	void 인증번호나_링크를_화면에_보여_주는_요청은_받지_않음() throws Exception {
 		for (String p : List.of("/api/join/identity/send", "/api/join/identity/verify", "/api/join/email/send", "/api/find/identity/send",
 				"/api/my/info/phone/send", "/api/my/info/email/send", "/api/password/reset/request", "/api/partner/login", "/api/partner/login/resend",
-				"/api/partner/logi%6E")) {
+				"/api/partner/logi%6E", "/api/guest/phone/send")) {
 			assertThat(send(p)).as(p).isEqualTo(503);
 		}
 	}

@@ -7,11 +7,12 @@ import java.util.List;
 /**
  * 주문서 화면: 주문자 · 배송지 목록 · 브랜드별 상품 · 고를 수 있는 쿠폰 · 포인트 · 약관 · 결제위젯 키 + 처음 금액.
  *
+ * @param orderer      주문자 (비회원 주문서면 null: 화면에서 휴대폰 인증)
  * @param maxAddresses 회원이 저장할 수 있는 배송지 수 (이미 다 찼으면 새 배송지를 저장하지 못함)
  */
 public record OrderSheetView(String sheetKey, Orderer orderer, List<Address> addresses, int maxAddresses, List<Group> groups,
 		List<CouponOption> cartCoupons, List<CouponOption> shippingCoupons, int pointBalance, String gradeName, BigDecimal pointRate,
-		List<TermsItem> terms, Toss toss, OrderCalcView calc) {
+		List<TermsItem> terms, Toss toss, OrderCalcView calc, boolean guest) {
 
 	/** @param phone 가린 휴대폰 번호 (010-****-5678) */
 	public record Orderer(String name, String phone, String email) {

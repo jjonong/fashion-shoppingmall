@@ -37,6 +37,7 @@ import com.fashionmall.order.mapper.MyOrderMapper;
 import com.fashionmall.order.mapper.OrderMapper;
 import com.fashionmall.order.service.MyOrderService;
 import com.fashionmall.order.service.OrderException;
+import com.fashionmall.order.service.OrderOwner;
 import com.fashionmall.order.service.OrderSheetService;
 import com.fashionmall.payment.domain.Payment;
 import com.fashionmall.payment.mapper.PaymentMapper;
@@ -163,7 +164,7 @@ public class ClaimService {
 				customerReasonOpen(r, t, now), "CONFIRMED".equals(r.getStatus()), reasons, List.copyOf(SELLER_REASONS),
 				policy == null ? 0 : policy.getReturnShippingFee(), policy == null ? 0 : policy.getExchangeShippingFee(), returnAddress,
 				options, estimates, pickup, accountReason != null, accountReason, account, RefundAccountService.banks(), carriers(),
-				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId)));
+				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId, o.getOrderSheetKey())));
 	}
 
 	/** 신청할 수 있는 상품인지 확인하고 배송 완료 시각·남은 수량 */
@@ -282,6 +283,9 @@ public class ClaimService {
 
 		// 환불 계좌
 		if ("RETURN".equals(type) && accountReason(o.getOrderNo(), now) != null) {
+			if (OrderOwner.isGuest(memberId)) { // 검수가 끝날 때까지 비회원의 환불 계좌를 둘 곳이 없음
+				throw new OrderException("계좌로 환불해야 하는 비회원 주문이라 화면에서 반품을 신청할 수 없습니다. 고객센터로 문의해 주세요. 교환은 신청할 수 있습니다.");
+			}
 			if (req.refundAccount() != null) {
 				accounts.save(memberId, req.refundAccount().bankCode(), req.refundAccount().accountNo(), req.refundAccount().holder(), now);
 			} else if (accounts.find(memberId) == null) {
@@ -486,26 +490,34 @@ public class ClaimService {
 
 	@Transactional(readOnly = true)
 	public ClaimView.Page list(String memberId) {
+		return list(memberId, null);
+	}
+
+	/** 비회원이면 그 주문 한 건의 신청만 */
+	@Transactional(readOnly = true)
+	public ClaimView.Page list(String owner, String guestOrderNo) {
+		String memberId = OrderOwner.isGuest(owner) ? null : owner;
+		String orderNo = memberId == null ? guestOrderNo : null;
 		Map<String, String> carrierNames = new HashMap<>();
 		for (DeliveryCarrier dc : claimMapper.findCarriers()) {
 			carrierNames.put(dc.getCarrierCode(), dc.getCarrierName());
 		}
 		Map<String, List<ClaimView.Line>> lines = new HashMap<>();
-		for (ClaimRows.LineRow l : claimMapper.findLines(memberId)) {
+		for (ClaimRows.LineRow l : claimMapper.findLines(memberId, orderNo)) {
 			lines.computeIfAbsent(l.orderNo() + "-" + l.claimNo(), k -> new ArrayList<>()).add(new ClaimView.Line(l.itemNo(),
 					l.productCode(), l.productName(), l.brandColorName() + " / " + l.sizeLabel(), l.quantity(), l.acceptedQuantity(),
 					l.exchangeColorName() == null ? null : l.exchangeColorName() + " / " + l.exchangeSizeLabel(),
 					photos.product(l.productCode(), 0, 180, 240)));
 		}
 		Map<String, List<ClaimView.Step>> steps = new HashMap<>();
-		for (ClaimRows.StepRow s : claimMapper.findSteps(memberId)) {
+		for (ClaimRows.StepRow s : claimMapper.findSteps(memberId, orderNo)) {
 			steps.computeIfAbsent(s.orderNo() + "-" + s.claimNo(), k -> new ArrayList<>()).add(new ClaimView.Step(s.createdAt(),
 					STATUS.getOrDefault(s.status(), s.status()), ACTOR.getOrDefault(s.actorType(), s.actorType()), s.reason()));
 		}
 		steps.values().forEach(l -> l.sort(Comparator.comparing(ClaimView.Step::at).reversed()));
 
 		List<ClaimView.Claim> claims = new ArrayList<>();
-		for (ClaimRows.ClaimRow c : claimMapper.findClaims(memberId)) {
+		for (ClaimRows.ClaimRow c : claimMapper.findClaims(memberId, orderNo)) {
 			String key = c.getOrderNo() + "-" + c.getClaimNo();
 			boolean ret = "RETURN".equals(c.getClaimType());
 			boolean requested = "REQUESTED".equals(c.getStatus());
@@ -528,27 +540,27 @@ public class ClaimService {
 		}
 
 		Map<String, List<ClaimView.Line>> cancelLines = new HashMap<>();
-		for (ClaimRows.CancelLineRow l : claimMapper.findCancelLines(memberId)) {
+		for (ClaimRows.CancelLineRow l : claimMapper.findCancelLines(memberId, orderNo)) {
 			cancelLines.computeIfAbsent(l.orderNo() + "-" + l.cancelRequestNo(), k -> new ArrayList<>()).add(new ClaimView.Line(
 					l.itemNo(), l.productCode(), l.productName(), l.brandColorName() + " / " + l.sizeLabel(), l.quantity(), null, null,
 					photos.product(l.productCode(), 0, 180, 240)));
 		}
-		List<ClaimView.CancelRequest> cancels = claimMapper.findCancelRequests(memberId).stream()
+		List<ClaimView.CancelRequest> cancels = claimMapper.findCancelRequests(memberId, orderNo).stream()
 				.map(r -> new ClaimView.CancelRequest(r.orderNo(), r.cancelRequestNo(), r.status(),
 						"REQUESTED".equals(r.status()) ? "취소 신청(브랜드 확인 중)" : CANCEL_STATUS.getOrDefault(r.status(), r.status()),
 						r.createdAt(), r.brandNameEn(),
 						CANCEL_REASON.getOrDefault(r.cancelReasonType(), "") + (r.cancelReason() == null ? "" : " · " + r.cancelReason()),
 						r.rejectReason(), r.refundAmount(), r.pointRefund(), "REQUESTED".equals(r.status()), cancelLines.getOrDefault(r.orderNo() + "-" + r.cancelRequestNo(), List.of())))
 				.toList();
-		return new ClaimView.Page(myOrderService.summary(memberId), claims, cancels, carriers(),
-				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId)));
+		return new ClaimView.Page(myOrderService.summary(owner), claims, cancels, carriers(),
+				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(owner, orderNo)));
 	}
 
 	// ----------------------------------------------------------------
 
 	private Orders ownOrder(String memberId, String orderNo, boolean lock) {
 		Orders o = lock ? orderMapper.lockOrder(orderNo) : orderMapper.findOrder(orderNo);
-		if (o == null || memberId == null || !memberId.equals(o.getMemberId())) {
+		if (!OrderOwner.owns(memberId, o)) {
 			throw new OrderNotFoundException();
 		}
 		return o;

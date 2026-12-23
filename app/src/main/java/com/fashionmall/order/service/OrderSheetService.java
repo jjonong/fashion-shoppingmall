@@ -46,9 +46,10 @@ import com.fashionmall.product.mapper.ProductMapper;
 import com.fashionmall.product.service.CategoryTree;
 
 /**
- * 주문서 (회원만): 장바구니에서 고른 줄 또는 상품 상세의 바로 구매로 연다.
+ * 주문서: 장바구니에서 고른 줄 또는 상품 상세의 바로 구매로 연다.
  * <ul>
  * <li>열 때 주문서 키(UUID)를 발급하고 살 옵션·수량을 세션에 둔다. 가격·재고는 늘 지금 값으로 다시 읽음
+ * <li>비회원(주인 {@link OrderOwner#GUEST})은 쿠폰·포인트·저장된 배송지·등급이 없고 약관에 비회원 개인정보 수집 동의가 더해짐
  * <li>금액(쿠폰 배분·포인트·배송비·적립 예정)은 {@link OrderPricing}: 화면이 배송지·쿠폰·포인트를 바꿀 때마다 다시 계산하고, 주문 때도 같은 계산을 다시 함
  * </ul>
  */
@@ -58,6 +59,7 @@ public class OrderSheetService {
 	/** 회원이 저장할 수 있는 배송지 수 (설계: 최대 20개, 앱 검증) */
 	public static final int MAX_ADDRESSES = 20;
 	static final String AGREE_POINT_ORDER = "ORDER";
+	static final String AGREE_POINT_GUEST = "GUEST_ORDER";
 
 	private final OrderMapper orderMapper;
 	private final CartMapper cartMapper;
@@ -106,8 +108,17 @@ public class OrderSheetService {
 	 */
 	@Transactional(readOnly = true)
 	public OrderSheet open(String memberId, List<CartAddLine> lines, Collection<String> cartKeys) {
+		return open(memberId, lines, cartKeys, false);
+	}
+
+	/** @param guestCart 비회원이 브라우저 장바구니에서 고른 줄(lines): 결제가 끝나면 화면이 장바구니에서 지움 */
+	@Transactional(readOnly = true)
+	public OrderSheet open(String memberId, List<CartAddLine> lines, Collection<String> cartKeys, boolean guestCart) {
 		List<OrderSheet.Item> items = new ArrayList<>();
 		boolean fromCart = cartKeys != null;
+		if (lines != null && lines.size() > CartService.MAX_LINES) {
+			throw new OrderException("한 번에 " + CartService.MAX_LINES + "개 상품까지 주문할 수 있습니다.");
+		}
 		if (fromCart) {
 			Set<String> keys = Set.copyOf(cartKeys);
 			for (CartLine c : cartMapper.findLines(memberId, now())) {
@@ -130,7 +141,7 @@ public class OrderSheetService {
 		for (OrderSheet.Item i : items) {
 			checkBuyable(orderMapper.findSheetLine(i.productCode(), i.optionNo(), now), i.quantity());
 		}
-		return new OrderSheet(UUID.randomUUID().toString(), memberId, List.copyOf(items), fromCart);
+		return new OrderSheet(UUID.randomUUID().toString(), memberId, List.copyOf(items), fromCart || guestCart);
 	}
 
 	/** 살 수 있는 줄인지 (판매 중 · 옵션 판매 중 · 재고 · 한 옵션 최대 수량) */
@@ -183,7 +194,24 @@ public class OrderSheetService {
 			paths.put(l.getKey(), tree.path(l.getCategoryCode()).stream().map(ProductCategory::getCategoryCode).toList());
 			policies.computeIfAbsent(l.getBrandId(), brandMapper::findShippingPolicy);
 		}
-		return new Loaded(lines, paths, policies, memberMapper.findGradeOf(sheet.memberId()));
+		return new Loaded(lines, paths, policies, OrderOwner.isGuest(sheet.memberId()) ? null : memberMapper.findGradeOf(sheet.memberId()));
+	}
+
+	/** 지금 시행 중인 주문 약관 (비회원이면 비회원 개인정보 수집 동의도) */
+	List<Terms> terms(String owner, LocalDateTime now) {
+		List<Terms> out = new ArrayList<>(termsMapper.findCurrent(AGREE_POINT_ORDER, now));
+		if (OrderOwner.isGuest(owner)) {
+			out.addAll(termsMapper.findCurrent(AGREE_POINT_GUEST, now));
+		}
+		return out;
+	}
+
+	private List<UsableCoupon> usableCoupons(String owner, LocalDateTime now) {
+		return OrderOwner.isGuest(owner) ? List.of() : couponMapper.findUsable(owner, now);
+	}
+
+	int pointBalance(String owner) {
+		return OrderOwner.isGuest(owner) ? 0 : pointService.balance(owner);
 	}
 
 	ExtraArea extraArea(String zipcode) {
@@ -220,17 +248,18 @@ public class OrderSheetService {
 		LocalDateTime now = now();
 		String memberId = sheet.memberId();
 		Loaded loaded = load(sheet, now);
-		List<UsableCoupon> coupons = couponMapper.findUsable(memberId, now);
-		int balance = pointService.balance(memberId);
+		List<UsableCoupon> coupons = usableCoupons(memberId, now);
+		int balance = pointBalance(memberId);
+		boolean guest = OrderOwner.isGuest(memberId);
 
-		// 주문자
-		MemberAccount m = memberMapper.findById(memberId);
-		OrderSheetView.Orderer orderer = new OrderSheetView.Orderer(m.getMemberName(), maskPhone(decryptOrNull(m.getPhoneEnc())),
+		// 주문자 (비회원은 화면에서 휴대폰 인증)
+		MemberAccount m = guest ? null : memberMapper.findById(memberId);
+		OrderSheetView.Orderer orderer = guest ? null : new OrderSheetView.Orderer(m.getMemberName(), maskPhone(decryptOrNull(m.getPhoneEnc())),
 				m.getEmail());
 
 		// 배송지 (기본 배송지 먼저)
 		List<OrderSheetView.Address> addresses = new ArrayList<>();
-		for (MemberAddress a : addressMapper.findByMember(memberId)) {
+		for (MemberAddress a : guest ? List.<MemberAddress>of() : addressMapper.findByMember(memberId)) {
 			addresses.add(new OrderSheetView.Address(a.getAddressNo(), a.getAddressName(), a.getRecipientName(),
 					maskPhone(decryptOrNull(a.getRecipientPhoneEnc())), a.getZipcode(), a.getAddress1(), a.getAddress2(),
 					"Y".equals(a.getIsDefault()), a.getDeliveryRequest()));
@@ -277,7 +306,7 @@ public class OrderSheetService {
 			(UsableCoupon.CART.equals(c.getCouponType()) ? cartCoupons : shippingCoupons).add(option(c, expect, reason));
 		}
 
-		List<OrderSheetView.TermsItem> terms = termsMapper.findCurrent(AGREE_POINT_ORDER, now).stream()
+		List<OrderSheetView.TermsItem> terms = terms(memberId, now).stream()
 				.map(t -> new OrderSheetView.TermsItem(t.getTermsType(), t.getVersion(), t.getTermsName(), "Y".equals(t.getIsRequired()),
 						t.getTermsContent()))
 				.toList();
@@ -290,7 +319,7 @@ public class OrderSheetService {
 		return new OrderSheetView(sheet.key(), orderer, addresses, MAX_ADDRESSES, new ArrayList<>(groups.values()), cartCoupons,
 				shippingCoupons, balance, loaded.grade() == null ? null : loaded.grade().getGradeName(),
 				loaded.grade() == null ? null : loaded.grade().getPointRate(), terms,
-				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId)), calc);
+				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId, sheet.key())), calc, guest);
 	}
 
 	/** 배송지·쿠폰·포인트를 바꿀 때마다: 쿠폰을 쓸 수 없으면 OrderException(문장), 포인트는 한도로 줄임 */
@@ -299,9 +328,9 @@ public class OrderSheetService {
 		LocalDateTime now = now();
 		Loaded loaded = load(sheet, now);
 		ExtraArea area = extraArea(req.zipcode());
-		var coupons = byNo(couponMapper.findUsable(sheet.memberId(), now));
+		var coupons = byNo(usableCoupons(sheet.memberId(), now));
 		int point = req.point() == null ? 0 : req.point();
-		return toView(OrderPricing.calc(input(loaded, coupons, area, req.coupons(), point, pointService.balance(sheet.memberId())), false),
+		return toView(OrderPricing.calc(input(loaded, coupons, area, req.coupons(), point, pointBalance(sheet.memberId())), false),
 				area);
 	}
 

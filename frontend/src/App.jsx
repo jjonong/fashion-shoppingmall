@@ -91,6 +91,9 @@ export default function App() {
           <Route path="/password/reset" element={<PasswordReset />} />
           <Route path="/dormant" element={<Dormant />} />
           <Route path="/guest/orders/:orderNo" element={<MyOrder guest />} />
+          <Route path="/guest/claims" element={<MyClaims guest />} />
+          <Route path="/guest/claims/new" element={<ClaimNew guest />} />
+          <Route path="/guest/cancels/new" element={<CancelNew guest />} />
           <Route path="/brands/:brandId" element={<BrandHome />} />
           <Route path="/claim/success" element={<ClaimPaySuccess />} />
           <Route path="/claim/fail" element={<ClaimPayFail />} />

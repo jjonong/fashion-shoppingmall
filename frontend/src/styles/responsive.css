@@ -218,8 +218,8 @@ img{max-width:100%}
 
 /* 반품·교환 */
 @media (max-width:1024px){
-  .my .two-col{grid-template-columns:1fr}
-  .my .two-col .sum-box{position:static}
+  .my .two-col,.guest-order .two-col{grid-template-columns:1fr}
+  .my .two-col .sum-box,.guest-order .two-col .sum-box{position:static}
 }
 @media (max-width:768px){
   .cl-acc{grid-template-columns:1fr}

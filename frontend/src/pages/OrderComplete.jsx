@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import { orderPaths } from '../orderPaths.js'
 import TossWidget from '../components/TossWidget.jsx'
 
 // 주문 결과: 결제 완료면 주문 완료, 가상계좌면 입금 안내, 결제 대기(창을 닫음·실패)면 다시 결제 또는 주문 취소, 취소면 안내.
@@ -26,11 +27,8 @@ export default function OrderComplete() {
 
   useEffect(() => {
     if (member === undefined) return
-    if (member === null) {
-      navigate('/login?redirect=' + encodeURIComponent(location.pathname), { replace: true })
-      return
-    }
-    load().catch((e) => setError(e.message))
+    // 로그인하지 않았어도 이 브라우저에서 한(또는 조회한) 비회원 주문이면 열림
+    load().catch((e) => (e.status === 401 ? navigate('/login?redirect=' + encodeURIComponent(location.pathname), { replace: true }) : setError(e.message)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [member, orderNo])
 
@@ -51,7 +49,7 @@ export default function OrderComplete() {
     }
   }
   const cancel = async () => {
-    if (busy || !window.confirm('주문을 취소할까요? 담아 둔 재고·쿠폰·포인트는 돌려드립니다.')) return
+    if (busy || !window.confirm('주문을 취소할까요? ' + (o.guest ? '' : '담아 둔 재고·쿠폰·포인트는 돌려드립니다.'))) return
     setBusy(true)
     try {
       setO(await api(`/orders/${orderNo}/cancel`, { method: 'POST', body: {} }))
@@ -75,6 +73,7 @@ export default function OrderComplete() {
       <div className="done">
         <h1>{head}</h1>
         <p>주문 번호 <b>{o.orderNo}</b></p>
+        {o.guest && <p className="sub">비회원 주문은 이 주문 번호와 주문 비밀번호로 조회합니다. 주문 번호를 적어 두세요.</p>}
         {vaccount && <p className="va">아래 계좌로 <b>{dt(vaccount.depositDueAt)}</b>까지 <b>{won(o.payAmount)}원</b>을 입금해 주세요.</p>}
         {waiting && !vaccount && <p className="sub">30분 안에 결제하지 않으면 주문이 자동으로 취소됩니다.</p>}
       </div>
@@ -114,7 +113,7 @@ export default function OrderComplete() {
       {!(waiting && !vaccount) && (
         <div className="btns c">
           <Link className="btn" to="/">쇼핑 계속하기</Link>
-          <Link className="btn blk" to={`/mypage/orders/${orderNo}`}>주문 상세 보기</Link>
+          <Link className="btn blk" to={orderPaths(o.guest).order(orderNo)}>주문 상세 보기</Link>
         </div>
       )}
     </div>

@@ -297,7 +297,7 @@ class OrderServiceTest {
 	void 주문서를_연_뒤_품절되거나_필수_약관에_동의하지_않으면_주문하지_않는다() {
 		OrderSheet sheet = sheet();
 		PlaceOrderRequest noTerms = new PlaceOrderRequest(sheet.key(), null, OrderTestData.newAddress("04779"), null, null, 0, CARD,
-				List.of("ORDER_PURCHASE"));
+				List.of("ORDER_PURCHASE"), null);
 		assertThatThrownBy(() -> placeService.place(sheet, noTerms, "PC_WEB", "198.51.100.9")).hasMessageContaining("판매자 개인정보 제공");
 
 		jdbc.update("UPDATE product_option_stock SET stock_qty = 0 WHERE product_code = '1000126' AND option_no = 1");

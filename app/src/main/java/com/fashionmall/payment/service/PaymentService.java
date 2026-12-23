@@ -21,6 +21,7 @@ import com.fashionmall.order.dto.PayMethodPick;
 import com.fashionmall.order.dto.PaymentStart;
 import com.fashionmall.order.mapper.OrderMapper;
 import com.fashionmall.order.service.OrderException;
+import com.fashionmall.order.service.OrderOwner;
 import com.fashionmall.payment.domain.Payment;
 import com.fashionmall.payment.domain.PaymentCard;
 import com.fashionmall.payment.domain.PaymentVaccount;
@@ -479,7 +480,7 @@ public class PaymentService {
 
 	private Orders ownOrder(String memberId, String orderNo, boolean lock) {
 		Orders o = lock ? orderMapper.lockOrder(orderNo) : orderMapper.findOrder(orderNo);
-		if (o == null || memberId == null || !memberId.equals(o.getMemberId())) {
+		if (!OrderOwner.owns(memberId, o)) {
 			throw new OrderNotFoundException();
 		}
 		return o;

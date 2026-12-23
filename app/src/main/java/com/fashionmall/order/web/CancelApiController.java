@@ -22,7 +22,9 @@ import com.fashionmall.order.service.OrderCancelRequestService;
 import com.fashionmall.order.service.OrderException;
 import com.fashionmall.payment.service.PaymentService;
 
-/** 결제 후 주문 취소 API (로그인 회원 본인 주문만: 비로그인 401, 남의 주문 404, 취소할 수 없으면 400 문장) */
+import jakarta.servlet.http.HttpSession;
+
+/** 결제 후 주문 취소 API (로그인 회원 본인 주문 또는 이 세션에 열린 비회원 주문만: 아니면 401, 남의 주문 404, 취소할 수 없으면 400 문장) */
 @RestController
 public class CancelApiController {
 
@@ -35,9 +37,10 @@ public class CancelApiController {
 	/** 취소 화면 값: 주문의 모든 상품, items(주문 상세 번호 쉼표 목록, 옛 이름 item)를 처음부터 고름. 없으면 취소할 수 있는 상품 전체 */
 	@GetMapping("/api/my/cancels/form")
 	public ResponseEntity<?> form(@RequestParam String order, @RequestParam(required = false) String items,
-			@RequestParam(required = false) String item, @SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
-		if (login == null) {
-			return needLogin();
+			@RequestParam(required = false) String item, HttpSession session, @SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
+		String owner = OrderAccess.owner(session, login, order);
+		if (owner == null) {
+			return OrderAccess.needLogin();
 		}
 		List<Integer> itemNos = new ArrayList<>();
 		String raw = items != null ? items : item;
@@ -50,38 +53,41 @@ public class CancelApiController {
 		} catch (NumberFormatException e) {
 			return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiError.of("주문을 찾을 수 없습니다."));
 		}
-		return run(() -> PageData.of(cancelService.form(login.getMemberId(), order, itemNos)));
+		return run(() -> PageData.of(cancelService.form(owner, order, itemNos)));
 	}
 
 	/** 고른 줄·사유의 예상 환불 */
 	@PostMapping("/api/my/cancels/estimate")
-	public ResponseEntity<?> estimate(@RequestBody CancelOrderRequest body,
+	public ResponseEntity<?> estimate(@RequestBody CancelOrderRequest body, HttpSession session,
 			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
-		if (login == null) {
-			return needLogin();
+		String owner = OrderAccess.owner(session, login, body.orderNo());
+		if (owner == null) {
+			return OrderAccess.needLogin();
 		}
-		return run(() -> cancelService.estimate(login.getMemberId(), body));
+		return run(() -> cancelService.estimate(owner, body));
 	}
 
 	/** 취소 → {orderNo, cancelRequestNo, completed, refundAmount, pointRefund, parts(브랜드별), failed} */
 	@PostMapping("/api/my/cancels")
-	public ResponseEntity<?> request(@RequestBody CancelOrderRequest body,
+	public ResponseEntity<?> request(@RequestBody CancelOrderRequest body, HttpSession session,
 			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
-		if (login == null) {
-			return needLogin();
+		String owner = OrderAccess.owner(session, login, body.orderNo());
+		if (owner == null) {
+			return OrderAccess.needLogin();
 		}
-		return run(() -> cancelService.request(login.getMemberId(), body));
+		return run(() -> cancelService.request(owner, body));
 	}
 
 	/** 브랜드 승인 전 취소 신청 철회 */
 	@PostMapping("/api/my/cancels/{orderNo}/{requestNo}/withdraw")
-	public ResponseEntity<?> withdraw(@PathVariable String orderNo, @PathVariable int requestNo,
+	public ResponseEntity<?> withdraw(@PathVariable String orderNo, @PathVariable int requestNo, HttpSession session,
 			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login) {
-		if (login == null) {
-			return needLogin();
+		String owner = OrderAccess.owner(session, login, orderNo);
+		if (owner == null) {
+			return OrderAccess.needLogin();
 		}
 		return run(() -> {
-			cancelService.withdraw(login.getMemberId(), orderNo, requestNo);
+			cancelService.withdraw(owner, orderNo, requestNo);
 			return Map.of("ok", true);
 		});
 	}
@@ -98,9 +104,5 @@ public class CancelApiController {
 		} catch (OrderException e) {
 			return ResponseEntity.badRequest().body(ApiError.of(e.getMessage()));
 		}
-	}
-
-	private static ResponseEntity<ApiError> needLogin() {
-		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiError.of("로그인이 필요합니다."));
 	}
 }

@@ -72,10 +72,10 @@ class OrderApiTest {
 	}
 
 	@Test
-	void 로그인_회원만() throws Exception {
+	void 장바구니_주문서는_로그인_회원만_남의_주문서는_없음() throws Exception {
 		mvc.perform(post("/api/order-sheets").contentType(MediaType.APPLICATION_JSON).content("{\"cartKeys\":[\"1000501-1\"]}"))
 				.andExpect(status().isUnauthorized());
-		mvc.perform(get("/api/order-sheets/abc")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/order-sheets/abc")).andExpect(status().isNotFound());
 		mvc.perform(get("/api/order-sheets/abc").session(s)).andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.message").value(startsWith("주문서가 만료")));
 	}

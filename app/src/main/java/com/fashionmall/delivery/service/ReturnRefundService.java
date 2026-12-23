@@ -206,7 +206,10 @@ public class ReturnRefundService {
 		if (RefundAccountService.accountReason(paymentMapper.findCompletedPay(o.getOrderNo()), now) == null) {
 			return null;
 		}
-		return o.getMemberId() != null && accounts.find(o.getMemberId()) != null ? null
+		if (o.getMemberId() == null) {
+			return "계좌로 환불해야 하는 비회원 주문입니다. 비회원 환불 계좌는 저장해 두지 않아 고객센터에서 처리해야 합니다.";
+		}
+		return accounts.find(o.getMemberId()) != null ? null
 				: "계좌로 환불해야 하는 결제인데 고객의 환불 계좌가 없습니다. 고객이 회원 정보에서 환불 계좌를 등록한 뒤 처리해 주세요.";
 	}
 
