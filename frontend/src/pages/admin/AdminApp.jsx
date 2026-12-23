@@ -9,6 +9,10 @@ import AdminProducts from './AdminProducts.jsx'
 import AdminProduct from './AdminProduct.jsx'
 import AdminMembers from './AdminMembers.jsx'
 import AdminMember from './AdminMember.jsx'
+import AdminSellers from './AdminSellers.jsx'
+import AdminSeller from './AdminSeller.jsx'
+import AdminSettlements from './AdminSettlements.jsx'
+import AdminSettlement from './AdminSettlement.jsx'
 import AdminAccounts from './AdminAccounts.jsx'
 import AdminRoles from './AdminRoles.jsx'
 import AdminLogs from './AdminLogs.jsx'
@@ -22,6 +26,8 @@ const MENU = [
   ['/admin', '대시보드', null],
   ['/admin/products', '상품 검수', 'PRODUCT_INSPECT'],
   ['/admin/members', '회원 관리', 'MEMBER_VIEW'],
+  ['/admin/sellers', '입점사', 'SELLER_MANAGE'],
+  ['/admin/settlements', '정산', 'SETTLEMENT_MANAGE'],
   ['/admin/accounts', '운영자 계정', 'ADMIN_MANAGE'],
   ['/admin/roles', '역할 · 권한', 'ADMIN_MANAGE'],
   ['/admin/logs', '접속 기록', 'ADMIN_MANAGE'],
@@ -61,6 +67,10 @@ export default function AdminApp() {
           <Route path="products/:code" element={allow('PRODUCT_INSPECT', <AdminProduct />)} />
           <Route path="members" element={allow('MEMBER_VIEW', <AdminMembers />)} />
           <Route path="members/:id" element={allow('MEMBER_VIEW', <AdminMember />)} />
+          <Route path="sellers" element={allow('SELLER_MANAGE', <AdminSellers />)} />
+          <Route path="sellers/:id" element={allow('SELLER_MANAGE', <AdminSeller />)} />
+          <Route path="settlements" element={allow('SETTLEMENT_MANAGE', <AdminSettlements />)} />
+          <Route path="settlements/:sellerId/:ym" element={allow('SETTLEMENT_MANAGE', <AdminSettlement />)} />
           <Route path="accounts" element={allow('ADMIN_MANAGE', <AdminAccounts />)} />
           <Route path="roles" element={allow('ADMIN_MANAGE', <AdminRoles />)} />
           <Route path="logs" element={allow('ADMIN_MANAGE', <AdminLogs />)} />

@@ -31,7 +31,7 @@ import com.fashionmall.payment.pg.TossCodes;
  * <li>집계: 지난달까지 구매 확정된 판매 + 상품이 모두 끝난 주문의 배송비 + 끝난 반품·교환 배송비 중 아직 정산하지 않은 것
  * ({@link SettlementJob}). 앞달에서 빠진 것이 있으면 다음 집계에 들어감
  * <li>확정: 대표 관리자가 확인
- * <li>지급: 정산 계좌로 이체하고 계좌를 정산서에 남김 (운영자 페이지가 없어 연습용 버튼)
+ * <li>지급: 운영자가 정산 계좌로 이체한 뒤 지급 완료로 바꾸고 계좌를 정산서에 남김
  * </ol>
  * 이미 정산한 판매가 환불되면(구매 확정 뒤 판매자 사유 반품) 환불이 끝난 달에 − 줄로 빼고, 정산 금액이 0원보다 적으면 다음 정산에 조정으로 넘김.
  * 수수료 = 할인 전 상품 금액 × 주문 때 수수료율(원 미만 버림), 부가세 10%. 쿠폰은 브랜드가 부담한 금액만 뺌.
@@ -41,6 +41,7 @@ public class SettlementService {
 
 	private static final DateTimeFormatter YM = DateTimeFormatter.ofPattern("yyyyMM");
 	private static final String SYSTEM = "SYSTEM";
+	private static final long MAX_ADJUST = 100_000_000;
 	private static final Map<String, String> STATUS = Map.of("OPEN", "집계 중", "CALCULATED", "확인 대기", "CONFIRMED", "확정", "PAID", "지급 완료",
 			"HELD", "보류");
 	private static final Map<String, String> TYPE = Map.of("SALE", "판매", "REFUND", "정산 후 환불", "SHIPPING", "배송비", "CLAIM_FEE", "반품·교환 배송비",
@@ -249,7 +250,7 @@ public class SettlementService {
 		}
 	}
 
-	// ---------------------------------------------------------------- 확정 · 지급
+	// ---------------------------------------------------------------- 확정
 
 	/** 대표 관리자가 정산서를 확인해 확정 */
 	@Transactional
@@ -263,31 +264,168 @@ public class SettlementService {
 		return new PartnerClaimView.Done(String.format("정산을 확정했습니다. 지급 예정일은 %s입니다.", s.payDueDate()));
 	}
 
-	/** 연습용: 운영자의 정산금 이체 대신. 지금 정산 계좌를 정산서에 복사해 남김 */
+	// ---------------------------------------------------------------- 운영자 (admin 패키지가 권한 확인·접속 기록을 맡음)
+
+	/** 운영자가 보는 정산서 한 장과 정산 계좌 */
+	@Transactional(readOnly = true)
+	public SettlementView.Page adminPage(String sellerId, String ym) {
+		SettlementRows.Sheet s = mapper.findSheets(sellerId).stream().filter(x -> x.settleYm().equals(ym)).findFirst()
+				.orElseThrow(PartnerException.NotFound::new);
+		return new SettlementView.Page(true, List.of(), sheet(s, mapper.findLines(sellerId, ym)), account(mapper.findAccount(sellerId)),
+				mapper.findCommissions(sellerId));
+	}
+
+	/**
+	 * 정산 계좌로 이체한 뒤 지급 완료로. 지금 정산 계좌를 정산서에 복사해 남김.
+	 *
+	 * @param amount 운영자가 화면에서 보고 이체한 금액 (그 사이 금액이 바뀌었으면 막음)
+	 */
 	@Transactional
-	public PartnerClaimView.Done demoPay(PartnerUser user, String ym) {
-		SettlementRows.Sheet s = lock(user, ym);
+	public long pay(String sellerId, String ym, Long amount, String actor) {
+		SettlementRows.Sheet s = lock(sellerId, ym);
 		if (!"CONFIRMED".equals(s.status())) {
 			throw new PartnerException("확정한 정산만 지급할 수 있습니다.");
 		}
 		if (s.settleAmount() <= 0) {
 			throw new PartnerException("지급할 금액이 없습니다. 0원보다 적으면 다음 정산에서 뺍니다.");
 		}
-		SettlementRows.Account a = mapper.findAccount(user.sellerId());
-		if (a == null || a.settleHolderVerifiedAt() == null) {
-			throw new PartnerException("정산 계좌의 예금주를 확인하기 전이라 지급할 수 없습니다.");
+		if (amount == null || amount != s.settleAmount()) {
+			throw new PartnerException("정산 금액이 화면과 다릅니다. 새로 고친 뒤 다시 확인해 주세요.");
 		}
-		mapper.pay(user.sellerId(), ym, a, now(), "A:demo");
-		return new PartnerClaimView.Done(String.format("%,d원을 정산 계좌로 지급했습니다(연습용).", s.settleAmount()));
+		mapper.pay(sellerId, ym, verifiedAccount(sellerId), now(), actor);
+		return s.settleAmount();
 	}
 
-	private SettlementRows.Sheet lock(PartnerUser user, String ym) {
-		requireMaster(user);
-		SettlementRows.Sheet s = mapper.lockSheet(user.sellerId(), ym);
+	/** 지급을 멈춤 (사유는 브랜드에게도 보임) */
+	@Transactional
+	public void hold(String sellerId, String ym, String reason, String actor) {
+		SettlementRows.Sheet s = lock(sellerId, ym);
+		if (!"CALCULATED".equals(s.status()) && !"CONFIRMED".equals(s.status())) {
+			throw new PartnerException("HELD".equals(s.status()) ? "이미 보류 중입니다." : "지급한 정산은 보류할 수 없습니다.");
+		}
+		mapper.changeStatus(sellerId, ym, "HELD", null, reason, actor);
+	}
+
+	/** 보류를 풀면 대표 관리자가 (다시) 확정. 계약이 끝나 대표 관리자가 없는 입점사는 바로 확정으로 */
+	@Transactional
+	public String release(String sellerId, String ym, String actor) {
+		String sellerStatus = mapper.lockSeller(sellerId);
+		SettlementRows.Sheet s = lock(sellerId, ym);
+		if (!"HELD".equals(s.status())) {
+			throw new PartnerException("보류 중인 정산이 아닙니다.");
+		}
+		if ("SUSPENDED".equals(sellerStatus)) {
+			throw new PartnerException("거래 정지 중인 입점사입니다. 거래를 재개한 뒤 보류를 풀어 주세요.");
+		}
+		verifiedAccount(sellerId);
+		boolean ended = "TERMINATED".equals(sellerStatus);
+		mapper.changeStatus(sellerId, ym, ended ? "CONFIRMED" : "CALCULATED", ended ? now() : null, null, actor);
+		return ended ? "보류를 풀고 확정했습니다. 계약이 끝난 입점사라 대표 관리자 확인을 거치지 않습니다." : "보류를 풀었습니다. 대표 관리자가 확정하면 지급할 수 있습니다.";
+	}
+
+	/** 조정 줄 추가(±). 확정 전이나 보류 중일 때만: 대표 관리자가 확인한 금액을 몰래 바꾸지 않게 */
+	@Transactional
+	public void adjust(String sellerId, String ym, String brandId, Long amount, String reason, String actor) {
+		SettlementRows.Sheet s = lock(sellerId, ym);
+		if (!"CALCULATED".equals(s.status()) && !"HELD".equals(s.status())) {
+			throw new PartnerException("PAID".equals(s.status()) ? "지급한 정산은 조정할 수 없습니다. 다음 정산에서 조정해 주세요." : "확정한 정산은 먼저 보류한 뒤 조정해 주세요.");
+		}
+		if (amount == null || amount == 0 || Math.abs(amount) > MAX_ADJUST) {
+			throw new PartnerException(String.format("조정 금액은 0원이 아닌 ±%,d원 이내로 입력해 주세요.", MAX_ADJUST));
+		}
+		String brandName = mapper.findSettledBrand(sellerId, brandId);
+		if (brandName == null) {
+			throw new PartnerException("브랜드를 골라 주세요.");
+		}
+		if (s.settleAmount() + amount < 0 && mapper.existsAfter(sellerId, ym)) {
+			throw new PartnerException("다음 달 정산서가 이미 있어 0원보다 적게 만들 수 없습니다. 다음 달 정산에서 조정해 주세요.");
+		}
+		mapper.insertLine(sellerId, ym, mapper.nextLineNo(sellerId, ym), new SettlementRows.Line("ADJUST", brandId, brandName, null, null, null, null,
+				null, null, null, 0, 0, 0, 0, 0, amount, amount, reason), actor);
+		mapper.addAdjust(sellerId, ym, amount, actor);
+	}
+
+	/** 수수료 세금계산서를 발행한 뒤 국세청 승인번호 기록 */
+	@Transactional
+	public void saveTaxInvoice(String sellerId, String ym, String no, String actor) {
+		SettlementRows.Sheet s = lock(sellerId, ym);
+		if (!"CONFIRMED".equals(s.status()) && !"PAID".equals(s.status())) {
+			throw new PartnerException("확정한 정산에만 세금계산서를 기록할 수 있습니다.");
+		}
+		String v = no == null ? "" : no.strip();
+		if (!v.matches("\\d{8}-[0-9A-Za-z]{8}-[0-9A-Za-z]{8}")) {
+			throw new PartnerException("승인번호는 20261210-41000012-00000101처럼 8자리씩 세 묶음으로 입력해 주세요.");
+		}
+		mapper.updateTaxInvoice(sellerId, ym, v, actor);
+	}
+
+	/** 화면에 보일 정산 계좌 (없으면 null) */
+	@Transactional(readOnly = true)
+	public SettlementView.Account accountOf(String sellerId) {
+		return account(mapper.findAccount(sellerId));
+	}
+
+	/** 이체할 계좌번호 전체 (예시 데이터의 가짜 암호문이면 null) */
+	@Transactional(readOnly = true)
+	public String accountNo(String sellerId) {
+		SettlementRows.Account a = mapper.findAccount(sellerId);
+		if (a == null) {
+			throw new PartnerException("등록된 정산 계좌가 없습니다.");
+		}
+		try {
+			return crypto.decrypt(a.settleAccountNoEnc());
+		} catch (RuntimeException e) {
+			return null;
+		}
+	}
+
+	/** 정산 계좌 등록·변경: 예금주를 다시 확인하기 전까지 지급할 수 없음 */
+	@Transactional
+	public void saveAccount(String sellerId, String bankCode, String accountNo, String holder, String actor) {
+		if (mapper.lockSeller(sellerId) == null) {
+			throw new PartnerException.NotFound();
+		}
+		String no = accountNo == null ? "" : accountNo.replaceAll("[\\s-]", "");
+		String name = holder == null ? "" : holder.strip();
+		if (bankCode == null || !TossCodes.BANK_NAMES.containsKey(bankCode)) {
+			throw new PartnerException("은행을 골라 주세요.");
+		}
+		if (!no.matches("\\d{8,16}")) {
+			throw new PartnerException("계좌번호는 숫자 8~16자리로 입력해 주세요.");
+		}
+		if (name.isEmpty() || name.length() > 50) {
+			throw new PartnerException("예금주를 50자 이내로 입력해 주세요.");
+		}
+		mapper.saveAccount(sellerId, bankCode, crypto.encrypt(no), name, actor);
+	}
+
+	/** 운영자가 통장 사본의 예금주와 사업자를 대조해 확인 */
+	@Transactional
+	public void verifyAccount(String sellerId, String actor) {
+		if (mapper.verifyAccount(sellerId, now(), actor) == 0) {
+			throw new PartnerException("확인할 정산 계좌가 없거나 이미 확인했습니다.");
+		}
+	}
+
+	private SettlementRows.Account verifiedAccount(String sellerId) {
+		SettlementRows.Account a = mapper.findAccount(sellerId);
+		if (a == null || a.settleHolderVerifiedAt() == null) {
+			throw new PartnerException(a == null ? "정산 계좌를 먼저 등록해 주세요." : "정산 계좌의 예금주를 먼저 확인해 주세요.");
+		}
+		return a;
+	}
+
+	private SettlementRows.Sheet lock(String sellerId, String ym) {
+		SettlementRows.Sheet s = mapper.lockSheet(sellerId, ym);
 		if (s == null) {
 			throw new PartnerException.NotFound();
 		}
 		return s;
+	}
+
+	private SettlementRows.Sheet lock(PartnerUser user, String ym) {
+		requireMaster(user);
+		return lock(user.sellerId(), ym);
 	}
 
 	private static void requireMaster(PartnerUser user) {

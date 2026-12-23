@@ -49,7 +49,7 @@ class DemoOffApiTest {
 	}
 
 	@Test
-	void 연습용_소셜_로그인과_검수_지급_배송_버튼은_없는_주소() throws Exception {
+	void 연습용_소셜_로그인과_배송_버튼은_없는_주소() throws Exception {
 		assertThat(send("/api/login/social")).isEqualTo(404);
 		assertThat(send("/api/my/info/social/KAKAO")).isEqualTo(404);
 		mvc.perform(get("/api/login/form")).andExpect(status().isOk()).andExpect(jsonPath("$.providers.length()").value(0));
@@ -58,7 +58,7 @@ class DemoOffApiTest {
 		// 이름이 demo-로 시작하는 주소는 하나도 빠짐없이
 		List<String> demos = mappings.getHandlerMethods().keySet().stream().flatMap(i -> i.getPatternValues().stream())
 				.filter(p -> p.contains("/demo-")).toList();
-		assertThat(demos).hasSizeGreaterThanOrEqualTo(3);
+		assertThat(demos).hasSizeGreaterThanOrEqualTo(2);
 		for (String p : demos) {
 			assertThat(send(p.replaceAll("\\{[^}]+}", "1"))).as(p).isEqualTo(404);
 		}

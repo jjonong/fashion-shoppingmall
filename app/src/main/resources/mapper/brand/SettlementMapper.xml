@@ -190,4 +190,43 @@
     SELECT bank_code, settle_account_no_enc, settle_account_holder, settle_holder_verified_at FROM seller_settle_account WHERE seller_id = #{sellerId}
   </select>
 
+  <!-- 운영자 처리 -->
+  <update id="changeStatus">
+    UPDATE settlement SET status = #{status}, settle_confirmed_at = #{confirmedAt}, hold_reason = #{reason}, updated_by = #{actor}
+     WHERE seller_id = #{sellerId} AND settle_ym = #{ym}
+  </update>
+
+  <select id="findSettledBrand" resultType="string">
+    SELECT brand_name_en FROM brand WHERE brand_id = #{brandId} AND seller_id = #{sellerId} AND brand_type &lt;&gt; 'OWN'
+  </select>
+
+  <select id="existsAfter" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM settlement WHERE seller_id = #{sellerId} AND settle_ym &gt; #{ym})
+  </select>
+
+  <select id="nextLineNo" resultType="int">
+    SELECT COALESCE(MAX(settle_item_no), 0) + 1 FROM settlement_item WHERE seller_id = #{sellerId} AND settle_ym = #{ym}
+  </select>
+
+  <update id="addAdjust">
+    UPDATE settlement SET adjust_amount = adjust_amount + #{amount}, settle_amount = settle_amount + #{amount}, updated_by = #{actor}
+     WHERE seller_id = #{sellerId} AND settle_ym = #{ym}
+  </update>
+
+  <update id="updateTaxInvoice">
+    UPDATE settlement SET tax_invoice_no = #{no}, updated_by = #{actor} WHERE seller_id = #{sellerId} AND settle_ym = #{ym}
+  </update>
+
+  <insert id="saveAccount">
+    INSERT INTO seller_settle_account (seller_id, bank_code, settle_account_no_enc, settle_account_holder, created_by, updated_by)
+    VALUES (#{sellerId}, #{bankCode}, #{accountNoEnc}, #{holder}, #{actor}, #{actor}) AS n
+    ON DUPLICATE KEY UPDATE bank_code = n.bank_code, settle_account_no_enc = n.settle_account_no_enc,
+      settle_account_holder = n.settle_account_holder, settle_holder_verified_at = NULL, updated_by = n.updated_by
+  </insert>
+
+  <update id="verifyAccount">
+    UPDATE seller_settle_account SET settle_holder_verified_at = #{now}, updated_by = #{actor}
+     WHERE seller_id = #{sellerId} AND settle_holder_verified_at IS NULL
+  </update>
+
 </mapper>

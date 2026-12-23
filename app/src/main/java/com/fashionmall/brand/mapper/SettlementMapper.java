@@ -55,4 +55,26 @@ public interface SettlementMapper {
 	List<SettlementRows.Commission> findCommissions(@Param("sellerId") String sellerId);
 
 	SettlementRows.Account findAccount(@Param("sellerId") String sellerId);
+
+	/** 보류·보류 해제. 확정일시·보류 사유는 새 상태에 맞게 (없으면 null) */
+	void changeStatus(@Param("sellerId") String sellerId, @Param("ym") String ym, @Param("status") String status,
+			@Param("confirmedAt") LocalDateTime confirmedAt, @Param("reason") String reason, @Param("actor") String actor);
+
+	/** 정산하는 브랜드(자체 브랜드 아님)의 영문명, 이 입점사 브랜드가 아니면 null */
+	String findSettledBrand(@Param("sellerId") String sellerId, @Param("brandId") String brandId);
+
+	/** 이 달보다 뒤의 정산서가 있는지 */
+	boolean existsAfter(@Param("sellerId") String sellerId, @Param("ym") String ym);
+
+	int nextLineNo(@Param("sellerId") String sellerId, @Param("ym") String ym);
+
+	void addAdjust(@Param("sellerId") String sellerId, @Param("ym") String ym, @Param("amount") long amount, @Param("actor") String actor);
+
+	void updateTaxInvoice(@Param("sellerId") String sellerId, @Param("ym") String ym, @Param("no") String no, @Param("actor") String actor);
+
+	/** 등록 또는 변경, 예금주 확인일시는 비움 */
+	void saveAccount(@Param("sellerId") String sellerId, @Param("bankCode") String bankCode, @Param("accountNoEnc") String accountNoEnc,
+			@Param("holder") String holder, @Param("actor") String actor);
+
+	int verifyAccount(@Param("sellerId") String sellerId, @Param("now") LocalDateTime now, @Param("actor") String actor);
 }

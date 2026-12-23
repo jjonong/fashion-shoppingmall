@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminSellerMapper">
+
+  <select id="findSellers" resultType="com.fashionmall.admin.dto.AdminSellerView$SellerRow">
+    SELECT s.seller_id, s.seller_name, s.status,
+           (SELECT COUNT(*) FROM brand b WHERE b.seller_id = s.seller_id) AS brand_count,
+           (SELECT COUNT(*) FROM brand_user u WHERE u.seller_id = s.seller_id AND u.status &lt;&gt; 'RETIRED') AS user_count,
+           (SELECT c.commission_rate FROM seller_commission c WHERE c.seller_id = s.seller_id AND c.applied_from &lt;= #{today}
+             ORDER BY c.applied_from DESC LIMIT 1) AS commission_rate,
+           CASE WHEN a.seller_id IS NULL THEN 'NONE' WHEN a.settle_holder_verified_at IS NULL THEN 'UNVERIFIED' ELSE 'VERIFIED' END AS account_state,
+           s.contract_start_date
+      FROM seller s
+      LEFT JOIN seller_settle_account a ON a.seller_id = s.seller_id
+    <where>
+      <if test="status != null">AND s.status = #{status}</if>
+      <if test="q != null">
+        AND (LOCATE(#{q}, s.seller_id) &gt; 0 OR LOCATE(#{q}, s.seller_name) &gt; 0 OR s.biz_reg_no = REPLACE(#{q}, '-', '')
+             OR EXISTS (SELECT 1 FROM brand b WHERE b.seller_id = s.seller_id
+                         AND (LOCATE(#{q}, b.brand_name_en) &gt; 0 OR LOCATE(#{q}, b.brand_name_ko) &gt; 0)))
+      </if>
+    </where>
+     ORDER BY s.contract_start_date DESC, s.seller_id
+  </select>
+
+  <select id="findSeller" resultType="com.fashionmall.admin.dto.AdminSellerView$Seller">
+    SELECT seller_id, seller_name, ceo_name, biz_reg_no, mail_order_no, tax_type, biz_zipcode, biz_address1, biz_address2, cs_phone, cs_email,
+           contract_start_date, status, terminated_at
+      FROM seller WHERE seller_id = #{sellerId}
+  </select>
+
+  <sql id="unfinished">
+    (SELECT COUNT(*) FROM order_item i JOIN orders o ON o.order_no = i.order_no
+      WHERE i.brand_id = b.brand_id AND i.status NOT IN ('CONFIRMED', 'CANCELLED', 'RETURNED') AND o.status &lt;&gt; 'CANCELLED')
+    + (SELECT COUNT(*) FROM delivery_claim c WHERE c.brand_id = b.brand_id AND c.status NOT IN ('COMPLETED', 'REJECTED', 'WITHDRAWN'))
+  </sql>
+
+  <select id="findBrands" resultType="com.fashionmall.admin.dto.AdminSellerView$Brand">
+    SELECT b.brand_id, b.brand_name_en, b.brand_name_ko, b.brand_type, b.status,
+           (SELECT COUNT(*) FROM product p WHERE p.brand_id = b.brand_id) AS product_count, <include refid="unfinished"/> AS unfinished
+      FROM brand b WHERE b.seller_id = #{sellerId} ORDER BY b.brand_name_en
+  </select>
+
+  <select id="findUsers" resultType="com.fashionmall.admin.dto.AdminSellerView$User">
+    SELECT u.brand_user_id, u.brand_user_name, u.email, u.role_type, u.status, l.last_login_at
+      FROM brand_user u LEFT JOIN brand_user_login l ON l.brand_user_id = u.brand_user_id
+     WHERE u.seller_id = #{sellerId} ORDER BY u.status = 'RETIRED', u.role_type, u.brand_user_id
+  </select>
+
+  <select id="findHistories" resultType="com.fashionmall.admin.dto.AdminSellerView$History">
+    SELECT x.brand_name, x.prev_status, x.status, x.reason, x.created_by, x.created_at
+      FROM (SELECT NULL AS brand_name, h.prev_status, h.status, h.reason, h.created_by, h.created_at, h.history_no
+              FROM seller_status_history h WHERE h.seller_id = #{sellerId}
+             UNION ALL
+            SELECT b.brand_name_en, h.prev_status, h.status, h.reason, h.created_by, h.created_at, h.history_no
+              FROM brand_status_history h JOIN brand b ON b.brand_id = h.brand_id WHERE b.seller_id = #{sellerId}) x
+     ORDER BY x.created_at DESC, x.brand_name IS NOT NULL, x.brand_name, x.history_no DESC LIMIT 50
+  </select>
+
+  <select id="lockBrand" resultType="string">
+    SELECT status FROM brand WHERE brand_id = #{brandId} AND seller_id = #{sellerId} FOR UPDATE
+  </select>
+
+  <select id="countUnfinished" resultType="int">
+    SELECT COALESCE(SUM(<include refid="unfinished"/>), 0) FROM brand b
+     WHERE b.seller_id = #{sellerId} <if test="brandId != null">AND b.brand_id = #{brandId}</if>
+  </select>
+
+  <update id="updateSellerStatus">
+    UPDATE seller SET status = #{status}, terminated_at = #{terminatedAt}, updated_by = #{actor} WHERE seller_id = #{sellerId}
+  </update>
+
+  <insert id="insertSellerHistory">
+    INSERT INTO seller_status_history (seller_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by)
+    SELECT #{sellerId}, COALESCE(MAX(history_no), 0) + 1, #{prevStatus}, #{status}, 'ADMIN', #{reason}, #{actor}, #{actor}
+      FROM seller_status_history WHERE seller_id = #{sellerId}
+  </insert>
+
+  <update id="updateBrandStatus">
+    UPDATE brand SET status = #{status}, closed_at = #{closedAt}, updated_by = #{actor} WHERE brand_id = #{brandId}
+  </update>
+
+  <insert id="insertBrandHistory">
+    INSERT INTO brand_status_history (brand_id, history_no, prev_status, status, actor_type, reason, created_by, updated_by)
+    SELECT #{brandId}, COALESCE(MAX(history_no), 0) + 1, #{prevStatus}, #{status}, #{actorType}, #{reason}, #{actor}, #{actor}
+      FROM brand_status_history WHERE brand_id = #{brandId}
+  </insert>
+
+  <select id="findPausedBy" resultType="string">
+    SELECT b.brand_id FROM brand b
+      JOIN brand_status_history h ON h.brand_id = b.brand_id
+           AND h.history_no = (SELECT MAX(x.history_no) FROM brand_status_history x WHERE x.brand_id = b.brand_id)
+     WHERE b.seller_id = #{sellerId} AND b.status = 'PAUSED' AND h.actor_type = 'SYSTEM' AND h.reason = #{reason}
+     ORDER BY b.brand_id
+  </select>
+
+  <update id="retireUsers">
+    UPDATE brand_user SET status = 'RETIRED', retired_at = #{now}, password_hash = NULL, brand_user_phone_enc = NULL, brand_user_phone_hash = NULL,
+           updated_by = #{actor}
+     WHERE seller_id = #{sellerId} AND status &lt;&gt; 'RETIRED'
+  </update>
+
+  <select id="findUnpaidMonths" resultType="string">
+    SELECT settle_ym FROM settlement WHERE seller_id = #{sellerId} AND status = 'CALCULATED' ORDER BY settle_ym
+  </select>
+
+  <insert id="saveCommission">
+    INSERT INTO seller_commission (seller_id, applied_from, commission_rate, reason, created_by, updated_by)
+    VALUES (#{sellerId}, #{from}, #{rate}, #{reason}, #{actor}, #{actor}) AS n
+    ON DUPLICATE KEY UPDATE commission_rate = n.commission_rate, reason = n.reason, updated_by = n.updated_by
+  </insert>
+
+  <!-- 정산 -->
+  <select id="findMonths" resultType="string">SELECT DISTINCT settle_ym FROM settlement ORDER BY settle_ym DESC</select>
+
+  <sql id="sheetWhere">
+    <where>
+      <if test="ym != null">AND t.settle_ym = #{ym}</if>
+      <if test="status != null">AND t.status = #{status}</if>
+      <if test="sellerId != null">AND t.seller_id = #{sellerId}</if>
+    </where>
+  </sql>
+
+  <select id="sumSheets" resultType="com.fashionmall.admin.dto.AdminSellerView$SheetSum">
+    SELECT COUNT(*) AS count, COALESCE(SUM(t.settle_amount), 0) AS total FROM settlement t <include refid="sheetWhere"/>
+  </select>
+
+  <select id="findSheets" resultType="com.fashionmall.admin.dto.AdminSellerView$SheetRow">
+    SELECT t.seller_id, s.seller_name, t.settle_ym, t.status, t.product_amount, t.commission_amount, t.settle_amount, t.pay_due_date, t.payout_at,
+           t.hold_reason, t.tax_invoice_no
+      FROM settlement t JOIN seller s ON s.seller_id = t.seller_id <include refid="sheetWhere"/>
+     ORDER BY t.settle_ym DESC, s.seller_name LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findSheetChange" resultType="com.fashionmall.admin.dto.AdminSellerView$LastChange">
+    SELECT updated_by, updated_at FROM settlement WHERE seller_id = #{sellerId} AND settle_ym = #{ym}
+  </select>
+</mapper>

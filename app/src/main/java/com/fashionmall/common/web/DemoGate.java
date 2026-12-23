@@ -10,8 +10,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * 연습용 기능을 끄는 문 ({@code fashionmall.demo.enabled=false}일 때 {@link WebConfig}가 등록). 실제 문자·메일·소셜·택배사·운영자 이체 대신
- * 만들어 둔 기능이라 외부에 공개하면 남의 계정으로 로그인하거나 브랜드가 스스로 검수·지급할 수 있다.
+ * 연습용 기능을 끄는 문 ({@code fashionmall.demo.enabled=false}일 때 {@link WebConfig}가 등록). 실제 문자·메일·소셜·택배사 대신
+ * 만들어 둔 기능이라 외부에 공개하면 남의 계정으로 로그인하거나 브랜드가 스스로 배송을 끝낼 수 있다.
  * <p>
  * 연습용 주소를 새로 만들면 아래 목록에 추가한다. 브랜드 관리자 센터는 {@code demo-}로 시작하는 이름이면 자동으로 막힌다.
  */
@@ -25,7 +25,7 @@ public class DemoGate implements HandlerInterceptor {
 
 	/** 실제 연동·운영자 처리 대신 만든 요청: 없는 주소처럼 */
 	public static final List<String> SHORTCUTS = List.of("/api/login/social", "/api/my/info/social/{provider}",
-			"/api/partner/products/*/demo-*", "/api/partner/settlements/*/demo-*", "/api/partner/shipments/*/*/demo-*");
+			"/api/partner/products/*/demo-*", "/api/partner/shipments/*/*/demo-*");
 
 	private final HttpStatus status;
 	private final String message;
