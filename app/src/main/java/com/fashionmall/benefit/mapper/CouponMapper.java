@@ -44,6 +44,15 @@ public interface CouponMapper {
 
 	int countIssuedTo(@Param("memberId") String memberId, @Param("couponCode") String couponCode);
 
+	/** since부터 받은 장 수 (null이면 전체) */
+	int countIssuedSince(@Param("memberId") String memberId, @Param("couponCode") String couponCode, @Param("since") LocalDateTime since);
+
+	/** 생일(월-일)이 이 중 하나이고 since부터 생일 쿠폰을 받지 않은 이용 중인 회원 */
+	List<String> findBirthdayMembers(@Param("days") Collection<String> monthDays, @Param("since") LocalDateTime since);
+
+	/** 기한이 지난 사용 가능 쿠폰을 만료로 (바뀐 장 수) */
+	int expireOverdue(@Param("now") LocalDateTime now, @Param("limit") int limit);
+
 	int nextMemberCouponNo(String memberId);
 
 	void insertMemberCoupon(MemberCoupon coupon);

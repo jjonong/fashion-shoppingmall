@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +19,9 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.fashionmall.benefit.service.CouponIssueService;
+import com.fashionmall.benefit.service.PointService;
+import com.fashionmall.member.mapper.MemberInfoMapper;
 import com.fashionmall.common.photo.DemoPhotos;
 import com.fashionmall.common.upload.ReviewPhotoStore;
 import com.fashionmall.community.domain.ProductReview;
@@ -64,15 +68,26 @@ public class ReviewWriteService {
 	private final ReviewPhotoStore store;
 	private final DemoPhotos photos;
 	private final Clock clock;
+	private final MemberInfoMapper infoMapper;
+	private final PointService pointService;
+	private final CouponIssueService couponService;
+	private final int textPoint;
+	private final int photoPoint;
 
 	public ReviewWriteService(ReviewWriteMapper mapper, MemberMapper memberMapper, MyOrderService myOrderService, ReviewPhotoStore store,
-			DemoPhotos photos, Clock clock) {
+			DemoPhotos photos, Clock clock, MemberInfoMapper infoMapper, PointService pointService, CouponIssueService couponService,
+			@Value("${fashionmall.review.text-point:0}") int textPoint, @Value("${fashionmall.review.photo-point:0}") int photoPoint) {
 		this.mapper = mapper;
 		this.memberMapper = memberMapper;
 		this.myOrderService = myOrderService;
 		this.store = store;
 		this.photos = photos;
 		this.clock = clock;
+		this.infoMapper = infoMapper;
+		this.pointService = pointService;
+		this.couponService = couponService;
+		this.textPoint = textPoint;
+		this.photoPoint = photoPoint;
 	}
 
 	private LocalDateTime now() {
@@ -100,7 +115,7 @@ public class ReviewWriteService {
 		boolean askSize = askSize(t);
 		return new ReviewWriteView.Form(myOrderService.summary(memberId), item(t), deadline(t), askSize ? codes(SIZE_FIT) : List.of(),
 				askWidth(t) ? codes(WIDTH_FIT) : List.of(), bodyText(body), body == null || !"N".equals(body.getIsReviewPublic()), MAX_IMAGES,
-				MIN_CONTENT, MAX_CONTENT, current);
+				MIN_CONTENT, MAX_CONTENT, textPoint, photoPoint, current);
 	}
 
 	/** 내 리뷰: 쓸 수 있는 리뷰(기한 안) + 내가 쓴 리뷰 */
@@ -149,6 +164,7 @@ public class ReviewWriteService {
 		LocalDateTime now = now();
 		MemberBody body = memberMapper.findBody(memberId);
 		List<String> urls = save(uploads, now);
+		infoMapper.lockAccount(memberId); // 리뷰 쿠폰·포인트를 한 회원씩 차례로
 
 		ProductReview r = new ProductReview();
 		r.setOrderNo(t.getOrderNo());
@@ -183,7 +199,10 @@ public class ReviewWriteService {
 		}
 		mapper.addStat(t.getProductCode(), 1, f.rating, fit(f.sizeFit, "SMALL"), fit(f.sizeFit, "TRUE_TO_SIZE"), fit(f.sizeFit, "LARGE"),
 				memberId);
-		return new ReviewWriteView.Saved(t.getOrderNo(), t.getItemNo(), t.getProductCode());
+		int coupons = couponService.issueAuto(memberId, CouponIssueService.AUTO_REVIEW, null, now);
+		int point = urls.isEmpty() ? textPoint : photoPoint;
+		pointService.earnReview(memberId, point, t.getOrderNo(), t.getItemNo(), urls.isEmpty() ? null : "포토 리뷰", now);
+		return new ReviewWriteView.Saved(t.getOrderNo(), t.getItemNo(), t.getProductCode(), point, coupons);
 	}
 
 	@Transactional
@@ -241,10 +260,10 @@ public class ReviewWriteService {
 		mapper.updateReview(r);
 		mapper.addStat(t.getProductCode(), 0, f.rating - oldRating, fit(f.sizeFit, "SMALL") - fit(oldFit, "SMALL"),
 				fit(f.sizeFit, "TRUE_TO_SIZE") - fit(oldFit, "TRUE_TO_SIZE"), fit(f.sizeFit, "LARGE") - fit(oldFit, "LARGE"), memberId);
-		return new ReviewWriteView.Saved(orderNo, itemNo, t.getProductCode());
+		return new ReviewWriteView.Saved(orderNo, itemNo, t.getProductCode(), 0, 0);
 	}
 
-	/** 지우기 (다시 쓸 수 없음). 게시 중이던 리뷰면 상품 집계에서 뺌 */
+	/** 지우기 (다시 쓸 수 없음). 게시 중이던 리뷰면 상품 집계에서 빼고, 이 리뷰로 적립한 포인트를 회수 */
 	@Transactional
 	public void delete(String memberId, String orderNo, int itemNo) {
 		ReviewRows.Target t = own(memberId, orderNo, itemNo);
@@ -253,6 +272,7 @@ public class ReviewWriteService {
 			throw new ReviewNotFoundException();
 		}
 		mapper.markDeleted(orderNo, itemNo, now(), memberId);
+		pointService.cancelReview(memberId, orderNo, itemNo, now());
 		if ("ACTIVE".equals(r.getStatus())) {
 			String fit = r.getSizeFitType();
 			mapper.addStat(t.getProductCode(), -1, -r.getRating(), -fit(fit, "SMALL"), -fit(fit, "TRUE_TO_SIZE"), -fit(fit, "LARGE"),

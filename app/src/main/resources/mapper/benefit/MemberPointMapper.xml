@@ -21,9 +21,20 @@
 		SELECT point_balance FROM member_point WHERE member_id = #{memberId} FOR UPDATE
 	</select>
 
-	<select id="sumOrderEarned" resultType="int">
+	<select id="sumEarned" resultType="int">
 		SELECT COALESCE(SUM(change_point), 0) FROM member_point_history
-		 WHERE member_id = #{memberId} AND order_no = #{orderNo} AND item_no = #{itemNo} AND change_type IN ('EARN_ORDER', 'EARN_CANCEL')
+		 WHERE member_id = #{memberId} AND order_no = #{orderNo} AND item_no = #{itemNo} AND (change_type = #{earnType} OR (change_type = 'EARN_CANCEL' AND reason = #{cancelReason}))
+	</select>
+
+	<select id="findMembersToExpire" resultType="string">
+		SELECT DISTINCT member_id FROM member_point_history WHERE expires_at &lt;= #{now} AND remaining_point &gt; 0
+	</select>
+
+	<select id="lockExpiredRows" resultType="MemberPointHistory">
+		SELECT * FROM member_point_history
+		 WHERE member_id = #{memberId} AND remaining_point &gt; 0 AND expires_at &lt;= #{now}
+		 ORDER BY history_no
+		   FOR UPDATE
 	</select>
 
 	<select id="nextHistoryNo" resultType="int">

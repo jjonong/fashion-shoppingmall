@@ -47,6 +47,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/partner/login/resend", "verify-send", false),
 			new Route("POST", "/api/guest/orders/lookup", "guest-order", false),
 			new Route("POST", "/api/password/reset/request", "reset", false),
+			new Route("POST", "/api/dormant/request", "verify-send", false),
 			new Route("POST", "/api/join/identity/send", "verify-send", false),
 			new Route("POST", "/api/join/email/send", "verify-send", false),
 			new Route("POST", "/api/find/identity/send", "verify-send", false),

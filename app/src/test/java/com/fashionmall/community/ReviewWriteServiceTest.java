@@ -54,6 +54,8 @@ class ReviewWriteServiceTest {
 	@Autowired
 	MyOrderService myOrderService;
 	@Autowired
+	com.fashionmall.benefit.service.PointService pointService;
+	@Autowired
 	JdbcTemplate jdbc;
 	@Value("${fashionmall.upload.dir}")
 	String uploadDir;
@@ -140,6 +142,41 @@ class ReviewWriteServiceTest {
 		assertThatThrownBy(() -> service.form(ME, ORDER, 1)).isInstanceOf(ReviewNotFoundException.class);
 		assertThatThrownBy(() -> service.write(ME, req(5, TEXT, "TRUE_TO_SIZE", null), null)).hasMessageContaining("지운 리뷰");
 		Files.deleteIfExists(file(url));
+	}
+
+	private int balance() {
+		return jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = ?", Integer.class, ME);
+	}
+
+	@Test
+	void 리뷰를_쓰면_포인트와_첫_리뷰_쿠폰을_주고_지우면_포인트만_회수한다() throws Exception {
+		int before = balance();
+		int orderEarned = jdbc.queryForObject("SELECT SUM(change_point) FROM member_point_history WHERE member_id = ? AND order_no = ? AND change_type = 'EARN_ORDER'",
+				Integer.class, ME, ORDER);
+		ReviewWriteView.Saved s = service.write(ME, req(5, TEXT, "TRUE_TO_SIZE", null), List.of(png(400, 400)));
+		assertThat(s.earnedPoint()).isEqualTo(1000);
+		assertThat(s.issuedCoupons()).isEqualTo(1);
+		assertThat(balance()).isEqualTo(before + 1000);
+		assertThat(jdbc.queryForMap("SELECT remaining_point, item_no FROM member_point_history WHERE member_id = ? AND change_type = 'EARN_REVIEW'", ME))
+				.containsEntry("remaining_point", 1000).containsEntry("item_no", 1);
+		service.edit(ME, ORDER, 1, req(4, TEXT, "LARGE", List.of()), null); // 고쳐도 더 주거나 빼지 않음
+		assertThat(balance()).isEqualTo(before + 1000);
+
+		service.delete(ME, ORDER, 1);
+		assertThat(balance()).isEqualTo(before);
+		// 같은 주문 상세의 구매 적립은 그대로 남아, 나중에 반품하면 그만큼 회수됨
+		assertThat(pointService.cancelEarn(ME, 1_000_000, ORDER, 1, ME, java.time.LocalDateTime.now())).isEqualTo(orderEarned);
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM member_coupon WHERE member_id = ? AND coupon_code = 'CP2026120011'", Integer.class, ME))
+				.isEqualTo(1);
+	}
+
+	@Test
+	void 사진_없는_리뷰는_500P이고_첫_리뷰_쿠폰은_한_번만() {
+		jdbc.update("INSERT INTO member_coupon (member_id, member_coupon_no, coupon_code, expires_at, created_by, updated_by, created_at)"
+				+ " VALUES (?, 90, 'CP2026120011', '2026-01-31 23:59:59', 'SYSTEM', 'SYSTEM', '2026-01-01 00:00:00')", ME);
+		ReviewWriteView.Saved s = service.write(ME, req(5, TEXT, "TRUE_TO_SIZE", null), null);
+		assertThat(s.earnedPoint()).isEqualTo(500);
+		assertThat(s.issuedCoupons()).isZero();
 	}
 
 	@Test

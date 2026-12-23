@@ -130,7 +130,7 @@ export default function ReviewWrite() {
       const text = await res.text()
       const r = text ? JSON.parse(text) : null
       if (!res.ok) throw new Error(r?.message || (res.status === 413 ? '사진 용량이 너무 큽니다.' : '저장하지 못했습니다. 잠시 후 다시 시도해 주세요.'))
-      navigate('/mypage/reviews?tab=written', { replace: true, state: { message: editing ? '리뷰를 고쳤습니다.' : '리뷰를 등록했습니다. 고마워요!', productCode: r.productCode } })
+      navigate('/mypage/reviews?tab=written', { replace: true, state: { message: editing ? '리뷰를 고쳤습니다.' : `리뷰를 등록했습니다. 고마워요!${r.earnedPoint > 0 ? ` ${won(r.earnedPoint)}P를 적립했습니다.` : ''}${r.issuedCoupons > 0 ? ' 첫 리뷰 쿠폰도 넣어 드렸습니다.' : ''}`, productCode: r.productCode } })
     } catch (e) {
       setMsg(e.message)
       setBusy(false)
@@ -212,6 +212,7 @@ export default function ReviewWrite() {
         )}
       </section>
 
+      {!editing && v.photoPoint > 0 && <p className="sub">등록하면 {photoCount > 0 ? `포토 리뷰 ${won(v.photoPoint)}P` : `${won(v.textPoint)}P (사진을 함께 올리면 ${won(v.photoPoint)}P)`}를 적립합니다. 리뷰를 지우면 적립한 포인트는 회수합니다.</p>}
       {msg && <div className="msg err" role="alert">{msg}</div>}
       <div className="btns">
         <Link className="btn" to="/mypage/reviews">취소</Link>

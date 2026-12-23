@@ -78,10 +78,11 @@ public class MemberInfoService {
 	private final PersonalDataCrypto crypto;
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
+	private final MemberGradeService gradeService;
 
 	public MemberInfoService(MemberInfoMapper infoMapper, MemberMapper memberMapper, MemberAddressMapper addressMapper,
 			MemberLoginMapper loginMapper, TermsMapper termsMapper, RefundAccountService refundAccounts, MyOrderService myOrderService,
-			PersonalDataCrypto crypto, PasswordEncoder passwordEncoder, Clock clock) {
+			PersonalDataCrypto crypto, PasswordEncoder passwordEncoder, Clock clock, MemberGradeService gradeService) {
 		this.infoMapper = infoMapper;
 		this.memberMapper = memberMapper;
 		this.addressMapper = addressMapper;
@@ -92,6 +93,7 @@ public class MemberInfoService {
 		this.crypto = crypto;
 		this.passwordEncoder = passwordEncoder;
 		this.clock = clock;
+		this.gradeService = gradeService;
 	}
 
 	private static Map<String, String> providers() {
@@ -169,7 +171,7 @@ public class MemberInfoService {
 
 		var summary = myOrderService.summary(memberId);
 		return new MyInfoView.Info(summary, account, addresses, OrderSheetService.MAX_ADDRESSES,
-				refundAccounts.view(memberId), RefundAccountService.banks(), body, notification, devices, socials, grades,
+				refundAccounts.view(memberId), RefundAccountService.banks(), body, notification, devices, socials, grades, gradeService.status(memberId),
 				WITHDRAW_REASONS.entrySet().stream().map(e -> new MyInfoView.Code(e.getKey(), e.getValue())).toList(),
 				infoMapper.countOpenOrders(memberId), summary.pointBalance());
 	}

@@ -26,8 +26,15 @@ public interface MemberPointMapper {
 	/** 회원 포인트 행을 잠그고 잔액 (없으면 null) */
 	Integer lockBalance(String memberId);
 
-	/** 이 주문 상세로 구매 적립한 포인트 − 이미 회수한 포인트 */
-	int sumOrderEarned(@Param("memberId") String memberId, @Param("orderNo") String orderNo, @Param("itemNo") int itemNo);
+	/** 이 주문 상세로 적립한 포인트(구매 또는 리뷰) − 그 사유로 이미 회수한 포인트 */
+	int sumEarned(@Param("memberId") String memberId, @Param("orderNo") String orderNo, @Param("itemNo") int itemNo,
+			@Param("earnType") String earnType, @Param("cancelReason") String cancelReason);
+
+	/** 만료일시가 지났는데 포인트가 남은 적립 행이 있는 회원 (소멸 배치) */
+	List<String> findMembersToExpire(LocalDateTime now);
+
+	/** 만료일시가 지났는데 포인트가 남은 적립 행 */
+	List<MemberPointHistory> lockExpiredRows(@Param("memberId") String memberId, @Param("now") LocalDateTime now);
 
 	int nextHistoryNo(String memberId);
 

@@ -47,7 +47,7 @@ export default function MyReviews() {
   if (!v) return <MyLayout />
 
   const remove = async (w) => {
-    if (busy || !window.confirm('리뷰를 지울까요?\n지운 리뷰는 다시 쓸 수 없습니다.')) return
+    if (busy || !window.confirm('리뷰를 지울까요?\n지운 리뷰는 다시 쓸 수 없고, 이 리뷰로 적립한 포인트는 회수합니다.')) return
     setBusy(true)
     try {
       await api(`/my/reviews/${w.item.orderNo}/${w.item.itemNo}/delete`, { method: 'POST', body: {} })

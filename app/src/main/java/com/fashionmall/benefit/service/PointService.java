@@ -29,7 +29,13 @@ public class PointService {
 	public static final String USE_CANCEL = "USE_CANCEL";
 	public static final String EARN_EVENT = "EARN_EVENT";
 	public static final String EARN_ORDER = "EARN_ORDER";
+	public static final String EARN_REVIEW = "EARN_REVIEW";
 	public static final String EARN_CANCEL = "EARN_CANCEL";
+	public static final String EXPIRE = "EXPIRE";
+
+	/** 적립 회수가 구매 적립분인지 리뷰 적립분인지는 이 사유로 구분 (한 주문 상세에 둘 다 있을 수 있음) */
+	static final String CANCEL_ORDER_REASON = "반품으로 구매 적립 회수";
+	static final String CANCEL_REVIEW_REASON = "리뷰를 지워 리뷰 적립 회수";
 
 	private final MemberPointMapper pointMapper;
 
@@ -49,6 +55,7 @@ public class PointService {
 		if (amount <= 0) {
 			return;
 		}
+		expire(memberId, now); // 배치가 아직 소멸시키지 않은 지난 포인트를 쓰지 못하게
 		if (pointMapper.addBalance(memberId, -amount, memberId) == 0) {
 			throw new PointException("포인트가 모자랍니다. 보유 포인트를 확인해 주세요.");
 		}
@@ -102,6 +109,40 @@ public class PointService {
 		insert(memberId, EARN_ORDER, amount, amount, now.plusYears(1), orderNo, itemNo, "구매 확정 적립", actor);
 	}
 
+	/** 리뷰 적립 (적립 후 1년) */
+	public void earnReview(String memberId, int amount, String orderNo, int itemNo, String reason, LocalDateTime now) {
+		if (amount <= 0) {
+			return;
+		}
+		pointMapper.addBalance(memberId, amount, "SYSTEM");
+		insert(memberId, EARN_REVIEW, amount, amount, now.plusYears(1), orderNo, itemNo, reason, "SYSTEM");
+	}
+
+	/**
+	 * 소멸: 만료일시가 지난 적립분에 남은 포인트를 없앰 (배치, 그리고 포인트를 쓰기 직전).
+	 *
+	 * @return 소멸한 포인트
+	 */
+	public int expire(String memberId, LocalDateTime now) {
+		Integer balance = pointMapper.lockBalance(memberId);
+		int total = 0;
+		for (MemberPointHistory e : pointMapper.lockExpiredRows(memberId, now)) {
+			pointMapper.updateRemaining(memberId, e.getHistoryNo(), 0, "SYSTEM");
+			total += e.getRemainingPoint();
+		}
+		int take = Math.min(total, balance == null ? 0 : balance);
+		if (take > 0) {
+			pointMapper.addBalance(memberId, -take, "SYSTEM");
+			insert(memberId, EXPIRE, -take, null, null, null, null, "유효기간 1년이 지나 소멸", "SYSTEM");
+		}
+		return take;
+	}
+
+	/** 리뷰를 지우면 그 리뷰로 적립한 포인트를 되돌림 (이미 써서 모자라면 남은 만큼만) */
+	public int cancelReview(String memberId, String orderNo, int itemNo, LocalDateTime now) {
+		return takeBack(memberId, Integer.MAX_VALUE, orderNo, itemNo, EARN_REVIEW, CANCEL_REVIEW_REASON, memberId, now);
+	}
+
 	/**
 	 * 적립 회수: 구매 확정한 상품을 반품하면 그 주문 상세로 적립한 포인트를 되돌림. 이미 써서 잔액이 모자라면 남은 만큼만(현금으로 받지 않음).
 	 * 그 적립분에 남은 포인트부터, 모자라면 만료 빠른 적립분에서 줄임.
@@ -109,17 +150,22 @@ public class PointService {
 	 * @return 회수한 포인트
 	 */
 	public int cancelEarn(String memberId, int amount, String orderNo, int itemNo, String actor, LocalDateTime now) {
+		return takeBack(memberId, amount, orderNo, itemNo, EARN_ORDER, CANCEL_ORDER_REASON, actor, now);
+	}
+
+	private int takeBack(String memberId, int amount, String orderNo, int itemNo, String earnType, String reason, String actor,
+			LocalDateTime now) {
 		if (amount <= 0) {
 			return 0;
 		}
 		Integer balance = pointMapper.lockBalance(memberId);
-		int take = Math.min(Math.min(amount, balance == null ? 0 : balance), pointMapper.sumOrderEarned(memberId, orderNo, itemNo));
+		int take = Math.min(Math.min(amount, balance == null ? 0 : balance), pointMapper.sumEarned(memberId, orderNo, itemNo, earnType, reason));
 		if (take <= 0) {
 			return 0;
 		}
 		pointMapper.addBalance(memberId, -take, actor);
 		List<MemberPointHistory> rows = new ArrayList<>(pointMapper.lockEarnRowsToUse(memberId, now));
-		rows.sort(Comparator.comparing((MemberPointHistory e) -> !(EARN_ORDER.equals(e.getChangeType()) && orderNo.equals(e.getOrderNo())
+		rows.sort(Comparator.comparing((MemberPointHistory e) -> !(earnType.equals(e.getChangeType()) && orderNo.equals(e.getOrderNo())
 				&& Integer.valueOf(itemNo).equals(e.getItemNo())))); // 안정 정렬: 나머지는 만료 빠른 순 그대로
 		int left = take;
 		for (MemberPointHistory e : rows) {
@@ -130,7 +176,7 @@ public class PointService {
 			pointMapper.updateRemaining(memberId, e.getHistoryNo(), e.getRemainingPoint() - cut, actor);
 			left -= cut;
 		}
-		insert(memberId, EARN_CANCEL, -take, null, null, orderNo, itemNo, "반품으로 구매 적립 회수", actor);
+		insert(memberId, EARN_CANCEL, -take, null, null, orderNo, itemNo, reason, actor);
 		return take;
 	}
 

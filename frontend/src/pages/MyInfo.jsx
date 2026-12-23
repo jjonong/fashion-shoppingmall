@@ -478,6 +478,7 @@ function SocialTab({ d, act, busy }) {
 
 function GradeTab({ d }) {
   const cur = d.grades.find((g) => g.current)
+  const s = d.gradeStatus
   return (
     <div className="t-pane on">
       <div className="grades">
@@ -487,7 +488,9 @@ function GradeTab({ d }) {
       </div>
       <table className="tb kv"><tbody>
         {cur && <tr><th>{cur.gradeName} 혜택</th><td>{cur.benefits.length ? cur.benefits.map((x, k) => <div key={k}>{x}</div>) : `구매 금액 ${cur.pointRate}% 적립`}</td></tr>}
-        <tr><th>산정 기준</th><td>최근 6개월 배송 완료 금액 + 활동 포인트, 매월 1일 재산정</td></tr>
+        {s.score != null && <tr><th>이번 달 등급 점수</th><td>{won(s.score)}점 <small className="sub">({s.from} ~ {s.to})</small></td></tr>}
+        <tr><th>다음 달 예상</th><td>지금까지 {won(s.nextScore)}점 · {s.nextGradeName}{s.upGradeName && <><br />{won(s.upScore)}점을 더 모으면 {s.upGradeName}</>}</td></tr>
+        <tr><th>산정 기준</th><td>최근 6개월 배송 완료 금액(쿠폰·포인트·취소·반품 제외) + 활동 포인트(리뷰·이벤트 적립), 매월 1일 재산정</td></tr>
       </tbody></table>
     </div>
   )
