@@ -43,3 +43,13 @@
 .ad-amt .p-brand{width:auto;height:auto;margin:0}
 .ad-amt .in{flex:1;min-width:0;margin:0}
 .ad-mid{justify-content:center;margin-top:0}
+.ad-reg .tb.kv .in{margin:0;width:320px;max-width:100%}
+.ad-reg .tb.kv .in.pf-wide{width:100%;max-width:640px}
+.ad-reg .tb.kv td small{margin-left:8px}
+.ad-reg .ad-adr{margin:0 0 8px}
+.ad-new .in{width:100%}
+@media (max-width:768px){.ad-reg .tb.kv .in{width:100%}.ad-reg .tb.kv td small{display:block;margin:4px 0 0}}
+.ad-app .p-acts .btn.sm{line-height:1.4}
+.ad-add{margin:0 0 0 auto}
+.ad-reg>.p-acts{margin-top:20px}
+.ad-reg .box>.sub{margin-bottom:12px}

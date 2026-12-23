@@ -11,12 +11,16 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.fashionmall.brand.service.PartnerException;
 import com.fashionmall.brand.service.PartnerLoginService;
+import com.fashionmall.common.security.TempPassword;
 import com.fashionmall.common.web.ApiError;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,13 +35,22 @@ import jakarta.servlet.http.HttpSession;
 public class PartnerAuthApiController {
 
 	static final String CODE_KEY = "partnerCode";
+	static final String PASSWORD_KEY = "partnerNewPassword";
+	static final int PASSWORD_MINUTES = 10;
 	static final int CODE_MINUTES = 3;
 	static final int CODE_MAX_FAIL = 5;
 	private static final SecureRandom RANDOM = new SecureRandom();
 	private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
 
 	/** 비밀번호를 통과하고 2차 인증을 기다리는 중 */
-	record PendingCode(String brandUserId, String code, LocalDateTime expiresAt, int failCount) implements Serializable {
+	record PendingCode(String brandUserId, String code, LocalDateTime expiresAt, int failCount, boolean temp) implements Serializable {
+	}
+
+	/** 임시 비밀번호로 2차 인증까지 끝나 새 비밀번호를 기다리는 중 */
+	record PendingPassword(String brandUserId, String stamp, LocalDateTime expiresAt) implements Serializable {
+	}
+
+	public record PasswordBody(String current, String password, String passwordConfirm) {
 	}
 
 	public record LoginBody(String brandUserId, String password) {
@@ -70,6 +83,7 @@ public class PartnerAuthApiController {
 	@PostMapping("/api/partner/login")
 	public ResponseEntity<?> login(@RequestBody LoginBody body, HttpServletRequest request, HttpSession session) {
 		session.removeAttribute(CODE_KEY);
+		session.removeAttribute(PASSWORD_KEY);
 		PartnerLoginService.LoginResult r = loginService.checkPassword(body.brandUserId(), body.password(), request.getRemoteAddr(),
 				request.getHeader("User-Agent"));
 		return switch (r.result()) {
@@ -77,7 +91,7 @@ public class PartnerAuthApiController {
 		case LOCKED -> fail(HttpStatus.BAD_REQUEST, "비밀번호를 " + PartnerLoginService.FAIL_LIMIT + "번 틀려 잠겼습니다. "
 				+ TIME.format(r.lockedUntil()) + " 이후 다시 시도해 주세요.");
 		case SUSPENDED -> fail(HttpStatus.FORBIDDEN, "이용 정지된 계정입니다. 입점사 대표 관리자 또는 운영자에게 문의해 주세요.");
-		case PASSWORD_OK -> ResponseEntity.ok(sendCode(session, body.brandUserId().strip().toLowerCase()));
+		case PASSWORD_OK -> ResponseEntity.ok(sendCode(session, body.brandUserId().strip().toLowerCase(), TempPassword.isTemp(body.password())));
 		};
 	}
 
@@ -87,7 +101,7 @@ public class PartnerAuthApiController {
 		if (!(session.getAttribute(CODE_KEY) instanceof PendingCode p)) {
 			return fail(HttpStatus.BAD_REQUEST, "아이디·비밀번호부터 다시 입력해 주세요.");
 		}
-		return ResponseEntity.ok(sendCode(session, p.brandUserId()));
+		return ResponseEntity.ok(sendCode(session, p.brandUserId(), p.temp()));
 	}
 
 	@PostMapping("/api/partner/login/verify")
@@ -106,8 +120,17 @@ public class PartnerAuthApiController {
 				loginService.codeFailed(p.brandUserId(), request.getRemoteAddr(), request.getHeader("User-Agent"));
 				return fail(HttpStatus.BAD_REQUEST, "인증번호를 " + CODE_MAX_FAIL + "번 틀렸습니다. 처음부터 다시 로그인해 주세요.");
 			}
-			session.setAttribute(CODE_KEY, new PendingCode(p.brandUserId(), p.code(), p.expiresAt(), fails));
+			session.setAttribute(CODE_KEY, new PendingCode(p.brandUserId(), p.code(), p.expiresAt(), fails, p.temp()));
 			return fail(HttpStatus.BAD_REQUEST, "인증번호가 맞지 않습니다. (" + fails + "/" + CODE_MAX_FAIL + ")");
+		}
+		if (p.temp()) {
+			session.removeAttribute(CODE_KEY);
+			PartnerLoginService.Current now = loginService.current(p.brandUserId());
+			if (now == null) {
+				return fail(HttpStatus.FORBIDDEN, "로그인할 수 없는 계정입니다.");
+			}
+			session.setAttribute(PASSWORD_KEY, new PendingPassword(p.brandUserId(), now.stamp(), LocalDateTime.now(clock).plusMinutes(PASSWORD_MINUTES)));
+			return ResponseEntity.ok(Map.of("passwordRequired", true));
 		}
 		PartnerLoginService.Current user = loginService.complete(p.brandUserId(), request.getRemoteAddr(), request.getHeader("User-Agent"));
 		session.removeAttribute(CODE_KEY);
@@ -118,17 +141,48 @@ public class PartnerAuthApiController {
 		return ResponseEntity.ok(Map.of("user", user.user()));
 	}
 
+	/** 임시 비밀번호 대신 쓸 새 비밀번호를 정하고 로그인 */
+	@PostMapping("/api/partner/login/password")
+	public ResponseEntity<?> newPassword(@RequestBody PasswordBody body, HttpServletRequest request, HttpSession session) {
+		if (!(session.getAttribute(PASSWORD_KEY) instanceof PendingPassword p) || p.expiresAt().isBefore(LocalDateTime.now(clock))) {
+			session.removeAttribute(PASSWORD_KEY);
+			return fail(HttpStatus.BAD_REQUEST, "시간이 지났습니다. 처음부터 다시 로그인해 주세요.");
+		}
+		PartnerLoginService.Current user = loginService.completeWithPassword(p.brandUserId(), p.stamp(), body.password(), body.passwordConfirm(),
+				request.getRemoteAddr(), request.getHeader("User-Agent"));
+		session.removeAttribute(PASSWORD_KEY);
+		if (user == null) {
+			return fail(HttpStatus.BAD_REQUEST, "계정 정보가 바뀌었습니다. 처음부터 다시 로그인해 주세요.");
+		}
+		partnerSession.start(request, user);
+		return ResponseEntity.ok(Map.of("user", user.user()));
+	}
+
+	/** 비밀번호 바꾸기: 다른 브라우저의 로그인은 끊기고 이 브라우저만 이어 감 */
+	@PostMapping("/api/partner/password")
+	public ResponseEntity<Void> password(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, @RequestBody PasswordBody body,
+			HttpServletRequest request) {
+		partnerSession.start(request, loginService.changePassword(user, body.current(), body.password(), body.passwordConfirm()));
+		return ResponseEntity.noContent().build();
+	}
+
+	@ExceptionHandler(PartnerException.class)
+	public ResponseEntity<ApiError> badRequest(PartnerException e) {
+		return fail(HttpStatus.BAD_REQUEST, e.getMessage());
+	}
+
 	@PostMapping("/api/partner/logout")
 	public ResponseEntity<Void> logout(HttpSession session) {
 		partnerSession.end(session);
 		session.removeAttribute(CODE_KEY);
+		session.removeAttribute(PASSWORD_KEY);
 		return ResponseEntity.noContent().build();
 	}
 
 	/** 연습용 인증번호: 실서비스라면 등록된 휴대폰으로 문자를 보내고 응답에는 넣지 않음 */
-	private Map<String, Object> sendCode(HttpSession session, String brandUserId) {
+	private Map<String, Object> sendCode(HttpSession session, String brandUserId, boolean temp) {
 		String code = String.format("%06d", RANDOM.nextInt(1_000_000));
-		session.setAttribute(CODE_KEY, new PendingCode(brandUserId, code, LocalDateTime.now(clock).plusMinutes(CODE_MINUTES), 0));
+		session.setAttribute(CODE_KEY, new PendingCode(brandUserId, code, LocalDateTime.now(clock).plusMinutes(CODE_MINUTES), 0, temp));
 		return Map.of("codeRequired", true, "demoCode", code, "validMinutes", CODE_MINUTES);
 	}
 

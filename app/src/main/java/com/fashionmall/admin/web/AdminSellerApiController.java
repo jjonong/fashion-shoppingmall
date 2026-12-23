@@ -17,7 +17,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fashionmall.admin.dto.AdminSellerView;
+import com.fashionmall.admin.dto.AdminView;
 import com.fashionmall.admin.service.AdminException;
+import com.fashionmall.admin.service.AdminSellerRegisterService;
 import com.fashionmall.admin.service.AdminSellerService;
 import com.fashionmall.brand.service.PartnerException;
 import com.fashionmall.common.web.ApiError;
@@ -30,9 +32,15 @@ public class AdminSellerApiController {
 	private static final String USER = AdminInterceptor.USER_ATTR;
 
 	private final AdminSellerService service;
+	private final AdminSellerRegisterService registerService;
 
-	public AdminSellerApiController(AdminSellerService service) {
+	public AdminSellerApiController(AdminSellerService service, AdminSellerRegisterService registerService) {
+		this.registerService = registerService;
 		this.service = service;
+	}
+
+	public record RegisterBody(AdminSellerRegisterService.SellerInput seller, BigDecimal commissionRate, AdminSellerRegisterService.BrandInput brand,
+			AdminSellerRegisterService.UserInput master) {
 	}
 
 	public record StatusBody(String status, String reason) {
@@ -92,6 +100,67 @@ public class AdminSellerApiController {
 	public Done account(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId, @RequestBody AccountBody b) {
 		service.saveAccount(me, sellerId, b.bankCode(), b.accountNo(), b.holder());
 		return new Done("정산 계좌를 저장했습니다. 예금주를 확인해야 지급할 수 있습니다.");
+	}
+
+	/** 신규 입점 등록 (입점사 + 첫 브랜드·배송 정책 + 대표 관리자) */
+	@AdminAllow("SELLER_MANAGE")
+	@PostMapping("/sellers")
+	public AdminView.Issued register(@RequestAttribute(USER) AdminPrincipal me, @RequestBody RegisterBody b) {
+		if (b.seller() == null) {
+			throw new AdminException("입점사 정보를 적어 주세요.");
+		}
+		return registerService.register(me, b.seller(), b.commissionRate(), b.brand(), b.master());
+	}
+
+	@AdminAllow("SELLER_MANAGE")
+	@PostMapping("/sellers/{sellerId}")
+	public Done editSeller(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId,
+			@RequestBody AdminSellerRegisterService.SellerInput b) {
+		registerService.editSeller(me, sellerId, b);
+		return new Done("입점사 정보를 저장했습니다.");
+	}
+
+	@AdminAllow("SELLER_MANAGE")
+	@GetMapping("/sellers/{sellerId}/brands/{brandId}")
+	public AdminSellerRegisterService.BrandInput brand(@PathVariable String sellerId, @PathVariable String brandId) {
+		return registerService.brand(sellerId, brandId);
+	}
+
+	@AdminAllow("SELLER_MANAGE")
+	@PostMapping("/sellers/{sellerId}/brands")
+	public Done addBrand(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId,
+			@RequestBody AdminSellerRegisterService.BrandInput b) {
+		registerService.addBrand(me, sellerId, b);
+		return new Done("브랜드를 등록했습니다. 상품을 준비한 뒤 운영을 시작해 주세요.");
+	}
+
+	@AdminAllow("SELLER_MANAGE")
+	@PostMapping("/sellers/{sellerId}/brands/{brandId}")
+	public Done editBrand(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId, @PathVariable String brandId,
+			@RequestBody AdminSellerRegisterService.BrandInput b) {
+		registerService.editBrand(me, sellerId, brandId, b);
+		return new Done("브랜드 정보를 저장했습니다. 배송비는 지금부터 들어온 주문에 적용됩니다.");
+	}
+
+	@AdminAllow("SELLER_MANAGE")
+	@PostMapping("/sellers/{sellerId}/users")
+	public AdminView.Issued addMaster(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId,
+			@RequestBody AdminSellerRegisterService.UserInput b) {
+		return registerService.addMaster(me, sellerId, b);
+	}
+
+	@AdminAllow("SELLER_MANAGE")
+	@PostMapping("/sellers/{sellerId}/users/{brandUserId}/reset")
+	public AdminView.Issued resetUser(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId, @PathVariable String brandUserId) {
+		return registerService.resetUser(me, sellerId, brandUserId);
+	}
+
+	@AdminAllow("SELLER_MANAGE")
+	@PostMapping("/sellers/{sellerId}/users/{brandUserId}/retire")
+	public Done retireUser(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId, @PathVariable String brandUserId,
+			@RequestBody StatusBody b) {
+		registerService.retireUser(me, sellerId, brandUserId, b.reason());
+		return new Done("퇴사 처리했습니다.");
 	}
 
 	@AdminAllow("SETTLEMENT_MANAGE")

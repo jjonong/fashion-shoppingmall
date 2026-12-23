@@ -30,6 +30,7 @@ export default function AdminSellers() {
           <input className="in sm" value={search} maxLength={100} onChange={(e) => setSearch(e.target.value)} placeholder="입점사·브랜드 이름·사업자등록번호" aria-label="입점사 찾기" />
           <button type="submit" className="btn sm">찾기</button>
         </form>
+        <Link className="btn sm blk ad-add" to="/admin/sellers/new">+ 신규 입점 등록</Link>
       </div>
       {error && <div className="msg err">{error}</div>}
       {rows && (

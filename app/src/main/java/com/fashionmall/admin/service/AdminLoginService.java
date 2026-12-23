@@ -24,6 +24,7 @@ import com.fashionmall.admin.mapper.AdminMapper;
 import com.fashionmall.admin.web.AdminPrincipal;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
 import com.fashionmall.common.security.DecoyPassword;
+import com.fashionmall.common.security.TempPassword;
 import com.fashionmall.common.security.Totp;
 import com.fashionmall.member.service.MemberRules;
 
@@ -43,7 +44,7 @@ public class AdminLoginService {
 	/** 비밀번호를 바꾼 지 이만큼 지나면 변경 안내 */
 	public static final int PASSWORD_DAYS = 90;
 	/** 최고관리자가 발급한 임시 비밀번호의 앞 글자. 이걸로 로그인하면 새 비밀번호를 정해야 끝나고, 새 비밀번호에는 쓸 수 없음 */
-	public static final String TEMP_PREFIX = "TMP-";
+	public static final String TEMP_PREFIX = TempPassword.PREFIX;
 
 	public enum Result {
 		OK, WRONG, LOCKED, SUSPENDED
