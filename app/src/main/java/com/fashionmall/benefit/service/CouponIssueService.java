@@ -3,7 +3,9 @@ package com.fashionmall.benefit.service;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -143,27 +145,55 @@ public class CouponIssueService {
 		return issue(memberId, c);
 	}
 
+	/**
+	 * 운영자 지급: 회원마다 한 장씩 (받을 수 없는 회원은 이유, 지급했으면 null).
+	 * 회원 행을 모두 먼저 잠근 뒤 쿠폰 행을 고친다(내려받기와 같은 순서라 서로 기다리다 멈추지 않게).
+	 *
+	 * @param memberIds 늘 같은 순서로 정렬된 아이디
+	 */
+	@Transactional
+	public Map<String, String> issueByAdmin(String couponCode, Collection<String> memberIds, String actor) {
+		LocalDateTime now = LocalDateTime.now(clock);
+		Map<String, MemberAccount> members = new LinkedHashMap<>();
+		memberIds.forEach(id -> members.put(id, infoMapper.lockAccount(id)));
+		IssuableCoupon c = benefitMapper.findIssuable(couponCode);
+		Map<String, String> result = new LinkedHashMap<>();
+		members.forEach((id, m) -> {
+			String problem = m == null || "WITHDRAWN".equals(m.getStatus()) ? "없는 회원입니다." : !"ACTIVE".equals(m.getStatus()) ? "이용 중인 회원이 아닙니다."
+					: problem(m, c, now);
+			if (problem == null) {
+				insert(m.getMemberId(), couponCode, c.expiresAtIfIssued(now.toLocalDate()), actor);
+			}
+			result.put(id, problem);
+		});
+		return result;
+	}
+
 	private Offer issue(String memberId, IssuableCoupon c) {
 		LocalDateTime now = LocalDateTime.now(clock);
-		MemberAccount m = infoMapper.lockAccount(memberId); // 같은 회원의 발급을 차례로
+		String problem = problem(infoMapper.lockAccount(memberId), c, now); // 같은 회원의 발급을 차례로
+		if (problem != null) {
+			throw new BenefitException(problem);
+		}
+		insert(memberId, c.getCouponCode(), c.expiresAtIfIssued(now.toLocalDate()), memberId);
+		return offer(c, now, "DOWNLOADED");
+	}
+
+	/** 받을 수 없는 이유. 받을 수 있으면 발급 수를 1 늘리고 null */
+	private String problem(MemberAccount m, IssuableCoupon c, LocalDateTime now) {
 		if (!"ACTIVE".equals(c.getStatus()) || now.isBefore(c.getIssueStartAt())) {
-			throw new BenefitException("아직 받을 수 없는 쿠폰입니다.");
+			return "아직 받을 수 없는 쿠폰입니다.";
 		}
 		if ((c.getIssueEndAt() != null && !now.isBefore(c.getIssueEndAt())) || (c.getValidEndAt() != null && !now.isBefore(c.getValidEndAt()))) {
-			throw new BenefitException("발급이 끝난 쿠폰입니다.");
+			return "발급이 끝난 쿠폰입니다.";
 		}
 		if (c.getGradeCode() != null && !c.getGradeCode().equals(m.getGradeCode())) {
-			throw new BenefitException(c.getGradeCode() + " 등급 회원만 받을 수 있는 쿠폰입니다.");
+			return c.getGradeCode() + " 등급 회원만 받을 수 있는 쿠폰입니다.";
 		}
-		if (couponMapper.countIssuedTo(memberId, c.getCouponCode()) >= c.getPerMemberLimit()) {
-			throw new BenefitException("이미 받은 쿠폰입니다.");
+		if (couponMapper.countIssuedTo(m.getMemberId(), c.getCouponCode()) >= c.getPerMemberLimit()) {
+			return "이미 받은 쿠폰입니다.";
 		}
-		if (couponMapper.increaseIssued(c.getCouponCode()) == 0) {
-			throw new BenefitException("준비한 수량이 모두 나간 쿠폰입니다.");
-		}
-		LocalDateTime expires = c.expiresAtIfIssued(now.toLocalDate());
-		insert(memberId, c.getCouponCode(), expires, memberId);
-		return offer(c, now, "DOWNLOADED");
+		return couponMapper.increaseIssued(c.getCouponCode()) == 0 ? "준비한 수량이 모두 나간 쿠폰입니다." : null;
 	}
 
 	private void insert(String memberId, String couponCode, LocalDateTime expiresAt, String actor) {

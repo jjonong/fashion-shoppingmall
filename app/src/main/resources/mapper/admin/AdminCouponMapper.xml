@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminCouponMapper">
+
+  <sql id="state">
+    CASE WHEN c.issue_end_at &lt;= #{now} OR c.valid_end_at &lt;= #{now} THEN 'ENDED'
+         WHEN c.status = 'PAUSED' THEN 'PAUSED'
+         WHEN c.issue_start_at &gt; #{now} THEN 'SCHEDULED'
+         WHEN c.issued_count &gt;= c.issue_limit_count THEN 'SOLD_OUT'
+         ELSE 'ISSUING' END
+  </sql>
+
+  <sql id="where">
+      FROM coupon c
+      LEFT JOIN brand b ON b.brand_id = c.brand_id
+    <where>
+      <if test="state != null">AND <include refid="state"/> = #{state}</if>
+      <if test="issueType != null">AND c.issue_type = #{issueType}</if>
+      <if test="q != null">
+        AND (c.coupon_code = #{q} OR c.promo_code = #{q} OR INSTR(c.coupon_name, #{q}) &gt; 0 OR INSTR(b.brand_name_en, #{q}) &gt; 0)
+      </if>
+    </where>
+  </sql>
+
+  <select id="count" resultType="int">SELECT COUNT(*) <include refid="where"/></select>
+
+  <select id="find" resultType="com.fashionmall.admin.dto.AdminCouponView$Row">
+    SELECT c.coupon_code, c.coupon_name, b.brand_name_en, c.coupon_type, c.discount_type, c.discount_value, c.max_discount_amount,
+           c.issue_type, c.auto_issue_type, c.grade_code, c.issue_limit_count, c.issued_count,
+           (SELECT COUNT(*) FROM member_coupon mc WHERE mc.coupon_code = c.coupon_code AND mc.status = 'USED') AS used_count,
+           c.issue_start_at, c.issue_end_at, <include refid="state"/> AS state
+    <include refid="where"/>
+     ORDER BY c.created_at DESC, c.coupon_code DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findCoupon" resultType="Coupon">SELECT * FROM coupon WHERE coupon_code = #{couponCode}</select>
+
+  <select id="lockCoupon" resultType="Coupon">SELECT * FROM coupon WHERE coupon_code = #{couponCode} FOR UPDATE</select>
+
+  <select id="findState" resultType="string">SELECT <include refid="state"/> FROM coupon c WHERE c.coupon_code = #{code}</select>
+
+  <select id="findStats" resultType="com.fashionmall.admin.dto.AdminCouponView$Stats">
+    SELECT COALESCE(SUM(mc.status = 'ACTIVE'), 0) AS active_count, COALESCE(SUM(mc.status = 'USED'), 0) AS used_count,
+           COALESCE(SUM(mc.status = 'EXPIRED'), 0) AS expired_count, COALESCE(SUM(mc.status = 'REVOKED'), 0) AS revoked_count,
+           (SELECT COALESCE(SUM(oc.discount_amount), 0) FROM order_coupon oc
+              JOIN member_coupon m ON m.member_id = oc.member_id AND m.member_coupon_no = oc.member_coupon_no
+             WHERE m.coupon_code = #{couponCode} AND oc.restored_at IS NULL) AS discount_amount,
+           (SELECT COALESCE(SUM(oc.brand_burden_amount), 0) FROM order_coupon oc
+              JOIN member_coupon m ON m.member_id = oc.member_id AND m.member_coupon_no = oc.member_coupon_no
+             WHERE m.coupon_code = #{couponCode} AND oc.restored_at IS NULL) AS brand_burden_amount
+      FROM member_coupon mc WHERE mc.coupon_code = #{couponCode}
+  </select>
+
+  <select id="findTargets" resultType="com.fashionmall.admin.dto.AdminCouponView$Target">
+    SELECT t.category_code, t.product_code, COALESCE(p.product_name, c.category_name) AS name, t.is_excluded = 'Y' AS excluded
+      FROM coupon_target t
+      LEFT JOIN product p ON p.product_code = t.product_code
+      LEFT JOIN product_category c ON c.category_code = t.category_code
+     WHERE t.coupon_code = #{couponCode} ORDER BY t.target_no
+  </select>
+
+  <select id="findBrands" resultType="com.fashionmall.admin.dto.AdminCouponView$Named">
+    SELECT brand_id AS code, brand_name_en AS name FROM brand WHERE status &lt;&gt; 'CLOSED' ORDER BY brand_name_en
+  </select>
+
+  <select id="findCategories" resultType="com.fashionmall.admin.dto.AdminCouponView$Named">
+    SELECT c.category_code AS code, CONCAT_WS(' &gt; ', g.category_name, p.category_name, c.category_name) AS name
+      FROM product_category c
+      LEFT JOIN product_category p ON p.category_code = c.parent_code
+      LEFT JOIN product_category g ON g.category_code = p.parent_code
+     WHERE c.is_active = 'Y'
+     ORDER BY COALESCE(g.sort_order, p.sort_order, c.sort_order), COALESCE(g.category_code, p.category_code, c.category_code),
+              CASE c.depth WHEN 1 THEN -1 WHEN 2 THEN c.sort_order ELSE p.sort_order END,
+              CASE c.depth WHEN 1 THEN '' WHEN 2 THEN c.category_code ELSE p.category_code END, c.depth, c.sort_order, c.category_code
+  </select>
+
+  <select id="findGrades" resultType="com.fashionmall.admin.dto.AdminCouponView$Named">
+    SELECT grade_code AS code, grade_name AS name FROM member_grade ORDER BY min_score
+  </select>
+
+  <select id="findBrandName" resultType="string">SELECT brand_name_en FROM brand WHERE brand_id = #{brandId}</select>
+
+  <select id="findProductBrand" resultType="string">SELECT brand_id FROM product WHERE product_code = #{productCode}</select>
+
+  <select id="findMaxCode" resultType="string">SELECT MAX(coupon_code) FROM coupon WHERE coupon_code LIKE CONCAT(#{prefix}, '%')</select>
+
+  <insert id="insert">
+    INSERT INTO coupon (coupon_code, brand_id, coupon_name, coupon_type, discount_type, discount_value, max_discount_amount, min_order_amount,
+                        burden_type, brand_burden_rate, issue_type, auto_issue_type, grade_code, promo_code, issue_limit_count, per_member_limit,
+                        issue_start_at, issue_end_at, valid_days, valid_end_at, created_by, updated_by)
+    VALUES (#{couponCode}, #{brandId}, #{couponName}, #{couponType}, #{discountType}, #{discountValue}, #{maxDiscountAmount}, #{minOrderAmount},
+            #{burdenType}, #{brandBurdenRate}, #{issueType}, #{autoIssueType}, #{gradeCode}, #{promoCode}, #{issueLimitCount}, #{perMemberLimit},
+            #{issueStartAt}, #{issueEndAt}, #{validDays}, #{validEndAt}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <update id="update">
+    UPDATE coupon
+       SET brand_id = #{brandId}, coupon_name = #{couponName}, coupon_type = #{couponType}, discount_type = #{discountType},
+           discount_value = #{discountValue}, max_discount_amount = #{maxDiscountAmount}, min_order_amount = #{minOrderAmount},
+           burden_type = #{burdenType}, brand_burden_rate = #{brandBurdenRate}, issue_type = #{issueType}, auto_issue_type = #{autoIssueType},
+           grade_code = #{gradeCode}, promo_code = #{promoCode}, issue_limit_count = #{issueLimitCount}, per_member_limit = #{perMemberLimit},
+           issue_start_at = #{issueStartAt}, issue_end_at = #{issueEndAt}, valid_days = #{validDays}, valid_end_at = #{validEndAt},
+           updated_by = #{updatedBy}
+     WHERE coupon_code = #{couponCode}
+  </update>
+
+  <update id="updateStatus">UPDATE coupon SET status = #{status}, updated_by = #{actor} WHERE coupon_code = #{code}</update>
+
+  <delete id="deleteTargets">DELETE FROM coupon_target WHERE coupon_code = #{couponCode}</delete>
+
+  <insert id="insertTarget">
+    INSERT INTO coupon_target (coupon_code, target_no, category_code, product_code, is_excluded, created_by, updated_by)
+    VALUES (#{couponCode}, #{targetNo}, #{categoryCode}, #{productCode}, #{isExcluded}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <select id="findHeld" resultType="com.fashionmall.admin.dto.AdminCouponView$Held">
+    SELECT member_coupon_no, status, created_at, expires_at, used_at, revoked_at FROM member_coupon
+     WHERE member_id = #{memberId} AND coupon_code = #{code} ORDER BY member_coupon_no DESC
+  </select>
+
+  <update id="revoke">
+    UPDATE member_coupon SET status = 'REVOKED', revoked_at = #{now}, updated_by = #{actor}
+     WHERE member_id = #{memberId} AND member_coupon_no = #{no} AND coupon_code = #{code} AND status = 'ACTIVE'
+  </update>
+</mapper>

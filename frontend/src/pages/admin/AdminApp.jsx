@@ -14,6 +14,10 @@ import AdminSeller from './AdminSeller.jsx'
 import AdminSellerForm from './AdminSellerForm.jsx'
 import AdminSettlements from './AdminSettlements.jsx'
 import AdminSettlement from './AdminSettlement.jsx'
+import AdminReviews from './AdminReviews.jsx'
+import AdminCoupons from './AdminCoupons.jsx'
+import AdminCoupon from './AdminCoupon.jsx'
+import AdminCouponForm from './AdminCouponForm.jsx'
 import AdminAccounts from './AdminAccounts.jsx'
 import AdminRoles from './AdminRoles.jsx'
 import AdminLogs from './AdminLogs.jsx'
@@ -29,6 +33,8 @@ const MENU = [
   ['/admin/members', '회원 관리', 'MEMBER_VIEW'],
   ['/admin/sellers', '입점사', 'SELLER_MANAGE'],
   ['/admin/settlements', '정산', 'SETTLEMENT_MANAGE'],
+  ['/admin/reviews', '리뷰 관리', 'REVIEW_HIDE'],
+  ['/admin/coupons', '쿠폰 관리', 'BENEFIT_MANAGE'],
   ['/admin/accounts', '운영자 계정', 'ADMIN_MANAGE'],
   ['/admin/roles', '역할 · 권한', 'ADMIN_MANAGE'],
   ['/admin/logs', '접속 기록', 'ADMIN_MANAGE'],
@@ -76,6 +82,11 @@ export default function AdminApp() {
           <Route path="sellers/:id" element={allow('SELLER_MANAGE', <AdminSeller />)} />
           <Route path="settlements" element={allow('SETTLEMENT_MANAGE', <AdminSettlements />)} />
           <Route path="settlements/:sellerId/:ym" element={allow('SETTLEMENT_MANAGE', <AdminSettlement />)} />
+          <Route path="reviews" element={allow('REVIEW_HIDE', <AdminReviews />)} />
+          <Route path="coupons" element={allow('BENEFIT_MANAGE', <AdminCoupons />)} />
+          <Route path="coupons/new" element={allow('BENEFIT_MANAGE', <AdminCouponForm key="new" />)} />
+          <Route path="coupons/:code" element={allow('BENEFIT_MANAGE', <AdminCoupon />)} />
+          <Route path="coupons/:code/edit" element={allow('BENEFIT_MANAGE', <AdminCouponForm key="edit" />)} />
           <Route path="accounts" element={allow('ADMIN_MANAGE', <AdminAccounts />)} />
           <Route path="roles" element={allow('ADMIN_MANAGE', <AdminRoles />)} />
           <Route path="logs" element={allow('ADMIN_MANAGE', <AdminLogs />)} />
