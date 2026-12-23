@@ -345,4 +345,27 @@ class AdminOrderApiTest {
 		assertThat(one("SELECT CONCAT_WS('|', reject_reason, (SELECT CONCAT(h.actor_type, '|', h.reason) FROM delivery_claim_history h WHERE h.order_no = c.order_no AND h.status = 'REJECTED')) FROM delivery_claim c WHERE c.order_no = ?", DELIVERED))
 				.isEqualTo("사진에서 불량을 확인할 수 없음|ADMIN|사진에서 불량을 확인할 수 없음");
 	}
+
+	// ---------------------------------------------------------------- 배송지 변경
+
+	@Test
+	void 고객_요청으로_배송지를_바꾸고_예전_주소는_가림을_풀어야_보인다() throws Exception {
+		String body = "{'zipcode':'06236','address1':'서울 강남구 테헤란로 1','address2':'3층','reason':'전화 요청'}";
+		send(admin("md_admin"), "/orders/" + GUEST + "/address", body).andExpect(status().isForbidden());
+		MockHttpSession s = admin("cs_admin");
+		String before = one("SELECT address1 FROM order_delivery WHERE order_no = ?", GUEST);
+		String who = one("SELECT CONCAT(recipient_name, recipient_phone_enc) FROM order_delivery WHERE order_no = ?", GUEST);
+		bad(send(s, "/orders/" + GUEST + "/address", body.replace("전화 요청", "")), "사유");
+		bad(send(s, "/orders/" + DELIVERED + "/address", body), "송장");
+		bad(send(s, "/orders/" + GUEST + "/address", body.replace("06236", "63002")), "도서산간");
+		send(s, "/orders/20990101000001/address", body).andExpect(status().isNotFound());
+		ok(send(s, "/orders/" + GUEST + "/address", body), "바꿨습니다");
+		assertThat(one("SELECT CONCAT(recipient_name, recipient_phone_enc) FROM order_delivery WHERE order_no = ?", GUEST)).isEqualTo(who);
+		assertThat(one("SELECT CONCAT_WS('|', actor_type, reason, created_by) FROM order_delivery_history WHERE order_no = ?", GUEST)).isEqualTo("ADMIN|전화 요청|A:cs_admin");
+		assertThat(one("SELECT access_detail FROM admin_access_log WHERE admin_id = 'cs_admin' ORDER BY log_no DESC LIMIT 1")).isEqualTo("배송지 변경. 사유: 전화 요청");
+		String view = send(s, "/orders/" + GUEST + "/view", "{}").andExpect(jsonPath("$.histories[0].kind").value("ADDRESS"))
+				.andExpect(jsonPath("$.order.delivery.changedAt").isString()).andReturn().getResponse().getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
+		assertThat(view).doesNotContain(before).doesNotContain("테헤란로 1");
+		send(s, "/orders/" + GUEST + "/unmask", "{'reason':'확인'}").andExpect(jsonPath("$.previous[0].address1").value(before));
+	}
 }

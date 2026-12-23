@@ -305,7 +305,10 @@ public class MyOrderService {
 		OrderDelivery d = orderMapper.findDelivery(orderNo);
 		MyOrderView.Delivery delivery = d == null ? null
 				: new MyOrderView.Delivery(d.getRecipientName(), OrderSheetService.maskPhone(decryptOrNull(d.getRecipientPhoneEnc())),
-						d.getZipcode(), d.getAddress1(), d.getAddress2(), d.getDeliveryRequest());
+						d.getZipcode(), d.getAddress1(), d.getAddress2(), d.getDeliveryRequest(),
+						OrderAddressService.changeable(o.getStatus(), rows.stream().map(MyItemRow::getStatus).toList(),
+								myMapper.findShipments(orderNo).stream().map(DeliveryShipment::getStatus).toList()),
+						orderMapper.findDeliveryHistories(orderNo).stream().map(h -> h.getCreatedAt()).findFirst().orElse(null));
 		return new MyOrderView.Detail(summary, orderNo, o.getCreatedAt(), o.getStatus(), orderStatusText(o),
 				new ArrayList<>(groups.values()), o.getProductAmount(), o.getDiscountAmount(), o.getPointAmount(), o.getShippingFee(),
 				o.getPayAmount(), earn, ledger, remain, cancels, delivery, vaccount);

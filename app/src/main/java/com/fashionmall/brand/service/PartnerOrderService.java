@@ -31,6 +31,7 @@ import com.fashionmall.order.service.OrderException;
  * <ul>
  * <li>상품 준비중 처리: 주문 접수 상품을 상품 준비중으로(주문 상세 상태 이력 BRAND) + 남은 수량으로 출고 준비 출고 1건</li>
  * <li>송장 입력: 출고 준비(또는 송장 입력 상태에서 고치기) → 송장 입력. 담은 상품에 처리 전 취소 신청이 있으면 막음(신청 먼저)</li>
+ * <li>주문 뒤 배송지가 바뀌었으면 받는 분을 다시 열어 본 뒤에만 송장 입력 (열람 접속 기록으로 판단)</li>
  * <li>집하·배송 완료(연습용): 택배사 웹훅 대신 버튼. 배송 추적 이력 + 출고 상태 + 주문 상세 상태(처리 주체 SYSTEM),
  * 주문 상세는 남은 수량이 모두 배송 완료 출고에 담겼을 때 배송 완료</li>
  * </ul>
@@ -149,7 +150,7 @@ public class PartnerOrderService {
 		String block = hasOrdered ? prepareBlock(items) : null;
 		return new PartnerView.OrderRow(r.orderNo(), r.brandId(), r.brandNameEn(), r.member(), r.orderStatus(), r.orderedAt(),
 				r.recipientName(), maskPhone(decryptOrNull(r.recipientPhoneEnc())), r.productAmount(), r.shippingFee(), itemViews, shipViews,
-				hasOrdered && block == null, block);
+				hasOrdered && block == null, block, r.addressChangedAt());
 	}
 
 	private static String prepareBlock(List<PartnerRows.ItemLine> items) {
@@ -253,6 +254,10 @@ public class PartnerOrderService {
 		}
 		if (mapper.invoiceInUse(orderNo, shipmentNo, carrierCode, no)) {
 			throw new PartnerException("같은 택배사·송장 번호로 배송 중인 다른 출고가 있습니다.");
+		}
+		// 배송지가 바뀐 뒤 이 입점사에서 아직 새 주소를 열어 보지 않았으면, 예전 주소로 뽑은 송장일 수 있어 막음
+		if (user instanceof PartnerUser p && s.claimNo() == null && "READY".equals(s.status()) && mapper.addressUnseen(orderNo, p.sellerId())) {
+			throw new PartnerException("고객이 배송지를 바꿨습니다. [연락처 · 주소 보기]로 새 배송지를 확인한 뒤 송장을 입력해 주세요.");
 		}
 		mapper.updateInvoice(orderNo, shipmentNo, carrierCode, no, now(), user.actor());
 		loginService.logUpdate(user, orderNo, "출고 " + shipmentNo + "번 송장 " + ("READY".equals(s.status()) ? "입력" : "고치기"));

@@ -10,6 +10,7 @@ import org.apache.ibatis.annotations.Param;
 
 import com.fashionmall.order.domain.OrderBrand;
 import com.fashionmall.order.domain.OrderDelivery;
+import com.fashionmall.order.domain.OrderDeliveryHistory;
 import com.fashionmall.order.domain.OrderItem;
 import com.fashionmall.order.domain.OrderTermsAgreement;
 import com.fashionmall.order.domain.Orders;
@@ -63,6 +64,15 @@ public interface OrderMapper {
 	List<OrderBrand> findBrands(String orderNo);
 
 	OrderDelivery findDelivery(String orderNo);
+
+	/** 주문 배송지 변경 이력 (최근 먼저, 값은 바뀌기 전 배송지) */
+	List<OrderDeliveryHistory> findDeliveryHistories(String orderNo);
+
+	/** 지금 주문 배송지를 변경 이력으로 복사 (이력 번호는 주문별 MAX+1, 주문 행을 잠근 뒤 부름) */
+	void insertDeliveryHistory(@Param("orderNo") String orderNo, @Param("actorType") String actorType, @Param("reason") String reason,
+			@Param("actor") String actor);
+
+	void updateDelivery(OrderDelivery delivery);
 
 	// ---- 상태
 

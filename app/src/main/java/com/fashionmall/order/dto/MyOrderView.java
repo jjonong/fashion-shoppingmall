@@ -65,7 +65,12 @@ public final class MyOrderView {
 			long shippingDeduct, long couponDeduct) {
 	}
 
-	public record Delivery(String recipientName, String phone, String zipcode, String address1, String address2, String deliveryRequest) {
+	/**
+	 * @param changeable 지금 배송지를 바꿀 수 있음 (송장 입력 전)
+	 * @param changedAt  마지막으로 바꾼 일시 (바꾼 적 없으면 null)
+	 */
+	public record Delivery(String recipientName, String phone, String zipcode, String address1, String address2, String deliveryRequest,
+			boolean changeable, LocalDateTime changedAt) {
 	}
 
 	public record Vaccount(String bankName, String accountNo, LocalDateTime depositDueAt) {

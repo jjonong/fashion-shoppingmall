@@ -1,0 +1,9 @@
+/* 주문 배송지 변경 (components/AddressForm.jsx) */
+.adr-chg{display:flex;flex-direction:column;gap:8px;max-width:640px;margin-top:16px}
+.adr-chg .in{margin:0;width:100%;box-sizing:border-box}
+.adr-chg .chips,.adr-chg .btn.sm{margin:0}
+.adr-chg .in[readonly]{background:var(--surface);cursor:pointer}
+.adr-chg-z,.adr-chg-b{display:flex;gap:8px}
+.adr-chg-z .in{width:140px}
+.adr-pick{background:var(--surface);padding:12px 14px;line-height:1.6}
+.adr-err{color:var(--error);font-size:var(--fs-14)}

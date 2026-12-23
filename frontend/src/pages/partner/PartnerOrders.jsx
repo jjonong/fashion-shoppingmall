@@ -118,6 +118,7 @@ function OrderRow({ r, carriers, act, demo }) {
       </td>
       <td style={{ textAlign: 'left' }}>
         {r.recipientName}{r.recipientPhone && ` · ${r.recipientPhone}`}
+        {r.addressChangedAt && <><br /><small className="p-warn">배송지 변경 {dt(r.addressChangedAt)}</small></>}
         <br /><button type="button" className="lnk" onClick={openReceiver}>{receiver ? '닫기' : '연락처 · 주소 보기'}</button>
         {error && <small className="err-t">{error}</small>}
         {receiver && (

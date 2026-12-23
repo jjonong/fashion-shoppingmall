@@ -40,7 +40,10 @@
              UNION ALL
             SELECT h.created_at, CONCAT('취소 신청 ', h.cancel_request_no, '번'), h.action_type, h.prev_status, h.status, h.reason, h.created_by,
                    h.cancel_request_no, h.history_no
-              FROM order_cancel_request_history h WHERE h.order_no = #{orderNo}) x
+              FROM order_cancel_request_history h WHERE h.order_no = #{orderNo}
+             UNION ALL
+            SELECT h.created_at, '배송지', 'ADDRESS', NULL, NULL, h.reason, h.created_by, 0, h.history_no
+              FROM order_delivery_history h WHERE h.order_no = #{orderNo}) x
      ORDER BY x.at DESC, x.kind = 'ITEM', x.n DESC, x.history_no DESC
   </select>
 

@@ -23,12 +23,14 @@ import com.fashionmall.delivery.dto.ClaimView;
 import com.fashionmall.member.service.RefundAccountService;
 import com.fashionmall.order.domain.OrderDelivery;
 import com.fashionmall.order.domain.Orders;
+import com.fashionmall.order.dto.AddressChange;
 import com.fashionmall.order.dto.CancelOrderRequest;
 import com.fashionmall.order.dto.CancelView;
 import com.fashionmall.order.dto.MyOrderView;
 import com.fashionmall.order.mapper.CancelMapper;
 import com.fashionmall.order.mapper.OrderMapper;
 import com.fashionmall.order.service.MyOrderService;
+import com.fashionmall.order.service.OrderAddressService;
 import com.fashionmall.order.service.OrderCancelRequestService;
 import com.fashionmall.order.service.OrderCancelService;
 import com.fashionmall.order.service.OrderSheetService;
@@ -58,12 +60,14 @@ public class AdminOrderService {
 	private final CancelMapper cancelMapper;
 	private final PaymentMapper paymentMapper;
 	private final PersonalDataCrypto crypto;
+	private final OrderAddressService addressService;
 	private final Clock clock;
 
 	public AdminOrderService(AdminOrderMapper mapper, AdminLoginService loginService, MyOrderService myOrderService,
 			PartnerOrderService partnerOrders, PartnerClaimService claimService, OrderCancelRequestService cancelService,
 			OrderCancelService unpaidCancelService, RefundAccountService accounts, OrderMapper orderMapper, CancelMapper cancelMapper,
-			PaymentMapper paymentMapper, PersonalDataCrypto crypto, Clock clock) {
+			PaymentMapper paymentMapper, PersonalDataCrypto crypto, OrderAddressService addressService, Clock clock) {
+		this.addressService = addressService;
 		this.mapper = mapper;
 		this.loginService = loginService;
 		this.myOrderService = myOrderService;
@@ -130,7 +134,7 @@ public class AdminOrderService {
 				d.productAmount(), d.discountAmount(), d.pointAmount(), d.shippingFee(), d.payAmount(), d.earnPoint(), d.ledger(),
 				d.remainAmount(), d.cancels(), to == null ? null
 						: new MyOrderView.Delivery(AdminMemberService.maskName(to.recipientName()), to.phone(), to.zipcode(), maskAddress(to.address1()),
-								null, null),
+								null, null, to.changeable(), to.changedAt()),
 				d.vaccount());
 		boolean paid = "PAID".equals(o.getStatus());
 		Handler all = handler(me, false, null);
@@ -155,7 +159,20 @@ public class AdminOrderService {
 		OrderDelivery d = orderMapper.findDelivery(orderNo);
 		return new AdminOrderView.Unmasked(o.getOrdererName(), decrypt(o.getOrdererPhoneEnc()), o.getOrdererEmail(),
 				d == null ? null : d.getRecipientName(), d == null ? null : decrypt(d.getRecipientPhoneEnc()), d == null ? null : d.getZipcode(),
-				d == null ? null : d.getAddress1(), d == null ? null : d.getAddress2(), d == null ? null : d.getDeliveryRequest());
+				d == null ? null : d.getAddress1(), d == null ? null : d.getAddress2(), d == null ? null : d.getDeliveryRequest(),
+				orderMapper.findDeliveryHistories(orderNo).stream().map(h -> new AdminOrderView.PrevAddress(h.getCreatedAt(), h.getRecipientName(),
+						decrypt(h.getRecipientPhoneEnc()), h.getZipcode(), h.getAddress1(), h.getAddress2(), h.getDeliveryRequest())).toList());
+	}
+
+	/** 고객 요청으로 배송지 변경 (송장 입력 전까지) */
+	@Transactional
+	public AdminOrderView.Done changeAddress(AdminPrincipal me, String orderNo, AdminOrderView.AddressBody b) {
+		String why = why(b.reason());
+		Orders o = order(orderNo);
+		addressService.changeByAdmin(orderNo, new AddressChange(null, b.recipientName(), b.phone(), b.zipcode(), b.address1(), b.address2(),
+				b.deliveryRequest()), why, me.actor());
+		log(me, o, "배송지 변경", why);
+		return new AdminOrderView.Done("배송지를 바꿨습니다.");
 	}
 
 	// ---------------------------------------------------------------- 취소

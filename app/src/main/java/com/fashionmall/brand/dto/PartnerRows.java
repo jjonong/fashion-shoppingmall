@@ -30,7 +30,8 @@ public final class PartnerRows {
 
 	/** 주문 목록 한 줄 = 주문 브랜드 (이 주문 안의 브랜드별 묶음) */
 	public record OrderBrandRow(String orderNo, String brandId, String brandNameEn, boolean member, String orderStatus,
-			LocalDateTime orderedAt, LocalDateTime paidAt, long productAmount, long shippingFee, String recipientName, String recipientPhoneEnc) {
+			LocalDateTime orderedAt, LocalDateTime paidAt, long productAmount, long shippingFee, String recipientName, String recipientPhoneEnc,
+			LocalDateTime addressChangedAt) {
 	}
 
 	/** 출고 한 건 */

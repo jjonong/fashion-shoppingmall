@@ -136,7 +136,8 @@
 
   <select id="findOrderBrands" resultType="com.fashionmall.brand.dto.PartnerRows$OrderBrandRow">
     SELECT ob.order_no, ob.brand_id, ob.brand_name_en, o.member_id IS NOT NULL AS member, o.status AS order_status,
-           o.created_at AS ordered_at, o.paid_at, ob.product_amount, ob.shipping_fee, d.recipient_name, d.recipient_phone_enc
+           o.created_at AS ordered_at, o.paid_at, ob.product_amount, ob.shipping_fee, d.recipient_name, d.recipient_phone_enc,
+           (SELECT MAX(h.created_at) FROM order_delivery_history h WHERE h.order_no = ob.order_no) AS address_changed_at
       FROM order_brand ob
       JOIN orders o ON o.order_no = ob.order_no AND o.paid_at IS NOT NULL
       LEFT JOIN order_delivery d ON d.order_no = ob.order_no
@@ -217,6 +218,13 @@
     SELECT COUNT(*) > 0 FROM delivery_shipment
      WHERE carrier_code = #{carrierCode} AND invoice_no = #{invoiceNo} AND status IN ('INVOICED', 'SHIPPING')
        AND NOT (order_no = #{orderNo} AND shipment_no = #{shipmentNo})
+  </select>
+
+  <select id="addressUnseen" resultType="boolean">
+    SELECT COUNT(*) > 0 FROM order_delivery_history h
+     WHERE h.order_no = #{orderNo}
+       AND NOT EXISTS (SELECT 1 FROM brand_user_access_log l JOIN brand_user u ON u.brand_user_id = l.brand_user_id
+                        WHERE l.order_no = h.order_no AND l.access_type = 'VIEW' AND u.seller_id = #{sellerId} AND l.created_at > h.created_at)
   </select>
 
   <update id="updateInvoice">

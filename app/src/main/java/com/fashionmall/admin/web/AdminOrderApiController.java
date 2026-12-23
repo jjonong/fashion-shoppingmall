@@ -61,6 +61,13 @@ public class AdminOrderApiController {
 	}
 
 	@AdminAllow("ORDER_MANAGE")
+	@PostMapping("/orders/{orderNo}/address")
+	public AdminOrderView.Done changeAddress(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String orderNo,
+			@RequestBody AdminOrderView.AddressBody b) {
+		return service.changeAddress(me, orderNo, b);
+	}
+
+	@AdminAllow("ORDER_MANAGE")
 	@PostMapping("/orders/{orderNo}/cancel-unpaid")
 	public AdminOrderView.Done cancelUnpaid(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String orderNo, @RequestBody ReasonBody b) {
 		return service.cancelUnpaid(me, orderNo, b.reason());

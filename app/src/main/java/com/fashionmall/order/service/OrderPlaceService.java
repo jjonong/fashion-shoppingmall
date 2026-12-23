@@ -148,10 +148,7 @@ public class OrderPlaceService {
 
 		// 2. 배송지
 		Destination dest = destination(memberId, req);
-		String request = trimToNull(req.deliveryRequest());
-		if (request != null && request.length() > 100) {
-			throw new OrderException("배송 요청사항은 100자까지 쓸 수 있습니다.");
-		}
+		String request = OrderAddressService.request(req.deliveryRequest());
 
 		// 3. 지금 값 + 쿠폰 잠금 + 금액 다시 계산 (포인트 한도를 넘으면 예외)
 		OrderSheetService.Loaded loaded = sheetService.load(sheet, now);
@@ -396,28 +393,12 @@ public class OrderPlaceService {
 		if (n == null) {
 			throw new OrderException("배송지를 입력해 주세요.");
 		}
-		String name = trimToNull(n.recipientName());
-		String phone = n.phone() == null ? "" : n.phone().replaceAll("\\D", "");
-		String zipcode = trimToNull(n.zipcode());
-		String address1 = trimToNull(n.address1());
-		String address2 = trimToNull(n.address2());
 		String addressName = trimToNull(n.addressName());
-		if (name == null || name.length() > 50) {
-			throw new OrderException("받는 분 이름을 50자 안으로 입력해 주세요.");
-		}
-		if (!phone.matches("01\\d{8,9}")) {
-			throw new OrderException("받는 분 휴대폰 번호를 확인해 주세요.");
-		}
-		if (zipcode == null || !zipcode.matches("\\d{5}") || address1 == null) {
-			throw new OrderException("주소 찾기로 우편번호와 주소를 입력해 주세요.");
-		}
-		if (address1.length() > 200 || (address2 != null && address2.length() > 200)) {
-			throw new OrderException("주소가 너무 깁니다.");
-		}
+		OrderAddressService.Checked v = OrderAddressService.check(n.recipientName(), n.phone(), false, n.zipcode(), n.address1(), n.address2());
 		if (addressName != null && addressName.length() > 20) {
 			throw new OrderException("배송지 이름은 20자까지 쓸 수 있습니다.");
 		}
-		String phoneEnc = crypto.encrypt(phone);
+		String phoneEnc = crypto.encrypt(v.phone());
 		if (Boolean.TRUE.equals(n.save()) && !guest) {
 			int count = addressMapper.count(memberId);
 			if (count >= OrderSheetService.MAX_ADDRESSES) {
@@ -431,18 +412,18 @@ public class OrderPlaceService {
 			a.setMemberId(memberId);
 			a.setAddressNo(addressMapper.nextNo(memberId));
 			a.setAddressName(addressName);
-			a.setRecipientName(name);
+			a.setRecipientName(v.recipientName());
 			a.setRecipientPhoneEnc(phoneEnc);
-			a.setZipcode(zipcode);
-			a.setAddress1(address1);
-			a.setAddress2(address2);
+			a.setZipcode(v.zipcode());
+			a.setAddress1(v.address1());
+			a.setAddress2(v.address2());
 			a.setIsDefault(makeDefault ? "Y" : "N");
 			a.setDeliveryRequest(trimToNull(req.deliveryRequest()));
 			a.setCreatedBy(memberId);
 			a.setUpdatedBy(memberId);
 			addressMapper.insert(a);
 		}
-		return new Destination(name, phoneEnc, zipcode, address1, address2);
+		return new Destination(v.recipientName(), phoneEnc, v.zipcode(), v.address1(), v.address2());
 	}
 
 	private static String trimToNull(String s) {
