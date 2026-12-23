@@ -4112,7 +4112,7 @@ INSERT INTO product_review_helpful (order_no, item_no, member_id, created_by, up
   ('20261108000002', 1, 'nari4', 'nari4', 'nari4', '2026-11-25 09:00:00', '2026-11-25 09:00:00'),
   ('20261124000001', 1, 'somin12', 'somin12', 'somin12', '2026-12-01 13:00:00', '2026-12-01 13:00:00');
 
--- 공통 코드 그룹 (75행)
+-- 공통 코드 그룹 (79행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active, created_by, updated_by) VALUES
   ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, search_log.search_channel, orders.order_channel', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_STATUS', '회원 상태', 'member_account.status, member_status_history.prev_status, member_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
@@ -4188,9 +4188,13 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('POINT_CHANGE_TYPE', '포인트 변경 유형', 'member_point_history.change_type', 'Y', 'A:admin01', 'A:admin01'),
   ('SIZE_FIT_TYPE', '사이즈 평가 유형', 'product_review.size_fit_type', 'Y', 'A:admin01', 'A:admin01'),
   ('WIDTH_FIT_TYPE', '발볼 평가 유형', 'product_review.width_fit_type', 'Y', 'A:admin01', 'A:admin01'),
-  ('REVIEW_STATUS', '리뷰 상태', 'product_review.status', 'Y', 'A:admin01', 'A:admin01');
+  ('REVIEW_STATUS', '리뷰 상태', 'product_review.status', 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_STATUS', '운영자 상태', 'admin_user.status', 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ROLE_ACTION_TYPE', '운영자 권한 처리 유형', 'admin_role_history.action_type', 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ACCESS_TYPE', '운영자 수행 업무 유형', 'admin_access_log.access_type', 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', '운영자 권한 유형', 'admin_role_permission.permission_type', 'Y', 'A:admin01', 'A:admin01');
 
--- 공통 코드 (292행)
+-- 공통 코드 (315행)
 INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, created_by, updated_by) VALUES
   ('CHANNEL', 'PC_WEB', 'PC 웹', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('CHANNEL', 'MOBILE_WEB', '모바일 웹', 2, 'Y', 'A:admin01', 'A:admin01'),
@@ -4483,6 +4487,104 @@ INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, cre
   ('WIDTH_FIT_TYPE', 'WIDE', '넓어요', 3, 'Y', 'A:admin01', 'A:admin01'),
   ('REVIEW_STATUS', 'ACTIVE', '게시', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('REVIEW_STATUS', 'HIDDEN', '숨김', 2, 'Y', 'A:admin01', 'A:admin01'),
-  ('REVIEW_STATUS', 'DELETED', '삭제', 3, 'Y', 'A:admin01', 'A:admin01');
+  ('REVIEW_STATUS', 'DELETED', '삭제', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_STATUS', 'ACTIVE', '사용', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_STATUS', 'SUSPENDED', '이용 정지', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_STATUS', 'RETIRED', '퇴사', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ROLE_ACTION_TYPE', 'GRANT', '부여', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ROLE_ACTION_TYPE', 'CHANGE', '변경', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ROLE_ACTION_TYPE', 'REVOKE', '말소', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ACCESS_TYPE', 'LOGIN', '로그인', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ACCESS_TYPE', 'LOGIN_FAIL', '로그인 실패', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ACCESS_TYPE', 'VIEW', '조회', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ACCESS_TYPE', 'UNMASK', '가림 해제', 4, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ACCESS_TYPE', 'DOWNLOAD', '다운로드', 5, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_ACCESS_TYPE', 'UPDATE', '수정', 6, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'MEMBER_VIEW', '회원 조회', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'MEMBER_MANAGE', '회원 정지와 등급 조정', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'PERSONAL_UNMASK', '개인정보 가림 해제', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'PERSONAL_DOWNLOAD', '개인정보 다운로드', 4, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'ORDER_MANAGE', '주문·취소·반품 처리', 5, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'PRODUCT_INSPECT', '상품 검수', 6, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'SELLER_MANAGE', '입점사·브랜드 관리', 7, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'SETTLEMENT_MANAGE', '정산 조정·지급', 8, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'REVIEW_HIDE', '리뷰 숨김', 9, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'BENEFIT_MANAGE', '쿠폰·포인트 지급', 10, 'Y', 'A:admin01', 'A:admin01'),
+  ('ADMIN_PERMISSION_TYPE', 'ADMIN_MANAGE', '운영자 계정 관리', 11, 'Y', 'A:admin01', 'A:admin01');
+
+-- 운영자 역할 (5행)
+INSERT INTO admin_role (role_code, role_name, description, sort_order, is_active, created_by, updated_by, created_at, updated_at) VALUES
+  ('SUPER', '최고관리자', '모든 업무와 운영자 계정·권한 관리', 1, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', '운영', '회원·주문·입점사·정산·혜택 운영', 2, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('CS', '고객상담', '고객 문의 응대, 주문·취소·반품 처리, 리뷰 숨김', 3, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('MD', '상품 MD', '상품 검수와 입점사·브랜드 관리', 4, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('MARKETING', '마케팅', '쿠폰·포인트 지급', 5, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00');
+
+-- 운영자 (5행)
+INSERT INTO admin_user (admin_id, password_hash, admin_name, email, role_code, otp_secret_enc, status, retired_at, password_changed_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('admin01', '$2a$10$DQtYUX9.Oup65kWGxqlWV.FJJ9/W7RQ3w8gdvYjG16sEo7jBlvL.W', '최하윤', 'admin01@fashionmall.example', 'SUPER', NULL, 'ACTIVE', NULL, '2026-11-02 09:00:00', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-11-02 09:00:00'),
+  ('op_admin', '$2a$10$9YZVNR7xjwLHXWlPkiwI5u1kpFUjMGi2KZgyZOK10V.ucLwfNevgS', '정민재', 'op.admin@fashionmall.example', 'OPERATOR', NULL, 'ACTIVE', NULL, '2026-11-02 09:00:00', 'A:admin01', 'A:admin01', '2026-01-05 09:00:00', '2026-11-02 09:00:00'),
+  ('cs_admin', '$2a$10$RGLYTaRwH3uve/4WDVZx6.YbYcXq7dnHtBAdC5Peru8CbPFL7RLmq', '한소율', 'cs.admin@fashionmall.example', 'CS', NULL, 'ACTIVE', NULL, '2026-11-02 09:00:00', 'A:admin01', 'A:admin01', '2026-03-02 09:00:00', '2026-11-02 09:00:00'),
+  ('md_admin', '$2a$10$QtdubbBk.F0t/ZS43acz1OCCTGCTHyyV8K..EGLOdtYxvKUoBfivC', '오지후', 'md.admin@fashionmall.example', 'MD', NULL, 'ACTIVE', NULL, '2026-11-02 09:00:00', 'A:admin01', 'A:admin01', '2026-01-05 09:10:00', '2026-11-02 09:00:00'),
+  ('mk_admin', '$2a$10$rQdODaVvFXgxf/uf0fwveOICRoyJIbCOgNM9YEOSWFwX2IDcqRQNa', '윤서아', 'mk.admin@fashionmall.example', 'MARKETING', NULL, 'ACTIVE', NULL, '2026-10-05 09:00:00', 'A:admin01', 'A:admin01', '2026-06-01 09:00:00', '2026-10-05 09:00:00');
+
+-- 운영자 로그인 상태 (5행)
+INSERT INTO admin_login (admin_id, last_login_at, login_fail_count, locked_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('admin01', '2026-12-01 08:50:00', 0, NULL, 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-12-01 08:50:00'),
+  ('op_admin', '2026-12-01 09:05:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-01-05 09:00:00', '2026-12-01 09:05:00'),
+  ('cs_admin', '2026-12-01 08:58:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-03-02 09:00:00', '2026-12-01 08:58:00'),
+  ('md_admin', '2026-11-30 09:20:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-01-05 09:10:00', '2026-11-30 09:20:00'),
+  ('mk_admin', '2026-11-27 10:10:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-06-01 09:00:00', '2026-11-27 10:10:00');
+
+-- 운영자 권한 이력 (6행)
+INSERT INTO admin_role_history (admin_id, history_no, action_type, prev_role_code, role_code, reason, created_by, updated_by, created_at, updated_at) VALUES
+  ('admin01', 1, 'GRANT', NULL, 'SUPER', '최초 최고관리자 계정', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('op_admin', 1, 'GRANT', NULL, 'OPERATOR', '신규 입사', 'A:admin01', 'A:admin01', '2026-01-05 09:00:00', '2026-01-05 09:00:00'),
+  ('cs_admin', 1, 'GRANT', NULL, 'CS', '신규 입사', 'A:admin01', 'A:admin01', '2026-03-02 09:00:00', '2026-03-02 09:00:00'),
+  ('md_admin', 1, 'GRANT', NULL, 'MD', '신규 입사', 'A:admin01', 'A:admin01', '2026-01-05 09:10:00', '2026-01-05 09:10:00'),
+  ('mk_admin', 1, 'GRANT', NULL, 'CS', '신규 입사', 'A:admin01', 'A:admin01', '2026-06-01 09:00:00', '2026-06-01 09:00:00'),
+  ('mk_admin', 2, 'CHANGE', 'CS', 'MARKETING', '부서 이동(고객상담 → 마케팅)', 'A:admin01', 'A:admin01', '2026-09-01 09:00:00', '2026-09-01 09:00:00');
+
+-- 운영자 접속 기록 (9행)
+INSERT INTO admin_access_log (admin_id, log_no, access_type, member_id, order_no, access_detail, ip_address, user_agent, created_by, updated_by, created_at, updated_at) VALUES
+  ('admin01', 1, 'LOGIN', NULL, NULL, NULL, '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:admin01', 'A:admin01', '2026-12-01 08:50:00', '2026-12-01 08:50:00'),
+  ('op_admin', 1, 'LOGIN_FAIL', NULL, NULL, '2차 인증번호 불일치', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:op_admin', 'A:op_admin', '2026-12-01 09:04:00', '2026-12-01 09:04:00'),
+  ('op_admin', 2, 'LOGIN', NULL, NULL, NULL, '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:op_admin', 'A:op_admin', '2026-12-01 09:05:00', '2026-12-01 09:05:00'),
+  ('cs_admin', 1, 'LOGIN', NULL, NULL, NULL, '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:cs_admin', 'A:cs_admin', '2026-12-01 08:58:00', '2026-12-01 08:58:00'),
+  ('cs_admin', 2, 'VIEW', 'jiwoo01', NULL, '회원 상세 조회', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:cs_admin', 'A:cs_admin', '2026-12-01 09:10:00', '2026-12-01 09:10:00'),
+  ('cs_admin', 3, 'UNMASK', 'jiwoo01', '20261120000001', '받는 분 연락처·주소 가림 해제. 사유: 배송지 문의 전화 응대', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:cs_admin', 'A:cs_admin', '2026-12-01 09:12:00', '2026-12-01 09:12:00'),
+  ('cs_admin', 4, 'UNMASK', NULL, '20261128000001', '비회원 주문자 연락처 가림 해제. 사유: 배송 일정 회신', '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:cs_admin', 'A:cs_admin', '2026-12-01 10:30:00', '2026-12-01 10:30:00'),
+  ('md_admin', 1, 'LOGIN', NULL, NULL, NULL, '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:md_admin', 'A:md_admin', '2026-11-30 09:20:00', '2026-11-30 09:20:00'),
+  ('mk_admin', 1, 'LOGIN', NULL, NULL, NULL, '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:mk_admin', 'A:mk_admin', '2026-11-27 10:10:00', '2026-11-27 10:10:00');
+
+-- 운영자 역할 권한 (27행)
+INSERT INTO admin_role_permission (role_code, permission_type, created_by, updated_by, created_at, updated_at) VALUES
+  ('SUPER', 'MEMBER_VIEW', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'MEMBER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'PERSONAL_UNMASK', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'PERSONAL_DOWNLOAD', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'ORDER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'PRODUCT_INSPECT', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'SELLER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'SETTLEMENT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'REVIEW_HIDE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'BENEFIT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('SUPER', 'ADMIN_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'MEMBER_VIEW', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'MEMBER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'PERSONAL_UNMASK', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'ORDER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'PRODUCT_INSPECT', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'SELLER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'SETTLEMENT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'REVIEW_HIDE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('OPERATOR', 'BENEFIT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('CS', 'MEMBER_VIEW', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('CS', 'PERSONAL_UNMASK', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('CS', 'ORDER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('CS', 'REVIEW_HIDE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('MD', 'PRODUCT_INSPECT', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('MD', 'SELLER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('MARKETING', 'BENEFIT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00');
 
 COMMIT;
