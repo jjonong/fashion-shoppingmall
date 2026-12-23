@@ -15,8 +15,10 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.service.MemberJoinService;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 
 /** 혜택 API: 로그인 회원만, 실패는 400 문장 */
 @SpringBootTest
@@ -27,6 +29,8 @@ class BenefitApiTest {
 
 	@Autowired
 	MockMvc mvc;
+	@Autowired
+	LoginSession loginSession;
 	@Autowired
 	MemberJoinService joinService;
 
@@ -42,7 +46,7 @@ class BenefitApiTest {
 	void 쿠폰_받기_재입고_알림_브랜드_찜() throws Exception {
 		joinService.join(BenefitServiceTest.join("benefit02"));
 		MockHttpSession s = new MockHttpSession();
-		s.setAttribute(LoginMember.SESSION_KEY, new LoginMember("benefit02", "benefit02닉", "GREEN"));
+		TestSessions.login(loginSession, s, new LoginMember("benefit02", "benefit02닉", "GREEN"));
 		mvc.perform(post("/api/coupons/CP2026120004/download").session(s)).andExpect(status().isOk())
 				.andExpect(jsonPath("$.state").value("DOWNLOADED"));
 		mvc.perform(post("/api/coupons/CP2026120004/download").session(s)).andExpect(status().isBadRequest())

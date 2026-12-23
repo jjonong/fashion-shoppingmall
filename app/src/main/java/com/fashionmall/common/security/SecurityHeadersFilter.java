@@ -30,7 +30,7 @@ public class SecurityHeadersFilter extends OncePerRequestFilter {
 		response.setHeader("X-Content-Type-Options", "nosniff");
 		response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 		response.setHeader("X-Frame-Options", "DENY");
-		String path = request.getRequestURI();
+		String path = ApiPaths.of(request);
 		if (path.startsWith("/api/")) {
 			response.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'");
 			if (NO_STORE.stream().anyMatch(path::startsWith)) {

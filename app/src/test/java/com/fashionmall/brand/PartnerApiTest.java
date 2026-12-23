@@ -146,4 +146,31 @@ class PartnerApiTest {
 		mvc.perform(post("/api/partner/settlements/202610/confirm").session(s)).andExpect(status().isBadRequest());
 		mvc.perform(get("/api/partner/settlements").session(login("ss_admin"))).andExpect(status().isForbidden());
 	}
+
+	@Test
+	void 로그인한_뒤_정지하거나_비밀번호가_바뀌면_바로_끝난다() throws Exception {
+		MockHttpSession s = login("ms_admin");
+		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isOk());
+		jdbc.update("UPDATE brand_user SET status = 'SUSPENDED' WHERE brand_user_id = 'ms_admin'");
+		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/partner/me").session(s)).andExpect(jsonPath("$.user").doesNotExist());
+		jdbc.update("UPDATE brand_user SET status = 'ACTIVE' WHERE brand_user_id = 'ms_admin'");
+		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isUnauthorized()); // 되살아나지 않음
+
+		MockHttpSession s2 = login("ms_admin");
+		jdbc.update("UPDATE brand_user SET password_hash = 'changed' WHERE brand_user_id = 'ms_admin'");
+		mvc.perform(get("/api/partner/dashboard").session(s2)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void 담당_브랜드에서_빼면_다시_로그인하지_않아도_볼_수_없다() throws Exception {
+		MockHttpSession s = login("tl_admin");
+		mvc.perform(get("/api/partner/me").session(s)).andExpect(jsonPath("$.user.brands.length()").value(1)).andExpect(jsonPath("$.demo").value(true));
+		jdbc.update("DELETE FROM brand_user_brand WHERE brand_user_id = 'tl_admin'");
+		mvc.perform(get("/api/partner/me").session(s)).andExpect(jsonPath("$.user.brands.length()").value(0));
+		for (String p : java.util.List.of("orders", "dashboard", "products", "claims", "reviews", "cancels")) {
+			mvc.perform(get("/api/partner/" + p).session(s)).andExpect(status().isForbidden())
+					.andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.startsWith("담당 브랜드가 없습니다")));
+		}
+	}
 }

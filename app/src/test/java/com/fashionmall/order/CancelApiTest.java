@@ -15,7 +15,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 
 /** 주문 취소 API: 로그인 회원 본인 주문만. 기초 데이터 haeun21의 상품 준비중 주문으로 취소 신청 → 철회 */
 @SpringBootTest
@@ -29,10 +31,12 @@ class CancelApiTest {
 
 	@Autowired
 	MockMvc mvc;
+	@Autowired
+	LoginSession loginSession;
 
-	private static MockHttpSession as(String memberId) {
+	private MockHttpSession as(String memberId) {
 		MockHttpSession s = new MockHttpSession();
-		s.setAttribute(LoginMember.SESSION_KEY, new LoginMember(memberId, memberId, "GREEN"));
+		TestSessions.login(loginSession, s, new LoginMember(memberId, memberId, "GREEN"));
 		return s;
 	}
 

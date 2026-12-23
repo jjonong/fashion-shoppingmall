@@ -146,4 +146,24 @@ class SecurityApiTest {
 		assertThat(logs).doesNotContain("Leak!Pass2026").doesNotContain(token).doesNotContain("98765432").doesNotContain("9876-5432");
 	}
 
+	/** 주소를 퍼센트로 바꿔 써도 같은 주소로 봐야 함 */
+	@Test
+	void 주소를_인코딩해도_요청_제한과_출처_검사를_피할_수_없음() throws Exception {
+		for (int i = 0; i < 3; i++) {
+			mvc.perform(post(java.net.URI.create("/api/logi%6E")).with(ip("203.0.113.9")).contentType(MediaType.APPLICATION_JSON)
+					.content(json("memberId", "nobody99", "password", "x"))).andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 맞지 않습니다.")); // 컨트롤러는 로그인으로 처리함
+		}
+		mvc.perform(post(java.net.URI.create("/api/lo%67in")).with(ip("203.0.113.9")).contentType(MediaType.APPLICATION_JSON)
+				.content(json("memberId", "nobody99", "password", "x"))).andExpect(status().isTooManyRequests());
+		mvc.perform(post(java.net.URI.create("/%61pi/logout")).header("Origin", "https://evil.example")).andExpect(status().isForbidden());
+	}
+
+	private static org.springframework.test.web.servlet.request.RequestPostProcessor ip(String ip) {
+		return r -> {
+			r.setRemoteAddr(ip);
+			return r;
+		};
+	}
+
 }

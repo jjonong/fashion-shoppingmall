@@ -1,7 +1,11 @@
 package com.fashionmall.brand.service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.util.HexFormat;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -98,7 +102,7 @@ public class PartnerLoginService {
 
 	/** 2차 인증까지 끝남: 마지막 로그인일시·접속 기록 LOGIN, 세션에 둘 값 (그 사이 퇴사·정지되었으면 null) */
 	@Transactional
-	public PartnerUser complete(String brandUserId, String ip, String userAgent) {
+	public Current complete(String brandUserId, String ip, String userAgent) {
 		BrandUser user = mapper.findUser(brandUserId);
 		if (user == null || !"ACTIVE".equals(user.getStatus())) {
 			return null;
@@ -108,9 +112,37 @@ public class PartnerLoginService {
 		login.setUpdatedBy("B:" + brandUserId);
 		mapper.updateLogin(login);
 		log(brandUserId, "LOGIN", null, null, ip, userAgent);
+		return toCurrent(user);
+	}
+
+	/**
+	 * 지금 쓸 수 있는 관리자
+	 *
+	 * @param stamp 로그인 세션 확인값 (비밀번호가 바뀌면 달라짐)
+	 */
+	public record Current(PartnerUser user, String stamp) {
+	}
+
+	/** 요청마다 다시 읽는 계정: 퇴사·이용 정지면 null */
+	@Transactional(readOnly = true)
+	public Current current(String brandUserId) {
+		BrandUser user = mapper.findUser(brandUserId);
+		return user == null || !"ACTIVE".equals(user.getStatus()) || user.getPasswordHash() == null ? null : toCurrent(user);
+	}
+
+	private Current toCurrent(BrandUser user) {
 		boolean master = "MASTER".equals(user.getRoleType());
-		return new PartnerUser(user.getBrandUserId(), user.getBrandUserName(), user.getRoleType(), user.getSellerId(),
-				mapper.findSellerName(user.getSellerId()), mapper.findBrands(user.getSellerId(), master ? null : user.getBrandUserId()));
+		return new Current(new PartnerUser(user.getBrandUserId(), user.getBrandUserName(), user.getRoleType(), user.getSellerId(),
+				mapper.findSellerName(user.getSellerId()), mapper.findBrands(user.getSellerId(), master ? null : user.getBrandUserId())),
+				stamp(user.getPasswordHash()));
+	}
+
+	private static String stamp(String passwordHash) {
+		try {
+			return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(passwordHash.getBytes(StandardCharsets.UTF_8)));
+		} catch (NoSuchAlgorithmException e) {
+			throw new IllegalStateException(e);
+		}
 	}
 
 	/** 접속 기록 1행 (로그인 상태 행을 잠근 트랜잭션 안에서) */

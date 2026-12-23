@@ -88,7 +88,7 @@ class PartnerClaimServiceTest {
 
 	private PartnerUser login(String id) {
 		loginService.checkPassword(id, "partner1234!", IP, "JUnit");
-		return loginService.complete(id, IP, "JUnit");
+		return loginService.complete(id, IP, "JUnit").user();
 	}
 
 	private int request(String type, String reasonType, int qty, Integer option) {

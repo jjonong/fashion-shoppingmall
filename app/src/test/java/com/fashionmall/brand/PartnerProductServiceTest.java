@@ -48,7 +48,7 @@ class PartnerProductServiceTest {
 
 	private PartnerUser login(String id) {
 		assertThat(loginService.checkPassword(id, "partner1234!", "127.0.0.1", "JUnit").result()).isEqualTo(PartnerLoginService.Result.PASSWORD_OK);
-		return loginService.complete(id, "127.0.0.1", "JUnit");
+		return loginService.complete(id, "127.0.0.1", "JUnit").user();
 	}
 
 	private String upload(int w, int h) throws Exception {

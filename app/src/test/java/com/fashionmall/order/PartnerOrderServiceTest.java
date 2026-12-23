@@ -105,7 +105,7 @@ class PartnerOrderServiceTest {
 
 	private PartnerUser login(String id) {
 		assertThat(loginService.checkPassword(id, "partner1234!", IP, "JUnit").result()).isEqualTo(PartnerLoginService.Result.PASSWORD_OK);
-		return loginService.complete(id, IP, "JUnit");
+		return loginService.complete(id, IP, "JUnit").user();
 	}
 
 	private String itemStatus(String orderNo, String productCode) {

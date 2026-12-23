@@ -19,8 +19,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.service.MemberJoinService;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 
 import tools.jackson.databind.json.JsonMapper;
 
@@ -36,7 +38,11 @@ class MyInfoApiTest {
 	@Autowired
 	MockMvc mvc;
 	@Autowired
+	LoginSession loginSession;
+	@Autowired
 	MemberJoinService joinService;
+	@Autowired
+	org.springframework.jdbc.core.JdbcTemplate jdbc;
 
 	MockHttpSession session;
 
@@ -44,7 +50,7 @@ class MyInfoApiTest {
 	void 가입() {
 		joinService.join(MemberTestData.join());
 		session = new MockHttpSession();
-		session.setAttribute(LoginMember.SESSION_KEY, new LoginMember("newbie01", "새봄옷장", "GREEN"));
+		TestSessions.login(loginSession, session, new LoginMember("newbie01", "새봄옷장", "GREEN"));
 	}
 
 	private ResultActions post(String url, Object body) throws Exception {
@@ -107,5 +113,20 @@ class MyInfoApiTest {
 
 		post("/api/my/info/withdraw", Map.of("password", MemberTestData.PASSWORD, "reasonType", "LOW_USAGE")).andExpect(status().isOk());
 		assertThat(session.isInvalid()).isTrue();
+	}
+
+	@Test
+	void 비밀번호를_바꾸면_이_브라우저만_남고_정지하면_모두_끝난다() throws Exception {
+		MockHttpSession other = new MockHttpSession();
+		TestSessions.login(loginSession, other, new LoginMember("newbie01", "새봄옷장", "GREEN"));
+		mvc.perform(get("/api/my/info").session(other)).andExpect(status().isOk());
+
+		post("/api/my/info/password", Map.of("current", "fashion!2026", "password", "Changed!2027", "passwordConfirm", "Changed!2027")).andExpect(status().isOk());
+		mvc.perform(get("/api/my/info").session(session)).andExpect(status().isOk());
+		mvc.perform(get("/api/my/info").session(other)).andExpect(status().isUnauthorized());
+		assertThat(other.isInvalid()).isTrue();
+
+		jdbc.update("UPDATE member_account SET status = 'SUSPENDED' WHERE member_id = 'newbie01'");
+		mvc.perform(get("/api/me").session(session)).andExpect(status().isOk()).andExpect(jsonPath("$.member").doesNotExist());
 	}
 }

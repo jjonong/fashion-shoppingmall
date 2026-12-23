@@ -316,4 +316,23 @@ class OrderServiceTest {
 		assertThatThrownBy(() -> sheetService.open(ME, null, List.of(BOOTS))).hasMessageContaining("골라 주세요");
 		assertThatThrownBy(() -> sheetService.open(ME, List.of(new CartAddLine("1000202", 3, 1)), null)).hasMessageContaining("품절");
 	}
+
+	@Test
+	void 결제하지_않은_주문이_3건이면_더_주문할_수_없고_취소하면_다시_된다() {
+		PaymentStart first = null;
+		for (int i = 0; i < 3; i++) {
+			OrderSheet sheet = sheet();
+			PaymentStart s = placeService.place(sheet, OrderTestData.place(sheet.key(), null, 0), "PC_WEB", "198.51.100.9");
+			first = first == null ? s : first;
+			// 이미 만든 주문의 결제창은 다시 열 수 있음
+			assertThat(placeService.place(sheet, OrderTestData.place(sheet.key(), null, 0), "PC_WEB", "198.51.100.9").orderNo()).isEqualTo(s.orderNo());
+		}
+		int before = stock("1000501", 1);
+		OrderSheet fourth = sheet();
+		assertThatThrownBy(() -> placeService.place(fourth, OrderTestData.place(fourth.key(), null, 0), "PC_WEB", "198.51.100.9"))
+				.hasMessageContaining("결제하지 않은 주문이 3건");
+		assertThat(stock("1000501", 1)).isEqualTo(before);
+		cancelService.cancelByCustomer(ME, first.orderNo());
+		assertThat(placeService.place(fourth, OrderTestData.place(fourth.key(), null, 0), "PC_WEB", "198.51.100.9").orderNo()).isNotBlank();
+	}
 }

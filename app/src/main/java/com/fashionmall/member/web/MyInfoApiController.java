@@ -46,7 +46,10 @@ public class MyInfoApiController {
 	private final MemberJoinService joinService;
 	private final Clock clock;
 
-	public MyInfoApiController(MemberInfoService service, MemberJoinService joinService, Clock clock) {
+	private final LoginSession loginSession;
+
+	public MyInfoApiController(MemberInfoService service, MemberJoinService joinService, Clock clock, LoginSession loginSession) {
+		this.loginSession = loginSession;
 		this.service = service;
 		this.joinService = joinService;
 		this.clock = clock;
@@ -145,6 +148,7 @@ public class MyInfoApiController {
 		} catch (MemberInfoException e) {
 			return bad(e.getMessage());
 		}
+		loginSession.passwordChanged(request, login);
 		return ResponseEntity.ok(new PasswordChanged(revoked, view(login, request, session)));
 	}
 

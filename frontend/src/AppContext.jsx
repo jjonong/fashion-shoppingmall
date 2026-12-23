@@ -11,6 +11,9 @@ export function AppProvider({ children }) {
 
   useEffect(() => {
     api('/me').then((r) => { setMember(r.member); setCartCount(r.cartCount) }).catch(() => setMember(null))
+    const ended = () => { setMember(null); setCartCount(0) }
+    window.addEventListener('member-401', ended)
+    return () => window.removeEventListener('member-401', ended)
   }, [])
 
   return (

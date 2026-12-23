@@ -5,6 +5,7 @@ import com.fashionmall.common.web.Channels;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,8 +35,13 @@ public class AuthApiController {
 	private final MemberLoginService loginService;
 	private final MemberInfoService infoService;
 	private final CartService cartService;
+	private final LoginSession loginSession;
+	private final boolean demo;
 
-	public AuthApiController(MemberLoginService loginService, MemberInfoService infoService, CartService cartService) {
+	public AuthApiController(MemberLoginService loginService, MemberInfoService infoService, CartService cartService,
+			LoginSession loginSession, @Value("${fashionmall.demo.enabled:false}") boolean demo) {
+		this.loginSession = loginSession;
+		this.demo = demo;
 		this.loginService = loginService;
 		this.infoService = infoService;
 		this.cartService = cartService;
@@ -66,7 +72,7 @@ public class AuthApiController {
 	@GetMapping("/api/login/form")
 	public LoginForm loginForm(HttpServletRequest request) {
 		return new LoginForm(LoginCookies.savedId(request),
-				MemberInfoService.PROVIDERS.entrySet().stream().map(e -> new Provider(e.getKey(), e.getValue())).toList());
+				!demo ? List.of() : MemberInfoService.PROVIDERS.entrySet().stream().map(e -> new Provider(e.getKey(), e.getValue())).toList());
 	}
 
 	@PostMapping("/api/login/social")
@@ -116,11 +122,8 @@ public class AuthApiController {
 			HttpServletResponse response) {
 		return switch (result.type()) {
 		case SUCCESS -> {
-			// 세션 고정 공격 방지: 로그인하면 세션 아이디를 새로
-			request.getSession();
-			request.changeSessionId();
 			LoginMember member = new LoginMember(result.memberId(), result.nickname(), result.gradeCode());
-			request.getSession().setAttribute(LoginMember.SESSION_KEY, member);
+			loginSession.start(request, member);
 			if (Boolean.TRUE.equals(saveId)) {
 				LoginCookies.saveId(request, response, member.getMemberId());
 			} else if (saveId != null) {

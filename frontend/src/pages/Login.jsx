@@ -108,7 +108,7 @@ export default function Login() {
         {autoLogin && <p className="sub auth-warn">30일 동안 로그인 상태를 유지합니다. 여러 사람이 쓰는 PC에서는 사용하지 마세요.</p>}
         <button type="submit" className="btn blk full" disabled={busy}>로그인</button>
         <Link className="btn full" to="/join">회원가입</Link>
-        <div className="soc-h">소셜 계정으로 로그인 <small>가입 후 회원 정보에서 연동한 계정만</small></div>
+        {providers.length > 0 && <div className="soc-h">소셜 계정으로 로그인 <small>가입 후 회원 정보에서 연동한 계정만</small></div>}
         <div className="soc">{providers.map((p) => (
           <button key={p.code} type="button" className={'chip' + (social?.code === p.code ? ' on' : '')} onClick={() => { setSocial(social?.code === p.code ? null : p); setSocialAccount(''); setError(null) }}>{p.name}</button>
         ))}</div>

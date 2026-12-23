@@ -16,7 +16,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 
 /** 메인·상품 목록·상품 상세 API: 화면(React)이 받는 JSON */
 @SpringBootTest
@@ -27,6 +29,8 @@ class ProductApiTest {
 
 	@Autowired
 	MockMvc mvc;
+	@Autowired
+	LoginSession loginSession;
 
 	@Test
 	void 메인은_신상품_10개와_사진_작가() throws Exception {
@@ -69,7 +73,7 @@ class ProductApiTest {
 	@Test
 	void 로그인_회원은_나와_비슷한_체형으로_리뷰를_거른다() throws Exception {
 		MockHttpSession session = new MockHttpSession();
-		session.setAttribute(LoginMember.SESSION_KEY, new LoginMember("jiwoo01", "지우", "BLUE"));
+		TestSessions.login(loginSession, session, new LoginMember("jiwoo01", "지우", "BLUE"));
 		mvc.perform(get("/api/products/1000123").session(session).param("similar", "Y"))
 				.andExpect(jsonPath("$.data.reviews.similar").value(true))
 				.andExpect(jsonPath("$.data.reviews.shownCount").value(5))
@@ -78,9 +82,9 @@ class ProductApiTest {
 
 	// ---------------------------------------------------------------- 찜 · 도움돼요
 
-	private static MockHttpSession loggedIn(String memberId) {
+	private MockHttpSession loggedIn(String memberId) {
 		MockHttpSession session = new MockHttpSession();
-		session.setAttribute(LoginMember.SESSION_KEY, new LoginMember(memberId, memberId, "GREEN"));
+		TestSessions.login(loginSession, session, new LoginMember(memberId, memberId, "GREEN"));
 		return session;
 	}
 

@@ -32,7 +32,13 @@ public class RateLimiter {
 			Map.entry("verify-send", "10/10"), // 본인인증·이메일 인증번호 보내기, IP
 			Map.entry("lookup", "30/10"), // 아이디 찾기·중복 확인, IP
 			Map.entry("coupon", "30/1"), // 쿠폰 받기·쿠폰 번호 등록, 회원(없으면 IP)
-			Map.entry("search", "120/1")); // 검색, IP
+			Map.entry("search", "120/1"), // 검색, IP
+			Map.entry("order", "10/10"), // 결제하기(주문 생성, 재고 차감), 회원
+			Map.entry("payment", "30/10"), // 다시 결제·결제 승인, 회원
+			Map.entry("claim", "20/10"), // 반품·교환·취소 신청, 회원
+			Map.entry("review-upload", "20/10"), // 리뷰 쓰기·고치기(사진), 회원
+			Map.entry("partner-upload", "200/10"), // 상품 사진 올리기, 브랜드 관리자
+			Map.entry("password", "10/10")); // 비밀번호 변경·탈퇴 때 지금 비밀번호 확인, 회원
 
 	public record Policy(String name, int limit, Duration window) {
 	}
