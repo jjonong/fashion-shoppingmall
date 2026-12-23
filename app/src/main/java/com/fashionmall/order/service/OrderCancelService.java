@@ -64,6 +64,19 @@ public class OrderCancelService {
 		cancel(o, "CUSTOMER", memberId, "고객이 결제 전에 주문 취소");
 	}
 
+	/** 운영자가 결제 전 주문을 취소 (고객 요청 등) */
+	@Transactional
+	public void cancelByAdmin(String orderNo, String actor, String reason) {
+		Orders o = orderMapper.lockOrder(orderNo);
+		if (o == null) {
+			throw new OrderNotFoundException();
+		}
+		if (!"PAYMENT_WAITING".equals(o.getStatus())) {
+			throw new OrderException("PAID".equals(o.getStatus()) ? "그 사이 결제한 주문입니다. 상품을 골라 취소해 주세요." : "이미 취소된 주문입니다.");
+		}
+		cancel(o, "ADMIN", actor, reason);
+	}
+
 	/** 배치: 시간이 지난 결제 대기 주문 취소 (주문마다 따로 트랜잭션: OrderExpiryJob이 부름) */
 	@Transactional
 	public boolean cancelExpired(String orderNo) {

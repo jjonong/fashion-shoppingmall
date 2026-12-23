@@ -225,7 +225,7 @@ public class PartnerOrderService {
 	// ---------------------------------------------------------------- 송장 입력
 
 	@Transactional
-	public void invoice(PartnerUser user, String orderNo, int shipmentNo, String carrierCode, String invoiceNo) {
+	public void invoice(OrderHandler user, String orderNo, int shipmentNo, String carrierCode, String invoiceNo) {
 		String no = invoiceNo == null ? "" : invoiceNo.replaceAll("[\\s-]", "");
 		if (carrierCode == null || !mapper.carrierActive(carrierCode)) {
 			throw new PartnerException("택배사를 골라 주세요.");
@@ -262,7 +262,7 @@ public class PartnerOrderService {
 
 	/** 집하: 송장 입력 → 배송중, 담은 상품 중 상품 준비중인 줄은 배송중 */
 	@Transactional
-	public void demoPickup(PartnerUser user, String orderNo, int shipmentNo) {
+	public void demoPickup(OrderHandler user, String orderNo, int shipmentNo) {
 		lockOrder(orderNo);
 		PartnerRows.ShipmentRow s = lockShipment(user, orderNo, shipmentNo);
 		if (!"INVOICED".equals(s.status())) {
@@ -280,7 +280,7 @@ public class PartnerOrderService {
 
 	/** 배송 완료: 배송중 → 배송 완료, 남은 수량이 모두 배송 완료 출고에 담긴 줄은 배송 완료 (7일 뒤 자동 구매 확정 대상) */
 	@Transactional
-	public void demoDeliver(PartnerUser user, String orderNo, int shipmentNo) {
+	public void demoDeliver(OrderHandler user, String orderNo, int shipmentNo) {
 		lockOrder(orderNo);
 		PartnerRows.ShipmentRow s = lockShipment(user, orderNo, shipmentNo);
 		if (!"SHIPPING".equals(s.status())) {
@@ -321,7 +321,7 @@ public class PartnerOrderService {
 		return o;
 	}
 
-	private PartnerRows.ShipmentRow lockShipment(PartnerUser user, String orderNo, int shipmentNo) {
+	private PartnerRows.ShipmentRow lockShipment(OrderHandler user, String orderNo, int shipmentNo) {
 		PartnerRows.ShipmentRow s = mapper.lockShipment(orderNo, shipmentNo);
 		if (s == null || !user.brandIds().contains(s.brandId())) {
 			throw new PartnerException.NotFound();
@@ -331,12 +331,24 @@ public class PartnerOrderService {
 
 	// ---------------------------------------------------------------- 취소 신청
 
-	public PartnerView.CancelPage cancels(PartnerUser user, String brandId, String status) {
+	public PartnerView.CancelPage cancels(OrderHandler user, String brandId, String status) {
+		return cancels(user, brandId, null, status);
+	}
+
+	/** @param orderNo 한 주문의 신청만 (null이면 전체, 최근 100건까지) */
+	public PartnerView.CancelPage cancels(OrderHandler user, String brandId, String orderNo, String status) {
 		Set<String> scope = user.scope(brandId);
+		if (scope.isEmpty()) {
+			return new PartnerView.CancelPage("ALL", List.of());
+		}
 		String st = "ALL".equals(status) ? null : "REQUESTED";
 		Map<String, List<PartnerRows.CancelItem>> items = new HashMap<>();
-		mapper.findCancelItems(scope, st).forEach(i -> items.computeIfAbsent(i.orderNo() + "|" + i.cancelRequestNo(), k -> new ArrayList<>()).add(i));
-		List<PartnerView.CancelRequest> out = mapper.findCancels(scope, st).stream().map(r -> {
+		List<PartnerRows.CancelRow> rows = mapper.findCancels(scope, orderNo, st);
+		if (!rows.isEmpty()) {
+			mapper.findCancelItems(rows.stream().map(PartnerRows.CancelRow::orderNo).distinct().toList(), scope)
+					.forEach(i -> items.computeIfAbsent(i.orderNo() + "|" + i.cancelRequestNo(), k -> new ArrayList<>()).add(i));
+		}
+		List<PartnerView.CancelRequest> out = rows.stream().map(r -> {
 			List<PartnerView.CancelLine> lines = items.getOrDefault(r.orderNo() + "|" + r.cancelRequestNo(), List.of()).stream()
 					.map(i -> new PartnerView.CancelLine(i.itemNo(), i.productName(), option(i.brandColorName(), i.sizeLabel()), i.quantity(),
 							ITEM_STATUS.getOrDefault(i.itemStatus(), i.itemStatus()), (i.salePrice() + i.extraPrice()) * i.quantity()))
@@ -350,11 +362,11 @@ public class PartnerOrderService {
 		return new PartnerView.CancelPage(st == null ? "ALL" : "REQUESTED", out);
 	}
 
-	/** 승인: 신청한 상품을 취소 완료 (환불·재고·쿠폰·포인트는 고객 바로 취소와 같은 순서, 처리 주체 BRAND) */
+	/** 승인: 신청한 상품을 취소 완료 (환불·재고·쿠폰·포인트는 고객 바로 취소와 같은 순서, 처리 주체 BRAND 또는 ADMIN) */
 	@Transactional
-	public CancelView.Part approveCancel(PartnerUser user, String orderNo, int requestNo) {
+	public CancelView.Part approveCancel(OrderHandler user, String orderNo, int requestNo) {
 		try {
-			CancelView.Part done = cancelService.approveByBrand(orderNo, requestNo, user.brandIds(), user.actor());
+			CancelView.Part done = cancelService.approve(orderNo, requestNo, user);
 			loginService.logUpdate(user, orderNo, "취소 신청 " + requestNo + "번 승인·환불");
 			return done;
 		} catch (com.fashionmall.payment.service.PaymentService.OrderNotFoundException e) {
@@ -365,9 +377,9 @@ public class PartnerOrderService {
 	}
 
 	@Transactional
-	public void rejectCancel(PartnerUser user, String orderNo, int requestNo, String reason) {
+	public void rejectCancel(OrderHandler user, String orderNo, int requestNo, String reason) {
 		try {
-			cancelService.rejectByBrand(orderNo, requestNo, user.brandIds(), reason, user.actor());
+			cancelService.reject(orderNo, requestNo, reason, user);
 			loginService.logUpdate(user, orderNo, "취소 신청 " + requestNo + "번 거부");
 		} catch (com.fashionmall.payment.service.PaymentService.OrderNotFoundException e) {
 			throw new PartnerException.NotFound();

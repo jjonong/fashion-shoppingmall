@@ -72,14 +72,14 @@ public interface ClaimMapper {
 
 	// ---------------------------------------------------------------- 브랜드 관리자 센터
 
-	int countForPartner(@Param("brandIds") Collection<String> brandIds, @Param("type") String type, @Param("status") String status);
+	int countForPartner(@Param("brandIds") Collection<String> brandIds, @Param("orderNo") String orderNo, @Param("type") String type, @Param("status") String status);
 
 	/**
 	 * 맡은 브랜드의 신청 (최신 순).
 	 *
 	 * @param status TODO(브랜드가 할 일: 신청·검수·재배송 송장 전, 배송비 결제 전 교환은 빼고) / CLOSED(완료·거부·철회) / 상태 코드 / null(전체)
 	 */
-	List<ClaimRows.PartnerRow> findForPartner(@Param("brandIds") Collection<String> brandIds, @Param("type") String type,
+	List<ClaimRows.PartnerRow> findForPartner(@Param("brandIds") Collection<String> brandIds, @Param("orderNo") String orderNo, @Param("type") String type,
 			@Param("status") String status, @Param("offset") int offset, @Param("limit") int limit);
 
 	List<ClaimRows.PartnerLineRow> findPartnerLines(@Param("orderNos") Collection<String> orderNos,

@@ -201,6 +201,16 @@ public class MyOrderService {
 		return build(o, null);
 	}
 
+	/** 운영자용: 회원·비회원 주문 모두 (볼 수 있는지와 개인정보 가림은 부른 쪽에서) */
+	@Transactional(readOnly = true)
+	public MyOrderView.Detail anyDetail(String orderNo) {
+		Orders o = orderMapper.findOrder(orderNo);
+		if (o == null) {
+			throw new OrderNotFoundException();
+		}
+		return build(o, null);
+	}
+
 	private MyOrderView.Detail build(Orders o, MyOrderView.Summary summary) {
 		String orderNo = o.getOrderNo();
 		List<MyItemRow> rows = myMapper.findItems(List.of(orderNo));

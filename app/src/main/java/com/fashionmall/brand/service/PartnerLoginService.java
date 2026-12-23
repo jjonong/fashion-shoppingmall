@@ -197,7 +197,10 @@ public class PartnerLoginService {
 	 * @param orderNo 처리한 정보주체의 주문 번호 (정산처럼 주문이 없으면 null)
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
-	public void logUpdate(PartnerUser user, String orderNo, String detail) {
+	public void logUpdate(OrderHandler handler, String orderNo, String detail) {
+		if (!(handler instanceof PartnerUser user)) {
+			return; // 운영자는 운영자 접속 기록에 (AdminOrderService)
+		}
 		mapper.lockLogin(user.brandUserId());
 		var web = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a ? a.getRequest() : null;
 		log(user.brandUserId(), "UPDATE", orderNo, detail, web == null ? null : web.getRemoteAddr(), web == null ? null : web.getHeader("User-Agent"));

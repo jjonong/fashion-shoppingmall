@@ -138,6 +138,7 @@
 
   <sql id="partnerWhere">
      WHERE c.brand_id IN <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+    <if test="orderNo != null">AND c.order_no = #{orderNo}</if>
     <if test="type != null">AND c.claim_type = #{type}</if>
     <choose>
       <when test="status == 'TODO'">

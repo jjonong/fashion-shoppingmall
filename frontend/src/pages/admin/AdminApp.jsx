@@ -9,6 +9,10 @@ import AdminProducts from './AdminProducts.jsx'
 import AdminProduct from './AdminProduct.jsx'
 import AdminMembers from './AdminMembers.jsx'
 import AdminMember from './AdminMember.jsx'
+import AdminOrders from './AdminOrders.jsx'
+import AdminOrder from './AdminOrder.jsx'
+import AdminCancels from './AdminCancels.jsx'
+import AdminClaims from './AdminClaims.jsx'
 import AdminSellers from './AdminSellers.jsx'
 import AdminSeller from './AdminSeller.jsx'
 import AdminSellerForm from './AdminSellerForm.jsx'
@@ -30,6 +34,8 @@ export const useAdmin = () => useContext(AdminContext)
 const MENU = [
   ['/admin', '대시보드', null],
   ['/admin/products', '상품 검수', 'PRODUCT_INSPECT'],
+  ['/admin/orders', '주문 관리', 'ORDER_MANAGE'],
+  ['/admin/claims', '취소 · 반품 · 교환', 'ORDER_MANAGE'],
   ['/admin/members', '회원 관리', 'MEMBER_VIEW'],
   ['/admin/sellers', '입점사', 'SELLER_MANAGE'],
   ['/admin/settlements', '정산', 'SETTLEMENT_MANAGE'],
@@ -44,11 +50,11 @@ const MENU = [
 /** 운영자 페이지 (/admin/...): 고객·브랜드 관리자와 따로 로그인 */
 export default function AdminApp() {
   const [user, setUser] = useState(undefined) // undefined = 확인 중, null = 로그인 전
-  const [info, setInfo] = useState({ passwordOld: false, idleMinutes: 30 })
+  const [info, setInfo] = useState({ passwordOld: false, idleMinutes: 30, demo: false })
   const location = useLocation()
 
   useEffect(() => {
-    api('/admin/me').then((d) => { setInfo({ passwordOld: d.passwordOld, idleMinutes: d.idleMinutes }); setUser(d.user ?? null) }).catch(() => setUser(null))
+    api('/admin/me').then((d) => { setInfo({ passwordOld: d.passwordOld, idleMinutes: d.idleMinutes, demo: d.demo === true }); setUser(d.user ?? null) }).catch(() => setUser(null))
     const ended = () => setUser(null)
     window.addEventListener('admin-401', ended)
     return () => window.removeEventListener('admin-401', ended)
@@ -72,6 +78,10 @@ export default function AdminApp() {
           <Route index element={<AdminDashboard />} />
           <Route path="products" element={allow('PRODUCT_INSPECT', <AdminProducts />)} />
           <Route path="products/:code" element={allow('PRODUCT_INSPECT', <AdminProduct />)} />
+          <Route path="orders" element={allow('ORDER_MANAGE', <AdminOrders />)} />
+          <Route path="orders/:orderNo" element={allow('ORDER_MANAGE', <AdminOrder />)} />
+          <Route path="cancels" element={allow('ORDER_MANAGE', <AdminCancels />)} />
+          <Route path="claims" element={allow('ORDER_MANAGE', <AdminClaims />)} />
           <Route path="members" element={allow('MEMBER_VIEW', <AdminMembers />)} />
           <Route path="members/:id" element={allow('MEMBER_VIEW', <AdminMember />)} />
           <Route path="sellers" element={allow('SELLER_MANAGE', <AdminSellers />)} />

@@ -19,6 +19,7 @@ import com.fashionmall.benefit.mapper.CouponMapper;
 import com.fashionmall.benefit.service.PointService;
 import com.fashionmall.brand.domain.BrandShippingPolicy;
 import com.fashionmall.brand.mapper.BrandMapper;
+import com.fashionmall.brand.service.OrderHandler;
 import com.fashionmall.common.photo.DemoPhotos;
 import com.fashionmall.delivery.dto.ClaimRequest;
 import com.fashionmall.delivery.dto.ClaimView;
@@ -62,6 +63,17 @@ public class OrderCancelRequestService {
 		REASONS.put("DELAY", "배송 지연");
 		REASONS.put("ETC", "기타");
 	}
+	/** 운영자가 대신 취소할 때 고르는 사유 (품절·운영자 처리는 고객 탓이 아니라 처음 배송비·쿠폰 할인을 되돌려 받지 않음) */
+	public static final Map<String, String> ADMIN_REASONS = new LinkedHashMap<>();
+	static {
+		ADMIN_REASONS.put("OUT_OF_STOCK", "품절");
+		ADMIN_REASONS.put("DELAY", "배송 지연");
+		ADMIN_REASONS.put("CHANGE_MIND", "단순 변심");
+		ADMIN_REASONS.put("ADMIN", "관리자 처리");
+		ADMIN_REASONS.put("ETC", "기타");
+	}
+	private static final Set<String> OUR_FAULT = Set.of("OUT_OF_STOCK", "ADMIN");
+	private static final Set<String> NOT_CUSTOMER = Set.of("DELAY", "OUT_OF_STOCK", "ADMIN");
 
 	private final CancelMapper cancelMapper;
 	private final OrderMapper orderMapper;
@@ -397,19 +409,20 @@ public class OrderCancelRequestService {
 		cancelMapper.insertHistory(orderNo, requestNo, "WITHDRAW", "REQUESTED", "WITHDRAWN", "CUSTOMER", null, null, memberId);
 	}
 
-	// ---------------------------------------------------------------- 브랜드 승인·거부 (브랜드 관리자 센터)
+	// ---------------------------------------------------------------- 승인·거부 (브랜드 관리자, 운영자)
 
 	/**
 	 * 브랜드 승인: 신청 상태이고 신청한 상품에 송장이 붙지 않았으면 신청한 줄을 그대로 취소 완료(고객 바로 취소와 같은 순서로 환불·재고·쿠폰·포인트,
 	 * 처리 주체 BRAND). 계좌 환불 결제인데 고객 환불 계좌가 없으면 승인할 수 없음
 	 *
-	 * @param brandIds 이 브랜드 관리자가 맡은 브랜드 (다른 브랜드 신청이면 없는 신청)
+	 * @param handler 브랜드 관리자 또는 운영자 (처리할 수 없는 브랜드 신청이면 없는 신청)
 	 */
 	@Transactional
-	public CancelView.Part approveByBrand(String orderNo, int requestNo, Set<String> brandIds, String actor) {
+	public CancelView.Part approve(String orderNo, int requestNo, OrderHandler handler) {
+		String actor = handler.actor();
 		Orders o = orderNo == null ? null : orderMapper.lockOrder(orderNo);
 		OrderCancelRequest r = o == null ? null : cancelMapper.lockRequest(orderNo, requestNo);
-		if (r == null || !brandIds.contains(r.getBrandId())) {
+		if (r == null || !handler.brandIds().contains(r.getBrandId())) {
 			throw new OrderNotFoundException();
 		}
 		requireOpen(r);
@@ -438,14 +451,16 @@ public class OrderCancelRequestService {
 			}
 		}
 		cancelMapper.closeRequest(orderNo, requestNo, "COMPLETED", now, actor);
-		cancelMapper.insertHistory(orderNo, requestNo, "COMPLETE", "REQUESTED", "COMPLETED", "BRAND", null, null, actor);
-		complete(o, requestNo, c, r.getCancelReasonType(), r.getCancelReason(), account, now, actor, "BRAND", "브랜드 취소 승인");
+		cancelMapper.insertHistory(orderNo, requestNo, "COMPLETE", "REQUESTED", "COMPLETED", handler.actorType(), handler.reason(), null, actor);
+		complete(o, requestNo, c, r.getCancelReasonType(), r.getCancelReason(), account, now, actor, handler.actorType(),
+				handler.note(("ADMIN".equals(handler.actorType()) ? "운영자" : "브랜드") + " 취소 승인"));
 		return new CancelView.Part(r.getBrandId(), c.brandNameEn, requestNo, true, c.refund, c.pointRefund);
 	}
 
 	/** 브랜드 거부 (이미 출고했거나 출고 직전): 거부 사유는 고객에게 보이는 문장 */
 	@Transactional
-	public void rejectByBrand(String orderNo, int requestNo, Set<String> brandIds, String reason, String actor) {
+	public void reject(String orderNo, int requestNo, String reason, OrderHandler handler) {
+		String actor = handler.actor();
 		String text = reason == null ? "" : reason.strip();
 		if (text.isEmpty()) {
 			throw new OrderException("거부 사유를 적어 주세요. 고객에게 그대로 보입니다.");
@@ -454,12 +469,81 @@ public class OrderCancelRequestService {
 			throw new OrderException("거부 사유는 200자까지 쓸 수 있습니다.");
 		}
 		OrderCancelRequest r = orderNo == null ? null : cancelMapper.lockRequest(orderNo, requestNo);
-		if (r == null || !brandIds.contains(r.getBrandId())) {
+		if (r == null || !handler.brandIds().contains(r.getBrandId())) {
 			throw new OrderNotFoundException();
 		}
 		requireOpen(r);
 		cancelMapper.rejectRequest(orderNo, requestNo, text, now(), actor);
-		cancelMapper.insertHistory(orderNo, requestNo, "REJECT", "REQUESTED", "REJECTED", "BRAND", text, null, actor);
+		cancelMapper.insertHistory(orderNo, requestNo, "REJECT", "REQUESTED", "REJECTED", handler.actorType(), text, null, actor);
+	}
+
+	// ---------------------------------------------------------------- 운영자가 대신 취소
+
+	/** 운영자 취소의 예상 환불 (저장하지 않음) */
+	@Transactional(readOnly = true)
+	public CancelView.Estimate estimateByAdmin(String orderNo, String brandId, Map<Integer, Integer> picks, String reasonType) {
+		Orders o = orderMapper.findOrder(orderNo);
+		if (o == null) {
+			throw new OrderNotFoundException();
+		}
+		requirePaid(o);
+		return calc(new State(o, true), brandId, picks, adminReason(reasonType)).view();
+	}
+
+	/**
+	 * 운영자 취소: 송장을 넣기 전 상품을 브랜드 승인 없이 바로 취소 완료 (신청 주체 ADMIN). 한 번에 브랜드 하나.
+	 *
+	 * @param accountInput 계좌 환불인데 등록된 계좌가 없을 때 고객에게 확인해 적은 계좌 (결제 취소 행에만 남고 회원 환불 계좌로 저장하지 않음)
+	 */
+	@Transactional
+	public CancelView.Part cancelByAdmin(String orderNo, String brandId, Map<Integer, Integer> picks, String reasonType,
+			ClaimRequest.Account accountInput, OrderHandler handler) {
+		Orders o = orderNo == null ? null : orderMapper.lockOrder(orderNo);
+		if (o == null) {
+			throw new OrderNotFoundException();
+		}
+		requirePaid(o);
+		String type = adminReason(reasonType);
+		Calc c = calc(new State(o, true), brandId, picks, type);
+		LocalDateTime now = now();
+		String actor = handler.actor();
+		MemberRefundAccount account = null;
+		if (RefundAccountService.accountReason(paymentMapper.findCompletedPay(orderNo), now) != null) {
+			account = accountInput != null ? accounts.save(OrderOwner.GUEST, accountInput.bankCode(), accountInput.accountNo(), accountInput.holder(), now)
+					: o.getMemberId() == null ? null : accounts.find(o.getMemberId());
+			if (account == null) {
+				throw new OrderException("계좌로 환불해야 하는 결제입니다. 고객에게 확인한 환불 계좌를 입력해 주세요.");
+			}
+		}
+		int no = cancelMapper.nextRequestNo(orderNo);
+		OrderCancelRequest r = new OrderCancelRequest();
+		r.setOrderNo(orderNo);
+		r.setCancelRequestNo(no);
+		r.setBrandId(brandId);
+		r.setRequesterType("ADMIN");
+		r.setCancelReasonType(type);
+		r.setCancelReason(handler.reason());
+		r.setIsApprovalRequired("N");
+		r.setStatus("COMPLETED");
+		r.setClosedAt(now);
+		r.setCreatedAt(now);
+		r.setCreatedBy(actor);
+		r.setUpdatedBy(actor);
+		cancelMapper.insertRequest(r);
+		for (LineCalc l : c.lines) {
+			cancelMapper.insertRequestItem(orderNo, no, l.item.getItemNo(), brandId, l.qty, actor);
+		}
+		cancelMapper.insertHistory(orderNo, no, "REQUEST", null, "REQUESTED", "ADMIN", handler.reason(), null, actor);
+		cancelMapper.insertHistory(orderNo, no, "COMPLETE", "REQUESTED", "COMPLETED", "ADMIN", handler.reason(), null, actor);
+		complete(o, no, c, type, handler.reason(), account, now, actor, "ADMIN", handler.note("운영자 주문 취소"));
+		return new CancelView.Part(brandId, c.brandNameEn, no, true, c.refund, c.pointRefund);
+	}
+
+	private static String adminReason(String type) {
+		if (type == null || !ADMIN_REASONS.containsKey(type)) {
+			throw new OrderException("취소 사유를 골라 주세요.");
+		}
+		return type;
 	}
 
 	private static void requireOpen(OrderCancelRequest r) {
@@ -537,6 +621,7 @@ public class OrderCancelRequestService {
 	/** 취소 계산에 쓰는 주문의 지금 상태 (여러 브랜드를 차례로 계산할 때 앞 브랜드 결과를 반영) */
 	private final class State {
 		final String orderNo;
+		final boolean byAdmin; // 운영자 취소: 상품 준비중이어도 브랜드 확인 없이
 		final List<CancelRows.ItemRow> items;
 		final Map<Integer, CancelRows.ItemRow> byNo = new HashMap<>();
 		final List<CancelRows.CouponRow> openCoupons;
@@ -545,6 +630,11 @@ public class OrderCancelRequestService {
 		final Map<String, CancelRows.ShippingDone> shipDone = new HashMap<>();
 
 		State(Orders o) {
+			this(o, false);
+		}
+
+		State(Orders o, boolean byAdmin) {
+			this.byAdmin = byAdmin;
 			orderNo = o.getOrderNo();
 			items = cancelMapper.findItems(orderNo);
 			items.forEach(i -> byNo.put(i.getItemNo(), i));
@@ -627,7 +717,7 @@ public class OrderCancelRequestService {
 			if (q < 1 || q > i.cancellable()) {
 				throw new OrderException(i.getProductName() + "은(는) 1~" + i.cancellable() + "개 취소할 수 있습니다.");
 			}
-			needsApproval |= "PREPARING".equals(i.getStatus());
+			needsApproval |= !st.byAdmin && "PREPARING".equals(i.getStatus());
 			int prev = i.getCancelledQty();
 			long discount = itemAllocs.getOrDefault(i.getItemNo(), List.of()).stream()
 					.mapToLong(a -> share(a.discountAmount(), prev + q, i.getQuantity()) - share(a.discountAmount(), prev, i.getQuantity())).sum();
@@ -651,7 +741,7 @@ public class OrderCancelRequestService {
 			if (shipRefund > 0) {
 				notes.add(String.format("%s 상품을 모두 취소해 배송비 %,d원을 돌려드립니다.", b.getBrandNameEn(), shipRefund));
 			}
-		} else if (!"DELAY".equals(reasonType) && done.deducted() == 0 && b.getShippingFee() - b.getExtraShippingFee() == 0) {
+		} else if (!NOT_CUSTOMER.contains(reasonType) && done.deducted() == 0 && b.getShippingFee() - b.getExtraShippingFee() == 0) {
 			BrandShippingPolicy p = brandMapper.findShippingPolicy(brandId);
 			if (p != null && p.getFreeShippingMinAmount() != null && p.getBaseShippingFee() > 0) {
 				long left = items.stream().filter(i -> brandId.equals(i.getBrandId()))
@@ -681,7 +771,7 @@ public class OrderCancelRequestService {
 				CancelRows.ItemRow i = byNo.get(a.itemNo());
 				return (i.getSalePrice() + i.getExtraPrice()) * remain.get(a.itemNo());
 			}).sum();
-			if (cp.minOrderAmount() > 0 && left < cp.minOrderAmount()) {
+			if (!OUR_FAULT.contains(reasonType) && cp.minOrderAmount() > 0 && left < cp.minOrderAmount()) {
 				long d = rows.stream().mapToLong(a -> {
 					CancelRows.ItemRow i = byNo.get(a.itemNo());
 					int r = remain.get(a.itemNo());

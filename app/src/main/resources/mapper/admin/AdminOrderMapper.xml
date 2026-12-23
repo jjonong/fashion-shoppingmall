@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminOrderMapper">
+
+  <sql id="where">
+      FROM orders o
+    <where>
+      <if test="status != null">o.status = #{status}</if>
+      <if test="q != null">
+        AND (o.member_id = #{q}
+        <if test="digits != null">
+             OR o.order_no LIKE CONCAT(#{digits}, '%')
+             OR EXISTS (SELECT 1 FROM payment_card c WHERE c.order_no = o.order_no AND c.approval_no = #{digits})
+             OR EXISTS (SELECT 1 FROM delivery_shipment s WHERE s.order_no = o.order_no AND s.invoice_no = #{digits})
+        </if>
+        <if test="phoneHash != null">OR o.orderer_phone_hash = #{phoneHash}</if>
+        )
+      </if>
+    </where>
+  </sql>
+
+  <select id="count" resultType="int">SELECT COUNT(*) <include refid="where"/></select>
+
+  <select id="find" resultType="com.fashionmall.admin.dto.AdminOrderView$Row">
+    SELECT o.order_no, o.created_at AS ordered_at, o.member_id, o.orderer_name,
+           (SELECT i.product_name FROM order_item i WHERE i.order_no = o.order_no ORDER BY i.item_no LIMIT 1) AS product_name,
+           (SELECT COUNT(*) FROM order_item i WHERE i.order_no = o.order_no) AS item_count, o.pay_amount, o.status,
+           (SELECT COUNT(*) FROM order_cancel_request r WHERE r.order_no = o.order_no AND r.status = 'REQUESTED')
+           + (SELECT COUNT(*) FROM delivery_claim c WHERE c.order_no = o.order_no AND c.closed_at IS NULL) AS open_work
+    <include refid="where"/>
+     ORDER BY o.created_at DESC, o.order_no DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="histories" resultType="com.fashionmall.admin.dto.AdminOrderView$History">
+    SELECT x.at, x.target, x.kind, x.prev_status, x.status, x.reason, x.created_by
+      FROM (SELECT h.created_at AS at, i.product_name AS target, 'ITEM' AS kind, h.prev_status, h.status, h.reason, h.created_by, h.item_no AS n, h.history_no
+              FROM order_item_history h JOIN order_item i ON i.order_no = h.order_no AND i.item_no = h.item_no
+             WHERE h.order_no = #{orderNo}
+             UNION ALL
+            SELECT h.created_at, CONCAT('취소 신청 ', h.cancel_request_no, '번'), h.action_type, h.prev_status, h.status, h.reason, h.created_by,
+                   h.cancel_request_no, h.history_no
+              FROM order_cancel_request_history h WHERE h.order_no = #{orderNo}) x
+     ORDER BY x.at DESC, x.kind = 'ITEM', x.n DESC, x.history_no DESC
+  </select>
+
+  <select id="brandIds" resultType="string">SELECT brand_id FROM brand <if test="closed">WHERE status = 'CLOSED'</if></select>
+
+  <select id="reshipNo" resultType="int">
+    SELECT MAX(shipment_no) FROM delivery_shipment WHERE order_no = #{orderNo} AND claim_no = #{claimNo}
+  </select>
+</mapper>

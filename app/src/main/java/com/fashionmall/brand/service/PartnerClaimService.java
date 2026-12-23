@@ -38,7 +38,7 @@ import com.fashionmall.product.domain.ProductStockHistory;
 import com.fashionmall.product.mapper.StockMapper;
 
 /**
- * 브랜드 관리자 센터: 반품·교환 처리. 맡은 브랜드의 신청만(아니면 404), 처리마다 주문 → 신청 순서로 잠금.
+ * 브랜드 관리자 센터: 반품·교환 처리. 맡은 브랜드의 신청만(아니면 404, 운영자는 {@link OrderHandler}로 모든 브랜드), 처리마다 주문 → 신청 순서로 잠금.
  * <ol>
  * <li>신청 → 승인(회수중): 교환이면 교환 옵션 재고를 이때 차감(재배송할 상품 확보). 교환 배송비 결제 전이면 승인할 수 없음
  * <li>회수중 → 입고 확인(회수 완료): 회수 송장은 그 사이 입력
@@ -90,14 +90,23 @@ public class PartnerClaimService {
 	// ---------------------------------------------------------------- 목록
 
 	@Transactional(readOnly = true)
-	public PartnerClaimView.Page claims(PartnerUser user, String brandId, String type, String status, int page) {
+	public PartnerClaimView.Page claims(OrderHandler user, String brandId, String type, String status, int page) {
+		return claims(user, brandId, null, type, status, page);
+	}
+
+	/** @param orderNo 한 주문의 신청만 (null이면 전체) */
+	@Transactional(readOnly = true)
+	public PartnerClaimView.Page claims(OrderHandler user, String brandId, String orderNo, String type, String status, int page) {
 		Set<String> scope = user.scope(brandId);
+		if (scope.isEmpty()) {
+			return new PartnerClaimView.Page("ALL", "ALL", 1, 1, 0, List.of(), List.of());
+		}
 		String t = "RETURN".equals(type) || "EXCHANGE".equals(type) ? type : null;
 		String st = status != null && STATUSES.contains(status) ? status : null;
-		int total = claimMapper.countForPartner(scope, t, st);
+		int total = claimMapper.countForPartner(scope, orderNo, t, st);
 		int pages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
 		int p = Math.min(Math.max(page, 1), pages);
-		List<ClaimRows.PartnerRow> rows = claimMapper.findForPartner(scope, t, st, (p - 1) * PAGE_SIZE, PAGE_SIZE);
+		List<ClaimRows.PartnerRow> rows = claimMapper.findForPartner(scope, orderNo, t, st, (p - 1) * PAGE_SIZE, PAGE_SIZE);
 		Map<String, String> carriers = new HashMap<>();
 		List<PartnerView.Carrier> carrierList = partnerMapper.findCarriers();
 		carrierList.forEach(c -> carriers.put(c.code(), c.name()));
@@ -122,12 +131,12 @@ public class PartnerClaimService {
 		}
 		List<PartnerClaimView.Claim> out = rows.stream().map(c -> {
 			String key = c.getOrderNo() + "-" + c.getClaimNo();
-			return row(c, lines.getOrDefault(key, List.of()), steps.getOrDefault(key, List.of()), carriers);
+			return row(user, c, lines.getOrDefault(key, List.of()), steps.getOrDefault(key, List.of()), carriers);
 		}).toList();
 		return new PartnerClaimView.Page(t == null ? "ALL" : t, st == null ? "ALL" : st, p, pages, total, out, carrierList);
 	}
 
-	private PartnerClaimView.Claim row(ClaimRows.PartnerRow c, List<PartnerClaimView.Line> lines, List<PartnerClaimView.Step> steps,
+	private PartnerClaimView.Claim row(OrderHandler user, ClaimRows.PartnerRow c, List<PartnerClaimView.Line> lines, List<PartnerClaimView.Step> steps,
 			Map<String, String> carriers) {
 		boolean requested = "REQUESTED".equals(c.getStatus());
 		boolean feeWaiting = requested && "PAYMENT".equals(c.getFeePayMethod()) && c.getFeePaid() == 0;
@@ -142,7 +151,7 @@ public class PartnerClaimService {
 				ClaimService.REASONS.getOrDefault(c.getClaimReasonType(), c.getClaimReasonType()), c.getClaimReason(), c.getFaultType(), feeText,
 				feeWaiting,
 				requested && lines.stream().anyMatch(l -> l.exchangeOption() != null && (l.exchangeStock() == null || l.exchangeStock() < l.quantity())),
-				c.getPickupMethod(), "SELF_SEND".equals(c.getPickupMethod()) ? "고객 직접 발송" : "택배 회수", c.getPickupName(),
+				c.getPickupMethod(), "SELF_SEND".equals(c.getPickupMethod()) ? "고객 직접 발송" : "택배 회수", user.showName(c.getPickupName()),
 				PartnerOrderService.maskPhone(decryptOrNull(c.getPickupPhoneEnc())), c.getCarrierCode(),
 				c.getCarrierCode() == null ? null : carriers.getOrDefault(c.getCarrierCode(), c.getCarrierCode()), c.getInvoiceNo(),
 				c.getRejectReason(), c.getClosedAt(), c.getRefundAmount(), lines, steps,
@@ -155,13 +164,15 @@ public class PartnerClaimService {
 
 	/** 회수지 연락처·주소: 열 때마다 접속 기록 VIEW */
 	@Transactional
-	public PartnerClaimView.Pickup pickup(PartnerUser user, String orderNo, int claimNo, String ip, String userAgent) {
+	public PartnerClaimView.Pickup pickup(OrderHandler user, String orderNo, int claimNo, String ip, String userAgent) {
 		ClaimRows.PickupRow r = claimMapper.findPickupContact(orderNo, claimNo);
 		if (r == null || !user.brandIds().contains(r.brandId())) {
 			throw new PartnerException.NotFound();
 		}
-		partnerMapper.lockLogin(user.brandUserId());
-		loginService.log(user.brandUserId(), "VIEW", orderNo, "반품·교환 회수지 연락처·주소 조회", ip, userAgent);
+		if (user instanceof PartnerUser p) { // 운영자는 AdminOrderService가 남김
+			partnerMapper.lockLogin(p.brandUserId());
+			loginService.log(p.brandUserId(), "VIEW", orderNo, "반품·교환 회수지 연락처·주소 조회", ip, userAgent);
+		}
 		return new PartnerClaimView.Pickup(r.pickupName(), PartnerOrderService.formatPhone(decryptOrNull(r.pickupPhoneEnc())), r.zipcode(),
 				r.address1(), r.address2());
 	}
@@ -170,7 +181,7 @@ public class PartnerClaimService {
 
 	/** 승인: 신청 → 회수중. 교환이면 교환 옵션 재고 차감 */
 	@Transactional
-	public PartnerClaimView.Done approve(PartnerUser user, String orderNo, int claimNo) {
+	public PartnerClaimView.Done approve(OrderHandler user, String orderNo, int claimNo) {
 		Locked k = lock(user, orderNo, claimNo);
 		require(k.claim, "REQUESTED", "이미 처리된 신청입니다.");
 		log(user, k.claim, "승인");
@@ -184,16 +195,16 @@ public class PartnerClaimService {
 				if (stockMapper.deduct(i.getProductCode(), i.getExchangeOptionNo(), i.getQuantity(), actor) == 0) {
 					throw new PartnerException("교환 옵션의 재고가 부족합니다. 반품으로 바꾸거나 거부해 주세요.");
 				}
-				stockHistory(c, i.getItemNo(), i.getProductCode(), i.getExchangeOptionNo(), "EXCHANGE", -i.getQuantity(), "교환 승인 재고 확보", actor);
+				stockHistory(c, i.getItemNo(), i.getProductCode(), i.getExchangeOptionNo(), "EXCHANGE", -i.getQuantity(), "교환 승인 재고 확보", user);
 			}
 		}
-		move(c, "COLLECTING", null, typeName(c) + " 승인, " + (selfSend(orderNo, claimNo) ? "고객 발송 상품 입고 대기" : "회수 요청"), actor);
+		move(c, "COLLECTING", null, typeName(c) + " 승인, " + (selfSend(orderNo, claimNo) ? "고객 발송 상품 입고 대기" : "회수 요청"), user);
 		return new PartnerClaimView.Done(typeName(c) + " 신청을 승인했습니다." + (isReturn(c) ? "" : " 교환 옵션 재고를 확보했습니다."));
 	}
 
 	/** 교환 옵션 품절 → 반품으로 바꿈 (받은 교환 배송비는 돌려주고 고객 귀책이면 반품 배송비를 환불에서 차감). 승인은 따로 */
 	@Transactional
-	public PartnerClaimView.Done convertToReturn(PartnerUser user, String orderNo, int claimNo) {
+	public PartnerClaimView.Done convertToReturn(OrderHandler user, String orderNo, int claimNo) {
 		Locked k = lock(user, orderNo, claimNo);
 		DeliveryClaim c = k.claim;
 		require(c, "REQUESTED", "승인하기 전 신청만 반품으로 바꿀 수 있습니다.");
@@ -210,14 +221,14 @@ public class PartnerClaimService {
 		long fee = "SELLER".equals(c.getFaultType()) ? 0 : returnFee(c.getBrandId());
 		claimMapper.updateFault(orderNo, claimNo, "RETURN", c.getFaultType(), fee, fee == 0 ? "NONE" : "REFUND_DEDUCT", actor);
 		claimMapper.clearExchangeOption(orderNo, claimNo, actor);
-		claimMapper.insertHistory(orderNo, claimNo, "REQUESTED", "REQUESTED", "BRAND", "교환 옵션 품절로 반품 전환", actor);
+		claimMapper.insertHistory(orderNo, claimNo, "REQUESTED", "REQUESTED", user.actorType(), user.note("교환 옵션 품절로 반품 전환"), actor);
 		return new PartnerClaimView.Done("반품 신청으로 바꿨습니다." + (refunded > 0 ? String.format(" 고객이 결제한 교환 배송비 %,d원을 환불했습니다.", refunded) : "")
 				+ " 이어서 승인해 주세요.");
 	}
 
 	/** 거부 (신청·검수 단계): 사유는 고객에게 보임 */
 	@Transactional
-	public PartnerClaimView.Done reject(PartnerUser user, String orderNo, int claimNo, String reason) {
+	public PartnerClaimView.Done reject(OrderHandler user, String orderNo, int claimNo, String reason) {
 		String text = text(reason);
 		if (text == null) {
 			throw new PartnerException("거부 사유를 적어 주세요. 고객에게 그대로 보입니다.");
@@ -228,18 +239,18 @@ public class PartnerClaimService {
 		String actor = user.actor();
 		long refunded = 0;
 		if ("REQUESTED".equals(c.getStatus())) {
-			paymentService.failClaimFeeWaiting(orderNo, claimNo, "브랜드 신청 거부", actor);
+			paymentService.failClaimFeeWaiting(orderNo, claimNo, "교환 신청 거부", actor);
 			refunded = refundFee(c, "ETC", "교환 신청 거부", actor);
 		} else if ("COLLECTED".equals(c.getStatus())) {
 			if (!isReturn(c)) {
 				for (DeliveryClaimItem i : byExchangeOption(k.items)) {
-					release(c, i, i.getQuantity(), "교환 거부, 확보한 재고 되돌림", actor);
+					release(c, i, i.getQuantity(), "교환 거부, 확보한 재고 되돌림", user);
 				}
 			}
 		} else {
 			throw new PartnerException("신청 또는 검수 단계에서만 거부할 수 있습니다.");
 		}
-		move(c, "REJECTED", text, text, actor);
+		move(c, "REJECTED", text, text, user);
 		return new PartnerClaimView.Done(typeName(c) + " 신청을 거부했습니다."
 				+ (refunded > 0 ? String.format(" 고객이 결제한 교환 배송비 %,d원을 환불했습니다.", refunded) : ""));
 	}
@@ -248,7 +259,7 @@ public class PartnerClaimService {
 
 	/** 회수 송장 (회수중에만, 고객이 직접 보냈으면 고객이 넣은 송장을 고칠 때도) */
 	@Transactional
-	public PartnerClaimView.Done pickupInvoice(PartnerUser user, String orderNo, int claimNo, String carrierCode, String invoiceNo) {
+	public PartnerClaimView.Done pickupInvoice(OrderHandler user, String orderNo, int claimNo, String carrierCode, String invoiceNo) {
 		String no = invoiceNo == null ? "" : invoiceNo.replaceAll("[\\s-]", "");
 		if (carrierCode == null || !partnerMapper.carrierActive(carrierCode)) {
 			throw new PartnerException("택배사를 골라 주세요.");
@@ -265,11 +276,11 @@ public class PartnerClaimService {
 
 	/** 입고 확인: 회수중 → 회수 완료(검수) */
 	@Transactional
-	public PartnerClaimView.Done collected(PartnerUser user, String orderNo, int claimNo) {
+	public PartnerClaimView.Done collected(OrderHandler user, String orderNo, int claimNo) {
 		Locked k = lock(user, orderNo, claimNo);
 		require(k.claim, "COLLECTING", "회수 중인 신청만 입고 확인할 수 있습니다.");
 		log(user, k.claim, "입고 확인");
-		move(k.claim, "COLLECTED", null, "브랜드 입고 확인", user.actor());
+		move(k.claim, "COLLECTED", null, ("ADMIN".equals(user.actorType()) ? "운영자" : "브랜드") + " 입고 확인", user);
 		return new PartnerClaimView.Done("입고를 확인했습니다. 상품을 검수해 주세요.");
 	}
 
@@ -339,7 +350,7 @@ public class PartnerClaimService {
 
 	/** 반품 환불 미리 계산 (저장하지 않음) */
 	@Transactional(readOnly = true)
-	public PartnerClaimView.Refund estimate(PartnerUser user, String orderNo, int claimNo, PartnerClaimView.Inspect in) {
+	public PartnerClaimView.Refund estimate(OrderHandler user, String orderNo, int claimNo, PartnerClaimView.Inspect in) {
 		Orders o = orderMapper.findOrder(orderNo);
 		DeliveryClaim c = o == null ? null : claimMapper.findClaim(orderNo, claimNo);
 		if (c == null || !user.brandIds().contains(c.getBrandId())) {
@@ -358,13 +369,13 @@ public class PartnerClaimService {
 
 	/** 검수 완료: 재입고 → 반품이면 환불하고 완료, 교환이면 재배송 출고를 만들고 재배송중 */
 	@Transactional
-	public PartnerClaimView.Done inspect(PartnerUser user, String orderNo, int claimNo, PartnerClaimView.Inspect in) {
+	public PartnerClaimView.Done inspect(OrderHandler user, String orderNo, int claimNo, PartnerClaimView.Inspect in) {
 		Locked k = lock(user, orderNo, claimNo);
 		DeliveryClaim c = k.claim;
 		require(c, "COLLECTED", "입고를 확인한 신청만 검수할 수 있습니다.");
 		log(user, k.claim, "검수");
 		Checked ck = check(c, k.items, in);
-		String reason = text(in.reason());
+		String reason = text(in.reason()) == null ? user.reason() : text(in.reason());
 		if (reason == null && (ck.partial || ck.faultChanged)) {
 			throw new PartnerException((ck.partial ? "일부만 승인하면" : "귀책을 바꾸면") + " 사유를 적어 주세요. 고객에게 그대로 보입니다.");
 		}
@@ -377,7 +388,7 @@ public class PartnerClaimService {
 				refundFee(c, "ETC", "판매자 귀책으로 변경", actor);
 			}
 			claimMapper.updateFault(orderNo, claimNo, c.getClaimType(), ck.faultType, fee, fee == 0 ? "NONE" : "REFUND_DEDUCT", actor);
-			claimMapper.insertHistory(orderNo, claimNo, "COLLECTED", "COLLECTED", "BRAND",
+			claimMapper.insertHistory(orderNo, claimNo, "COLLECTED", "COLLECTED", user.actorType(),
 					cut(("SELLER".equals(ck.faultType) ? "귀책 변경(고객 → 판매자): " : "귀책 변경(판매자 → 고객): ") + reason), actor);
 			c.setFaultType(ck.faultType);
 			c.setClaimShippingFee(fee);
@@ -395,7 +406,7 @@ public class PartnerClaimService {
 			if (q[1] > 0) {
 				OrderItem oi = orderItems.get(i.getItemNo());
 				stockMapper.restore(oi.getProductCode(), oi.getOptionNo(), q[1], actor);
-				stockHistory(c, i.getItemNo(), oi.getProductCode(), oi.getOptionNo(), "CLAIM_RESTOCK", q[1], typeName(c) + " 검수 후 재입고", actor);
+				stockHistory(c, i.getItemNo(), oi.getProductCode(), oi.getOptionNo(), "CLAIM_RESTOCK", q[1], typeName(c) + " 검수 후 재입고", user);
 			}
 		}
 		String partial = ck.partial && !ck.faultChanged ? " · " + reason : "";
@@ -405,10 +416,10 @@ public class PartnerClaimService {
 				ReturnRefundService.Calc x = refunds.calc(k.order, c.getBrandId(), ck.accepted(), "SELLER".equals(ck.faultType),
 						returnFeeFor(c, new Checked(ck.qty, ck.faultType, false, ck.partial)));
 				refunds.refund(k.order, c, x, c.getClaimReason() != null ? c.getClaimReason() : ClaimService.REASONS.get(c.getClaimReasonType()),
-						actor, now);
+						user, now);
 				return x;
 			});
-			move(c, "COMPLETED", null, cut(String.format("검수 완료, %,d원 환불", r.refund()) + partial), actor);
+			move(c, "COMPLETED", null, cut(String.format("검수 완료, %,d원 환불", r.refund()) + partial), user);
 			return new PartnerClaimView.Done(String.format("검수를 마치고 %,d원을 환불했습니다.", r.refund())
 					+ (r.pointRefund() > 0 ? String.format(" 포인트 %,dP도 돌려줬습니다.", r.pointRefund()) : ""));
 		}
@@ -420,9 +431,9 @@ public class PartnerClaimService {
 			if (accepted > 0) {
 				partnerMapper.insertShipmentItem(orderNo, shipmentNo, i.getItemNo(), c.getBrandId(), accepted, actor);
 			}
-			release(c, i, i.getQuantity() - accepted, "교환 일부 승인, 확보한 재고 되돌림", actor);
+			release(c, i, i.getQuantity() - accepted, "교환 일부 승인, 확보한 재고 되돌림", user);
 		}
-		move(c, "RESHIPPING", null, cut("검수 완료, 재배송 준비" + partial), actor);
+		move(c, "RESHIPPING", null, cut("검수 완료, 재배송 준비" + partial), user);
 		return new PartnerClaimView.Done("검수를 마치고 재배송 출고를 만들었습니다. 송장을 입력해 주세요.");
 	}
 
@@ -431,7 +442,7 @@ public class PartnerClaimService {
 	private record Locked(Orders order, DeliveryClaim claim, List<DeliveryClaimItem> items) {
 	}
 
-	private Locked lock(PartnerUser user, String orderNo, int claimNo) {
+	private Locked lock(OrderHandler user, String orderNo, int claimNo) {
 		Orders o = orderNo == null ? null : orderMapper.lockOrder(orderNo);
 		DeliveryClaim c = o == null ? null : claimMapper.lockClaim(orderNo, claimNo);
 		if (c == null || !user.brandIds().contains(c.getBrandId())) {
@@ -441,7 +452,7 @@ public class PartnerClaimService {
 	}
 
 	/** 접속 기록 UPDATE: 처리하지 못하면 함께 되돌려짐 */
-	private void log(PartnerUser user, DeliveryClaim c, String what) {
+	private void log(OrderHandler user, DeliveryClaim c, String what) {
 		loginService.logUpdate(user, c.getOrderNo(), typeName(c) + " 신청 " + c.getClaimNo() + "번 " + what);
 	}
 
@@ -451,11 +462,11 @@ public class PartnerClaimService {
 		}
 	}
 
-	private void move(DeliveryClaim c, String to, String rejectReason, String reason, String actor) {
-		if (claimMapper.updateStatus(c.getOrderNo(), c.getClaimNo(), c.getStatus(), to, rejectReason, now(), actor) == 0) {
+	private void move(DeliveryClaim c, String to, String rejectReason, String reason, OrderHandler user) {
+		if (claimMapper.updateStatus(c.getOrderNo(), c.getClaimNo(), c.getStatus(), to, rejectReason, now(), user.actor()) == 0) {
 			throw new PartnerException("신청 상태가 바뀌었습니다. 새로 고침해 주세요.");
 		}
-		claimMapper.insertHistory(c.getOrderNo(), c.getClaimNo(), c.getStatus(), to, "BRAND", reason, actor);
+		claimMapper.insertHistory(c.getOrderNo(), c.getClaimNo(), c.getStatus(), to, user.actorType(), user.note(reason), user.actor());
 	}
 
 	private long refundFee(DeliveryClaim c, String reasonType, String reason, String actor) {
@@ -463,15 +474,16 @@ public class PartnerClaimService {
 	}
 
 	/** 승인 때 확보한 교환 옵션 재고를 되돌림 */
-	private void release(DeliveryClaim c, DeliveryClaimItem i, int qty, String reason, String actor) {
+	private void release(DeliveryClaim c, DeliveryClaimItem i, int qty, String reason, OrderHandler user) {
 		if (qty > 0) {
-			stockMapper.restore(i.getProductCode(), i.getExchangeOptionNo(), qty, actor);
-			stockHistory(c, i.getItemNo(), i.getProductCode(), i.getExchangeOptionNo(), "EXCHANGE", qty, reason, actor);
+			stockMapper.restore(i.getProductCode(), i.getExchangeOptionNo(), qty, user.actor());
+			stockHistory(c, i.getItemNo(), i.getProductCode(), i.getExchangeOptionNo(), "EXCHANGE", qty, reason, user);
 		}
 	}
 
 	/** 재고 행을 바꾼 뒤(잠근 상태) 이력 1행 */
-	private void stockHistory(DeliveryClaim c, int itemNo, String productCode, int optionNo, String type, int qty, String reason, String actor) {
+	private void stockHistory(DeliveryClaim c, int itemNo, String productCode, int optionNo, String type, int qty, String reason,
+			OrderHandler user) {
 		ProductStockHistory h = new ProductStockHistory();
 		h.setProductCode(productCode);
 		h.setOptionNo(optionNo);
@@ -482,10 +494,10 @@ public class PartnerClaimService {
 		h.setOrderNo(c.getOrderNo());
 		h.setItemNo(itemNo);
 		h.setClaimNo(c.getClaimNo());
-		h.setActorType("BRAND");
+		h.setActorType(user.actorType());
 		h.setReason(reason);
-		h.setCreatedBy(actor);
-		h.setUpdatedBy(actor);
+		h.setCreatedBy(user.actor());
+		h.setUpdatedBy(user.actor());
 		stockMapper.insertHistory(h);
 	}
 

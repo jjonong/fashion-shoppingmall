@@ -63,3 +63,19 @@
 .ad-tg .in{flex:0 1 200px}
 .ad-by{margin-bottom:8px}
 .ad-reg .tb.kv td .ad-note{margin-left:0}
+/* 주문 */
+.ad-pw{width:100%;max-width:480px;margin:8px 0}
+.ad-ask{margin:8px 0}
+.ad-ask .in{flex:1;min-width:0;max-width:280px;margin:0}
+.ad-ship{margin-top:8px;color:var(--mute)}
+.ad-cancel{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);max-width:640px}
+.ad-cancel .in{width:100%}
+.ad-cancel .ad-tg{margin-top:8px}
+.ad-cancel .ad-tg .in{flex:1 1 160px;width:auto;margin:0}
+.ad-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}
+.ad-line .p-brand{margin:0;width:auto;flex:none}
+.ad-app .pc-panel,.ad-app .pc-panel p{white-space:normal}
+.ad-app .pc-panel .ad-pw{max-width:none}
+.ad-do{min-width:260px}
+@media (max-width:768px){.ad-app .pc-tb{min-width:0}}
+.ad-app .ad-do .in{width:280px;max-width:100%;margin-left:0}

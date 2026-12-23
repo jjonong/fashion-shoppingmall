@@ -250,6 +250,9 @@
 
   <sql id="cancelWhere">
      WHERE r.brand_id IN <include refid="inBrands"/>
+    <if test="orderNo != null">
+       AND r.order_no = #{orderNo}
+    </if>
     <if test="status != null">
        AND r.status = #{status}
     </if>
@@ -271,7 +274,7 @@
       FROM order_cancel_request_item ri
       JOIN order_cancel_request r ON r.order_no = ri.order_no AND r.cancel_request_no = ri.cancel_request_no
       JOIN order_item i ON i.order_no = ri.order_no AND i.item_no = ri.item_no
-    <include refid="cancelWhere"/>
+     WHERE r.order_no IN <include refid="inOrders"/> AND r.brand_id IN <include refid="inBrands"/>
      ORDER BY ri.order_no, ri.cancel_request_no, ri.item_no
   </select>
 
