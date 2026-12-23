@@ -258,12 +258,7 @@ public class OrderSheetService {
 				m.getEmail());
 
 		// 배송지 (기본 배송지 먼저)
-		List<OrderSheetView.Address> addresses = new ArrayList<>();
-		for (MemberAddress a : guest ? List.<MemberAddress>of() : addressMapper.findByMember(memberId)) {
-			addresses.add(new OrderSheetView.Address(a.getAddressNo(), a.getAddressName(), a.getRecipientName(),
-					maskPhone(decryptOrNull(a.getRecipientPhoneEnc())), a.getZipcode(), a.getAddress1(), a.getAddress2(),
-					"Y".equals(a.getIsDefault()), a.getDeliveryRequest()));
-		}
+		List<OrderSheetView.Address> addresses = guest ? List.of() : addresses(memberId);
 
 		// 브랜드별 상품 + 줄마다 쓸 수 있는 상품 쿠폰
 		Map<String, OrderSheetView.Group> groups = new LinkedHashMap<>();
@@ -337,6 +332,17 @@ public class OrderSheetService {
 	private static CouponOption option(UsableCoupon c, long expect, String reason) {
 		return new CouponOption(c.getMemberCouponNo(), c.getCouponName(), c.getDiscountText(), c.getMinOrderAmount(), c.getExpiresAt(),
 				expect, expect > 0 ? null : (reason == null ? "지금 주문에는 쓸 수 없습니다" : reason));
+	}
+
+	/** 회원의 저장된 배송지 (연락처는 가림) */
+	List<OrderSheetView.Address> addresses(String memberId) {
+		List<OrderSheetView.Address> addresses = new ArrayList<>();
+		for (MemberAddress a : addressMapper.findByMember(memberId)) {
+			addresses.add(new OrderSheetView.Address(a.getAddressNo(), a.getAddressName(), a.getRecipientName(),
+					maskPhone(decryptOrNull(a.getRecipientPhoneEnc())), a.getZipcode(), a.getAddress1(), a.getAddress2(),
+					"Y".equals(a.getIsDefault()), a.getDeliveryRequest()));
+		}
+		return addresses;
 	}
 
 	String decryptOrNull(String enc) {

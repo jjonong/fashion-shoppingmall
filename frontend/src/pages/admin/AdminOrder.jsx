@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
+import AddressForm from '../../components/AddressForm.jsx'
 import { ClaimTable } from '../partner/ClaimDesk.jsx'
 import { at, useAdmin } from './AdminApp.jsx'
 import { CancelTable } from './AdminCancels.jsx'
@@ -17,7 +18,7 @@ export default function AdminOrder() {
   const [data, setData] = useState(null)
   const [plain, setPlain] = useState(null)
   const [msg, setMsg] = useState(null)
-  const [open, setOpen] = useState(null) // unmask / unpaid / 취소할 브랜드 아이디
+  const [open, setOpen] = useState(null) // unmask / unpaid / address / 취소할 브랜드 아이디
   const [reason, setReason] = useState('')
   const [busy, setBusy] = useState(false)
   const loaded = useRef(null)
@@ -67,6 +68,7 @@ export default function AdminOrder() {
       <div className="p-acts ad-bar">
         {unmask && !plain && <button type="button" className="btn sm" onClick={() => start('unmask')}>가림 해제</button>}
         {plain && <button type="button" className="btn sm" onClick={() => setPlain(null)}>다시 가리기</button>}
+        {o.delivery?.changeable && <button type="button" className="btn sm" onClick={() => start('address')}>배송지 변경</button>}
         {o.status === 'PAYMENT_WAITING' && <button type="button" className="btn sm" onClick={() => start('unpaid')}>결제 전 주문 취소</button>}
       </div>
       {(open === 'unmask' || open === 'unpaid') && (
@@ -80,13 +82,22 @@ export default function AdminOrder() {
           </div>
         </form>
       )}
+      {open === 'address' && (
+        <section className="box">
+          <h3>배송지 변경</h3>
+          <AddressForm key={plain ? 'plain' : 'masked'} admin busy={busy} onClose={() => setOpen(null)}
+            now={plain ? { recipientName: d.recipientName, phone: d.recipientPhone, zipcode: d.zipcode, address1: d.address1, address2: d.address2, deliveryRequest: d.deliveryRequest } : {}}
+            onSubmit={(body) => act(async () => { const r = await api(path + '/address', { method: 'POST', body }); setPlain(null); return r })} />
+        </section>
+      )}
       <section className="box">
         <h3>주문 정보</h3>
         <table className="tb kv"><tbody>
           <tr><th>상태</th><td>{o.statusText || ORDER_STATUS[o.status]}</td></tr>
           <tr><th>주문일시</th><td>{at(o.orderedAt)} · {CHANNEL[data.channel]}</td></tr>
           <tr><th>주문자</th><td className="ad-key">{d.ordererName ?? data.ordererName} · {data.guest ? '비회원' : user.permissions.includes('MEMBER_VIEW') ? <Link className="lnk" to={'/admin/members/' + data.memberId}>{data.memberId}</Link> : data.memberId}<br />{(plain ? d.ordererPhone : data.ordererPhone) || '연락처 없음'} · {(plain ? d.ordererEmail : data.ordererEmail) || '이메일 없음'}</td></tr>
-          {o.delivery && <tr><th>받는 분</th><td className="ad-key">{d.recipientName ?? o.delivery.recipientName} · {(plain ? d.recipientPhone : o.delivery.phone) || '연락처 없음'}<br />({o.delivery.zipcode}) {plain ? `${d.address1} ${d.address2 || ''}` : o.delivery.address1}{d.deliveryRequest && <><br /><small>{d.deliveryRequest}</small></>}</td></tr>}
+          {o.delivery && <tr><th>받는 분</th><td className="ad-key">{d.recipientName ?? o.delivery.recipientName} · {(plain ? d.recipientPhone : o.delivery.phone) || '연락처 없음'}<br />({o.delivery.zipcode}) {plain ? `${d.address1} ${d.address2 || ''}` : o.delivery.address1}{d.deliveryRequest && <><br /><small>{d.deliveryRequest}</small></>}{o.delivery.changedAt && <><br /><small>{at(o.delivery.changedAt)} 변경</small></>}</td></tr>}
+          {d.previous?.map((p, i) => <tr key={i}><th>바꾸기 전 배송지</th><td className="ad-key">{p.recipientName} · {p.phone || '연락처 없음'}<br />({p.zipcode}) {p.address1} {p.address2}{p.deliveryRequest && <><br /><small>{p.deliveryRequest}</small></>}<br /><small>{at(p.changedAt)}까지</small></td></tr>)}
           {o.vaccount && <tr><th>입금 계좌</th><td>{o.vaccount.bankName} {o.vaccount.accountNo} · {at(o.vaccount.depositDueAt)}까지</td></tr>}
         </tbody></table>
       </section>
@@ -123,7 +134,7 @@ export default function AdminOrder() {
           <thead><tr><th>일시</th><th>대상</th><th>처리</th><th>사유</th><th>처리한 사람</th></tr></thead>
           <tbody>
             {data.histories.length === 0 && <tr><td colSpan="5" className="sub">없습니다.</td></tr>}
-            {data.histories.map((h, i) => <tr key={i}><td>{at(h.at)}</td><td className="ad-l">{h.target}</td><td>{h.kind === 'ITEM' ? (h.prevStatus ? ITEM[h.prevStatus] + ' → ' : '') + ITEM[h.status] : ACTION[h.kind]}</td><td className="ad-l">{h.reason || '-'}</td><td>{h.createdBy}</td></tr>)}
+            {data.histories.map((h, i) => <tr key={i}><td>{at(h.at)}</td><td className="ad-l">{h.target}</td><td>{h.kind === 'ITEM' ? (h.prevStatus ? ITEM[h.prevStatus] + ' → ' : '') + ITEM[h.status] : h.kind === 'ADDRESS' ? '배송지 변경' : ACTION[h.kind]}</td><td className="ad-l">{h.reason || '-'}</td><td>{h.createdBy}</td></tr>)}
           </tbody>
         </table></div>
       </section>

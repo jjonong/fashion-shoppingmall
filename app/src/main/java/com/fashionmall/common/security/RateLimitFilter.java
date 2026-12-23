@@ -77,6 +77,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/my/claims/*/*/refund-account", "claim", true),
 			new Route("POST", "/api/my/cancels/*/*/refund-account", "claim", true),
 			new Route("POST", "/api/my/cancels", "claim", true),
+			new Route("POST", "/api/my/orders/*/delivery", "claim", true),
 			// 사진 (읽어서 다시 저장하느라 CPU·디스크를 씀)
 			new Route("POST", "/api/my/reviews", "review-upload", true),
 			new Route("POST", "/api/my/reviews/*/*", "review-upload", true),

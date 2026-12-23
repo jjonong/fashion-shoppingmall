@@ -87,6 +87,9 @@ public interface PartnerMapper {
 	boolean invoiceInUse(@Param("orderNo") String orderNo, @Param("shipmentNo") int shipmentNo, @Param("carrierCode") String carrierCode,
 			@Param("invoiceNo") String invoiceNo);
 
+	/** 배송지가 바뀐 뒤로 이 입점사의 브랜드 관리자가 받는 분을 열어 본 적이 없는지 (같은 초면 안 본 것으로) */
+	boolean addressUnseen(@Param("orderNo") String orderNo, @Param("sellerId") String sellerId);
+
 	int updateInvoice(@Param("orderNo") String orderNo, @Param("shipmentNo") int shipmentNo, @Param("carrierCode") String carrierCode,
 			@Param("invoiceNo") String invoiceNo, @Param("now") LocalDateTime now, @Param("actor") String actor);
 

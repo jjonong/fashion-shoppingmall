@@ -31,12 +31,13 @@ public final class PartnerView {
 	}
 
 	/**
+	 * @param addressChangedAt 주문 뒤 배송지를 마지막으로 바꾼 일시 (없으면 null)
 	 * @param canPrepare 주문 접수 상품이 있어 [상품 준비중 처리]를 할 수 있음
 	 * @param prepareBlock 주문 접수 상품이 있지만 막힌 이유 (취소 신청 처리 중 등, 없으면 null)
 	 */
 	public record OrderRow(String orderNo, String brandId, String brandNameEn, boolean member, String orderStatus, LocalDateTime orderedAt,
 			String recipientName, String recipientPhone, long productAmount, long shippingFee, List<Item> items, List<Shipment> shipments,
-			boolean canPrepare, String prepareBlock) {
+			boolean canPrepare, String prepareBlock, LocalDateTime addressChangedAt) {
 	}
 
 	public record Item(int itemNo, String productCode, String productName, String option, int quantity, int cancelledQty, int requestedQty,

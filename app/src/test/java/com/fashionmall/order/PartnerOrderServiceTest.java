@@ -24,11 +24,13 @@ import com.fashionmall.brand.service.PartnerLoginService;
 import com.fashionmall.brand.service.PartnerOrderService;
 import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.member.service.MemberJoinService;
+import com.fashionmall.order.dto.AddressChange;
 import com.fashionmall.order.dto.CancelOrderRequest;
 import com.fashionmall.order.dto.CancelView;
 import com.fashionmall.order.dto.CartAddLine;
 import com.fashionmall.order.dto.OrderSheet;
 import com.fashionmall.order.dto.PaymentStart;
+import com.fashionmall.order.service.OrderAddressService;
 import com.fashionmall.order.service.OrderCancelRequestService;
 import com.fashionmall.order.service.OrderPlaceService;
 import com.fashionmall.order.service.OrderPricing;
@@ -62,6 +64,8 @@ class PartnerOrderServiceTest {
 	OrderCancelRequestService cancelService;
 	@Autowired
 	PartnerLoginService loginService;
+	@Autowired
+	OrderAddressService addressService;
 	@Autowired
 	PartnerOrderService partner;
 	@Autowired
@@ -275,5 +279,27 @@ class PartnerOrderServiceTest {
 		partner.invoice(mono, orderNo, shipmentNo, "HANJIN", "520011112222");
 		assertThat(updates(orderNo)).last().isEqualTo("출고 " + shipmentNo + "번 송장 입력");
 		assertThat(itemStatus(orderNo, "1000501")).isEqualTo("PREPARING");
+	}
+
+	@Test
+	void 배송지가_바뀌면_새_주소를_열어_본_뒤에만_송장을_넣는다() {
+		String orderNo = paidOrder();
+		PartnerUser u = login("ms_admin");
+		int ship = partner.prepare(u, orderNo, "tread-lab");
+		partner.receiver(u, orderNo, IP, "JUnit");
+		addressService.change(ME, orderNo, new AddressChange(null, "새 받는 분", "", "06236", "서울 강남구 테헤란로 1", null, null));
+		assertThat(partner.orders(u, null, null, orderNo, 1).rows().get(0).addressChangedAt()).isNotNull();
+		assertThatThrownBy(() -> partner.invoice(u, orderNo, ship, "CJ", "612345678901")).isInstanceOf(PartnerException.class)
+				.hasMessageContaining("배송지를 바꿨습니다");
+		// 다른 입점사가 열어 본 것은 상관없음
+		partner.receiver(login("an_admin"), orderNo, IP, "JUnit");
+		jdbc.update("UPDATE order_delivery_history SET created_at = created_at - INTERVAL 1 MINUTE WHERE order_no = ?", orderNo);
+		jdbc.update("UPDATE brand_user_access_log SET created_at = created_at - INTERVAL 2 MINUTE WHERE order_no = ? AND brand_user_id = 'ms_admin'", orderNo);
+		assertThatThrownBy(() -> partner.invoice(u, orderNo, ship, "CJ", "612345678901")).isInstanceOf(PartnerException.class);
+		assertThat(partner.receiver(u, orderNo, IP, "JUnit").recipientName()).isEqualTo("새 받는 분");
+		partner.invoice(u, orderNo, ship, "CJ", "612345678901");
+		// 한 브랜드라도 송장을 넣으면 더는 바꿀 수 없음
+		assertThatThrownBy(() -> addressService.change(ME, orderNo, new AddressChange(null, "또 바꿈", "", "06236", "서울 강남구 테헤란로 2", null, null)))
+				.isInstanceOf(com.fashionmall.order.service.OrderException.class).hasMessageContaining("송장");
 	}
 }

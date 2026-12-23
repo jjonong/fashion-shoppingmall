@@ -97,6 +97,26 @@
     SELECT * FROM order_delivery WHERE order_no = #{orderNo}
   </select>
 
+  <select id="findDeliveryHistories" resultType="OrderDeliveryHistory">
+    SELECT * FROM order_delivery_history WHERE order_no = #{orderNo} ORDER BY history_no DESC
+  </select>
+
+  <insert id="insertDeliveryHistory">
+    INSERT INTO order_delivery_history (order_no, history_no, recipient_name, recipient_phone_enc, zipcode, address1, address2, delivery_request,
+                                        actor_type, reason, created_by, updated_by)
+    SELECT d.order_no, (SELECT COALESCE(MAX(h.history_no), 0) + 1 FROM order_delivery_history h WHERE h.order_no = d.order_no),
+           d.recipient_name, d.recipient_phone_enc, d.zipcode, d.address1, d.address2, d.delivery_request,
+           #{actorType}, #{reason}, #{actor}, #{actor}
+      FROM order_delivery d WHERE d.order_no = #{orderNo}
+  </insert>
+
+  <update id="updateDelivery">
+    UPDATE order_delivery
+       SET recipient_name = #{recipientName}, recipient_phone_enc = #{recipientPhoneEnc}, zipcode = #{zipcode}, address1 = #{address1},
+           address2 = #{address2}, delivery_request = #{deliveryRequest}, updated_by = #{updatedBy}
+     WHERE order_no = #{orderNo}
+  </update>
+
   <update id="markPaid">
     UPDATE orders SET status = 'PAID', paid_at = #{paidAt}, updated_by = #{actor}
      WHERE order_no = #{orderNo} AND status = 'PAYMENT_WAITING'

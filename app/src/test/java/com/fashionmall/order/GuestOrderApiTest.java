@@ -419,4 +419,17 @@ class GuestOrderApiTest {
 		assertThat(savedAccount("delivery_claim", no)).isNull();
 		assertThat(jdbc.queryForObject("SELECT status FROM delivery_claim WHERE order_no = ?", String.class, no)).isEqualTo("COMPLETED");
 	}
+
+	@Test
+	void 비회원도_조회한_주문의_배송지를_바꾼다() throws Exception {
+		String url = "/api/my/orders/20261128000001/delivery";
+		String body = "{\"recipientName\":\"손님\",\"zipcode\":\"06236\",\"address1\":\"서울 강남구 테헤란로 1\"}";
+		MockHttpSession s = new MockHttpSession();
+		send(s, url, body).andExpect(status().isUnauthorized());
+		send(s, "/api/guest/orders/lookup", "{\"orderNo\":\"20261128000001\",\"password\":\"guest1234!\"}").andExpect(status().isOk());
+		send(s, url, "{\"addressNo\":1}").andExpect(status().isBadRequest());
+		send(s, url, body).andExpect(status().isOk());
+		assertThat(jdbc.queryForObject("SELECT CONCAT_WS('|', actor_type, created_by) FROM order_delivery_history WHERE order_no = '20261128000001'", String.class))
+				.isEqualTo("CUSTOMER|GUEST");
+	}
 }

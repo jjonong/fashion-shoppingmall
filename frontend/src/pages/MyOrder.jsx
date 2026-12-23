@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
+import AddressForm from '../components/AddressForm.jsx'
 import GuestLayout from '../components/GuestLayout.jsx'
 import MyLayout from '../components/MyLayout.jsx'
 import MyOrderRow, { confirmPurchase } from '../components/MyOrderRow.jsx'
@@ -22,6 +23,7 @@ export default function MyOrder({ guest = false }) {
   const [msg, setMsg] = useState(null)
   const [busy, setBusy] = useState(false)
   const [sel, setSel] = useState([]) // 취소할 상품으로 고른 주문 상세 번호
+  const [editing, setEditing] = useState(false) // 배송지 변경 칸을 엶
   useTitle('주문 상세')
 
   const load = () => api((guest ? '/guest/orders/' : '/my/orders/') + orderNo).then((r) => { setV(r.data); setCredits(r.photoCredits) })
@@ -51,6 +53,22 @@ export default function MyOrder({ guest = false }) {
     } finally {
       setBusy(false)
     }
+  }
+
+  const changeAddress = async (body) => {
+    if (busy) return
+    setBusy(true)
+    setMsg(null)
+    try {
+      const r = await api(`/my/orders/${orderNo}/delivery`, { method: 'POST', body })
+      setEditing(false)
+      setMsg({ ok: true, text: r.message })
+    } catch (e) {
+      setMsg({ ok: false, text: e.message })
+    }
+    window.scrollTo(0, 0) // 문장은 맨 위에 보임
+    try { await load() } catch (e) { setMsg({ ok: false, text: e.message }) }
+    setBusy(false)
   }
 
   if (error) return <Wrap><div className="msg err" role="alert">{error}</div>{!guest && <p><Link className="lnk" to="/mypage/orders">주문 내역으로</Link></p>}</Wrap>
@@ -145,7 +163,10 @@ export default function MyOrder({ guest = false }) {
             <tr><th>받는 분</th><td>{v.delivery.recipientName}{v.delivery.phone && ' · ' + v.delivery.phone}</td></tr>
             <tr><th>주소</th><td>({v.delivery.zipcode}) {v.delivery.address1} {v.delivery.address2}</td></tr>
             {v.delivery.deliveryRequest && <tr><th>배송 요청사항</th><td>{v.delivery.deliveryRequest}</td></tr>}
+            {v.delivery.changedAt && <tr><th>마지막 변경</th><td>{at(v.delivery.changedAt)}</td></tr>}
           </tbody></table>
+          {v.delivery.changeable && !editing && <p className="my-back"><button type="button" className="btn sm" onClick={() => setEditing(true)}>배송지 변경</button></p>}
+          {v.delivery.changeable && editing && <AddressForm now={v.delivery} saved={!guest} busy={busy} onSubmit={changeAddress} onClose={() => setEditing(false)} />}
         </section>
       )}
       <p className="my-back">{guest ? <Link className="btn" to={orderPaths(true).claims(v.orderNo)}>취소 · 반품 · 교환 내역</Link> : <Link className="btn" to="/mypage/orders">주문 내역으로</Link>}</p>

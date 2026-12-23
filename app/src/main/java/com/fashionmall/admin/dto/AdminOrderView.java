@@ -45,7 +45,17 @@ public final class AdminOrderView {
 	}
 
 	public record Unmasked(String ordererName, String ordererPhone, String ordererEmail, String recipientName, String recipientPhone,
-			String zipcode, String address1, String address2, String deliveryRequest) {
+			String zipcode, String address1, String address2, String deliveryRequest, List<PrevAddress> previous) {
+	}
+
+	/** 바뀌기 전 배송지 (changedAt = 바꾼 일시) */
+	public record PrevAddress(LocalDateTime changedAt, String recipientName, String phone, String zipcode, String address1, String address2,
+			String deliveryRequest) {
+	}
+
+	/** 배송지 변경: 이름·연락처를 비우면 그대로 */
+	public record AddressBody(String recipientName, String phone, String zipcode, String address1, String address2, String deliveryRequest,
+			String reason) {
 	}
 
 	/** 운영자 취소: 한 번에 브랜드 하나. account는 등록된 환불 계좌가 없을 때 */
