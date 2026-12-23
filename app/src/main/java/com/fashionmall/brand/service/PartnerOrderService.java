@@ -218,6 +218,7 @@ public class PartnerOrderService {
 			}
 			mapper.insertShipmentItem(orderNo, shipmentNo, i.itemNo(), brandId, qty, actor);
 		}
+		loginService.logUpdate(user, orderNo, "상품 준비중 처리");
 		return shipmentNo;
 	}
 
@@ -254,6 +255,7 @@ public class PartnerOrderService {
 			throw new PartnerException("같은 택배사·송장 번호로 배송 중인 다른 출고가 있습니다.");
 		}
 		mapper.updateInvoice(orderNo, shipmentNo, carrierCode, no, now(), user.actor());
+		loginService.logUpdate(user, orderNo, "출고 " + shipmentNo + "번 송장 " + ("READY".equals(s.status()) ? "입력" : "고치기"));
 	}
 
 	// ---------------------------------------------------------------- 연습용 배송 진행 (택배사 웹훅 대신)
@@ -349,9 +351,12 @@ public class PartnerOrderService {
 	}
 
 	/** 승인: 신청한 상품을 취소 완료 (환불·재고·쿠폰·포인트는 고객 바로 취소와 같은 순서, 처리 주체 BRAND) */
+	@Transactional
 	public CancelView.Part approveCancel(PartnerUser user, String orderNo, int requestNo) {
 		try {
-			return cancelService.approveByBrand(orderNo, requestNo, user.brandIds(), user.actor());
+			CancelView.Part done = cancelService.approveByBrand(orderNo, requestNo, user.brandIds(), user.actor());
+			loginService.logUpdate(user, orderNo, "취소 신청 " + requestNo + "번 승인·환불");
+			return done;
 		} catch (com.fashionmall.payment.service.PaymentService.OrderNotFoundException e) {
 			throw new PartnerException.NotFound();
 		} catch (OrderException e) {
@@ -359,9 +364,11 @@ public class PartnerOrderService {
 		}
 	}
 
+	@Transactional
 	public void rejectCancel(PartnerUser user, String orderNo, int requestNo, String reason) {
 		try {
 			cancelService.rejectByBrand(orderNo, requestNo, user.brandIds(), reason, user.actor());
+			loginService.logUpdate(user, orderNo, "취소 신청 " + requestNo + "번 거부");
 		} catch (com.fashionmall.payment.service.PaymentService.OrderNotFoundException e) {
 			throw new PartnerException.NotFound();
 		} catch (OrderException e) {

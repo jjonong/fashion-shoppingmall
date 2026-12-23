@@ -1,0 +1,24 @@
+package com.fashionmall.common.privacy;
+
+import java.time.LocalDateTime;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+/** 보관 기간이 지난 개인정보 파기. 한 번에 limit행까지만 (오래 잠그지 않게) */
+@Mapper
+public interface RetentionMapper {
+
+	int deleteLoginHistory(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+	int deleteBrandAccessLog(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+	int deleteSessions(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+	int deleteTokens(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+	int clearWithdrawnCi(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+	int clearWithdrawText(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+}

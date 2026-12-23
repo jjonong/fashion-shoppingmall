@@ -50,7 +50,10 @@ public class SettlementService {
 	private final PersonalDataCrypto crypto;
 	private final Clock clock;
 
-	public SettlementService(SettlementMapper mapper, PersonalDataCrypto crypto, Clock clock) {
+	private final PartnerLoginService loginService;
+
+	public SettlementService(SettlementMapper mapper, PersonalDataCrypto crypto, Clock clock, PartnerLoginService loginService) {
+		this.loginService = loginService;
 		this.mapper = mapper;
 		this.crypto = crypto;
 		this.clock = clock;
@@ -256,6 +259,7 @@ public class SettlementService {
 			throw new PartnerException("HELD".equals(s.status()) ? "보류된 정산은 확정할 수 없습니다. 보류 사유를 확인해 주세요." : "이미 확정한 정산입니다.");
 		}
 		mapper.confirm(user.sellerId(), ym, now(), user.actor());
+		loginService.logUpdate(user, null, "정산 확정 " + ym);
 		return new PartnerClaimView.Done(String.format("정산을 확정했습니다. 지급 예정일은 %s입니다.", s.payDueDate()));
 	}
 

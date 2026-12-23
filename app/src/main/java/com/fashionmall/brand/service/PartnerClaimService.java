@@ -173,6 +173,7 @@ public class PartnerClaimService {
 	public PartnerClaimView.Done approve(PartnerUser user, String orderNo, int claimNo) {
 		Locked k = lock(user, orderNo, claimNo);
 		require(k.claim, "REQUESTED", "이미 처리된 신청입니다.");
+		log(user, k.claim, "승인");
 		DeliveryClaim c = k.claim;
 		String actor = user.actor();
 		if (!isReturn(c)) {
@@ -196,6 +197,7 @@ public class PartnerClaimService {
 		Locked k = lock(user, orderNo, claimNo);
 		DeliveryClaim c = k.claim;
 		require(c, "REQUESTED", "승인하기 전 신청만 반품으로 바꿀 수 있습니다.");
+		log(user, k.claim, "반품으로 전환");
 		if (isReturn(c)) {
 			throw new PartnerException("이미 반품 신청입니다.");
 		}
@@ -221,6 +223,7 @@ public class PartnerClaimService {
 			throw new PartnerException("거부 사유를 적어 주세요. 고객에게 그대로 보입니다.");
 		}
 		Locked k = lock(user, orderNo, claimNo);
+		log(user, k.claim, "거부");
 		DeliveryClaim c = k.claim;
 		String actor = user.actor();
 		long refunded = 0;
@@ -255,6 +258,7 @@ public class PartnerClaimService {
 		}
 		Locked k = lock(user, orderNo, claimNo);
 		require(k.claim, "COLLECTING", "회수 중인 신청만 회수 송장을 넣을 수 있습니다.");
+		log(user, k.claim, "회수 송장 입력");
 		claimMapper.updateInvoice(orderNo, claimNo, carrierCode, no, user.actor());
 		return new PartnerClaimView.Done("회수 송장을 저장했습니다.");
 	}
@@ -264,6 +268,7 @@ public class PartnerClaimService {
 	public PartnerClaimView.Done collected(PartnerUser user, String orderNo, int claimNo) {
 		Locked k = lock(user, orderNo, claimNo);
 		require(k.claim, "COLLECTING", "회수 중인 신청만 입고 확인할 수 있습니다.");
+		log(user, k.claim, "입고 확인");
 		move(k.claim, "COLLECTED", null, "브랜드 입고 확인", user.actor());
 		return new PartnerClaimView.Done("입고를 확인했습니다. 상품을 검수해 주세요.");
 	}
@@ -357,6 +362,7 @@ public class PartnerClaimService {
 		Locked k = lock(user, orderNo, claimNo);
 		DeliveryClaim c = k.claim;
 		require(c, "COLLECTED", "입고를 확인한 신청만 검수할 수 있습니다.");
+		log(user, k.claim, "검수");
 		Checked ck = check(c, k.items, in);
 		String reason = text(in.reason());
 		if (reason == null && (ck.partial || ck.faultChanged)) {
@@ -432,6 +438,11 @@ public class PartnerClaimService {
 			throw new PartnerException.NotFound();
 		}
 		return new Locked(o, c, claimMapper.findClaimItems(orderNo, claimNo));
+	}
+
+	/** 접속 기록 UPDATE: 처리하지 못하면 함께 되돌려짐 */
+	private void log(PartnerUser user, DeliveryClaim c, String what) {
+		loginService.logUpdate(user, c.getOrderNo(), typeName(c) + " 신청 " + c.getClaimNo() + "번 " + what);
 	}
 
 	private static void require(DeliveryClaim c, String status, String message) {

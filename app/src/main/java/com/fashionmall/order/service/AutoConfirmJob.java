@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
 import com.fashionmall.order.domain.OrderItem;
@@ -14,7 +13,6 @@ import com.fashionmall.order.domain.OrderItem;
  * 상품마다 따로 트랜잭션이라 하나가 실패해도 나머지는 진행. 테스트에서는 끔.
  */
 @Configuration
-@EnableScheduling
 @ConditionalOnProperty(name = "fashionmall.order.auto-confirm-job.enabled", havingValue = "true")
 public class AutoConfirmJob {
 

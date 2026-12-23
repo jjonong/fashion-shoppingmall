@@ -116,6 +116,11 @@ class PartnerOrderServiceTest {
 		return jdbc.queryForObject("SELECT item_no FROM order_item WHERE order_no = ? AND product_code = ?", Integer.class, orderNo, productCode);
 	}
 
+	private List<String> updates(String orderNo) {
+		return jdbc.queryForList("SELECT access_detail FROM brand_user_access_log WHERE order_no = ? AND access_type = 'UPDATE' AND created_by = 'B:ms_admin' ORDER BY log_no",
+				String.class, orderNo);
+	}
+
 	private int logs(String id, String type) {
 		return jdbc.queryForObject("SELECT COUNT(*) FROM brand_user_access_log WHERE brand_user_id = ? AND access_type = ?", Integer.class, id,
 				type);
@@ -237,6 +242,7 @@ class PartnerOrderServiceTest {
 		assertThatThrownBy(() -> partner.approveCancel(login("an_admin"), orderNo, requestNo)).isInstanceOf(PartnerException.NotFound.class);
 
 		CancelView.Part p = partner.approveCancel(mono, orderNo, requestNo);
+		assertThat(updates(orderNo)).containsExactly("상품 준비중 처리", "취소 신청 " + requestNo + "번 승인·환불");
 		assertThat(p.completed()).isTrue();
 		assertThat(p.refundAmount()).isEqualTo(239_000 + 3_000); // 브랜드 상품을 다 취소해 배송비까지
 		assertThat(itemStatus(orderNo, "1000501")).isEqualTo("CANCELLED");
@@ -261,10 +267,13 @@ class PartnerOrderServiceTest {
 				new CancelOrderRequest(orderNo, List.of(new CancelOrderRequest.Pick(boots, 1)), "CHANGE_MIND", null, null)).parts().get(0)
 				.cancelRequestNo();
 		assertThatThrownBy(() -> partner.rejectCancel(mono, orderNo, requestNo, " ")).hasMessageContaining("거부 사유");
+		assertThat(updates(orderNo)).containsExactly("상품 준비중 처리"); // 처리하지 못하면 기록도 없음
 		partner.rejectCancel(mono, orderNo, requestNo, "이미 포장을 마쳐 오늘 출고됩니다. 받으신 뒤 반품해 주세요.");
 		assertThat(jdbc.queryForObject("SELECT CONCAT(status, '|', reject_reason) FROM order_cancel_request WHERE order_no = ? AND cancel_request_no = ?",
 				String.class, orderNo, requestNo)).startsWith("REJECTED|이미 포장");
+		assertThat(updates(orderNo)).last().isEqualTo("취소 신청 " + requestNo + "번 거부");
 		partner.invoice(mono, orderNo, shipmentNo, "HANJIN", "520011112222");
+		assertThat(updates(orderNo)).last().isEqualTo("출고 " + shipmentNo + "번 송장 입력");
 		assertThat(itemStatus(orderNo, "1000501")).isEqualTo("PREPARING");
 	}
 }

@@ -30,7 +30,10 @@ public class PartnerReviewService {
 	private final PartnerReviewMapper mapper;
 	private final DemoPhotos photos;
 
-	public PartnerReviewService(PartnerReviewMapper mapper, DemoPhotos photos) {
+	private final PartnerLoginService loginService;
+
+	public PartnerReviewService(PartnerReviewMapper mapper, DemoPhotos photos, PartnerLoginService loginService) {
+		this.loginService = loginService;
 		this.mapper = mapper;
 		this.photos = photos;
 	}
@@ -89,6 +92,7 @@ public class PartnerReviewService {
 			throw new PartnerException("답글은 " + String.format("%,d", MAX_REPLY) + "자까지 쓸 수 있습니다.");
 		}
 		lock(user, orderNo, itemNo);
+		loginService.logUpdate(user, orderNo, "리뷰 답글 저장");
 		if (mapper.updateReply(orderNo, itemNo, text, user.actor()) > 0) {
 			return new PartnerClaimView.Done("답글을 고쳤습니다.");
 		}
@@ -99,6 +103,7 @@ public class PartnerReviewService {
 	@Transactional
 	public PartnerClaimView.Done deleteReply(PartnerUser user, String orderNo, int itemNo) {
 		lock(user, orderNo, itemNo);
+		loginService.logUpdate(user, orderNo, "리뷰 답글 지우기");
 		if (mapper.deleteReply(orderNo, itemNo) == 0) {
 			throw new PartnerException("이미 지운 답글입니다.");
 		}

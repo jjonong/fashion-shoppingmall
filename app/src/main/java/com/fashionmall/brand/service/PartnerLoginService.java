@@ -9,13 +9,17 @@ import java.util.HexFormat;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 import com.fashionmall.brand.domain.BrandUser;
 import com.fashionmall.brand.domain.BrandUserAccessLog;
 import com.fashionmall.brand.domain.BrandUserLogin;
 import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.brand.web.PartnerUser;
+import com.fashionmall.common.security.DecoyPassword;
 
 /**
  * 브랜드 관리자 로그인 (고객 로그인과 계정·세션이 따로).
@@ -47,11 +51,13 @@ public class PartnerLoginService {
 
 	private final PartnerMapper mapper;
 	private final PasswordEncoder passwordEncoder;
+	private final DecoyPassword decoy;
 	private final Clock clock;
 
-	public PartnerLoginService(PartnerMapper mapper, PasswordEncoder passwordEncoder, Clock clock) {
+	public PartnerLoginService(PartnerMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, Clock clock) {
 		this.mapper = mapper;
 		this.passwordEncoder = passwordEncoder;
+		this.decoy = decoy;
 		this.clock = clock;
 	}
 
@@ -60,6 +66,7 @@ public class PartnerLoginService {
 		String id = brandUserId == null ? "" : brandUserId.strip().toLowerCase();
 		BrandUser user = id.isEmpty() ? null : mapper.findUser(id);
 		if (user == null || "RETIRED".equals(user.getStatus())) {
+			decoy.compare(password);
 			return new LoginResult(Result.NOT_FOUND, 0, null);
 		}
 		BrandUserLogin login = mapper.lockLogin(id);
@@ -143,6 +150,18 @@ public class PartnerLoginService {
 		} catch (NoSuchAlgorithmException e) {
 			throw new IllegalStateException(e);
 		}
+	}
+
+	/**
+	 * 고객 주문·정산을 처리한 접속 기록 UPDATE. 처리와 같은 트랜잭션에서 불러 처리가 취소되면 기록도 없음.
+	 *
+	 * @param orderNo 처리한 정보주체의 주문 번호 (정산처럼 주문이 없으면 null)
+	 */
+	@Transactional(propagation = Propagation.MANDATORY)
+	public void logUpdate(PartnerUser user, String orderNo, String detail) {
+		mapper.lockLogin(user.brandUserId());
+		var web = RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes a ? a.getRequest() : null;
+		log(user.brandUserId(), "UPDATE", orderNo, detail, web == null ? null : web.getRemoteAddr(), web == null ? null : web.getHeader("User-Agent"));
 	}
 
 	/** 접속 기록 1행 (로그인 상태 행을 잠근 트랜잭션 안에서) */

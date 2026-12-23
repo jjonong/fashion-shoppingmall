@@ -4,6 +4,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.common.security.DecoyPassword;
 import com.fashionmall.order.domain.Orders;
 import com.fashionmall.order.mapper.OrderMapper;
 
@@ -16,10 +17,12 @@ public class GuestOrderService {
 
 	private final OrderMapper orderMapper;
 	private final PasswordEncoder passwordEncoder;
+	private final DecoyPassword decoy;
 
-	public GuestOrderService(OrderMapper orderMapper, PasswordEncoder passwordEncoder) {
+	public GuestOrderService(OrderMapper orderMapper, PasswordEncoder passwordEncoder, DecoyPassword decoy) {
 		this.orderMapper = orderMapper;
 		this.passwordEncoder = passwordEncoder;
+		this.decoy = decoy;
 	}
 
 	@Transactional(readOnly = true)
@@ -29,8 +32,11 @@ public class GuestOrderService {
 			return false;
 		}
 		Orders o = orderMapper.findOrder(no);
-		return o != null && o.getMemberId() == null && o.getGuestPasswordHash() != null
-				&& passwordEncoder.matches(password, o.getGuestPasswordHash());
+		if (o == null || o.getMemberId() != null || o.getGuestPasswordHash() == null) {
+			decoy.compare(password); // 없는 주문·회원 주문도 같은 시간이 걸리게
+			return false;
+		}
+		return passwordEncoder.matches(password, o.getGuestPasswordHash());
 	}
 
 }
