@@ -3,6 +3,12 @@
 -- MySQL 8.0.16 이상 (CHECK 제약), utf8mb4 / utf8mb4_0900_ai_ci
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS admin_role_permission;
+DROP TABLE IF EXISTS admin_role;
+DROP TABLE IF EXISTS admin_access_log;
+DROP TABLE IF EXISTS admin_role_history;
+DROP TABLE IF EXISTS admin_login;
+DROP TABLE IF EXISTS admin_user;
 DROP TABLE IF EXISTS common_code;
 DROP TABLE IF EXISTS common_code_group;
 DROP TABLE IF EXISTS product_review_helpful;
@@ -2129,6 +2135,118 @@ CREATE TABLE common_code (
   CONSTRAINT ck_common_code_is_active_yn CHECK (is_active IN ('Y', 'N'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='공통 코드';
 
+-- 운영자
+CREATE TABLE admin_user (
+  admin_id varchar(20) NOT NULL COMMENT '운영자 아이디',
+  password_hash varchar(255) NULL COMMENT '비밀번호(해시)',
+  admin_name varchar(50) NOT NULL COMMENT '운영자 이름',
+  email varchar(100) NOT NULL COMMENT '이메일',
+  role_code varchar(20) NOT NULL COMMENT '운영자 역할 코드',
+  otp_secret_enc varchar(255) NULL COMMENT '2차 인증 비밀키(암호화)',
+  status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
+  retired_at datetime NULL COMMENT '퇴사일시',
+  password_changed_at datetime NOT NULL COMMENT '비밀번호 변경일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (admin_id),
+  UNIQUE KEY uk_admin_user_email (email),
+  KEY ix_admin_user_role (role_code),
+  CONSTRAINT ck_admin_user_admin_id CHECK (REGEXP_LIKE(admin_id, '^[a-z][a-z0-9_]{3,19}$', 'c')),
+  CONSTRAINT ck_admin_user_password_hash CHECK ((status = 'RETIRED') = (password_hash IS NULL)),
+  CONSTRAINT ck_admin_user_otp_secret_enc CHECK (status <> 'RETIRED' OR otp_secret_enc IS NULL),
+  CONSTRAINT ck_admin_user_status_in CHECK (status IN ('ACTIVE', 'SUSPENDED', 'RETIRED')),
+  CONSTRAINT ck_admin_user_retired_at CHECK ((status = 'RETIRED') = (retired_at IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자';
+
+-- 운영자 로그인 상태
+CREATE TABLE admin_login (
+  admin_id varchar(20) NOT NULL COMMENT '운영자 아이디',
+  last_login_at datetime NULL COMMENT '마지막 로그인일시',
+  login_fail_count tinyint NOT NULL DEFAULT 0 COMMENT '연속 로그인 실패 횟수',
+  locked_at datetime NULL COMMENT '로그인 잠금일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (admin_id),
+  KEY ix_admin_login_last (last_login_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자 로그인 상태';
+
+-- 운영자 권한 이력
+CREATE TABLE admin_role_history (
+  admin_id varchar(20) NOT NULL COMMENT '운영자 아이디',
+  history_no smallint NOT NULL COMMENT '이력 번호',
+  action_type varchar(20) NOT NULL COMMENT '처리 유형',
+  prev_role_code varchar(20) NULL COMMENT '이전 운영자 역할 코드',
+  role_code varchar(20) NULL COMMENT '운영자 역할 코드',
+  reason varchar(200) NOT NULL COMMENT '변경 사유',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (admin_id, history_no),
+  KEY ix_admin_role_history_prev (prev_role_code),
+  KEY ix_admin_role_history_role (role_code),
+  KEY ix_admin_role_history_created (created_at),
+  CONSTRAINT ck_admin_role_history_action_type_in CHECK (action_type IN ('GRANT', 'CHANGE', 'REVOKE')),
+  CONSTRAINT ck_admin_role_history_prev_role_code CHECK ((action_type = 'GRANT') = (prev_role_code IS NULL)),
+  CONSTRAINT ck_admin_role_history_role_code CHECK ((action_type = 'REVOKE') = (role_code IS NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자 권한 이력';
+
+-- 운영자 접속 기록
+CREATE TABLE admin_access_log (
+  admin_id varchar(20) NOT NULL COMMENT '운영자 아이디',
+  log_no int NOT NULL COMMENT '기록 번호',
+  access_type varchar(20) NOT NULL COMMENT '수행 업무 유형',
+  member_id varchar(20) NULL COMMENT '회원 아이디',
+  order_no varchar(20) NULL COMMENT '주문 번호',
+  access_detail varchar(500) NULL COMMENT '수행 내용',
+  ip_address varchar(45) NOT NULL COMMENT '접속 IP',
+  user_agent varchar(500) NULL COMMENT '접속 환경',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (admin_id, log_no),
+  KEY ix_admin_access_log_member (member_id),
+  KEY ix_admin_access_log_order (order_no),
+  KEY ix_admin_access_log_created (created_at),
+  KEY ix_admin_access_log_type (access_type, created_at),
+  CONSTRAINT ck_admin_access_log_access_type_in CHECK (access_type IN ('LOGIN', 'LOGIN_FAIL', 'VIEW', 'UNMASK', 'DOWNLOAD', 'UPDATE')),
+  CONSTRAINT ck_admin_access_log_member_id CHECK (access_type <> 'UNMASK' OR member_id IS NOT NULL OR order_no IS NOT NULL),
+  CONSTRAINT ck_admin_access_log_access_detail CHECK (access_type NOT IN ('UNMASK', 'DOWNLOAD') OR access_detail IS NOT NULL)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자 접속 기록';
+
+-- 운영자 역할
+CREATE TABLE admin_role (
+  role_code varchar(20) NOT NULL COMMENT '운영자 역할 코드',
+  role_name varchar(50) NOT NULL COMMENT '운영자 역할 이름',
+  description varchar(200) NULL COMMENT '설명',
+  sort_order smallint NOT NULL DEFAULT 0 COMMENT '정렬 순서',
+  is_active char(1) NOT NULL DEFAULT 'Y' COMMENT '사용 여부',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (role_code),
+  UNIQUE KEY uk_admin_role_name (role_name),
+  CONSTRAINT ck_admin_role_is_active_yn CHECK (is_active IN ('Y', 'N'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자 역할';
+
+-- 운영자 역할 권한
+CREATE TABLE admin_role_permission (
+  role_code varchar(20) NOT NULL COMMENT '운영자 역할 코드',
+  permission_type varchar(30) NOT NULL COMMENT '운영자 권한 유형',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (role_code, permission_type),
+  CONSTRAINT ck_admin_role_permission_permission_type_in CHECK (permission_type IN ('MEMBER_VIEW', 'MEMBER_MANAGE', 'PERSONAL_UNMASK', 'PERSONAL_DOWNLOAD', 'ORDER_MANAGE', 'PRODUCT_INSPECT', 'SELLER_MANAGE', 'SETTLEMENT_MANAGE', 'REVIEW_HIDE', 'BENEFIT_MANAGE', 'ADMIN_MANAGE'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자 역할 권한';
+
 -- 외래 키
 ALTER TABLE member_login ADD CONSTRAINT fk_member_login_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE member_social_account ADD CONSTRAINT fk_member_social_account_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
@@ -2270,3 +2388,12 @@ ALTER TABLE member_point_history ADD CONSTRAINT fk_member_point_history_member_a
 ALTER TABLE member_point_history ADD CONSTRAINT fk_member_point_history_orders FOREIGN KEY (order_no) REFERENCES orders (order_no);
 ALTER TABLE member_point_history ADD CONSTRAINT fk_member_point_history_order_item FOREIGN KEY (order_no, item_no) REFERENCES order_item (order_no, item_no);
 ALTER TABLE common_code ADD CONSTRAINT fk_common_code_common_code_group FOREIGN KEY (group_code) REFERENCES common_code_group (group_code);
+ALTER TABLE admin_user ADD CONSTRAINT fk_admin_user_admin_role FOREIGN KEY (role_code) REFERENCES admin_role (role_code);
+ALTER TABLE admin_login ADD CONSTRAINT fk_admin_login_admin_user FOREIGN KEY (admin_id) REFERENCES admin_user (admin_id);
+ALTER TABLE admin_role_history ADD CONSTRAINT fk_admin_role_history_admin_user FOREIGN KEY (admin_id) REFERENCES admin_user (admin_id);
+ALTER TABLE admin_role_history ADD CONSTRAINT fk_admin_role_history_admin_role FOREIGN KEY (prev_role_code) REFERENCES admin_role (role_code);
+ALTER TABLE admin_role_history ADD CONSTRAINT fk_admin_role_history_admin_role_2 FOREIGN KEY (role_code) REFERENCES admin_role (role_code);
+ALTER TABLE admin_access_log ADD CONSTRAINT fk_admin_access_log_admin_user FOREIGN KEY (admin_id) REFERENCES admin_user (admin_id);
+ALTER TABLE admin_access_log ADD CONSTRAINT fk_admin_access_log_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id);
+ALTER TABLE admin_access_log ADD CONSTRAINT fk_admin_access_log_orders FOREIGN KEY (order_no) REFERENCES orders (order_no);
+ALTER TABLE admin_role_permission ADD CONSTRAINT fk_admin_role_permission_admin_role FOREIGN KEY (role_code) REFERENCES admin_role (role_code);

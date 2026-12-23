@@ -1,0 +1,74 @@
+{
+  "_설명": "운영 영역 기초 데이터. 역할 5개와 역할 권한, 역할별 예시 운영자 1명씩(비밀번호 admin1234!, 연습용이라 공개 서버에는 넣지 않음). 2차 인증 비밀키는 비어 있어 다음 로그인 때 OTP를 등록. 다른 영역의 등록자 A:admin01이 이 최고관리자",
+  "tables": {
+    "admin_role": [
+      {"role_code":"SUPER","role_name":"최고관리자","description":"모든 업무와 운영자 계정·권한 관리","sort_order":1,"is_active":"Y","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","role_name":"운영","description":"회원·주문·입점사·정산·혜택 운영","sort_order":2,"is_active":"Y","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"CS","role_name":"고객상담","description":"고객 문의 응대, 주문·취소·반품 처리, 리뷰 숨김","sort_order":3,"is_active":"Y","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"MD","role_name":"상품 MD","description":"상품 검수와 입점사·브랜드 관리","sort_order":4,"is_active":"Y","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"MARKETING","role_name":"마케팅","description":"쿠폰·포인트 지급","sort_order":5,"is_active":"Y","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"}
+    ],
+    "admin_role_permission": [
+      {"role_code":"SUPER","permission_type":"MEMBER_VIEW","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"MEMBER_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"PERSONAL_UNMASK","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"PERSONAL_DOWNLOAD","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"ORDER_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"PRODUCT_INSPECT","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"SELLER_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"SETTLEMENT_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"REVIEW_HIDE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"BENEFIT_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"SUPER","permission_type":"ADMIN_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"MEMBER_VIEW","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"MEMBER_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"PERSONAL_UNMASK","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"ORDER_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"PRODUCT_INSPECT","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"SELLER_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"SETTLEMENT_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"REVIEW_HIDE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"OPERATOR","permission_type":"BENEFIT_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"CS","permission_type":"MEMBER_VIEW","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"CS","permission_type":"PERSONAL_UNMASK","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"CS","permission_type":"ORDER_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"CS","permission_type":"REVIEW_HIDE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"MD","permission_type":"PRODUCT_INSPECT","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"MD","permission_type":"SELLER_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"role_code":"MARKETING","permission_type":"BENEFIT_MANAGE","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"}
+    ],
+    "admin_user": [
+      {"admin_id":"admin01","password_hash":"$2a$10$DQtYUX9.Oup65kWGxqlWV.FJJ9/W7RQ3w8gdvYjG16sEo7jBlvL.W","admin_name":"최하윤","email":"admin01@fashionmall.example","role_code":"SUPER","otp_secret_enc":null,"status":"ACTIVE","retired_at":null,"password_changed_at":"2026-11-02 09:00:00","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00","updated_at":"2026-11-02 09:00:00"},
+      {"admin_id":"op_admin","password_hash":"$2a$10$9YZVNR7xjwLHXWlPkiwI5u1kpFUjMGi2KZgyZOK10V.ucLwfNevgS","admin_name":"정민재","email":"op.admin@fashionmall.example","role_code":"OPERATOR","otp_secret_enc":null,"status":"ACTIVE","retired_at":null,"password_changed_at":"2026-11-02 09:00:00","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-01-05 09:00:00","updated_at":"2026-11-02 09:00:00"},
+      {"admin_id":"cs_admin","password_hash":"$2a$10$RGLYTaRwH3uve/4WDVZx6.YbYcXq7dnHtBAdC5Peru8CbPFL7RLmq","admin_name":"한소율","email":"cs.admin@fashionmall.example","role_code":"CS","otp_secret_enc":null,"status":"ACTIVE","retired_at":null,"password_changed_at":"2026-11-02 09:00:00","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-03-02 09:00:00","updated_at":"2026-11-02 09:00:00"},
+      {"admin_id":"md_admin","password_hash":"$2a$10$QtdubbBk.F0t/ZS43acz1OCCTGCTHyyV8K..EGLOdtYxvKUoBfivC","admin_name":"오지후","email":"md.admin@fashionmall.example","role_code":"MD","otp_secret_enc":null,"status":"ACTIVE","retired_at":null,"password_changed_at":"2026-11-02 09:00:00","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-01-05 09:10:00","updated_at":"2026-11-02 09:00:00"},
+      {"admin_id":"mk_admin","password_hash":"$2a$10$rQdODaVvFXgxf/uf0fwveOICRoyJIbCOgNM9YEOSWFwX2IDcqRQNa","admin_name":"윤서아","email":"mk.admin@fashionmall.example","role_code":"MARKETING","otp_secret_enc":null,"status":"ACTIVE","retired_at":null,"password_changed_at":"2026-10-05 09:00:00","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-06-01 09:00:00","updated_at":"2026-10-05 09:00:00"}
+    ],
+    "admin_login": [
+      {"admin_id":"admin01","last_login_at":"2026-12-01 08:50:00","login_fail_count":0,"locked_at":null,"created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"admin_id":"op_admin","last_login_at":"2026-12-01 09:05:00","login_fail_count":0,"locked_at":null,"created_by":"A:admin01","updated_by":"SYSTEM","created_at":"2026-01-05 09:00:00"},
+      {"admin_id":"cs_admin","last_login_at":"2026-12-01 08:58:00","login_fail_count":0,"locked_at":null,"created_by":"A:admin01","updated_by":"SYSTEM","created_at":"2026-03-02 09:00:00"},
+      {"admin_id":"md_admin","last_login_at":"2026-11-30 09:20:00","login_fail_count":0,"locked_at":null,"created_by":"A:admin01","updated_by":"SYSTEM","created_at":"2026-01-05 09:10:00"},
+      {"admin_id":"mk_admin","last_login_at":"2026-11-27 10:10:00","login_fail_count":0,"locked_at":null,"created_by":"A:admin01","updated_by":"SYSTEM","created_at":"2026-06-01 09:00:00"}
+    ],
+    "admin_role_history": [
+      {"admin_id":"admin01","history_no":1,"action_type":"GRANT","prev_role_code":null,"role_code":"SUPER","reason":"최초 최고관리자 계정","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
+      {"admin_id":"op_admin","history_no":1,"action_type":"GRANT","prev_role_code":null,"role_code":"OPERATOR","reason":"신규 입사","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-01-05 09:00:00"},
+      {"admin_id":"cs_admin","history_no":1,"action_type":"GRANT","prev_role_code":null,"role_code":"CS","reason":"신규 입사","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-03-02 09:00:00"},
+      {"admin_id":"md_admin","history_no":1,"action_type":"GRANT","prev_role_code":null,"role_code":"MD","reason":"신규 입사","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-01-05 09:10:00"},
+      {"admin_id":"mk_admin","history_no":1,"action_type":"GRANT","prev_role_code":null,"role_code":"CS","reason":"신규 입사","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-06-01 09:00:00"},
+      {"admin_id":"mk_admin","history_no":2,"action_type":"CHANGE","prev_role_code":"CS","role_code":"MARKETING","reason":"부서 이동(고객상담 → 마케팅)","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-09-01 09:00:00"}
+    ],
+    "admin_access_log": [
+      {"admin_id":"admin01","log_no":1,"access_type":"LOGIN","member_id":null,"order_no":null,"access_detail":null,"ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-12-01 08:50:00"},
+      {"admin_id":"op_admin","log_no":1,"access_type":"LOGIN_FAIL","member_id":null,"order_no":null,"access_detail":"2차 인증번호 불일치","ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:op_admin","updated_by":"A:op_admin","created_at":"2026-12-01 09:04:00"},
+      {"admin_id":"op_admin","log_no":2,"access_type":"LOGIN","member_id":null,"order_no":null,"access_detail":null,"ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:op_admin","updated_by":"A:op_admin","created_at":"2026-12-01 09:05:00"},
+      {"admin_id":"cs_admin","log_no":1,"access_type":"LOGIN","member_id":null,"order_no":null,"access_detail":null,"ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:cs_admin","updated_by":"A:cs_admin","created_at":"2026-12-01 08:58:00"},
+      {"admin_id":"cs_admin","log_no":2,"access_type":"VIEW","member_id":"jiwoo01","order_no":null,"access_detail":"회원 상세 조회","ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:cs_admin","updated_by":"A:cs_admin","created_at":"2026-12-01 09:10:00"},
+      {"admin_id":"cs_admin","log_no":3,"access_type":"UNMASK","member_id":"jiwoo01","order_no":"20261120000001","access_detail":"받는 분 연락처·주소 가림 해제. 사유: 배송지 문의 전화 응대","ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:cs_admin","updated_by":"A:cs_admin","created_at":"2026-12-01 09:12:00"},
+      {"admin_id":"cs_admin","log_no":4,"access_type":"UNMASK","member_id":null,"order_no":"20261128000001","access_detail":"비회원 주문자 연락처 가림 해제. 사유: 배송 일정 회신","ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:cs_admin","updated_by":"A:cs_admin","created_at":"2026-12-01 10:30:00"},
+      {"admin_id":"md_admin","log_no":1,"access_type":"LOGIN","member_id":null,"order_no":null,"access_detail":null,"ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:md_admin","updated_by":"A:md_admin","created_at":"2026-11-30 09:20:00"},
+      {"admin_id":"mk_admin","log_no":1,"access_type":"LOGIN","member_id":null,"order_no":null,"access_detail":null,"ip_address":"203.0.113.10","user_agent":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0","created_by":"A:mk_admin","updated_by":"A:mk_admin","created_at":"2026-11-27 10:10:00"}
+    ]
+  }
+}

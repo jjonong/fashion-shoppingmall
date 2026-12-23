@@ -25,7 +25,7 @@ class FashionMallApplicationTests {
 		assertThat(jdbc.queryForObject("SELECT DATABASE()", String.class)).isEqualTo("fashion_mall_test");
 		Integer tables = jdbc.queryForObject(
 				"SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE()", Integer.class);
-		assertThat(tables).isEqualTo(97);
+		assertThat(tables).isEqualTo(103);
 		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM product", Integer.class)).isEqualTo(66);
 	}
 

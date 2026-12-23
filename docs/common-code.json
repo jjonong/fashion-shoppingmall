@@ -75,6 +75,10 @@
     { "code": "POINT_CHANGE_TYPE", "name": "포인트 변경 유형", "names": { "EARN_ORDER": "구매 적립", "EARN_REVIEW": "리뷰 적립", "EARN_EVENT": "이벤트 적립", "USE": "주문 사용", "USE_CANCEL": "사용 취소", "EARN_CANCEL": "적립 회수", "EXPIRE": "소멸", "ADMIN": "운영자 조정" } },
     { "code": "SIZE_FIT_TYPE", "name": "사이즈 평가 유형" },
     { "code": "WIDTH_FIT_TYPE", "name": "발볼 평가 유형" },
-    { "code": "REVIEW_STATUS", "name": "리뷰 상태" }
+    { "code": "REVIEW_STATUS", "name": "리뷰 상태" },
+    { "code": "ADMIN_STATUS", "name": "운영자 상태" },
+    { "code": "ADMIN_ROLE_ACTION_TYPE", "name": "운영자 권한 처리 유형" },
+    { "code": "ADMIN_ACCESS_TYPE", "name": "운영자 수행 업무 유형" },
+    { "code": "ADMIN_PERMISSION_TYPE", "name": "운영자 권한 유형" }
   ]
 }
