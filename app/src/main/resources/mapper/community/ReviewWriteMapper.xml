@@ -73,7 +73,7 @@
   </update>
 
   <update id="markDeleted">
-    UPDATE product_review SET status = 'DELETED', deleted_at = #{now}, updated_by = #{actor}, updated_at = #{now}
+    UPDATE product_review SET status = 'DELETED', deleted_at = #{now}, hide_reason = NULL, updated_by = #{actor}, updated_at = #{now}
      WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status &lt;&gt; 'DELETED'
   </update>
 

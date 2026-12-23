@@ -142,7 +142,8 @@ public class ReviewWriteService {
 					r.getWidthFitType() == null ? null : WIDTH_FIT.get(r.getWidthFitType()), snapshotText(r), "Y".equals(r.getIsBodyPublic()),
 					urls, r.getHelpfulCount() == null ? 0 : r.getHelpfulCount(), r.getStatus(),
 					"HIDDEN".equals(r.getStatus()) ? "숨김(운영자)" : "게시 중", r.getHideReason(), r.getCreatedAt(),
-					r.getUpdatedAt() != null && r.getCreatedAt() != null && r.getUpdatedAt().isAfter(r.getCreatedAt())));
+					memberId.equals(r.getUpdatedBy()) && r.getUpdatedAt() != null && r.getCreatedAt() != null
+							&& r.getUpdatedAt().isAfter(r.getCreatedAt()))); // 운영자의 숨김·다시 게시는 고침이 아님
 		}
 		return new ReviewWriteView.Mine(myOrderService.summary(memberId), writable, written);
 	}

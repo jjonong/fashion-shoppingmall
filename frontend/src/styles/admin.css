@@ -53,3 +53,13 @@
 .ad-add{margin:0 0 0 auto}
 .ad-reg>.p-acts{margin-top:20px}
 .ad-reg .box>.sub{margin-bottom:12px}
+/* 리뷰 · 쿠폰 */
+.ad-why{margin-top:12px;max-width:640px}
+.ad-why .in{width:100%;margin:8px 0}
+.ad-fail{margin:12px 0 0;padding:0;list-style:none;color:var(--error)}
+.ad-held{margin-top:12px}
+.ad-tg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px;align-items:center}
+.ad-tg select,.ad-reg .ad-tg .btn{margin:0;max-width:100%}
+.ad-tg .in{flex:0 1 200px}
+.ad-by{margin-bottom:8px}
+.ad-reg .tb.kv td .ad-note{margin-left:0}

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminReviewMapper">
+
+  <sql id="where">
+      FROM product_review r
+      JOIN order_item i ON i.order_no = r.order_no AND i.item_no = r.item_no
+      JOIN order_brand ob ON ob.order_no = i.order_no AND ob.brand_id = i.brand_id
+     WHERE r.status <choose><when test="status != null">= #{status}</when><otherwise>&lt;&gt; 'DELETED'</otherwise></choose>
+    <if test="rating != null">AND r.rating = #{rating}</if>
+    <if test="photo">AND r.is_photo_review = 'Y'</if>
+    <if test="q != null">
+       AND (r.product_code = #{q} OR r.order_no = #{q} OR INSTR(i.product_name, #{q}) &gt; 0 OR INSTR(ob.brand_name_en, #{q}) &gt; 0 OR INSTR(r.content, #{q}) &gt; 0)
+    </if>
+  </sql>
+
+  <select id="count" resultType="int">SELECT COUNT(*) <include refid="where"/></select>
+
+  <select id="find" resultType="com.fashionmall.admin.dto.AdminReviewView$Row">
+    SELECT r.order_no, r.item_no, r.member_id, r.product_code, i.product_name, ob.brand_name_en, i.brand_color_name, i.size_label,
+           r.rating, r.content, r.helpful_count, r.status, r.hide_reason, r.hidden_at, r.updated_by, r.created_at,
+           (SELECT p.reply_content FROM product_review_reply p WHERE p.order_no = r.order_no AND p.item_no = r.item_no) AS reply
+    <include refid="where"/>
+     ORDER BY <if test="status == 'HIDDEN'">r.hidden_at DESC,</if> r.created_at DESC, r.order_no DESC, r.item_no
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <update id="hide">
+    UPDATE product_review SET status = 'HIDDEN', hide_reason = #{reason}, hidden_at = #{now}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status = 'ACTIVE'
+  </update>
+
+  <update id="show">
+    UPDATE product_review SET status = 'ACTIVE', hide_reason = NULL, hidden_at = NULL, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status = 'HIDDEN'
+  </update>
+</mapper>

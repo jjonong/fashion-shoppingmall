@@ -132,20 +132,20 @@ export default function AdminSellerForm({ mode }) {
   )
 }
 
-function Section({ title, note, children }) {
+export function Section({ title, note, children }) {
   return <section className="box"><h3>{title}</h3>{note && <p className="sub">{note}</p>}<table className="tb kv"><tbody>{children}</tbody></table></section>
 }
 
-function Row({ l, must, children }) {
+export function Row({ l, must, children }) {
   return <tr><th>{l}{must && <b className="pp-warn"> *</b>}</th><td>{children}</td></tr>
 }
 
-function Text({ l, v, k, set, max, hint, must }) {
+export function Text({ l, v, k, set, max, hint, must }) {
   return <Row l={l} must={must}><input className="in" value={v[k]} maxLength={max} onChange={(e) => set({ ...v, [k]: e.target.value })} aria-label={l} />{hint && <small className="sub">{hint}</small>}</Row>
 }
 
-function Money({ l, v, k, set, hint }) {
-  return <Row l={l + ' (원)'}><input className="in" inputMode="numeric" value={v[k] === '' ? '' : won(v[k])} onChange={(e) => { const n = e.target.value.replace(/\D/g, '').slice(0, 9); set({ ...v, [k]: n === '' ? '' : Number(n) }) }} aria-label={l} />{hint && <small className="sub">{hint}</small>}</Row>
+export function Money({ l, v, k, set, hint, must }) {
+  return <Row l={l + ' (원)'} must={must}><input className="in" inputMode="numeric" value={v[k] === '' ? '' : won(v[k])} onChange={(e) => { const n = e.target.value.replace(/\D/g, '').slice(0, 9); set({ ...v, [k]: n === '' ? '' : Number(n) }) }} aria-label={l} />{hint && <small className="sub">{hint}</small>}</Row>
 }
 
 function Address({ l, v, set, keys: [zip, a1, a2], onError }) {
