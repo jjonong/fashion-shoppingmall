@@ -33,6 +33,7 @@ import com.fashionmall.payment.pg.TossCodes;
  * <li>확정: 대표 관리자가 확인
  * <li>지급: 정산 계좌로 이체하고 계좌를 정산서에 남김 (운영자 페이지가 없어 연습용 버튼)
  * </ol>
+ * 이미 정산한 판매가 환불되면(구매 확정 뒤 판매자 사유 반품) 환불이 끝난 달에 − 줄로 빼고, 정산 금액이 0원보다 적으면 다음 정산에 조정으로 넘김.
  * 수수료 = 할인 전 상품 금액 × 주문 때 수수료율(원 미만 버림), 부가세 10%. 쿠폰은 브랜드가 부담한 금액만 뺌.
  */
 @Service
@@ -86,7 +87,7 @@ public class SettlementService {
 			return false;
 		}
 		List<SettlementRows.Line> lines = collect(sellerId, month);
-		if (lines.isEmpty()) {
+		if (lines.stream().allMatch(l -> "ADJUST".equals(l.settleItemType()))) { // 넘어온 금액만 있으면 다음에 정산할 것이 생길 때까지 둠
 			return false;
 		}
 		SettlementRows.Account account = mapper.findAccount(sellerId);
@@ -119,7 +120,43 @@ public class SettlementService {
 		}
 		mapper.findShippingFees(sellerId, to).forEach(f -> out.add(fee("SHIPPING", f)));
 		mapper.findClaimFees(sellerId, to).forEach(f -> out.add(fee("CLAIM_FEE", f)));
+		for (SettlementRows.Refund r : mapper.findRefunds(sellerId, to)) {
+			SettlementRows.Line l = refund(r);
+			if (l != null) {
+				out.add(l);
+			}
+		}
+		SettlementRows.Carry prev = mapper.findPrevious(sellerId, month.format(YM));
+		if (prev != null && prev.amount() < 0) {
+			out.add(new SettlementRows.Line("ADJUST", prev.brandId(), prev.brandNameEn(), null, null, null, null, null, null, null, 0, 0, 0, 0, 0,
+					prev.amount(), prev.amount(), prev.settleYm().substring(0, 4) + "년 " + Integer.parseInt(prev.settleYm().substring(4)) + "월 정산 부족분 이월"));
+		}
 		return out;
+	}
+
+	/**
+	 * 정산 후 환불: 정산한 판매 줄을 환불 수량만큼 되돌림(− 금액). 몫은 누적 수량 비율의 차이라 나눠 환불해도 합계가 판매 줄과 같음.
+	 *
+	 * @return 정산하기 전에 이미 뺀 취소면 null
+	 */
+	private static SettlementRows.Line refund(SettlementRows.Refund r) {
+		int before = r.orderQty() - r.settledQty(); // 정산 때 이미 뺀 수량
+		int to = r.cancelledQty() - before;
+		int from = Math.max(0, to - r.quantity());
+		if (to <= from) {
+			return null;
+		}
+		long amount = part(r.productAmount(), from, to, r.settledQty());
+		long burden = part(r.burden(), from, to, r.settledQty());
+		long commission = part(r.commission(), from, to, r.settledQty());
+		long vat = part(r.vat(), from, to, r.settledQty());
+		return new SettlementRows.Line("REFUND", r.brandId(), r.brandNameEn(), r.orderNo(), r.itemNo(), null, r.cancelPaymentNo(), r.productName(),
+				to - from, r.commissionRate(), -amount, -burden, -commission, -vat, -r.shippingRefund(), 0,
+				-(amount - burden - commission - vat) - r.shippingRefund(), null);
+	}
+
+	private static long part(long total, int from, int to, int qty) {
+		return OrderCancelRequestService.share(total, to, qty) - OrderCancelRequestService.share(total, from, qty);
 	}
 
 	private static SettlementRows.Line fee(String type, SettlementRows.Fee f) {
@@ -230,7 +267,7 @@ public class SettlementService {
 			throw new PartnerException("확정한 정산만 지급할 수 있습니다.");
 		}
 		if (s.settleAmount() <= 0) {
-			throw new PartnerException("지급할 금액이 없습니다. 운영자 조정이 필요합니다.");
+			throw new PartnerException("지급할 금액이 없습니다. 0원보다 적으면 다음 정산에서 뺍니다.");
 		}
 		SettlementRows.Account a = mapper.findAccount(user.sellerId());
 		if (a == null || a.settleHolderVerifiedAt() == null) {

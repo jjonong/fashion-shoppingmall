@@ -79,7 +79,7 @@ export default function MyOrders() {
           {Array.from({ length: v.totalPages }, (_, k) => k + 1).map((p) => <Link key={p} to={url({ page: p, period: v.period, status: v.status })} className={p === v.page ? 'on' : undefined}>{p}</Link>)}
         </nav>
       )}
-      <p className="sub">배송 완료 7일 뒤 자동으로 구매 확정됩니다(진행 중인 반품·교환이 있으면 제외). 적립 예정 포인트는 구매 확정 때 지급됩니다.</p>
+      <p className="sub">배송 완료 7일 뒤 자동으로 구매 확정됩니다(진행 중인 반품·교환이 있으면 제외). 적립 예정 포인트는 구매 확정 때 지급됩니다. 확정한 뒤에도 불량·파손·오배송은 배송 완료 후 90일까지 반품·교환을 신청할 수 있습니다.</p>
     </MyLayout>
   )
 }

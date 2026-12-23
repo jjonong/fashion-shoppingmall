@@ -162,7 +162,13 @@ public class MyOrderService {
 				r.getBrandColorName() + " / " + r.getSizeLabel(), r.getQuantity(), (r.getListPrice() + r.getExtraPrice()) * r.getQuantity(),
 				unit * r.getQuantity(), photos.product(r.getProductCode(), 0, 180, 240), status, statusText, String.join(" · ", notes),
 				paid && "DELIVERED".equals(status) && !openClaim, paid && "CONFIRMED".equals(status) && r.getReviewStatus() == null && reviewOpen(r),
-				hasReview, paid && "DELIVERED".equals(status) && !openClaim, canCancel);
+				hasReview, paid && !openClaim && ("DELIVERED".equals(status) || "CONFIRMED".equals(status) && sellerClaimOpen(r)), canCancel);
+	}
+
+	/** 구매 확정한 상품의 판매자 사유(불량·파손·오배송·지연) 반품·교환: 배송 완료 후 90일까지, 하나뿐인 상품을 이미 교환했으면 제외 */
+	private boolean sellerClaimOpen(MyItemRow r) {
+		int left = r.getQuantity() - r.getCancelledQty() - ("COMPLETED".equals(r.getClaimStatus()) && "EXCHANGE".equals(r.getClaimType()) ? 1 : 0);
+		return r.getDeliveredAt() != null && left > 0 && !now().isAfter(r.getDeliveredAt().plusDays(ClaimService.SELLER_DAYS));
 	}
 
 	/** 리뷰 작성 기한: 배송 완료(출고 기록이 없으면 구매 확정) 후 90일까지 */

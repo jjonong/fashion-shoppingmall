@@ -32,6 +32,22 @@ public final class SettlementRows {
 	public record Fee(String orderNo, String brandId, String brandNameEn, Integer claimNo, long amount) {
 	}
 
+	/**
+	 * 이미 정산한 판매 뒤에 끝난 환불 한 줄
+	 *
+	 * @param orderQty       주문 수량, {@code settledQty} 정산한 수량 (차이 = 정산 전에 취소·반품해 이미 뺀 수량)
+	 * @param cancelledQty   이 환불까지 취소·반품한 수량 합계
+	 * @param shippingRefund 배송비도 이미 정산했을 때 돌려준 배송비
+	 */
+	public record Refund(String orderNo, int itemNo, String brandId, String brandNameEn, String productName, int cancelPaymentNo, int quantity,
+			int orderQty, int settledQty, int cancelledQty, BigDecimal commissionRate, long productAmount, long burden, long commission, long vat,
+			long shippingRefund) {
+	}
+
+	/** 앞 정산서 (정산 금액이 0원 미만이면 다음 달로 넘김) */
+	public record Carry(String settleYm, String brandId, String brandNameEn, long amount) {
+	}
+
 	public record Commission(LocalDate appliedFrom, BigDecimal commissionRate, String reason) {
 	}
 

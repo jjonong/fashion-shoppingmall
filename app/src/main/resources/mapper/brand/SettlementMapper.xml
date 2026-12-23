@@ -99,6 +99,37 @@
      ORDER BY x.closed_at, x.order_no, x.claim_no
   </select>
 
+  <!-- 정산 상세의 판매 줄(sale)과 비교. 배송비는 배송비 줄을 이미 정산했을 때만 (아니면 배송비 집계가 돌려준 금액을 뺌) -->
+  <select id="findRefunds" resultType="com.fashionmall.brand.dto.SettlementRows$Refund">
+    SELECT ci.order_no, ci.item_no, sale.brand_id, ob.brand_name_en, i.product_name, ci.payment_no AS cancel_payment_no, ci.quantity,
+           i.quantity AS order_qty, sale.quantity AS settled_qty,
+           (SELECT SUM(c2.quantity) FROM payment_cancel_item c2
+              JOIN payment p2 ON p2.order_no = c2.order_no AND p2.payment_no = c2.payment_no AND p2.status = 'COMPLETED'
+             WHERE c2.order_no = ci.order_no AND c2.item_no = ci.item_no AND c2.payment_no &lt;= ci.payment_no) AS cancelled_qty,
+           sale.commission_rate, sale.product_amount, sale.brand_burden_amount AS burden, sale.commission_amount AS commission,
+           sale.commission_vat_amount AS vat,
+           CASE WHEN EXISTS (SELECT 1 FROM settlement_item sh WHERE sh.order_no = ci.order_no AND sh.brand_id = sale.brand_id
+                                AND sh.settle_item_type = 'SHIPPING') THEN ci.shipping_refund_amount ELSE 0 END AS shipping_refund
+      FROM settlement_item sale
+      JOIN payment_cancel_item ci ON ci.order_no = sale.order_no AND ci.item_no = sale.item_no
+      JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED' AND p.completed_at &lt; #{to}
+      JOIN order_item i ON i.order_no = sale.order_no AND i.item_no = sale.item_no
+      JOIN order_brand ob ON ob.order_no = sale.order_no AND ob.brand_id = sale.brand_id
+     WHERE sale.seller_id = #{sellerId} AND sale.settle_item_type = 'SALE'
+       AND NOT EXISTS (SELECT 1 FROM settlement_item r WHERE r.order_no = ci.order_no AND r.item_no = ci.item_no
+                          AND r.cancel_payment_no = ci.payment_no AND r.settle_item_type = 'REFUND')
+     ORDER BY p.completed_at, ci.order_no, ci.payment_no, ci.item_no
+  </select>
+
+  <select id="findPrevious" resultType="com.fashionmall.brand.dto.SettlementRows$Carry">
+    SELECT t.settle_ym, b.brand_id, b.brand_name_en, t.settle_amount AS amount
+      FROM settlement t
+      JOIN brand b ON b.brand_id = (SELECT MIN(x.brand_id) FROM brand x WHERE x.seller_id = t.seller_id AND x.brand_type &lt;&gt; 'OWN')
+     WHERE t.seller_id = #{sellerId} AND t.settle_ym &lt; #{ym}
+     ORDER BY t.settle_ym DESC
+     LIMIT 1
+  </select>
+
   <insert id="insertSheet">
     INSERT INTO settlement (seller_id, settle_ym, product_amount, brand_burden_amount, commission_amount, commission_vat_amount, shipping_fee,
                             adjust_amount, settle_amount, status, hold_reason, pay_due_date, created_by, updated_by)
@@ -107,12 +138,12 @@
   </insert>
 
   <insert id="insertLine">
-    INSERT INTO settlement_item (seller_id, settle_ym, settle_item_no, settle_item_type, brand_id, order_no, item_no, claim_no, quantity,
+    INSERT INTO settlement_item (seller_id, settle_ym, settle_item_no, settle_item_type, brand_id, order_no, item_no, claim_no, cancel_payment_no, quantity,
                                  commission_rate, product_amount, brand_burden_amount, commission_amount, commission_vat_amount, shipping_fee,
-                                 adjust_amount, settle_amount, created_by, updated_by)
-    VALUES (#{sellerId}, #{ym}, #{no}, #{l.settleItemType}, #{l.brandId}, #{l.orderNo}, #{l.itemNo}, #{l.claimNo}, #{l.quantity},
+                                 adjust_amount, settle_amount, reason, created_by, updated_by)
+    VALUES (#{sellerId}, #{ym}, #{no}, #{l.settleItemType}, #{l.brandId}, #{l.orderNo}, #{l.itemNo}, #{l.claimNo}, #{l.cancelPaymentNo}, #{l.quantity},
             #{l.commissionRate}, #{l.productAmount}, #{l.brandBurdenAmount}, #{l.commissionAmount}, #{l.commissionVatAmount}, #{l.shippingFee},
-            #{l.adjustAmount}, #{l.settleAmount}, #{actor}, #{actor})
+            #{l.adjustAmount}, #{l.settleAmount}, #{l.reason}, #{actor}, #{actor})
   </insert>
 
   <sql id="sheetCols">

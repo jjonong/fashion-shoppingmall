@@ -164,7 +164,7 @@
   <select id="findPartnerLines" resultType="com.fashionmall.delivery.dto.ClaimRows$PartnerLineRow">
     SELECT ci.order_no, ci.claim_no, ci.item_no, i.product_code, i.product_name, i.brand_color_name, i.size_label, ci.quantity,
            ci.accepted_quantity, ci.restock_qty, i.sale_price + i.extra_price AS unit_price, xc.brand_color_name AS exchange_color_name,
-           xs.size_label AS exchange_size_label, st.stock_qty AS exchange_stock_qty
+           xs.size_label AS exchange_size_label, st.stock_qty AS exchange_stock_qty, i.status AS item_status
       FROM delivery_claim_item ci
       JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
       JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no

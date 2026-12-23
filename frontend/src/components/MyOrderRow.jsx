@@ -35,7 +35,7 @@ export default function MyOrderRow({ orderNo, i, onConfirm, busy, pick, readOnly
 
 /** 구매 확정 묻고 보내기 → 적립 안내 문장 (실패면 서버 문장을 던짐) */
 export async function confirmPurchase(api, orderNo, i) {
-  if (!window.confirm(`${i.productName}을(를) 구매 확정할까요?\n확정하면 반품·교환을 신청할 수 없습니다.`)) return null
+  if (!window.confirm(`${i.productName}을(를) 구매 확정할까요?\n확정하면 단순 변심 반품·교환은 신청할 수 없습니다(불량·파손·오배송은 배송 완료 후 90일까지).`)) return null
   const r = await api(`/my/orders/${orderNo}/items/${i.itemNo}/confirm`, { method: 'POST', body: {} })
   return r.earnPoint > 0 ? `구매 확정했습니다. ${won(r.earnPoint)}P를 적립했습니다.` : '구매 확정했습니다.'
 }

@@ -35,6 +35,7 @@ import com.fashionmall.payment.service.PaymentService;
  * <li>상품 몫 = (판매가 + 추가 금액) × 수량 − 쿠폰 할인 몫 − 포인트 몫(포인트로 환원). 몫은 주문 취소와 같이 누적 수량 비율의 차이
  * <li>고객 귀책: − 반품 배송비 − 무료 배송이 깨지면 처음 배송비 − 쿠폰 최소 주문 금액이 깨지면 남은 할인(쿠폰은 돌려줌)
  * <li>판매자 귀책: 빼는 금액 없음, 브랜드 상품을 모두 반품하면 처음 낸 배송비도 돌려줌
+ * <li>구매 확정한 상품(판매자 사유만 신청 가능): 확정 때 적립한 포인트를 반품 수량만큼 회수
  * <li>빼는 금액이 상품 몫보다 크면 0원까지만 (고객에게 더 청구하지 않음)
  * </ul>
  */
@@ -67,6 +68,15 @@ public class ReturnRefundService {
 		long base() {
 			return amount - discount - point;
 		}
+
+		/** 반품하고 남는 수량의 적립 포인트 */
+		int earnAfter() {
+			return (int) ((long) earn() * remainAfter / (remainAfter + qty));
+		}
+
+		int earn() {
+			return item.getEarnPoint() == null ? 0 : item.getEarnPoint();
+		}
 	}
 
 	/** 적용 상품을 모두 돌려보냈거나(deduct 0) 최소 주문 금액이 깨져 할인을 회수한 쿠폰 */
@@ -90,6 +100,11 @@ public class ReturnRefundService {
 
 		public long pointRefund() {
 			return lines.stream().mapToLong(Line::point).sum();
+		}
+
+		/** 반품 수량만큼의 적립 포인트 (구매 확정 전이면 적립 예정, 확정했으면 회수할 포인트) */
+		public int earnCancel() {
+			return lines.stream().mapToInt(l -> l.earn() - l.earnAfter()).sum();
 		}
 
 		public long refund() {
@@ -226,11 +241,10 @@ public class ReturnRefundService {
 				if (orderMapper.markItemReturned(orderNo, no, actor) == 0) {
 					throw new OrderException("주문 상세 상태가 바뀌어 반품할 수 없습니다. 새로 고침해 주세요.");
 				}
-				orderMapper.insertItemHistory(orderNo, no, "DELIVERED", "RETURNED", "BRAND", "반품 검수 완료", actor);
+				orderMapper.insertItemHistory(orderNo, no, l.item.getStatus(), "RETURNED", "BRAND", "반품 검수 완료", actor);
 			}
-			int earn = l.item.getEarnPoint() == null ? 0 : l.item.getEarnPoint();
-			if (earn > 0) {
-				cancelMapper.updateEarnPoint(orderNo, no, (int) ((long) earn * l.remainAfter / (l.remainAfter + l.qty)), actor);
+			if (l.earn() > 0) {
+				cancelMapper.updateEarnPoint(orderNo, no, l.earnAfter(), actor);
 			}
 		}
 		for (CouponHit h : c.coupons) {
@@ -241,6 +255,13 @@ public class ReturnRefundService {
 		}
 		if (o.getMemberId() != null && c.pointRefund() > 0) {
 			pointService.restore(o.getMemberId(), (int) c.pointRefund(), orderNo, "반품 포인트 환원", actor, now);
+		}
+		if (o.getMemberId() != null) {
+			for (Line l : c.lines) {
+				if ("CONFIRMED".equals(l.item.getStatus())) {
+					pointService.cancelEarn(o.getMemberId(), l.earn() - l.earnAfter(), orderNo, l.item.getItemNo(), actor, now);
+				}
+			}
 		}
 		return cancelNo;
 	}

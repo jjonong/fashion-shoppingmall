@@ -269,9 +269,10 @@ function Inspect({ c, base, post }) {
       <div className="pc-q">
         귀책
         <div className="chips">
-          <button type="button" className={'chip' + (fault === 'CUSTOMER' ? ' on' : '')} aria-pressed={fault === 'CUSTOMER'} disabled={!isReturn && c.faultType === 'SELLER'} onClick={() => setFault('CUSTOMER')}>고객</button>
+          <button type="button" className={'chip' + (fault === 'CUSTOMER' ? ' on' : '')} aria-pressed={fault === 'CUSTOMER'} disabled={c.faultType === 'SELLER' && (!isReturn || c.lines.some((l) => l.confirmed))} onClick={() => setFault('CUSTOMER')}>고객</button>
           <button type="button" className={'chip' + (fault === 'SELLER' ? ' on' : '')} aria-pressed={fault === 'SELLER'} onClick={() => setFault('SELLER')}>판매자 (배송비 받지 않음)</button>
         </div>
+        {c.lines.some((l) => l.confirmed) && <small className="sub">구매 확정한 상품이라 판매자 사유만 받습니다. 상품에 문제가 없으면 거부해 주세요.</small>}
       </div>
       {needReason && (
         <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} aria-label="검수 사유"

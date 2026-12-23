@@ -23,6 +23,12 @@ public interface MemberPointMapper {
 	 */
 	int addBalance(@Param("memberId") String memberId, @Param("delta") int delta, @Param("actor") String actor);
 
+	/** 회원 포인트 행을 잠그고 잔액 (없으면 null) */
+	Integer lockBalance(String memberId);
+
+	/** 이 주문 상세로 구매 적립한 포인트 − 이미 회수한 포인트 */
+	int sumOrderEarned(@Param("memberId") String memberId, @Param("orderNo") String orderNo, @Param("itemNo") int itemNo);
+
 	int nextHistoryNo(String memberId);
 
 	void insertHistory(MemberPointHistory history);

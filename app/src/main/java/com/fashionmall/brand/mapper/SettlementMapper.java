@@ -30,6 +30,12 @@ public interface SettlementMapper {
 	/** 끝난 반품·교환 신청에서 고객이 낸 배송비 (환불에서 뺐거나 따로 결제, 돌려준 금액은 뺌) */
 	List<SettlementRows.Fee> findClaimFees(@Param("sellerId") String sellerId, @Param("to") LocalDateTime to);
 
+	/** 이미 정산한 판매에서 {@code to} 전에 끝난 환불 중 아직 정산에서 빼지 않은 것 (정산 전에 뺀 수량인지는 서비스가 판단) */
+	List<SettlementRows.Refund> findRefunds(@Param("sellerId") String sellerId, @Param("to") LocalDateTime to);
+
+	/** {@code ym}보다 앞선 가장 최근 정산서 */
+	SettlementRows.Carry findPrevious(@Param("sellerId") String sellerId, @Param("ym") String ym);
+
 	void insertSheet(@Param("s") SettlementRows.Sheet sheet, @Param("actor") String actor);
 
 	void insertLine(@Param("sellerId") String sellerId, @Param("ym") String ym, @Param("no") int no, @Param("l") SettlementRows.Line line,

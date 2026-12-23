@@ -132,7 +132,9 @@ export default function ClaimNew() {
           <div className="row-pr">{i.listAmount > i.amount && <s>{won(i.listAmount)}</s>}<b>{won(i.amount)}원</b></div>
         </div>
         <div className="bgrp-f">
-          {v.customerReasonOpen
+          {v.confirmed
+            ? `구매 확정한 상품은 불량·파손·오배송·배송 지연만 신청할 수 있습니다(${v.sellerDeadline}까지)`
+            : v.customerReasonOpen
             ? `단순 변심·사이즈·색상은 ${v.customerDeadline}까지, 상품 불량·파손·오배송은 ${v.sellerDeadline}까지 신청할 수 있습니다`
             : `단순 변심 신청 기한(${v.customerDeadline})이 지나 상품 불량·파손·오배송·배송 지연만 신청할 수 있습니다(${v.sellerDeadline}까지)`}
         </div>
@@ -176,7 +178,7 @@ export default function ClaimNew() {
             <textarea className="ta" rows="3" maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)}
               placeholder={reasonType === 'ETC' ? '사유를 적어 주세요 (필수)' : '자세한 사유 (선택, 500자까지)'} />
             {seller
-              ? <p className="fee">판매자 사유: 반품·교환 배송비를 받지 않습니다(브랜드가 검수 후 귀책을 바꿀 수 있음).</p>
+              ? <p className="fee">판매자 사유: 반품·교환 배송비를 받지 않습니다({v.confirmed ? '검수에서 상품에 문제가 없으면 거부될 수 있음' : '브랜드가 검수 후 귀책을 바꿀 수 있음'}).</p>
               : <p className="fee">고객 사유: 반품 배송비 <b>{won(v.returnFee)}원</b>(편도)을 환불 금액에서 차감합니다. 교환이면 왕복 <b>{won(v.exchangeFee)}원</b>을 신청할 때 결제합니다.</p>}
           </section>
 
@@ -267,7 +269,8 @@ export default function ClaimNew() {
               </dl>
               <div className="sum-tot"><span>환불 예정</span><b>{won(refund.cash)}원</b></div>
               {est.pointAmount > 0 && <p className="sub">사용한 포인트 {won(est.pointAmount)}P는 포인트로 돌려드립니다.</p>}
-              <p className="sub">브랜드 검수 후 승인 수량만큼 환불합니다. 귀책이 바뀌면 배송비가 달라질 수 있습니다.</p>
+              {est.earnCancel > 0 && <p className="sub">구매 확정 때 적립한 포인트 {won(est.earnCancel)}P는 반품이 끝나면 회수합니다(이미 썼으면 남은 포인트까지만).</p>}
+              <p className="sub">브랜드 검수 후 승인 수량만큼 환불합니다.{!v.confirmed && ' 귀책이 바뀌면 배송비가 달라질 수 있습니다.'}</p>
             </>
           ) : (
             <>
