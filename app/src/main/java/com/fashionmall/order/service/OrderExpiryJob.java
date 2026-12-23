@@ -4,7 +4,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.scheduling.annotation.Scheduled;
 
 import com.fashionmall.delivery.domain.DeliveryClaim;
@@ -16,7 +15,6 @@ import com.fashionmall.delivery.service.ClaimService;
  * 테스트에서는 끔(fashionmall.order.expiry-job.enabled=false).
  */
 @Configuration
-@EnableScheduling
 @ConditionalOnProperty(name = "fashionmall.order.expiry-job.enabled", havingValue = "true")
 public class OrderExpiryJob {
 

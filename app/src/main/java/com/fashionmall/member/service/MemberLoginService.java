@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.common.security.DecoyPassword;
 import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.domain.MemberLogin;
 import com.fashionmall.member.domain.MemberLoginHistory;
@@ -62,14 +63,16 @@ public class MemberLoginService {
 	private final MemberLoginMapper loginMapper;
 	private final MemberInfoMapper infoMapper;
 	private final PasswordEncoder passwordEncoder;
+	private final DecoyPassword decoy;
 	private final Clock clock;
 
 	public MemberLoginService(MemberMapper memberMapper, MemberLoginMapper loginMapper, MemberInfoMapper infoMapper,
-			PasswordEncoder passwordEncoder, Clock clock) {
+			PasswordEncoder passwordEncoder, DecoyPassword decoy, Clock clock) {
 		this.memberMapper = memberMapper;
 		this.loginMapper = loginMapper;
 		this.infoMapper = infoMapper;
 		this.passwordEncoder = passwordEncoder;
+		this.decoy = decoy;
 		this.clock = clock;
 	}
 
@@ -78,6 +81,7 @@ public class MemberLoginService {
 		String memberId = req.memberId() == null ? "" : req.memberId().strip().toLowerCase();
 		MemberAccount account = memberMapper.findById(memberId);
 		if (account == null || "WITHDRAWN".equals(account.getStatus())) {
+			decoy.compare(req.password());
 			return result(LoginResultType.NOT_FOUND, null, null, 0);
 		}
 		MemberLogin login = loginMapper.findForUpdate(memberId);

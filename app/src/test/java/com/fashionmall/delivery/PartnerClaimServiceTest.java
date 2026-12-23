@@ -483,4 +483,15 @@ class PartnerClaimServiceTest {
 		assertThat(settled("REFUND").get(1)).containsEntry("shipping_fee", -3000L).containsEntry("settle_amount", -297_306L - 3000);
 		assertThat(jdbc.queryForObject("SELECT SUM(settle_amount) FROM settlement_item WHERE order_no = ?", Long.class, ORDER)).isZero();
 	}
+
+	@Test
+	void 처리할_때마다_접속_기록이_남고_주문_번호로_찾을_수_있다() {
+		int no = request("RETURN", "SIZE", 1, null);
+		partner.approve(noon, ORDER, no);
+		assertThatThrownBy(() -> partner.approve(noon, ORDER, no)).hasMessageContaining("이미 처리된");
+		partner.collected(noon, ORDER, no);
+		partner.reject(noon, ORDER, no, "입은 흔적이 있습니다.");
+		assertThat(jdbc.queryForList("SELECT access_detail FROM brand_user_access_log WHERE order_no = ? AND access_type = 'UPDATE' ORDER BY log_no", String.class, ORDER))
+				.containsExactly("반품 신청 " + no + "번 승인", "반품 신청 " + no + "번 입고 확인", "반품 신청 " + no + "번 거부");
+	}
 }

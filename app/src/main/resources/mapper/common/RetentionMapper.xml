@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.common.privacy.RetentionMapper">
+
+	<delete id="deleteLoginHistory">
+		DELETE FROM member_login_history WHERE created_at &lt; #{before} LIMIT #{limit}
+	</delete>
+
+	<delete id="deleteBrandAccessLog">
+		DELETE FROM brand_user_access_log WHERE created_at &lt; #{before} LIMIT #{limit}
+	</delete>
+
+	<!-- 만료 또는 폐기(로그아웃·비밀번호 변경) 중 먼저 끝난 때부터 -->
+	<delete id="deleteSessions">
+		DELETE FROM member_session WHERE expires_at &lt; #{before} OR revoked_at &lt; #{before} LIMIT #{limit}
+	</delete>
+
+	<delete id="deleteTokens">
+		DELETE FROM member_token WHERE expires_at &lt; #{before} LIMIT #{limit}
+	</delete>
+
+	<update id="clearWithdrawnCi">
+		UPDATE member_withdrawal SET ci_hash = NULL, updated_by = 'SYSTEM'
+		 WHERE ci_hash IS NOT NULL AND created_at &lt; #{before} LIMIT #{limit}
+	</update>
+
+	<update id="clearWithdrawText">
+		UPDATE member_withdrawal SET withdraw_free_text = NULL, updated_by = 'SYSTEM'
+		 WHERE withdraw_free_text IS NOT NULL AND created_at &lt; #{before} LIMIT #{limit}
+	</update>
+
+</mapper>

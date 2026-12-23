@@ -145,6 +145,8 @@ class SettlementServiceTest {
 		assertThatThrownBy(() -> service.demoPay(mono, "202611")).hasMessageContaining("확정한 정산만");
 		assertThat(service.confirm(mono, "202611").message()).contains("2026-12-10");
 		assertThatThrownBy(() -> service.confirm(mono, "202611")).hasMessageContaining("이미 확정");
+		assertThat(jdbc.queryForList("SELECT access_detail FROM brand_user_access_log WHERE brand_user_id = 'ms_admin' AND access_type = 'UPDATE'", String.class))
+				.contains("정산 확정 202611");
 		assertThat(service.demoPay(mono, "202611").message()).contains("118,807원");
 		assertThat(jdbc.queryForMap("SELECT status, bank_code, settle_account_holder FROM settlement WHERE seller_id = 'mono-works' AND settle_ym = '202611'"))
 				.containsEntry("status", "PAID").containsEntry("bank_code", "004").containsEntry("settle_account_holder", "모노웍스 주식회사");
