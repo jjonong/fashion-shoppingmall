@@ -82,6 +82,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/my/reviews/*/*", "review-upload", true),
 			new Route("POST", "/api/partner/images", "partner-upload", Who.PARTNER),
 			new Route("POST", "/api/admin/members/*/unmask", "admin-unmask", Who.ADMIN),
+			new Route("POST", "/api/admin/orders/*/unmask", "admin-unmask", Who.ADMIN),
+			new Route("POST", "/api/admin/claims/*/*/pickup", "admin-unmask", Who.ADMIN),
 			// 로그인한 세션에서 지금 비밀번호를 대입해 보는 것
 			new Route("POST", "/api/my/info/password", "password", true),
 			new Route("POST", "/api/my/info/withdraw", "password", true));

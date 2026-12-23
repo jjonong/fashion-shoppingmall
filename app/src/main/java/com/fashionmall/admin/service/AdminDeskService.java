@@ -27,9 +27,11 @@ public class AdminDeskService {
 	private final AdminMapper mapper;
 	private final PartnerProductService products;
 	private final DemoPhotos photos;
+	private final AdminOrderService orders;
 	private final Clock clock;
 
-	public AdminDeskService(AdminMapper mapper, PartnerProductService products, DemoPhotos photos, Clock clock) {
+	public AdminDeskService(AdminMapper mapper, PartnerProductService products, DemoPhotos photos, AdminOrderService orders, Clock clock) {
+		this.orders = orders;
 		this.mapper = mapper;
 		this.products = products;
 		this.photos = photos;
@@ -46,6 +48,7 @@ public class AdminDeskService {
 		}
 		if (me.can("ORDER_MANAGE")) {
 			todos.add(new AdminView.Todo("OLD_CANCEL", "하루 넘은 취소 신청", mapper.countOldCancelRequests(now.minusDays(1))));
+			todos.add(new AdminView.Todo("CLOSED_CLAIM", "퇴점 브랜드 반품·교환", orders.closedBrandClaims(me)));
 			todos.add(new AdminView.Todo("PAID_TODAY", "오늘 결제된 주문", mapper.countPaidOrders(now.toLocalDate().atStartOfDay())));
 		}
 		if (me.can("SETTLEMENT_MANAGE")) {

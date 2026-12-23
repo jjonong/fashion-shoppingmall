@@ -4,8 +4,8 @@ import { api, won } from '../../api.js'
 import { at, useAdmin } from './AdminApp.jsx'
 import { LOG_TYPE } from './AdminLogs.jsx'
 
-const TO = { INSPECT: '/admin/products', LOCKED: '/admin/accounts', SETTLE_CONFIRMED: '/admin/settlements?status=CONFIRMED', SETTLE_HELD: '/admin/settlements?status=HELD', MEMBERS: '/admin/members?status=ACTIVE', SUSPENDED: '/admin/members?status=SUSPENDED' }
-const HOT = ['INSPECT', 'OLD_CANCEL', 'SETTLE_CONFIRMED', 'SETTLE_HELD', 'LOCKED']
+const TO = { INSPECT: '/admin/products', OLD_CANCEL: '/admin/cancels', CLOSED_CLAIM: '/admin/claims?closed=true', LOCKED: '/admin/accounts', SETTLE_CONFIRMED: '/admin/settlements?status=CONFIRMED', SETTLE_HELD: '/admin/settlements?status=HELD', MEMBERS: '/admin/members?status=ACTIVE', SUSPENDED: '/admin/members?status=SUSPENDED' }
+const HOT = ['INSPECT', 'OLD_CANCEL', 'CLOSED_CLAIM', 'SETTLE_CONFIRMED', 'SETTLE_HELD', 'LOCKED']
 const ACTION = { REQUEST: '검수 요청', APPROVE: '승인', REJECT: '반려' }
 
 /** 대시보드: 내 권한으로 할 일만 */

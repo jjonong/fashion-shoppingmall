@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
+import { ShipmentBox } from './ClaimDesk.jsx'
 import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
 
 const CHIPS = [['', '전체'], ['NEW', '신규 주문'], ['READY', '출고 준비'], ['INVOICED', '송장 입력'], ['SHIPPING', '배송중'], ['DELIVERED', '배송 완료']]
@@ -11,6 +12,7 @@ const CHIPS = [['', '전체'], ['NEW', '신규 주문'], ['READY', '출고 준�
  */
 export default function PartnerOrders() {
   const q = useBrandQuery()
+  const { demo } = usePartner()
   const [params, setParams] = useSearchParams()
   const status = params.get('status') || ''
   const page = Number(params.get('page')) || 1
@@ -67,7 +69,7 @@ export default function PartnerOrders() {
               <thead><tr><th>주문 번호</th><th>상품</th><th>받는 분</th><th>출고 · 송장</th></tr></thead>
               <tbody>
                 {data.rows.length === 0 && <tr><td colSpan={4}>조건에 맞는 주문이 없습니다.</td></tr>}
-                {data.rows.map((r) => <OrderRow key={r.orderNo + r.brandId} r={r} carriers={data.carriers} act={act} />)}
+                {data.rows.map((r) => <OrderRow key={r.orderNo + r.brandId} r={r} carriers={data.carriers} act={act} demo={demo} />)}
               </tbody>
             </table>
           </div>
@@ -84,7 +86,7 @@ export default function PartnerOrders() {
   )
 }
 
-function OrderRow({ r, carriers, act }) {
+function OrderRow({ r, carriers, act, demo }) {
   const [receiver, setReceiver] = useState(null)
   const [error, setError] = useState(null)
   const openReceiver = async () => {
@@ -134,50 +136,9 @@ function OrderRow({ r, carriers, act }) {
           </div>
         )}
         {r.prepareBlock && <p className="p-warn">{r.prepareBlock} <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}
-        {r.shipments.map((s) => <ShipmentBox key={s.shipmentNo} orderNo={r.orderNo} s={s} carriers={carriers} act={act} />)}
+        {r.shipments.map((s) => <ShipmentBox key={s.shipmentNo} orderNo={r.orderNo} s={s} carriers={carriers} act={act} demo={demo} base={`/partner/shipments/${r.orderNo}/${s.shipmentNo}`} />)}
         {!r.canPrepare && !r.prepareBlock && r.shipments.length === 0 && <small className="sub">출고 없음</small>}
       </td>
     </tr>
-  )
-}
-
-export function ShipmentBox({ orderNo, s, carriers, act }) {
-  const [carrier, setCarrier] = useState(s.carrierCode || carriers[0]?.code || '')
-  const [invoice, setInvoice] = useState(s.invoiceNo || '')
-  const [editing, setEditing] = useState(false)
-  const { demo } = usePartner()
-  const base = `/partner/shipments/${orderNo}/${s.shipmentNo}`
-  const canInvoice = s.status === 'READY' || (s.status === 'INVOICED' && editing)
-  return (
-    <div className="p-ship">
-      <div>
-        출고 {s.shipmentNo}{s.claimNo != null && ' · 교환 재배송'} <span className={'st st-' + s.status}>{s.statusName}</span>
-        {s.invoiceNo && <small> {s.carrierName} {s.invoiceNo}</small>}
-        {s.items && <small className="sub"> · {s.items.map((i) => `${i.productName}(${i.option}) ${i.quantity}`).join(', ')}</small>}
-      </div>
-      {s.cancelPending && <p className="p-warn">처리 전 취소 신청이 있어 송장을 넣을 수 없습니다. <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}
-      {canInvoice && !s.cancelPending && (
-        <form className="p-inv" onSubmit={(e) => { e.preventDefault(); act(() => api(base + '/invoice', { method: 'POST', body: { carrierCode: carrier, invoiceNo: invoice } }), `${orderNo} 출고 ${s.shipmentNo} 송장을 입력했습니다.`).then(() => setEditing(false)) }}>
-          <select value={carrier} onChange={(e) => setCarrier(e.target.value)} aria-label="택배사">{carriers.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select>
-          <input className="in sm" value={invoice} onChange={(e) => setInvoice(e.target.value.replace(/[^0-9-]/g, '').slice(0, 24))} placeholder="송장 번호" inputMode="numeric" />
-          <button type="submit" className="btn sm blk" disabled={!invoice}>입력</button>
-          {editing && <button type="button" className="btn sm" onClick={() => setEditing(false)}>취소</button>}
-        </form>
-      )}
-      {s.status === 'INVOICED' && !editing && (
-        <div className="p-acts">
-          <button type="button" className="btn sm" onClick={() => setEditing(true)}>송장 고치기</button>
-          {demo && <><button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-pickup', { method: 'POST' }), `${orderNo} 출고 ${s.shipmentNo}: 집하 처리했습니다(연습용).`)}>집하 처리</button>
-          <small className="sub">연습용: 택배사 집하 웹훅 대신</small></>}
-        </div>
-      )}
-      {s.status === 'SHIPPING' && demo && (
-        <div className="p-acts">
-          <button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-deliver', { method: 'POST' }), `${orderNo} 출고 ${s.shipmentNo}: 배송 완료 처리했습니다(연습용).`)}>배송 완료</button>
-          <small className="sub">연습용: 택배사 배송 완료 웹훅 대신{s.shippedAt && ` · ${dt(s.shippedAt)} 집하`}</small>
-        </div>
-      )}
-      {s.status === 'DELIVERED' && <small className="sub">{s.deliveredAt && dt(s.deliveredAt) + ' '}배송 완료 · 7일 뒤 자동 구매 확정</small>}
-    </div>
   )
 }

@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -52,8 +53,11 @@ public class AdminAuthApiController {
 	private final AdminLoginService loginService;
 	private final AdminSession adminSession;
 	private final Clock clock;
+	private final boolean demo;
 
-	public AdminAuthApiController(AdminLoginService loginService, AdminSession adminSession, Clock clock) {
+	public AdminAuthApiController(AdminLoginService loginService, AdminSession adminSession, Clock clock,
+			@Value("${fashionmall.demo.enabled:false}") boolean demo) {
+		this.demo = demo;
 		this.loginService = loginService;
 		this.adminSession = adminSession;
 		this.clock = clock;
@@ -66,6 +70,7 @@ public class AdminAuthApiController {
 		Map<String, Object> m = new HashMap<>();
 		m.put("user", c == null ? null : c.user());
 		m.put("passwordOld", c != null && c.passwordOld());
+		m.put("demo", demo);
 		m.put("idleMinutes", adminSession.idleMinutes());
 		return m;
 	}

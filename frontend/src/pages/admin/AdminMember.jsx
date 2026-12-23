@@ -102,7 +102,7 @@ export default function AdminMember() {
           <tr><th>마지막 로그인</th><td>{at(m.lastLoginAt)}</td></tr>
         </tbody></table>
       </section>
-      <List title="최근 주문" note="10건" head={['주문일시', '주문 번호', '상품', '결제 금액', '상태']} rows={data.orders.map((o) => [at(o.orderedAt), o.orderNo, o.productName + (o.itemCount > 1 ? ` 외 ${o.itemCount - 1}개` : ''), won(o.payAmount), ORDER_STATUS[o.status]])} left={2} />
+      <List title="최근 주문" note="10건" head={['주문일시', '주문 번호', '상품', '결제 금액', '상태']} rows={data.orders.map((o) => [at(o.orderedAt), user.permissions.includes('ORDER_MANAGE') ? <Link className="lnk" to={'/admin/orders/' + o.orderNo}>{o.orderNo}</Link> : o.orderNo, o.productName + (o.itemCount > 1 ? ` 외 ${o.itemCount - 1}개` : ''), won(o.payAmount), ORDER_STATUS[o.status]])} left={2} />
       <List title="상태 이력" head={['일시', '상태', '정지 종료', '사유', '처리한 사람']} rows={data.statuses.map((h) => [at(h.createdAt), (h.prevStatus && h.prevStatus !== h.status ? MEMBER_STATUS[h.prevStatus] + ' → ' : '') + MEMBER_STATUS[h.status], h.status === 'SUSPENDED' ? (h.suspendedUntil ? at(h.suspendedUntil) : '기한 없음') : '-', h.reason || '-', h.createdBy])} left={3} />
       <List title="등급 이력" note="최근 12건" head={['적용일시', '등급', '구분', '점수', '사유', '처리한 사람']} rows={data.gradeHistories.map((h) => [at(h.appliedAt), (h.prevGradeName && h.prevGradeName !== h.gradeName ? h.prevGradeName + ' → ' : '') + h.gradeName, GRADE_TYPE[h.changeType], h.changeType === 'MONTHLY' ? won(h.totalScore) : '-', h.reason || '-', h.createdBy])} left={4} />
       <List title="로그인 기록" note="최근 10건 · 3개월 보관" head={['일시', '수단', '결과', '경로', '접속 IP']} rows={data.logins.map((l) => [at(l.createdAt), METHOD[l.loginMethod], RESULT[l.result], CHANNEL[l.channel], l.ipAddress])} />

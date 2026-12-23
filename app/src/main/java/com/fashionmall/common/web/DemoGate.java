@@ -25,7 +25,8 @@ public class DemoGate implements HandlerInterceptor {
 
 	/** 실제 연동·운영자 처리 대신 만든 요청: 없는 주소처럼 */
 	public static final List<String> SHORTCUTS = List.of("/api/login/social", "/api/my/info/social/{provider}",
-			"/api/partner/products/*/demo-*", "/api/partner/shipments/*/*/demo-*");
+			"/api/partner/products/*/demo-*", "/api/partner/shipments/*/*/demo-*",
+			"/api/admin/claims/*/*/demo-*");
 
 	private final HttpStatus status;
 	private final String message;

@@ -102,8 +102,9 @@ public interface PartnerMapper {
 
 	// ---------------------------------------------------------------- 취소 신청
 
-	List<PartnerRows.CancelRow> findCancels(@Param("brandIds") Collection<String> brandIds, @Param("status") String status);
+	List<PartnerRows.CancelRow> findCancels(@Param("brandIds") Collection<String> brandIds, @Param("orderNo") String orderNo,
+			@Param("status") String status);
 
 	/** 취소 신청들의 상품 줄 */
-	List<PartnerRows.CancelItem> findCancelItems(@Param("brandIds") Collection<String> brandIds, @Param("status") String status);
+	List<PartnerRows.CancelItem> findCancelItems(@Param("orderNos") Collection<String> orderNos, @Param("brandIds") Collection<String> brandIds);
 }

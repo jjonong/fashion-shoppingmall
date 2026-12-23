@@ -17,6 +17,7 @@ import com.fashionmall.benefit.mapper.CouponMapper;
 import com.fashionmall.benefit.service.PointService;
 import com.fashionmall.brand.domain.BrandShippingPolicy;
 import com.fashionmall.brand.mapper.BrandMapper;
+import com.fashionmall.brand.service.OrderHandler;
 import com.fashionmall.delivery.domain.DeliveryClaim;
 import com.fashionmall.member.domain.MemberRefundAccount;
 import com.fashionmall.member.service.RefundAccountService;
@@ -227,7 +228,8 @@ public class ReturnRefundService {
 	 * @return 취소 행의 결제 번호
 	 */
 	@Transactional(propagation = Propagation.MANDATORY)
-	public int refund(Orders o, DeliveryClaim claim, Calc c, String reason, String actor, LocalDateTime now) {
+	public int refund(Orders o, DeliveryClaim claim, Calc c, String reason, OrderHandler handler, LocalDateTime now) {
+		String actor = handler.actor();
 		String orderNo = o.getOrderNo();
 		String problem = accountProblem(o, claim, now);
 		if (problem != null) {
@@ -250,7 +252,7 @@ public class ReturnRefundService {
 				if (orderMapper.markItemReturned(orderNo, no, actor) == 0) {
 					throw new OrderException("주문 상세 상태가 바뀌어 반품할 수 없습니다. 새로 고침해 주세요.");
 				}
-				orderMapper.insertItemHistory(orderNo, no, l.item.getStatus(), "RETURNED", "BRAND", "반품 검수 완료", actor);
+				orderMapper.insertItemHistory(orderNo, no, l.item.getStatus(), "RETURNED", handler.actorType(), handler.note("반품 검수 완료"), actor);
 			}
 			if (l.earn() > 0) {
 				cancelMapper.updateEarnPoint(orderNo, no, l.earnAfter(), actor);
