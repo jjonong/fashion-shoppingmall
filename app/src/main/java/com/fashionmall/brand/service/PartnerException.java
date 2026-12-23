@@ -9,6 +9,16 @@ public class PartnerException extends RuntimeException {
 		super(message);
 	}
 
+	/** 이 권한으로 볼 수 없는 화면 */
+	public static class Forbidden extends PartnerException {
+
+		private static final long serialVersionUID = 1L;
+
+		public Forbidden(String message) {
+			super(message);
+		}
+	}
+
 	/** 맡지 않은 브랜드이거나 없는 주문·출고 (있는지조차 알려 주지 않음) */
 	public static class NotFound extends PartnerException {
 

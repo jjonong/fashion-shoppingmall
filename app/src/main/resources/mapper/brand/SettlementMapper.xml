@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 정산: 구매 확정 기준, 자체 브랜드(brand_type OWN)는 플랫폼 매출이라 뺌 -->
+<mapper namespace="com.fashionmall.brand.mapper.SettlementMapper">
+
+  <select id="settles" resultType="boolean">
+    SELECT COUNT(*) > 0 FROM brand WHERE seller_id = #{sellerId} AND brand_type &lt;&gt; 'OWN'
+  </select>
+
+  <select id="findSellersWithout" resultType="string">
+    SELECT s.seller_id FROM seller s
+     WHERE EXISTS (SELECT 1 FROM brand b WHERE b.seller_id = s.seller_id AND b.brand_type &lt;&gt; 'OWN')
+       AND NOT EXISTS (SELECT 1 FROM settlement t WHERE t.seller_id = s.seller_id AND t.settle_ym = #{ym})
+     ORDER BY s.seller_id
+  </select>
+
+  <select id="lockSeller" resultType="string">
+    SELECT status FROM seller WHERE seller_id = #{sellerId} FOR UPDATE
+  </select>
+
+  <!-- 완료된 취소·반품 환불에 담긴 수량 -->
+  <sql id="cancelledQty">
+    COALESCE((SELECT SUM(ci.quantity) FROM payment_cancel_item ci
+                JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+               WHERE ci.order_no = i.order_no AND ci.item_no = i.item_no), 0)
+  </sql>
+
+  <!-- 브랜드 부담: 부분 취소로 회수한 쿠폰(취소 결제 번호가 있음)은 남은 상품의 할인이 없어져 부담도 없음 -->
+  <select id="findSales" resultType="com.fashionmall.brand.dto.SettlementRows$Sale">
+    SELECT i.order_no, i.item_no, i.brand_id, ob.brand_name_en, i.product_name, i.sale_price + i.extra_price AS unit_price, i.quantity,
+           <include refid="cancelledQty"/> AS cancelled_qty, i.commission_rate,
+           COALESCE((SELECT SUM(ic.brand_burden_amount) FROM order_item_coupon ic
+                       JOIN order_coupon oc ON oc.order_no = ic.order_no AND oc.use_no = ic.use_no
+                      WHERE ic.order_no = i.order_no AND ic.item_no = i.item_no AND oc.cancel_payment_no IS NULL), 0) AS burden
+      FROM order_item i
+      JOIN brand b ON b.brand_id = i.brand_id AND b.seller_id = #{sellerId} AND b.brand_type &lt;&gt; 'OWN'
+      JOIN order_brand ob ON ob.order_no = i.order_no AND ob.brand_id = i.brand_id
+     WHERE i.status = 'CONFIRMED' AND i.confirmed_at &lt; #{to}
+       AND NOT EXISTS (SELECT 1 FROM settlement_item si WHERE si.order_no = i.order_no AND si.item_no = i.item_no
+                          AND si.brand_id = i.brand_id AND si.settle_item_type = 'SALE')
+     ORDER BY i.confirmed_at, i.order_no, i.item_no
+  </select>
+
+  <!-- 배송비 = 주문 때 배송비 − 돌려준 배송비 + 무료 배송이 깨져 환불에서 뺀 처음 배송비 (반품 배송비는 신청 줄로 따로) -->
+  <select id="findShippingFees" resultType="com.fashionmall.brand.dto.SettlementRows$Fee">
+    SELECT x.order_no, x.brand_id, x.brand_name_en, NULL AS claim_no, x.shipping_fee - x.refunded + GREATEST(x.deducted - x.return_fee, 0) AS amount
+      FROM (
+        SELECT ob.order_no, ob.brand_id, ob.brand_name_en, ob.shipping_fee,
+               (SELECT MAX(i.confirmed_at) FROM order_item i WHERE i.order_no = ob.order_no AND i.brand_id = ob.brand_id) AS last_confirmed,
+               (SELECT MAX(p.completed_at) FROM payment_cancel_item ci
+                  JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+                  JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no
+                 WHERE ci.order_no = ob.order_no AND i.brand_id = ob.brand_id) AS last_cancelled,
+               COALESCE((SELECT SUM(ci.shipping_refund_amount) FROM payment_cancel_item ci
+                  JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+                  JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no
+                 WHERE ci.order_no = ob.order_no AND i.brand_id = ob.brand_id), 0) AS refunded,
+               COALESCE((SELECT SUM(ci.shipping_deduct_amount) FROM payment_cancel_item ci
+                  JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+                  JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no
+                 WHERE ci.order_no = ob.order_no AND i.brand_id = ob.brand_id), 0) AS deducted,
+               COALESCE((SELECT SUM(c.claim_shipping_fee) FROM delivery_claim c
+                 WHERE c.order_no = ob.order_no AND c.brand_id = ob.brand_id AND c.claim_type = 'RETURN' AND c.status = 'COMPLETED'
+                   AND c.fee_pay_method = 'REFUND_DEDUCT'), 0) AS return_fee
+          FROM order_brand ob
+          JOIN brand b ON b.brand_id = ob.brand_id AND b.seller_id = #{sellerId} AND b.brand_type &lt;&gt; 'OWN'
+          JOIN orders o ON o.order_no = ob.order_no AND o.paid_at IS NOT NULL
+         WHERE NOT EXISTS (SELECT 1 FROM order_item i WHERE i.order_no = ob.order_no AND i.brand_id = ob.brand_id
+                              AND i.status NOT IN ('CONFIRMED', 'CANCELLED', 'RETURNED'))
+           AND NOT EXISTS (SELECT 1 FROM settlement_item si WHERE si.order_no = ob.order_no AND si.brand_id = ob.brand_id
+                              AND si.settle_item_type = 'SHIPPING')
+      ) x
+     WHERE (x.last_confirmed IS NOT NULL OR x.last_cancelled IS NOT NULL)
+       AND (x.last_confirmed IS NULL OR x.last_confirmed &lt; #{to}) AND (x.last_cancelled IS NULL OR x.last_cancelled &lt; #{to})
+       AND x.shipping_fee - x.refunded + GREATEST(x.deducted - x.return_fee, 0) > 0
+     ORDER BY x.order_no, x.brand_id
+  </select>
+
+  <!-- 반품: 환불에서 뺀 반품 배송비(실제로 뺀 금액까지) / 교환: 결제한 교환 배송비 − 돌려준 금액 (검수에서 거부해 돌려주지 않은 배송비도) -->
+  <select id="findClaimFees" resultType="com.fashionmall.brand.dto.SettlementRows$Fee">
+    SELECT x.order_no, x.brand_id, x.brand_name_en, x.claim_no, x.amount
+      FROM (
+        SELECT c.order_no, c.brand_id, ob.brand_name_en, c.claim_no, c.closed_at,
+               CASE WHEN c.fee_pay_method = 'REFUND_DEDUCT' AND c.status = 'COMPLETED' THEN
+                 LEAST(c.claim_shipping_fee, COALESCE((SELECT SUM(ci.shipping_deduct_amount) FROM payment_cancel_item ci
+                    JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+                   WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no AND p.payment_type = 'ORDER'), 0))
+               ELSE 0 END
+               + COALESCE((SELECT SUM(p.amount) FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                              AND p.payment_type = 'CLAIM_FEE' AND p.status = 'COMPLETED'), 0) AS amount
+          FROM delivery_claim c
+          JOIN brand b ON b.brand_id = c.brand_id AND b.seller_id = #{sellerId} AND b.brand_type &lt;&gt; 'OWN'
+          JOIN order_brand ob ON ob.order_no = c.order_no AND ob.brand_id = c.brand_id
+         WHERE c.status IN ('COMPLETED', 'REJECTED') AND c.closed_at &lt; #{to}
+           AND NOT EXISTS (SELECT 1 FROM settlement_item si WHERE si.order_no = c.order_no AND si.claim_no = c.claim_no
+                              AND si.brand_id = c.brand_id)
+      ) x
+     WHERE x.amount > 0
+     ORDER BY x.closed_at, x.order_no, x.claim_no
+  </select>
+
+  <insert id="insertSheet">
+    INSERT INTO settlement (seller_id, settle_ym, product_amount, brand_burden_amount, commission_amount, commission_vat_amount, shipping_fee,
+                            adjust_amount, settle_amount, status, hold_reason, pay_due_date, created_by, updated_by)
+    VALUES (#{s.sellerId}, #{s.settleYm}, #{s.productAmount}, #{s.brandBurdenAmount}, #{s.commissionAmount}, #{s.commissionVatAmount},
+            #{s.shippingFee}, #{s.adjustAmount}, #{s.settleAmount}, #{s.status}, #{s.holdReason}, #{s.payDueDate}, #{actor}, #{actor})
+  </insert>
+
+  <insert id="insertLine">
+    INSERT INTO settlement_item (seller_id, settle_ym, settle_item_no, settle_item_type, brand_id, order_no, item_no, claim_no, quantity,
+                                 commission_rate, product_amount, brand_burden_amount, commission_amount, commission_vat_amount, shipping_fee,
+                                 adjust_amount, settle_amount, created_by, updated_by)
+    VALUES (#{sellerId}, #{ym}, #{no}, #{l.settleItemType}, #{l.brandId}, #{l.orderNo}, #{l.itemNo}, #{l.claimNo}, #{l.quantity},
+            #{l.commissionRate}, #{l.productAmount}, #{l.brandBurdenAmount}, #{l.commissionAmount}, #{l.commissionVatAmount}, #{l.shippingFee},
+            #{l.adjustAmount}, #{l.settleAmount}, #{actor}, #{actor})
+  </insert>
+
+  <sql id="sheetCols">
+    seller_id, settle_ym, product_amount, brand_burden_amount, commission_amount, commission_vat_amount, shipping_fee, adjust_amount,
+    settle_amount, status, settle_confirmed_at, hold_reason, pay_due_date, payout_at, bank_code, settle_account_no_enc,
+    settle_account_holder, tax_invoice_no
+  </sql>
+
+  <select id="findSheets" resultType="com.fashionmall.brand.dto.SettlementRows$Sheet">
+    SELECT <include refid="sheetCols"/> FROM settlement WHERE seller_id = #{sellerId} ORDER BY settle_ym DESC
+  </select>
+
+  <select id="lockSheet" resultType="com.fashionmall.brand.dto.SettlementRows$Sheet">
+    SELECT <include refid="sheetCols"/> FROM settlement WHERE seller_id = #{sellerId} AND settle_ym = #{ym} FOR UPDATE
+  </select>
+
+  <select id="findLines" resultType="com.fashionmall.brand.dto.SettlementRows$Line">
+    SELECT si.settle_item_type, si.brand_id, b.brand_name_en, si.order_no, si.item_no, si.claim_no, si.cancel_payment_no, i.product_name,
+           si.quantity, si.commission_rate, si.product_amount, si.brand_burden_amount, si.commission_amount, si.commission_vat_amount,
+           si.shipping_fee, si.adjust_amount, si.settle_amount, si.reason
+      FROM settlement_item si
+      JOIN brand b ON b.brand_id = si.brand_id
+      LEFT JOIN order_item i ON i.order_no = si.order_no AND i.item_no = si.item_no
+     WHERE si.seller_id = #{sellerId} AND si.settle_ym = #{ym}
+     ORDER BY si.settle_item_no
+  </select>
+
+  <update id="confirm">
+    UPDATE settlement SET status = 'CONFIRMED', settle_confirmed_at = #{now}, updated_by = #{actor}
+     WHERE seller_id = #{sellerId} AND settle_ym = #{ym} AND status = 'CALCULATED'
+  </update>
+
+  <update id="pay">
+    UPDATE settlement SET status = 'PAID', payout_at = #{now}, bank_code = #{a.bankCode}, settle_account_no_enc = #{a.settleAccountNoEnc},
+           settle_account_holder = #{a.settleAccountHolder}, updated_by = #{actor}
+     WHERE seller_id = #{sellerId} AND settle_ym = #{ym} AND status = 'CONFIRMED'
+  </update>
+
+  <select id="findCommissions" resultType="com.fashionmall.brand.dto.SettlementRows$Commission">
+    SELECT applied_from, commission_rate, reason FROM seller_commission WHERE seller_id = #{sellerId} ORDER BY applied_from DESC
+  </select>
+
+  <select id="findAccount" resultType="com.fashionmall.brand.dto.SettlementRows$Account">
+    SELECT bank_code, settle_account_no_enc, settle_account_holder, settle_holder_verified_at FROM seller_settle_account WHERE seller_id = #{sellerId}
+  </select>
+
+</mapper>
