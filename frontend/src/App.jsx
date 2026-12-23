@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import Header from './components/Header.jsx'
 import SubVisual, { subVisualOf } from './components/SubVisual.jsx'
@@ -31,6 +31,8 @@ import BrandHome from './pages/BrandHome.jsx'
 import ComingSoon from './pages/ComingSoon.jsx'
 import NotFound from './pages/NotFound.jsx'
 import PartnerApp from './pages/partner/PartnerApp.jsx'
+// 고객이 받는 파일에 섞이지 않게 /admin에 들어올 때만 받음
+const AdminApp = lazy(() => import('./pages/admin/AdminApp.jsx'))
 
 /** 다른 화면으로 가면 맨 위로 (같은 화면에서 거르기만 바꿀 때는 그대로) */
 function ScrollToTop() {
@@ -54,6 +56,15 @@ export default function App() {
       <>
         <ScrollToTop />
         <Routes><Route path="/partner/*" element={<PartnerApp />} /></Routes>
+      </>
+    )
+  }
+  // 운영자 페이지도 따로
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) {
+    return (
+      <>
+        <ScrollToTop />
+        <Routes><Route path="/admin/*" element={<Suspense fallback={null}><AdminApp /></Suspense>} /></Routes>
       </>
     )
   }

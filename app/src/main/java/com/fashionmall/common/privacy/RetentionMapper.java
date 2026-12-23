@@ -13,6 +13,10 @@ public interface RetentionMapper {
 
 	int deleteBrandAccessLog(@Param("before") LocalDateTime before, @Param("limit") int limit);
 
+	int deleteAdminAccessLog(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+	int deleteAdminRoleHistory(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
 	int deleteSessions(@Param("before") LocalDateTime before, @Param("limit") int limit);
 
 	int deleteTokens(@Param("before") LocalDateTime before, @Param("limit") int limit);

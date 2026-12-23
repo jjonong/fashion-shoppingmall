@@ -1,0 +1,32 @@
+/* 운영자 페이지 (/admin/...): 브랜드 관리자 센터(partner.css)와 같은 틀, 추가로 필요한 것만 */
+.ad-l{text-align:left!important}
+.pt-app .tb small{color:var(--mute)}
+.ad-app .btn:disabled{opacity:.4;cursor:default}
+.ad-narrow{max-width:520px}
+.ad-app .p-acts .btn.sm,.ad-app .ad-new .btn.sm{margin-top:0}
+/* 로그인 */
+.ad-qr{display:block;width:200px;height:200px;margin:12px auto}
+.ad-key{overflow-wrap:anywhere}
+.ad-app code,.ad-key code{color:var(--ink);font-family:Consolas,Menlo,monospace}
+/* 계정 */
+.ad-acc .p-acts{margin-top:0;flex-wrap:nowrap}
+.ad-panel{margin-top:10px}
+.ad-new{max-width:520px}
+.ad-new .p-brand{width:100%;margin:6px 0}
+.ad-temp code{font-size:var(--fs-16);background:var(--surface);padding:2px 8px;user-select:all}
+.ad-roles th small{font-weight:var(--fw-r)}
+/* 검수 */
+.ad-prod{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.ad-side{position:sticky;top:60px}
+.ad-side textarea.in{width:100%;margin:12px 0 0}
+.ad-imgs{display:flex;flex-wrap:wrap;gap:8px}
+.ad-imgs img{width:120px;height:160px;object-fit:cover;display:block;background:var(--surface)}
+.ad-detail{overflow-wrap:anywhere}
+@media (max-width:1024px){
+  .ad-prod{grid-template-columns:minmax(0,1fr)}
+  .ad-side{position:static;order:-1}
+  .ad-app .p-tb{min-width:820px}
+}
+@media (max-width:768px){
+  .ad-app .in{font-size:var(--fs-16)}
+}

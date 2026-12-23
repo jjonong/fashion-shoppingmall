@@ -20,6 +20,9 @@ public class RetentionService {
 	static final int LOGIN_HISTORY_MONTHS = 3;
 	/** 브랜드 관리자 접속 기록: 개인정보 안전성 확보조치 기준 2년 */
 	static final int ACCESS_LOG_YEARS = 2;
+	/** 운영자 접속 기록 2년, 권한 이력 3년 (같은 기준) */
+	static final int ADMIN_LOG_YEARS = 2;
+	static final int ADMIN_ROLE_HISTORY_YEARS = 3;
 	/** 자동 로그인 세션: 만료·폐기 뒤 30일 */
 	static final int SESSION_DAYS = 30;
 	/** 인증 토큰: 만료 뒤 7일 */
@@ -40,6 +43,8 @@ public class RetentionService {
 		Map<String, Integer> done = new LinkedHashMap<>();
 		run(done, "로그인 기록", n -> mapper.deleteLoginHistory(now.minusMonths(LOGIN_HISTORY_MONTHS), n));
 		run(done, "브랜드 관리자 접속 기록", n -> mapper.deleteBrandAccessLog(now.minusYears(ACCESS_LOG_YEARS), n));
+		run(done, "운영자 접속 기록", n -> mapper.deleteAdminAccessLog(now.minusYears(ADMIN_LOG_YEARS), n));
+		run(done, "운영자 권한 이력", n -> mapper.deleteAdminRoleHistory(now.minusYears(ADMIN_ROLE_HISTORY_YEARS), n));
 		run(done, "자동 로그인 세션", n -> mapper.deleteSessions(now.minusDays(SESSION_DAYS), n));
 		run(done, "인증 토큰", n -> mapper.deleteTokens(now.minusDays(TOKEN_DAYS), n));
 		run(done, "탈퇴 회원 재가입 확인값", n -> mapper.clearWithdrawnCi(now.minusDays(MemberRules.REJOIN_BLOCK_DAYS), n));

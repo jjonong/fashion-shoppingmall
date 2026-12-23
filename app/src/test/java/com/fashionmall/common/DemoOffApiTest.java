@@ -58,7 +58,7 @@ class DemoOffApiTest {
 		// 이름이 demo-로 시작하는 주소는 하나도 빠짐없이
 		List<String> demos = mappings.getHandlerMethods().keySet().stream().flatMap(i -> i.getPatternValues().stream())
 				.filter(p -> p.contains("/demo-")).toList();
-		assertThat(demos).hasSizeGreaterThanOrEqualTo(4);
+		assertThat(demos).hasSizeGreaterThanOrEqualTo(3);
 		for (String p : demos) {
 			assertThat(send(p.replaceAll("\\{[^}]+}", "1"))).as(p).isEqualTo(404);
 		}

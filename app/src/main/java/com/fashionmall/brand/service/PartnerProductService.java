@@ -77,7 +77,6 @@ import com.fashionmall.product.service.DetailHtml;
 public class PartnerProductService {
 
 	static final int PAGE_SIZE = 20;
-	static final String DEMO_ADMIN = "A:demo";
 	static final int MAX_IMAGES = 10;
 
 	static final Map<String, String> INSPECT_TEXT = Map.of("PENDING", "검수 대기", "APPROVED", "승인", "REJECTED", "반려");
@@ -216,7 +215,33 @@ public class PartnerProductService {
 
 	@Transactional(readOnly = true)
 	public PartnerProductView.Edit edit(PartnerUser user, String productCode) {
-		Product p = owned(user, mapper.findProduct(productCode));
+		owned(user, mapper.findProduct(productCode));
+		return view(productCode);
+	}
+
+	/** 코드 → 이름 (운영자 검수 화면이 폼 값을 읽기 쉽게: "MATERIAL:WOOL" → 울) */
+	@Transactional(readOnly = true)
+	public Map<String, String> codeNames() {
+		Map<String, String> m = new HashMap<>();
+		categories().forEach(c -> {
+			m.put("CATEGORY:" + c.code(), c.path());
+			c.measureItems().forEach(i -> m.put("MEASURE:" + i.code(), i.name()));
+		});
+		mapper.findStdColors().forEach(c -> m.put("COLOR:" + c.getColorCode(), c.getColorName()));
+		mapper.findStdMaterials().forEach(x -> m.put("MATERIAL:" + x.getMaterialCode(), x.getMaterialName()));
+		mapper.findStdCares().forEach(c -> m.put("CARE:" + c.getCareCode(), c.getCareName()));
+		PARTS.forEach((k, v) -> m.put("PART:" + k, v));
+		NOTICE_TYPES.forEach((k, v) -> m.put("NOTICE:" + k, v));
+		return m;
+	}
+
+	/** 상품 한 개의 모든 값. 브랜드 확인 없이 읽으므로 운영자 화면이나 확인을 마친 곳에서만 */
+	@Transactional(readOnly = true)
+	public PartnerProductView.Edit view(String productCode) {
+		Product p = mapper.findProduct(productCode);
+		if (p == null) {
+			throw new PartnerException.NotFound();
+		}
 		List<ProductColor> colors = mapper.findColors(productCode);
 		List<ProductSize> sizes = mapper.findSizes(productCode);
 		Map<Integer, Integer> colorIdx = index(colors.stream().map(ProductColor::getColorNo).toList());
@@ -487,21 +512,19 @@ public class PartnerProductService {
 		mapper.updateStatus(productCode, status, user.actor());
 	}
 
-	/** 연습용 운영자 검수: 검수 대기 상품만 승인 또는 반려(사유 필수) */
+	/** 운영자 검수: 검수 대기 상품은 승인·반려, 이미 승인한 상품은 반려(승인 취소)만. 권한 확인은 운영자 페이지에서 */
 	@Transactional
-	public void demoInspect(PartnerUser user, String productCode, boolean approve, String reason) {
-		Product p = owned(user, mapper.lockProduct(productCode));
-		if (!"PENDING".equals(p.getInspectStatus())) {
-			throw new PartnerException("검수 대기 상품만 승인·반려할 수 있습니다.");
+	public void inspectByAdmin(String productCode, boolean approve, String reason, String actor) {
+		Product p = mapper.lockProduct(productCode);
+		if (p == null) {
+			throw new PartnerException.NotFound();
 		}
-		if (approve) {
-			mapper.updateInspect(productCode, "APPROVED", DEMO_ADMIN);
-			inspect(productCode, "APPROVE", "ADMIN", null, DEMO_ADMIN);
-		} else {
-			String r = text(reason, 200, "반려 사유", true);
-			mapper.updateInspect(productCode, "REJECTED", DEMO_ADMIN);
-			inspect(productCode, "REJECT", "ADMIN", r, DEMO_ADMIN);
+		if (!"PENDING".equals(p.getInspectStatus()) && (approve || !"APPROVED".equals(p.getInspectStatus()))) {
+			throw new PartnerException("이미 처리한 상품입니다.");
 		}
+		String why = approve ? null : text(reason, 200, "반려 사유", true);
+		mapper.updateInspect(productCode, approve ? "APPROVED" : "REJECTED", actor);
+		inspect(productCode, approve ? "APPROVE" : "REJECT", "ADMIN", why, actor);
 	}
 
 	/** 상품 사진 올리기 → 주소 (저장 전이라 상품과 아직 연결되지 않음) */

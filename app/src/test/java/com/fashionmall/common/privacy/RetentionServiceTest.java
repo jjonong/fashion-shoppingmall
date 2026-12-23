@@ -27,7 +27,8 @@ class RetentionServiceTest {
 
 	@BeforeEach
 	void 기초_데이터는_비움() {
-		for (String t : new String[] { "member_login_history", "brand_user_access_log", "member_session", "member_token" }) {
+		for (String t : new String[] { "member_login_history", "brand_user_access_log", "member_session", "member_token", "admin_access_log",
+				"admin_role_history" }) {
 			jdbc.update("DELETE FROM " + t);
 		}
 	}
@@ -76,6 +77,21 @@ class RetentionServiceTest {
 		assertThat(jdbc.queryForList("SELECT session_no FROM member_session ORDER BY session_no", Integer.class)).containsExactly(3, 4);
 		assertThat(jdbc.queryForList("SELECT token_no FROM member_token", Integer.class)).containsExactly(2);
 		assertThat(service.purge(NOW)).isEmpty(); // 다시 돌려도 그대로
+	}
+
+	@Test
+	void 운영자_접속_기록은_2년_권한_이력은_3년() {
+		String log = "INSERT INTO admin_access_log (admin_id, log_no, access_type, ip_address, created_by, updated_by, created_at)"
+				+ " VALUES ('admin01', ?, 'LOGIN', '198.51.100.7', 'A:admin01', 'A:admin01', ?)";
+		jdbc.update(log, 1, NOW.minusYears(2).minusDays(1));
+		jdbc.update(log, 2, NOW.minusYears(2).plusDays(1));
+		String role = "INSERT INTO admin_role_history (admin_id, history_no, action_type, role_code, reason, created_by, updated_by, created_at)"
+				+ " VALUES ('admin01', ?, 'GRANT', 'SUPER', '발급', 'SYSTEM', 'SYSTEM', ?)";
+		jdbc.update(role, 1, NOW.minusYears(3).minusDays(1));
+		jdbc.update(role, 2, NOW.minusYears(3).plusDays(1));
+		assertThat(service.purge(NOW)).containsEntry("운영자 접속 기록", 1).containsEntry("운영자 권한 이력", 1);
+		assertThat(count("admin_access_log")).isEqualTo(1);
+		assertThat(count("admin_role_history")).isEqualTo(1);
 	}
 
 	@Test

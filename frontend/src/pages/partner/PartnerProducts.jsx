@@ -1,17 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
-import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
+import { dt, useBrandQuery } from './PartnerApp.jsx'
 
 const CHIPS = [['', '전체'], ['APPROVED', '승인'], ['PENDING', '검수 대기'], ['REJECTED', '반려'], ['REJECTED_ONCE', '반려 이력 있음']]
 const STATUS = [['ACTIVE', '판매중'], ['PAUSED', '판매 중지'], ['ENDED', '판매 종료']]
 
 /**
  * 상품 관리 (시안 partner-products.html): 검수 상태·옵션 재고·검수 이력, 판매 상태 바꾸기, [수정].
- * 운영자 페이지가 없어 검수 대기 상품에는 연습용 [운영자 승인]·[반려] 버튼.
+ * 승인·반려는 운영자 페이지(/admin/products)에서.
  */
 export default function PartnerProducts() {
-  const { demo } = usePartner()
   const q = useBrandQuery()
   const [params, setParams] = useSearchParams()
   const inspect = params.get('inspect') || ''
@@ -22,8 +21,6 @@ export default function PartnerProducts() {
   const location = useLocation()
   const [notice, setNotice] = useState(location.state?.msg ?? null) // 등록하고 넘어온 문장
   const [search, setSearch] = useState(query)
-  const [rejecting, setRejecting] = useState(null) // 반려 사유를 적는 상품 코드
-  const [reason, setReason] = useState('')
 
   const load = useCallback(() => api(q('/partner/products', { inspect, page, q: query })).then((d) => { setData(d); setError(null) })
     .catch((e) => setError(e.message)), [q, inspect, page, query])
@@ -49,13 +46,6 @@ export default function PartnerProducts() {
 
   const setStatus = (code, status) => act(() => api(`/partner/products/${code}/status`, { method: 'POST', body: { status } }),
     `${code} 판매 상태를 ${STATUS.find(([v]) => v === status)[1]}(으)로 바꿨습니다.`)
-  const approve = (code) => act(() => api(`/partner/products/${code}/demo-inspect`, { method: 'POST', body: { approve: true } }),
-    `${code} 검수를 승인했습니다(연습용 운영자 처리). 판매 시작일시부터 고객에게 보입니다.`)
-  const reject = (code) => act(async () => {
-    await api(`/partner/products/${code}/demo-inspect`, { method: 'POST', body: { approve: false, reason } })
-    setRejecting(null)
-    setReason('')
-  }, `${code} 검수를 반려했습니다(연습용 운영자 처리).`)
 
   return (
     <>
@@ -108,25 +98,6 @@ export default function PartnerProducts() {
                       <span className={'st st-' + p.inspectStatus}>{p.inspectText}</span>
                       {p.inspectApprovedAt && <><br /><small>{p.inspectApprovedAt.slice(0, 10)}</small></>}
                       {p.rejectedOnce && p.inspectStatus !== 'REJECTED' && <><br /><small className="sub">반려 이력 있음</small></>}
-                      {demo && p.inspectStatus === 'PENDING' && (
-                        <div className="pp-demo">
-                          <small className="sub">연습용 운영자 검수</small>
-                          {rejecting === p.productCode ? (
-                            <div className="p-reject">
-                              <textarea className="in" rows="2" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="반려 사유 (브랜드 화면에 보임)" />
-                              <div className="p-acts">
-                                <button type="button" className="btn sm blk" onClick={() => reject(p.productCode)}>반려</button>
-                                <button type="button" className="btn sm" onClick={() => setRejecting(null)}>닫기</button>
-                              </div>
-                            </div>
-                          ) : (
-                            <div className="p-acts">
-                              <button type="button" className="btn sm blk" onClick={() => approve(p.productCode)}>승인</button>
-                              <button type="button" className="btn sm" onClick={() => { setRejecting(p.productCode); setReason('') }}>반려</button>
-                            </div>
-                          )}
-                        </div>
-                      )}
                     </td>
                     <td>
                       <select className="p-brand" value={p.status} onChange={(e) => setStatus(p.productCode, e.target.value)} aria-label="판매 상태">

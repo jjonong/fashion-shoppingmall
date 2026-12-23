@@ -1,0 +1,179 @@
+package com.fashionmall.admin.web;
+
+import java.io.Serializable;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestAttribute;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.fashionmall.admin.service.AdminException;
+import com.fashionmall.admin.service.AdminLoginService;
+import com.fashionmall.common.security.Totp;
+import com.fashionmall.common.web.ApiError;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+
+/**
+ * 운영자 로그인: 아이디·비밀번호 → OTP 앱 번호(처음이면 QR로 등록) → 임시 비밀번호였으면 새 비밀번호.
+ * 중간 단계는 세션 {@code adminPending}에 10분 동안만 두고, 끝나야 로그인 세션이 생긴다.
+ */
+@RestController
+public class AdminAuthApiController {
+
+	static final String PENDING_KEY = "adminPending";
+	private static final int PENDING_MINUTES = 10;
+	private static final String RESTART = "아이디·비밀번호부터 다시 입력해 주세요.";
+
+	/** @param secret 등록 중인 OTP 비밀키 (이미 등록했으면 null) */
+	record Pending(String adminId, String secret, boolean temp, boolean otpOk, LocalDateTime expiresAt) implements Serializable {
+	}
+
+	public record LoginBody(String adminId, String password) {
+	}
+
+	public record CodeBody(String code) {
+	}
+
+	public record PasswordBody(String current, String password, String passwordConfirm) {
+	}
+
+	private final AdminLoginService loginService;
+	private final AdminSession adminSession;
+	private final Clock clock;
+
+	public AdminAuthApiController(AdminLoginService loginService, AdminSession adminSession, Clock clock) {
+		this.loginService = loginService;
+		this.adminSession = adminSession;
+		this.clock = clock;
+	}
+
+	@AdminAllow(AdminAllow.OPEN)
+	@GetMapping("/api/admin/me")
+	public Map<String, Object> me(HttpSession session) {
+		AdminLoginService.Current c = adminSession.current(session);
+		Map<String, Object> m = new HashMap<>();
+		m.put("user", c == null ? null : c.user());
+		m.put("passwordOld", c != null && c.passwordOld());
+		m.put("idleMinutes", adminSession.idleMinutes());
+		return m;
+	}
+
+	@AdminAllow(AdminAllow.OPEN)
+	@PostMapping("/api/admin/login")
+	public ResponseEntity<?> login(@RequestBody LoginBody body, HttpServletRequest request, HttpSession session) {
+		session.removeAttribute(PENDING_KEY);
+		AdminLoginService.Checked r = loginService.checkPassword(body.adminId(), body.password(), request.getRemoteAddr(),
+				request.getHeader("User-Agent"));
+		if (r.result() != AdminLoginService.Result.OK) {
+			return fail(r.result(), "아이디 또는 비밀번호가 맞지 않습니다.");
+		}
+		String id = AdminLoginService.normalize(body.adminId());
+		String secret = r.enroll() ? Totp.newSecret() : null;
+		session.setAttribute(PENDING_KEY, new Pending(id, secret, body.password().startsWith(AdminLoginService.TEMP_PREFIX), false,
+				LocalDateTime.now(clock).plusMinutes(PENDING_MINUTES)));
+		if (secret == null) {
+			return ResponseEntity.ok(Map.of("step", "OTP"));
+		}
+		String issuer = URLEncoder.encode("H MALL 운영자", StandardCharsets.UTF_8).replace("+", "%20");
+		return ResponseEntity.ok(Map.of("step", "ENROLL", "secret", secret, "uri",
+				"otpauth://totp/" + issuer + ":" + id + "?secret=" + secret + "&issuer=" + issuer));
+	}
+
+	@AdminAllow(AdminAllow.OPEN)
+	@PostMapping("/api/admin/login/verify")
+	public ResponseEntity<?> verify(@RequestBody CodeBody body, HttpServletRequest request, HttpSession session) {
+		Pending p = pending(session);
+		if (p == null || p.otpOk()) {
+			return restart(session);
+		}
+		AdminLoginService.Result r = loginService.checkOtp(p.adminId(), p.secret(), body.code(), request.getRemoteAddr(),
+				request.getHeader("User-Agent"));
+		if (r != AdminLoginService.Result.OK) {
+			if (r != AdminLoginService.Result.WRONG) {
+				session.removeAttribute(PENDING_KEY);
+			}
+			return fail(r, "인증번호가 맞지 않습니다. OTP 앱에 새로 나온 번호를 입력해 주세요.");
+		}
+		if (p.temp()) {
+			session.setAttribute(PENDING_KEY, new Pending(p.adminId(), p.secret(), true, true, p.expiresAt()));
+			return ResponseEntity.ok(Map.of("step", "PASSWORD"));
+		}
+		return complete(p, null, request, session);
+	}
+
+	/** 임시 비밀번호로 로그인한 사람이 새 비밀번호를 정함 */
+	@AdminAllow(AdminAllow.OPEN)
+	@PostMapping("/api/admin/login/password")
+	public ResponseEntity<?> firstPassword(@RequestBody PasswordBody body, HttpServletRequest request, HttpSession session) {
+		Pending p = pending(session);
+		if (p == null || !p.otpOk()) {
+			return restart(session);
+		}
+		if (body.password() == null || !body.password().equals(body.passwordConfirm())) {
+			throw new AdminException("새 비밀번호가 서로 다릅니다.");
+		}
+		return complete(p, body.password(), request, session);
+	}
+
+	private ResponseEntity<?> complete(Pending p, String newPassword, HttpServletRequest request, HttpSession session) {
+		AdminLoginService.Current c = loginService.complete(p.adminId(), p.secret(), newPassword, request.getRemoteAddr(),
+				request.getHeader("User-Agent"));
+		if (c == null) {
+			return restart(session);
+		}
+		session.removeAttribute(PENDING_KEY);
+		adminSession.start(request, c);
+		return ResponseEntity.ok(Map.of("step", "DONE", "user", c.user(), "passwordOld", c.passwordOld()));
+	}
+
+	@AdminAllow(AdminAllow.OPEN)
+	@PostMapping("/api/admin/logout")
+	public ResponseEntity<Void> logout(HttpSession session) {
+		adminSession.end(session);
+		session.removeAttribute(PENDING_KEY);
+		return ResponseEntity.noContent().build();
+	}
+
+	@AdminAllow(AdminAllow.ANY)
+	@PostMapping("/api/admin/password")
+	public ResponseEntity<Void> password(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @RequestBody PasswordBody body,
+			HttpSession session) {
+		adminSession.restamp(session, loginService.changePassword(me, body.current(), body.password(), body.passwordConfirm()));
+		return ResponseEntity.noContent().build();
+	}
+
+	private Pending pending(HttpSession session) {
+		return session.getAttribute(PENDING_KEY) instanceof Pending p && p.expiresAt().isAfter(LocalDateTime.now(clock)) ? p : null;
+	}
+
+	private static ResponseEntity<ApiError> restart(HttpSession session) {
+		session.removeAttribute(PENDING_KEY);
+		return ResponseEntity.badRequest().body(ApiError.of(RESTART));
+	}
+
+	private static ResponseEntity<ApiError> fail(AdminLoginService.Result r, String wrong) {
+		return switch (r) {
+		case LOCKED -> ResponseEntity.badRequest().body(ApiError.of(AdminLoginService.FAIL_LIMIT
+				+ "번 틀려 잠긴 계정입니다. 최고관리자에게 잠금 해제를 요청해 주세요."));
+		case SUSPENDED -> ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("이용 정지된 계정입니다. 최고관리자에게 문의해 주세요."));
+		default -> ResponseEntity.badRequest().body(ApiError.of(wrong));
+		};
+	}
+
+	@ExceptionHandler(AdminException.class)
+	public ResponseEntity<ApiError> badRequest(AdminException e) {
+		return ResponseEntity.badRequest().body(ApiError.of(e.getMessage()));
+	}
+}

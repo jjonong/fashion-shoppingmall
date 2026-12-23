@@ -1,0 +1,296 @@
+package com.fashionmall.admin;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.method.HandlerMethod;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
+
+import com.fashionmall.admin.web.AdminAllow;
+import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.security.Totp;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** 운영자 페이지 API: OTP 로그인, 권한, 상품 검수, 계정·역할 권한 관리 (기초 데이터 비밀번호 admin1234!) */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class AdminApiTest {
+
+	private static final String SECRET = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+	private static final String PW = "admin1234!";
+	private static long time = 1_798_000_000L; // 테스트끼리 같은 OTP 시간 칸을 다시 쓰지 않게 계속 앞으로
+
+	@Autowired
+	MockMvc mvc;
+	@Autowired
+	JdbcTemplate jdbc;
+	@Autowired
+	PersonalDataCrypto crypto;
+	@Autowired
+	List<RequestMappingHandlerMapping> mappings;
+	@MockitoBean
+	Clock clock;
+
+	@BeforeEach
+	void clock() {
+		Mockito.when(clock.getZone()).thenReturn(ZoneId.of("Asia/Seoul"));
+		forward(300);
+	}
+
+	private void forward(long seconds) {
+		time += seconds;
+		Mockito.when(clock.instant()).thenReturn(Instant.ofEpochSecond(time));
+		Mockito.when(clock.millis()).thenReturn(time * 1000);
+	}
+
+	private String otp(String secret) {
+		return Totp.code(secret, Instant.ofEpochSecond(time));
+	}
+
+	private ResultActions send(MockHttpSession s, String path, String json) throws Exception {
+		return mvc.perform(post("/api/admin" + path).session(s).contentType(MediaType.APPLICATION_JSON).content(json));
+	}
+
+	private ResultActions password(MockHttpSession s, String id, String pw) throws Exception {
+		return send(s, "/login", "{\"adminId\":\"" + id + "\",\"password\":\"" + pw + "\"}");
+	}
+
+	private ResultActions code(MockHttpSession s, String code) throws Exception {
+		return send(s, "/login/verify", "{\"code\":\"" + code + "\"}");
+	}
+
+	private static JsonNode body(ResultActions r) throws Exception {
+		return JsonMapper.builder().build().readTree(r.andReturn().getResponse().getContentAsString());
+	}
+
+	/** OTP를 이미 등록한 계정으로 만들어 로그인 */
+	private MockHttpSession login(String id) throws Exception {
+		jdbc.update("UPDATE admin_user SET otp_secret_enc = ? WHERE admin_id = ? AND otp_secret_enc IS NULL", crypto.encrypt(SECRET), id);
+		MockHttpSession s = new MockHttpSession();
+		password(s, id, PW).andExpect(status().isOk()).andExpect(jsonPath("$.step").value("OTP")).andExpect(jsonPath("$.secret").doesNotExist());
+		forward(60);
+		code(s, otp(SECRET)).andExpect(status().isOk()).andExpect(jsonPath("$.step").value("DONE"));
+		return s;
+	}
+
+	private String one(String sql, Object... args) {
+		return jdbc.queryForObject(sql, String.class, args);
+	}
+
+	@Test
+	void 처음_로그인하면_OTP_등록_번호는_한_번만() throws Exception {
+		MockHttpSession s = new MockHttpSession();
+		JsonNode r = body(password(s, "admin01", PW).andExpect(status().isOk()).andExpect(jsonPath("$.step").value("ENROLL"))
+				.andExpect(header().string("Cache-Control", "no-store")));
+		String secret = r.get("secret").asString();
+		assertThat(r.get("uri").asString()).startsWith("otpauth://totp/").contains("secret=" + secret);
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isUnauthorized()); // 아직 로그인 전
+		String code = otp(secret);
+		code(s, code).andExpect(status().isOk()).andExpect(jsonPath("$.user.roleCode").value("SUPER"));
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isOk());
+		String enc = one("SELECT otp_secret_enc FROM admin_user WHERE admin_id = 'admin01'");
+		assertThat(enc).doesNotContain(secret);
+		assertThat(crypto.decrypt(enc)).isEqualTo(secret);
+
+		MockHttpSession other = new MockHttpSession();
+		password(other, "admin01", PW).andExpect(jsonPath("$.step").value("OTP"));
+		code(other, code).andExpect(status().isBadRequest()); // 방금 쓴 번호
+		forward(30);
+		code(other, otp(secret)).andExpect(status().isOk());
+		assertThat(one("SELECT access_type FROM admin_access_log WHERE admin_id = 'admin01' ORDER BY log_no DESC LIMIT 1")).isEqualTo("LOGIN");
+	}
+
+	@Test
+	void 비밀번호와_OTP를_합쳐_5번_틀리면_잠기고_최고관리자가_풂() throws Exception {
+		jdbc.update("UPDATE admin_user SET otp_secret_enc = ? WHERE admin_id = 'cs_admin'", crypto.encrypt(SECRET));
+		jdbc.update("UPDATE admin_login SET login_fail_count = 0, locked_at = NULL WHERE admin_id = 'cs_admin'");
+		MockHttpSession s = new MockHttpSession();
+		for (int i = 0; i < 2; i++) {
+			password(s, "cs_admin", "wrong").andExpect(status().isBadRequest())
+					.andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 맞지 않습니다."));
+		}
+		for (int i = 0; i < 2; i++) { // 비밀번호를 맞혀도 횟수는 그대로
+			password(s, "cs_admin", PW).andExpect(status().isOk());
+			code(s, "000000x").andExpect(status().isBadRequest());
+		}
+		password(s, "cs_admin", PW).andExpect(status().isOk());
+		code(s, "abc").andExpect(jsonPath("$.message").value("5번 틀려 잠긴 계정입니다. 최고관리자에게 잠금 해제를 요청해 주세요."));
+		forward(86400 * 30);
+		password(s, "cs_admin", PW).andExpect(status().isBadRequest()); // 시간이 지나도 안 풀림
+
+		MockHttpSession admin = login("admin01");
+		mvc.perform(get("/api/admin/dashboard").session(admin)).andExpect(jsonPath("$.todos[?(@.code == 'LOCKED')].count").value(1));
+		send(admin, "/accounts/cs_admin/unlock", "{}").andExpect(status().isNoContent());
+		login("cs_admin");
+		assertThat(one("SELECT login_fail_count FROM admin_login WHERE admin_id = 'cs_admin'")).isEqualTo("0");
+	}
+
+	@Test
+	void 없는_아이디는_틀린_비밀번호와_같은_문장() throws Exception {
+		password(new MockHttpSession(), "nobody", "x").andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 맞지 않습니다."));
+	}
+
+	@Test
+	void 모든_운영자_주소에_권한_표시가_있음() {
+		int n = 0;
+		for (RequestMappingHandlerMapping m : mappings) {
+			for (var e : m.getHandlerMethods().entrySet()) {
+				if (e.getKey().getPatternValues().stream().anyMatch(p -> p.startsWith("/api/admin"))) {
+					HandlerMethod h = e.getValue();
+					assertThat(h.getMethodAnnotation(AdminAllow.class)).as(e.getKey().toString()).isNotNull();
+					n++;
+				}
+			}
+		}
+		assertThat(n).isGreaterThan(15);
+	}
+
+	@Test
+	void 역할마다_할_수_있는_일만() throws Exception {
+		mvc.perform(get("/api/admin/products")).andExpect(status().isUnauthorized());
+		MockHttpSession md = login("md_admin");
+		mvc.perform(get("/api/admin/products").session(md).param("status", "ALL")).andExpect(status().isOk());
+		mvc.perform(get("/api/admin/accounts").session(md)).andExpect(status().isForbidden());
+		send(md, "/roles/MD/permissions", "{\"permissions\":[\"MEMBER_VIEW\"],\"reason\":\"x\"}").andExpect(status().isForbidden());
+		mvc.perform(get("/api/admin/dashboard").session(md)).andExpect(jsonPath("$.todos.length()").value(1));
+		MockHttpSession cs = login("cs_admin");
+		mvc.perform(get("/api/admin/products").session(cs)).andExpect(status().isForbidden());
+		mvc.perform(get("/api/admin/dashboard").session(cs)).andExpect(jsonPath("$.inspects.length()").value(0));
+
+		// 권한을 빼면 로그인해 있던 사람에게도 바로
+		MockHttpSession admin = login("admin01");
+		send(admin, "/roles/MD/permissions", "{\"permissions\":[\"SELLER_MANAGE\"],\"reason\":\"검수 담당 변경\"}").andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/products").session(md)).andExpect(status().isForbidden());
+		assertThat(jdbc.queryForMap("SELECT action_type, prev_role_code, role_code, reason FROM admin_role_history WHERE admin_id = 'md_admin'"
+				+ " ORDER BY history_no DESC LIMIT 1")).containsEntry("action_type", "CHANGE").containsEntry("prev_role_code", "MD")
+				.containsEntry("role_code", "MD").containsEntry("reason", "역할 권한 변경: −상품 검수 / 검수 담당 변경");
+		assertThat(one("SELECT access_type FROM admin_access_log WHERE admin_id = 'admin01' ORDER BY log_no DESC LIMIT 1")).isEqualTo("UPDATE");
+		send(admin, "/roles/SUPER/permissions", "{\"permissions\":[],\"reason\":\"x\"}").andExpect(status().isBadRequest());
+		send(admin, "/roles/CS/permissions", "{\"permissions\":[\"ADMIN_MANAGE\"],\"reason\":\"x\"}").andExpect(status().isBadRequest());
+		send(admin, "/roles/CS/permissions", "{\"permissions\":[\"NOPE\"],\"reason\":\"x\"}").andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void 쓰지_않으면_로그아웃() throws Exception {
+		MockHttpSession s = login("admin01");
+		forward(29 * 60);
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isOk());
+		forward(29 * 60);
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isOk());
+		forward(31 * 60);
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void 상품_검수_승인_반려() throws Exception {
+		String code = "1000123";
+		jdbc.update("UPDATE product SET inspect_status = 'PENDING', inspect_approved_at = NULL WHERE product_code = ?", code);
+		MockHttpSession md = login("md_admin");
+		mvc.perform(get("/api/admin/products").session(md)).andExpect(jsonPath("$.status").value("PENDING"))
+				.andExpect(jsonPath("$.rows[0].row.productCode").value(code)).andExpect(jsonPath("$.rows[0].row.sellerName").isNotEmpty());
+		mvc.perform(get("/api/admin/products/" + code).session(md)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.product.form.notice.madeIn").isNotEmpty()).andExpect(jsonPath("$.categoryPath").isNotEmpty());
+		jdbc.update("UPDATE brand b JOIN product p ON p.brand_id = b.brand_id SET b.status = 'PAUSED' WHERE p.product_code = ?", code);
+		mvc.perform(get("/api/admin/products/" + code).session(md)).andExpect(jsonPath("$.row.status").value("ACTIVE"))
+				.andExpect(jsonPath("$.row.brandStatus").value("PAUSED"));
+		mvc.perform(get("/api/admin/products/9").session(md)).andExpect(status().isNotFound());
+		send(md, "/products/" + code + "/inspect", "{\"approve\":false,\"reason\":\" \"}").andExpect(status().isBadRequest());
+		send(md, "/products/" + code + "/inspect", "{\"reason\":\"x\"}").andExpect(status().isBadRequest());
+		send(md, "/products/" + code + "/inspect", "{\"approve\":true}").andExpect(status().isNoContent());
+		assertThat(one("SELECT CONCAT(action_type, ':', actor_type, ':', created_by) FROM product_inspect_history WHERE product_code = ?"
+				+ " ORDER BY history_no DESC LIMIT 1", code)).isEqualTo("APPROVE:ADMIN:A:md_admin");
+		send(md, "/products/" + code + "/inspect", "{\"approve\":true}").andExpect(status().isBadRequest()); // 이미 승인
+		send(md, "/products/" + code + "/inspect", "{\"approve\":false,\"reason\":\"상표권 확인 필요\"}").andExpect(status().isNoContent());
+		assertThat(one("SELECT inspect_status FROM product WHERE product_code = ?", code)).isEqualTo("REJECTED");
+	}
+
+	@Test
+	void 계정_발급_임시_비밀번호는_바꿔야_로그인() throws Exception {
+		MockHttpSession admin = login("admin01");
+		String b = "{\"adminId\":\"cs_two\",\"name\":\"김새별\",\"email\":\"cs2@hmall.example\",\"roleCode\":\"CS\",\"reason\":\"상담 인원 충원\"}";
+		String temp = body(send(admin, "/accounts", b).andExpect(status().isOk())).get("tempPassword").asString();
+		send(admin, "/accounts", b).andExpect(status().isBadRequest());
+		assertThat(one("SELECT CONCAT(action_type, ':', role_code) FROM admin_role_history WHERE admin_id = 'cs_two'")).isEqualTo("GRANT:CS");
+
+		MockHttpSession s = new MockHttpSession();
+		String secret = body(password(s, "cs_two", temp)).get("secret").asString();
+		send(s, "/login/password", "{\"password\":\"newpass12!\",\"passwordConfirm\":\"newpass12!\"}").andExpect(status().isBadRequest()); // OTP 전
+		password(s, "cs_two", temp);
+		secret = body(password(s, "cs_two", temp)).get("secret").asString();
+		code(s, otp(secret)).andExpect(jsonPath("$.step").value("PASSWORD"));
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isUnauthorized());
+		send(s, "/login/password", "{\"password\":\"short\",\"passwordConfirm\":\"short\"}").andExpect(status().isBadRequest());
+		send(s, "/login/password", "{\"password\":\"" + temp + "\",\"passwordConfirm\":\"" + temp + "\"}").andExpect(status().isBadRequest());
+		send(s, "/login/password", "{\"password\":\"newpass12!\",\"passwordConfirm\":\"newpass12!\"}").andExpect(status().isOk())
+				.andExpect(jsonPath("$.step").value("DONE"));
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isOk());
+
+		// 초기화하면 바로 로그아웃되고 OTP부터 다시
+		send(admin, "/accounts/cs_two/reset", "{}").andExpect(status().isOk()).andExpect(jsonPath("$.tempPassword").isNotEmpty());
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isUnauthorized());
+		assertThat(one("SELECT otp_secret_enc FROM admin_user WHERE admin_id = 'cs_two'")).isNull();
+	}
+
+	@Test
+	void 역할_변경_정지_퇴사와_이력() throws Exception {
+		MockHttpSession admin = login("admin01");
+		MockHttpSession mk = login("mk_admin");
+		send(admin, "/accounts/admin01/status", "{\"status\":\"RETIRED\",\"reason\":\"x\"}").andExpect(status().isBadRequest()); // 자기 계정
+		send(admin, "/accounts/mk_admin/role", "{\"roleCode\":\"MD\",\"reason\":\"\"}").andExpect(status().isBadRequest());
+		send(admin, "/accounts/mk_admin/role", "{\"roleCode\":\"MD\",\"reason\":\"부서 이동\"}").andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/products").session(mk)).andExpect(status().isOk());
+		send(admin, "/accounts/mk_admin/status", "{\"status\":\"SUSPENDED\",\"reason\":\"휴직\"}").andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/products").session(mk)).andExpect(status().isUnauthorized());
+		password(new MockHttpSession(), "mk_admin", PW).andExpect(status().isForbidden());
+		send(admin, "/accounts/mk_admin/status", "{\"status\":\"RETIRED\",\"reason\":\"퇴사\"}").andExpect(status().isNoContent());
+		assertThat(jdbc.queryForMap("SELECT password_hash, otp_secret_enc FROM admin_user WHERE admin_id = 'mk_admin'"))
+				.containsEntry("password_hash", null).containsEntry("otp_secret_enc", null);
+		send(admin, "/accounts/mk_admin/reset", "{}").andExpect(status().isBadRequest());
+		assertThat(jdbc.queryForList("SELECT action_type FROM admin_role_history WHERE admin_id = 'mk_admin' ORDER BY history_no DESC LIMIT 2",
+				String.class)).containsExactly("REVOKE", "CHANGE");
+		mvc.perform(get("/api/admin/accounts").session(admin)).andExpect(status().isOk()).andExpect(jsonPath("$.accounts.length()").value(5))
+				.andExpect(jsonPath("$.permissions.length()").value(11))
+				.andExpect(jsonPath("$.histories[?(@.adminId == 'mk_admin' && @.reason == '부서 이동')].prevRoleName").value("마케팅"))
+				.andExpect(jsonPath("$.histories[?(@.adminId == 'mk_admin' && @.reason == '부서 이동')].roleName").value("상품 MD"));
+		mvc.perform(get("/api/admin/access-logs").session(admin).param("type", "LOGIN")).andExpect(jsonPath("$.rows[0].accessType").value("LOGIN"));
+	}
+
+	@Test
+	void 비밀번호_변경() throws Exception {
+		MockHttpSession a = login("admin01");
+		MockHttpSession b = login("admin01");
+		send(a, "/password", "{\"current\":\"x\",\"password\":\"another12!\",\"passwordConfirm\":\"another12!\"}").andExpect(status().isBadRequest());
+		send(a, "/password", "{\"current\":\"" + PW + "\",\"password\":\"another12!\",\"passwordConfirm\":\"another12!\"}")
+				.andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/dashboard").session(a)).andExpect(status().isOk());
+		mvc.perform(get("/api/admin/dashboard").session(b)).andExpect(status().isUnauthorized());
+	}
+}

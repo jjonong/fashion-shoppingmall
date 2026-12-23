@@ -120,9 +120,9 @@ class PartnerProductServiceTest {
 		// 검수 전에는 고객에게 안 보임
 		assertThat(productService.detail(code, false, false, null)).isEmpty();
 
-		service.demoInspect(an, code, true, null);
+		service.inspectByAdmin(code, true, null, "A:md_admin");
 		assertThat(jdbc.queryForList("SELECT CONCAT(action_type, ':', actor_type, ':', created_by) FROM product_inspect_history WHERE product_code = ?",
-				String.class, code)).containsExactly("REQUEST:BRAND:B:an_admin", "APPROVE:ADMIN:A:demo");
+				String.class, code)).containsExactly("REQUEST:BRAND:B:an_admin", "APPROVE:ADMIN:A:md_admin");
 		ProductDetailView v = productService.detail(code, false, false, null).orElseThrow();
 		assertThat(v.getGalleryImages()).containsExactly(img);
 		assertThat(v.getDetailHtml()).contains("<img src=\"" + det + "\"").contains("가볍고 &amp; 따뜻해요");
@@ -198,8 +198,8 @@ class PartnerProductServiceTest {
 		PartnerUser an = login("an_admin");
 		String img = upload(400, 400);
 		String code = service.create(an, coat(img, img, 389000L, coatNotice(), wool())).productCode();
-		assertThatThrownBy(() -> service.demoInspect(an, code, false, " ")).isInstanceOf(PartnerException.class);
-		service.demoInspect(an, code, false, "정보 고시 소재 항목 보완 필요");
+		assertThatThrownBy(() -> service.inspectByAdmin(code, false, " ", "A:md_admin")).isInstanceOf(PartnerException.class);
+		service.inspectByAdmin(code, false, "정보 고시 소재 항목 보완 필요", "A:md_admin");
 		PartnerProductView.Page rejected = service.products(an, null, "REJECTED_ONCE", null, 1);
 		assertThat(rejected.products()).extracting(PartnerProductView.Row::productCode).contains(code);
 		assertThat(rejected.products()).extracting(PartnerProductView.Row::productCode).contains("1000403"); // 기초 데이터: 반려 후 승인
