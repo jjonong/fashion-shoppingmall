@@ -1,0 +1,121 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { api, won } from '../api.js'
+import { useApp } from '../AppContext.jsx'
+import '../styles/chat.css'
+
+const EXAMPLES = ['30만 원 이하 코트 추천해 줘', '출근할 때 들 가방 찾아 줘', '반품은 언제까지 돼요?']
+const HIDE = /^\/(order|claim|login|join|find|password|dormant)(\/|$)/ // 결제·로그인처럼 한 가지에 집중하는 화면에서는 숨김
+
+/** 쇼핑 도우미 (AI 챗봇): 오른쪽 아래 버튼 → 대화 창. 상품 이름·가격은 서버가 DB에서 읽어 준 카드로 보여 줌 */
+export default function ChatWidget() {
+  const { pathname } = useLocation()
+  const { member } = useApp()
+  const [chat, setChat] = useState(null) // { enabled, demo, maxLength, turns }
+  const [open, setOpen] = useState(false)
+  const [text, setText] = useState('')
+  const [waiting, setWaiting] = useState(null) // 답을 기다리는 질문
+  const [error, setError] = useState('')
+  const panel = useRef(null)
+  const log = useRef(null)
+  const input = useRef(null)
+  const fab = useRef(null)
+  const productCode = pathname.match(/^\/products\/(\d+)$/)?.[1]
+  const memberId = member?.memberId
+  const known = member !== undefined
+
+  // 로그인·로그아웃하면 대화를 다시 받음 (로그아웃하면 서버에서 지워짐)
+  useEffect(() => {
+    if (!known) return undefined
+    let live = true
+    api('/chat').then((r) => live && setChat(r)).catch(() => live && setChat(null))
+    return () => { live = false }
+  }, [known, memberId])
+
+  // 새 말이 붙으면 맨 아래로
+  useEffect(() => { if (open && log.current) log.current.scrollTop = log.current.scrollHeight }, [open, chat, waiting, error])
+  useEffect(() => { if (open) input.current?.focus({ preventScroll: true }) }, [open])
+
+  // 창 안에서 굴린 휠이 뒤 화면을 움직이지 않게
+  useEffect(() => {
+    const el = panel.current
+    if (!open || !el) return undefined
+    const stop = (e) => e.stopPropagation()
+    el.addEventListener('wheel', stop)
+    return () => el.removeEventListener('wheel', stop)
+  }, [open])
+
+  if (!chat?.enabled || HIDE.test(pathname)) return null
+
+  const close = () => { setOpen(false); setTimeout(() => fab.current?.focus({ preventScroll: true })) }
+
+  const ask = async (question) => {
+    const q = question.trim()
+    if (!q || waiting) return
+    setWaiting(q)
+    setText('')
+    setError('')
+    try {
+      const turn = await api('/chat', { method: 'POST', body: { question: q, productCode } })
+      setChat((c) => ({ ...c, turns: [...c.turns, turn] }))
+    } catch (e) {
+      setError(e.message)
+      setText(q) // 다시 보낼 수 있게 되돌려 놓음
+    } finally {
+      setWaiting(null)
+    }
+  }
+
+  const clear = async () => {
+    try {
+      await api('/chat/clear', { method: 'POST', body: {} })
+      setChat((c) => ({ ...c, turns: [] }))
+      setError('')
+    } catch (e) {
+      setError(e.message)
+    }
+  }
+
+  if (!open) {
+    return <button type="button" ref={fab} className="chat-fab" onClick={() => setOpen(true)} aria-label="쇼핑 도우미 열기">AI<small>도우미</small></button>
+  }
+  return (
+    <section ref={panel} className="chat" role="dialog" aria-label="쇼핑 도우미" onKeyDown={(e) => e.key === 'Escape' && close()}>
+      <header className="chat-h">
+        <b>쇼핑 도우미</b>{chat.demo && <span className="chat-demo">연습용 응답</span>}
+        {chat.turns.length > 0 && <button type="button" onClick={clear} disabled={!!waiting}>대화 지우기</button>}
+        <button type="button" className="chat-x" onClick={close} aria-label="닫기">×</button>
+      </header>
+      <div className="chat-log" ref={log} aria-live="polite">
+        <p className="chat-a">찾는 상품이나 궁금한 점을 적어 주세요. 상품을 골라 드리고 사이즈와 이용 방법을 안내합니다.</p>
+        {chat.turns.length === 0 && !waiting && (
+          <div className="chat-ex">
+            {(productCode ? ['이 상품 사이즈 어때요?', ...EXAMPLES.slice(1)] : EXAMPLES).map((x) => <button type="button" key={x} onClick={() => ask(x)}>{x}</button>)}
+          </div>
+        )}
+        {chat.turns.map((t, i) => (
+          <div key={i} className="chat-t">
+            <p className="chat-q">{t.question}</p>
+            <p className="chat-a">{t.answer}</p>
+            {t.products.length > 0 && <div className="chat-ps">
+              {t.products.map((p) => (
+                <Link key={p.productCode} to={`/products/${p.productCode}`} onClick={() => window.matchMedia('(max-width:768px)').matches && setOpen(false)}>
+                  <span className="chat-im" style={{ background: p.bgColor }}><img src={p.imageUrl} alt="" loading="lazy" /></span>
+                  <span className="chat-pi"><small>{p.brandNameEn}</small><span>{p.productName}</span>
+                    <b>{p.discountRate > 0 && <i>{p.discountRate}%</i>}{won(p.salePrice)}원</b></span>
+                </Link>
+              ))}
+            </div>}
+          </div>
+        ))}
+        {waiting && <div className="chat-t"><p className="chat-q">{waiting}</p><p className="chat-a chat-w">답을 찾고 있습니다…</p></div>}
+        {error && <p className="chat-err" role="alert">{error}</p>}
+      </div>
+      <form className="chat-f" onSubmit={(e) => { e.preventDefault(); ask(text) }}>
+        <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={chat.maxLength} placeholder="무엇을 찾으세요?" aria-label="질문" />
+        <button type="submit" disabled={!text.trim() || !!waiting}>보내기</button>
+      </form>
+      <p className="chat-n">AI의 답은 틀릴 수 있습니다. {chat.demo ? '' : '질문은 외부 AI 서비스(Anthropic)로 보내집니다. '}전화번호·주소 같은 개인정보는 적지 마세요.</p>
+    </section>
+  )
+}
