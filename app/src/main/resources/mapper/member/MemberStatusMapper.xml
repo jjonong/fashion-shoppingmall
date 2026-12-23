@@ -39,4 +39,14 @@
 		  FROM member_status_history WHERE member_id = #{memberId}
 	</insert>
 
+	<update id="suspend">
+		UPDATE member_account SET status = 'SUSPENDED', suspended_until = #{until}, updated_by = #{actor} WHERE member_id = #{memberId}
+	</update>
+
+	<insert id="insertSuspendHistory">
+		INSERT INTO member_status_history (member_id, history_no, prev_status, status, suspended_until, actor_type, reason, created_by, updated_by)
+		SELECT #{memberId}, COALESCE(MAX(history_no), 0) + 1, #{prevStatus}, 'SUSPENDED', #{until}, 'ADMIN', #{reason}, #{actor}, #{actor}
+		  FROM member_status_history WHERE member_id = #{memberId}
+	</insert>
+
 </mapper>

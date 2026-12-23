@@ -30,3 +30,11 @@
 @media (max-width:768px){
   .ad-app .in{font-size:var(--fs-16)}
 }
+/* 회원 */
+.ad-bar{margin:12px 0}
+.ad-days{margin:10px 0}
+.ad-find .in{width:280px}
+.ad-form{margin-bottom:12px}
+.ad-sum{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media (max-width:1280px){.ad-sum{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:768px){.ad-sum{grid-template-columns:repeat(2,minmax(0,1fr))}.ad-find{width:100%}.ad-find .in{width:auto;flex:1;min-width:0}}

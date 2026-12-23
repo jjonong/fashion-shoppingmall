@@ -79,12 +79,44 @@ public class MemberGradeService {
 		h.setUpdatedBy("SYSTEM");
 		memberMapper.insertGradeHistory(h);
 		if (!grade.equals(a.getGradeCode())) {
-			mapper.updateGrade(memberId, grade);
+			mapper.updateGrade(memberId, grade, "SYSTEM");
 		}
 		if ("ACTIVE".equals(a.getStatus())) {
 			couponService.issueAuto(memberId, CouponIssueService.AUTO_GRADE, applied, now);
 		}
 		return true;
+	}
+
+	/** 운영자가 등급을 직접 바꿈: 다음 달 1일 산정 전까지 유지. 올렸으면 새 등급의 이번 달 쿠폰도 줌(이번 달에 이미 받은 쿠폰은 제외) */
+	@Transactional
+	public void adjust(String memberId, String gradeCode, String reason, String actor) {
+		MemberAccount a = infoMapper.lockAccount(memberId);
+		if (a == null || "WITHDRAWN".equals(a.getStatus())) {
+			throw new MemberInfoException("탈퇴한 회원의 등급은 바꿀 수 없습니다.");
+		}
+		List<String> codes = memberMapper.findActiveGrades().stream().map(MemberGrade::getGradeCode).toList(); // 낮은 등급부터
+		if (!codes.contains(gradeCode)) {
+			throw new MemberInfoException("등급을 골라 주세요.");
+		}
+		if (gradeCode.equals(a.getGradeCode())) {
+			throw new MemberInfoException("지금 등급과 같습니다.");
+		}
+		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
+		MemberGradeHistory h = new MemberGradeHistory();
+		h.setMemberId(memberId);
+		h.setHistoryNo(mapper.nextHistoryNo(memberId));
+		h.setPrevGradeCode(a.getGradeCode());
+		h.setGradeCode(gradeCode);
+		h.setChangeType("ADMIN");
+		h.setReason(reason);
+		h.setAppliedAt(now);
+		h.setCreatedBy(actor);
+		h.setUpdatedBy(actor);
+		memberMapper.insertGradeHistory(h);
+		mapper.updateGrade(memberId, gradeCode, actor);
+		if ("ACTIVE".equals(a.getStatus()) && codes.indexOf(gradeCode) > codes.indexOf(a.getGradeCode())) {
+			couponService.issueAuto(memberId, CouponIssueService.AUTO_GRADE, YearMonth.from(now).atDay(1).atStartOfDay(), now);
+		}
 	}
 
 	/** 점수로 정한 등급: 최소 점수를 넘는 가장 높은 등급 (grades는 낮은 등급부터) */

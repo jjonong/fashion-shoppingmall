@@ -51,6 +51,37 @@ public class MemberStatusService {
 		return LocalDateTime.now(clock).withNano(0);
 	}
 
+	// ---------------------------------------------------------------- 운영자의 이용 정지 · 해제
+
+	/**
+	 * 이용 정지 (이미 정지 중이면 기간 변경). 자동 로그인도 끊고, 로그인해 있는 브라우저는 다음 요청에서 로그아웃됨.
+	 *
+	 * @param days 정지 일수, null이면 운영자가 풀 때까지
+	 */
+	@Transactional
+	public void suspend(String memberId, Integer days, String reason, String actor) {
+		MemberAccount a = infoMapper.lockAccount(memberId);
+		if (a == null || !("ACTIVE".equals(a.getStatus()) || "SUSPENDED".equals(a.getStatus()))) {
+			throw new MemberInfoException("이용 중이거나 정지 중인 회원만 정지할 수 있습니다.");
+		}
+		if (days != null && (days < 1 || days > 365)) {
+			throw new MemberInfoException("정지 기간은 1~365일로 정해 주세요.");
+		}
+		LocalDateTime now = now();
+		LocalDateTime until = days == null ? null : now.plusDays(days);
+		mapper.suspend(memberId, until, actor);
+		mapper.insertSuspendHistory(memberId, a.getStatus(), until, reason, actor);
+		infoMapper.revokeSessions(memberId, null, now, actor);
+	}
+
+	@Transactional
+	public void lift(String memberId, String reason, String actor) {
+		if (infoMapper.lockAccount(memberId) == null || mapper.changeStatus(memberId, "SUSPENDED", "ACTIVE", actor) == 0) {
+			throw new MemberInfoException("정지 중인 회원이 아닙니다.");
+		}
+		mapper.insertHistory(memberId, "SUSPENDED", "ACTIVE", "ADMIN", reason, actor);
+	}
+
 	// ---------------------------------------------------------------- 정지 기간 만료
 
 	@Transactional(readOnly = true)
