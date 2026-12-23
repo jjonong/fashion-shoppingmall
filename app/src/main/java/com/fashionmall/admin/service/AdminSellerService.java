@@ -132,6 +132,9 @@ public class AdminSellerService {
 		if ("ACTIVE".equals(status) && !"ACTIVE".equals(sellerStatus)) {
 			throw new AdminException("입점사가 거래 정지 중이라 브랜드를 운영할 수 없습니다.");
 		}
+		if ("ACTIVE".equals(status) && find(id).contractStartDate().isAfter(LocalDate.now(clock))) {
+			throw new AdminException("계약 시작일(" + find(id).contractStartDate() + ")부터 운영할 수 있습니다.");
+		}
 		if ("CLOSED".equals(status)) {
 			checkFinished(id, brandId, "퇴점할");
 		}
@@ -161,14 +164,18 @@ public class AdminSellerService {
 		if (from == null || !from.isAfter(today) || from.isAfter(today.plusYears(1))) {
 			throw new AdminException("적용 시작일은 내일부터 1년 안으로 정해 주세요.");
 		}
-		if (rate == null || rate.signum() < 0 || rate.compareTo(BigDecimal.valueOf(100)) > 0 || rate.stripTrailingZeros().scale() > 2) {
-			throw new AdminException("수수료율은 0~100%, 소수 둘째 자리까지 입력해 주세요.");
-		}
+		checkRate(rate);
 		if ("TERMINATED".equals(settlementMapper.lockSeller(id))) {
 			throw new AdminException("계약이 끝난 입점사입니다.");
 		}
 		mapper.saveCommission(id, from, rate, why, me.actor());
 		loginService.logAccess(me, "UPDATE", null, null, "입점사 수수료율 " + id + " " + from + "부터 " + rate + "%");
+	}
+
+	static void checkRate(BigDecimal rate) {
+		if (rate == null || rate.signum() < 0 || rate.compareTo(BigDecimal.valueOf(100)) > 0 || rate.stripTrailingZeros().scale() > 2) {
+			throw new AdminException("수수료율은 0~100%, 소수 둘째 자리까지 입력해 주세요.");
+		}
 	}
 
 	@Transactional

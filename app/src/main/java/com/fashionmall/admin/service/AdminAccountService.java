@@ -1,6 +1,5 @@
 package com.fashionmall.admin.service;
 
-import java.security.SecureRandom;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -23,6 +22,7 @@ import com.fashionmall.admin.domain.AdminUser;
 import com.fashionmall.admin.dto.AdminView;
 import com.fashionmall.admin.mapper.AdminMapper;
 import com.fashionmall.admin.web.AdminPrincipal;
+import com.fashionmall.common.security.TempPassword;
 
 /**
  * 운영자 계정·역할 권한 관리 (최고관리자). 권한이 바뀔 때마다 운영자 권한 이력 1행.
@@ -51,9 +51,7 @@ public class AdminAccountService {
 		PERMISSIONS.put(ADMIN_MANAGE, "운영자 계정 관리");
 	}
 	private static final Set<String> LOG_TYPES = Set.of("LOGIN", "LOGIN_FAIL", "VIEW", "UNMASK", "DOWNLOAD", "UPDATE");
-	private static final String TEMP_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; // 헷갈리는 0·O·1·l·I는 뺌
 	private static final int LOG_PAGE = 30;
-	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private final AdminMapper mapper;
 	private final AdminLoginService loginService;
@@ -92,7 +90,7 @@ public class AdminAccountService {
 		if (!id.matches("[a-z][a-z0-9_]{3,19}")) {
 			throw new AdminException("아이디는 영문 소문자로 시작하는 영문 소문자·숫자·밑줄 4~20자로 적어 주세요.");
 		}
-		String temp = tempPassword();
+		String temp = TempPassword.create();
 		AdminUser u = new AdminUser();
 		u.setAdminId(id);
 		u.setAdminName(text(name, 50, "이름"));
@@ -189,7 +187,7 @@ public class AdminAccountService {
 	public AdminView.Issued reset(AdminPrincipal me, String adminId) {
 		unlock(me, adminId);
 		AdminUser u = other(me, adminId);
-		String temp = tempPassword();
+		String temp = TempPassword.create();
 		u.setPasswordHash(passwordEncoder.encode(temp));
 		u.setPasswordChangedAt(now());
 		u.setOtpSecretEnc(null);
@@ -290,15 +288,7 @@ public class AdminAccountService {
 		return LocalDateTime.now(clock).withNano(0);
 	}
 
-	private static String tempPassword() {
-		StringBuilder sb = new StringBuilder(AdminLoginService.TEMP_PREFIX);
-		for (int i = 0; i < 12; i++) {
-			sb.append(TEMP_CHARS.charAt(RANDOM.nextInt(TEMP_CHARS.length())));
-		}
-		return sb.toString();
-	}
-
-	private static String email(String s) {
+	static String email(String s) {
 		String e = text(s, 100, "이메일");
 		if (!e.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
 			throw new AdminException("이메일을 확인해 주세요.");

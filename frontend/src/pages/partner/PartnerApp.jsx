@@ -11,6 +11,7 @@ import PartnerReviews from './PartnerReviews.jsx'
 import PartnerSettlement from './PartnerSettlement.jsx'
 import PartnerProducts from './PartnerProducts.jsx'
 import PartnerProductForm from './PartnerProductForm.jsx'
+import PartnerPassword from './PartnerPassword.jsx'
 
 /** 브랜드 관리자 센터 공용 값: 로그인한 관리자, 고른 브랜드(빈 값 = 전체) */
 const PartnerContext = createContext(null)
@@ -24,6 +25,7 @@ const MENU = [
   ['/partner/cancels', '취소 · 반품 · 교환'],
   ['/partner/reviews', '리뷰 관리'],
   ['/partner/settlement', '정산'],
+  ['/partner/password', '비밀번호 변경'],
 ]
 
 /** 고객 화면과 따로 그리는 브랜드 관리자 센터 (/partner/...): 쇼핑몰 머리말·꼬리말 없이 왼쪽 메뉴 */
@@ -64,6 +66,7 @@ export default function PartnerApp() {
           <Route path="products" element={<PartnerProducts />} />
           <Route path="products/new" element={<PartnerProductForm key="new" />} />
           <Route path="products/:code" element={<PartnerProductForm />} />
+          <Route path="password" element={<PartnerPassword />} />
           <Route path="*" element={<Navigate to="/partner" replace />} />
         </Routes>
       </PartnerLayout>

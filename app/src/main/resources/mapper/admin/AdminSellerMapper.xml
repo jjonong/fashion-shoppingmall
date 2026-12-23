@@ -110,6 +110,83 @@
     ON DUPLICATE KEY UPDATE commission_rate = n.commission_rate, reason = n.reason, updated_by = n.updated_by
   </insert>
 
+  <!-- 입점 등록·정보 수정 -->
+  <insert id="insertSeller">
+    INSERT INTO seller (seller_id, seller_name, ceo_name, biz_reg_no, mail_order_no, tax_type, biz_zipcode, biz_address1, biz_address2, cs_phone,
+                        cs_email, contract_start_date, created_by, updated_by)
+    VALUES (#{sellerId}, #{sellerName}, #{ceoName}, #{bizRegNo}, #{mailOrderNo}, #{taxType}, #{bizZipcode}, #{bizAddress1}, #{bizAddress2},
+            #{csPhone}, #{csEmail}, #{contractStartDate}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <update id="updateSeller">
+    UPDATE seller SET seller_name = #{sellerName}, ceo_name = #{ceoName}, mail_order_no = #{mailOrderNo}, tax_type = #{taxType},
+           biz_zipcode = #{bizZipcode}, biz_address1 = #{bizAddress1}, biz_address2 = #{bizAddress2}, cs_phone = #{csPhone}, cs_email = #{csEmail},
+           updated_by = #{updatedBy}
+     WHERE seller_id = #{sellerId}
+  </update>
+
+  <insert id="insertBrand">
+    INSERT INTO brand (brand_id, seller_id, brand_name_ko, brand_name_en, brand_type, description, as_manager_name, as_phone, quality_warranty,
+                       status, created_by, updated_by)
+    VALUES (#{brandId}, #{sellerId}, #{brandNameKo}, #{brandNameEn}, #{brandType}, #{description}, #{asManagerName}, #{asPhone},
+            #{qualityWarranty}, #{status}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <update id="updateBrand">
+    UPDATE brand SET brand_name_ko = #{brandNameKo}, brand_name_en = #{brandNameEn}, description = #{description},
+           as_manager_name = #{asManagerName}, as_phone = #{asPhone}, quality_warranty = #{qualityWarranty}, updated_by = #{updatedBy}
+     WHERE brand_id = #{brandId}
+  </update>
+
+  <insert id="savePolicy">
+    INSERT INTO brand_shipping_policy (brand_id, base_shipping_fee, free_shipping_min_amount, jeju_extra_fee, remote_extra_fee, return_shipping_fee,
+                                       exchange_shipping_fee, return_zipcode, return_address1, return_address2, created_by, updated_by)
+    VALUES (#{brandId}, #{baseShippingFee}, #{freeShippingMinAmount}, #{jejuExtraFee}, #{remoteExtraFee}, #{returnShippingFee},
+            #{exchangeShippingFee}, #{returnZipcode}, #{returnAddress1}, #{returnAddress2}, #{createdBy}, #{updatedBy}) AS n
+    ON DUPLICATE KEY UPDATE base_shipping_fee = n.base_shipping_fee, free_shipping_min_amount = n.free_shipping_min_amount,
+      jeju_extra_fee = n.jeju_extra_fee, remote_extra_fee = n.remote_extra_fee, return_shipping_fee = n.return_shipping_fee,
+      exchange_shipping_fee = n.exchange_shipping_fee, return_zipcode = n.return_zipcode, return_address1 = n.return_address1,
+      return_address2 = n.return_address2, updated_by = n.updated_by
+  </insert>
+
+  <select id="findBrand" resultType="Brand">
+    SELECT * FROM brand WHERE brand_id = #{brandId} AND seller_id = #{sellerId}
+  </select>
+
+  <select id="findPolicy" resultType="BrandShippingPolicy">
+    SELECT * FROM brand_shipping_policy WHERE brand_id = #{brandId}
+  </select>
+
+  <insert id="insertUser">
+    INSERT INTO brand_user (brand_user_id, seller_id, password_hash, brand_user_name, email, brand_user_phone_enc, brand_user_phone_hash, role_type,
+                            status, password_changed_at, created_by, updated_by)
+    VALUES (#{brandUserId}, #{sellerId}, #{passwordHash}, #{brandUserName}, #{email}, #{brandUserPhoneEnc}, #{brandUserPhoneHash}, #{roleType},
+            'ACTIVE', #{passwordChangedAt}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <insert id="insertUserLogin">
+    INSERT INTO brand_user_login (brand_user_id, created_by, updated_by) VALUES (#{brandUserId}, #{actor}, #{actor})
+  </insert>
+
+  <select id="findUser" resultType="BrandUser">
+    SELECT * FROM brand_user WHERE brand_user_id = #{brandUserId} AND seller_id = #{sellerId}
+  </select>
+
+  <select id="countOtherMasters" resultType="int">
+    SELECT COUNT(*) FROM brand_user
+     WHERE seller_id = #{sellerId} AND role_type = 'MASTER' AND status = 'ACTIVE' AND brand_user_id &lt;&gt; #{brandUserId}
+  </select>
+
+  <update id="unlockUser">
+    UPDATE brand_user_login SET login_fail_count = 0, locked_until = NULL, updated_by = #{actor} WHERE brand_user_id = #{brandUserId}
+  </update>
+
+  <update id="retireUser">
+    UPDATE brand_user SET status = 'RETIRED', retired_at = #{now}, password_hash = NULL, brand_user_phone_enc = NULL, brand_user_phone_hash = NULL,
+           updated_by = #{actor}
+     WHERE brand_user_id = #{brandUserId}
+  </update>
+
   <!-- 정산 -->
   <select id="findMonths" resultType="string">SELECT DISTINCT settle_ym FROM settlement ORDER BY settle_ym DESC</select>
 

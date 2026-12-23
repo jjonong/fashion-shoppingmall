@@ -3,13 +3,15 @@ import { Link, useParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, useAdmin } from './AdminApp.jsx'
 import { SELLER_STATUS } from './AdminSellers.jsx'
+import { MASTER } from './AdminSellerForm.jsx'
+import { TempPassword } from './TempPassword.jsx'
 import { month, SHEET_STATUS } from './AdminSettlements.jsx'
 
 const TAX = { GENERAL: '일반 과세', SIMPLE: '간이 과세', EXEMPT: '면세' }
 const BRAND_TYPE = { DESIGNER: '디자이너', OWN: '자체 브랜드', IMPORT: '수입' }
 const BRAND_STATUS = { ACTIVE: '운영 중', PAUSED: '일시 중지', CLOSED: '퇴점' }
 const USER_STATUS = { ACTIVE: '사용 중', SUSPENDED: '이용 정지', RETIRED: '퇴사' }
-const EMPTY = { reason: '', appliedFrom: '', commissionRate: '', bankCode: '', accountNo: '', holder: '' }
+const EMPTY = { ...MASTER, reason: '', appliedFrom: '', commissionRate: '', bankCode: '', accountNo: '', holder: '' }
 const biz = (n) => `${n.slice(0, 3)}-${n.slice(3, 5)}-${n.slice(5)}`
 
 /** 입점사 상세: 거래 상태·브랜드 상태·수수료율·정산 계좌 */
@@ -21,9 +23,10 @@ export default function AdminSeller() {
   const [open, setOpen] = useState(null) // { kind, status?, brand? }
   const [f, setF] = useState(EMPTY)
   const [busy, setBusy] = useState(false)
+  const [issued, setIssued] = useState(null) // 임시 비밀번호는 이 화면에서 한 번만
 
   const load = useCallback(() => api('/admin/sellers/' + id).then(setData).catch((e) => setMsg({ err: true, text: e.message })), [id])
-  useEffect(() => { setData(null); setOpen(null); setMsg(null); load() }, [load])
+  useEffect(() => { setData(null); setOpen(null); setMsg(null); setIssued(null); load() }, [load])
 
   if (!data) return <><h1 className="pt">입점사</h1>{msg && <div className="msg err">{msg.text}</div>}<Link className="lnk" to="/admin/sellers">입점사 목록</Link></>
 
@@ -37,7 +40,8 @@ export default function AdminSeller() {
     try {
       const r = await api(`/admin/sellers/${id}${path}`, { method: 'POST', body })
       setOpen(null)
-      setMsg({ text: r.message })
+      setIssued(r.tempPassword ? r : null)
+      setMsg(r.tempPassword ? null : { text: r.message })
       await load()
     } catch (e) {
       setMsg({ err: true, text: e.message })
@@ -55,6 +59,16 @@ export default function AdminSeller() {
       return [data.account ? '정산 계좌 변경' : '정산 계좌 등록', '저장하면 예금주를 다시 확인하기 전까지 지급할 수 없습니다.', f.bankCode && f.accountNo.trim() && f.holder.trim(),
         () => send('/account', { bankCode: f.bankCode, accountNo: f.accountNo, holder: f.holder })]
     }
+    if (kind === 'master') {
+      return ['대표 관리자 발급', '브랜드 관리자 센터에 로그인할 계정입니다. 담당이 바뀌면 새 계정을 만든 뒤 이전 계정을 퇴사 처리해 주세요.', f.brandUserId.trim() && f.name.trim() && f.email.trim() && f.phone.trim(),
+        () => send('/users', { brandUserId: f.brandUserId, name: f.name, email: f.email, phone: f.phone })]
+    }
+    if (kind === 'reset') {
+      return [`${open.user} 비밀번호 초기화`, '새 임시 비밀번호를 발급하고 잠금을 풉니다. 로그인해 있으면 끊깁니다.', true, () => send(`/users/${open.user}/reset`, {})]
+    }
+    if (kind === 'retire') {
+      return [`${open.user} 퇴사`, '되돌릴 수 없고, 아이디도 다시 쓸 수 없습니다. 비밀번호와 휴대폰 번호는 바로 지웁니다.', f.reason.trim(), () => send(`/users/${open.user}/retire`, { reason: f.reason })]
+    }
     if (brand) {
       const label = { ACTIVE: '운영 재개', PAUSED: '일시 중지', CLOSED: '퇴점' }[status]
       return [`${brand.brandNameEn} ${label}`, { ACTIVE: '쇼핑몰에 다시 보입니다.', PAUSED: '브랜드와 상품이 쇼핑몰에서 내려가고 새 주문을 받지 않습니다. 이미 들어온 주문은 계속 처리합니다.', CLOSED: '되돌릴 수 없습니다. 끝나지 않은 주문이 없어야 합니다.' }[status], f.reason.trim(),
@@ -70,8 +84,12 @@ export default function AdminSeller() {
       <h1 className="pt">{s.sellerName} <small className="sub">{s.sellerId}</small></h1>
       <p><Link className="lnk" to="/admin/sellers">입점사 목록</Link></p>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')}>{msg.text}</div>}
+      {issued && <TempPassword issued={issued} onClose={() => setIssued(null)} />}
       {!ended && (
         <div className="p-acts ad-bar">
+          <Link className="btn sm" to={`/admin/sellers/${id}/edit`}>정보 수정</Link>
+          <Link className="btn sm" to={`/admin/sellers/${id}/brands/new`}>브랜드 추가</Link>
+          <button type="button" className="btn sm" onClick={() => start({ kind: 'master' })}>대표 관리자 발급</button>
           <button type="button" className="btn sm" onClick={() => start({ kind: 'commission' })}>수수료율 변경</button>
           <button type="button" className="btn sm" onClick={() => start({ kind: 'account' })}>{data.account ? '정산 계좌 변경' : '정산 계좌 등록'}</button>
           {s.status === 'ACTIVE' ? <button type="button" className="btn sm" onClick={() => start({ kind: 'status', status: 'SUSPENDED' })}>거래 정지</button>
@@ -89,15 +107,16 @@ export default function AdminSeller() {
               <input className="in" inputMode="decimal" value={f.commissionRate} onChange={(e) => setF({ ...f, commissionRate: e.target.value.replace(/[^\d.]/g, '') })} placeholder="수수료율 (%)" aria-label="수수료율" />
             </>
           )}
+          {open.kind === 'master' && [['brandUserId', '아이디', 20], ['name', '이름', 50], ['email', '이메일', 100], ['phone', '휴대폰 번호 (인증번호를 받을 번호)', 13]].map(([k, l, n]) => <input key={k} className="in" value={f[k]} maxLength={n} onChange={set(k)} placeholder={l} aria-label={l} />)}
           {open.kind === 'account' ? (
             <>
               <select className="p-brand" value={f.bankCode} onChange={set('bankCode')} aria-label="은행"><option value="">은행 고르기</option>{Object.entries(data.banks).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
               <input className="in" inputMode="numeric" value={f.accountNo} maxLength={20} onChange={set('accountNo')} placeholder="계좌번호" aria-label="계좌번호" autoComplete="off" />
               <input className="in" value={f.holder} maxLength={50} onChange={set('holder')} placeholder="예금주" aria-label="예금주" />
             </>
-          ) : <input className="in" value={f.reason} maxLength={200} onChange={set('reason')} placeholder="사유 (필수)" aria-label="사유" />}
+          ) : open.kind !== 'master' && open.kind !== 'reset' && <input className="in" value={f.reason} maxLength={200} onChange={set('reason')} placeholder="사유 (필수)" aria-label="사유" />}
           <div className="p-acts">
-            <button type="submit" className="btn sm blk" disabled={busy || !ok}>{open.kind === 'status' ? title : '저장'}</button>
+            <button type="submit" className="btn sm blk" disabled={busy || !ok}>{open.kind === 'status' ? title : { master: '발급', reset: '초기화', retire: '퇴사 처리' }[open.kind] ?? '저장'}</button>
             <button type="button" className="btn sm" onClick={() => setOpen(null)}>닫기</button>
           </div>
         </form>
@@ -120,6 +139,7 @@ export default function AdminSeller() {
         b.status === 'ACTIVE' ? BRAND_STATUS.ACTIVE : <b className="pp-warn">{BRAND_STATUS[b.status]}</b>,
         b.status === 'CLOSED' ? '-' : (
           <div className="p-acts ad-mid">
+            {!ended && <Link className="btn sm" to={`/admin/sellers/${id}/brands/${b.brandId}`}>정보 수정</Link>}
             {b.status === 'ACTIVE' ? <button type="button" className="btn sm" onClick={() => start({ kind: 'status', status: 'PAUSED', brand: b })}>일시 중지</button>
               : s.status === 'ACTIVE' && <button type="button" className="btn sm" onClick={() => start({ kind: 'status', status: 'ACTIVE', brand: b })}>운영 재개</button>}
             <button type="button" className="btn sm" onClick={() => start({ kind: 'status', status: 'CLOSED', brand: b })}>퇴점</button>
@@ -128,7 +148,13 @@ export default function AdminSeller() {
       {data.settled && <Table title="정산" note="최근 12건" head={['정산 월', '정산 금액', '상태', '지급 예정일', '']} rows={data.sheets.map((x) => [month(x.settleYm), won(x.settleAmount), SHEET_STATUS[x.status], x.payDueDate,
         user.permissions.includes('SETTLEMENT_MANAGE') && <Link className="btn sm" to={`/admin/settlements/${id}/${x.settleYm}`}>보기</Link>])} />}
       <Table title="수수료율" head={['적용 시작일', '수수료율', '사유']} rows={data.commissions.map((c) => [c.appliedFrom, c.commissionRate.toFixed(2) + '%', c.reason])} left={2} />
-      <Table title="브랜드 관리자" head={['아이디', '이름', '이메일', '권한', '상태', '마지막 로그인']} rows={data.users.map((u) => [u.brandUserId, u.brandUserName, u.email, u.roleType === 'MASTER' ? '대표 관리자' : '담당자', USER_STATUS[u.status], at(u.lastLoginAt)])} />
+      <Table title="브랜드 관리자" head={['아이디', '이름', '이메일', '권한', '상태', '마지막 로그인', '처리']} rows={data.users.map((u) => [u.brandUserId, u.brandUserName, u.email, u.roleType === 'MASTER' ? '대표 관리자' : '담당자', USER_STATUS[u.status], at(u.lastLoginAt),
+        u.status === 'RETIRED' ? '-' : (
+          <div className="p-acts ad-mid">
+            <button type="button" className="btn sm" onClick={() => start({ kind: 'reset', user: u.brandUserId })}>초기화</button>
+            <button type="button" className="btn sm" onClick={() => start({ kind: 'retire', user: u.brandUserId })}>퇴사</button>
+          </div>
+        )])} />
       <Table title="상태 이력" note="최근 50건" head={['일시', '대상', '상태', '사유', '처리한 사람']} rows={data.histories.map((h) => {
         const names = h.brandName ? BRAND_STATUS : SELLER_STATUS
         return [at(h.createdAt), h.brandName || '입점사', (h.prevStatus ? names[h.prevStatus] + ' → ' : '') + names[h.status], h.reason || '-', h.createdBy]

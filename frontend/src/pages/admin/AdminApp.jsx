@@ -11,6 +11,7 @@ import AdminMembers from './AdminMembers.jsx'
 import AdminMember from './AdminMember.jsx'
 import AdminSellers from './AdminSellers.jsx'
 import AdminSeller from './AdminSeller.jsx'
+import AdminSellerForm from './AdminSellerForm.jsx'
 import AdminSettlements from './AdminSettlements.jsx'
 import AdminSettlement from './AdminSettlement.jsx'
 import AdminAccounts from './AdminAccounts.jsx'
@@ -68,6 +69,10 @@ export default function AdminApp() {
           <Route path="members" element={allow('MEMBER_VIEW', <AdminMembers />)} />
           <Route path="members/:id" element={allow('MEMBER_VIEW', <AdminMember />)} />
           <Route path="sellers" element={allow('SELLER_MANAGE', <AdminSellers />)} />
+          <Route path="sellers/new" element={allow('SELLER_MANAGE', <AdminSellerForm key="register" mode="register" />)} />
+          <Route path="sellers/:id/edit" element={allow('SELLER_MANAGE', <AdminSellerForm key="seller" mode="seller" />)} />
+          <Route path="sellers/:id/brands/new" element={allow('SELLER_MANAGE', <AdminSellerForm key="brandNew" mode="brandNew" />)} />
+          <Route path="sellers/:id/brands/:brandId" element={allow('SELLER_MANAGE', <AdminSellerForm key="brand" mode="brand" />)} />
           <Route path="sellers/:id" element={allow('SELLER_MANAGE', <AdminSeller />)} />
           <Route path="settlements" element={allow('SETTLEMENT_MANAGE', <AdminSettlements />)} />
           <Route path="settlements/:sellerId/:ym" element={allow('SETTLEMENT_MANAGE', <AdminSettlement />)} />

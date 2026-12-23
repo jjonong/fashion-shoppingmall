@@ -29,6 +29,9 @@ public interface PartnerMapper {
 
 	void updateLogin(BrandUserLogin login);
 
+	void updatePassword(@Param("brandUserId") String brandUserId, @Param("passwordHash") String passwordHash, @Param("now") LocalDateTime now,
+			@Param("actor") String actor);
+
 	/** 접속 기록 1행 (기록 번호는 관리자별 MAX+1, 로그인 상태 행을 잠근 뒤 부름) */
 	void insertAccessLog(BrandUserAccessLog log);
 

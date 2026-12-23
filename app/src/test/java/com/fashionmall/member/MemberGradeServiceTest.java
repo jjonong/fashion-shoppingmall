@@ -1,11 +1,9 @@
 package com.fashionmall.member;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -13,9 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.bean.override.convention.TestBean;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.MovingClock;
 import com.fashionmall.member.service.MemberGradeService;
 
 /** 회원 등급 월 산정 (기초 데이터 주문으로, 2026-12-01 산정 = 6월 1일 ~ 11월 30일). 날짜는 고정 */
@@ -24,18 +23,19 @@ import com.fashionmall.member.service.MemberGradeService;
 @Transactional
 class MemberGradeServiceTest {
 
-	static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
-
 	@Autowired
 	MemberGradeService service;
 	@Autowired
 	JdbcTemplate jdbc;
-	@MockitoBean
+	@TestBean
 	Clock clock;
 
+	static Clock clock() {
+		return new MovingClock();
+	}
+
 	private void at(LocalDateTime t) {
-		given(clock.getZone()).willReturn(SEOUL);
-		given(clock.instant()).willReturn(t.atZone(SEOUL).toInstant());
+		((MovingClock) clock).set(t);
 	}
 
 	private Map<String, Object> last(String memberId) {

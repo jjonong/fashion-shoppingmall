@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api.js'
+import { passwordProblem } from '../../rules.js'
 import logo from '../../assets/logo.svg'
 import { usePartner } from './PartnerApp.jsx'
 
@@ -13,6 +14,7 @@ export default function PartnerLogin() {
   const [password, setPassword] = useState('')
   const [step, setStep] = useState(null) // { demoCode, validMinutes }
   const [code, setCode] = useState('')
+  const [confirm, setConfirm] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
 
@@ -42,6 +44,7 @@ export default function PartnerLogin() {
     run(async () => {
       try {
         const d = await api('/partner/login/verify', { method: 'POST', body: { code } })
+        if (d.passwordRequired) { setStep({ password: true }); return }
         setUser(d.user)
         navigate(redirect(), { replace: true })
       } catch (err) {
@@ -50,6 +53,21 @@ export default function PartnerLogin() {
       }
     })
   }
+
+  const submitNew = (e) => {
+    e.preventDefault()
+    run(async () => {
+      try {
+        const d = await api('/partner/login/password', { method: 'POST', body: { password, passwordConfirm: confirm } })
+        setUser(d.user)
+        navigate(redirect(), { replace: true })
+      } catch (err) {
+        if (/처음부터/.test(err.message)) { setStep(null); setPassword(''); setConfirm('') }
+        throw err
+      }
+    })
+  }
+  const problem = step?.password && password ? passwordProblem(password, id.trim().toLowerCase()) : null
 
   const resend = () => run(async () => { setStep(await api('/partner/login/resend', { method: 'POST' })); setCode('') })
 
@@ -67,6 +85,14 @@ export default function PartnerLogin() {
             <button type="submit" className="btn blk full" disabled={busy || !id.trim() || !password}>다음</button>
             <p className="sub">5회 연속 틀리면 30분 동안 잠깁니다. 로그인 성공·실패는 접속 기록에 2년 보관합니다.</p>
             {demo && <p className="demo-note"><b>연습용 계정</b> an_admin(눈컴퍼니 대표) · ss_admin(소라 스튜디오 담당) · ms_admin(모노웍스 대표) · tl_admin(트레드 랩 담당) · hb_admin(하루트레이딩 대표) · mp_admin(메종 포리) / 비밀번호 partner1234!</p>}
+          </form>
+        ) : step.password ? (
+          <form onSubmit={submitNew}>
+            <p className="p-login-step"><b>새 비밀번호</b> 임시 비밀번호로 로그인했습니다. 앞으로 쓸 비밀번호를 정해 주세요.</p>
+            <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="새 비밀번호 (8~20자, 2종류 이상)" aria-label="새 비밀번호" autoComplete="new-password" autoFocus />
+            <input className="in" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" autoComplete="new-password" />
+            {(problem || (confirm && confirm !== password)) && <p className="p-warn">{problem || '새 비밀번호가 서로 다릅니다.'}</p>}
+            <button type="submit" className="btn blk full" disabled={busy || !password || !!problem || confirm !== password}>저장하고 로그인</button>
           </form>
         ) : (
           <form onSubmit={submitCode}>

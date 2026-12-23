@@ -20,6 +20,8 @@ import com.fashionmall.brand.domain.BrandUserLogin;
 import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.common.security.DecoyPassword;
+import com.fashionmall.common.security.TempPassword;
+import com.fashionmall.member.service.MemberRules;
 
 /**
  * 브랜드 관리자 로그인 (고객 로그인과 계정·세션이 따로).
@@ -105,6 +107,43 @@ public class PartnerLoginService {
 	public void codeFailed(String brandUserId, String ip, String userAgent) {
 		mapper.lockLogin(brandUserId);
 		log(brandUserId, "LOGIN_FAIL", null, "휴대폰 인증번호 " + FAIL_LIMIT + "회 틀림", ip, userAgent);
+	}
+
+	/** 임시 비밀번호 로그인: 새 비밀번호를 저장하고 로그인까지. 그 사이 다시 초기화·정지되었으면(확인값이 다르면) null */
+	@Transactional
+	public Current completeWithPassword(String brandUserId, String stamp, String password, String confirm, String ip, String userAgent) {
+		mapper.lockLogin(brandUserId);
+		Current now = current(brandUserId);
+		if (now == null || !now.stamp().equals(stamp)) {
+			return null;
+		}
+		setPassword(brandUserId, password, confirm);
+		return complete(brandUserId, ip, userAgent);
+	}
+
+	/** 로그인한 브랜드 관리자가 비밀번호 바꾸기 */
+	@Transactional
+	public Current changePassword(PartnerUser me, String current, String password, String confirm) {
+		mapper.lockLogin(me.brandUserId());
+		if (current == null || !passwordEncoder.matches(current, mapper.findUser(me.brandUserId()).getPasswordHash())) {
+			throw new PartnerException("지금 비밀번호가 맞지 않습니다.");
+		}
+		setPassword(me.brandUserId(), password, confirm);
+		return current(me.brandUserId());
+	}
+
+	private void setPassword(String brandUserId, String password, String confirm) {
+		String problem = password == null || !password.equals(confirm) ? "새 비밀번호가 서로 다릅니다." : MemberRules.passwordProblem(password, brandUserId);
+		if (problem == null && TempPassword.isTemp(password)) {
+			problem = "비밀번호는 " + TempPassword.PREFIX + "로 시작할 수 없습니다.";
+		}
+		if (problem == null && passwordEncoder.matches(password, mapper.findUser(brandUserId).getPasswordHash())) {
+			problem = "지금 비밀번호와 다르게 정해 주세요.";
+		}
+		if (problem != null) {
+			throw new PartnerException(problem);
+		}
+		mapper.updatePassword(brandUserId, passwordEncoder.encode(password), LocalDateTime.now(clock).withNano(0), "B:" + brandUserId);
 	}
 
 	/** 2차 인증까지 끝남: 마지막 로그인일시·접속 기록 LOGIN, 세션에 둘 값 (그 사이 퇴사·정지되었으면 null) */

@@ -27,6 +27,10 @@
      WHERE brand_user_id = #{brandUserId}
   </update>
 
+  <update id="updatePassword">
+    UPDATE brand_user SET password_hash = #{passwordHash}, password_changed_at = #{now}, updated_by = #{actor} WHERE brand_user_id = #{brandUserId}
+  </update>
+
   <insert id="insertAccessLog">
     INSERT INTO brand_user_access_log (brand_user_id, log_no, access_type, order_no, access_detail, ip_address, user_agent, created_by, updated_by)
     SELECT #{brandUserId}, COALESCE(MAX(log_no), 0) + 1, #{accessType}, #{orderNo}, #{accessDetail}, #{ipAddress}, #{userAgent}, #{createdBy}, #{createdBy}

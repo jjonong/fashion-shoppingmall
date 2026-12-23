@@ -9,6 +9,10 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 import com.fashionmall.admin.dto.AdminSellerView;
+import com.fashionmall.brand.domain.Brand;
+import com.fashionmall.brand.domain.BrandShippingPolicy;
+import com.fashionmall.brand.domain.BrandUser;
+import com.fashionmall.brand.domain.Seller;
 
 /** 운영자 입점사 관리·정산 목록 (resources/mapper/admin/AdminSellerMapper.xml) */
 @Mapper
@@ -65,4 +69,34 @@ public interface AdminSellerMapper {
 			@Param("limit") int limit, @Param("offset") int offset);
 
 	AdminSellerView.LastChange findSheetChange(@Param("sellerId") String sellerId, @Param("ym") String ym);
+
+	// 입점 등록·정보 수정
+
+	void insertSeller(Seller seller);
+
+	void updateSeller(Seller seller);
+
+	void insertBrand(Brand brand);
+
+	/** 이름·소개·상품 정보 고시 기본값 */
+	void updateBrand(Brand brand);
+
+	void savePolicy(BrandShippingPolicy policy);
+
+	/** 이 입점사의 브랜드가 아니면 null */
+	Brand findBrand(@Param("sellerId") String sellerId, @Param("brandId") String brandId);
+
+	BrandShippingPolicy findPolicy(String brandId);
+
+	void insertUser(BrandUser user);
+
+	void insertUserLogin(@Param("brandUserId") String brandUserId, @Param("actor") String actor);
+
+	BrandUser findUser(@Param("sellerId") String sellerId, @Param("brandUserId") String brandUserId);
+
+	int countOtherMasters(@Param("sellerId") String sellerId, @Param("brandUserId") String brandUserId);
+
+	void unlockUser(@Param("brandUserId") String brandUserId, @Param("actor") String actor);
+
+	void retireUser(@Param("brandUserId") String brandUserId, @Param("now") LocalDateTime now, @Param("actor") String actor);
 }
