@@ -20,10 +20,11 @@ import com.fashionmall.admin.dto.AdminCouponView;
 import com.fashionmall.admin.dto.AdminReviewView;
 import com.fashionmall.admin.service.AdminCouponService;
 import com.fashionmall.admin.service.AdminException;
+import com.fashionmall.admin.service.AdminPointService;
 import com.fashionmall.admin.service.AdminReviewService;
 import com.fashionmall.common.web.ApiError;
 
-/** 운영자 리뷰 관리(REVIEW_HIDE)와 쿠폰 관리(BENEFIT_MANAGE) API */
+/** 운영자 리뷰 관리(REVIEW_HIDE)와 쿠폰·포인트 관리(BENEFIT_MANAGE) API */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminContentApiController {
@@ -32,10 +33,12 @@ public class AdminContentApiController {
 
 	private final AdminReviewService reviews;
 	private final AdminCouponService coupons;
+	private final AdminPointService points;
 
-	public AdminContentApiController(AdminReviewService reviews, AdminCouponService coupons) {
+	public AdminContentApiController(AdminReviewService reviews, AdminCouponService coupons, AdminPointService points) {
 		this.reviews = reviews;
 		this.coupons = coupons;
+		this.points = points;
 	}
 
 	public record ReasonBody(String reason) {
@@ -48,6 +51,10 @@ public class AdminContentApiController {
 	}
 
 	public record HeldBody(String memberId, Integer memberCouponNo, String reason) {
+	}
+
+	/** 지급은 memberIds, 조회·회수는 memberId */
+	public record PointBody(List<String> memberIds, String memberId, Integer amount, String reason, Integer page) {
 	}
 
 	public record Done(String message) {
@@ -137,6 +144,24 @@ public class AdminContentApiController {
 	@PostMapping("/coupons/{code}/revoke")
 	public Done revoke(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String code, @RequestBody HeldBody b) {
 		return new Done(coupons.revoke(me, code, b.memberId(), b.memberCouponNo(), b.reason()));
+	}
+
+	@AdminAllow("BENEFIT_MANAGE")
+	@PostMapping("/points/view")
+	public AdminPointService.MemberPoints points(@RequestAttribute(USER) AdminPrincipal me, @RequestBody PointBody b) {
+		return points.view(me, b.memberId(), b.page() == null ? 1 : b.page());
+	}
+
+	@AdminAllow("BENEFIT_MANAGE")
+	@PostMapping("/points/give")
+	public AdminCouponView.Given givePoints(@RequestAttribute(USER) AdminPrincipal me, @RequestBody PointBody b) {
+		return points.give(me, b.memberIds(), b.amount(), b.reason());
+	}
+
+	@AdminAllow("BENEFIT_MANAGE")
+	@PostMapping("/points/take")
+	public Done takePoints(@RequestAttribute(USER) AdminPrincipal me, @RequestBody PointBody b) {
+		return new Done(points.take(me, b.memberId(), b.amount(), b.reason()));
 	}
 
 	@ExceptionHandler(AdminException.NotFound.class)
