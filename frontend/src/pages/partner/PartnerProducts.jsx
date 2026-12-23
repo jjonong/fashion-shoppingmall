@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
-import { dt, useBrandQuery } from './PartnerApp.jsx'
+import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
 
 const CHIPS = [['', '전체'], ['APPROVED', '승인'], ['PENDING', '검수 대기'], ['REJECTED', '반려'], ['REJECTED_ONCE', '반려 이력 있음']]
 const STATUS = [['ACTIVE', '판매중'], ['PAUSED', '판매 중지'], ['ENDED', '판매 종료']]
@@ -11,6 +11,7 @@ const STATUS = [['ACTIVE', '판매중'], ['PAUSED', '판매 중지'], ['ENDED', 
  * 운영자 페이지가 없어 검수 대기 상품에는 연습용 [운영자 승인]·[반려] 버튼.
  */
 export default function PartnerProducts() {
+  const { demo } = usePartner()
   const q = useBrandQuery()
   const [params, setParams] = useSearchParams()
   const inspect = params.get('inspect') || ''
@@ -107,7 +108,7 @@ export default function PartnerProducts() {
                       <span className={'st st-' + p.inspectStatus}>{p.inspectText}</span>
                       {p.inspectApprovedAt && <><br /><small>{p.inspectApprovedAt.slice(0, 10)}</small></>}
                       {p.rejectedOnce && p.inspectStatus !== 'REJECTED' && <><br /><small className="sub">반려 이력 있음</small></>}
-                      {p.inspectStatus === 'PENDING' && (
+                      {demo && p.inspectStatus === 'PENDING' && (
                         <div className="pp-demo">
                           <small className="sub">연습용 운영자 검수</small>
                           {rejecting === p.productCode ? (

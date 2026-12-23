@@ -9,9 +9,9 @@ import com.fashionmall.member.service.MemberLoginService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 
 /**
+ * 로그인 세션이 있으면 지금도 쓸 수 있는 계정인지 먼저 확인한다({@link LoginSession#check}).
  * 자동 로그인: 로그인 세션이 없는데 자동 로그인 쿠키가 있으면 API를 처리하기 전에 로그인을 이어 간다
  * (브라우저를 다시 열었거나 서버 세션이 만료된 뒤). 새 토큰으로 쿠키를 바꾸고, 만료·폐기된 토큰이면 쿠키를 지운다.
  */
@@ -20,14 +20,16 @@ public class AutoLoginInterceptor implements HandlerInterceptor {
 
 	private final MemberLoginService loginService;
 
-	public AutoLoginInterceptor(MemberLoginService loginService) {
+	private final LoginSession loginSession;
+
+	public AutoLoginInterceptor(MemberLoginService loginService, LoginSession loginSession) {
+		this.loginSession = loginSession;
 		this.loginService = loginService;
 	}
 
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-		HttpSession session = request.getSession(false);
-		if (session != null && session.getAttribute(LoginMember.SESSION_KEY) != null) {
+		if (loginSession.check(request.getSession(false))) {
 			return true;
 		}
 		String token = LoginCookies.read(request, LoginCookies.AUTO_LOGIN);
@@ -38,9 +40,7 @@ public class AutoLoginInterceptor implements HandlerInterceptor {
 				request.getHeader("User-Agent"));
 		switch (r.type()) {
 		case SUCCESS -> {
-			request.getSession();
-			request.changeSessionId(); // 로그인과 같이 세션 아이디를 새로
-			request.getSession().setAttribute(LoginMember.SESSION_KEY, new LoginMember(r.memberId(), r.nickname(), r.gradeCode()));
+			loginSession.start(request, new LoginMember(r.memberId(), r.nickname(), r.gradeCode()));
 			if (r.newToken() != null) {
 				LoginCookies.autoLogin(request, response, r.newToken());
 			}

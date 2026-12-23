@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.domain.MemberAddress;
 import com.fashionmall.member.domain.Terms;
 import com.fashionmall.member.mapper.MemberAddressMapper;
+import com.fashionmall.member.mapper.MemberInfoMapper;
 import com.fashionmall.member.mapper.MemberMapper;
 import com.fashionmall.member.mapper.TermsMapper;
 import com.fashionmall.order.domain.OrderBrand;
@@ -64,10 +66,15 @@ public class OrderPlaceService {
 	private final TermsMapper termsMapper;
 	private final PaymentService paymentService;
 	private final PersonalDataCrypto crypto;
+	private final MemberInfoMapper memberInfoMapper;
+	private final int maxWaiting;
 
 	public OrderPlaceService(OrderSheetService sheetService, OrderNoService orderNoService, OrderMapper orderMapper,
 			CouponMapper couponMapper, PointService pointService, StockMapper stockMapper, MemberMapper memberMapper,
-			MemberAddressMapper addressMapper, TermsMapper termsMapper, PaymentService paymentService, PersonalDataCrypto crypto) {
+			MemberAddressMapper addressMapper, TermsMapper termsMapper, PaymentService paymentService, PersonalDataCrypto crypto,
+			MemberInfoMapper memberInfoMapper, @Value("${fashionmall.order.max-waiting:3}") int maxWaiting) {
+		this.memberInfoMapper = memberInfoMapper;
+		this.maxWaiting = maxWaiting;
 		this.sheetService = sheetService;
 		this.orderNoService = orderNoService;
 		this.orderMapper = orderMapper;
@@ -93,6 +100,7 @@ public class OrderPlaceService {
 	public PaymentStart place(OrderSheet sheet, PlaceOrderRequest req, String channel, String ip) {
 		String memberId = sheet.memberId();
 		LocalDateTime now = sheetService.now();
+		memberInfoMapper.lockAccount(memberId); // 한 회원의 주문은 차례로: 동시에 보내도 결제 대기 주문 수를 넘지 못하게
 
 		// 0. 같은 주문서로 이미 만든 주문: 결제 대기면 결제창만 다시
 		Orders existing = orderMapper.findBySheetKey(sheet.key());
@@ -102,6 +110,9 @@ public class OrderPlaceService {
 				throw new OrderException("이미 주문을 마친 주문서입니다. 주문 내역을 확인해 주세요.");
 			}
 			return paymentService.startAttempt(locked, req.payMethod(), memberId);
+		}
+		if (orderMapper.countWaiting(memberId) >= maxWaiting) {
+			throw new OrderException("결제하지 않은 주문이 " + maxWaiting + "건 있습니다. 주문 내역에서 결제하거나 취소한 뒤 다시 주문해 주세요.");
 		}
 		if (req.payMethod() == null || req.payMethod().method() == null) {
 			throw new OrderException("결제 수단을 골라 주세요.");

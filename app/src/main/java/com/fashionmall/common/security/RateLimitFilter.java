@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.member.web.LoginMember;
 
 import jakarta.servlet.FilterChain;
@@ -27,7 +28,15 @@ import jakarta.servlet.http.HttpSession;
 @Order(2)
 public class RateLimitFilter extends OncePerRequestFilter {
 
-	private record Route(String method, String pattern, String policy, boolean byMember) {
+	/** 무엇별로 세는지 (로그인하지 않았으면 IP) */
+	private enum Who {
+		IP, MEMBER, PARTNER
+	}
+
+	private record Route(String method, String pattern, String policy, Who who) {
+		Route(String method, String pattern, String policy, boolean byMember) {
+			this(method, pattern, policy, byMember ? Who.MEMBER : Who.IP);
+		}
 	}
 
 	private static final List<Route> ROUTES = List.of(
@@ -48,7 +57,21 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("GET", "/api/my/info/nickname/check", "lookup", false),
 			new Route("POST", "/api/coupons/*/download", "coupon", true),
 			new Route("POST", "/api/my/coupons/register", "coupon", true),
-			new Route("GET", "/api/search", "search", false));
+			new Route("GET", "/api/search", "search", false),
+			// 재고를 잡거나 결제사를 부르는 요청
+			new Route("POST", "/api/orders", "order", true),
+			new Route("POST", "/api/orders/*/payments", "payment", true),
+			new Route("POST", "/api/payments/confirm", "payment", true),
+			new Route("POST", "/api/my/claims", "claim", true),
+			new Route("POST", "/api/my/claims/*/*/payment", "claim", true),
+			new Route("POST", "/api/my/cancels", "claim", true),
+			// 사진 (읽어서 다시 저장하느라 CPU·디스크를 씀)
+			new Route("POST", "/api/my/reviews", "review-upload", true),
+			new Route("POST", "/api/my/reviews/*/*", "review-upload", true),
+			new Route("POST", "/api/partner/images", "partner-upload", Who.PARTNER),
+			// 로그인한 세션에서 지금 비밀번호를 대입해 보는 것
+			new Route("POST", "/api/my/info/password", "password", true),
+			new Route("POST", "/api/my/info/withdraw", "password", true));
 
 	private final AntPathMatcher matcher = new AntPathMatcher();
 	private final RateLimiter limiter;
@@ -59,16 +82,16 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
-		return !request.getRequestURI().startsWith("/api/");
+		return !ApiPaths.of(request).startsWith("/api/");
 	}
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 			throws ServletException, IOException {
-		String path = request.getRequestURI();
+		String path = ApiPaths.of(request);
 		for (Route r : ROUTES) {
 			if (r.method().equals(request.getMethod()) && matcher.match(r.pattern(), path)) {
-				long wait = limiter.acquire(r.policy(), key(request, r.byMember()));
+				long wait = limiter.acquire(r.policy(), key(request, r.who()));
 				if (wait > 0) {
 					response.setHeader("Retry-After", String.valueOf(wait));
 					ApiErrorWriter.write(response, 429, RateLimiter.message(wait));
@@ -80,11 +103,14 @@ public class RateLimitFilter extends OncePerRequestFilter {
 		chain.doFilter(request, response);
 	}
 
-	private static String key(HttpServletRequest request, boolean byMember) {
-		if (byMember) {
-			HttpSession session = request.getSession(false);
-			if (session != null && session.getAttribute(LoginMember.SESSION_KEY) instanceof LoginMember m) {
+	private static String key(HttpServletRequest request, Who who) {
+		HttpSession session = who == Who.IP ? null : request.getSession(false);
+		if (session != null) {
+			if (who == Who.MEMBER && session.getAttribute(LoginMember.SESSION_KEY) instanceof LoginMember m) {
 				return "m:" + m.getMemberId();
+			}
+			if (who == Who.PARTNER && session.getAttribute(PartnerUser.SESSION_KEY) instanceof PartnerUser p) {
+				return "b:" + p.brandUserId();
 			}
 		}
 		return "ip:" + request.getRemoteAddr();

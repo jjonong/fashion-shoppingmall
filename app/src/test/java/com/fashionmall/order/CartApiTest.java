@@ -16,7 +16,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 
 /** 장바구니 API: 로그인 회원만, JSON 본문만, 오류는 문장과 상태 코드 */
 @SpringBootTest
@@ -27,10 +29,12 @@ class CartApiTest {
 
 	@Autowired
 	MockMvc mvc;
+	@Autowired
+	LoginSession loginSession;
 
-	private static MockHttpSession loggedIn(String memberId) {
+	private MockHttpSession loggedIn(String memberId) {
 		MockHttpSession session = new MockHttpSession();
-		session.setAttribute(LoginMember.SESSION_KEY, new LoginMember(memberId, memberId, "GREEN"));
+		TestSessions.login(loginSession, session, new LoginMember(memberId, memberId, "GREEN"));
 		return session;
 	}
 

@@ -97,4 +97,7 @@ public interface OrderMapper {
 		public int getSerial() { return serial; }
 		public void setSerial(int serial) { this.serial = serial; }
 	}
+
+	/** 회원의 결제 대기 주문 수 (회원 행을 잠근 뒤에 셈) */
+	int countWaiting(String memberId);
 }

@@ -19,7 +19,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 
 /** 반품·교환 API: 로그인 회원 본인 주문만, 암호문(연락처·계좌)은 보내지 않음 */
 @SpringBootTest
@@ -30,13 +32,15 @@ class ClaimApiTest {
 
 	@Autowired
 	MockMvc mvc;
+	@Autowired
+	LoginSession loginSession;
 
 	@Autowired
 	JdbcTemplate jdbc;
 
-	private static MockHttpSession as(String memberId) {
+	private MockHttpSession as(String memberId) {
 		MockHttpSession s = new MockHttpSession();
-		s.setAttribute(LoginMember.SESSION_KEY, new LoginMember(memberId, memberId, "GREEN"));
+		TestSessions.login(loginSession, s, new LoginMember(memberId, memberId, "GREEN"));
 		return s;
 	}
 

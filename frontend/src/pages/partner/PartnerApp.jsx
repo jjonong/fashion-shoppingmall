@@ -30,16 +30,20 @@ const MENU = [
 export default function PartnerApp() {
   const [user, setUser] = useState(undefined) // undefined = 확인 중, null = 로그인 전
   const [brand, setBrand] = useState('')
+  const [demo, setDemo] = useState(false) // 연습용 버튼·안내를 보일지 (서버 설정)
   const location = useLocation()
 
   useEffect(() => {
-    api('/partner/me').then((d) => setUser(d.user ?? null)).catch(() => setUser(null))
+    api('/partner/me').then((d) => { setDemo(d.demo === true); setUser(d.user ?? null) }).catch(() => setUser(null))
+    const ended = () => { setUser(null); setBrand('') }
+    window.addEventListener('partner-401', ended)
+    return () => window.removeEventListener('partner-401', ended)
   }, [])
 
   useEffect(() => { document.title = '브랜드 관리자 센터 · H MALL' }, [location.pathname])
 
   if (user === undefined) return <div className="pt-app" />
-  const ctx = { user, setUser, brand, setBrand }
+  const ctx = { user, setUser, brand, setBrand, demo }
 
   if (location.pathname === '/partner/login') {
     return <PartnerContext.Provider value={ctx}><PartnerLogin /></PartnerContext.Provider>

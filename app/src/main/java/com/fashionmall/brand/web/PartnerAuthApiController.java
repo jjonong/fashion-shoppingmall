@@ -8,6 +8,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -47,8 +48,13 @@ public class PartnerAuthApiController {
 
 	private final PartnerLoginService loginService;
 	private final Clock clock;
+	private final PartnerSession partnerSession;
+	private final boolean demo;
 
-	public PartnerAuthApiController(PartnerLoginService loginService, Clock clock) {
+	public PartnerAuthApiController(PartnerLoginService loginService, Clock clock, PartnerSession partnerSession,
+			@Value("${fashionmall.demo.enabled:false}") boolean demo) {
+		this.partnerSession = partnerSession;
+		this.demo = demo;
 		this.loginService = loginService;
 		this.clock = clock;
 	}
@@ -56,7 +62,8 @@ public class PartnerAuthApiController {
 	@GetMapping("/api/partner/me")
 	public Map<String, Object> me(HttpSession session) {
 		Map<String, Object> m = new HashMap<>();
-		m.put("user", session.getAttribute(PartnerUser.SESSION_KEY));
+		m.put("user", partnerSession.current(session));
+		m.put("demo", demo); // 연습용 버튼을 보일지
 		return m;
 	}
 
@@ -102,19 +109,18 @@ public class PartnerAuthApiController {
 			session.setAttribute(CODE_KEY, new PendingCode(p.brandUserId(), p.code(), p.expiresAt(), fails));
 			return fail(HttpStatus.BAD_REQUEST, "인증번호가 맞지 않습니다. (" + fails + "/" + CODE_MAX_FAIL + ")");
 		}
-		PartnerUser user = loginService.complete(p.brandUserId(), request.getRemoteAddr(), request.getHeader("User-Agent"));
+		PartnerLoginService.Current user = loginService.complete(p.brandUserId(), request.getRemoteAddr(), request.getHeader("User-Agent"));
 		session.removeAttribute(CODE_KEY);
 		if (user == null) {
 			return fail(HttpStatus.FORBIDDEN, "로그인할 수 없는 계정입니다.");
 		}
-		request.changeSessionId(); // 로그인하면 세션 아이디를 바꿈 (세션 고정 공격 방지)
-		session.setAttribute(PartnerUser.SESSION_KEY, user);
-		return ResponseEntity.ok(Map.of("user", user));
+		partnerSession.start(request, user);
+		return ResponseEntity.ok(Map.of("user", user.user()));
 	}
 
 	@PostMapping("/api/partner/logout")
 	public ResponseEntity<Void> logout(HttpSession session) {
-		session.removeAttribute(PartnerUser.SESSION_KEY);
+		partnerSession.end(session);
 		session.removeAttribute(CODE_KEY);
 		return ResponseEntity.noContent().build();
 	}

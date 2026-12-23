@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
-import { dt, useBrandQuery } from './PartnerApp.jsx'
+import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
 
 const CHIPS = [['', '전체'], ['NEW', '신규 주문'], ['READY', '출고 준비'], ['INVOICED', '송장 입력'], ['SHIPPING', '배송중'], ['DELIVERED', '배송 완료']]
 
@@ -145,6 +145,7 @@ export function ShipmentBox({ orderNo, s, carriers, act }) {
   const [carrier, setCarrier] = useState(s.carrierCode || carriers[0]?.code || '')
   const [invoice, setInvoice] = useState(s.invoiceNo || '')
   const [editing, setEditing] = useState(false)
+  const { demo } = usePartner()
   const base = `/partner/shipments/${orderNo}/${s.shipmentNo}`
   const canInvoice = s.status === 'READY' || (s.status === 'INVOICED' && editing)
   return (
@@ -166,11 +167,11 @@ export function ShipmentBox({ orderNo, s, carriers, act }) {
       {s.status === 'INVOICED' && !editing && (
         <div className="p-acts">
           <button type="button" className="btn sm" onClick={() => setEditing(true)}>송장 고치기</button>
-          <button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-pickup', { method: 'POST' }), `${orderNo} 출고 ${s.shipmentNo}: 집하 처리했습니다(연습용).`)}>집하 처리</button>
-          <small className="sub">연습용: 택배사 집하 웹훅 대신</small>
+          {demo && <><button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-pickup', { method: 'POST' }), `${orderNo} 출고 ${s.shipmentNo}: 집하 처리했습니다(연습용).`)}>집하 처리</button>
+          <small className="sub">연습용: 택배사 집하 웹훅 대신</small></>}
         </div>
       )}
-      {s.status === 'SHIPPING' && (
+      {s.status === 'SHIPPING' && demo && (
         <div className="p-acts">
           <button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-deliver', { method: 'POST' }), `${orderNo} 출고 ${s.shipmentNo}: 배송 완료 처리했습니다(연습용).`)}>배송 완료</button>
           <small className="sub">연습용: 택배사 배송 완료 웹훅 대신{s.shippedAt && ` · ${dt(s.shippedAt)} 집하`}</small>

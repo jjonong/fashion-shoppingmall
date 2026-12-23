@@ -38,7 +38,7 @@ public class OriginCheckFilter extends OncePerRequestFilter {
 
 	@Override
 	protected boolean shouldNotFilter(HttpServletRequest request) {
-		String path = request.getRequestURI();
+		String path = ApiPaths.of(request);
 		return !UNSAFE.contains(request.getMethod()) || !path.startsWith("/api/") || path.equals("/api/payments/toss/webhook");
 	}
 

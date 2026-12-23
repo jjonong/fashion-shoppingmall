@@ -15,7 +15,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 
 /** 마이페이지 주문 API: 로그인 회원 본인 주문만, 주문 번호는 보여도 결제 키·암호문은 보내지 않음 */
 @SpringBootTest
@@ -26,10 +28,12 @@ class MyOrderApiTest {
 
 	@Autowired
 	MockMvc mvc;
+	@Autowired
+	LoginSession loginSession;
 
-	private static MockHttpSession as(String memberId) {
+	private MockHttpSession as(String memberId) {
 		MockHttpSession s = new MockHttpSession();
-		s.setAttribute(LoginMember.SESSION_KEY, new LoginMember(memberId, memberId, "GREEN"));
+		TestSessions.login(loginSession, s, new LoginMember(memberId, memberId, "GREEN"));
 		return s;
 	}
 

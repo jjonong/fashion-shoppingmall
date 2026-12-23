@@ -124,6 +124,10 @@
      ORDER BY o.created_at
   </select>
 
+  <select id="countWaiting" resultType="int">
+    SELECT COUNT(*) FROM orders WHERE member_id = #{memberId} AND status = 'PAYMENT_WAITING'
+  </select>
+
   <update id="markItemReturned">
     UPDATE order_item SET status = 'RETURNED', updated_by = #{actor}
      WHERE order_no = #{orderNo} AND item_no = #{itemNo} AND status IN ('DELIVERED', 'CONFIRMED')

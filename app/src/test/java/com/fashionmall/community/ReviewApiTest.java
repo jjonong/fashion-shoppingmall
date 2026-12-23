@@ -19,7 +19,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 
 /** 리뷰 쓰기 API: 로그인 회원 본인, multipart는 X-Requested-With 머리글 필요, 사진은 게시 중인 리뷰만 보임 */
 @SpringBootTest
@@ -35,11 +37,13 @@ class ReviewApiTest {
 	@Autowired
 	MockMvc mvc;
 	@Autowired
+	LoginSession loginSession;
+	@Autowired
 	JdbcTemplate jdbc;
 
-	private static MockHttpSession as(String memberId) {
+	private MockHttpSession as(String memberId) {
 		MockHttpSession s = new MockHttpSession();
-		s.setAttribute(LoginMember.SESSION_KEY, new LoginMember(memberId, memberId, "GREEN"));
+		TestSessions.login(loginSession, s, new LoginMember(memberId, memberId, "GREEN"));
 		return s;
 	}
 

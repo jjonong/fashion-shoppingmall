@@ -23,8 +23,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.TestSessions;
 import com.fashionmall.member.service.MemberJoinService;
 import com.fashionmall.member.web.LoginMember;
+import com.fashionmall.member.web.LoginSession;
 import com.fashionmall.payment.pg.TossPaymentsClient;
 
 import tools.jackson.databind.JsonNode;
@@ -43,6 +45,8 @@ class OrderApiTest {
 	@Autowired
 	MockMvc mvc;
 	@Autowired
+	LoginSession loginSession;
+	@Autowired
 	MemberJoinService joinService;
 	@Autowired
 	JdbcTemplate jdbc;
@@ -56,7 +60,7 @@ class OrderApiTest {
 		given(toss.clientKey()).willReturn("test_gck_fake");
 		joinService.join(OrderTestData.join(ME));
 		s = new MockHttpSession();
-		s.setAttribute(LoginMember.SESSION_KEY, new LoginMember(ME, ME + "닉", "GREEN"));
+		TestSessions.login(loginSession, s, new LoginMember(ME, ME + "닉", "GREEN"));
 	}
 
 	private MockHttpServletRequestBuilder json(String url, String body) {
@@ -118,7 +122,7 @@ class OrderApiTest {
 				.andExpect(jsonPath("$.data.delivery.recipientName").value("주문해"));
 		// 다른 회원은 볼 수 없음
 		MockHttpSession other = new MockHttpSession();
-		other.setAttribute(LoginMember.SESSION_KEY, new LoginMember("hyunwoo88", "x", "GREEN"));
+		TestSessions.login(loginSession, other, new LoginMember("hyunwoo88", "x", "GREEN"));
 		mvc.perform(get("/api/orders/" + orderNo + "/result").session(other)).andExpect(status().isNotFound());
 	}
 

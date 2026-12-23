@@ -45,7 +45,7 @@ class SettlementServiceTest {
 
 	private PartnerUser login(String id) {
 		loginService.checkPassword(id, "partner1234!", "198.51.100.40", "JUnit");
-		return loginService.complete(id, "198.51.100.40", "JUnit");
+		return loginService.complete(id, "198.51.100.40", "JUnit").user();
 	}
 
 	private List<Map<String, Object>> sheets() {

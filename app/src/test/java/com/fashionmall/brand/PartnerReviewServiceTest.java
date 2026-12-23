@@ -44,7 +44,7 @@ class PartnerReviewServiceTest {
 
 	private PartnerUser login(String id) {
 		loginService.checkPassword(id, "partner1234!", "198.51.100.41", "JUnit");
-		return loginService.complete(id, "198.51.100.41", "JUnit");
+		return loginService.complete(id, "198.51.100.41", "JUnit").user();
 	}
 
 	private PartnerReviewView.Review unanswered() {
