@@ -610,11 +610,13 @@ public class OrderCancelRequestService {
 		// 2. 배송비: 브랜드 상품을 모두 취소하면 돌려줌, 무료 배송 기준 아래로 떨어지면 처음 배송비를 뺌(고객 사유)
 		OrderBrand b = st.brand(brandId);
 		CancelRows.ShippingDone done = st.shipDone(brandId);
+		// 배송된 뒤 반품한 상품이 있으면 그 배송비는 이미 쓴 것이라 나머지를 다 취소해도 돌려주지 않음
+		boolean brandReturned = items.stream().anyMatch(i -> brandId.equals(i.getBrandId()) && "RETURNED".equals(i.getStatus()));
 		boolean brandGone = items.stream().filter(i -> brandId.equals(i.getBrandId())).allMatch(i -> remain.get(i.getItemNo()) == 0);
 		long shipRefund = 0;
 		long shipDeduct = 0;
 		if (brandGone) {
-			shipRefund = Math.max(0, b.getShippingFee() + done.deducted() - done.refunded());
+			shipRefund = brandReturned ? 0 : Math.max(0, b.getShippingFee() + done.deducted() - done.refunded());
 			if (shipRefund > 0) {
 				notes.add(String.format("%s 상품을 모두 취소해 배송비 %,d원을 돌려드립니다.", b.getBrandNameEn(), shipRefund));
 			}
@@ -682,12 +684,12 @@ public class OrderCancelRequestService {
 	}
 
 	/** 금액 total의 qty분 중 n분 몫 (원 미만 버림, 누적으로 쓰면 마지막에 남은 끝수까지 정확히) */
-	static long share(Long total, int n, int qty) {
+	public static long share(Long total, int n, int qty) {
 		return total == null || qty == 0 ? 0 : total * n / qty;
 	}
 
 	/** 금액을 무게 비율로 나눔 (끝수는 무게가 가장 큰 줄) */
-	static Map<Integer, Long> allocate(long amount, Map<Integer, Long> weights) {
+	public static Map<Integer, Long> allocate(long amount, Map<Integer, Long> weights) {
 		Map<Integer, Long> out = new LinkedHashMap<>();
 		long sum = weights.values().stream().mapToLong(Long::longValue).sum();
 		Integer biggest = null;

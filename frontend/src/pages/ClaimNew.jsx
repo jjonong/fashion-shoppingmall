@@ -61,10 +61,11 @@ export default function ClaimNew() {
   const est = v?.estimates[qty - 1]
   const refund = useMemo(() => {
     if (!est) return null
-    const deduct = seller ? 0 : est.shippingDeduct
-    const cash = est.productAmount - est.discountAmount - est.pointAmount - deduct - fee
-    return { deduct, cash: Math.max(cash, 0) }
-  }, [est, seller, fee])
+    // 브랜드 검수 뒤 실제 환불과 같은 서버 계산
+    return seller
+      ? { deduct: 0, coupon: 0, shipping: est.shippingRefund, cash: est.sellerRefund }
+      : { deduct: est.shippingDeduct, coupon: est.couponDeduct, shipping: 0, cash: est.customerRefund }
+  }, [est, seller])
   const payFee = type === 'EXCHANGE' && fee > 0
 
   if (error) {
@@ -261,6 +262,8 @@ export default function ClaimNew() {
                 {est.pointAmount > 0 && <><dt>포인트 사용분</dt><dd>−{won(est.pointAmount)}원</dd></>}
                 {fee > 0 && <><dt>반품 배송비</dt><dd>−{won(fee)}원</dd></>}
                 {refund.deduct > 0 && <><dt>처음 배송비 <small>무료 배송 기준 미달</small></dt><dd>−{won(refund.deduct)}원</dd></>}
+                {refund.coupon > 0 && <><dt>쿠폰 할인 회수 <small>최소 주문 금액 미달, 쿠폰은 돌려드림</small></dt><dd>−{won(refund.coupon)}원</dd></>}
+                {refund.shipping > 0 && <><dt>배송비 환불</dt><dd>+{won(refund.shipping)}원</dd></>}
               </dl>
               <div className="sum-tot"><span>환불 예정</span><b>{won(refund.cash)}원</b></div>
               {est.pointAmount > 0 && <p className="sub">사용한 포인트 {won(est.pointAmount)}P는 포인트로 돌려드립니다.</p>}

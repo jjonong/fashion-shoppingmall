@@ -70,6 +70,9 @@ public interface OrderMapper {
 
 	int markCancelled(@Param("orderNo") String orderNo, @Param("now") LocalDateTime now, @Param("actor") String actor);
 
+	/** 배송 완료 상품을 반품 완료로 (남은 수량을 모두 반품했을 때, 바뀐 행 수) */
+	int markItemReturned(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo, @Param("actor") String actor);
+
 	/** 주문 상세 상태 이력 1행 (이력 번호는 주문 상세별 MAX+1) */
 	void insertItemHistory(@Param("orderNo") String orderNo, @Param("itemNo") int itemNo, @Param("prevStatus") String prevStatus,
 			@Param("status") String status, @Param("actorType") String actorType, @Param("reason") String reason,

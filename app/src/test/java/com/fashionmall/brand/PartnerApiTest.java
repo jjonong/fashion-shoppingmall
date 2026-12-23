@@ -110,4 +110,20 @@ class PartnerApiTest {
 		mvc.perform(post("/api/partner/logout").session(s)).andExpect(status().isNoContent());
 		mvc.perform(get("/api/partner/orders").session(s)).andExpect(status().isUnauthorized());
 	}
+
+	@Test
+	void 반품_교환_목록과_권한() throws Exception {
+		mvc.perform(get("/api/partner/claims")).andExpect(status().isUnauthorized());
+		MockHttpSession s = login("hb_admin");
+		mvc.perform(get("/api/partner/claims").session(s).param("type", "RETURN").param("status", "CLOSED")).andExpect(status().isOk())
+				.andExpect(header().string("Cache-Control", "no-store"))
+				.andExpect(jsonPath("$.claims[0].orderNo").value("20261125000001")).andExpect(jsonPath("$.claims[0].refundAmount").value(214000))
+				.andExpect(jsonPath("$.claims[0].steps.length()").value(4));
+		String base = "/api/partner/claims/20261125000001/1";
+		mvc.perform(post(base + "/approve").session(s)).andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("이미 처리된 신청입니다."));
+		mvc.perform(post(base + "/inspect").session(s).contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isBadRequest());
+		mvc.perform(post(base + "/pickup").session(s)).andExpect(status().isOk()).andExpect(jsonPath("$.zipcode").value("13529"));
+		mvc.perform(post(base + "/approve").session(login("an_admin"))).andExpect(status().isNotFound());
+	}
 }

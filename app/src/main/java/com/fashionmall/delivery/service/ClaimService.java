@@ -26,7 +26,6 @@ import com.fashionmall.delivery.dto.ClaimRows;
 import com.fashionmall.delivery.dto.ClaimView;
 import com.fashionmall.delivery.mapper.ClaimMapper;
 import com.fashionmall.member.service.RefundAccountService;
-import com.fashionmall.order.domain.OrderBrand;
 import com.fashionmall.order.domain.OrderDelivery;
 import com.fashionmall.order.domain.OrderItem;
 import com.fashionmall.order.domain.Orders;
@@ -66,7 +65,7 @@ public class ClaimService {
 	public static final int SELLER_DAYS = 90;
 	public static final int FEE_PAY_MINUTES = 30;
 
-	static final Map<String, String> REASONS = new LinkedHashMap<>();
+	public static final Map<String, String> REASONS = new LinkedHashMap<>();
 	static {
 		REASONS.put("CHANGE_MIND", "단순 변심");
 		REASONS.put("SIZE", "사이즈 안 맞음");
@@ -78,9 +77,9 @@ public class ClaimService {
 		REASONS.put("ETC", "기타");
 	}
 	static final Set<String> SELLER_REASONS = Set.of("DEFECT", "DAMAGED", "WRONG_ITEM", "DELAY");
-	static final Map<String, String> STATUS = Map.of("REQUESTED", "신청", "COLLECTING", "회수 중", "COLLECTED", "회수 완료(검수 중)",
+	public static final Map<String, String> STATUS = Map.of("REQUESTED", "신청", "COLLECTING", "회수 중", "COLLECTED", "회수 완료(검수 중)",
 			"RESHIPPING", "재배송 중", "COMPLETED", "완료", "REJECTED", "거부", "WITHDRAWN", "철회");
-	static final Map<String, String> ACTOR = Map.of("CUSTOMER", "고객", "BRAND", "브랜드", "ADMIN", "운영자", "SYSTEM", "자동");
+	public static final Map<String, String> ACTOR = Map.of("CUSTOMER", "고객", "BRAND", "브랜드", "ADMIN", "운영자", "SYSTEM", "자동");
 	static final Map<String, String> CANCEL_STATUS = Map.of("REQUESTED", "취소 신청", "COMPLETED", "취소 완료", "REJECTED", "취소 거부",
 			"WITHDRAWN", "취소 철회");
 	static final Map<String, String> CANCEL_REASON = Map.of("CHANGE_MIND", "단순 변심", "OUT_OF_STOCK", "품절", "DELAY", "배송 지연",
@@ -98,11 +97,13 @@ public class ClaimService {
 	private final DemoPhotos photos;
 	private final PersonalDataCrypto crypto;
 	private final RefundAccountService accounts;
+	private final ReturnRefundService refunds;
 	private final Clock clock;
 
 	public ClaimService(ClaimMapper claimMapper, MyOrderMapper myMapper, OrderMapper orderMapper, PaymentMapper paymentMapper,
 			BrandMapper brandMapper, PaymentService paymentService, MyOrderService myOrderService, TossPaymentsClient toss,
-			PaymentIds paymentIds, DemoPhotos photos, PersonalDataCrypto crypto, RefundAccountService accounts, Clock clock) {
+			PaymentIds paymentIds, DemoPhotos photos, PersonalDataCrypto crypto, RefundAccountService accounts, ReturnRefundService refunds,
+			Clock clock) {
 		this.claimMapper = claimMapper;
 		this.myMapper = myMapper;
 		this.orderMapper = orderMapper;
@@ -115,6 +116,7 @@ public class ClaimService {
 		this.photos = photos;
 		this.crypto = crypto;
 		this.accounts = accounts;
+		this.refunds = refunds;
 		this.clock = clock;
 	}
 
@@ -195,36 +197,13 @@ public class ClaimService {
 		return new Target(deliveredAt, claimable);
 	}
 
-	/**
-	 * 반품 q개의 예상 환불: 상품 몫(판매가 + 추가 금액) − 쿠폰 할인 몫 − 포인트 몫(포인트로 돌려줌).
-	 * 무료 배송으로 받은 브랜드에서 반품 뒤 남은 금액이 무료 배송 기준 아래면 처음 배송비를 뺌(고객 사유일 때, 화면이 판단).
-	 */
+	/** 반품 q개의 예상 환불 (브랜드 검수 뒤 실제 환불과 같은 계산, 고객 사유·판매자 사유 둘 다) */
 	private ClaimView.Estimate estimate(Orders o, OrderItem i, int q, BrandShippingPolicy policy) {
-		long unit = i.getSalePrice() + i.getExtraPrice();
-		long discount = i.getDiscountAmount() * q / i.getQuantity();
-		long point = i.getPointAmount() * q / i.getQuantity();
-		long deduct = 0;
-		if (policy != null && policy.getFreeShippingMinAmount() != null && policy.getBaseShippingFee() > 0) {
-			OrderBrand b = orderMapper.findBrands(o.getOrderNo()).stream().filter(x -> x.getBrandId().equals(i.getBrandId())).findFirst()
-					.orElse(null);
-			long chargedBase = b == null ? 0 : b.getShippingFee() - b.getExtraShippingFee();
-			if (b != null && chargedBase == 0) {
-				long remain = 0;
-				for (OrderItem x : orderMapper.findItems(o.getOrderNo())) {
-					if (!x.getBrandId().equals(i.getBrandId())) {
-						continue;
-					}
-					int left = x.getQuantity() - claimMapper.cancelledQty(o.getOrderNo(), x.getItemNo())
-							- claimMapper.claimedQty(o.getOrderNo(), x.getItemNo());
-					remain += (x.getSalePrice() + x.getExtraPrice()) * Math.max(left, 0);
-				}
-				remain -= unit * q;
-				if (remain < policy.getFreeShippingMinAmount()) {
-					deduct = policy.getBaseShippingFee();
-				}
-			}
-		}
-		return new ClaimView.Estimate(q, unit * q, discount, point, deduct);
+		Map<Integer, Integer> pick = Map.of(i.getItemNo(), q);
+		ReturnRefundService.Calc c = refunds.calc(o, i.getBrandId(), pick, false, policy == null ? 0 : policy.getReturnShippingFee());
+		ReturnRefundService.Calc s = refunds.calc(o, i.getBrandId(), pick, true, 0);
+		return new ClaimView.Estimate(q, c.productAmount(), c.discountAmount(), c.pointRefund(), c.shippingDeduct(), c.couponDeduct(),
+				s.shippingRefund(), c.refund(), s.refund());
 	}
 
 	private String accountReason(String orderNo, LocalDateTime now) {

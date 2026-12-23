@@ -123,3 +123,39 @@
   .de-bar{flex-wrap:wrap}
   .de-bar button{white-space:nowrap}
 }
+
+/* 반품·교환 처리 */
+.pc-tb td.l{text-align:left}
+.pc-tb .pc-open>td{background:#fafafa;text-align:left;padding:0 16px 20px}
+.pc-panel .box{margin-top:16px}
+.pc-panel .tb.kv th{width:90px}
+.pc-panel textarea.in{width:100%;margin:10px 0 0}
+.pc-panel .p-reject{margin-top:12px;align-items:stretch}
+.pc-panel .btn:disabled{opacity:.4;cursor:default}
+.pc-panel .chip{cursor:pointer;font-family:inherit}
+.pc-panel .chip:disabled{color:#bbb;cursor:default}
+.pc-panel .p-acts{margin-top:14px}
+.pc-panel .tb.kv td{white-space:normal}
+.pc-panel .tl div{grid-template-columns:90px 120px 1fr}
+.pc-panel .p-ship{border-top:1px solid #eee;margin-top:12px;padding-top:12px}
+.pc-q{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-top:12px;font-size:13px}
+.pc-q .in.xs{width:56px;min-width:0;margin:0 4px;padding:4px 6px}
+.pc-sum{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:13px;border-top:1px solid #111;margin-top:14px;padding-top:12px}
+.pc-sum dt{color:#666}.pc-sum dd{text-align:right}
+.pc-sum .t{font-weight:800;color:#111;font-size:15px;border-top:1px solid #ddd;padding-top:8px}
+@media (max-width:1024px){
+  .pc-tb{min-width:760px}
+}
+@media (max-width:768px){
+  /* 표를 한 칸씩 위아래로: 처리 칸을 옆으로 밀지 않고 쓰게 */
+  .pc-tb{min-width:0}
+  .pc-tb>thead{display:none}
+  .pc-tb>tbody>tr,.pc-tb>tbody>tr>td{display:block;width:auto;text-align:left}
+  .pc-tb>tbody>tr{border-bottom:1px solid #ddd;padding:10px 0}
+  .pc-tb>tbody>tr>td{border:0;padding:3px 8px}
+  .pc-tb .pc-open>td{padding:0 0 12px}
+  .pc-panel .box{padding:16px}
+  .pc-panel .in{font-size:16px}
+  .pc-panel .tl div{grid-template-columns:84px 1fr}
+  .pc-panel .tl small{grid-column:2}
+}

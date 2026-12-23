@@ -34,11 +34,16 @@ public final class ClaimView {
 	}
 
 	/**
-	 * 반품 수량별 예상 환불 (반품 배송비는 고객 사유일 때 화면이 뺌)
+	 * 반품 수량별 예상 환불 (브랜드 검수 뒤 실제 환불과 같은 계산: ReturnRefundService)
 	 *
 	 * @param shippingDeduct 반품하면 무료 배송 기준 아래로 떨어져 빼는 처음 배송비 (고객 사유일 때만)
+	 * @param couponDeduct   남은 상품 금액이 쿠폰 최소 주문 금액 아래로 떨어져 회수하는 할인 (고객 사유일 때만)
+	 * @param shippingRefund 브랜드 상품을 모두 반품해 돌려주는 배송비 (판매자 사유일 때만)
+	 * @param customerRefund 고객 사유 환불액 (반품 배송비까지 뺀 금액)
+	 * @param sellerRefund   판매자 사유 환불액
 	 */
-	public record Estimate(int qty, long productAmount, long discountAmount, long pointAmount, long shippingDeduct) {
+	public record Estimate(int qty, long productAmount, long discountAmount, long pointAmount, long shippingDeduct, long couponDeduct,
+			long shippingRefund, long customerRefund, long sellerRefund) {
 	}
 
 	public record Address(String name, String phone, String zipcode, String address1, String address2) {

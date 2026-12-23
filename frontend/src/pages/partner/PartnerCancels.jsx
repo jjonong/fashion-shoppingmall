@@ -5,7 +5,7 @@ import { dt, useBrandQuery } from './PartnerApp.jsx'
 
 /**
  * 취소 신청 (시안 partner-claims.html의 취소 부분): 상품 준비중에 들어온 고객 취소 신청을 승인(환불·재고 복원) 또는 거부(사유는 고객에게 보임).
- * 반품·교환은 다음 단계.
+ * 반품·교환은 PartnerClaims.
  */
 export default function PartnerCancels() {
   const q = useBrandQuery()

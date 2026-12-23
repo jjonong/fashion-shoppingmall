@@ -1,0 +1,366 @@
+package com.fashionmall.delivery;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
+import java.util.List;
+import java.util.Map;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.fashionmall.brand.dto.PartnerClaimView;
+import com.fashionmall.brand.service.PartnerClaimService;
+import com.fashionmall.brand.service.PartnerException;
+import com.fashionmall.brand.service.PartnerLoginService;
+import com.fashionmall.brand.service.PartnerOrderService;
+import com.fashionmall.brand.web.PartnerUser;
+import com.fashionmall.delivery.dto.ClaimRequest;
+import com.fashionmall.delivery.dto.ClaimView;
+import com.fashionmall.delivery.service.ClaimService;
+import com.fashionmall.order.dto.PayMethodPick;
+import com.fashionmall.order.service.MyOrderService;
+import com.fashionmall.payment.pg.TossPaymentsClient;
+import com.fashionmall.payment.service.PaymentService;
+
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * 브랜드 관리자 센터 반품·교환: 승인 → 입고 → 검수 → 환불(반품)/재배송(교환), 거부, 품절 전환.
+ * 기초 데이터 doha90의 코트 1벌(아뜰리에 눈, 옵션 5, 398,000원 카드, 무료 배송) + 수량·쿠폰은 테스트 안에서 바꿈. 결제사는 가짜.
+ */
+@SpringBootTest
+@ActiveProfiles("test")
+@Transactional
+class PartnerClaimServiceTest {
+
+	static final String ORDER = "20261117000001";
+	static final String COAT = "1000123";
+	static final String IP = "198.51.100.30";
+
+	@Autowired
+	PartnerClaimService partner;
+	@Autowired
+	PartnerOrderService partnerOrders;
+	@Autowired
+	PartnerLoginService loginService;
+	@Autowired
+	ClaimService claims;
+	@Autowired
+	MyOrderService my;
+	@Autowired
+	PaymentService paymentService;
+	@Autowired
+	JdbcTemplate jdbc;
+
+	@MockitoBean
+	TossPaymentsClient toss;
+
+	PartnerUser noon;
+
+	@BeforeEach
+	void setUp() {
+		given(toss.clientKey()).willReturn("test_gck_fake");
+		given(toss.cancel(anyString(), anyString(), anyLong(), anyString())).willAnswer(inv -> json("""
+				{"status":"PARTIAL_CANCELED","cancels":[{"transactionKey":"tc_%s","cancelAmount":%d,"canceledAt":"2026-12-23T16:00:00+09:00"}]}"""
+				.formatted(Integer.toHexString(inv.getArgument(3).hashCode()), (Long) inv.getArgument(2))));
+		jdbc.update("UPDATE delivery_shipment SET delivered_at = NOW() - INTERVAL 2 DAY WHERE order_no = ?", ORDER);
+		noon = login("an_admin");
+	}
+
+	private static TossPaymentsClient.Result json(String json) {
+		return new TossPaymentsClient.Result(true, JsonMapper.builder().build().readTree(json), null, null);
+	}
+
+	private PartnerUser login(String id) {
+		loginService.checkPassword(id, "partner1234!", IP, "JUnit");
+		return loginService.complete(id, IP, "JUnit");
+	}
+
+	private int request(String type, String reasonType, int qty, Integer option) {
+		return claims.request("doha90", new ClaimRequest(ORDER, 1, type, qty, reasonType, null, option, "PICKUP", null, null, null, null,
+				"EXCHANGE".equals(type) ? new PayMethodPick("CARD", null) : null)).claimNo();
+	}
+
+	/** 교환 신청 + 교환 배송비 6,000원 결제 */
+	private int paidExchange(int option) {
+		ClaimView.Started s = claims.request("doha90", new ClaimRequest(ORDER, 1, "EXCHANGE", 1, "SIZE", null, option, "PICKUP", null, null,
+				null, null, new PayMethodPick("CARD", null)));
+		given(toss.confirm("tgen_fee", s.payment().orderId(), 6000)).willReturn(json("""
+				{"paymentKey":"tgen_fee","status":"DONE","method":"카드","totalAmount":6000,"approvedAt":"2026-12-23T15:30:00+09:00",
+				 "card":{"issuerCode":"41","number":"54091234****123*","installmentPlanMonths":0,"approveNo":"00077777"}}"""));
+		paymentService.confirm("doha90", s.payment().orderId(), "tgen_fee", 6000);
+		return s.claimNo();
+	}
+
+	private static PartnerClaimView.Inspect inspect(int accepted, int restock, String fault, String reason) {
+		return new PartnerClaimView.Inspect(List.of(new PartnerClaimView.InspectLine(1, accepted, restock)), fault, reason);
+	}
+
+	private int stock(int option) {
+		return jdbc.queryForObject("SELECT stock_qty FROM product_option_stock WHERE product_code = ? AND option_no = ?", Integer.class, COAT, option);
+	}
+
+	private String claimStatus(int claimNo) {
+		return jdbc.queryForObject("SELECT status FROM delivery_claim WHERE order_no = ? AND claim_no = ?", String.class, ORDER, claimNo);
+	}
+
+	private String itemStatus() {
+		return jdbc.queryForObject("SELECT status FROM order_item WHERE order_no = ? AND item_no = 1", String.class, ORDER);
+	}
+
+	private void collect(int claimNo) {
+		partner.approve(noon, ORDER, claimNo);
+		partner.collected(noon, ORDER, claimNo);
+	}
+
+	/** 코트 2벌 주문으로 (금액·재고 이력은 이 테스트에서 보지 않음) */
+	private void twoCoats() {
+		jdbc.update("UPDATE order_item SET quantity = 2 WHERE order_no = ? AND item_no = 1", ORDER);
+		jdbc.update("UPDATE payment SET amount = 796000 WHERE order_no = ? AND tx_type = 'PAY' AND status = 'COMPLETED'", ORDER);
+	}
+
+	@Test
+	void 반품은_승인_입고_검수_뒤_예상과_같은_금액을_환불한다() {
+		long expected = claims.form("doha90", ORDER, 1).estimates().get(0).customerRefund();
+		assertThat(expected).isEqualTo(398_000 - 3_000 - 3_000); // 반품 배송비 + 깨진 무료 배송
+		int no = request("RETURN", "SIZE", 1, null);
+		int before = stock(5);
+
+		PartnerClaimView.Page todo = partner.claims(noon, null, "RETURN", "TODO", 1);
+		assertThat(todo.claims()).anySatisfy(c -> {
+			assertThat(c.orderNo()).isEqualTo(ORDER);
+			assertThat(c.feeText()).contains("3,000원");
+			assertThat(c.lines()).hasSize(1);
+		});
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(1, 1, null, null))).hasMessageContaining("입고를 확인한");
+
+		partner.approve(noon, ORDER, no);
+		assertThatThrownBy(() -> partner.approve(noon, ORDER, no)).hasMessageContaining("이미 처리된");
+		assertThatThrownBy(() -> claims.withdraw("doha90", ORDER, no)).hasMessageContaining("철회할 수 없습니다");
+		assertThatThrownBy(() -> partner.pickupInvoice(noon, ORDER, no, "CJ", "12")).hasMessageContaining("8~20자리");
+		partner.pickupInvoice(noon, ORDER, no, "CJ", "6123-4567-8901");
+		partner.collected(noon, ORDER, no);
+
+		assertThat(partner.estimate(noon, ORDER, no, inspect(1, 1, "CUSTOMER", null)).refundAmount()).isEqualTo(expected);
+		assertThat(partner.inspect(noon, ORDER, no, inspect(1, 1, "CUSTOMER", null)).message()).contains("392,000원");
+		assertThat(claimStatus(no)).isEqualTo("COMPLETED");
+		assertThat(itemStatus()).isEqualTo("RETURNED");
+		assertThat(stock(5)).isEqualTo(before + 1);
+		assertThat(jdbc.queryForMap("SELECT amount, cancel_reason_type, claim_no FROM payment WHERE order_no = ? AND tx_type = 'CANCEL'", ORDER))
+				.containsEntry("amount", -expected).containsEntry("cancel_reason_type", "RETURN");
+		assertThat(jdbc.queryForMap("SELECT cancel_amount, shipping_deduct_amount FROM payment_cancel_item WHERE order_no = ?", ORDER))
+				.containsEntry("cancel_amount", expected).containsEntry("shipping_deduct_amount", 6000L);
+		assertThat(jdbc.queryForList("SELECT CONCAT(status, ':', actor_type) FROM delivery_claim_history WHERE order_no = ? ORDER BY history_no",
+				String.class, ORDER)).containsExactly("REQUESTED:CUSTOMER", "COLLECTING:BRAND", "COLLECTED:BRAND", "COMPLETED:BRAND");
+		assertThat(claims.list("doha90").claims().get(0).refundAmount()).isEqualTo(expected);
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(1, 1, null, null))).isInstanceOf(PartnerException.class);
+	}
+
+	@Test
+	void 검수에서_판매자_귀책으로_바꾸면_배송비를_빼지_않고_사유가_필요하다() {
+		int no = request("RETURN", "SIZE", 1, null);
+		collect(no);
+		int before = stock(5);
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(1, 0, "SELLER", " "))).hasMessageContaining("사유");
+		partner.inspect(noon, ORDER, no, inspect(1, 0, "SELLER", "봉제 불량 확인"));
+		assertThat(jdbc.queryForObject("SELECT SUM(amount) FROM payment WHERE order_no = ? AND status = 'COMPLETED'", Long.class, ORDER)).isZero();
+		assertThat(stock(5)).isEqualTo(before); // 불량이라 재입고하지 않음
+		assertThat(jdbc.queryForMap("SELECT fault_type, claim_shipping_fee, fee_pay_method FROM delivery_claim WHERE order_no = ?", ORDER))
+				.containsEntry("fault_type", "SELLER").containsEntry("claim_shipping_fee", 0L).containsEntry("fee_pay_method", "NONE");
+		assertThat(jdbc.queryForList("SELECT reason FROM delivery_claim_history WHERE order_no = ? AND actor_type = 'BRAND'", String.class, ORDER))
+				.anyMatch(r -> r.contains("봉제 불량 확인"));
+	}
+
+	@Test
+	void 일부만_승인하면_승인_수량만_환불하고_남은_상품은_배송_완료_그대로() {
+		twoCoats();
+		int no = request("RETURN", "CHANGE_MIND", 2, null);
+		collect(no);
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(1, 1, null, null))).hasMessageContaining("일부만");
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(1, 2, null, "x"))).hasMessageContaining("재입고 수량");
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(0, 0, null, "x"))).hasMessageContaining("거부");
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(3, 0, null, "x"))).hasMessageContaining("승인 수량");
+		partner.inspect(noon, ORDER, no, inspect(1, 1, null, "1벌은 착용 흔적"));
+		// 남은 1벌이 무료 배송 기준(5만 원) 이상이라 반품 배송비만 뺌
+		assertThat(jdbc.queryForObject("SELECT -amount FROM payment WHERE order_no = ? AND tx_type = 'CANCEL'", Long.class, ORDER))
+				.isEqualTo(395_000);
+		assertThat(itemStatus()).isEqualTo("DELIVERED");
+
+		// 남은 1벌을 다시 반품: 이번에는 무료 배송이 깨져 처음 배송비도 (앞 반품 배송비를 처음 배송비로 착각하지 않음)
+		assertThat(claims.form("doha90", ORDER, 1).item().claimable()).isEqualTo(1);
+		assertThat(claims.form("doha90", ORDER, 1).estimates().get(0).customerRefund()).isEqualTo(392_000);
+		int second = request("RETURN", "CHANGE_MIND", 1, null);
+		collect(second);
+		partner.inspect(noon, ORDER, second, inspect(1, 1, null, null));
+		assertThat(itemStatus()).isEqualTo("RETURNED");
+		assertThat(jdbc.queryForObject("SELECT -SUM(amount) FROM payment WHERE order_no = ? AND tx_type = 'CANCEL'", Long.class, ORDER))
+				.isEqualTo(395_000 + 392_000);
+	}
+
+	@Test
+	void 반품으로_쿠폰_최소_주문_금액이_깨지면_할인을_회수하고_쿠폰을_돌려준다() {
+		twoCoats();
+		// 장바구니 쿠폰 40,000원(최소 500,000원)과 포인트 10,001P를 쓴 주문으로
+		jdbc.update("""
+				INSERT INTO coupon (coupon_code, coupon_name, coupon_type, discount_type, discount_value, min_order_amount, burden_type, issue_type,
+				  issue_start_at, valid_days, status, created_by, updated_by)
+				VALUES ('T-RETURN', '테스트 쿠폰', 'CART', 'AMOUNT', 40000, 500000, 'PLATFORM', 'ADMIN', '2026-11-01', 90, 'ACTIVE', 'A:t', 'A:t')""");
+		jdbc.update("""
+				INSERT INTO member_coupon (member_id, member_coupon_no, coupon_code, expires_at, status, used_at, created_by, updated_by)
+				VALUES ('doha90', 900, 'T-RETURN', NOW() + INTERVAL 30 DAY, 'USED', NOW(), 'A:t', 'A:t')""");
+		jdbc.update("""
+				INSERT INTO order_coupon (order_no, use_no, member_id, member_coupon_no, discount_amount, created_by, updated_by)
+				VALUES (?, 90, 'doha90', 900, 40000, 'doha90', 'doha90')""", ORDER);
+		jdbc.update("INSERT INTO order_item_coupon (order_no, item_no, use_no, discount_amount, created_by, updated_by) VALUES (?, 1, 90, 40000, 'doha90', 'doha90')",
+				ORDER);
+		jdbc.update("UPDATE order_item SET discount_amount = 40000, point_amount = 10001, earn_point = 1001 WHERE order_no = ?", ORDER);
+		int point = jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = 'doha90'", Integer.class);
+
+		ClaimView.Estimate e = claims.form("doha90", ORDER, 1).estimates().get(0);
+		assertThat(e.discountAmount()).isEqualTo(20_000);
+		assertThat(e.couponDeduct()).isEqualTo(20_000); // 남은 1벌의 할인 회수
+		int no = request("RETURN", "CHANGE_MIND", 1, null);
+		collect(no);
+		partner.inspect(noon, ORDER, no, inspect(1, 1, null, null));
+		long refund = 398_000 - 20_000 - 5_000 - 3_000 - 20_000;
+		assertThat(e.customerRefund()).isEqualTo(refund);
+		assertThat(jdbc.queryForMap("SELECT cancel_amount, point_refund_amount, coupon_deduct_amount FROM payment_cancel_item WHERE order_no = ?", ORDER))
+				.containsEntry("cancel_amount", refund).containsEntry("point_refund_amount", 5000L).containsEntry("coupon_deduct_amount", 20_000L);
+		assertThat(jdbc.queryForObject("SELECT status FROM member_coupon WHERE member_id = 'doha90' AND member_coupon_no = 900", String.class))
+				.isEqualTo("ACTIVE");
+		assertThat(jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = 'doha90'", Integer.class)).isEqualTo(point + 5000);
+		assertThat(jdbc.queryForObject("SELECT earn_point FROM order_item WHERE order_no = ?", Integer.class, ORDER)).isEqualTo(500);
+
+		// 판매자 사유로 남은 1벌: 회수한 쿠폰 할인은 다시 빼지 않고, 남은 포인트 끝수까지
+		ClaimView.Estimate rest = claims.form("doha90", ORDER, 1).estimates().get(0);
+		assertThat(rest.discountAmount()).isZero();
+		assertThat(rest.pointAmount()).isEqualTo(5001);
+		assertThat(rest.sellerRefund()).isEqualTo(398_000 - 5_001);
+	}
+
+	@Test
+	void 교환은_승인_때_재고를_확보하고_재배송이_끝나면_완료된다() {
+		int no = paidExchange(6);
+		int target = stock(6);
+		int origin = stock(5);
+		partner.approve(noon, ORDER, no);
+		assertThat(stock(6)).isEqualTo(target - 1);
+		partner.collected(noon, ORDER, no);
+		assertThatThrownBy(() -> partner.estimate(noon, ORDER, no, inspect(1, 1, null, null))).hasMessageContaining("반품만");
+		partner.inspect(noon, ORDER, no, inspect(1, 1, null, null));
+		assertThat(stock(5)).isEqualTo(origin + 1);
+		assertThat(claimStatus(no)).isEqualTo("RESHIPPING");
+
+		PartnerClaimView.Claim c = partner.claims(noon, null, "EXCHANGE", "TODO", 1).claims().stream().filter(x -> x.orderNo().equals(ORDER))
+				.findFirst().orElseThrow();
+		int ship = c.reship().shipmentNo();
+		partnerOrders.invoice(noon, ORDER, ship, "CJ", "700012345678");
+		partnerOrders.demoPickup(noon, ORDER, ship);
+		assertThat(claimStatus(no)).isEqualTo("RESHIPPING");
+		assertThatThrownBy(() -> my.confirm("doha90", ORDER, 1)).hasMessageContaining("진행 중");
+		partnerOrders.demoDeliver(noon, ORDER, ship);
+		assertThat(claimStatus(no)).isEqualTo("COMPLETED");
+		assertThat(itemStatus()).isEqualTo("DELIVERED");
+		assertThat(jdbc.queryForList("SELECT CONCAT(change_type, change_qty) FROM product_stock_history WHERE order_no = ? AND claim_no = ? ORDER BY option_no",
+				String.class, ORDER, no)).containsExactly("CLAIM_RESTOCK1", "EXCHANGE-1");
+		my.confirm("doha90", ORDER, 1);
+	}
+
+	@Test
+	void 교환_배송비_결제_전이면_승인할_수_없고_할_일에도_없다() {
+		int no = request("EXCHANGE", "SIZE", 1, 6);
+		assertThatThrownBy(() -> partner.approve(noon, ORDER, no)).hasMessageContaining("아직 결제하지 않았습니다");
+		assertThat(partner.claims(noon, null, null, "TODO", 1).claims()).noneMatch(c -> c.orderNo().equals(ORDER));
+		assertThat(partner.claims(noon, null, null, null, 1).claims()).anyMatch(c -> c.orderNo().equals(ORDER) && c.feeWaiting());
+	}
+
+	@Test
+	void 교환_옵션이_품절이면_배송비를_돌려주고_반품으로_바꾼다() {
+		int no = paidExchange(6);
+		assertThatThrownBy(() -> partner.convertToReturn(noon, ORDER, no)).hasMessageContaining("재고가 있어");
+		jdbc.update("UPDATE product_option_stock SET stock_qty = 0 WHERE product_code = ? AND option_no = 6", COAT);
+		assertThatThrownBy(() -> partner.approve(noon, ORDER, no)).hasMessageContaining("재고가 부족");
+		assertThat(partner.convertToReturn(noon, ORDER, no).message()).contains("6,000원");
+		assertThat(jdbc.queryForMap("SELECT claim_type, claim_shipping_fee, fee_pay_method, status FROM delivery_claim WHERE order_no = ?", ORDER))
+				.containsEntry("claim_type", "RETURN").containsEntry("claim_shipping_fee", 3000L).containsEntry("fee_pay_method", "REFUND_DEDUCT")
+				.containsEntry("status", "REQUESTED");
+		collect(no);
+		partner.inspect(noon, ORDER, no, inspect(1, 1, null, null));
+		assertThat(claims.list("doha90").claims().get(0).refundAmount()).isEqualTo(392_000);
+	}
+
+	@Test
+	void 거부하면_사유가_고객에게_보이고_다시_신청할_수_있다() {
+		int no = paidExchange(6);
+		assertThatThrownBy(() -> partner.reject(noon, ORDER, no, " ")).hasMessageContaining("거부 사유");
+		partner.reject(noon, ORDER, no, "택이 없는 상품은 교환할 수 없습니다.");
+		verify(toss).cancel(eq("tgen_fee"), anyString(), eq(6000L), anyString()); // 신청 단계 거부는 배송비를 돌려줌
+		ClaimView.Claim c = claims.list("doha90").claims().get(0);
+		assertThat(c.statusText()).isEqualTo("거부");
+		assertThat(c.rejectReason()).contains("택이 없는");
+		assertThat(claims.form("doha90", ORDER, 1).item().claimable()).isEqualTo(1);
+	}
+
+	@Test
+	void 검수에서_교환을_거부하면_확보한_재고만_되돌린다() {
+		int no = paidExchange(6);
+		int target = stock(6);
+		int origin = stock(5);
+		partner.approve(noon, ORDER, no);
+		assertThatThrownBy(() -> partner.reject(noon, ORDER, no, "회수 중")).hasMessageContaining("신청 또는 검수");
+		partner.collected(noon, ORDER, no);
+		partner.reject(noon, ORDER, no, "착용 흔적이 있습니다.");
+		assertThat(stock(6)).isEqualTo(target);
+		assertThat(stock(5)).isEqualTo(origin);
+		assertThat(claimStatus(no)).isEqualTo("REJECTED");
+		verify(toss, never()).cancel(anyString(), anyString(), anyLong(), anyString()); // 왕복 배송비는 이미 씀
+	}
+
+	@Test
+	void 맡지_않은_브랜드의_신청은_없는_것과_같고_회수지를_열면_기록이_남는다() {
+		int no = request("RETURN", "SIZE", 1, null);
+		PartnerUser other = login("hb_admin");
+		assertThat(partner.claims(other, "atelier-noon", null, null, 1).claims()).noneMatch(c -> c.orderNo().equals(ORDER));
+		assertThatThrownBy(() -> partner.approve(other, ORDER, no)).isInstanceOf(PartnerException.NotFound.class);
+		assertThatThrownBy(() -> partner.reject(other, ORDER, no, "x")).isInstanceOf(PartnerException.NotFound.class);
+		assertThatThrownBy(() -> partner.pickup(other, ORDER, no, IP, "JUnit")).isInstanceOf(PartnerException.NotFound.class);
+		int logs = views();
+		assertThat(partner.pickup(noon, ORDER, no, IP, "JUnit").address1()).isNotBlank();
+		assertThat(views()).isEqualTo(logs + 1);
+	}
+
+	private int views() {
+		return jdbc.queryForObject("SELECT COUNT(*) FROM brand_user_access_log WHERE brand_user_id = 'an_admin' AND access_type = 'VIEW'",
+				Integer.class);
+	}
+
+	@Test
+	void 환불_계좌가_없으면_계좌_환불_반품을_끝낼_수_없다() {
+		String boots = "20261113000001";
+		jdbc.update("UPDATE delivery_shipment SET delivered_at = NOW() - INTERVAL 2 DAY WHERE order_no = ?", boots);
+		int no = claims.request("minseo22", new ClaimRequest(boots, 1, "RETURN", 1, "SIZE", null, null, "PICKUP", null, null, null, null, null))
+				.claimNo();
+		PartnerUser mono = login("ms_admin");
+		partner.approve(mono, boots, no);
+		partner.collected(mono, boots, no);
+		List<Map<String, Object>> account = jdbc.queryForList("SELECT * FROM member_refund_account WHERE member_id = 'minseo22'");
+		assertThat(account).hasSize(1);
+		assertThat(partner.estimate(mono, boots, no, inspect(1, 1, null, null)).accountProblem()).isNull();
+		jdbc.update("DELETE FROM member_refund_account WHERE member_id = 'minseo22'");
+		assertThat(partner.estimate(mono, boots, no, inspect(1, 1, null, null)).accountProblem()).contains("환불 계좌");
+		assertThatThrownBy(() -> partner.inspect(mono, boots, no, inspect(1, 1, null, null))).hasMessageContaining("환불 계좌");
+	}
+}

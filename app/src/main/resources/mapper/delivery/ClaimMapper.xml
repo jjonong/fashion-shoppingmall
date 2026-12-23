@@ -16,7 +16,7 @@
   </select>
 
   <select id="claimedQty" resultType="int">
-    SELECT COALESCE(SUM(ci.quantity), 0) FROM delivery_claim_item ci
+    SELECT COALESCE(SUM(COALESCE(ci.accepted_quantity, ci.quantity)), 0) FROM delivery_claim_item ci
       JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
      WHERE ci.order_no = #{orderNo} AND ci.item_no = #{itemNo} AND <include refid="liveClaim"/>
   </select>
@@ -88,6 +88,10 @@
 
   <!-- ================================================================ 철회 · 회수 송장 -->
 
+  <select id="findClaim" resultType="DeliveryClaim">
+    SELECT * FROM delivery_claim WHERE order_no = #{orderNo} AND claim_no = #{claimNo}
+  </select>
+
   <select id="lockClaim" resultType="DeliveryClaim">
     SELECT * FROM delivery_claim WHERE order_no = #{orderNo} AND claim_no = #{claimNo} FOR UPDATE
   </select>
@@ -109,6 +113,114 @@
     UPDATE delivery_claim_pickup SET carrier_code = #{carrierCode}, invoice_no = #{invoiceNo}, updated_by = #{actor}
      WHERE order_no = #{orderNo} AND claim_no = #{claimNo}
   </update>
+
+  <!-- ================================================================ 브랜드 관리자 센터 -->
+
+  <sql id="feePaid">EXISTS (SELECT 1 FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                          AND p.tx_type = 'PAY' AND p.payment_type = 'CLAIM_FEE' AND p.status = 'COMPLETED')</sql>
+
+  <sql id="partnerWhere">
+     WHERE c.brand_id IN <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+    <if test="type != null">AND c.claim_type = #{type}</if>
+    <choose>
+      <when test="status == 'TODO'">
+       AND (c.status = 'COLLECTED'
+            OR (c.status = 'REQUESTED' AND (c.fee_pay_method &lt;&gt; 'PAYMENT' OR <include refid="feePaid"/>))
+            OR (c.status = 'RESHIPPING' AND EXISTS (SELECT 1 FROM delivery_shipment s WHERE s.order_no = c.order_no
+                                                       AND s.claim_no = c.claim_no AND s.status = 'READY')))
+      </when>
+      <when test="status == 'CLOSED'">AND c.status IN ('COMPLETED', 'REJECTED', 'WITHDRAWN')</when>
+      <when test="status != null">AND c.status = #{status}</when>
+    </choose>
+  </sql>
+
+  <select id="countForPartner" resultType="int">
+    SELECT COUNT(*) FROM delivery_claim c <include refid="partnerWhere"/>
+  </select>
+
+  <select id="findForPartner" resultType="com.fashionmall.delivery.dto.ClaimRows$PartnerRow">
+    SELECT c.*, ob.brand_name_en, o.member_id IS NOT NULL AS member, pk.pickup_method, pk.carrier_code, pk.invoice_no, pk.pickup_name,
+           pk.pickup_phone_enc, <include refid="feePaid"/> AS fee_paid,
+           COALESCE((SELECT -SUM(p.amount) FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                       AND p.tx_type = 'CANCEL' AND p.payment_type = 'CLAIM_FEE' AND p.status = 'COMPLETED'), 0) AS fee_refunded,
+           COALESCE((SELECT -SUM(p.amount) FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
+                       AND p.tx_type = 'CANCEL' AND p.payment_type = 'ORDER' AND p.status = 'COMPLETED'), 0) AS refund_amount,
+           s.shipment_no AS reship_no, s.status AS reship_status, s.carrier_code AS reship_carrier_code, s.invoice_no AS reship_invoice_no
+      FROM delivery_claim c
+      JOIN orders o ON o.order_no = c.order_no
+      JOIN order_brand ob ON ob.order_no = c.order_no AND ob.brand_id = c.brand_id
+      LEFT JOIN delivery_claim_pickup pk ON pk.order_no = c.order_no AND pk.claim_no = c.claim_no
+      LEFT JOIN delivery_shipment s ON s.order_no = c.order_no AND s.claim_no = c.claim_no
+    <include refid="partnerWhere"/>
+     ORDER BY c.created_at DESC, c.order_no DESC, c.claim_no DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <sql id="partnerIn">
+     WHERE c.order_no IN <foreach collection="orderNos" item="n" open="(" separator="," close=")">#{n}</foreach>
+       AND c.brand_id IN <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+  </sql>
+
+  <select id="findPartnerLines" resultType="com.fashionmall.delivery.dto.ClaimRows$PartnerLineRow">
+    SELECT ci.order_no, ci.claim_no, ci.item_no, i.product_code, i.product_name, i.brand_color_name, i.size_label, ci.quantity,
+           ci.accepted_quantity, ci.restock_qty, i.sale_price + i.extra_price AS unit_price, xc.brand_color_name AS exchange_color_name,
+           xs.size_label AS exchange_size_label, st.stock_qty AS exchange_stock_qty
+      FROM delivery_claim_item ci
+      JOIN delivery_claim c ON c.order_no = ci.order_no AND c.claim_no = ci.claim_no
+      JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no
+      LEFT JOIN product_option xo ON xo.product_code = ci.product_code AND xo.option_no = ci.exchange_option_no
+      LEFT JOIN product_color xc ON xc.product_code = xo.product_code AND xc.color_no = xo.color_no
+      LEFT JOIN product_size xs ON xs.product_code = xo.product_code AND xs.size_no = xo.size_no
+      LEFT JOIN product_option_stock st ON st.product_code = xo.product_code AND st.option_no = xo.option_no
+    <include refid="partnerIn"/>
+     ORDER BY ci.order_no, ci.claim_no, ci.item_no
+  </select>
+
+  <select id="findPartnerSteps" resultType="com.fashionmall.delivery.dto.ClaimRows$StepRow">
+    SELECT h.order_no, h.claim_no, h.history_no, h.prev_status, h.status, h.actor_type, h.reason, h.created_at
+      FROM delivery_claim_history h
+      JOIN delivery_claim c ON c.order_no = h.order_no AND c.claim_no = h.claim_no
+    <include refid="partnerIn"/>
+     ORDER BY h.order_no, h.claim_no, h.history_no
+  </select>
+
+  <select id="findPickupContact" resultType="com.fashionmall.delivery.dto.ClaimRows$PickupRow">
+    SELECT c.brand_id, pk.pickup_name, pk.pickup_phone_enc, pk.pickup_zipcode AS zipcode, pk.pickup_address1 AS address1,
+           pk.pickup_address2 AS address2
+      FROM delivery_claim c
+      JOIN delivery_claim_pickup pk ON pk.order_no = c.order_no AND pk.claim_no = c.claim_no
+     WHERE c.order_no = #{orderNo} AND c.claim_no = #{claimNo}
+  </select>
+
+  <update id="updateStatus">
+    UPDATE delivery_claim SET status = #{to}, updated_by = #{actor}
+    <if test="to == 'COLLECTING'">, approved_at = #{now}</if>
+    <if test="to == 'COLLECTED'">, collected_at = #{now}</if>
+    <if test="to == 'COMPLETED' or to == 'REJECTED'">, closed_at = #{now}</if>
+    <if test="to == 'REJECTED'">, reject_reason = #{rejectReason}</if>
+     WHERE order_no = #{orderNo} AND claim_no = #{claimNo} AND status = #{from}
+  </update>
+
+  <update id="updateFault">
+    UPDATE delivery_claim SET claim_type = #{claimType}, fault_type = #{faultType}, claim_shipping_fee = #{fee},
+           fee_pay_method = #{feePayMethod}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND claim_no = #{claimNo}
+  </update>
+
+  <update id="clearExchangeOption">
+    UPDATE delivery_claim_item SET product_code = NULL, exchange_option_no = NULL, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND claim_no = #{claimNo}
+  </update>
+
+  <update id="updateInspected">
+    UPDATE delivery_claim_item SET accepted_quantity = #{accepted}, restock_qty = #{restock}, updated_by = #{actor}
+     WHERE order_no = #{orderNo} AND claim_no = #{claimNo} AND item_no = #{itemNo}
+  </update>
+
+  <insert id="insertReshipment">
+    INSERT INTO delivery_shipment (order_no, shipment_no, brand_id, claim_no, status, created_by, updated_by)
+    VALUES (#{orderNo}, #{shipmentNo}, #{brandId}, #{claimNo}, 'READY', #{actor}, #{actor})
+  </insert>
 
   <!-- 배송비 결제를 끝내지 않은 채 시간이 지난 교환 신청 (배치가 철회) -->
   <select id="findFeeUnpaidBefore" resultType="DeliveryClaim">

@@ -33,7 +33,7 @@ export default function PartnerDashboard() {
       <h1 className="pt">대시보드</h1>
       <div className="kpis">
         {tiles.map(([label, n, to]) => (
-          <Link key={label} className={'kpi' + (n > 0 && (to.includes('NEW') || to.includes('cancels')) ? ' hot' : '')} to={to}><span>{label}</span><b>{won(n)}</b></Link>
+          <Link key={label} className={'kpi' + (n > 0 && (to.includes('NEW') || to.includes('cancels') || to.includes('claims')) ? ' hot' : '')} to={to}><span>{label}</span><b>{won(n)}</b></Link>
         ))}
       </div>
       <div className="two-col eq">
