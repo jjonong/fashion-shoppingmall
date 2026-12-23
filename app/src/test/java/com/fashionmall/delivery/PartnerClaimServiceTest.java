@@ -57,6 +57,8 @@ class PartnerClaimServiceTest {
 	@Autowired
 	PartnerLoginService loginService;
 	@Autowired
+	com.fashionmall.brand.service.SettlementService settlements;
+	@Autowired
 	ClaimService claims;
 	@Autowired
 	MyOrderService my;
@@ -362,5 +364,123 @@ class PartnerClaimServiceTest {
 		jdbc.update("DELETE FROM member_refund_account WHERE member_id = 'minseo22'");
 		assertThat(partner.estimate(mono, boots, no, inspect(1, 1, null, null)).accountProblem()).contains("환불 계좌");
 		assertThatThrownBy(() -> partner.inspect(mono, boots, no, inspect(1, 1, null, null))).hasMessageContaining("환불 계좌");
+	}
+
+	// ---------------------------------------------------------------- 구매 확정한 상품
+
+	private int balance() {
+		return jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = 'doha90'", Integer.class);
+	}
+
+	private void deliveredDaysAgo(int days) {
+		jdbc.update("UPDATE delivery_shipment SET delivered_at = NOW() - INTERVAL ? DAY WHERE order_no = ?", days, ORDER);
+	}
+
+	@Test
+	void 구매_확정한_상품은_판매자_사유만_90일까지_신청하고_환불하면_적립을_회수한다() {
+		int before = balance();
+		my.confirm("doha90", ORDER, 1);
+		assertThat(balance()).isEqualTo(before + 7960);
+		assertThatThrownBy(() -> request("RETURN", "SIZE", 1, null)).hasMessageContaining("구매 확정한 상품은"); // 7일 안이어도
+		deliveredDaysAgo(91);
+		assertThatThrownBy(() -> request("RETURN", "DEFECT", 1, null)).hasMessageContaining("90일");
+		assertThat(my.detail("doha90", ORDER).groups().get(0).items().get(0).canClaim()).isFalse();
+		deliveredDaysAgo(60);
+		assertThat(my.detail("doha90", ORDER).groups().get(0).items().get(0).canClaim()).isTrue();
+
+		ClaimView.Form f = claims.form("doha90", ORDER, 1);
+		assertThat(f.confirmed()).isTrue();
+		assertThat(f.customerReasonOpen()).isFalse();
+		assertThat(f.estimates().get(0).earnCancel()).isEqualTo(7960);
+
+		int no = request("RETURN", "DEFECT", 1, null);
+		collect(no);
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(1, 0, "CUSTOMER", "착용 흔적"))).hasMessageContaining("고객 귀책으로 바꿀 수 없습니다");
+		partner.inspect(noon, ORDER, no, inspect(1, 0, null, null));
+		assertThat(itemStatus()).isEqualTo("RETURNED");
+		assertThat(balance()).isEqualTo(before);
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM order_item_history WHERE order_no = ? AND prev_status = 'CONFIRMED' AND status = 'RETURNED'",
+				Integer.class, ORDER)).isEqualTo(1);
+		assertThat(jdbc.queryForMap("SELECT change_point, item_no FROM member_point_history WHERE member_id = 'doha90' AND change_type = 'EARN_CANCEL' AND order_no = ?", ORDER))
+				.containsEntry("change_point", -7960);
+		assertThat(jdbc.queryForObject("SELECT remaining_point FROM member_point_history WHERE member_id = 'doha90' AND change_type = 'EARN_ORDER' AND order_no = ?",
+				Integer.class, ORDER)).isZero();
+	}
+
+	@Test
+	void 적립_포인트를_이미_썼으면_남은_만큼만_회수하고_일부_반품은_비율대로() {
+		twoCoats();
+		my.confirm("doha90", ORDER, 1);
+		int first = request("RETURN", "DEFECT", 1, null);
+		collect(first);
+		int before = balance();
+		partner.inspect(noon, ORDER, first, inspect(1, 0, null, null));
+		assertThat(balance()).isEqualTo(before - 3980); // 2벌 중 1벌
+		assertThat(itemStatus()).isEqualTo("CONFIRMED");
+
+		jdbc.update("UPDATE member_point SET point_balance = 1000 WHERE member_id = 'doha90'");
+		int second = request("RETURN", "DEFECT", 1, null);
+		collect(second);
+		partner.inspect(noon, ORDER, second, inspect(1, 0, null, null));
+		assertThat(balance()).isZero();
+		assertThat(itemStatus()).isEqualTo("RETURNED");
+	}
+
+	@Test
+	void 구매_확정한_상품의_교환은_재배송이_끝나도_구매_확정_그대로() {
+		my.confirm("doha90", ORDER, 1);
+		int balance = balance();
+		int option = claims.form("doha90", ORDER, 1).exchangeOptions().stream().filter(o -> !o.soldOut()).findFirst().orElseThrow().optionNo();
+		int no = request("EXCHANGE", "DEFECT", 1, option);
+		collect(no);
+		partner.inspect(noon, ORDER, no, inspect(1, 0, null, null));
+		int ship = jdbc.queryForObject("SELECT shipment_no FROM delivery_shipment WHERE order_no = ? AND claim_no = ?", Integer.class, ORDER, no);
+		partnerOrders.invoice(noon, ORDER, ship, "CJ", "612300009999");
+		partnerOrders.demoPickup(noon, ORDER, ship);
+		partnerOrders.demoDeliver(noon, ORDER, ship);
+		assertThat(claimStatus(no)).isEqualTo("COMPLETED");
+		assertThat(itemStatus()).isEqualTo("CONFIRMED");
+		assertThat(balance()).isEqualTo(balance);
+		assertThat(my.detail("doha90", ORDER).groups().get(0).items().get(0).canClaim()).isFalse();
+	}
+
+	private List<java.util.Map<String, Object>> settled(String type) {
+		return jdbc.queryForList("SELECT * FROM settlement_item WHERE settle_item_type = ? AND order_no = ? ORDER BY settle_ym, settle_item_no", type, ORDER);
+	}
+
+	/** 한 벌 불량 반품을 끝내고 환불 시각을 at으로 */
+	private void returnOne(String at) {
+		int no = request("RETURN", "DEFECT", 1, null);
+		collect(no);
+		partner.inspect(noon, ORDER, no, inspect(1, 0, null, null));
+		jdbc.update("UPDATE payment SET completed_at = ? WHERE order_no = ? AND claim_no = ? AND tx_type = 'CANCEL'", at, ORDER, no);
+	}
+
+	@Test
+	void 정산한_뒤_환불하면_환불한_달에_한_번만_빼고_정산_전_환불은_수량에서_뺀다() {
+		jdbc.update("DELETE FROM settlement_item");
+		jdbc.update("DELETE FROM settlement");
+		jdbc.update("UPDATE order_item SET quantity = 3 WHERE order_no = ? AND item_no = 1", ORDER);
+		jdbc.update("UPDATE payment SET amount = 1197000 WHERE order_no = ? AND tx_type = 'PAY' AND status = 'COMPLETED'", ORDER);
+		jdbc.update("UPDATE order_brand SET shipping_fee = 3000 WHERE order_no = ?", ORDER);
+		my.confirm("doha90", ORDER, 1);
+		jdbc.update("UPDATE order_item SET confirmed_at = '2026-09-20 10:00:00' WHERE order_no = ?", ORDER);
+
+		returnOne("2026-09-25 10:00:00"); // 정산 전
+		settlements.calculate("noon-company", java.time.YearMonth.of(2026, 9));
+		assertThat(settled("SALE")).singleElement().satisfies(l -> assertThat(l).containsEntry("quantity", 2).containsEntry("settle_amount", 594_612L));
+		assertThat(settled("SHIPPING")).singleElement().satisfies(l -> assertThat(l).containsEntry("shipping_fee", 3000L));
+
+		returnOne("2026-10-15 10:00:00"); // 정산 후
+		settlements.calculate("noon-company", java.time.YearMonth.of(2026, 10));
+		assertThat(settled("REFUND")).singleElement().satisfies(l -> assertThat(l).containsEntry("settle_ym", "202610").containsEntry("quantity", 1)
+				.containsEntry("product_amount", -398_000L).containsEntry("commission_amount", -91_540L).containsEntry("commission_vat_amount", -9_154L)
+				.containsEntry("shipping_fee", 0L).containsEntry("settle_amount", -297_306L));
+
+		returnOne("2026-11-15 10:00:00"); // 마지막 한 벌: 배송비도 돌려줌
+		settlements.calculate("noon-company", java.time.YearMonth.of(2026, 11));
+		assertThat(settled("REFUND")).hasSize(2);
+		assertThat(settled("REFUND").get(1)).containsEntry("shipping_fee", -3000L).containsEntry("settle_amount", -297_306L - 3000);
+		assertThat(jdbc.queryForObject("SELECT SUM(settle_amount) FROM settlement_item WHERE order_no = ?", Long.class, ORDER)).isZero();
 	}
 }

@@ -26,9 +26,10 @@ public final class PartnerClaimView {
 			List<Step> steps, Reship reship) {
 	}
 
-	/** @param exchangeStock 교환 옵션의 지금 판매 가능 재고 (반품이면 null, 승인한 뒤에는 이미 확보한 수량을 뺀 값) */
+	/** @param exchangeStock 교환 옵션의 지금 판매 가능 재고 (반품이면 null, 승인한 뒤에는 이미 확보한 수량을 뺀 값)
+	 * @param confirmed 고객이 구매 확정한 상품 (판매자 사유만, 고객 귀책으로 바꿀 수 없음) */
 	public record Line(int itemNo, String productCode, String productName, String option, int quantity, Integer acceptedQuantity,
-			Integer restockQty, long unitPrice, String exchangeOption, Integer exchangeStock) {
+			Integer restockQty, long unitPrice, String exchangeOption, Integer exchangeStock, boolean confirmed) {
 	}
 
 	public record Step(LocalDateTime at, String statusName, String actorName, String reason) {

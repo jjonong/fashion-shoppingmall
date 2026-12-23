@@ -156,11 +156,11 @@ public class ClaimService {
 		ClaimView.Item item = new ClaimView.Item(r.getItemNo(), r.getBrandId(), r.getBrandNameEn(), r.getProductCode(), r.getProductName(),
 				r.getBrandColorName() + " / " + r.getSizeLabel(), r.getQuantity(), t.claimable, unit,
 				(r.getListPrice() + r.getExtraPrice()) * r.getQuantity(), unit * r.getQuantity(),
-				photos.product(r.getProductCode(), 0, 180, 240), "배송 완료");
+				photos.product(r.getProductCode(), 0, 180, 240), "CONFIRMED".equals(r.getStatus()) ? "구매 확정" : "배송 완료");
 		List<ClaimView.Code> reasons = REASONS.entrySet().stream().map(e -> new ClaimView.Code(e.getKey(), e.getValue())).toList();
 		return new ClaimView.Form(myOrderService.summary(memberId), orderNo, o.getCreatedAt(), item, t.deliveredAt,
 				t.deliveredAt.toLocalDate().plusDays(CUSTOMER_DAYS), t.deliveredAt.toLocalDate().plusDays(SELLER_DAYS),
-				!now.isAfter(t.deliveredAt.plusDays(CUSTOMER_DAYS)), reasons, List.copyOf(SELLER_REASONS),
+				customerReasonOpen(r, t, now), "CONFIRMED".equals(r.getStatus()), reasons, List.copyOf(SELLER_REASONS),
 				policy == null ? 0 : policy.getReturnShippingFee(), policy == null ? 0 : policy.getExchangeShippingFee(), returnAddress,
 				options, estimates, pickup, accountReason != null, accountReason, account, RefundAccountService.banks(), carriers(),
 				new OrderSheetView.Toss(toss.clientKey(), paymentIds.customerKey(memberId)));
@@ -175,9 +175,9 @@ public class ClaimService {
 			throw new OrderException("결제가 끝난 주문만 반품·교환할 수 있습니다.");
 		}
 		switch (i.getStatus()) {
-		case "DELIVERED" -> {
+		case "DELIVERED", "CONFIRMED" -> {
+			// 구매 확정한 상품은 판매자 사유만 (customerReasonOpen)
 		}
-		case "CONFIRMED" -> throw new OrderException("구매 확정한 상품은 반품·교환을 신청할 수 없습니다. 고객센터로 문의해 주세요.");
 		case "CANCELLED" -> throw new OrderException("취소한 상품입니다.");
 		case "RETURNED" -> throw new OrderException("이미 반품한 상품입니다.");
 		default -> throw new OrderException("배송이 끝난 뒤에 반품·교환을 신청할 수 있습니다.");
@@ -197,13 +197,18 @@ public class ClaimService {
 		return new Target(deliveredAt, claimable);
 	}
 
+	/** 고객 사유(단순 변심·사이즈·색상·기타)로 신청할 수 있음: 배송 완료 후 7일 안이고 구매 확정 전 */
+	private static boolean customerReasonOpen(OrderItem i, Target t, LocalDateTime now) {
+		return !"CONFIRMED".equals(i.getStatus()) && !now.isAfter(t.deliveredAt.plusDays(CUSTOMER_DAYS));
+	}
+
 	/** 반품 q개의 예상 환불 (브랜드 검수 뒤 실제 환불과 같은 계산, 고객 사유·판매자 사유 둘 다) */
 	private ClaimView.Estimate estimate(Orders o, OrderItem i, int q, BrandShippingPolicy policy) {
 		Map<Integer, Integer> pick = Map.of(i.getItemNo(), q);
 		ReturnRefundService.Calc c = refunds.calc(o, i.getBrandId(), pick, false, policy == null ? 0 : policy.getReturnShippingFee());
 		ReturnRefundService.Calc s = refunds.calc(o, i.getBrandId(), pick, true, 0);
 		return new ClaimView.Estimate(q, c.productAmount(), c.discountAmount(), c.pointRefund(), c.shippingDeduct(), c.couponDeduct(),
-				s.shippingRefund(), c.refund(), s.refund());
+				s.shippingRefund(), c.refund(), s.refund(), "CONFIRMED".equals(i.getStatus()) ? s.earnCancel() : 0);
 	}
 
 	private String accountReason(String orderNo, LocalDateTime now) {
@@ -245,7 +250,10 @@ public class ClaimService {
 			throw new OrderException("신청 사유는 500자까지 쓸 수 있습니다.");
 		}
 		boolean seller = SELLER_REASONS.contains(reasonType);
-		if (!seller && now.isAfter(t.deliveredAt.plusDays(CUSTOMER_DAYS))) {
+		if (!seller && !customerReasonOpen(i, t, now)) {
+			if ("CONFIRMED".equals(i.getStatus())) {
+				throw new OrderException("구매 확정한 상품은 불량·파손·오배송·배송 지연으로만 신청할 수 있습니다.");
+			}
 			throw new OrderException("단순 변심·사이즈·색상 사유는 배송 완료 후 " + CUSTOMER_DAYS + "일 안에 신청할 수 있습니다. 상품에 문제가 있으면 불량·파손·오배송으로 신청해 주세요.");
 		}
 

@@ -181,4 +181,19 @@ class SettlementServiceTest {
 		assertThat(jdbc.queryForObject("SELECT pay_due_date FROM settlement WHERE settle_ym = '202609'", LocalDate.class))
 				.isEqualTo(LocalDate.of(2026, 10, 12));
 	}
+
+	@Test
+	void 정산_금액이_0원보다_적으면_다음_정산에_조정으로_넘긴다() {
+		jdbc.update("DELETE FROM settlement_item WHERE seller_id = 'mono-works' AND settle_ym = '202611'");
+		jdbc.update("DELETE FROM settlement WHERE seller_id = 'mono-works' AND settle_ym = '202611'");
+		jdbc.update("UPDATE settlement SET adjust_amount = -318944, settle_amount = -1000 WHERE seller_id = 'mono-works' AND settle_ym = '202610'");
+		service.calculate("mono-works", NOV);
+		assertThat(jdbc.queryForMap("SELECT adjust_amount, settle_amount FROM settlement WHERE seller_id = 'mono-works' AND settle_ym = '202611'"))
+				.containsEntry("adjust_amount", -1000L).containsEntry("settle_amount", 117_807L);
+		assertThat(jdbc.queryForObject("SELECT reason FROM settlement_item WHERE seller_id = 'mono-works' AND settle_item_type = 'ADJUST'", String.class))
+				.isEqualTo("2026년 10월 정산 부족분 이월");
+		// 다음 달에는 다시 넘기지 않음
+		String open = YearMonth.now(clock).format(DateTimeFormatter.ofPattern("yyyyMM"));
+		assertThat(service.page(login("ms_admin"), open).sheet().adjustAmount()).isZero();
+	}
 }

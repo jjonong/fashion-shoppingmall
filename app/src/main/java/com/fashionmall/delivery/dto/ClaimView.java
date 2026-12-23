@@ -41,9 +41,10 @@ public final class ClaimView {
 	 * @param shippingRefund 브랜드 상품을 모두 반품해 돌려주는 배송비 (판매자 사유일 때만)
 	 * @param customerRefund 고객 사유 환불액 (반품 배송비까지 뺀 금액)
 	 * @param sellerRefund   판매자 사유 환불액
+	 * @param earnCancel     구매 확정한 상품이면 회수할 구매 적립 포인트 (보유 포인트까지만)
 	 */
 	public record Estimate(int qty, long productAmount, long discountAmount, long pointAmount, long shippingDeduct, long couponDeduct,
-			long shippingRefund, long customerRefund, long sellerRefund) {
+			long shippingRefund, long customerRefund, long sellerRefund, int earnCancel) {
 	}
 
 	public record Address(String name, String phone, String zipcode, String address1, String address2) {
@@ -53,12 +54,13 @@ public final class ClaimView {
 	}
 
 	/**
-	 * @param customerReasonOpen 고객 사유(단순 변심·사이즈·색상·기타)로 신청할 수 있는 기한 안인지 (배송 완료 후 7일)
+	 * @param customerReasonOpen 고객 사유(단순 변심·사이즈·색상·기타)로 신청할 수 있는 기한 안인지 (배송 완료 후 7일, 구매 확정 전)
+	 * @param confirmed          구매 확정한 상품 (판매자 사유만 신청할 수 있음)
 	 * @param sellerDeadline     판매자 사유(불량·파손·오배송·지연) 신청 기한 (배송 완료 후 90일)
 	 * @param needsAccount       반품 환불을 계좌로 해야 함 (가상계좌 결제 등)
 	 */
 	public record Form(MyOrderView.Summary summary, String orderNo, LocalDateTime orderedAt, Item item, LocalDateTime deliveredAt,
-			LocalDate customerDeadline, LocalDate sellerDeadline, boolean customerReasonOpen, List<Code> reasons,
+			LocalDate customerDeadline, LocalDate sellerDeadline, boolean customerReasonOpen, boolean confirmed, List<Code> reasons,
 			List<String> sellerReasons, long returnFee, long exchangeFee, Address returnAddress, List<ExchangeOption> exchangeOptions,
 			List<Estimate> estimates, Address pickup, boolean needsAccount, String accountReason, RefundAccount refundAccount,
 			List<Code> banks, List<Code> carriers, OrderSheetView.Toss toss) {

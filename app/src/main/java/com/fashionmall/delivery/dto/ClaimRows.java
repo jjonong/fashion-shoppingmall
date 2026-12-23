@@ -150,7 +150,7 @@ public final class ClaimRows {
 	/** 브랜드 관리자 센터 신청 상품 줄 (교환 옵션의 지금 재고 포함) */
 	public record PartnerLineRow(String orderNo, int claimNo, int itemNo, String productCode, String productName, String brandColorName,
 			String sizeLabel, int quantity, Integer acceptedQuantity, Integer restockQty, long unitPrice, String exchangeColorName,
-			String exchangeSizeLabel, Integer exchangeStockQty) {
+			String exchangeSizeLabel, Integer exchangeStockQty, String itemStatus) {
 	}
 
 	/** 회수지 연락처·주소 (열람하면 접속 기록) */

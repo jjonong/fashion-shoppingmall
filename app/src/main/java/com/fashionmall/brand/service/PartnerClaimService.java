@@ -112,7 +112,7 @@ public class PartnerClaimService {
 								PartnerOrderService.option(l.brandColorName(), l.sizeLabel()), l.quantity(), l.acceptedQuantity(), l.restockQty(),
 								l.unitPrice(), l.exchangeColorName() == null ? null
 										: PartnerOrderService.option(l.exchangeColorName(), l.exchangeSizeLabel()),
-								l.exchangeStockQty()));
+								l.exchangeStockQty(), "CONFIRMED".equals(l.itemStatus())));
 			}
 			for (ClaimRows.StepRow s : claimMapper.findPartnerSteps(orderNos, scope)) {
 				steps.computeIfAbsent(s.orderNo() + "-" + s.claimNo(), k -> new ArrayList<>())
@@ -316,7 +316,15 @@ public class PartnerClaimService {
 		if (changed && !isReturn(c) && "CUSTOMER".equals(fault)) {
 			throw new PartnerException("교환은 고객 귀책으로 바꿔 배송비를 더 받을 수 없습니다. 교환할 수 없으면 거부해 주세요.");
 		}
+		if (changed && "CUSTOMER".equals(fault) && confirmed(c, items)) {
+			throw new PartnerException("구매 확정한 상품은 판매자 사유로만 반품할 수 있어 고객 귀책으로 바꿀 수 없습니다. 상품에 문제가 없으면 거부해 주세요.");
+		}
 		return new Checked(qty, fault, changed, partial);
+	}
+
+	private boolean confirmed(DeliveryClaim c, List<DeliveryClaimItem> items) {
+		return orderMapper.findItems(c.getOrderNo()).stream().anyMatch(
+				o -> "CONFIRMED".equals(o.getStatus()) && items.stream().anyMatch(i -> i.getItemNo().equals(o.getItemNo())));
 	}
 
 	/** 귀책에 맞는 반품 배송비: 바꾸지 않았으면 신청 때 금액, 고객 귀책으로 바꾸면 지금 정책 */

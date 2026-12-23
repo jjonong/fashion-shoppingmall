@@ -1,6 +1,9 @@
 package com.fashionmall.benefit.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -26,6 +29,7 @@ public class PointService {
 	public static final String USE_CANCEL = "USE_CANCEL";
 	public static final String EARN_EVENT = "EARN_EVENT";
 	public static final String EARN_ORDER = "EARN_ORDER";
+	public static final String EARN_CANCEL = "EARN_CANCEL";
 
 	private final MemberPointMapper pointMapper;
 
@@ -96,6 +100,38 @@ public class PointService {
 		}
 		pointMapper.addBalance(memberId, amount, actor);
 		insert(memberId, EARN_ORDER, amount, amount, now.plusYears(1), orderNo, itemNo, "구매 확정 적립", actor);
+	}
+
+	/**
+	 * 적립 회수: 구매 확정한 상품을 반품하면 그 주문 상세로 적립한 포인트를 되돌림. 이미 써서 잔액이 모자라면 남은 만큼만(현금으로 받지 않음).
+	 * 그 적립분에 남은 포인트부터, 모자라면 만료 빠른 적립분에서 줄임.
+	 *
+	 * @return 회수한 포인트
+	 */
+	public int cancelEarn(String memberId, int amount, String orderNo, int itemNo, String actor, LocalDateTime now) {
+		if (amount <= 0) {
+			return 0;
+		}
+		Integer balance = pointMapper.lockBalance(memberId);
+		int take = Math.min(Math.min(amount, balance == null ? 0 : balance), pointMapper.sumOrderEarned(memberId, orderNo, itemNo));
+		if (take <= 0) {
+			return 0;
+		}
+		pointMapper.addBalance(memberId, -take, actor);
+		List<MemberPointHistory> rows = new ArrayList<>(pointMapper.lockEarnRowsToUse(memberId, now));
+		rows.sort(Comparator.comparing((MemberPointHistory e) -> !(EARN_ORDER.equals(e.getChangeType()) && orderNo.equals(e.getOrderNo())
+				&& Integer.valueOf(itemNo).equals(e.getItemNo())))); // 안정 정렬: 나머지는 만료 빠른 순 그대로
+		int left = take;
+		for (MemberPointHistory e : rows) {
+			if (left == 0) {
+				break;
+			}
+			int cut = Math.min(left, e.getRemainingPoint());
+			pointMapper.updateRemaining(memberId, e.getHistoryNo(), e.getRemainingPoint() - cut, actor);
+			left -= cut;
+		}
+		insert(memberId, EARN_CANCEL, -take, null, null, orderNo, itemNo, "반품으로 구매 적립 회수", actor);
+		return take;
 	}
 
 	private void insert(String memberId, String type, int change, Integer remaining, LocalDateTime expiresAt, String orderNo,
