@@ -393,7 +393,7 @@ export default function PartnerProductForm() {
           <div className="ups pf-ups">
             {f.images.map((img, i) => (
               <div className="pf-up" key={img.url}>
-                <div className="up"><div className="im" style={{ background: '#eee' }}><img src={img.preview} alt="" /></div>
+                <div className="up"><div className="im" style={{ background: 'var(--surface)' }}><img src={img.preview} alt="" /></div>
                   <span className="up-t">{i === 0 ? '대표' : '추가'} · {img.colorKey ? f.colors.find((c) => c.key === img.colorKey)?.name : '공통'}</span>
                 </div>
                 <div className="pf-up-c">

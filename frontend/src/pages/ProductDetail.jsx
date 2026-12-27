@@ -188,21 +188,21 @@ export default function ProductDetail() {
 
   return (
     <div className="wrap">
-      <div className="crumb"><Link to="/">HOME</Link>{v.path.map((c) => <Fragment key={c.categoryCode}> › <Link to={'/products?category=' + c.categoryCode}>{c.categoryName}</Link></Fragment>)}</div>
+      <div className="crumb"><Link to="/">HOME</Link>{v.path.map((c) => <Fragment key={c.categoryCode}> › <Link to={'/products?category=' + c.categoryCode}>{c.categoryName}</Link></Fragment>)} › <b aria-current="page">{p.productName}</b></div>
       <div className="pd">
         <div className="pd-gal">
           <div className="thumbs">{v.galleryThumbs.map((u, i) => (
-            <label key={i} className={pick.gallery === i ? 'on' : undefined} onClick={() => set({ gallery: i })}><div className="im" style={{ background: '#eee' }}><img src={u} alt={p.productName} /></div></label>
+            <label key={i} className={pick.gallery === i ? 'on' : undefined} onClick={() => set({ gallery: i })}><div className="im" style={{ background: 'var(--surface)' }}><img src={u} alt={p.productName} /></div></label>
           ))}</div>
           <div className="pd-main">{v.galleryImages.map((u, i) => (
-            <div key={i} className={'im' + (pick.gallery === i ? ' on' : '')} style={{ background: '#eee' }}><img src={u} alt={p.productName} /></div>
+            <div key={i} className={'im' + (pick.gallery === i ? ' on' : '')} style={{ background: 'var(--surface)' }}><img src={u} alt={p.productName} /></div>
           ))}</div>
         </div>
         <div className="pd-info">
           <Link className="pd-brand" to={'/brands/' + v.brand.brandId}>{v.brand.brandNameEn} <small>{v.brand.brandNameKo} ›</small></Link>
           <h1>{p.productName}</h1>
           <div className="pd-rv">
-            {s.reviewCount > 0 && <><i className="star">★</i> {rating(s.ratingAvg)} <a href="#review">리뷰 {s.reviewCount}</a> · </>}
+            {s.reviewCount > 0 && <><i className="st-ic"></i> {rating(s.ratingAvg)} <a href="#review">리뷰 {s.reviewCount}</a> · </>}
             상품 코드 {p.productCode}{p.styleNo && <> · 품번 {p.styleNo}</>}
           </div>
           <div className="pd-price">
@@ -321,7 +321,7 @@ export default function ProductDetail() {
 
       <section className={'pd-sec' + (loading ? ' loading' : '')} id="review"><h3>리뷰 <small>{rs.total}개</small></h3>
         <div className="rv-sum">
-          <div><b><i className="star">★</i> {rating(s.ratingAvg)}</b><span>{s.reviewCount}개 리뷰</span></div>
+          <div><b><i className="st-ic"></i> {rating(s.ratingAvg)}</b><span>{s.reviewCount}개 리뷰</span></div>
           {fitTotal > 0 && <div className="fit">
             {[['작아요', s.sizeSmallCount], ['정사이즈', s.sizeTrueCount], ['커요', s.sizeLargeCount]].map(([label, n]) => (
               <div key={label}><span>{label}</span><i><em style={{ width: pct(n) + '%' }}></em></i><b>{pct(n)}%</b></div>
@@ -350,7 +350,7 @@ export default function ProductDetail() {
                 {rv.widthFitLabel && <> · <b>{rv.widthFitLabel}</b></>}
                 {rv.similar && <> · <span className="sim-tag">나와 비슷한 체형</span></>}
               </div>
-              {rv.imageUrls.length > 0 && <div className="rv-ph">{rv.imageUrls.map((u, k) => <div key={k} className="im" style={{ background: '#ddd' }}><img src={u} alt="리뷰 사진" loading="lazy" /></div>)}</div>}
+              {rv.imageUrls.length > 0 && <div className="rv-ph">{rv.imageUrls.map((u, k) => <div key={k} className="im" style={{ background: 'var(--line)' }}><img src={u} alt="리뷰 사진" loading="lazy" /></div>)}</div>}
               <p>{r.content}</p>
               <div className="rv-f">
                 {/* 내가 쓴 리뷰는 누를 수 없음(숫자만) */}

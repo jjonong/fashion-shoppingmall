@@ -4,6 +4,7 @@ import Header from './components/Header.jsx'
 import SubVisual, { subVisualOf } from './components/SubVisual.jsx'
 import Footer from './components/Footer.jsx'
 import ChatWidget from './components/ChatWidget.jsx'
+import { stopScroll } from './smoothScroll.js'
 import Main from './pages/Main.jsx'
 import ProductList from './pages/ProductList.jsx'
 import ProductDetail from './pages/ProductDetail.jsx'
@@ -38,7 +39,8 @@ const AdminApp = lazy(() => import('./pages/admin/AdminApp.jsx'))
 /** 다른 화면으로 가면 맨 위로 (같은 화면에서 거르기만 바꿀 때는 그대로) */
 function ScrollToTop() {
   const { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0) }, [pathname])
+  // 바로 맨 위로: 부드러운 스크롤(style.css scroll-behavior·휠 움직임)이 남아 있으면 중간에 멈춰서
+  useEffect(() => { stopScroll(); window.scrollTo({ top: 0, behavior: 'instant' }) }, [pathname])
   return null
 }
 

@@ -78,10 +78,10 @@ export default function Search() {
         <div className="flt"><span className="sub">연관 검색어</span>
           {res.related.map((k) => <Link key={k} className="chip" to={searchUrl(k, 'RELATED')}>{k}</Link>)}</div>
       )}
-      {res && !res.keyword && <h1 className="pt">검색</h1>}
+
       {page && (
         <>
-          <h1 className="pt">{page.title} <small>상품 {page.total.toLocaleString()}개 · 상품 이름·브랜드·카테고리·소재·색상에서 찾음</small></h1>
+          <h2 className="pt">{page.title} <small>상품 {page.total.toLocaleString()}개 · 상품 이름·브랜드·카테고리·소재·색상에서 찾음</small></h2>
           {page.total > 0 && <div className="sortbar">{page.sortLinks.map((l) => <Link key={l.url} to={l.url} className={'srt' + (l.on ? ' on' : '')}>{l.label}</Link>)}</div>}
           {page.total === 0
             ? <p className="empty">‘{res.keyword}’에 맞는 상품이 없습니다. 낱말을 줄이거나 다른 말로 찾아 보세요.</p>

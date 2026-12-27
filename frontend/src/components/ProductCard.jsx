@@ -3,8 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, rating, won } from '../api.js'
 import { useApp } from '../AppContext.jsx'
 
-/** 상품 카드 (메인·상품 목록). 사진 오른쪽 위 하트로 찜(로그인 회원만, 로그인 전이면 로그인 → 이 화면으로) */
-export default function ProductCard({ p }) {
+/** 상품 카드 (메인·상품 목록). list = 상품 목록 모양: 하트를 조금 크게, 단독 표시는 사진 위, 업체명 줄에 색상 점. 사진 오른쪽 위 하트로 찜(로그인 회원만, 로그인 전이면 로그인 → 이 화면으로) */
+export default function ProductCard({ p, list = false }) {
   const to = `/products/${p.productCode}`
   const { member } = useApp()
   const navigate = useNavigate()
@@ -31,21 +31,32 @@ export default function ProductCard({ p }) {
 
   return (
     <div className="card" data-c1={p.rootCategory}>
+      <div className="c-pic">
       <Link to={to}><div className="im" style={{ background: p.bgColor }}><img src={p.imageUrl} alt={p.productName} loading="lazy" /></div></Link>
       <button type="button" className={'like on-img' + (like.liked ? ' on' : '')} onClick={toggle} disabled={busy}
         aria-pressed={like.liked} aria-label={like.liked ? '찜 해제' : '찜하기'} title={member ? (like.liked ? '찜 해제' : '찜하기') : '로그인하고 찜하기'}><i></i></button>
+      {list && p.exclusive && <span className="c-flag">단독</span>}
+      </div>
       <Link to={to}>
-        <div className="c-brand">{p.brandNameEn}</div>
+        <div className="c-top">
+          <div className="c-brand">{p.brandNameEn}</div>
+          {list && p.colors?.length > 0 && <div className="c-dots" role="img" aria-label={`색상 ${p.colors.length}가지`}>
+            {p.colors.slice(0, 4).map((hex) => <i key={hex} style={{ background: hex }} />)}{p.colors.length > 4 && <small>+{p.colors.length - 4}</small>}</div>}
+        </div>
         <div className="c-name">{p.productName}</div>
         <div className="c-price">
           {p.discountRate > 0 && <b className="rate">{p.discountRate}%</b>}
           <b>{won(p.salePrice)}</b>
           {p.listPrice > p.salePrice && <s>{won(p.listPrice)}</s>}
         </div>
+        {/* 찜 · 별점 · 리뷰 수. 찜은 0이어도 늘 표시: 누를 때 줄이 생겨 목록이 밀리지 않게 */}
         <div className="c-meta">
-          {p.exclusive && <span className="tag">단독</span>}
-          {p.reviewCount > 0 && <><i className="star">★</i> {rating(p.ratingAvg)} ({p.reviewCount})</>}
-          {like.likeCount > 0 && <>{p.reviewCount > 0 && ' · '}♡ {like.likeCount}</>}
+          {!list && p.exclusive && <span className="tag">단독</span>}
+          <span className="c-like" aria-label={`찜 ${like.likeCount}`}><i></i>{like.likeCount}</span>
+          {p.reviewCount > 0 && <>
+            <span className="c-star" aria-label={`별점 ${rating(p.ratingAvg)}`}><i className="st-ic"></i>{rating(p.ratingAvg)}</span>
+            <span className="c-cmt" aria-label={`리뷰 ${p.reviewCount}개`}><i></i>{p.reviewCount}</span>
+          </>}
         </div>
       </Link>
     </div>

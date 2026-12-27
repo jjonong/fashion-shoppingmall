@@ -1,0 +1,98 @@
+/* 움직임 (사용자 요청 2026-12-23: 깔끔하면서 쫀득하게. 버튼 하나하나에는 넣지 않음)
+   쫀득한 느낌은 점 커서(components/CursorDot.jsx)가 맡고, 여기는 메뉴 밑줄·상품 사진·창·접는 안내만 부드럽게.
+   기기에서 '동작 줄이기'를 켠 사람에게는 모두 끔 */
+:root{--ease:cubic-bezier(.22,1,.36,1);--spring-soft:cubic-bezier(.34,1.56,.64,1)}
+
+/* 점 커서: 평소 10px 점, 누를 수 있는 곳에서는 24px 옅은 금색.
+   평소 점은 뒤에 있는 것을 흑백으로 반전: 흰 바탕에서는 검정, 검은 곳에서는 흰색, 선 위에서는 선이 지나는 만큼만 흰색 */
+.cursor-dot{position:fixed;left:-12px;top:-12px;width:24px;height:24px;border-radius:50%;z-index:9999;pointer-events:none;opacity:0;
+  background:var(--ink);will-change:transform;transition:opacity .15s}
+@supports (backdrop-filter:invert(1)) or (-webkit-backdrop-filter:invert(1)){
+  .cursor-dot{background:transparent;-webkit-backdrop-filter:grayscale(1) invert(1) contrast(4);backdrop-filter:grayscale(1) invert(1) contrast(4)}
+}
+.cursor-dot.show{opacity:1}
+.cursor-dot.show.big{background:var(--point);opacity:.4;-webkit-backdrop-filter:none;backdrop-filter:none}
+.cursor-dot.show.no{opacity:.3}
+/* 글자가 든 커서 (메인 카테고리 사진 위) */
+.cursor-tag{position:fixed;left:-36px;top:-36px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:9999;pointer-events:none;transform:scale(0);
+  background:var(--white);color:var(--ink);font-size:var(--fs-14);font-weight:var(--fw-sb);letter-spacing:.04em}
+.cursor-tag.dark{background:var(--ink);color:var(--white)}
+/* 좌우로 끄는 곳: 글자 양옆 작은 꺾쇠, 누르고 있으면 바깥으로 벌어짐 */
+.cursor-tag.arrows{left:-44px;top:-44px;width:88px;height:88px;gap:8px}
+.cursor-tag.arrows::before,.cursor-tag.arrows::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 0 1.5px 1.5px;transition:translate .25s var(--ease)}
+.cursor-tag.arrows::before{rotate:45deg;margin-left:2px}
+.cursor-tag.arrows::after{order:1;rotate:-135deg;margin-right:2px}
+.cursor-tag.arrows.down::before{translate:-4px 0}
+.cursor-tag.arrows.down::after{translate:4px 0}
+html.dot-on,html.dot-on *{cursor:none!important}
+/* 글자를 입력하는 칸은 원래 입력 커서 */
+html.dot-on :is(textarea,[contenteditable=true],input:not([type=checkbox],[type=radio],[type=range],[type=file],[type=button],[type=submit])){cursor:text!important}
+
+@media (prefers-reduced-motion:no-preference){
+  /* 메뉴 밑줄 */
+  .gnb a::after{transition:transform .4s var(--ease)}
+  /* 펼침 메뉴 사진: 분류를 옮기면 부드럽게 바뀜 */
+  .mega-pic{animation:fade .4s ease-out}
+  .mega-pic img{transition:opacity .4s ease-out,transform .7s var(--ease)}
+  @media (hover:hover){.mega-pic:hover img{transform:scale(1.04)}}
+  /* 메인: 구역은 화면에 들어올 때 한 번 올라옴 (첫 화면은 GSAP, components/MainHero.jsx) */
+  .mn-rv{transition:opacity .9s ease-out,translate .9s var(--ease)}
+  .mn-rv:not(.mn-seen){opacity:0;translate:0 40px}
+  /* 첫 화면 아래 SCROLL DOWN 줄 */
+  .mn-down i::after{animation:mn-flow 2s var(--ease) infinite}
+  /* 메인 탭: 선은 가는 쪽 끝이 먼저 늘어나고 뒤 끝이 따라와 줄어듦(통째로 미끄러지지 않게), 점은 선이 멈춘 뒤 톡 나타남.
+     상품 줄은 앞 줄이 먼저 빠르게 사라진 뒤 새 줄이 올라옴 (둘이 같이 흐려지면 사진이 겹쳐 보임) */
+  .mn-tabs i{transition:left .5s var(--ease) .14s,right .5s var(--ease)}
+  .mn-tabs.at0 i{transition:left .5s var(--ease),right .5s var(--ease) .14s}
+  .mn-tabs i::after{animation:mn-dot .95s var(--ease) both}
+  .mn-tabs.at1 i::after{animation-name:mn-dot2} /* 같은 움직임을 이름만 바꿔 탭을 바꿀 때마다 다시 시작 */
+  .mn-panes>div{translate:0 16px;transition:opacity .18s ease-out,translate .18s ease-out,visibility 0s .18s}
+  .mn-panes>.on{translate:none;transition:opacity .45s ease-out .18s,translate .7s var(--ease) .18s,visibility 0s .18s}
+  .mn-br-pic img{transition:opacity .4s ease-out}
+  .mn-cate-l img{transition:transform 1s var(--ease)}
+  @media (hover:hover){.mn-cate-l a:hover img{transform:scale(1.05)}}
+  /* 상품 카드 사진 */
+  .card .im img{transition:transform .7s var(--ease)}
+  @media (hover:hover){
+    .gnb a:hover::after{transform:scaleX(1)}
+  }
+  /* TOP 버튼. 나올 때: 아래에서 튀어 올라 말랑하게 눌렸다 펴짐, 화살표는 한 박자 늦게
+     사라질 때: 화살표가 먼저 위로 쏙 나가고, 버튼은 눌렸다 살짝 튀어 오른 뒤 작아지며 아래로 */
+  .pl-top.on{animation:top-in .7s both}
+  .pl-top.on svg{animation:top-arrow .5s .16s var(--spring-soft) both}
+  .pl-top.off{animation:top-out .55s both}
+  .pl-top.off svg{animation:top-arrow-out .26s ease-in both}
+  /* 작은 창 */
+  .hd-me-menu,.sg{animation:drop .35s var(--spring-soft);transform-origin:top right}
+  /* 상세 사진·탭 내용이 바뀔 때 */
+  .pd-main .im.on{animation:fade .3s ease-out}
+  .t-pane.on{animation:rise .35s ease-out}
+  /* 접고 펴는 안내 (지원하는 브라우저만, 아니면 바로 펼쳐짐) */
+  @supports (interpolate-size:allow-keywords){
+    .acc{interpolate-size:allow-keywords}
+    .acc::details-content{block-size:0;overflow:clip;transition:block-size .35s var(--ease),content-visibility .35s allow-discrete}
+    .acc[open]::details-content{block-size:auto}
+  }
+}
+@keyframes mn-dot{0%,62%{scale:0}82%{scale:1.35}100%{scale:1}}
+@keyframes mn-dot2{0%,62%{scale:0}82%{scale:1.35}100%{scale:1}}
+@keyframes top-in{
+  0%{opacity:0;transform:translateY(44px) scale(.4);animation-timing-function:cubic-bezier(.3,.7,.4,1)}
+  38%{opacity:1;transform:translateY(-10px) scale(.94,1.12);animation-timing-function:ease-in-out}
+  58%{transform:translateY(3px) scale(1.12,.88);animation-timing-function:ease-in-out}
+  76%{transform:translateY(-2px) scale(.97,1.04);animation-timing-function:ease-in-out}
+  100%{opacity:1;transform:none}
+}
+@keyframes top-out{
+  0%{opacity:1;visibility:visible;transform:none;animation-timing-function:ease-out}
+  26%{transform:translateY(3px) scale(1.12,.86);animation-timing-function:ease-in-out}
+  52%{opacity:1;transform:translateY(-9px) scale(.94,1.1);animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  100%{opacity:0;visibility:hidden;transform:translateY(40px) scale(.3)}
+}
+@keyframes top-arrow-out{to{opacity:0;transform:translateY(-16px)}}
+@keyframes top-arrow{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes mn-flow{from{transform:translateY(-101%)}55%{transform:none}to{transform:translateY(101%)}}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+

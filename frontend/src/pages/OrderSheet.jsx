@@ -4,6 +4,7 @@ import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import TossWidget from '../components/TossWidget.jsx'
 import GuestOrdererForm from '../components/GuestOrdererForm.jsx'
+import OrderSteps from '../components/OrderSteps.jsx'
 import { passwordProblem } from '../rules.js'
 import { findAddress } from '../postcode.js'
 
@@ -176,7 +177,7 @@ export default function OrderSheet() {
   return (
     <div className="wrap order">
       <h1 className="pt">주문서</h1>
-      <div className="steps"><span>01 장바구니</span><b>02 주문서</b><span>03 주문 완료</span></div>
+      <OrderSteps now={2} />
       <div className="two-col"><div>
         <section className="box"><h3>주문자 {v.guest && <small>비회원 주문</small>}</h3>
           {v.guest ? (

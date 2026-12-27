@@ -12,6 +12,7 @@ export function AppProvider({ children }) {
   const [mergeFailed, setMergeFailed] = useState(false)
   const merging = useRef(false)
   const [credits, setCredits] = useState([])
+  const [visual, setVisual] = useState(null) // 서브비주얼 위 글자 { title, crumbs: [[이름, 주소], ...] } (상품 목록이 채움)
 
   useEffect(() => {
     api('/me').then((r) => { setMember(r.member); setCartCount(r.cartCount) }).catch(() => setMember(null))
@@ -40,7 +41,7 @@ export function AppProvider({ children }) {
   }, [cartMerging])
 
   return (
-    <AppContext.Provider value={{ member, setMember, cartCount: member ? cartCount : guestCount, setCartCount, cartMerging, credits, setCredits }}>
+    <AppContext.Provider value={{ member, setMember, cartCount: member ? cartCount : guestCount, setCartCount, cartMerging, credits, setCredits, visual, setVisual }}>
       {children}
     </AppContext.Provider>
   )

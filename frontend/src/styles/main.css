@@ -1,0 +1,205 @@
+/* 메인 (참고 이미지 docs/ref/main_ref01~04, 2026-12-23)
+   큰 사진·큰 글자·넉넉한 여백. 상자와 테두리는 쓰지 않고 선 하나로만 나눔. list.css 다음에 읽음 (상품 카드는 목록과 같은 모양) */
+.mn-h{font-size:var(--fs-46);font-weight:var(--fw-sb);line-height:1.25;letter-spacing:-.03em;color:var(--ink)}
+.mn-arr{flex:none;transition:transform .4s var(--ease)}
+.mn-more{display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;font-size:var(--fs-16);font-weight:var(--fw-m);line-height:32px;color:var(--ink)}
+.mn-btn{display:inline-flex;align-items:center;gap:20px;height:56px;padding:0 28px;background:var(--white);color:var(--ink);font-size:var(--fs-16);font-weight:var(--fw-sb)}
+.mn a:hover{text-decoration:none}
+@media (hover:hover){.mn-more:hover .mn-arr,.mn-btn:hover .mn-arr{transform:translateX(6px)}}
+
+/* 첫 화면: 화면에 꼭 맞는 사진 + 아래에 큰 글자. 움직임은 components/MainHero.jsx(GSAP) */
+.mn-hero{position:relative;height:100vh;height:100svh;min-height:480px;margin-top:calc(-1 * var(--hd-h));overflow:hidden;background:var(--ink);color:var(--white)}
+.mn-hero-pic{position:absolute;inset:0;overflow:hidden}
+.mn-hero-pic img,.mn-hero-pic video{width:100%;height:100%;object-fit:cover;display:block}
+.mn-hero-pic::after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0) 220px),linear-gradient(rgba(0,0,0,0) 45%,rgba(0,0,0,.6))}
+.mn-hero-tx{position:absolute;left:0;right:0;bottom:112px;z-index:1;display:flex;align-items:flex-end;justify-content:space-between;gap:40px}
+.mn-hero h1{margin-left:-.06em;font-size:var(--fs-120);font-size:round(down,min(17vw,280px),2px);font-weight:var(--fw-sb);line-height:.8;white-space:nowrap;padding:.06em .06em .04em 0;clip-path:inset(-60% -10% 0 -10%)}
+.mn-hero h1 i{display:inline-block;margin-right:-.05em;font-style:normal;transform-origin:50% 100%;will-change:transform}
+.mn-hero h1 span{display:inline-block;width:.2em}
+.mn-hero-sub{flex:none;padding-bottom:.4em}
+.mn-down{position:absolute;left:0;right:0;bottom:0;z-index:2;width:max-content;margin:0 auto;padding:12px 20px 0;display:flex;flex-direction:column;align-items:center;gap:12px;background:none;border:0;font-family:inherit;font-size:var(--fs-12);font-weight:var(--fw-m);line-height:16px;letter-spacing:.14em;color:var(--white);cursor:pointer}
+/* 화면 맨 아래에 닿는 세로줄: 옅은 줄 위로 밝은 줄이 흘러내림 */
+.mn-down i{position:relative;width:1px;height:48px;overflow:hidden;background:rgba(255,255,255,.35)}
+.mn-down i::after{content:"";position:absolute;inset:0;background:var(--white)}
+.mn-hero p{margin:0 0 28px;font-size:var(--fs-18);line-height:1.6}
+
+/* 카테고리 (참고: seowooin.com BUSINESS): 가운데 제목, 아래 화면 폭 전체 사진 4칸(틈 없음).
+   사진은 평소 어둡게 덮였다가 마우스를 올리면 걷히고 이름 아래 금색 화살표 동그라미가 나옴. 높이는 화면 높이에 맞춰 구역이 한 화면에 들어오게 */
+.mn-cate{margin-top:180px}
+.mn-intro{text-align:center;margin-bottom:56px}
+.mn-eye{margin-bottom:16px;font-size:var(--fs-14);font-weight:var(--fw-sb);letter-spacing:.16em;color:var(--point-ink)}
+.mn-intro>p:last-child{margin-top:20px;font-size:var(--fs-16);line-height:1.8;color:var(--ink-2)}
+.mn-cate-l{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.mn-cate-l a{position:relative;display:flex;align-items:flex-end;justify-content:center;height:clamp(360px,calc(100svh - 420px),600px);overflow:hidden;background:var(--ink);color:var(--white);text-align:center}
+.mn-cate-l img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mn-cate-l a::after{content:"";position:absolute;inset:0;background:var(--ink);opacity:.55;transition:opacity .6s var(--ease)}
+/* 글자 뒤 아래쪽 그늘: 마우스를 올려 덮개가 걷혀도 남아서 밝은 사진 위에서도 글자가 보임 */
+.mn-cate-l a::before{content:"";position:absolute;left:0;right:0;bottom:0;height:75%;z-index:1;background:linear-gradient(rgba(17,17,17,0),rgba(17,17,17,.5) 40%,rgba(17,17,17,.75));pointer-events:none}
+.mn-cate-t{position:relative;z-index:2;text-shadow:0 0 2px rgba(0,0,0,.3),0 2px 20px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;padding:0 16px 72px}
+.mn-cate-t small{font-size:var(--fs-12);font-weight:var(--fw-sb);letter-spacing:.16em}
+.mn-cate-t b{margin-top:8px;font-size:var(--fs-34);font-weight:var(--fw-sb);line-height:1.3}
+.mn-cate-t i{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin-top:20px;border-radius:50%;background:var(--point);color:var(--white);scale:0;opacity:0;transition:scale .5s var(--spring-soft),opacity .3s}
+.mn-cate-t i .mn-arr{width:20px}
+@media (hover:hover){
+  .mn-cate-l a:hover::after,.mn-cate-l a:focus-visible::after{opacity:0}
+  .mn-cate-l a:hover .mn-cate-t i,.mn-cate-l a:focus-visible .mn-cate-t i{scale:1;opacity:1}
+}
+@media (hover:none){
+  .mn-cate-l a::after{opacity:.35}
+  .mn-cate-t i{scale:1;opacity:1}
+}
+
+/* 상품: 제목 줄(왼쪽 좌우 화살표 · 가운데 제목 · 오른쪽 전체 보기), 선 위를 점이 옮겨 다니는 탭, 아래는 옆으로 끌어 넘기는 줄(콘텐츠 폭까지) */
+.mn-picks{margin-top:200px}
+.mn-picks-hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:24px}
+.mn-picks-hd .mn-h{text-align:center}
+.mn-picks-hd .mn-more{justify-self:end;margin:0 0 6px}
+.mn-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;margin:28px 0 32px;border-bottom:1px solid var(--line)}
+.mn-tabs button{height:56px;background:none;border:0;font-family:inherit;font-size:var(--fs-18);font-weight:var(--fw-m);color:var(--mute);cursor:pointer;transition:color .2s}
+.mn-tabs button.on,.mn-tabs button:hover{color:var(--ink)}
+.mn-tabs i{position:absolute;left:calc(var(--at) * 50%);right:calc((1 - var(--at)) * 50%);bottom:-1px;height:1px;background:var(--ink)}
+.mn-tabs i::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--point)}
+.mn-panes{display:grid}
+.mn-panes>div{grid-area:1/1;min-width:0;visibility:hidden;opacity:0}
+.mn-panes>.on{visibility:visible;opacity:1}
+.mn-rail.pl-grid{display:flex;gap:2px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none;-webkit-user-select:none;user-select:none}
+.mn-rail::-webkit-scrollbar{display:none}
+/* 3개 + 다음 상품이 조금 보이게(크게). 화면이 낮으면 카드를 줄여 구역이 한 화면에 들어오게(사진 3:4, 사진 말고 나머지 높이 약 400) */
+/* 카드 폭: 3.25장이 보이는 폭과, 구역 전체(제목·탭·글 약 290)가 헤더 아래 위쪽 여백을 두고 한 화면에 들어오는 폭 중 작은 쪽 */
+.mn-rail .card{flex:0 0 max(240px,min(calc((100% - 6px) / 3.25),calc((88svh - 400px) * .75)));min-width:0}
+.mn-rail img{-webkit-user-drag:none}
+.mn-stage{position:relative}
+.mn-nav{position:absolute;z-index:2;top:var(--ay,40%);display:flex;align-items:center;justify-content:center;width:56px;height:56px;margin-top:-28px;padding:0;border:1px solid var(--line);border-radius:50%;background:var(--white);color:var(--ink);cursor:pointer;transition:opacity .3s,visibility .3s,border-color .2s,background-color .2s,color .2s}
+.mn-nav.prev{left:-28px}
+.mn-nav.next{right:-28px}
+.mn-nav:disabled{opacity:0;visibility:hidden}
+@media (hover:hover){.mn-nav:hover{border-color:var(--ink);background:var(--ink);color:var(--white)}}
+/* 오른쪽 구역 표시 */
+/* 헤더(10)·쇼핑 도우미 버튼(20)보다 아래 */
+.mn-dots{position:fixed;right:40px;top:50%;z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:6px;translate:0 -50%;--c:var(--ink);--c2:var(--mute)}
+.mn-dots.light{--c:var(--white);--c2:rgba(255,255,255,.6)}
+.mn-dots button{display:flex;align-items:center;gap:10px;height:24px;padding:0;background:none;border:0;font-family:inherit;color:var(--c2);cursor:pointer}
+.mn-dots em{font-style:normal;font-size:var(--fs-12);font-weight:var(--fw-m);letter-spacing:.04em;transition:color .3s}
+.mn-dots i{width:16px;height:1px;background:currentColor;transition:width .5s var(--ease),background-color .3s}
+.mn-dots span{font-size:var(--fs-12);font-weight:var(--fw-m);letter-spacing:.12em;opacity:0;translate:8px 0;transition:opacity .3s,translate .3s var(--ease);pointer-events:none}
+.mn-dots button.on{color:var(--c)}
+.mn-dots button.on i{width:40px;background:var(--point)}
+@media (hover:hover){.mn-dots button:hover{color:var(--c)}.mn-dots button:hover span{opacity:1;translate:none}}
+
+/* 단독 상품: 브랜드 구역과 같은 틀(좌우만 바꿈). 왼쪽 제목·소개·특징 목록(브랜드 목록과 같은 선), 오른쪽 상품 사진과 아래 상품 정보.
+   사진은 한 화면에 들어오게 높이 제한 (Main.jsx Exclusive) */
+
+
+/* 브랜드: 왼쪽 제목·사진, 오른쪽 목록. 사진 아래 끝을 목록 끝에 맞춤 */
+/* 단독 상품: 화면을 꽉 채운 사진(들어올 때 콘텐츠 폭 → 화면 끝, Main.jsx), 왼쪽 하늘 위에 글 네 줄 */
+.mn-ex{position:relative;display:flex;align-items:center;height:100svh;min-height:560px;margin-top:200px}
+.mn-ex-bg{position:absolute;inset:0;overflow:hidden;background:#b7c6c7} /* 사진 위쪽 하늘색 */
+.mn-ex-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.mn-ex-in{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;padding-bottom:12svh;color:var(--ink)}
+.mn-ex-eye{font-size:var(--fs-14);font-weight:var(--fw-sb);letter-spacing:.2em;color:var(--ink-2)}
+.mn-ex-h{margin-top:20px;font-size:clamp(48px,5.4vw,104px);font-weight:var(--fw-sb);line-height:1;letter-spacing:.02em}
+.mn-ex-lead{margin-top:24px;font-size:var(--fs-18);line-height:1.6;color:var(--ink-2)}
+.mn-ex-more{display:inline-flex;align-items:center;gap:12px;margin-top:48px;padding:16px 32px;border:1px solid var(--ink);font-size:var(--fs-16);font-weight:var(--fw-m);color:var(--ink);transition:background-color .3s,color .3s}
+.mn-ex-more svg{width:28px}
+@media (hover:hover){.mn-ex-more:hover{background:var(--ink);color:var(--white)}}
+.mn-brands{display:grid;grid-template-columns:5fr 7fr;gap:100px;margin-top:200px}
+main:has(.mn)+.ft{margin-top:200px}
+.mn-br-l{display:flex;flex-direction:column}
+.mn-br-pic{position:relative;margin-top:40px;flex:1;max-width:480px;overflow:hidden;background:var(--surface)}
+.mn-br-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.mn-br-pic img.on{opacity:1}
+.mn-br-r ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.mn-br-r li{border-bottom:1px solid var(--line)}
+.mn-br-r li a{display:flex;align-items:center;gap:20px;padding:24px 0;color:var(--mute)}
+.mn-br-r li img{display:none}
+.mn-br-t{flex:1;min-width:0}
+.mn-br-t b{display:block;font-size:var(--fs-24);font-weight:var(--fw-sb);line-height:1.5;color:var(--ink);transition:color .2s}
+.mn-br-t span{display:block;margin-top:2px;font-size:var(--fs-16);line-height:1.6;color:var(--body)}
+.mn-br-r small{font-size:var(--fs-14)}
+.mn-br-r li a.on .mn-br-t b,.mn-br-r li a.on .mn-arr{color:var(--point-ink)}
+.mn-br-r .mn-more{margin:32px 0 0 auto}
+/* 낮은 화면: 브랜드 줄 간격을 줄여 구역이 한 화면에 들어오게 */
+@media (min-width:1025px) and (max-height:900px){.mn-br-r li a{padding:16px 0}.mn-br-r .mn-more{margin-top:20px}}
+
+@media (max-width:1280px){
+  .mn-brands{gap:60px}
+  .mn-br-pic{flex:none;aspect-ratio:4/5}
+}
+@media (max-width:1024px){
+  .mn-h{font-size:var(--fs-34)}
+  .mn-hero{height:calc(100svh + 2px);margin-top:calc(-1 * var(--hd-h) - 2px)} /* 두 줄 헤더 높이가 폭마다 1~2px 달라 생기는 틈을 메움 */
+  .mn-hero-tx{bottom:104px;flex-direction:column;align-items:flex-start;gap:28px}
+  .mn-hero h1{font-size:var(--fs-96);font-size:round(down,23vw,2px)}
+  .mn-cate{margin-top:120px}
+  .mn-picks,.mn-ex,.mn-brands,main:has(.mn)+.ft{margin-top:140px}
+  .mn-tabs{margin:28px 0 32px}
+  .mn-rail .card{flex-basis:calc((100% - 4px) / 2.4)}
+  .mn-dots{display:none}
+  .mn-cate-l{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mn-cate-l a{height:340px}
+  .mn-cate-t{padding-bottom:40px}
+  .mn-cate-t b{font-size:var(--fs-28)}
+  .mn-brands{grid-template-columns:1fr 2fr;gap:40px}
+}
+@media (max-width:768px){
+  .mn-h{font-size:var(--fs-28)}
+  .mn-hero-tx{bottom:88px;gap:20px}
+  .mn-down{gap:8px}
+  .mn-down i{height:36px}
+  .mn-hero p{margin:0 0 20px;font-size:var(--fs-16)}
+  .mn-btn{height:48px;padding:0 22px;font-size:var(--fs-14)}
+  .mn-cate{margin-top:88px}
+  .mn-intro{margin-bottom:28px}
+  .mn-intro>p:last-child{margin-top:14px;font-size:var(--fs-14)}
+  .mn-eye{margin-bottom:10px;font-size:var(--fs-12)}
+  .mn-picks,.mn-ex,.mn-brands,main:has(.mn)+.ft{margin-top:104px}
+  .mn-picks-hd{grid-template-columns:1fr;row-gap:12px}
+  .mn-picks-hd>span{display:none}
+  .mn-picks-hd .mn-more{justify-self:center;margin:0}
+  .mn-tabs{margin:16px 0 24px}
+  .mn-tabs button{height:48px;font-size:var(--fs-16)}
+  .mn-rail .card{flex-basis:calc((100% - 2px) / 1.7)}
+  .mn-nav{display:none} /* 폰은 밀어서 넘김 */
+  .mn-picks .mn-more{font-size:var(--fs-14)}
+  .mn-cate-l a{height:240px}
+  .mn-cate-t{padding-bottom:24px}
+  .mn-cate-t b{font-size:var(--fs-22)}
+  .mn-cate-t i{width:36px;height:36px;margin-top:12px}
+
+  .mn-brands{display:block}
+  .mn-br-l{margin-bottom:24px}
+  .mn-br-pic{display:none}
+  .mn-br-r li a{gap:14px;padding:16px 0}
+  .mn-br-r li img{display:block;flex:none;width:72px;height:90px;object-fit:cover}
+  .mn-br-r li a.on .mn-br-t b{color:var(--ink)}
+  .mn-br-r li .mn-arr,.mn-br-r li small{display:none}
+  .mn-br-t b{font-size:var(--fs-18)}
+  .mn-br-t span{font-size:var(--fs-14)}
+}
+
+/* 맨 위로 버튼(TopButton, 상품 목록과 같은 모양): 메인에는 필터 버튼이 없어 좁은 화면에서도 맨 아래에 두고 쇼핑 도우미 버튼을 그 위로 */
+@media (max-width:1199.98px){
+  .mn .pl-top{bottom:32px}
+  body:has(.mn .pl-top) .chat-fab{bottom:104px}
+}
+@media (max-width:768px){
+  .mn .pl-top{right:16px;bottom:20px}
+  body:has(.mn .pl-top) .chat-fab{right:16px;bottom:92px}
+}
+
+/* 단독 상품 · 좁은 화면 */
+@media (max-width:768px){
+  .mn-ex{align-items:flex-start;height:min(100svh,720px)}
+  /* 세로 화면: 사진을 아래에 붙여 줄이고 위는 하늘색으로 이어서, 글이 사람 머리 위 하늘에 오게 */
+  .mn-ex-bg img{position:absolute;left:0;bottom:0;height:66%;object-position:56% 100%;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
+  .mn-ex-in{padding-top:calc(var(--hd-h) + 5svh);padding-bottom:0}
+  .mn-ex-eye{font-size:var(--fs-12)}
+  .mn-ex-h{margin-top:14px}
+  .mn-ex-lead{margin-top:16px;font-size:var(--fs-14)}
+  .mn-ex-more{margin-top:28px;padding:12px 24px;font-size:var(--fs-14)}
+}
+@media (max-width:1024px){
+  .mn-nav{width:44px;height:44px;margin-top:-22px}
+  .mn-nav.prev{left:-22px}
+  .mn-nav.next{right:-22px}
+}

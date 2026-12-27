@@ -1,5 +1,5 @@
 /* 쇼핑 도우미 (components/ChatWidget.jsx) */
-.chat-fab{position:fixed;right:24px;bottom:32px;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--white);font-size:var(--fs-18);font-weight:var(--fw-sb);line-height:1.1;cursor:pointer}
+.chat-fab{position:fixed;right:24px;bottom:32px;z-index:20;box-shadow:0 0 0 1px rgba(255,255,255,.24);display:flex;flex-direction:column;align-items:center;justify-content:center;width:60px;height:60px;padding:0;border:0;border-radius:50%;background:var(--ink);color:var(--white);font-size:var(--fs-18);font-weight:var(--fw-sb);line-height:1.1;cursor:pointer}
 .chat-fab small{font-size:var(--fs-10);font-weight:var(--fw-r);color:inherit;margin-top:3px}
 .chat-fab:hover{background:var(--ink-2)}
 /* 같은 자리에 맨 위로·필터 버튼이 있는 화면에서는 그 위로 */

@@ -77,7 +77,7 @@ export default function AdminLogin() {
           <form onSubmit={send('/login/verify', { code })}>
             {step.step === 'ENROLL' ? (
               <>
-                <p className="p-login-step"><b>OTP 앱 등록</b> 휴대폰의 OTP 앱(Google Authenticator 등)으로 QR 코드를 찍고, 앱에 나온 6자리 번호를 입력해 주세요.</p>
+                <p className="p-login-step"><b>OTP 앱 등록</b> 휴대폰의 OTP 앱(Google Authenticator 등)을 열어 앱 안의 <b>+ → QR 코드 스캔</b>으로 찍고, 앱에 나온 6자리 번호를 입력해 주세요. 휴대폰 기본 카메라로 찍으면 등록되지 않습니다.</p>
                 <Qr text={step.uri} />
                 <p className="sub ad-key">QR을 찍을 수 없으면 앱에 이 키를 직접 입력: <code>{step.secret.match(/.{4}/g).join(' ')}</code></p>
               </>

@@ -57,7 +57,7 @@ export default function BrandHome() {
   return (
     <div className={'bhome' + (loading ? ' loading' : '')}>
       {d.bannerUrl && (
-        <section className="b-banner"><div className="im" style={{ background: '#3d3d3d' }}><img src={d.bannerUrl} alt="" /></div><div className="b-ban-tx"><b>{b.brandNameEn}</b></div></section>
+        <section className="b-banner"><div className="im" style={{ background: 'var(--ink-2)' }}><img src={d.bannerUrl} alt="" /></div><div className="b-ban-tx"><b>{b.brandNameEn}</b></div></section>
       )}
       <div className="wrap">
         <div className="b-head">

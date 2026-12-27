@@ -72,7 +72,7 @@ export default function PartnerProducts() {
                 {data.products.length === 0 && <tr><td colSpan="9" className="sub">상품이 없습니다.</td></tr>}
                 {data.products.map((p) => (
                   <tr key={p.productCode}>
-                    <td><div className="thumb sm"><div className="im" style={{ background: '#eee' }}><img src={p.imageUrl} alt={p.productName} loading="lazy" /></div></div></td>
+                    <td><div className="thumb sm"><div className="im" style={{ background: 'var(--surface)' }}><img src={p.imageUrl} alt={p.productName} loading="lazy" /></div></div></td>
                     <td>{p.productCode}<br /><small className={p.visible ? 'pp-on' : 'sub'}>{p.visible ? '노출 중' : '노출 전'}</small></td>
                     <td style={{ textAlign: 'left' }}>
                       <b>{p.brandNameEn}</b> {p.productName}<br /><small>{p.categoryName} · {p.gender}</small>

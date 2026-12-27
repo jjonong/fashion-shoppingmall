@@ -128,6 +128,19 @@ class AdminApiTest {
 	}
 
 	@Test
+	void 등록_전에_처음부터_다시_로그인해도_같은_QR() throws Exception {
+		MockHttpSession s = new MockHttpSession();
+		String first = body(password(s, "op_admin", PW).andExpect(jsonPath("$.step").value("ENROLL"))).get("secret").asString();
+		code(s, "000000"); // 앱에 찍은 뒤 번호를 잘못 넣음
+		String again = body(password(s, "op_admin", PW).andExpect(jsonPath("$.step").value("ENROLL"))).get("secret").asString();
+		assertThat(again).isEqualTo(first); // 앱에 등록해 둔 키가 그대로 맞음
+		String other = body(password(new MockHttpSession(), "op_admin", PW)).get("secret").asString();
+		assertThat(other).isNotEqualTo(first); // 다른 브라우저는 새 키
+		code(s, otp(first)).andExpect(status().isOk());
+		assertThat(crypto.decrypt(one("SELECT otp_secret_enc FROM admin_user WHERE admin_id = 'op_admin'"))).isEqualTo(first);
+	}
+
+	@Test
 	void 비밀번호와_OTP를_합쳐_5번_틀리면_잠기고_최고관리자가_풂() throws Exception {
 		jdbc.update("UPDATE admin_user SET otp_secret_enc = ? WHERE admin_id = 'cs_admin'", crypto.encrypt(SECRET));
 		jdbc.update("UPDATE admin_login SET login_fail_count = 0, locked_at = NULL WHERE admin_id = 'cs_admin'");

@@ -1,0 +1,29 @@
+/* 디자인 토큰 (사용자 요청 2026-12-23): 글자 크기는 짝수만, 색은 아래 값 위주로.
+   새 화면을 만들 때도 크기·색을 직접 쓰지 말고 여기 있는 변수를 쓴다. */
+:root{
+  /* 색 */
+  --white:#fff;
+  --surface:#f5f5f5;   /* 옅은 바탕 */
+  --line:#ddd;         /* 선·테두리 */
+  --mute:#999;         /* 보조 글자 */
+  --body:#666;         /* 본문 글자 */
+  --ink-2:#333;        /* 설명 글자: 본문보다 한 단계 위 (상품명·브랜드 소개) */
+  --ink:#111;          /* 기본 글자·검정 버튼 */
+  --icon:#3F3F3F;      /* 아이콘 선 (assets/icons의 SVG도 같은 색) */
+  --point:#C39F5D;     /* 포인트 */
+  --error:#c00;        /* 오류·경고에만 쓰는 예외 색 */
+
+  /* 글자 크기 */
+  --fs-10:10px;--fs-12:12px;--fs-14:14px;--fs-16:16px;--fs-18:18px;--fs-20:20px;--fs-22:22px;--fs-24:24px;
+  --fs-26:26px;--fs-28:28px;--fs-30:30px;--fs-32:32px;--fs-34:34px;--fs-40:40px;--fs-46:46px;
+  --fs-64:64px;--fs-80:80px;--fs-96:96px;--fs-120:120px; /* 메인 첫 화면·단독 상품의 큰 글자만 */
+
+  /* 굵기: Regular · Medium · SemiBold */
+  --fw-r:400;--fw-m:500;--fw-sb:600;
+
+  /* 글자 스타일: font:var(--p-sb18) 처럼 쓴다 (굵기 크기/행간 글꼴) */
+  --ff:Pretendard,'Malgun Gothic','Apple SD Gothic Neo',sans-serif;
+  --p-sb18:600 18px/32px var(--ff);
+  --p-m18:500 18px/32px var(--ff);
+  --p-r14:400 14px/30px var(--ff);
+}

@@ -1,0 +1,12 @@
+/* 정한 글자 스타일을 쓰는 곳 (맨 마지막에 읽음) */
+
+/* p_sb18: 구역 제목 */
+.box h3,.sum-box h3,.auth section h3,.my-sec h3,.pd-sec>h3,.acc.big summary{font:var(--p-sb18)}
+
+/* p_r14: 읽는 글(설명·리뷰·안내). 표·버튼·입력 칸은 촘촘해야 해서 행간을 넓히지 않음 */
+.detail p,.acc p,.acc ol,.rv>p,.mr-text,.b-tx>p:not(.b-ship),.coming p,.home p,.my-wd p{font:var(--p-r14)}
+/* 본문 글자색 (.detail p·.acc p는 style-tokens.css에 있음) */
+.rv>p,.mr-text,.my-wd p{color:var(--body)}
+
+/* 글자로 그린 하트 아이콘도 아이콘 선 색으로 (찜한 상태는 금색 그대로) */
+.btn-like:not(.on) i{color:var(--icon)}

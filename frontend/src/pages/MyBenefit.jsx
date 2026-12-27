@@ -158,7 +158,7 @@ function RestockTab({ d, act }) {
     <div className="t-pane on">
       {d.alerts.map(({ row: r, imageUrl }) => {
         const open = r.saleState !== 'HIDDEN'
-        const thumb = <div className="im" style={{ background: '#eee' }}><img src={imageUrl} alt={r.productName} loading="lazy" /></div>
+        const thumb = <div className="im" style={{ background: 'var(--surface)' }}><img src={imageUrl} alt={r.productName} loading="lazy" /></div>
         return (
           <div className="row" key={r.productCode + '-' + r.optionNo}>
             {open ? <Link to={'/products/' + r.productCode} className="thumb">{thumb}</Link> : <div className="thumb">{thumb}</div>}

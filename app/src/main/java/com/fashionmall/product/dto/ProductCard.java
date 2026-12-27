@@ -1,6 +1,7 @@
 package com.fashionmall.product.dto;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 /** 상품 목록·메인의 상품 카드 한 장 */
 public class ProductCard {
@@ -15,6 +16,7 @@ public class ProductCard {
 	private boolean exclusive; // 단독
 	private String imageUrl; // 목록 이미지
 	private String bgColor; // 이미지 뒤 배경: 대표 컬러의 표준 색상
+	private List<String> colors = List.of(); // 상품 컬러의 표준 색상값(목록의 색상 점), 목록 조회에서만 채움
 	private BigDecimal ratingAvg; // 평균 별점
 	private int reviewCount;
 	private int likeCount;
@@ -99,6 +101,15 @@ public class ProductCard {
 
 	public void setBgColor(String bgColor) {
 		this.bgColor = bgColor;
+	}
+
+	public List<String> getColors() {
+		return colors;
+	}
+
+	/** SQL이 쉼표로 이어 준 색상값 → 목록 (표준 색상이 같은 컬러는 점 하나로) */
+	public void setColorCsv(String colorCsv) {
+		this.colors = colorCsv == null ? List.of() : List.of(colorCsv.split(",")).stream().distinct().toList();
 	}
 
 	public BigDecimal getRatingAvg() {

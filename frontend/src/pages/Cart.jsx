@@ -4,6 +4,7 @@ import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import { MAX_QTY, changeGuestOption, guestLines, removeGuestLines, setGuestQuantity } from '../guestCart.js'
 import QtyBox from '../components/QtyBox.jsx'
+import OrderSteps from '../components/OrderSteps.jsx'
 
 /**
  * 장바구니. 회원은 서버에, 비회원은 이 브라우저에 저장(guestCart.js)하고 서버는 계산만. 브랜드별 묶음, 가격·배송비는 서버가 늘 현재가로 계산.
@@ -88,7 +89,7 @@ export default function Cart() {
   return (
     <div className="wrap cart">
       <h1 className="pt">장바구니 <small>{cart.lineCount}</small></h1>
-      <div className="steps"><b>01 장바구니</b><span>02 주문서</span><span>03 주문 완료</span></div>
+      <OrderSteps now={1} />
       {cart.lineCount === 0 ? (
         <div className="cart-empty">
           <p>장바구니에 담긴 상품이 없습니다.</p>

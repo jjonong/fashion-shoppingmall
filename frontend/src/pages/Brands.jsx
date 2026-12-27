@@ -36,7 +36,7 @@ export default function Brands() {
 
   return (
     <div className="wrap blist">
-      <h1 className="pt">BRAND <small>{d.total}개 입점 브랜드</small></h1>
+      <h2 className="pt">{d.total}개 입점 브랜드</h2>
       <div className="flt">
         <div className="chips">{TYPES.map(([v, label]) => (
           <Link key={label} to={v ? '/brands?type=' + v : '/brands'} className={'chip' + (d.type === v ? ' on' : '')}>{label}</Link>
@@ -54,7 +54,7 @@ export default function Brands() {
             <Link to={'/brands/' + b.brandId} className="brow-n"><b>{b.brandNameEn}</b><span>{b.brandNameKo} · {b.typeName} · 상품 {r.productCount}</span><small>{b.description}</small></Link>
             <div className="brow-p">{r.preview.map((p) => (
               <Link key={p.productCode} to={'/products/' + p.productCode} title={p.productName}>
-                <div className="im" style={{ background: p.bgColor ?? '#eee' }}><img src={p.imageUrl} alt={p.productName} loading="lazy" /></div>
+                <div className="im" style={{ background: p.bgColor ?? 'var(--surface)' }}><img src={p.imageUrl} alt={p.productName} loading="lazy" /></div>
               </Link>
             ))}</div>
             <BrandLike brand={b} />

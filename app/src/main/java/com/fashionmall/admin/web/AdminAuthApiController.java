@@ -29,16 +29,24 @@ import jakarta.servlet.http.HttpSession;
 /**
  * 운영자 로그인: 아이디·비밀번호 → OTP 앱 번호(처음이면 QR로 등록) → 임시 비밀번호였으면 새 비밀번호.
  * 중간 단계는 세션 {@code adminPending}에 10분 동안만 두고, 끝나야 로그인 세션이 생긴다.
+ * 등록 중인 OTP 비밀키는 세션 {@code adminEnroll}에 1시간 두어, 앱에 QR을 찍은 뒤 처음부터 다시 로그인해도
+ * 같은 QR이 나온다(새로 만들면 앱에 등록한 번호가 맞지 않음).
  */
 @RestController
 public class AdminAuthApiController {
 
 	static final String PENDING_KEY = "adminPending";
 	private static final int PENDING_MINUTES = 10;
+	static final String ENROLL_KEY = "adminEnroll";
+	private static final int ENROLL_MINUTES = 60;
 	private static final String RESTART = "아이디·비밀번호부터 다시 입력해 주세요.";
 
 	/** @param secret 등록 중인 OTP 비밀키 (이미 등록했으면 null) */
 	record Pending(String adminId, String secret, boolean temp, boolean otpOk, LocalDateTime expiresAt) implements Serializable {
+	}
+
+	/** 등록 중인 OTP 비밀키: 같은 브라우저에서 같은 운영자가 다시 로그인하면 이 키를 다시 씀 */
+	record Enroll(String adminId, String secret, LocalDateTime expiresAt) implements Serializable {
 	}
 
 	public record LoginBody(String adminId, String password) {
@@ -85,7 +93,7 @@ public class AdminAuthApiController {
 			return fail(r.result(), "아이디 또는 비밀번호가 맞지 않습니다.");
 		}
 		String id = AdminLoginService.normalize(body.adminId());
-		String secret = r.enroll() ? Totp.newSecret() : null;
+		String secret = r.enroll() ? enrollSecret(session, id) : null;
 		session.setAttribute(PENDING_KEY, new Pending(id, secret, body.password().startsWith(AdminLoginService.TEMP_PREFIX), false,
 				LocalDateTime.now(clock).plusMinutes(PENDING_MINUTES)));
 		if (secret == null) {
@@ -139,6 +147,7 @@ public class AdminAuthApiController {
 			return restart(session);
 		}
 		session.removeAttribute(PENDING_KEY);
+		session.removeAttribute(ENROLL_KEY);
 		adminSession.start(request, c);
 		return ResponseEntity.ok(Map.of("step", "DONE", "user", c.user(), "passwordOld", c.passwordOld()));
 	}
@@ -148,6 +157,7 @@ public class AdminAuthApiController {
 	public ResponseEntity<Void> logout(HttpSession session) {
 		adminSession.end(session);
 		session.removeAttribute(PENDING_KEY);
+		session.removeAttribute(ENROLL_KEY);
 		return ResponseEntity.noContent().build();
 	}
 
@@ -157,6 +167,16 @@ public class AdminAuthApiController {
 			HttpSession session) {
 		adminSession.restamp(session, loginService.changePassword(me, body.current(), body.password(), body.passwordConfirm()));
 		return ResponseEntity.noContent().build();
+	}
+
+	private String enrollSecret(HttpSession session, String adminId) {
+		LocalDateTime now = LocalDateTime.now(clock);
+		if (session.getAttribute(ENROLL_KEY) instanceof Enroll e && e.adminId().equals(adminId) && e.expiresAt().isAfter(now)) {
+			return e.secret();
+		}
+		String secret = Totp.newSecret();
+		session.setAttribute(ENROLL_KEY, new Enroll(adminId, secret, now.plusMinutes(ENROLL_MINUTES)));
+		return secret;
 	}
 
 	private Pending pending(HttpSession session) {

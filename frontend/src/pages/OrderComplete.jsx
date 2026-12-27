@@ -4,6 +4,7 @@ import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import { orderPaths } from '../orderPaths.js'
 import TossWidget from '../components/TossWidget.jsx'
+import OrderSteps from '../components/OrderSteps.jsx'
 
 // 주문 결과: 결제 완료면 주문 완료, 가상계좌면 입금 안내, 결제 대기(창을 닫음·실패)면 다시 결제 또는 주문 취소, 취소면 안내.
 const dt = (s) => (s ? s.replace('T', ' ').slice(0, 16) : '')
@@ -69,7 +70,7 @@ export default function OrderComplete() {
 
   return (
     <div className="wrap narrow order-done">
-      <div className="steps"><span>01 장바구니</span><span>02 주문서</span><b>03 주문 완료</b></div>
+      <OrderSteps now={3} />
       <div className="done">
         <h1>{head}</h1>
         <p>주문 번호 <b>{o.orderNo}</b></p>

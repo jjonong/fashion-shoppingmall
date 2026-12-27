@@ -115,6 +115,8 @@
            p.list_image_url AS image_url,
            (SELECT sc.hex_code FROM product_color pc JOIN product_std_color sc ON sc.color_code = pc.color_code
              WHERE pc.product_code = p.product_code ORDER BY pc.sort_order, pc.color_no LIMIT 1) AS bg_color,
+           (SELECT GROUP_CONCAT(sc.hex_code ORDER BY pc.sort_order, pc.color_no) FROM product_color pc JOIN product_std_color sc ON sc.color_code = pc.color_code
+             WHERE pc.product_code = p.product_code) AS color_csv,
            s.rating_avg, s.review_count, s.like_count,
            COALESCE(c1.category_code, c2.category_code, c.category_code) AS root_category
       FROM product p

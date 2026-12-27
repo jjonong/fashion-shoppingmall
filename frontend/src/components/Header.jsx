@@ -4,12 +4,39 @@ import { api } from '../api.js'
 import { useApp } from '../AppContext.jsx'
 import logo from '../assets/logo.svg'
 import logoWhite from '../assets/logo-white.svg'
+import { scrollToTop } from '../smoothScroll.js'
 import icUser from '../assets/icons/user.svg'
 import icHeart from '../assets/icons/heart.svg'
 import icCart from '../assets/icons/cart.svg'
 import icSearch from '../assets/icons/search.svg'
 import { subVisualOf } from './SubVisual.jsx'
+import { HERO } from './mainPhotos.js'
+import { MegaMenu, useHoverMenu } from './CategoryMenu.jsx'
 import { searchUrl } from '../pages/Search.jsx'
+
+// query = 펼친 카테고리에 이어 붙일 조건
+const MENUS = [
+  { label: 'WOMEN', to: '/products?gender=WOMEN', query: 'gender=WOMEN' },
+  { label: 'MEN', to: '/products?gender=MEN', query: 'gender=MEN' },
+  { label: 'NEW', to: '/products', query: '' },
+  { label: 'BEST', to: '/products?sort=popular', query: 'sort=popular' },
+  { label: 'BRAND', to: '/brands', brand: true },
+  { label: 'EXCLUSIVE', to: '/products?exclusive=Y', query: 'exclusive=Y' },
+]
+
+/** 선 아이콘: SVG 모양대로 색을 칠해서 글자색처럼 바꿀 수 있음 (확대하지 않아 깨지지 않음) */
+const Icon = ({ src }) => <span className="ic" style={{ '--ic': `url("${src}")` }} />
+
+/** 지금 화면이 속한 메뉴 (카테고리만 고른 목록·상세 등은 없음) */
+function nowMenu(pathname, search) {
+  if (pathname.startsWith('/brands')) return 'BRAND'
+  if (pathname !== '/products') return null
+  const p = new URLSearchParams(search)
+  if (p.get('exclusive') === 'Y') return 'EXCLUSIVE'
+  if (p.get('gender')) return p.get('gender')
+  if (p.get('category')) return null
+  return p.get('sort') === 'popular' ? 'BEST' : 'NEW'
+}
 
 /** 검색창 아래: 최근 검색어(하나씩·전체 지우기) + 인기 검색어. 누르면 그 검색어로 검색 */
 function SearchSuggest({ data, onPick, onDelete }) {
@@ -33,12 +60,14 @@ function SearchSuggest({ data, onPick, onDelete }) {
   )
 }
 
+const isWide = () => window.matchMedia('(min-width:1025px)').matches
+
 export default function Header() {
   const { member, setMember, cartCount, setCartCount } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
   const [q, setQ] = useState('')
-  // 좁은 화면: 검색창은 [검색]을 눌러야 헤더 아래에 펼쳐짐 (넓은 화면은 늘 보임)
+  // 평소에는 돋보기만, 누르면 펼쳐짐 (넓은 화면은 그 자리에서 옆으로, 좁은 화면은 헤더 아래로)
   const [searchOpen, setSearchOpen] = useState(false)
   const searchRef = useRef(null)
   const [suggest, setSuggest] = useState(null) // 검색창을 누르면 받음
@@ -62,60 +91,64 @@ export default function Header() {
     navigate('/')
   }
 
-  // 서브비주얼 화면: 사진 위에서는 투명 헤더(글자색은 사진에 맞춰 흰색/검정), 사진을 지나 내려가면 흰 헤더
-  const sv = subVisualOf(location.pathname, location.search)
-  const [overTop, setOverTop] = useState(true)
+  // 맨 위: 메인·서브비주얼 화면이면 투명 헤더(글자색은 사진에 맞춰 흰색/검정). 조금이라도 내리면 낮은 흰 헤더
+  const sv = location.pathname === '/' ? HERO : subVisualOf(location.pathname, location.search)
+  const [scrolled, setScrolled] = useState(false)
+  // 화면 중간의 사진 구역(data-hd-over="light|dark", 메인 단독 상품)이 헤더 밑을 덮으면 그 동안도 투명 헤더
+  const [photo, setPhoto] = useState(null)
   useEffect(() => {
-    if (!sv) return undefined
     const onScroll = () => {
-      const img = document.querySelector('.sv')
-      const hd = document.querySelector('.hd')
-      setOverTop(!img || !hd || window.scrollY < img.offsetHeight - hd.offsetHeight)
+      setScrolled(window.scrollY > 0)
+      const hh = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hd-s'), 10) || 65
+      const el = [...document.querySelectorAll('[data-hd-over]')].find((e) => { const r = e.getBoundingClientRect(); return r.top <= 1 && r.bottom >= hh })
+      setPhoto(el ? el.dataset.hdOver : null)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll) }
-  }, [sv])
-  const over = sv && overTop && !searchOpen
-  const light = over && sv.tone === 'light'
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [location.pathname])
+  const mega = useHoverMenu()
+  // 서브메뉴가 열리면 사진 위에서도 흰 헤더
+  const over = (photo || (sv && !scrolled)) && !(searchOpen && !isWide()) && !mega.open
+  const light = over && (photo ? photo === 'light' : sv.tone === 'light')
+  const now = nowMenu(location.pathname, location.search)
 
-  // 사람 아이콘: 로그인 전이면 로그인 화면, 로그인 회원이면 닉네임·마이페이지·로그아웃 작은 메뉴
+  // 이름 + 사람 아이콘: 로그인 전이면 [비회원] → 로그인 화면, 로그인 회원이면 닉네임·마이페이지·로그아웃 작은 메뉴
   const [meOpen, setMeOpen] = useState(false)
   useEffect(() => { setMeOpen(false) }, [location.pathname, location.search])
 
   return (
-    <header className={'hd' + (searchOpen ? ' search-on' : '') + (over ? ' hd-over' : '') + (light ? ' hd-light' : '')}><div className="wrap hd-in">
-      <Link className="logo" to="/"><img src={light ? logoWhite : logo} alt="H MALL" /></Link>
+    <header className={'hd' + (searchOpen ? ' search-on' : '') + (scrolled ? ' hd-slim' : '') + (over ? ' hd-over' : '') + (light ? ' hd-light' : '')} {...mega.area}><div className="wrap hd-in">
+      {/* 메인에서 누르면 첫 화면으로 부드럽게 올라감 (다른 화면에서는 메인으로 이동하며 맨 위) */}
+      <Link className="logo" to="/" onClick={(e) => { if (location.pathname === '/') { e.preventDefault(); scrollToTop() } }}><img src={light ? logoWhite : logo} alt="H MALL" /></Link>
       <nav className="gnb">
-        <Link to="/products?gender=WOMEN">WOMEN</Link><Link to="/products?gender=MEN">MEN</Link>
-        <Link to="/products">NEW</Link><Link to="/products?sort=popular">BEST</Link>
-        <Link to="/brands">BRAND</Link><Link to="/products?exclusive=Y">EXCLUSIVE</Link>
+        {MENUS.map((m) => <Link key={m.label} to={m.to} className={mega.open === m || (!mega.open && now === m.label) ? 'on' : undefined} aria-current={now === m.label ? 'page' : undefined} {...mega.item(m, 'mega')}>{m.label}</Link>)}
       </nav>
-      <div className="hd-r">
-        <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) pick(q, 'TYPED') }}>
+      <div className="hd-r" onPointerEnter={() => mega.set(null, 180)}>
+        <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) pick(q, 'TYPED'); else if (isWide()) setSearchOpen(false) }}
+          onBlur={(e) => { if (isWide() && !e.currentTarget.contains(e.relatedTarget)) setSearchOpen(false) }}>
           <input ref={searchRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} maxLength={50} placeholder="브랜드 및 상품을 검색하세요." aria-label="검색어"
             onFocus={openSuggest} onBlur={() => setSuggest(null)} onKeyDown={(e) => { if (e.key === 'Escape') e.currentTarget.blur() }} />
-          <button type="submit" className="search-go" aria-label="검색"><img src={icSearch} alt="" width="16" height="16" /></button>
+          <button type="submit" className="search-go" aria-label="검색"><Icon src={icSearch} /></button>
           <SearchSuggest data={suggest} onPick={pick} onDelete={deleteRecent} />
         </form>
         <button type="button" className="hd-ic hd-sbtn" onClick={() => setSearchOpen(!searchOpen)} aria-expanded={searchOpen} aria-label={searchOpen ? '검색 닫기' : '검색'}>
-          <img src={icSearch} alt="" width="16" height="16" /></button>
+          <Icon src={icSearch} /></button>
         <div className="hd-icons">
-          {member === null && <Link className="hd-ic" to="/login" aria-label="로그인" title="로그인"><img src={icUser} alt="" width="24" height="24" /></Link>}
+          {member === null && <Link className="hd-ic hd-user" to="/login" aria-label="비회원, 로그인하기" title="로그인"><span className="hd-name">비회원</span><Icon src={icUser} /></Link>}
           {member && <div className="hd-me-wrap" onMouseLeave={() => setMeOpen(false)}>
-            <button type="button" className="hd-ic" onClick={() => setMeOpen(!meOpen)} aria-expanded={meOpen} aria-label="내 메뉴" title={member.nickname + '님'}>
-              <img src={icUser} alt="" width="24" height="24" /></button>
+            <button type="button" className="hd-ic hd-user" onClick={() => setMeOpen(!meOpen)} aria-expanded={meOpen} aria-label={member.nickname + '님, 내 메뉴'} title={member.nickname + '님'}>
+              <span className="hd-name"><b>{member.nickname}</b>님</span><Icon src={icUser} /></button>
             {meOpen && <div className="hd-me-menu">
               <p className="hd-me"><b>{member.nickname}</b>님 <small>{member.gradeCode}</small></p>
               <Link to="/mypage/orders">주문 내역</Link><Link to="/mypage/benefit">찜·쿠폰·포인트</Link><Link to="/mypage/info">회원 정보</Link>
               <button type="button" className="lnk-btn" onClick={logout}>로그아웃</button>
             </div>}
           </div>}
-          <Link className="hd-ic" to="/mypage/benefit" aria-label="찜" title="찜"><img src={icHeart} alt="" width="24" height="24" /></Link>
-          <Link className="hd-ic hd-cart" to="/cart" aria-label="장바구니" title="장바구니"><img src={icCart} alt="" width="24" height="24" />{cartCount > 0 && <b className="cnt">{cartCount}</b>}</Link>
+          <Link className="hd-ic" to="/mypage/benefit" aria-label="찜" title="찜"><Icon src={icHeart} /></Link>
+          <Link className="hd-ic hd-cart" to="/cart" aria-label="장바구니" title="장바구니"><Icon src={icCart} />{cartCount > 0 && <b className="cnt">{cartCount}</b>}</Link>
         </div>
       </div>
-    </div></header>
+    </div>{mega.open && <MegaMenu id="mega" menu={mega.open} {...mega.panel} />}</header>
   )
 }
