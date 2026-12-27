@@ -47,7 +47,7 @@ function bouncy(word, letters, ready) {
   }
 }
 
-// 첫 화면 영상 (짙은 회색 천이 천천히 움직임, 14.6초, 소리 없음, 1920×1080, 원본 image/video/main_visual02.mp4). 맨 첫 장면만 검은 화면이라 처음 틀 때도, 끝나고 다시 돌 때도(loop 대신 onEnded) 그다음부터
+// 첫 화면 영상 (짙은 회색 천이 천천히 움직임, 14.6초, 소리 없음, 1920×1080, 원본 image/video/main_visual02.mp4, Pexels 4870526 Kaboompics: 작가 표기는 Footer). 맨 첫 장면만 검은 화면이라 처음 틀 때도, 끝나고 다시 돌 때도(loop 대신 onEnded) 그다음부터
 const VIDEO = '/video/main-visual02.mp4'
 const VIDEO_START = 0.3
 
