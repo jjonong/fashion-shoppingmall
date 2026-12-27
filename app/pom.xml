@@ -85,6 +85,17 @@
 			</resource>
 		</resources>
 		<plugins>
+			<!-- 이 PC의 DB 비밀번호·암호키·AI 키가 든 application-local.properties는 배포할 jar에 넣지 않음
+			     (spring-boot:run은 target/classes를 그대로 읽어 개발에는 영향 없음, 서버는 /etc/hmall/secrets.properties) -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<exclude>application-local.properties</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
