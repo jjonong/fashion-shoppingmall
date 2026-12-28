@@ -17,14 +17,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fashionmall.admin.dto.AdminCouponView;
+import com.fashionmall.admin.dto.AdminQuestionView;
 import com.fashionmall.admin.dto.AdminReviewView;
 import com.fashionmall.admin.service.AdminCouponService;
 import com.fashionmall.admin.service.AdminException;
 import com.fashionmall.admin.service.AdminPointService;
+import com.fashionmall.admin.service.AdminQuestionService;
 import com.fashionmall.admin.service.AdminReviewService;
 import com.fashionmall.common.web.ApiError;
 
-/** 운영자 리뷰 관리(REVIEW_HIDE)와 쿠폰·포인트 관리(BENEFIT_MANAGE) API */
+/** 운영자 리뷰·상품 문의 관리(REVIEW_HIDE)와 쿠폰·포인트 관리(BENEFIT_MANAGE) API */
 @RestController
 @RequestMapping("/api/admin")
 public class AdminContentApiController {
@@ -32,11 +34,13 @@ public class AdminContentApiController {
 	private static final String USER = AdminInterceptor.USER_ATTR;
 
 	private final AdminReviewService reviews;
+	private final AdminQuestionService questions;
 	private final AdminCouponService coupons;
 	private final AdminPointService points;
 
-	public AdminContentApiController(AdminReviewService reviews, AdminCouponService coupons, AdminPointService points) {
+	public AdminContentApiController(AdminReviewService reviews, AdminQuestionService questions, AdminCouponService coupons, AdminPointService points) {
 		this.reviews = reviews;
+		this.questions = questions;
 		this.coupons = coupons;
 		this.points = points;
 	}
@@ -88,6 +92,27 @@ public class AdminContentApiController {
 	public ResponseEntity<FileSystemResource> photo(@PathVariable String folder, @PathVariable String name) {
 		return reviews.photo(folder, name).map(p -> ResponseEntity.ok().contentType(MediaType.IMAGE_JPEG).body(new FileSystemResource(p)))
 				.orElseGet(() -> ResponseEntity.notFound().build());
+	}
+
+	@AdminAllow("REVIEW_HIDE")
+	@GetMapping("/questions")
+	public AdminQuestionView.Page questions(@RequestAttribute(USER) AdminPrincipal me, @RequestParam(required = false) String status,
+			@RequestParam(required = false) String type, @RequestParam(required = false) String q, @RequestParam(defaultValue = "1") int page) {
+		return questions.questions(me, status, type, q, page);
+	}
+
+	@AdminAllow("REVIEW_HIDE")
+	@PostMapping("/questions/{productCode}/{questionNo}/hide")
+	public Done hideQuestion(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String productCode, @PathVariable int questionNo,
+			@RequestBody ReasonBody b) {
+		return new Done(questions.hide(me, productCode, questionNo, b.reason()));
+	}
+
+	@AdminAllow("REVIEW_HIDE")
+	@PostMapping("/questions/{productCode}/{questionNo}/show")
+	public Done showQuestion(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String productCode, @PathVariable int questionNo,
+			@RequestBody ReasonBody b) {
+		return new Done(questions.show(me, productCode, questionNo, b.reason()));
 	}
 
 	@AdminAllow("BENEFIT_MANAGE")

@@ -71,7 +71,10 @@
                                                           AND s.claim_no = c.claim_no AND s.status = 'READY')))) AS claim_requests,
       (SELECT COUNT(*) FROM product_review rv JOIN product p ON p.product_code = rv.product_code
         WHERE rv.status = 'ACTIVE' AND p.brand_id IN <include refid="inBrands"/>
-          AND NOT EXISTS (SELECT 1 FROM product_review_reply rr WHERE rr.order_no = rv.order_no AND rr.item_no = rv.item_no)) AS unanswered_reviews
+          AND NOT EXISTS (SELECT 1 FROM product_review_reply rr WHERE rr.order_no = rv.order_no AND rr.item_no = rv.item_no)) AS unanswered_reviews,
+      (SELECT COUNT(*) FROM product_question q JOIN product p ON p.product_code = q.product_code
+        WHERE q.status = 'ACTIVE' AND p.brand_id IN <include refid="inBrands"/>
+          AND NOT EXISTS (SELECT 1 FROM product_question_answer a WHERE a.product_code = q.product_code AND a.question_no = q.question_no)) AS unanswered_questions
   </select>
 
   <select id="findOpenSettle" resultType="com.fashionmall.brand.dto.PartnerRows$Settle">

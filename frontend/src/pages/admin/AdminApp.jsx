@@ -19,6 +19,7 @@ import AdminSellerForm from './AdminSellerForm.jsx'
 import AdminSettlements from './AdminSettlements.jsx'
 import AdminSettlement from './AdminSettlement.jsx'
 import AdminReviews from './AdminReviews.jsx'
+import AdminQuestions from './AdminQuestions.jsx'
 import AdminCoupons from './AdminCoupons.jsx'
 import AdminCoupon from './AdminCoupon.jsx'
 import AdminCouponForm from './AdminCouponForm.jsx'
@@ -41,6 +42,7 @@ const MENU = [
   ['/admin/sellers', '입점사', 'SELLER_MANAGE'],
   ['/admin/settlements', '정산', 'SETTLEMENT_MANAGE'],
   ['/admin/reviews', '리뷰 관리', 'REVIEW_HIDE'],
+  ['/admin/questions', '상품 문의 관리', 'REVIEW_HIDE'],
   ['/admin/coupons', '쿠폰 관리', 'BENEFIT_MANAGE'],
   ['/admin/points', '포인트 관리', 'BENEFIT_MANAGE'],
   ['/admin/accounts', '운영자 계정', 'ADMIN_MANAGE'],
@@ -95,6 +97,7 @@ export default function AdminApp() {
           <Route path="settlements" element={allow('SETTLEMENT_MANAGE', <AdminSettlements />)} />
           <Route path="settlements/:sellerId/:ym" element={allow('SETTLEMENT_MANAGE', <AdminSettlement />)} />
           <Route path="reviews" element={allow('REVIEW_HIDE', <AdminReviews />)} />
+          <Route path="questions" element={allow('REVIEW_HIDE', <AdminQuestions />)} />
           <Route path="coupons" element={allow('BENEFIT_MANAGE', <AdminCoupons />)} />
           <Route path="coupons/new" element={allow('BENEFIT_MANAGE', <AdminCouponForm key="new" />)} />
           <Route path="coupons/:code" element={allow('BENEFIT_MANAGE', <AdminCoupon />)} />

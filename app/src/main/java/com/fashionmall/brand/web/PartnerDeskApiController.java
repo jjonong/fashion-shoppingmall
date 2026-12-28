@@ -13,14 +13,16 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fashionmall.brand.dto.PartnerClaimView;
+import com.fashionmall.brand.dto.PartnerQuestionView;
 import com.fashionmall.brand.dto.PartnerReviewView;
 import com.fashionmall.brand.dto.SettlementView;
 import com.fashionmall.brand.service.PartnerException;
+import com.fashionmall.brand.service.PartnerQuestionService;
 import com.fashionmall.brand.service.PartnerReviewService;
 import com.fashionmall.brand.service.SettlementService;
 import com.fashionmall.common.web.ApiError;
 
-/** 브랜드 관리자 센터 리뷰 관리·정산 API */
+/** 브랜드 관리자 센터 리뷰·문의 관리와 정산 API */
 @RestController
 @RequestMapping("/api/partner")
 public class PartnerDeskApiController {
@@ -28,10 +30,12 @@ public class PartnerDeskApiController {
 	private static final String USER = PartnerInterceptor.USER_ATTR;
 
 	private final PartnerReviewService reviews;
+	private final PartnerQuestionService questions;
 	private final SettlementService settlements;
 
-	public PartnerDeskApiController(PartnerReviewService reviews, SettlementService settlements) {
+	public PartnerDeskApiController(PartnerReviewService reviews, PartnerQuestionService questions, SettlementService settlements) {
 		this.reviews = reviews;
+		this.questions = questions;
 		this.settlements = settlements;
 	}
 
@@ -55,6 +59,24 @@ public class PartnerDeskApiController {
 	@PostMapping("/reviews/{orderNo}/{itemNo}/reply/delete")
 	public PartnerClaimView.Done deleteReply(@RequestAttribute(USER) PartnerUser user, @PathVariable String orderNo, @PathVariable int itemNo) {
 		return reviews.deleteReply(user, orderNo, itemNo);
+	}
+
+	@GetMapping("/questions")
+	public PartnerQuestionView.Page questions(@RequestAttribute(USER) PartnerUser user, @RequestParam(required = false) String brand,
+			@RequestParam(required = false) String reply, @RequestParam(required = false) String type, @RequestParam(required = false) String q,
+			@RequestParam(defaultValue = "1") String page) {
+		return questions.questions(user, brand, reply, type, q, page.matches("\\d{1,6}") ? Integer.parseInt(page) : 1);
+	}
+
+	@PostMapping("/questions/{productCode}/{questionNo}/answer")
+	public PartnerClaimView.Done answer(@RequestAttribute(USER) PartnerUser user, @PathVariable String productCode, @PathVariable int questionNo,
+			@RequestBody ReplyBody body) {
+		return questions.saveAnswer(user, productCode, questionNo, body.content());
+	}
+
+	@PostMapping("/questions/{productCode}/{questionNo}/answer/delete")
+	public PartnerClaimView.Done deleteAnswer(@RequestAttribute(USER) PartnerUser user, @PathVariable String productCode, @PathVariable int questionNo) {
+		return questions.deleteAnswer(user, productCode, questionNo);
 	}
 
 	@GetMapping("/settlements")

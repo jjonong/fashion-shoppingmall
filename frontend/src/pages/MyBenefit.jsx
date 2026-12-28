@@ -5,8 +5,9 @@ import { useApp, useTitle } from '../AppContext.jsx'
 import MyLayout from '../components/MyLayout.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 
-// 찜 · 재입고 알림 · 쿠폰 · 포인트 (/mypage/benefit?tab=like|brand|restock|coupon|point): 화면 시안 mypage-benefit.html 그대로
-const TABS = [['like', '찜한 상품'], ['brand', '찜한 브랜드'], ['restock', '재입고 알림'], ['coupon', '쿠폰'], ['point', '포인트']]
+// 찜(상품·브랜드 탭) · 재입고 알림 · 쿠폰 · 포인트 (/mypage/benefit?tab=like|brand|restock|coupon|point). 고르기는 왼쪽 메뉴(MyLayout)
+const TITLES = { like: '찜', brand: '찜', restock: '재입고 알림', coupon: '쿠폰', point: '포인트' }
+const LIKE_TABS = [['like', '상품'], ['brand', '브랜드']]
 const day = (s) => (s ? s.slice(0, 10) : '')
 const time = (s) => (s ? s.slice(0, 16).replace('T', ' ') : '')
 const COUPON_TYPE = { PRODUCT: '상품 쿠폰', CART: '장바구니 쿠폰', SHIPPING: '배송비 쿠폰' }
@@ -20,8 +21,9 @@ export default function MyBenefit() {
   const [d, setD] = useState(null)
   const [error, setError] = useState(null)
   const [msg, setMsg] = useState(null)
-  const tab = TABS.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'like'
-  useTitle('찜 · 쿠폰 · 포인트')
+  const tab = Object.hasOwn(TITLES, params.get('tab')) ? params.get('tab') : 'like'
+  useTitle(TITLES[tab])
+  useEffect(() => setMsg(null), [tab])
 
   const load = () => api('/my/benefit').then((r) => { setD(r.data); setCredits(r.photoCredits) }).catch((e) => setError(e.message))
   useEffect(() => {
@@ -36,9 +38,8 @@ export default function MyBenefit() {
 
   if (error) return <MyLayout><div className="msg err" role="alert">{error}</div></MyLayout>
   if (!d) return <MyLayout />
-  const go = (k) => { setMsg(null); setParams(k === 'like' ? {} : { tab: k }, { replace: true }) }
-  const count = { like: d.likes.length, brand: d.brands.length, restock: d.alerts.filter((a) => !a.row.notifiedAt).length,
-    coupon: d.coupons.filter((c) => c.state === 'USABLE').length, point: null }
+  const go = (k) => { setParams(k === 'like' ? {} : { tab: k }, { replace: true }) }
+  const count = { like: d.likes.length, brand: d.brands.length }
   /** 고친 뒤 화면 전체를 다시 받음 (요약의 포인트·쿠폰 수도 같이) */
   const act = async (run, okText) => {
     setMsg(null)
@@ -54,13 +55,13 @@ export default function MyBenefit() {
 
   return (
     <MyLayout summary={d.summary}>
-      <h1 className="pt">찜 · 재입고 알림 · 쿠폰 · 포인트</h1>
-      <div className="auth-tabs l my-tabs" role="tablist">
-        {TABS.map(([k, label]) => (
+      <h1 className="pt">{TITLES[tab]}</h1>
+      {TITLES[tab] === '찜' && <div className="auth-tabs l my-tabs" role="tablist">
+        {LIKE_TABS.map(([k, label]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={'at' + (tab === k ? ' on' : '')} onClick={() => go(k)}>
             {label}{count[k] > 0 && <small> {count[k]}</small>}</button>
         ))}
-      </div>
+      </div>}
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role={msg.ok ? 'status' : 'alert'}>{msg.text}</div>}
       {tab === 'like' && <LikeTab {...props} />}
       {tab === 'brand' && <BrandTab {...props} />}

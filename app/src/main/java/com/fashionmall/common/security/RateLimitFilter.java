@@ -85,6 +85,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			// 사진 (읽어서 다시 저장하느라 CPU·디스크를 씀)
 			new Route("POST", "/api/my/reviews", "review-upload", true),
 			new Route("POST", "/api/my/reviews/*/*", "review-upload", true),
+			new Route("POST", "/api/products/*/questions", "question", true),
+			new Route("POST", "/api/my/questions/*/*", "question", true),
 			new Route("POST", "/api/partner/images", "partner-upload", Who.PARTNER),
 			new Route("POST", "/api/admin/members/*/unmask", "admin-unmask", Who.ADMIN),
 			new Route("POST", "/api/admin/orders/*/unmask", "admin-unmask", Who.ADMIN),

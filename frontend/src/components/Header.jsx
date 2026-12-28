@@ -143,7 +143,7 @@ export default function Header() {
               <span className="hd-name"><b>{member.nickname}</b>님</span><Icon src={icUser} /></button>
             {meOpen && <div className="hd-me-menu">
               <p className="hd-me"><b>{member.nickname}</b>님 <small>{member.gradeCode}</small></p>
-              <Link to="/mypage/orders">주문 내역</Link><Link to="/mypage/benefit">찜·쿠폰·포인트</Link><Link to="/mypage/info">회원 정보</Link>
+              <Link to="/mypage/orders">주문 내역</Link><Link to="/mypage/benefit">찜</Link><Link to="/mypage/benefit?tab=coupon">쿠폰</Link><Link to="/mypage/benefit?tab=point">포인트</Link><Link to="/mypage/info">회원 정보</Link>
               <button type="button" className="lnk-btn" onClick={logout}>로그아웃</button>
             </div>}
           </div>}

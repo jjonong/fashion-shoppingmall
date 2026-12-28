@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.community.mapper.QuestionMapper">
+
+  <sql id="columns">
+    q.product_code, q.question_no, q.member_id, q.question_type, q.question_content, q.is_secret, q.status, q.hide_reason, q.created_at,
+    p.product_name, b.brand_name_en, a.answer_content, a.created_at AS answered_at
+  </sql>
+
+  <sql id="joins">
+      FROM product_question q
+      JOIN product p ON p.product_code = q.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+      LEFT JOIN product_question_answer a ON a.product_code = q.product_code AND a.question_no = q.question_no
+  </sql>
+
+  <select id="count" resultType="int">
+    SELECT COUNT(*) FROM product_question
+     WHERE product_code = #{productCode} AND status = 'ACTIVE' <if test="type != null">AND question_type = #{type}</if>
+  </select>
+
+  <select id="find" resultType="com.fashionmall.community.dto.QuestionView$Row">
+    SELECT <include refid="columns"/> <include refid="joins"/>
+     WHERE q.product_code = #{productCode} AND q.status = 'ACTIVE' <if test="type != null">AND q.question_type = #{type}</if>
+     ORDER BY q.created_at DESC, q.question_no DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="countMine" resultType="int">
+    SELECT COUNT(*) FROM product_question WHERE member_id = #{memberId} AND status &lt;&gt; 'DELETED'
+  </select>
+
+  <select id="findMine" resultType="com.fashionmall.community.dto.QuestionView$Row">
+    SELECT <include refid="columns"/> <include refid="joins"/>
+     WHERE q.member_id = #{memberId} AND q.status &lt;&gt; 'DELETED'
+     ORDER BY q.created_at DESC, q.product_code, q.question_no DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="lockProduct" resultType="string">
+    SELECT product_code FROM product_stat WHERE product_code = #{productCode} FOR UPDATE
+  </select>
+
+  <!-- 잠금 읽기: 기다리는 동안 다른 요청이 커밋한 번호까지 보이게 -->
+  <select id="nextNo" resultType="int">
+    SELECT COALESCE(MAX(question_no), 0) + 1 FROM product_question WHERE product_code = #{productCode} FOR UPDATE
+  </select>
+
+  <insert id="insert">
+    INSERT INTO product_question (product_code, question_no, member_id, question_type, question_content, is_secret, created_by, updated_by, created_at, updated_at)
+    VALUES (#{productCode}, #{questionNo}, #{memberId}, #{questionType}, #{questionContent}, #{isSecret}, #{memberId}, #{memberId}, #{createdAt}, #{createdAt})
+  </insert>
+
+  <select id="lock" resultType="ProductQuestion">
+    SELECT * FROM product_question WHERE product_code = #{productCode} AND question_no = #{questionNo} FOR UPDATE
+  </select>
+
+  <select id="hasAnswer" resultType="boolean">
+    SELECT EXISTS (SELECT 1 FROM product_question_answer WHERE product_code = #{productCode} AND question_no = #{questionNo} FOR SHARE)
+  </select>
+
+  <update id="update">
+    UPDATE product_question SET question_type = #{questionType}, question_content = #{questionContent}, is_secret = #{isSecret}, updated_by = #{memberId}
+     WHERE product_code = #{productCode} AND question_no = #{questionNo}
+  </update>
+
+  <update id="markDeleted">
+    UPDATE product_question SET status = 'DELETED', deleted_at = #{now}, hide_reason = NULL, hidden_at = NULL, updated_by = #{memberId}
+     WHERE product_code = #{productCode} AND question_no = #{questionNo}
+  </update>
+
+</mapper>

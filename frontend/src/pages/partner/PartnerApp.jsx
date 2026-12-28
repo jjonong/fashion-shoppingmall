@@ -8,6 +8,7 @@ import PartnerOrders from './PartnerOrders.jsx'
 import PartnerCancels from './PartnerCancels.jsx'
 import PartnerClaims from './PartnerClaims.jsx'
 import PartnerReviews from './PartnerReviews.jsx'
+import PartnerQuestions from './PartnerQuestions.jsx'
 import PartnerSettlement from './PartnerSettlement.jsx'
 import PartnerProducts from './PartnerProducts.jsx'
 import PartnerProductForm from './PartnerProductForm.jsx'
@@ -24,6 +25,7 @@ const MENU = [
   ['/partner/orders', '주문 · 출고'],
   ['/partner/cancels', '취소 · 반품 · 교환'],
   ['/partner/reviews', '리뷰 관리'],
+  ['/partner/questions', '상품 문의'],
   ['/partner/settlement', '정산'],
   ['/partner/password', '비밀번호 변경'],
 ]
@@ -61,6 +63,7 @@ export default function PartnerApp() {
           <Route path="orders" element={<PartnerOrders />} />
           <Route path="cancels" element={<PartnerCancels />} />
           <Route path="reviews" element={<PartnerReviews />} />
+          <Route path="questions" element={<PartnerQuestions />} />
           <Route path="settlement" element={<PartnerSettlement />} />
           <Route path="claims" element={<PartnerClaims />} />
           <Route path="products" element={<PartnerProducts />} />

@@ -12,6 +12,8 @@ DROP TABLE IF EXISTS admin_login;
 DROP TABLE IF EXISTS admin_user;
 DROP TABLE IF EXISTS common_code;
 DROP TABLE IF EXISTS common_code_group;
+DROP TABLE IF EXISTS product_question_answer;
+DROP TABLE IF EXISTS product_question;
 DROP TABLE IF EXISTS product_review_helpful;
 DROP TABLE IF EXISTS product_review_reply;
 DROP TABLE IF EXISTS product_review_image;
@@ -2105,6 +2107,44 @@ CREATE TABLE product_review_helpful (
   KEY ix_product_review_helpful_member (member_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='리뷰 도움돼요';
 
+-- 상품 문의
+CREATE TABLE product_question (
+  product_code varchar(20) NOT NULL COMMENT '상품 코드',
+  question_no int NOT NULL COMMENT '문의 번호',
+  member_id varchar(20) NOT NULL COMMENT '회원 아이디',
+  question_type varchar(20) NOT NULL COMMENT '상품 문의 유형',
+  question_content text NOT NULL COMMENT '문의 내용',
+  is_secret char(1) NOT NULL DEFAULT 'N' COMMENT '비밀글 여부',
+  status varchar(20) NOT NULL DEFAULT 'ACTIVE' COMMENT '상태',
+  hide_reason varchar(200) NULL COMMENT '숨김 사유',
+  hidden_at datetime NULL COMMENT '숨김일시',
+  deleted_at datetime NULL COMMENT '삭제일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (product_code, question_no),
+  KEY ix_product_question_product (product_code, status, created_at),
+  KEY ix_product_question_member (member_id, created_at),
+  CONSTRAINT ck_product_question_question_type_in CHECK (question_type IN ('SIZE', 'RESTOCK', 'DELIVERY', 'PRODUCT', 'ETC')),
+  CONSTRAINT ck_product_question_is_secret_yn CHECK (is_secret IN ('Y', 'N')),
+  CONSTRAINT ck_product_question_status_in CHECK (status IN ('ACTIVE', 'HIDDEN', 'DELETED')),
+  CONSTRAINT ck_product_question_status CHECK ((status = 'HIDDEN') = (hidden_at IS NOT NULL) AND (status = 'DELETED') = (deleted_at IS NOT NULL)),
+  CONSTRAINT ck_product_question_hide_reason CHECK ((status = 'HIDDEN') = (hide_reason IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 문의';
+
+-- 상품 문의 답변
+CREATE TABLE product_question_answer (
+  product_code varchar(20) NOT NULL COMMENT '상품 코드',
+  question_no int NOT NULL COMMENT '문의 번호',
+  answer_content text NOT NULL COMMENT '답변 내용',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (product_code, question_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 문의 답변';
+
 -- 공통 코드 그룹
 CREATE TABLE common_code_group (
   group_code varchar(40) NOT NULL COMMENT '코드 그룹 코드',
@@ -2382,6 +2422,9 @@ ALTER TABLE product_review_image ADD CONSTRAINT fk_product_review_image_product_
 ALTER TABLE product_review_reply ADD CONSTRAINT fk_product_review_reply_product_review FOREIGN KEY (order_no, item_no) REFERENCES product_review (order_no, item_no) ON DELETE CASCADE;
 ALTER TABLE product_review_helpful ADD CONSTRAINT fk_product_review_helpful_product_review FOREIGN KEY (order_no, item_no) REFERENCES product_review (order_no, item_no) ON DELETE CASCADE;
 ALTER TABLE product_review_helpful ADD CONSTRAINT fk_product_review_helpful_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
+ALTER TABLE product_question ADD CONSTRAINT fk_product_question_product FOREIGN KEY (product_code) REFERENCES product (product_code);
+ALTER TABLE product_question ADD CONSTRAINT fk_product_question_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id);
+ALTER TABLE product_question_answer ADD CONSTRAINT fk_product_question_answer_product_question FOREIGN KEY (product_code, question_no) REFERENCES product_question (product_code, question_no) ON DELETE CASCADE;
 ALTER TABLE member_terms_agreement ADD CONSTRAINT fk_member_terms_agreement_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE member_terms_agreement ADD CONSTRAINT fk_member_terms_agreement_terms FOREIGN KEY (terms_type, version) REFERENCES terms (terms_type, version);
 ALTER TABLE member_notification_setting ADD CONSTRAINT fk_member_notification_setting_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;

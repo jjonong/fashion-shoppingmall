@@ -4,6 +4,7 @@ import { addRecent } from '../recent.js'
 import { api, rating, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import { addGuestLines } from '../guestCart.js'
+import ProductQuestions from '../components/ProductQuestions.jsx'
 import QtyBox from '../components/QtyBox.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -39,6 +40,7 @@ export default function ProductDetail() {
   const [cartMsg, setCartMsg] = useState(null) // 담기 결과 { ok, text }
   const [soldPick, setSoldPick] = useState(null) // 누른 품절 옵션 번호 (재입고 알림 신청)
   const [couponOpen, setCouponOpen] = useState(false)
+  const [questionCount, setQuestionCount] = useState(null)
   useTitle(v?.product.productName)
 
   useEffect(() => {
@@ -283,7 +285,7 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      <nav className="tabs"><a href="#info">상품 정보</a><a href="#size">사이즈</a><a href="#review">리뷰 ({s.reviewCount})</a><a href="#seller">판매자 · 배송 · 교환/반품</a></nav>
+      <nav className="tabs"><a href="#info">상품 정보</a><a href="#size">사이즈</a><a href="#review">리뷰 ({s.reviewCount})</a><a href="#qna">Q&amp;A{questionCount === null ? '' : ` (${questionCount})`}</a><a href="#seller">판매자 · 배송 · 교환/반품</a></nav>
       {/* 상세 본문은 서버가 허용한 태그만 남긴 HTML (ProductService.renderDetail) */}
       <section className="pd-sec" id="info"><h3>상품 정보</h3><div className="detail" dangerouslySetInnerHTML={{ __html: v.detailHtml }} /></section>
 
@@ -366,6 +368,8 @@ export default function ProductDetail() {
           )
         })}
       </section>
+
+      <ProductQuestions key={p.productCode} productCode={p.productCode} member={member} onCount={setQuestionCount} />
 
       <section className="pd-sec two" id="seller">
         <div><h3>판매자 정보</h3><table className="tb kv"><tbody>{v.sellerRows.map((r) => <tr key={r.label}><th>{r.label}</th><td>{r.value}</td></tr>)}</tbody></table></div>

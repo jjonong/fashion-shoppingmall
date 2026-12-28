@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminQuestionMapper">
+
+  <sql id="where">
+      FROM product_question q
+      JOIN product p ON p.product_code = q.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+     WHERE q.status <choose><when test="status != null">= #{status}</when><otherwise>&lt;&gt; 'DELETED'</otherwise></choose>
+    <if test="type != null">AND q.question_type = #{type}</if>
+    <if test="q != null">
+       AND (q.product_code = #{q} OR INSTR(p.product_name, #{q}) &gt; 0 OR INSTR(b.brand_name_en, #{q}) &gt; 0 OR INSTR(q.question_content, #{q}) &gt; 0)
+    </if>
+  </sql>
+
+  <select id="count" resultType="int">SELECT COUNT(*) <include refid="where"/></select>
+
+  <select id="find" resultType="com.fashionmall.admin.dto.AdminQuestionView$Row">
+    SELECT q.product_code, q.question_no, q.member_id, p.product_name, b.brand_name_en, q.question_type, q.question_content, q.is_secret, q.status,
+           q.hide_reason, q.hidden_at, q.updated_by, q.created_at,
+           (SELECT a.answer_content FROM product_question_answer a WHERE a.product_code = q.product_code AND a.question_no = q.question_no) AS answer
+    <include refid="where"/>
+     ORDER BY <if test="status == 'HIDDEN'">q.hidden_at DESC,</if> q.created_at DESC, q.product_code, q.question_no DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <update id="hide">
+    UPDATE product_question SET status = 'HIDDEN', hide_reason = #{reason}, hidden_at = #{now}, updated_by = #{actor}
+     WHERE product_code = #{productCode} AND question_no = #{questionNo} AND status = 'ACTIVE'
+  </update>
+
+  <update id="show">
+    UPDATE product_question SET status = 'ACTIVE', hide_reason = NULL, hidden_at = NULL, updated_by = #{actor}
+     WHERE product_code = #{productCode} AND question_no = #{questionNo} AND status = 'HIDDEN'
+  </update>
+</mapper>

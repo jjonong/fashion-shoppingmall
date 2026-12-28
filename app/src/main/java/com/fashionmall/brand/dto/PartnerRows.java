@@ -14,7 +14,7 @@ public final class PartnerRows {
 
 	/** 대시보드 숫자 */
 	public record Counts(int newOrders, int ready, int invoiced, int shipping, int delivered, int cancelRequests, int claimRequests,
-			int unansweredReviews) {
+			int unansweredReviews, int unansweredQuestions) {
 	}
 
 	/** 지급 전 최근 정산 (대표 관리자만) */

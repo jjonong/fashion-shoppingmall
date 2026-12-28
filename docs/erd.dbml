@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 15개(입점사 2 + 브랜드 기본 3 + 브랜드 관리자 4 + 배송 정책 2 + 정산 4) + 상품 24개(상품 기본 10 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 2 + 검색 2) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 5개(결제 기본 5) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 4개(리뷰 4) + 공통 2개(공통 코드 2) + 운영 7개(운영자 기본 6 + 방문 통계 1) = 104개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 15개(입점사 2 + 브랜드 기본 3 + 브랜드 관리자 4 + 배송 정책 2 + 정산 4) + 상품 24개(상품 기본 10 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 2 + 검색 2) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 5개(결제 기본 5) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 6개(리뷰 4 + 상품 문의 2) + 공통 2개(공통 코드 2) + 운영 7개(운영자 기본 6 + 방문 통계 1) = 106개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // =====================================================================
@@ -2023,6 +2023,48 @@ Table product_review_helpful [note: '[리뷰 도움돼요] 회원이 리뷰에 �
 }
 
 // =====================================================================
+// 커뮤니티 - 상품 문의 (상품 상세의 Q&A: 회원이 묻고 브랜드가 답함)
+// 주문·배송을 쇼핑몰에 직접 묻는 1:1 문의는 답하는 주체가 달라 여기에 넣지 않음
+// =====================================================================
+
+Table product_question [note: '[상품 문의] 상품 상세에서 회원이 브랜드에 묻는 글 1건. 사지 않은 상품에도 물을 수 있음(리뷰와 다름). 답변은 상품 문의 답변(1:1), 답변이 달리기 전까지만 고칠 수 있고 지우기는 언제든(앱). 탈퇴해도 내용은 남김'] {
+  product_code varchar(20) [not null, note: '[상품 코드] 문의한 상품']
+  question_no int [not null, note: '[문의 번호] 상품별 1부터. 앱이 상품 집계 행을 잠그고 MAX+1로 부여(같은 상품에 동시에 물어도 겹치지 않게)']
+  member_id varchar(20) [not null, note: '[회원 아이디] 문의한 회원. 화면에는 앞 3자만 보이고 나머지는 가림']
+  question_type varchar(20) [not null, note: '[상품 문의 유형] SIZE/RESTOCK/DELIVERY/PRODUCT/ETC (사이즈/재입고/배송/상품 정보/기타). 공통 코드 QUESTION_TYPE']
+  question_content text [not null, note: '[문의 내용] 10~1,000자(앱 검증)']
+  is_secret char(1) [not null, default: 'N', note: '[비밀글 여부] Y/N. Y면 작성자·그 상품의 브랜드 관리자·운영자만 문의와 답변 내용을 봄(다른 고객에게는 비밀글이라는 표시만, 서버가 내용을 보내지 않음)']
+  status varchar(20) [not null, default: 'ACTIVE', note: '[상태] ACTIVE/HIDDEN/DELETED (게시/숨김/삭제). 숨김은 운영자(욕설·광고·개인정보 노출), 삭제는 작성자. 게시가 아니면 상품 상세와 미답변 목록에서 빠짐. CHECK ((status = \'HIDDEN\') = (hidden_at IS NOT NULL) AND (status = \'DELETED\') = (deleted_at IS NOT NULL)). 공통 코드 QUESTION_STATUS']
+  hide_reason varchar(200) [note: '[숨김 사유] status = HIDDEN일 때 작성자에게 보여 줄 사유. CHECK ((status = \'HIDDEN\') = (hide_reason IS NOT NULL))']
+  hidden_at datetime [note: '[숨김일시] status = HIDDEN 처리 시각']
+  deleted_at datetime [note: '[삭제일시] status = DELETED 처리 시각(작성자 삭제)']
+  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
+  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 문의 작성일시. 최신순 정렬']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 문의 수정일시(작성자 수정·숨김). 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+
+  indexes {
+    (product_code, question_no) [pk, note: '상품 FK 인덱스 겸용']
+    (product_code, status, created_at) [name: 'ix_product_question_product', note: '상품 상세 문의 목록(최신순)']
+    (member_id, created_at) [name: 'ix_product_question_member', note: '회원 FK 인덱스, 내가 쓴 문의']
+  }
+}
+
+Table product_question_answer [note: '[상품 문의 답변] 상품 문의 1:1. 브랜드 관리자가 단 답변(고치면 같은 행 수정). 미답변 목록은 상품 문의에서 답변 없는 행'] {
+  product_code varchar(20) [not null, note: '[상품 코드] 답변한 문의의 상품']
+  question_no int [not null, note: '[문의 번호] 답변한 문의']
+  answer_content text [not null, note: '[답변 내용] 1,000자까지(앱 검증)']
+  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
+  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 답변 등록일시']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 답변 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+
+  indexes {
+    (product_code, question_no) [pk, note: '상품 문의 PK와 같음 (1:1)']
+  }
+}
+
+// =====================================================================
 // 공통 - 공통 코드 (코드 그룹 → 코드. 상태·유형처럼 정해진 보기 중 하나를 저장하는 컬럼의 코드 사전)
 // 컬럼은 varchar + CHECK로 값을 막고, 공통 코드는 화면 표시 이름·정렬·사용 여부를 맡음(FK는 걸지 않음: 모든 테이블에 코드 그룹 컬럼이 필요해짐)
 // 속성이 많거나 계층이 있는 코드(카테고리·표준 색상·표준 소재·표준 세탁 기호·실측 항목·택배사·회원 등급·스타일)는 따로 기준표
@@ -2162,7 +2204,7 @@ Table admin_role [note: '[운영자 역할] 역할 기준표. SUPER/OPERATOR/CS/
 
 Table admin_role_permission [note: '[운영자 역할 권한] 역할이 할 수 있는 일 1개 = 1행. 행이 없으면 할 수 없음(최고관리자도 모든 권한의 행을 가짐, 최고관리자의 운영자 계정 관리 권한은 뺄 수 없음(앱)). 권한을 빼면 행 삭제, 바뀐 내용은 운영자 권한 이력에'] {
   role_code varchar(20) [not null, note: '[운영자 역할 코드] 권한을 가진 역할']
-  permission_type varchar(30) [not null, note: '[운영자 권한 유형] MEMBER_VIEW/MEMBER_MANAGE/PERSONAL_UNMASK/PERSONAL_DOWNLOAD/ORDER_MANAGE/PRODUCT_INSPECT/SELLER_MANAGE/SETTLEMENT_MANAGE/REVIEW_HIDE/BENEFIT_MANAGE/ADMIN_MANAGE (회원 조회/회원 정지와 등급 조정/개인정보 가림 해제/개인정보 다운로드/주문·취소·반품 처리/상품 검수/입점사·브랜드 관리/정산 조정·지급/리뷰 숨김/쿠폰·포인트 지급/운영자 계정 관리). 공통 코드 ADMIN_PERMISSION_TYPE']
+  permission_type varchar(30) [not null, note: '[운영자 권한 유형] MEMBER_VIEW/MEMBER_MANAGE/PERSONAL_UNMASK/PERSONAL_DOWNLOAD/ORDER_MANAGE/PRODUCT_INSPECT/SELLER_MANAGE/SETTLEMENT_MANAGE/REVIEW_HIDE/BENEFIT_MANAGE/ADMIN_MANAGE (회원 조회/회원 정지와 등급 조정/개인정보 가림 해제/개인정보 다운로드/주문·취소·반품 처리/상품 검수/입점사·브랜드 관리/정산 조정·지급/리뷰·문의 숨김/쿠폰·포인트 지급/운영자 계정 관리). 공통 코드 ADMIN_PERMISSION_TYPE']
   created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원 주문) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 권한 부여일시']
@@ -2321,6 +2363,9 @@ Ref: product_review_image.(order_no, item_no) > product_review.(order_no, item_n
 Ref: product_review_reply.(order_no, item_no) - product_review.(order_no, item_no) [delete: cascade]
 Ref: product_review_helpful.(order_no, item_no) > product_review.(order_no, item_no) [delete: cascade]
 Ref: product_review_helpful.member_id > member_account.member_id [delete: cascade]
+Ref: product_question.product_code > product.product_code
+Ref: product_question.member_id > member_account.member_id
+Ref: product_question_answer.(product_code, question_no) - product_question.(product_code, question_no) [delete: cascade]
 Ref: member_terms_agreement.member_id > member_account.member_id [delete: cascade]
 Ref: member_terms_agreement.(terms_type, version) > terms.(terms_type, version)
 Ref: member_notification_setting.member_id - member_account.member_id [delete: cascade]
@@ -2525,6 +2570,11 @@ TableGroup community_review [note: '커뮤니티 - 리뷰'] {
   product_review_image
   product_review_reply
   product_review_helpful
+}
+
+TableGroup community_question [note: '커뮤니티 - 상품 문의'] {
+  product_question
+  product_question_answer
 }
 
 TableGroup common_code [note: '공통 - 공통 코드'] {

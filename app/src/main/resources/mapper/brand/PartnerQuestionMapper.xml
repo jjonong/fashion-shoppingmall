@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.brand.mapper.PartnerQuestionMapper">
+
+  <sql id="base">
+      FROM product_question q
+      JOIN product p ON p.product_code = q.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+      LEFT JOIN product_question_answer a ON a.product_code = q.product_code AND a.question_no = q.question_no
+     WHERE q.status = 'ACTIVE' AND p.brand_id IN <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+  </sql>
+
+  <sql id="filter">
+    <if test='reply == "N"'>AND a.question_no IS NULL</if>
+    <if test='reply == "Y"'>AND a.question_no IS NOT NULL</if>
+    <if test="type != null">AND q.question_type = #{type}</if>
+    <if test="q != null">AND (INSTR(q.product_code, #{q}) = 1 OR INSTR(p.product_name, #{q}) &gt; 0 OR INSTR(q.question_content, #{q}) &gt; 0)</if>
+  </sql>
+
+  <select id="summary" resultType="com.fashionmall.brand.dto.PartnerQuestionView$Summary">
+    SELECT COUNT(*) AS count, COALESCE(SUM(a.question_no IS NULL), 0) AS unanswered <include refid="base"/>
+  </select>
+
+  <select id="count" resultType="int">SELECT COUNT(*) <include refid="base"/> <include refid="filter"/></select>
+
+  <select id="find" resultType="com.fashionmall.brand.dto.PartnerQuestionView$Row">
+    SELECT q.product_code, q.question_no, q.member_id, q.question_type, q.question_content, q.is_secret, q.created_at, p.product_name, b.brand_name_en,
+           a.answer_content, a.updated_by AS answered_by, a.created_at AS answered_at, a.updated_at AS answer_updated_at
+    <include refid="base"/> <include refid="filter"/>
+     ORDER BY (a.question_no IS NULL) DESC, q.created_at DESC, q.product_code, q.question_no DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="lockActiveBrand" resultType="string">
+    SELECT p.brand_id FROM product_question q JOIN product p ON p.product_code = q.product_code
+     WHERE q.product_code = #{productCode} AND q.question_no = #{questionNo} AND q.status = 'ACTIVE'
+       FOR UPDATE OF q
+  </select>
+
+  <update id="updateAnswer">
+    UPDATE product_question_answer SET answer_content = #{content}, updated_by = #{actor}
+     WHERE product_code = #{productCode} AND question_no = #{questionNo}
+  </update>
+
+  <insert id="insertAnswer">
+    INSERT INTO product_question_answer (product_code, question_no, answer_content, created_by, updated_by)
+    VALUES (#{productCode}, #{questionNo}, #{content}, #{actor}, #{actor})
+  </insert>
+
+  <delete id="deleteAnswer">
+    DELETE FROM product_question_answer WHERE product_code = #{productCode} AND question_no = #{questionNo}
+  </delete>
+
+</mapper>

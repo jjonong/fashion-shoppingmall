@@ -498,3 +498,22 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
   .osteps li{gap:6px}
   .osteps li + li::before{width:16px;margin:0 2px 0 8px}
 }
+
+/* ---- 상품 Q&A */
+.qa-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding:14px 0}
+.qa{border-bottom:1px solid var(--line);padding:20px 0}
+.qa-h{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:var(--fs-12);color:var(--mute)}
+.qa-h b{color:var(--ink)}
+.qa-h b.qa-ok{color:var(--point-ink)}
+.qa-tx{margin:8px 0 0;font-size:var(--fs-14);line-height:1.7;color:var(--body);white-space:pre-line;overflow-wrap:anywhere}
+.qa-tx.lock{color:var(--mute)}
+.qa .reply p{white-space:pre-line;overflow-wrap:anywhere}
+.qa-form{background:var(--surface);padding:20px;margin:16px 0}
+.qa-form .ta{width:100%;margin:12px 0;background:var(--white)}
+.qa-foot{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.qa-foot .qa-secret{font-size:var(--fs-14);cursor:pointer}
+.qa-foot .qa-secret input{width:16px;height:16px;accent-color:var(--ink);vertical-align:-3px}
+.qa-foot .acts{display:flex;gap:6px;margin-left:auto}
+.rv-h .qa-type{letter-spacing:0}
+.qa-foot .btn,.qa-bar .btn{margin:0}
+.qa-foot .sub{margin:0}

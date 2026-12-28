@@ -182,3 +182,7 @@
 @media (max-width:1280px){.ps-kpis{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:1024px){.ps-kpis{grid-template-columns:repeat(2,1fr)}.ps-kpis .tot{grid-column:1/-1}}
 @media (max-width:768px){.pt-app .tb.kv th{width:100px}.pt-app .tb.kv td{white-space:normal}.pr-list .ta{font-size:var(--fs-16)}}
+
+/* 대시보드의 처리할 일 9칸 */
+@media (min-width:1025px){.pd-kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1024px){.pd-kpis .kpi:last-child{grid-column:1/-1}}

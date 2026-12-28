@@ -13,7 +13,7 @@ const COMPANY = [
 
 const NAV = [
   ['SHOP', MENUS.map((m) => [m.label, m.to])],
-  ['MY', [['주문 내역', '/mypage/orders'], ['취소·반품·교환', '/mypage/claims'], ['찜·쿠폰·포인트', '/mypage/benefit'], ['회원 정보', '/mypage/info']]],
+  ['MY', [['주문 내역', '/mypage/orders'], ['취소·반품·교환', '/mypage/claims'], ['찜', '/mypage/benefit'], ['쿠폰·포인트', '/mypage/benefit?tab=coupon'], ['상품 문의', '/mypage/questions'], ['회원 정보', '/mypage/info']]],
   ['GUIDE', [['로그인', '/login'], ['회원가입', '/join'], ['비회원 주문 조회', '/login?tab=guest'], ['장바구니', '/cart']]],
 ]
 

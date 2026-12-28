@@ -46,7 +46,7 @@ public class AdminAccountService {
 		PERMISSIONS.put("PRODUCT_INSPECT", "상품 검수");
 		PERMISSIONS.put("SELLER_MANAGE", "입점사·브랜드 관리");
 		PERMISSIONS.put("SETTLEMENT_MANAGE", "정산 조정·지급");
-		PERMISSIONS.put("REVIEW_HIDE", "리뷰 숨김");
+		PERMISSIONS.put("REVIEW_HIDE", "리뷰·문의 숨김");
 		PERMISSIONS.put("BENEFIT_MANAGE", "쿠폰·포인트 지급");
 		PERMISSIONS.put(ADMIN_MANAGE, "운영자 계정 관리");
 	}

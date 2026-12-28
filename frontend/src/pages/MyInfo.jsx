@@ -6,9 +6,9 @@ import MyLayout from '../components/MyLayout.jsx'
 import { findAddress } from '../postcode.js'
 import { passwordProblem } from '../rules.js'
 
-// 회원 정보 (/mypage/info?tab=me|address|refund|body|notice|social|grade): 화면 시안 mypage-info.html 그대로.
+// 회원 정보 (/mypage/info?tab=me|address|refund|body|notice|social|grade): 고르기는 왼쪽 메뉴(MyLayout).
 // 고치는 요청은 서버가 고친 뒤의 회원 정보를 돌려줘서 그대로 다시 그림.
-const TABS = [['me', '회원 정보'], ['address', '배송지'], ['refund', '환불 계좌'], ['body', '체형'], ['notice', '알림 설정'], ['social', '소셜 연동'], ['grade', '등급']]
+const TITLES = { me: '회원 정보', address: '배송지', refund: '환불 계좌', body: '체형 정보', notice: '알림 설정', social: '소셜 연동', grade: '회원 등급' }
 const day = (s) => (s ? s.slice(0, 10) : '')
 const time = (s) => (s ? s.slice(0, 16).replace('T', ' ') : '')
 const left = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`
@@ -36,15 +36,16 @@ function Switch({ id, checked, onChange, disabled, children }) {
 
 export default function MyInfo() {
   const { member, setMember, setCredits } = useApp()
-  const [params, setParams] = useSearchParams()
+  const [params] = useSearchParams()
   const navigate = useNavigate()
   const location = useLocation()
   const [page, setPage] = useState(null) // { data, emailCode, sms }
   const [error, setError] = useState(null)
   const [msg, setMsg] = useState(null) // { ok, text }
   const [busy, setBusy] = useState(false)
-  const tab = TABS.some(([k]) => k === params.get('tab')) ? params.get('tab') : 'me'
-  useTitle('회원 정보')
+  const tab = Object.hasOwn(TITLES, params.get('tab')) ? params.get('tab') : 'me'
+  useTitle(TITLES[tab])
+  useEffect(() => setMsg(null), [tab])
 
   useEffect(() => {
     if (member === undefined) return
@@ -78,17 +79,11 @@ export default function MyInfo() {
   if (error) return <MyLayout><div className="msg err" role="alert">{error}</div></MyLayout>
   if (!page) return <MyLayout />
   const d = page.data
-  const go = (k) => { setMsg(null); setParams(k === 'me' ? {} : { tab: k }, { replace: true }) }
   const props = { d, page, act, busy, setMsg }
 
   return (
     <MyLayout summary={d.summary}>
-      <h1 className="pt">회원 정보</h1>
-      <div className="auth-tabs l my-tabs" role="tablist">
-        {TABS.map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={tab === k} className={'at' + (tab === k ? ' on' : '')} onClick={() => go(k)}>{label}</button>
-        ))}
-      </div>
+      <h1 className="pt">{TITLES[tab]}</h1>
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role={msg.ok ? 'status' : 'alert'}>{msg.text}</div>}
       {tab === 'me' && <MeTab {...props} onNickname={(nickname) => setMember({ ...member, nickname })} onWithdrawn={() => { setMember(null); navigate('/', { replace: true, state: { withdrawn: true } }) }} />}
       {tab === 'address' && <AddressTab {...props} />}

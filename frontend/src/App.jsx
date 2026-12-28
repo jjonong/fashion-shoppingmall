@@ -23,6 +23,7 @@ import MyClaims from './pages/MyClaims.jsx'
 import ClaimNew from './pages/ClaimNew.jsx'
 import CancelNew from './pages/CancelNew.jsx'
 import MyReviews from './pages/MyReviews.jsx'
+import MyQuestions from './pages/MyQuestions.jsx'
 import ReviewWrite from './pages/ReviewWrite.jsx'
 import MyInfo from './pages/MyInfo.jsx'
 import MyBenefit from './pages/MyBenefit.jsx'
@@ -115,6 +116,7 @@ export default function App() {
           <Route path="/mypage/claims/new" element={<ClaimNew />} />
           <Route path="/mypage/cancels/new" element={<CancelNew />} />
           <Route path="/mypage/reviews" element={<MyReviews />} />
+          <Route path="/mypage/questions" element={<MyQuestions />} />
           <Route path="/mypage/reviews/write" element={<ReviewWrite />} />
           <Route path="/mypage/info" element={<MyInfo />} />
           <Route path="/mypage/benefit" element={<MyBenefit />} />

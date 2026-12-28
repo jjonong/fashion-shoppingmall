@@ -76,6 +76,8 @@
     { "code": "SIZE_FIT_TYPE", "name": "사이즈 평가 유형" },
     { "code": "WIDTH_FIT_TYPE", "name": "발볼 평가 유형" },
     { "code": "REVIEW_STATUS", "name": "리뷰 상태" },
+    { "code": "QUESTION_TYPE", "name": "상품 문의 유형" },
+    { "code": "QUESTION_STATUS", "name": "상품 문의 상태" },
     { "code": "ADMIN_STATUS", "name": "운영자 상태" },
     { "code": "ADMIN_ROLE_ACTION_TYPE", "name": "운영자 권한 처리 유형" },
     { "code": "ADMIN_ACCESS_TYPE", "name": "운영자 수행 업무 유형" },

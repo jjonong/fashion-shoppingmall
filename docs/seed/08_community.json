@@ -1,5 +1,5 @@
 {
-  "_설명": "커뮤니티 영역 예시 데이터. 구매 확정한 주문 상세의 리뷰 21개. 코트(1000123) 리뷰 11개로 상품 상세의 리뷰 거르기 확인: 포토 리뷰 6, 체형 공개 10(1명 비공개), jiwoo01(165cm·52kg) 기준 키 ±3cm·몸무게 ±3kg 비슷한 체형 5, 별점 2~5, 작아요 2·정사이즈 7·커요 2. 브랜드 답글, 도움돼요(등록자는 누른 회원). 상품 집계의 리뷰 수·별점 합계·사이즈 평가 수와 맞춤",
+  "_설명": "커뮤니티 영역 예시 데이터. 구매 확정한 주문 상세의 리뷰 21개, 상품 문의 14건(답변 9, 미답변 4, 숨김 1, 비밀글 2). 코트(1000123) 리뷰 11개로 상품 상세의 리뷰 거르기 확인: 포토 리뷰 6, 체형 공개 10(1명 비공개), jiwoo01(165cm·52kg) 기준 키 ±3cm·몸무게 ±3kg 비슷한 체형 5, 별점 2~5, 작아요 2·정사이즈 7·커요 2. 브랜드 답글, 도움돼요(등록자는 누른 회원). 상품 집계의 리뷰 수·별점 합계·사이즈 평가 수와 맞춤",
   "tables": {
     "product_review": [
       { "order_no": "20261120000001", "item_no": 1, "member_id": "jiwoo01", "product_code": "1000123", "rating": 5, "content": "어깨선이 예쁘게 떨어지고 생각보다 가벼워요. 평소 S인데 M도 여유 있게 맞아요.", "size_fit_type": "TRUE_TO_SIZE", "height_cm": 165, "weight_kg": 52, "top_size": "S", "bottom_size": "26", "is_body_public": "Y", "is_photo_review": "Y", "helpful_count": 2, "status": "ACTIVE", "created_by": "jiwoo01", "updated_by": "jiwoo01", "created_at": "2026-11-30 10:00:00" },
@@ -62,6 +62,33 @@
       { "order_no": "20261108000002", "item_no": 1, "member_id": "dahye9", "created_by": "dahye9", "updated_by": "dahye9", "created_at": "2026-11-23 15:00:00" },
       { "order_no": "20261108000002", "item_no": 1, "member_id": "nari4", "created_by": "nari4", "updated_by": "nari4", "created_at": "2026-11-25 09:00:00" },
       { "order_no": "20261124000001", "item_no": 1, "member_id": "somin12", "created_by": "somin12", "updated_by": "somin12", "created_at": "2026-12-01 13:00:00" }
+    ],
+    "product_question": [
+      {"product_code":"1000123","question_no":1,"member_id":"yuna95","question_type":"SIZE","question_content":"키 164cm에 평소 S를 입는데, 안에 두꺼운 니트를 입으면 M이 나을까요?","is_secret":"N","status":"ACTIVE","created_by":"yuna95","updated_by":"yuna95","created_at":"2026-10-29 21:14:00"},
+      {"product_code":"1000126","question_no":1,"member_id":"hyunwoo88","question_type":"SIZE","question_content":"남자가 입어도 될까요? 178cm에 72kg입니다.","is_secret":"N","status":"ACTIVE","created_by":"hyunwoo88","updated_by":"hyunwoo88","created_at":"2026-11-01 11:40:00"},
+      {"product_code":"1000124","question_no":1,"member_id":"haeun21","question_type":"PRODUCT","question_content":"집에서 손세탁해도 줄어들지 않나요?","is_secret":"N","status":"ACTIVE","created_by":"haeun21","updated_by":"haeun21","created_at":"2026-11-02 18:25:00"},
+      {"product_code":"1000202","question_no":1,"member_id":"yerink","question_type":"PRODUCT","question_content":"비 오는 날 신어도 괜찮을까요?","is_secret":"N","status":"ACTIVE","created_by":"yerink","updated_by":"yerink","created_at":"2026-11-05 08:50:00"},
+      {"product_code":"1000201","question_no":1,"member_id":"jiwoo01","question_type":"SIZE","question_content":"발볼이 넓은 편인데 한 사이즈 크게 사는 게 좋을까요?","is_secret":"N","status":"ACTIVE","created_by":"jiwoo01","updated_by":"jiwoo01","created_at":"2026-11-12 12:33:00"},
+      {"product_code":"1000123","question_no":2,"member_id":"jiaa7","question_type":"PRODUCT","question_content":"캐시미어가 몇 퍼센트 들어 있나요? 보풀이 많이 생기는 편인지도 궁금합니다.","is_secret":"N","status":"ACTIVE","created_by":"jiaa7","updated_by":"jiaa7","created_at":"2026-11-14 13:02:00"},
+      {"product_code":"1000301","question_no":1,"member_id":"dahye9","question_type":"PRODUCT","question_content":"휴대폰이 큰 편인데 지퍼를 닫고 넣을 수 있을까요?","is_secret":"N","status":"ACTIVE","created_by":"dahye9","updated_by":"dahye9","created_at":"2026-11-15 10:22:00"},
+      {"product_code":"1000123","question_no":3,"member_id":"somin12","question_type":"ETC","question_content":"선물하려고 하는데 받는 분 체형 때문에 사이즈를 상담하고 싶어요. 172cm, 60kg입니다.","is_secret":"Y","status":"ACTIVE","created_by":"somin12","updated_by":"somin12","created_at":"2026-11-18 22:10:00"},
+      {"product_code":"1000123","question_no":4,"member_id":"nari4","question_type":"DELIVERY","question_content":"금요일에 주문하면 언제쯤 받을 수 있을까요?","is_secret":"N","status":"ACTIVE","created_by":"nari4","updated_by":"nari4","created_at":"2026-11-19 09:31:00"},
+      {"product_code":"1000303","question_no":1,"member_id":"seoyeon11","question_type":"ETC","question_content":"다른 곳에서 더 싸게 파는 가게를 알려 드릴게요. 연락 주세요!","is_secret":"N","status":"HIDDEN","hide_reason":"광고·도배","hidden_at":"2026-11-20 09:30:00","created_by":"seoyeon11","updated_by":"A:cs_admin","created_at":"2026-11-20 03:15:00"},
+      {"product_code":"1000123","question_no":5,"member_id":"hanbyul3","question_type":"SIZE","question_content":"키가 158cm인데 기장 수선이 가능할까요? 밑단 여유분이 있는지 알려 주세요.","is_secret":"N","status":"ACTIVE","created_by":"hanbyul3","updated_by":"hanbyul3","created_at":"2026-11-21 20:48:00"},
+      {"product_code":"1000201","question_no":2,"member_id":"seojun7","question_type":"RESTOCK","question_content":"280 사이즈도 나올 계획이 있나요?","is_secret":"N","status":"ACTIVE","created_by":"seojun7","updated_by":"seojun7","created_at":"2026-11-26 19:05:00"},
+      {"product_code":"1000129","question_no":1,"member_id":"chaewon2","question_type":"PRODUCT","question_content":"비침이 있는 편인가요? 안에 이너를 꼭 입어야 할지 궁금해요.","is_secret":"N","status":"ACTIVE","created_by":"chaewon2","updated_by":"chaewon2","created_at":"2026-11-28 15:17:00"},
+      {"product_code":"1000301","question_no":2,"member_id":"eunji88","question_type":"DELIVERY","question_content":"이번 주말까지 꼭 받아야 하는데 가능할까요? 선물용입니다.","is_secret":"Y","status":"ACTIVE","created_by":"eunji88","updated_by":"eunji88","created_at":"2026-11-29 23:12:00"}
+    ],
+    "product_question_answer": [
+      {"product_code":"1000123","question_no":1,"answer_content":"두꺼운 니트까지 입으셔도 S로 충분합니다. 품이 여유 있는 핏이라 M은 어깨가 내려올 수 있습니다.","created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-10-30 10:20:00"},
+      {"product_code":"1000126","question_no":1,"answer_content":"오버핏이라 L로 편하게 입으실 수 있습니다. 어깨 단면은 사이즈 정보 표를 참고해 주세요.","created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-11-02 09:55:00"},
+      {"product_code":"1000124","question_no":1,"answer_content":"찬물에 울 전용 세제로 가볍게 손세탁하신 뒤 뉘어 말리시면 됩니다. 비틀어 짜거나 건조기를 쓰시면 줄어들 수 있습니다.","created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-11-03 10:12:00"},
+      {"product_code":"1000202","question_no":1,"answer_content":"스웨이드는 물에 약해 비 오는 날은 피해 주세요. 신기 전에 방수 스프레이를 뿌리시면 얼룩을 줄일 수 있습니다.","created_by":"B:ms_admin","updated_by":"B:ms_admin","created_at":"2026-11-05 14:02:00"},
+      {"product_code":"1000201","question_no":1,"answer_content":"발볼이 넓으시면 한 사이즈 크게 권해 드립니다. 가죽이라 신으실수록 조금 늘어납니다.","created_by":"B:ms_admin","updated_by":"B:ms_admin","created_at":"2026-11-12 17:20:00"},
+      {"product_code":"1000123","question_no":2,"answer_content":"울 90%, 캐시미어 10%입니다. 마찰이 잦은 소매 안쪽은 보풀이 생길 수 있어 옷솔로 가볍게 빗어 주시면 오래 입으실 수 있습니다.","created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-11-14 16:45:00"},
+      {"product_code":"1000301","question_no":1,"answer_content":"가로 폭이 넉넉해 큰 휴대폰도 들어갑니다. 두꺼운 케이스를 끼우셨다면 상품 정보의 치수를 확인해 주세요.","created_by":"B:hb_admin","updated_by":"B:hb_admin","created_at":"2026-11-15 15:30:00"},
+      {"product_code":"1000123","question_no":3,"answer_content":"M을 권해 드립니다. 팔이 긴 편이시면 소매 기장이 살짝 짧게 느껴지실 수 있습니다.","created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-11-19 09:40:00"},
+      {"product_code":"1000123","question_no":4,"answer_content":"영업일 기준 1~2일 안에 출고합니다. 금요일 오후 주문은 보통 월요일에 출고되어 화~수요일에 받으실 수 있습니다.","created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-11-19 11:05:00"}
     ]
   }
 }

@@ -28,11 +28,12 @@ export default function PartnerDashboard() {
     ['취소 요청', c.cancelRequests, '/partner/cancels'],
     ['반품 · 교환 요청', c.claimRequests, '/partner/claims'],
     ['리뷰 미답변', c.unansweredReviews, '/partner/reviews?reply=N'],
+    ['상품 문의 미답변', c.unansweredQuestions, '/partner/questions?reply=N'],
   ]
   return (
     <>
       <h1 className="pt">대시보드</h1>
-      <div className="kpis">
+      <div className="kpis pd-kpis">
         {tiles.map(([label, n, to]) => (
           <Link key={label} className={'kpi' + (n > 0 && (to.includes('NEW') || to.includes('cancels') || to.includes('claims')) ? ' hot' : '')} to={to}><span>{label}</span><b>{won(n)}</b></Link>
         ))}
