@@ -126,7 +126,7 @@ public class DraftService {
 
 	/** 상품 상세에서 누구나 보는 값. 판매 중지 등으로 고객에게 안 보이는 상품이면 이름만 */
 	private String facts(String productCode, String brand, String name) {
-		Map<String, Object> p = new ChatTools(productService, reviewService, null, null).run(ChatTools.DETAIL, Map.of("product_code", productCode));
+		Map<String, Object> p = new ChatTools(productService, reviewService, null, null, null).run(ChatTools.DETAIL, Map.of("product_code", productCode));
 		return json.writeValueAsString(p.containsKey("error") ? Map.of("brand", brand, "name", name) : p);
 	}
 

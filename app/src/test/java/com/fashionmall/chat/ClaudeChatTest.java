@@ -133,7 +133,7 @@ class ClaudeChatTest {
 		JsonNode first = request(0);
 		assertThat(first.get("model").asString()).isEqualTo("claude-haiku-5-5");
 		assertThat(first.has("temperature")).isFalse();
-		assertThat(first.get("tools")).hasSize(2);
+		assertThat(first.get("tools")).hasSize(3);
 		assertThat(first.get("output_config").get("format").get("type").asString()).isEqualTo("json_schema");
 		assertThat(first.get("system").toString()).contains("의류 > ", "=COAT");
 		// 생각 블록은 받은 그대로 돌려보냄

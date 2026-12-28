@@ -41,8 +41,13 @@ public interface ChatAi {
 	 *
 	 * @param name   기록에 남길 이름
 	 * @param fields 답의 칸 이름 → JSON 스키마 (모두 필수)
+	 * @param quick  짧게 생각하고 빨리 답함 (고르기만 하는 일)
 	 */
-	record Job(String name, String system, Map<String, Object> fields) {
+	record Job(String name, String system, Map<String, Object> fields, boolean quick) {
+
+		Job(String name, String system, Map<String, Object> fields) {
+			this(name, system, fields, false);
+		}
 	}
 
 	/** AI가 부를 수 있는 조회 기능. fields = 입력 칸 이름 → JSON 스키마 (모두 선택) */

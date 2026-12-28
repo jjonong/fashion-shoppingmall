@@ -17,6 +17,8 @@ import com.fashionmall.community.dto.ReviewView;
 import com.fashionmall.community.service.ReviewService;
 import com.fashionmall.product.domain.ProductColor;
 import com.fashionmall.product.domain.ProductSize;
+import com.fashionmall.member.domain.Style;
+import com.fashionmall.member.service.MemberRules;
 import com.fashionmall.product.domain.ProductStat;
 import com.fashionmall.product.dto.OptionCell;
 import com.fashionmall.product.dto.ProductCard;
@@ -32,6 +34,7 @@ public class ChatTools {
 
 	public static final String SEARCH = "search_products";
 	public static final String DETAIL = "get_product";
+	public static final String TASTE = "products_by_taste";
 
 	private static final int MAX_ITEMS = 8;
 	private static final int MAX_REVIEWS = 6;
@@ -40,9 +43,12 @@ public class ChatTools {
 	private final ReviewService reviewService;
 	private final ChatCatalog catalog;
 	private final String memberId;
+	private final TasteFinder taste;
 	private final Set<String> seen = new LinkedHashSet<>();
 
-	ChatTools(ProductService productService, ReviewService reviewService, ChatCatalog catalog, String memberId) {
+	/** @param taste 취향 추천 (쓰지 않는 곳이면 null) */
+	ChatTools(ProductService productService, ReviewService reviewService, ChatCatalog catalog, String memberId, TasteFinder taste) {
+		this.taste = taste;
 		this.productService = productService;
 		this.reviewService = reviewService;
 		this.catalog = catalog;
@@ -62,6 +68,7 @@ public class ChatTools {
 	public Map<String, Object> run(String name, Map<?, ?> input) {
 		return switch (name) {
 			case SEARCH -> search(input);
+			case TASTE -> taste(input);
 			case DETAIL -> detail(text(input, "product_code"));
 			default -> Map.of("error", "없는 기능: " + name);
 		};
@@ -71,31 +78,9 @@ public class ChatTools {
 
 	private Map<String, Object> search(Map<?, ?> in) {
 		ProductSearch c = new ProductSearch();
-		String category = text(in, "category");
-		if (category != null) {
-			if (!catalog.categoryCodes().contains(category)) {
-				return Map.of("error", "없는 카테고리 코드: " + category + ". 안내한 목록의 코드만 쓸 것");
-			}
-			c.setCategory(category);
-		}
-		List<String> colors = list(in, "colors"), materials = list(in, "materials");
-		if (!catalog.colors().keySet().containsAll(colors) || !catalog.materials().keySet().containsAll(materials)) {
-			return Map.of("error", "없는 색상 또는 소재 코드. 안내한 목록의 코드만 쓸 것");
-		}
-		c.setColor(colors);
-		c.setMaterial(materials);
-		String gender = text(in, "gender");
-		if ("WOMEN".equals(gender) || "MEN".equals(gender)) {
-			c.setGender(gender);
-		}
-		Long min = won(in, "min_price"), max = won(in, "max_price");
-		if (min != null || max != null) {
-			c.setPrice((min == null ? "" : min) + "-" + (max == null ? "" : max));
-		}
-		String keyword = text(in, "keyword");
-		if (keyword != null) {
-			String q = keyword.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
-			c.setQ(q.substring(0, Math.min(50, q.length())));
+		String error = fill(c, in, catalog);
+		if (error != null) {
+			return Map.of("error", error);
 		}
 		String sort = text(in, "sort");
 		c.setSort(sort == null ? "popular" : sort); // 모르는 값은 SQL이 신상품순으로
@@ -129,6 +114,63 @@ public class ChatTools {
 			return Map.of("products", items, "note", "조건에 맞고 재고가 있는 상품이 없음. 조건을 줄여 다시 찾거나 없다고 답할 것");
 		}
 		return Map.of("products", items);
+	}
+
+	/** AI가 준 조건을 상품 찾기 조건으로. 틀린 코드면 그 이유 (맞으면 null) */
+	static String fill(ProductSearch c, Map<?, ?> in, ChatCatalog catalog) {
+		String category = text(in, "category");
+		if (category != null) {
+			if (!catalog.categoryCodes().contains(category)) {
+				return "없는 카테고리 코드: " + category + ". 안내한 목록의 코드만 쓸 것";
+			}
+			c.setCategory(category);
+		}
+		List<String> colors = list(in, "colors"), materials = list(in, "materials");
+		if (!catalog.colors().keySet().containsAll(colors) || !catalog.materials().keySet().containsAll(materials)) {
+			return "없는 색상 또는 소재 코드. 안내한 목록의 코드만 쓸 것";
+		}
+		c.setColor(colors);
+		c.setMaterial(materials);
+		String gender = text(in, "gender");
+		if ("WOMEN".equals(gender) || "MEN".equals(gender)) {
+			c.setGender(gender);
+		}
+		Long min = won(in, "min_price"), max = won(in, "max_price");
+		if (min != null || max != null) {
+			c.setPrice((min == null ? "" : min) + "-" + (max == null ? "" : max));
+		}
+		String keyword = text(in, "keyword");
+		if (keyword != null) {
+			String q = keyword.strip().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);
+			c.setQ(q.substring(0, Math.min(50, q.length())));
+		}
+		return null;
+	}
+
+	// ---------------------------------------------------------------- 취향이 비슷한 고객이 찾는 상품
+
+	/** 스타일을 말하지 않았으면 회원이 저장해 둔 취향으로 */
+	private Map<String, Object> taste(Map<?, ?> in) {
+		List<Style> all = taste.styles();
+		List<String> said = list(in, "styles");
+		List<Style> styles = said.isEmpty() ? taste.mine(memberId)
+				: all.stream().filter(s -> said.contains(s.getStyleName()) || said.contains(s.getStyleCode())).limit(MemberRules.MAX_STYLES).toList();
+		if (styles.isEmpty()) {
+			return Map.of("error", "고객의 취향을 모름. 좋아하는 스타일을 물어볼 것", "styles", all.stream().map(Style::getStyleName).toList());
+		}
+		ProductSearch c = new ProductSearch();
+		String error = fill(c, in, catalog);
+		if (error != null) {
+			return Map.of("error", error);
+		}
+		List<Map<String, Object>> items = TasteService.rows(taste.find(styles.stream().map(Style::getStyleCode).toList(), memberId, c, MAX_ITEMS), seen);
+		Map<String, Object> m = new LinkedHashMap<>();
+		m.put("styles", styles.stream().map(Style::getStyleName).toList());
+		m.put("products", items);
+		if (items.isEmpty()) {
+			m.put("note", "취향이 비슷한 고객이 찾은 상품 중에는 조건에 맞는 것이 없음. 조건을 줄이거나 " + SEARCH + "로 찾을 것");
+		}
+		return m;
 	}
 
 	// ---------------------------------------------------------------- 상품 하나

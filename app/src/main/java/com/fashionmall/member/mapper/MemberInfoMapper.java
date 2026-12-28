@@ -50,6 +50,8 @@ public interface MemberInfoMapper {
 
 	void deleteBody(String memberId);
 
+	void deleteStyles(String memberId);
+
 	MemberNotificationSetting findNotification(String memberId);
 
 	void updateNotification(MemberNotificationSetting setting);

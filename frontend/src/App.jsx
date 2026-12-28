@@ -28,6 +28,7 @@ import ReviewWrite from './pages/ReviewWrite.jsx'
 import MyInfo from './pages/MyInfo.jsx'
 import MyBenefit from './pages/MyBenefit.jsx'
 import Search from './pages/Search.jsx'
+import Taste from './pages/Taste.jsx'
 import Brands from './pages/Brands.jsx'
 import FindId from './pages/FindId.jsx'
 import PasswordReset from './pages/PasswordReset.jsx'
@@ -120,6 +121,7 @@ export default function App() {
           <Route path="/mypage/reviews/write" element={<ReviewWrite />} />
           <Route path="/mypage/info" element={<MyInfo />} />
           <Route path="/mypage/benefit" element={<MyBenefit />} />
+          <Route path="/taste" element={<Taste />} />
           <Route path="/search" element={<Search />} />
           <Route path="/brands" element={<Brands />} />
           <Route path="/find/id" element={<FindId />} />

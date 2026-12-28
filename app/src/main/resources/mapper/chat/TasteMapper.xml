@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.chat.mapper.TasteMapper">
+
+  <!-- 회원이 찾은 상품: 찜 1점, 구매 2점 (취소·반품한 상품은 빼고, 같은 상품을 여러 번 사도 한 번) -->
+  <sql id="act">
+    act AS (
+      SELECT member_id, product_code, 1 AS point FROM product_like
+      UNION ALL
+      SELECT DISTINCT o.member_id, i.product_code, 2
+        FROM order_item i
+        JOIN orders o ON o.order_no = i.order_no
+       WHERE o.member_id IS NOT NULL AND o.status = 'PAID' AND i.status NOT IN ('CANCELLED', 'RETURNED')
+    )
+  </sql>
+
+  <!-- 취향이 겹치는 이용 중 회원(나는 빼고)과 겹치는 스타일 수 -->
+  <sql id="peer">
+    peer AS (
+      SELECT s.member_id, COUNT(*) AS same
+        FROM member_style s
+        JOIN member_account m ON m.member_id = s.member_id AND m.status = 'ACTIVE'
+       WHERE s.style_code IN <foreach collection="styles" item="v" open="(" separator="," close=")">#{v}</foreach>
+      <if test="memberId != null">
+         AND s.member_id != #{memberId}
+      </if>
+       GROUP BY s.member_id
+    )
+  </sql>
+
+  <select id="findByTaste" resultType="com.fashionmall.chat.mapper.TasteMapper$Wanted">
+    WITH <include refid="act"/>, <include refid="peer"/>,
+    total AS (SELECT product_code, COUNT(DISTINCT member_id) AS people FROM act GROUP BY product_code)
+    SELECT a.product_code, COUNT(DISTINCT a.member_id) AS people
+      FROM act a
+      JOIN peer p ON p.member_id = a.member_id
+      JOIN total t ON t.product_code = a.product_code
+    <if test="memberId != null">
+     WHERE NOT EXISTS (SELECT 1 FROM act mine WHERE mine.member_id = #{memberId} AND mine.product_code = a.product_code)
+    </if>
+     GROUP BY a.product_code, t.people
+    HAVING COUNT(DISTINCT a.member_id) &gt;= #{min}
+     ORDER BY SUM(a.point * p.same) * COUNT(DISTINCT a.member_id) / t.people DESC, a.product_code
+     LIMIT #{limit}
+  </select>
+
+  <select id="findTrends" resultType="com.fashionmall.chat.mapper.TasteMapper$Trend">
+    WITH <include refid="act"/>, <include refid="peer"/>
+    <choose>
+      <when test="by == 'BRAND'">
+    SELECT b.brand_name_en AS name, COUNT(DISTINCT a.member_id) AS people
+      FROM act a JOIN peer p ON p.member_id = a.member_id
+      JOIN product x ON x.product_code = a.product_code
+      JOIN brand b ON b.brand_id = x.brand_id
+      </when>
+      <when test="by == 'COLOR'">
+    SELECT s.color_name AS name, COUNT(DISTINCT a.member_id) AS people
+      FROM act a JOIN peer p ON p.member_id = a.member_id
+      JOIN product_color c ON c.product_code = a.product_code
+      JOIN product_std_color s ON s.color_code = c.color_code
+      </when>
+      <otherwise>
+    SELECT c.category_name AS name, COUNT(DISTINCT a.member_id) AS people
+      FROM act a JOIN peer p ON p.member_id = a.member_id
+      JOIN product x ON x.product_code = a.product_code
+      JOIN product_category c ON c.category_code = x.category_code
+      </otherwise>
+    </choose>
+     GROUP BY 1
+    HAVING people &gt;= #{min}
+     ORDER BY people DESC, name
+     LIMIT 8
+  </select>
+
+  <select id="findTogether" resultType="com.fashionmall.chat.mapper.TasteMapper$Wanted">
+    WITH <include refid="act"/>
+    SELECT b.product_code, COUNT(DISTINCT b.member_id) AS people
+      FROM (SELECT DISTINCT member_id FROM act WHERE product_code = #{productCode}) a
+      JOIN act b ON b.member_id = a.member_id AND b.product_code != #{productCode}
+     GROUP BY b.product_code
+    HAVING COUNT(DISTINCT b.member_id) &gt;= #{min}
+     ORDER BY people DESC, b.product_code
+     LIMIT #{limit}
+  </select>
+
+  <select id="findMemberStyles" resultType="Style">
+    SELECT s.* FROM member_style m JOIN style s ON s.style_code = m.style_code
+     WHERE m.member_id = #{memberId} AND s.is_active = 'Y' ORDER BY s.sort_order, s.style_code
+  </select>
+</mapper>

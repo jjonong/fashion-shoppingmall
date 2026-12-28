@@ -36,15 +36,17 @@ public class ChatService {
 	private final ProductService productService;
 	private final ReviewService reviewService;
 	private final ProductMapper productMapper;
+	private final TasteFinder tasteFinder;
 	private final ChatAi ai; // null이면 꺼짐
 
 	/** @param model demo(연습용 응답, 연습용 기능이 꺼진 서버에서는 도우미도 끔) · off · Claude 모델 이름 */
-	public ChatService(ProductService productService, ReviewService reviewService, ProductMapper productMapper, JsonMapper json,
+	public ChatService(ProductService productService, ReviewService reviewService, ProductMapper productMapper, TasteFinder tasteFinder, JsonMapper json,
 			@Value("${fashionmall.chat.model:off}") String model, @Value("${fashionmall.demo.enabled:false}") boolean demo,
 			@Value("${anthropic.api-key:}") String apiKey, @Value("${anthropic.base-url:}") String baseUrl) {
 		this.productService = productService;
 		this.reviewService = reviewService;
 		this.productMapper = productMapper;
+		this.tasteFinder = tasteFinder;
 		this.ai = switch (model.strip()) {
 			case "", "off" -> null;
 			case "demo" -> demo ? new DemoChatAi() : null;
@@ -73,7 +75,7 @@ public class ChatService {
 	public ChatTurn ask(String memberId, List<ChatTurn> history, String question, String pageProduct) {
 		List<ChatTurn> recent = history.subList(Math.max(0, history.size() - HISTORY), history.size());
 		ChatTools tools = new ChatTools(productService, reviewService,
-				ChatCatalog.of(productMapper.findCategories(), productMapper.findStdColors(), productMapper.findStdMaterials()), memberId);
+				ChatCatalog.of(productMapper.findCategories(), productMapper.findStdColors(), productMapper.findStdMaterials()), memberId, tasteFinder);
 		ChatAi.Answer a = ai.answer(recent, new ChatTurn(maskPersonal(question), pageProduct, null, List.of()), tools);
 
 		// 이번에 찾았거나 앞에서 보여 준 상품만 (AI가 지어낸 코드는 버림)

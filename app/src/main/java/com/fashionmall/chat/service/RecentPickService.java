@@ -132,10 +132,10 @@ public class RecentPickService {
 		}
 	}
 
-	/** 숫자가 든 이유는 보이지 않음: 가격·할인은 바뀔 수 있어서 */
-	private static String reason(String s) {
+	/** 숫자나 가격 이야기가 든 이유는 보이지 않음: 가격·할인은 바뀔 수 있어서 */
+	static String reason(String s) {
 		String r = s == null ? "" : s.replaceAll("[*\\r\\n]+", " ").strip();
-		return r.isEmpty() || r.length() > MAX_REASON || r.matches(".*\\d.*") ? null : r;
+		return r.isEmpty() || r.length() > MAX_REASON || r.matches(".*(\\d|가격|할인|저렴).*") ? null : r;
 	}
 
 	/** 지금 살 수 있는 것만 지금 값으로. 판매가 끝났거나 그 사이 본 상품이 있으면 null (다시 고름) */

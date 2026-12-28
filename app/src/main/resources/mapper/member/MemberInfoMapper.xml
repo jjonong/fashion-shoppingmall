@@ -75,6 +75,10 @@
 		       updated_by = VALUES(updated_by)
 	</insert>
 
+	<delete id="deleteStyles">
+		DELETE FROM member_style WHERE member_id = #{memberId}
+	</delete>
+
 	<delete id="deleteBody">
 		DELETE FROM member_body WHERE member_id = #{memberId}
 	</delete>

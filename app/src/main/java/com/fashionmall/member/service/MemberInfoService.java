@@ -21,6 +21,7 @@ import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.domain.MemberAddress;
 import com.fashionmall.member.domain.MemberBody;
+import com.fashionmall.member.domain.MemberStyle;
 import com.fashionmall.member.domain.MemberGrade;
 import com.fashionmall.member.domain.MemberGradeBenefit;
 import com.fashionmall.member.domain.MemberNotificationSetting;
@@ -444,6 +445,30 @@ public class MemberInfoService {
 		b.setCreatedBy(memberId);
 		b.setUpdatedBy(memberId);
 		infoMapper.saveBody(b);
+	}
+
+	/** 좋아하는 스타일 (최대 3개, 비우면 지움): 지우고 다시 넣음 */
+	@Transactional
+	public void saveStyles(String memberId, List<String> codes) {
+		active(memberId);
+		List<String> styles = codes == null ? List.of() : codes.stream().filter(java.util.Objects::nonNull).distinct().toList();
+		if (styles.size() > MemberRules.MAX_STYLES) {
+			throw new MemberInfoException("스타일은 최대 " + MemberRules.MAX_STYLES + "개까지 고를 수 있습니다.");
+		}
+		if (!styles.isEmpty() && memberMapper.countActiveStyles(styles) != styles.size()) {
+			throw new MemberInfoException("고를 수 없는 스타일이 있습니다.");
+		}
+		infoMapper.deleteStyles(memberId);
+		if (!styles.isEmpty()) {
+			memberMapper.insertStyles(styles.stream().map(code -> {
+				MemberStyle s = new MemberStyle();
+				s.setMemberId(memberId);
+				s.setStyleCode(code);
+				s.setCreatedBy(memberId);
+				s.setUpdatedBy(memberId);
+				return s;
+			}).toList());
+		}
 	}
 
 	public record NotificationInput(boolean sms, boolean email, boolean push, boolean nightPush, boolean likeAlert) {

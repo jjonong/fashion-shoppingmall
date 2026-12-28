@@ -95,7 +95,7 @@ public class ClaudeChatAi implements ChatAi {
 			before = t;
 		}
 		messages.add(user(before, now));
-		return call(() -> parse(loop("쇼핑 도우미", ChatPrompt.system(tools.catalog()), messages, List.of(SEARCH_TOOL, DETAIL_TOOL), ANSWER_FORMAT, tools::run)));
+		return call(() -> parse(loop("쇼핑 도우미", false, ChatPrompt.system(tools.catalog()), messages, List.of(SEARCH_TOOL, TASTE_TOOL, DETAIL_TOOL), ANSWER_FORMAT, tools::run)));
 	}
 
 	@Override
@@ -107,7 +107,7 @@ public class ClaudeChatAi implements ChatAi {
 		}
 		messages.add(MessageParam.ofUser(UserMessageParam.builder().content(input).build()));
 		return call(() -> {
-			Message m = loop(job.name(), job.system(), messages, skills.stream().map(ClaudeChatAi::tool).toList(), format(job.fields()), run);
+			Message m = loop(job.name(), job.quick(), job.system(), messages, skills.stream().map(ClaudeChatAi::tool).toList(), format(job.fields()), run);
 			try {
 				T t = json.readValue(text(m), type);
 				if (t == null) {
@@ -154,7 +154,7 @@ public class ClaudeChatAi implements ChatAi {
 	}
 
 	/** 기능을 부르지 않은 마지막 답이 나올 때까지 되풀이 */
-	private Message loop(String name, String prompt, List<MessageParam> messages, List<Tool> tools, JsonOutputFormat format,
+	private Message loop(String name, boolean quick, String prompt, List<MessageParam> messages, List<Tool> tools, JsonOutputFormat format,
 			BiFunction<String, Map<?, ?>, Map<String, Object>> run) {
 		// 안내문은 누구에게나 같아서 따로 캐시 (대화는 아래 cacheControl이 이어서 캐시)
 		List<TextBlockParam> system = List.of(TextBlockParam.builder().text(prompt).cacheControl(CacheControlEphemeral.builder().build()).build());
@@ -162,7 +162,7 @@ public class ClaudeChatAi implements ChatAi {
 		for (int round = 0;; round++) {
 			MessageCreateParams.Builder b = MessageCreateParams.builder().model(model).maxTokens(MAX_TOKENS)
 					.systemOfTextBlockParams(system).messages(messages)
-					.outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).format(format).build())
+					.outputConfig(OutputConfig.builder().effort(quick ? OutputConfig.Effort.LOW : OutputConfig.Effort.MEDIUM).format(format).build())
 					.cacheControl(CacheControlEphemeral.builder().build());
 			tools.forEach(b::addTool);
 			if (round >= MAX_TOOL_ROUNDS && !tools.isEmpty()) {
@@ -297,6 +297,17 @@ public class ClaudeChatAi implements ChatAi {
 					.putAdditionalProperty("keyword", type("string", "상품 이름이나 브랜드 이름에 들어 있을 낱말. '하객룩' 같은 분위기 말은 넣지 않는다"))
 					.putAdditionalProperty("sort", JsonValue.from(Map.of("type", "string", "enum", List.of("popular", "new", "low", "high", "review"),
 							"description", "인기(기본)·신상품·낮은 가격·높은 가격·리뷰 많은 순")))
+					.build()).build())
+			.build();
+
+	private static final Tool TASTE_TOOL = Tool.builder().name(ChatTools.TASTE)
+			.description("좋아하는 스타일이 비슷한 다른 고객들이 많이 찜하거나 산 상품을 찾는다. '내 취향에 맞는', '나랑 취향 비슷한 사람들이 찾는' 같은 질문에 쓴다. 회원이면 저장해 둔 취향을 서버가 넣는다.")
+			.inputSchema(Tool.InputSchema.builder().properties(Tool.InputSchema.Properties.builder()
+					.putAdditionalProperty("styles", codes("고객이 말한 스타일 이름 (미니멀, 스트릿, 스포티, 캐주얼, 클래식, 페미닌). 말하지 않았으면 비운다"))
+					.putAdditionalProperty("category", type("string", "카테고리 코드 (하위 카테고리 포함)"))
+					.putAdditionalProperty("gender", JsonValue.from(Map.of("type", "string", "enum", List.of("WOMEN", "MEN"), "description", "남녀공용 상품은 양쪽에 나온다")))
+					.putAdditionalProperty("min_price", type("integer", "최소 판매가(원)"))
+					.putAdditionalProperty("max_price", type("integer", "최대 판매가(원)"))
 					.build()).build())
 			.build();
 

@@ -17,6 +17,7 @@ import './styles/partner.css'
 import './styles/stat.css'
 import './styles/type.css'
 import './styles/list.css'
+import './styles/taste.css'
 import './styles/main.css'
 import './styles/motion.css'
 

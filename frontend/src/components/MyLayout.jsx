@@ -5,7 +5,7 @@ import { won } from '../api.js'
 // 마이페이지 틀: 왼쪽 메뉴(닉네임·등급·포인트·쿠폰 + 메뉴) + 오른쪽 본문. 항목마다 메뉴 1줄 (사용자 요청 2026-12-28)
 const MENU = [
   ['쇼핑', [['/mypage/orders', '주문 내역'], ['/mypage/claims', '취소 · 반품 · 교환'], ['/mypage/reviews', '리뷰 쓰기'], ['/mypage/questions', '상품 문의']]],
-  ['혜택 · 관심', [['/mypage/benefit', '찜'], ['/mypage/benefit?tab=restock', '재입고 알림'], ['/mypage/benefit?tab=coupon', '쿠폰'], ['/mypage/benefit?tab=point', '포인트']]],
+  ['혜택 · 관심', [['/mypage/benefit', '찜'], ['/mypage/benefit?tab=restock', '재입고 알림'], ['/mypage/benefit?tab=coupon', '쿠폰'], ['/mypage/benefit?tab=point', '포인트'], ['/taste', '취향 추천']]],
   ['정보', [['/mypage/info', '회원 정보'], ['/mypage/info?tab=address', '배송지'], ['/mypage/info?tab=refund', '환불 계좌'], ['/mypage/info?tab=body', '체형 정보'],
     ['/mypage/info?tab=notice', '알림 설정'], ['/mypage/info?tab=social', '소셜 연동'], ['/mypage/info?tab=grade', '회원 등급']]],
 ]

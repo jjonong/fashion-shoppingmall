@@ -4,7 +4,7 @@ import { api, won } from '../api.js'
 import { useApp } from '../AppContext.jsx'
 import '../styles/chat.css'
 
-const EXAMPLES = ['30만 원 이하 코트 추천해 줘', '출근할 때 들 가방 찾아 줘', '반품은 언제까지 돼요?']
+const EXAMPLES = ['30만 원 이하 코트 추천해 줘', '출근할 때 들 가방 찾아 줘', '내 취향과 비슷한 고객들이 찾는 상품은?', '반품은 언제까지 돼요?']
 const HIDE = /^\/(order|claim|login|join|find|password|dormant)(\/|$)/ // 결제·로그인처럼 한 가지에 집중하는 화면에서는 숨김
 
 /** 쇼핑 도우미 (AI 챗봇): 오른쪽 아래 버튼 → 대화 창. 상품 이름·가격은 서버가 DB에서 읽어 준 카드로 보여 줌 */
