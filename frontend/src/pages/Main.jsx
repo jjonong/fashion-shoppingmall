@@ -51,7 +51,8 @@ function mainPages(box) {
     if ('hdOver' in el.dataset) { pages.push({ start: top, end: top, label: el.dataset.label }); continue }
     const room = vh - slim - h
     if (room >= 0) {
-      const start = top - slim - Math.min(160, room * 0.65) // 위쪽 여백을 아래보다 조금 넉넉히
+      // 위쪽 여백을 아래보다 조금 넉넉히 (브랜드는 줄 간격이 화면 높이만큼 늘어나 위아래가 거의 같게)
+      const start = top - slim - Math.min(160, room * (el.classList.contains('mn-brands') ? 0.55 : 0.65))
       pages.push({ start, end: start, label: el.dataset.label })
     } else pages.push({ start: top - slim - 24, end: top + h + 24 - vh, label: el.dataset.label })
   }
