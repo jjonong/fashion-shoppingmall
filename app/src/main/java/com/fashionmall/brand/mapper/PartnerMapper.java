@@ -46,6 +46,12 @@ public interface PartnerMapper {
 
 	PartnerRows.Settle findOpenSettle(String sellerId);
 
+	/** from부터 to까지 날마다 1행 (없는 날은 0) */
+	List<PartnerRows.DayStat> findDayStats(@Param("brandIds") Collection<String> brandIds, @Param("from") java.time.LocalDate from,
+			@Param("to") java.time.LocalDate to);
+
+	long countLikes(@Param("brandIds") Collection<String> brandIds);
+
 	List<PartnerRows.ItemLine> recentItems(@Param("brandIds") Collection<String> brandIds, @Param("limit") int limit);
 
 	// ---------------------------------------------------------------- 주문·출고

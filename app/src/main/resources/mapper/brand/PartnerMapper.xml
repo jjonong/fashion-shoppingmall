@@ -97,6 +97,35 @@
     i.status, o.created_at AS ordered_at
   </sql>
 
+  <!-- 결제한 날 기준: 나중에 취소·반품해도 그날 숫자는 그대로. 여러 브랜드를 함께 산 주문은 주문 1건으로 셈 -->
+  <select id="findDayStats" resultType="com.fashionmall.brand.dto.PartnerRows$DayStat">
+    WITH RECURSIVE d AS (
+      SELECT CAST(#{from} AS DATE) AS day
+      UNION ALL SELECT day + INTERVAL 1 DAY FROM d WHERE day &lt; #{to}
+    ), s AS (
+      SELECT DATE(o.paid_at) AS day, COUNT(DISTINCT o.order_no) AS paid_orders, SUM(b.product_amount) AS sales_amount,
+             SUM((SELECT SUM(i.quantity) FROM order_item i WHERE i.order_no = b.order_no AND i.brand_id = b.brand_id)) AS quantity
+        FROM order_brand b JOIN orders o ON o.order_no = b.order_no
+       WHERE b.brand_id IN <include refid="inBrands"/>
+         AND o.paid_at >= #{from} AND o.paid_at &lt; CAST(#{to} AS DATE) + INTERVAL 1 DAY
+       GROUP BY DATE(o.paid_at)
+    ), l AS (
+      SELECT DATE(l.created_at) AS day, COUNT(*) AS likes
+        FROM product_like l JOIN product p ON p.product_code = l.product_code
+       WHERE p.brand_id IN <include refid="inBrands"/>
+         AND l.created_at >= #{from} AND l.created_at &lt; CAST(#{to} AS DATE) + INTERVAL 1 DAY
+       GROUP BY DATE(l.created_at)
+    )
+    SELECT d.day AS date, COALESCE(s.paid_orders, 0) AS paid_orders, COALESCE(s.sales_amount, 0) AS sales_amount,
+           COALESCE(s.quantity, 0) AS quantity, COALESCE(l.likes, 0) AS likes
+      FROM d LEFT JOIN s ON s.day = d.day LEFT JOIN l ON l.day = d.day
+     ORDER BY d.day
+  </select>
+
+  <select id="countLikes" resultType="long">
+    SELECT COUNT(*) FROM product_like l JOIN product p ON p.product_code = l.product_code WHERE p.brand_id IN <include refid="inBrands"/>
+  </select>
+
   <select id="recentItems" resultType="com.fashionmall.brand.dto.PartnerRows$ItemLine">
     SELECT <include refid="itemCols"/>
       FROM order_item i

@@ -81,6 +81,24 @@ class PartnerApiTest {
 	}
 
 	@Test
+	void 대시보드_그래프는_맡은_브랜드의_결제한_날_기준() throws Exception {
+		MockHttpSession s = login("ms_admin");
+		// 비회원 주문을 오늘 결제한 것으로 옮김: 이 입점사 브랜드의 금액·수량만 들어가야 함
+		jdbc.update("UPDATE orders SET paid_at = NOW() WHERE order_no = ?", GUEST_ORDER);
+		var mine = jdbc.queryForMap("SELECT SUM(b.product_amount) amt, (SELECT SUM(i.quantity) FROM order_item i JOIN brand x ON x.brand_id = i.brand_id"
+				+ " JOIN brand_user u ON u.seller_id = x.seller_id AND u.brand_user_id = 'ms_admin' WHERE i.order_no = ?) qty"
+				+ " FROM order_brand b JOIN brand x ON x.brand_id = b.brand_id JOIN brand_user u ON u.seller_id = x.seller_id AND u.brand_user_id = 'ms_admin'"
+				+ " WHERE b.order_no = ?", GUEST_ORDER, GUEST_ORDER);
+		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.stats.days.length()").value(30))
+				.andExpect(jsonPath("$.stats.days[29].paidOrders").value(1))
+				.andExpect(jsonPath("$.stats.days[29].salesAmount").value(((Number) mine.get("amt")).intValue()))
+				.andExpect(jsonPath("$.stats.days[29].quantity").value(((Number) mine.get("qty")).intValue()));
+		// 다른 입점사에는 보이지 않음
+		mvc.perform(get("/api/partner/dashboard").session(login("hb_admin"))).andExpect(jsonPath("$.stats.days[29].paidOrders").value(0));
+	}
+
+	@Test
 	void 주문_목록과_송장_입력() throws Exception {
 		MockHttpSession s = login("ms_admin");
 		mvc.perform(get("/api/partner/me").session(s)).andExpect(jsonPath("$.user.brands.length()").value(2));

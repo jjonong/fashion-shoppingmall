@@ -8,6 +8,10 @@ public final class PartnerRows {
 	private PartnerRows() {
 	}
 
+	/** 대시보드 그래프의 하루: 결제 완료 주문 수·판매 금액(할인 전 상품 금액)·판매 수량·찜 */
+	public record DayStat(java.time.LocalDate date, long paidOrders, long salesAmount, long quantity, long likes) {
+	}
+
 	/** 대시보드 숫자 */
 	public record Counts(int newOrders, int ready, int invoiced, int shipping, int delivered, int cancelRequests, int claimRequests,
 			int unansweredReviews) {

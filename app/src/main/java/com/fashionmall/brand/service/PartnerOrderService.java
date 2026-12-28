@@ -79,6 +79,9 @@ public class PartnerOrderService {
 
 	// ---------------------------------------------------------------- 대시보드
 
+	/** 그래프로 보여 주는 날 수 (오늘 포함) */
+	private static final int STAT_DAYS = 30;
+
 	public PartnerView.Dashboard dashboard(PartnerUser user, String brandId) {
 		Set<String> scope = user.scope(brandId);
 		PartnerRows.Settle s = user.master() ? mapper.findOpenSettle(user.sellerId()) : null;
@@ -87,7 +90,9 @@ public class PartnerOrderService {
 						i.quantity(), ITEM_STATUS.getOrDefault(i.status(), i.status()), (i.salePrice() + i.extraPrice()) * i.quantity(),
 						i.orderedAt()))
 				.toList();
+		java.time.LocalDate today = java.time.LocalDate.now(clock);
 		return new PartnerView.Dashboard(mapper.counts(scope),
+				new PartnerView.Stats(mapper.findDayStats(scope, today.minusDays(STAT_DAYS - 1), today), mapper.countLikes(scope)),
 				s == null ? null : new PartnerView.Settle(s.settleYm(), SETTLE_STATUS.getOrDefault(s.status(), s.status()), s.settleAmount(),
 						s.payDueDate()),
 				recent);
