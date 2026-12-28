@@ -12,6 +12,8 @@
 }
 .cursor-dot.show{opacity:1}
 .cursor-dot.show.big{background:var(--point);opacity:.4;-webkit-backdrop-filter:none;backdrop-filter:none}
+/* 금색으로 채워지는 버튼(취향 추천) 위: 금색 점이 글자를 흐리게 덮지 않게 옅은 검정으로 */
+html:has(.hd-taste:hover) .cursor-dot.show.big{background:var(--ink);opacity:.14}
 .cursor-dot.show.no{opacity:.3}
 /* 글자가 든 커서 (메인 카테고리 사진 위) */
 .cursor-tag{position:fixed;left:-36px;top:-36px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:9999;pointer-events:none;transform:scale(0);

@@ -80,11 +80,11 @@
 .hd-me-menu a,.hd-me-menu .lnk-btn{padding:5px 0;text-align:left;font-size:var(--fs-14);color:var(--ink)}
 .hd-me-menu a:hover,.hd-me-menu .lnk-btn:hover{text-decoration:underline}
 
-/* 취향 추천 버튼: 얇은 라인만 (사진 위 어두운 헤더는 흰 라인, 흰 헤더는 검정 라인), 올리면 라인·글자가 금색 (사용자 요청 2026-12-28) */
-.hd-taste{flex:none;display:flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--ink);font-size:var(--fs-14);font-weight:var(--fw-m);line-height:1;letter-spacing:-.02em;white-space:nowrap;color:var(--ink);transition:border-color .2s,color .2s}
+/* 취향 추천 버튼: 얇은 라인만 (사진 위 어두운 헤더는 흰 라인, 흰 헤더는 검정 라인), 올리면 금색으로 채우고 글자는 검정 (사용자 요청 2026-12-28) */
+.hd-taste{flex:none;display:flex;align-items:center;height:34px;padding:0 14px;border:1px solid var(--ink);font-size:var(--fs-14);font-weight:var(--fw-m);line-height:1;letter-spacing:-.02em;white-space:nowrap;color:var(--ink);transition:background-color .2s,border-color .2s,color .2s}
 .hd-light .hd-taste{border-color:var(--white);color:var(--white)}
 .hd-r a.hd-taste:hover{text-decoration:none}
-@media (hover:hover){.hd .hd-taste:hover{border-color:var(--point);color:var(--point)}}
+@media (hover:hover){.hd .hd-taste:hover{border-color:var(--point);background:var(--point);color:var(--ink)}}
 
 /* 서브메뉴 (1025 이상, 마우스를 올리면): 왼쪽 1단 · 오른쪽 2단 + 최하단. */
 /* 헤더 밑에서 미끄러져 내려오고, 닫으면 다시 올라감. 바깥(.mega)은 자리와 자르기(헤더 위로는 안 보이고 아래 그림자는 보이게), 안쪽(.mega-bg)이 움직임 */
