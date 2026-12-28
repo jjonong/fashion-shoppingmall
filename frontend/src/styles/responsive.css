@@ -149,7 +149,10 @@ img{max-width:100%}
 
   .coming,.home{padding:72px 0}
   .home h1{font-size:var(--fs-28)}
-  .ft{margin-top:64px;padding:24px 0 32px}
+  .ft{margin-top:64px;padding:40px 0 32px}
+  .ft-in{flex-direction:column}
+  .ft-co dl{flex-direction:column}
+  .ft-cs{text-align:left}
 }
 
 /* 장바구니: 태블릿부터 합계 상자를 아래로, 모바일은 한 줄을 두 줄로(사진·이름 / 수량·금액) */

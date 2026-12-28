@@ -20,4 +20,3 @@ export function menuPhoto(menu, key) {
 }
 
 /** 펼침 메뉴 사진 작가 (메뉴는 모든 화면에 있어 꼬리말에 늘 표기) */
-export const MENU_CREDITS = [...new Set(Object.values(MENU_PHOTOS).flatMap((m) => Object.values(m).map((p) => p[1])))]

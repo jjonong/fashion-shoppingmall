@@ -8,7 +8,18 @@ button.btn{cursor:pointer;font-family:inherit}
 /* 로고 (image/logo의 SVG: 헤더 = 가로형 logo02, 꼬리말 = 가로형을 회색(#ccc)으로 logo-footer, 파비콘 = favicon) */
 .logo{display:flex;align-items:center;flex:none}
 .logo img{display:block;height:34px;width:auto}
-.ft-logo{display:block;height:30px;width:auto;margin-bottom:16px}
+.ft-logo{display:block;height:30px;width:auto;margin-bottom:24px}
+/* 꼬리말: 왼쪽 로고·회사 정보, 오른쪽 고객센터 */
+.ft{padding:56px 0 48px}
+.ft-in{display:flex;justify-content:space-between;align-items:flex-start;gap:40px 80px;font-size:var(--fs-14);line-height:1.6;color:var(--body)}
+.ft-in b{display:block;font-weight:var(--fw-sb);color:var(--ink)}
+.ft-co dl{display:flex;flex-wrap:wrap;gap:4px 24px;max-width:640px;margin:10px 0 0}
+.ft-co dl div{display:flex;gap:8px}
+.ft-co dt{flex:none;color:var(--mute)}
+.ft-co dd{margin:0}
+.ft-cs{flex:none;text-align:right}
+.ft-cs strong{display:block;margin:4px 0 2px;font-size:var(--fs-24);font-weight:var(--fw-sb);line-height:1.4;color:var(--ink)}
+.ft-end{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);word-break:keep-all}
 
 /* 안내·오류 문장 */
 .msg{border:1px solid var(--ink);padding:12px 14px;font-size:var(--fs-14);margin-bottom:16px}
@@ -89,7 +100,6 @@ button.btn{cursor:pointer;font-family:inherit}
 .sim-tag{border:1px solid var(--ink);padding:0 6px;font-size:var(--fs-12)}
 .soldout{margin-top:24px;padding:20px;background:var(--surface);text-align:center;font-weight:var(--fw-sb)}
 span.like{cursor:default}
-.ft .credit{color:var(--mute);font-size:var(--fs-12);margin-bottom:6px}
 .home-msg{margin-top:32px}
 
 /* 선택 상태는 클래스(on)로 표시 */

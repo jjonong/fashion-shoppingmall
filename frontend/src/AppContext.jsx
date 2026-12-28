@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { api } from './api.js'
 import { GUEST_CART_EVENT, guestLines, removeGuestLines } from './guestCart.js'
 
-// 화면 전체가 같이 쓰는 값: 로그인한 회원(세션), 장바구니 줄 수(머리말), 꼬리말에 쓸 사진 작가 목록
+// 화면 전체가 같이 쓰는 값: 로그인한 회원(세션), 장바구니 줄 수(머리말), 사진 작가 목록(지금은 화면에 적지 않음)
 const AppContext = createContext(null)
 
 export function AppProvider({ children }) {
@@ -12,7 +12,6 @@ export function AppProvider({ children }) {
   const [mergeFailed, setMergeFailed] = useState(false)
   const merging = useRef(false)
   const [credits, setCredits] = useState([])
-  const [sideCredits, setSideCredits] = useState([]) // 오른쪽 리모컨 사진의 작가
   const [visual, setVisual] = useState(null) // 서브비주얼 위 글자 { title, crumbs: [[이름, 주소], ...] } (상품 목록이 채움)
 
   useEffect(() => {
@@ -42,7 +41,7 @@ export function AppProvider({ children }) {
   }, [cartMerging])
 
   return (
-    <AppContext.Provider value={{ member, setMember, cartCount: member ? cartCount : guestCount, setCartCount, cartMerging, credits: [...credits, ...sideCredits], setCredits, setSideCredits, visual, setVisual }}>
+    <AppContext.Provider value={{ member, setMember, cartCount: member ? cartCount : guestCount, setCartCount, cartMerging, credits, setCredits, visual, setVisual }}>
       {children}
     </AppContext.Provider>
   )
