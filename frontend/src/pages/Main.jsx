@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { preload } from 'react-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { api, won } from '../api.js'
@@ -219,15 +220,22 @@ function Exclusive() {
 /** 브랜드: 왼쪽 사진은 오른쪽에서 가리킨 브랜드의 상품 사진 */
 function BrandList({ rows }) {
   const [at, setAt] = useState(0)
+  // 처음 가리킬 때도 로고가 바로 뜨도록 마우스 환경에서만 미리 받는다.
+  useEffect(() => {
+    if (!window.matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches) return
+    for (const { logo } of rows) {
+      if (logo) preload(logo, { as: 'image' })
+    }
+  }, [rows])
   return (
     <Reveal className="wrap mn-brands" label="BRAND">
       <div className="mn-br-l">
         <h2 className="mn-h">BRAND</h2>
-        <Link className="mn-br-pic" to={`/brands/${rows[at].id}`} data-cursor="VIEW" aria-hidden="true" tabIndex={-1}>{rows.map((r, i) => <img key={r.id} className={i === at ? 'on' : undefined} src={r.img} alt="" loading="lazy" />)}</Link>
+        <Link className="mn-br-pic" to={`/brands/${rows[at].id}`} data-cursor={rows[at].initials} data-cursor-logo={rows[at].logo} aria-hidden="true" tabIndex={-1}>{rows.map((r, i) => <img key={r.id} className={i === at ? 'on' : undefined} src={r.img} alt="" loading="lazy" />)}</Link>
       </div>
       <div className="mn-br-r">
         <ul>{rows.map((r, i) => (
-          <li key={r.id}><Link to={`/brands/${r.id}`} data-cursor="VIEW" data-cursor-tone="dark" className={i === at ? 'on' : undefined} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)}>
+          <li key={r.id}><Link to={`/brands/${r.id}`} data-cursor={r.initials} data-cursor-logo={r.logo} className={i === at ? 'on' : undefined} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)}>
             <img src={r.img} alt="" loading="lazy" />
             <span className="mn-br-t"><b>{r.name}</b><span>{r.text}</span></span>
             <small>{r.type}</small><Arrow />
@@ -241,7 +249,7 @@ function BrandList({ rows }) {
 
 // 가방 브랜드는 가방 사진이 먼저 보이게
 const brandRow = ({ brand: b, preview }) => ({
-  id: b.brandId, name: b.brandNameEn, text: b.description, type: b.typeName,
+  id: b.brandId, logo: b.logoUrl, initials: b.initials || b.brandNameEn.slice(0, 2), name: b.brandNameEn, text: b.description, type: b.typeName,
   img: (preview.find((p) => p.rootCategory === 'BAG') ?? preview[0])?.imageUrl,
 })
 
