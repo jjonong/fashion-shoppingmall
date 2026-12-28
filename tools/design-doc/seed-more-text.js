@@ -93,4 +93,32 @@ const REVIEW = {
   replySoso: ['솔직한 후기 감사합니다. 말씀해 주신 점은 다음 생산 때 꼭 살펴보겠습니다.', '아쉬운 점을 알려 주셔서 감사합니다. 더 좋은 상품으로 보답하겠습니다.'],
 };
 
-module.exports = { SELLERS, BRANDS, MEMBERS, REVIEW };
+// 반품·교환 예시: [브랜드, R 반품/E 교환, 사유 유형, 고객이 쓴 사유, 상태, 주문일(12월), 같은 브랜드 상품을 하나 더 샀는지, 거부 사유]
+// 사유가 고르게 섞이고 TREAD LAB(사이즈)·ATELIER NOON이 많은 편
+const CLAIMS = [
+  ['tread-lab', 'R', 'SIZE', '평소 신는 사이즈인데 발볼이 많이 좁아요', 'COMPLETED', 2, 0],
+  ['atelier-noon', 'R', 'CHANGE_MIND', '집에 있는 것과 비슷해서 반품할게요', 'COMPLETED', 3, 1],
+  ['low-tide', 'R', 'COLOR', '화면에서 본 것보다 색이 어두워요', 'COMPLETED', 4, 0],
+  ['tread-lab', 'R', 'SIZE', '한 치수 크게 나온 것 같아요. 걸을 때 벗겨져요', 'COMPLETED', 6, 0],
+  ['sora-studio', 'R', 'DEFECT', '안쪽 바느질이 풀려 있어요', 'COMPLETED', 7, 0],
+  ['haru-bag', 'R', 'DAMAGED', '상자가 눌려서 왔고 모서리에 긁힌 자국이 있어요', 'COMPLETED', 8, 0],
+  ['tread-lab', 'R', 'CHANGE_MIND', '생각한 디자인과 달라요', 'COMPLETED', 10, 0],
+  ['pale-step', 'R', 'SIZE', '발등이 눌려서 오래 못 신겠어요', 'COMPLETED', 11, 0],
+  ['atelier-noon', 'R', 'SIZE', '어깨가 커서 제 체형에는 안 맞아요', 'COMPLETED', 13, 0],
+  ['second-morning', 'R', 'WRONG_ITEM', '주문한 색이 아닌 다른 색이 왔어요', 'COMPLETED', 14, 0],
+  ['atelier-noon', 'E', 'SIZE', '몸에 붙어서 한 사이즈 큰 걸로 바꾸고 싶어요', 'COMPLETED', 13, 0],
+  ['low-tide', 'E', 'DEFECT', '지퍼가 끝까지 올라가지 않아요. 새 상품으로 바꿔 주세요', 'COMPLETED', 14, 0],
+  ['tread-lab', 'E', 'SIZE', '발이 꽉 끼어서 더 큰 사이즈로 교환 부탁드려요', 'RESHIPPING', 16, 0],
+  ['sora-studio', 'E', 'SIZE', '품이 끼어서 큰 사이즈로 바꿀게요', 'RESHIPPING', 17, 0],
+  ['grain-works', 'R', 'CHANGE_MIND', '선물용이었는데 필요 없어졌어요', 'REJECTED', 17, 0, '카드를 넣었던 자국과 사용 흔적이 있어 다시 판매할 수 없는 상태입니다. 상품을 다시 보내 드립니다.'],
+  ['north-dock', 'R', 'SIZE', '품이 커서 어깨선이 많이 내려와요', 'COLLECTED', 18, 0],
+  ['atelier-noon', 'R', 'COLOR', '화면에서 본 색과 느낌이 많이 달라요', 'COLLECTED', 19, 1],
+  ['tread-lab', 'R', 'DEFECT', '밑창 접착이 벌어져 있어요', 'COLLECTING', 21, 0],
+  ['haneul-atelier', 'E', 'SIZE', '품이 커서 작은 사이즈로 바꿀게요', 'COLLECTING', 21, 0],
+  ['verso-line', 'R', 'CHANGE_MIND', '다른 상품으로 다시 살게요', 'WITHDRAWN', 21, 0],
+  ['sora-studio', 'R', 'SIZE', '기장이 짧게 느껴져요', 'REQUESTED', 23, 0],
+  ['atelier-noon', 'E', 'SIZE', '한 사이즈 큰 걸로 교환할게요', 'REQUESTED', 23, 0],
+];
+
+module.exports = {
+  CLAIMS, SELLERS, BRANDS, MEMBERS, REVIEW };

@@ -12,7 +12,7 @@ const { loadSeed, check, insertOrder } = require('./seed');
 const ctx = load(path.join(ROOT, 'docs', 'erd.dbml'));
 const { seed: base } = loadSeed(ctx);
 const products = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'seed-more', 'products.json'), 'utf8'));
-const { BRANDS, SELLERS, MEMBERS, REVIEW } = require('./seed-more-text');
+const { BRANDS, SELLERS, MEMBERS, REVIEW, CLAIMS } = require('./seed-more-text');
 
 // ---------- 도구 ----------
 let seedNo = 20261228;
@@ -354,6 +354,119 @@ for (const m of members) {
   }
 }
 
+// ---------- 반품 · 교환 (사용자 요청 2026-12-28) ----------
+// 리뷰·적립까지 끝난 위의 주문은 그대로 두고 반품·교환용 주문을 새로 만듦. 이미 데이터를 넣은 DB에는 이 구간만 담은 docs/sql/changes/2026-12-28_claims.sql
+// 금액 규칙은 서버의 ReturnRefundService·PartnerClaimService와 같게. 쿠폰·포인트를 쓰지 않은 카드·간편결제 주문만
+const before = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.length]));
+const beforeStatements = statements.length;
+const claimDays = {};
+seedNo = 20261230;
+{
+  const left = {}; // 같은 옵션을 여러 번 골라도 재고가 모자라지 않게
+  const stockOf = (c, o) => (left[`${c.code}/${o.no}`] ??= c.base ? (restocked.has(`${c.code}/${o.no}`) ? 6 : 0) : o.row.stock_qty);
+  const free = (c) => c.options.filter((o) => stockOf(c, o) >= 3);
+  const usedProduct = new Set();
+  CLAIMS.forEach(([b, kind, reasonType, text, goal, dayNum, extra, rejectText], i) => {
+    const ex = kind === 'E', seller = ['DEFECT', 'DAMAGED', 'WRONG_ITEM', 'DELAY'].includes(reasonType), actor = actorOf[b], p = policyOf[b];
+    if (!actor.startsWith('B:')) throw new Error('브랜드 관리자가 없는 브랜드: ' + b);
+    const t = T(`2026-12-${p2(dayNum)} 00:00:00`) + int(9 * 60, 22 * 60) * MIN;
+    const fits = (c) => c.brand === b && c.start < t && !usedProduct.has(c.code) && free(c).length >= (ex ? 2 : 1) && (reasonType !== 'SIZE' || c.options.some((o) => o.size !== 'FREE'));
+    // 교환은 같은 컬러의 다른 사이즈로 (불량이면 같은 옵션으로)
+    const pairs = (c) => free(c).flatMap((o) => (ex && !seller ? free(c).filter((x) => x !== o && x.color === o.color) : [o]).map((x) => [o, x]));
+    const main = pick(catalog.filter((c) => fits(c) && pairs(c).length));
+    if (!main) throw new Error('반품 예시에 쓸 상품이 없음: ' + b);
+    usedProduct.add(main.code);
+    const [opt, swap] = pick(pairs(main));
+    const lines = [{ c: main, o: opt }];
+    if (extra) {
+      const c = pick(catalog.filter((x) => x.brand === b && x.start < t && x.gender === main.gender && !usedProduct.has(x.code) && free(x).length));
+      if (c) { usedProduct.add(c.code); lines.push({ c, o: pick(free(c)) }); }
+    }
+    const m = pick(members.filter((x) => wants(x, main) && x.joined < t));
+    const who = m.id, day = fmt(t).slice(0, 10), paidAt = t + 40000, a = m.address;
+    const no = `${day.replace(/-/g, '')}${String(500 + (claimDays[day] = (claimDays[day] || 0) + 1)).padStart(6, '0')}`;
+    const goods = lines.reduce((s, l) => s + l.c.sale, 0);
+    const ship = p.free_shipping_min_amount != null && goods >= p.free_shipping_min_amount ? 0 : p.base_shipping_fee;
+
+    // 신청 흐름: 신청 → 승인 → 입고 → 검수(반품 환불 / 교환 재배송) → 재배송 완료
+    const prep = at(t + DAY, 9, 10 + i), done = at(t + 2 * DAY, 12 + (i % 5), (i * 13) % 60);
+    const ask = done + int(4, 20) * HOUR, ok = at(ask + DAY, 10, (i * 7) % 60), back = at(ok + 2 * DAY, 11, (i * 11) % 60), check = back + 3 * HOUR;
+    const inv = at(check + DAY, 13, (i * 3) % 60), out2 = at(check + DAY, 17, (i * 5) % 60), done2 = at(check + 2 * DAY, 14, (i * 9) % 60);
+    const steps = { REQUESTED: 1, WITHDRAWN: 1, COLLECTING: 2, COLLECTED: 3, REJECTED: 3, RESHIPPING: 4, COMPLETED: ex ? 5 : 4 }[goal];
+    const closed = goal === 'WITHDRAWN' ? ask + 5 * HOUR : goal === 'REJECTED' ? check : goal === 'COMPLETED' ? (ex ? done2 : check) : 0;
+    const shipped2 = ex && steps >= 4 && (goal === 'COMPLETED' || i % 2 === 1); // 재배송중 두 건은 송장 전 하나, 배송중 하나
+    const lastAt = Math.max(ask, closed, steps >= 2 ? ok : 0, steps >= 3 ? back : 0, steps >= 4 ? check : 0, shipped2 ? out2 : 0);
+    if (lastAt > NOW) throw new Error(`아직 오지 않은 시각: ${b} ${goal} ${fmt(lastAt)}`);
+    const refunded = !ex && goal === 'COMPLETED';
+
+    add('orders', { order_no: no, order_sheet_key: uuid(no), member_id: who, order_type: 'NORMAL', order_channel: m.app, orderer_name: m.name, orderer_phone_enc: `ENC(AES256:${who}-phone)`, orderer_phone_hash: `hmac-phone-${who}`, orderer_email: `${who}@example.com`, product_amount: goods, discount_amount: 0, point_amount: 0, shipping_fee: ship, pay_amount: goods + ship, status: 'PAID', paid_at: fmt(paidAt) }, who, t, who, paidAt);
+    add('order_brand', { order_no: no, brand_id: b, brand_name_en: brandOf[b].brand_name_en, product_amount: goods, shipping_fee: ship, extra_shipping_fee: 0 }, who, t);
+    add('order_delivery', { order_no: no, recipient_name: a.recipient_name, recipient_phone_enc: a.recipient_phone_enc, zipcode: a.zipcode, address1: a.address1, address2: a.address2, delivery_request: a.delivery_request }, who, t);
+    ['ORDER_PURCHASE', 'ORDER_SELLER_PRIVACY'].forEach((x) => add('order_terms_agreement', { order_no: no, terms_type: x, version: 1, ip_address: m.ip }, who, t));
+
+    // 결제 1 = 주문, 2 = 반품 환불 또는 교환 배송비
+    const card = (payNo, when) => { const [co, bin] = pick(CARDS); add('payment_card', { order_no: no, payment_no: payNo, card_company_code: co, card_no_masked: `${bin}**-****-${int(1000, 9999)}`, installment_months: 0, approval_no: String(int(10000000, 99999999)) }, who, when); };
+    const easy = i % 3 === 1 ? pick(['KAKAOPAY', 'NAVERPAY', 'TOSSPAY']) : undefined, way = easy ? 'EASY_PAY' : 'CARD';
+    // 고객 귀책이면 반품 배송비와 깨진 무료 배송의 처음 배송비를 빼고, 판매자 귀책이면 모두 돌려보냈을 때 배송비도 환불
+    const keep = goods - main.sale;
+    const deduct = seller ? 0 : p.return_shipping_fee + (ship === 0 && p.free_shipping_min_amount != null && p.base_shipping_fee > 0 && keep < p.free_shipping_min_amount ? p.base_shipping_fee : 0);
+    const shipBack = seller && keep === 0 ? ship : 0;
+    const refund = main.sale + shipBack - deduct;
+    if (refund <= 0) throw new Error('환불 금액이 0 이하: ' + no);
+    add('payment', { order_no: no, payment_no: 1, tx_type: 'PAY', payment_type: 'ORDER', pay_method: way, easy_pay_provider: easy, pg_provider: 'TOSS', pg_tx_id: `tx${no}${hash(no).slice(0, 6)}`, amount: goods + ship, cancelled_amount: refunded ? refund : 0, status: 'COMPLETED', completed_at: fmt(paidAt) }, who, t, refunded ? actor : who, refunded ? check : paidAt);
+    if (!easy) card(1, t);
+
+    const ship1 = (n, claimNo, from, invAt, outAt, doneAt, list) => {
+      const s = doneAt ? 'DELIVERED' : outAt ? 'SHIPPING' : invAt ? 'INVOICED' : 'READY';
+      add('delivery_shipment', { order_no: no, shipment_no: n, brand_id: b, claim_no: claimNo, status: s, carrier_code: invAt ? 'CJ' : undefined, invoice_no: invAt ? `64${String(1000000000 + i * 7919 + n)}` : undefined, invoiced_at: invAt ? fmt(invAt) : undefined, shipped_at: outAt ? fmt(outAt) : undefined, delivered_at: doneAt ? fmt(doneAt) : undefined }, actor, from, outAt ? 'SYSTEM' : actor, doneAt || outAt || invAt || from);
+      [[outAt, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다'], [doneAt, 'DELIVERED', '도착지 집배점', '배송 완료']].filter((e) => e[0]).forEach((e, k) => add('delivery_tracking', { order_no: no, shipment_no: n, tracking_no: k + 1, event_type: e[1], event_location: e[2], event_message: e[3], event_at: fmt(e[0]) }, 'SYSTEM', e[0]));
+      list.forEach((itemNo) => add('delivery_shipment_item', { order_no: no, item_no: itemNo, shipment_no: n, brand_id: b, quantity: 1 }, actor, from));
+    };
+    ship1(1, undefined, prep, at(prep, 13, i), at(prep, 17, i), done, lines.map((_, k) => k + 1));
+    lines.forEach((l, k) => {
+      const back1 = refunded && k === 0;
+      add('order_item', { order_no: no, item_no: k + 1, brand_id: b, product_code: l.c.code, option_no: l.o.no, product_name: l.c.name, brand_color_name: l.o.color, size_label: l.o.size, list_price: l.c.list, sale_price: l.c.sale, extra_price: 0, quantity: 1, discount_amount: 0, point_amount: 0, earn_point: back1 ? 0 : Math.floor(l.c.sale * 0.005), commission_rate: rateOf(b, day), status: back1 ? 'RETURNED' : 'DELIVERED' }, who, t, back1 ? actor : 'SYSTEM', back1 ? check : done);
+      let prev;
+      [[paidAt, 'ORDERED', 'CUSTOMER', who], [prep, 'PREPARING', 'BRAND', actor], [at(prep, 17, i), 'SHIPPING', 'SYSTEM', 'SYSTEM'], [done, 'DELIVERED', 'SYSTEM', 'SYSTEM'], [back1 ? check : 0, 'RETURNED', 'BRAND', actor, '반품 검수 완료']].filter((e) => e[0]).forEach((e, n) => { add('order_item_history', { order_no: no, item_no: k + 1, history_no: n + 1, prev_status: prev, status: e[1], actor_type: e[2], reason: e[4] }, e[3], e[0]); prev = e[1]; });
+      left[`${l.c.code}/${l.o.no}`]--;
+      moveStock(l.c.code, l.o.no, 'ORDER', -1, 'CUSTOMER', who, t, no, k + 1);
+    });
+
+    // 신청
+    const fee = seller ? 0 : ex ? p.exchange_shipping_fee : p.return_shipping_fee, name = ex ? '교환' : '반품';
+    add('delivery_claim', { order_no: no, claim_no: 1, brand_id: b, claim_type: ex ? 'EXCHANGE' : 'RETURN', claim_reason_type: reasonType, claim_reason: text, fault_type: seller ? 'SELLER' : 'CUSTOMER', claim_shipping_fee: fee, fee_pay_method: fee === 0 ? 'NONE' : ex ? 'PAYMENT' : 'REFUND_DEDUCT', status: goal, reject_reason: rejectText, approved_at: steps >= 2 ? fmt(ok) : undefined, collected_at: steps >= 3 ? fmt(back) : undefined, closed_at: closed ? fmt(closed) : undefined }, who, ask, goal === 'REQUESTED' || goal === 'WITHDRAWN' ? who : ex && goal === 'COMPLETED' ? 'SYSTEM' : actor, closed || (steps >= 4 ? check : steps >= 3 ? back : steps >= 2 ? ok : ask));
+    add('delivery_claim_pickup', { order_no: no, claim_no: 1, pickup_method: 'PICKUP', pickup_name: a.recipient_name, pickup_phone_enc: a.recipient_phone_enc, pickup_zipcode: a.zipcode, pickup_address1: a.address1, pickup_address2: a.address2, carrier_code: steps >= 3 ? 'CJ' : undefined, invoice_no: steps >= 3 ? `65${String(1000000000 + i * 6271)}` : undefined }, who, ask, steps >= 3 ? actor : who, steps >= 3 ? ok + 4 * HOUR : ask);
+    const inspected = steps >= 4, restock = seller && reasonType !== 'WRONG_ITEM' ? 0 : 1;
+    add('delivery_claim_item', { order_no: no, claim_no: 1, item_no: 1, brand_id: b, product_code: ex ? main.code : undefined, exchange_option_no: ex ? swap.no : undefined, quantity: 1, accepted_quantity: inspected ? 1 : undefined, restock_qty: inspected ? restock : undefined }, who, ask, inspected ? actor : who, inspected ? check : ask);
+    let was;
+    const step = (when, status, type, reason, id) => { add('delivery_claim_history', { order_no: no, claim_no: 1, history_no: (step.n = (step.n || 0) + 1), prev_status: was, status, actor_type: type, reason }, id, when); was = status; };
+    step(ask, 'REQUESTED', 'CUSTOMER', undefined, who);
+    if (goal === 'WITHDRAWN') step(closed, 'WITHDRAWN', 'CUSTOMER', '고객 철회', who);
+    if (steps >= 2) step(ok, 'COLLECTING', 'BRAND', `${name} 승인, 회수 요청`, actor);
+    if (steps >= 3) step(back, 'COLLECTED', 'BRAND', '브랜드 입고 확인', actor);
+    if (goal === 'REJECTED') step(closed, 'REJECTED', 'BRAND', rejectText, actor);
+
+    // 재고 이력은 어느 신청 때문인지 함께 남김
+    const claimStock = (optNo, type, qty, reason, when) => { moveStock(main.code, optNo, type, qty, 'BRAND', actor, when, no, 1); const k = statements.length - 2; statements[k] = statements[k].replace('item_no, actor_type,', 'item_no, claim_no, actor_type, reason,').replace(`, 1, 'BRAND',`, `, 1, 1, 'BRAND', ${q(reason)},`); };
+    if (ex && fee > 0) {
+      add('payment', { order_no: no, payment_no: 2, tx_type: 'PAY', payment_type: 'CLAIM_FEE', claim_no: 1, pay_method: 'CARD', pg_provider: 'TOSS', pg_tx_id: `tx${no}f${hash(no + 'fee').slice(0, 6)}`, amount: fee, cancelled_amount: 0, status: 'COMPLETED', completed_at: fmt(ask + MIN) }, who, ask, who, ask + MIN);
+      card(2, ask);
+    }
+    if (ex && steps >= 2) { left[`${main.code}/${swap.no}`]--; claimStock(swap.no, 'EXCHANGE', -1, '교환 승인 재고 확보', ok); }
+    if (inspected && restock) claimStock(opt.no, 'CLAIM_RESTOCK', 1, `${name} 검수 후 재입고`, check);
+    if (refunded) {
+      add('payment', { order_no: no, payment_no: 2, tx_type: 'CANCEL', payment_type: 'ORDER', orig_payment_no: 1, claim_no: 1, pay_method: way, easy_pay_provider: easy, pg_provider: 'TOSS', pg_tx_id: `tcan${no}${hash(no + 'cancel').slice(0, 6)}`, amount: -refund, cancelled_amount: 0, status: 'COMPLETED', cancel_reason_type: 'RETURN', cancel_reason: text, refund_method: 'PG_CANCEL', completed_at: fmt(check) }, actor, check);
+      add('payment_cancel_item', { order_no: no, payment_no: 2, item_no: 1, quantity: 1, cancel_amount: refund, point_refund_amount: 0, shipping_refund_amount: shipBack, shipping_deduct_amount: deduct, coupon_deduct_amount: 0 }, actor, check);
+      step(check, 'COMPLETED', 'BRAND', `검수 완료, ${refund.toLocaleString('ko-KR')}원 환불`, actor);
+    }
+    if (ex && inspected) {
+      step(check, 'RESHIPPING', 'BRAND', '검수 완료, 재배송 준비', actor);
+      ship1(2, 1, check, shipped2 ? inv : 0, shipped2 ? out2 : 0, goal === 'COMPLETED' ? done2 : 0, [1]);
+      if (goal === 'COMPLETED') step(done2, 'COMPLETED', 'SYSTEM', '재배송 배송 완료', 'SYSTEM');
+    }
+  });
+}
+
 // ---------- 검사 (기초 데이터와 합쳐 PK·FK·필수·코드 값) ----------
 const merged = {};
 for (const t of new Set([...Object.keys(base), ...Object.keys(out)])) merged[t] = [...(base[t] || []), ...(out[t] || [])];
@@ -365,12 +478,16 @@ if (noPhoto.length) { console.error('사진 표에 없는 상품: ' + noPhoto.ma
 
 // ---------- SQL ----------
 let rows = 0;
-const inserts = insertOrder(ctx, Object.keys(out)).map((tn) => {
-  const list = out[tn], t = ctx.tableMap[tn];
-  rows += list.length;
+const insertSql = (from) => insertOrder(ctx, Object.keys(from).filter((k) => from[k].length)).map((tn) => {
+  const list = from[tn], t = ctx.tableMap[tn];
   const cols = t.fields.map((f) => f.name).filter((c) => list.some((r) => r[c] !== undefined));
   return `-- ${logicalOf(t.note) || tn} (${list.length}행)\nINSERT INTO ${tn} (${cols.join(', ')}) VALUES\n${list.map((r) => `  (${cols.map((c) => (r[c] === undefined ? 'DEFAULT' : q(r[c]))).join(', ')})`).join(',\n')};\n`;
 }).join('\n');
+const inserts = insertSql(out);
+for (const list of Object.values(out)) rows += list.length;
+const counterSql = (rowsOf) => `INSERT INTO order_no_counter (counter_date, last_no, created_by, updated_by) VALUES
+${rowsOf.map(([d, n]) => `  (${q(d)}, ${n}, 'SYSTEM', 'SYSTEM')`).join(',\n')}
+AS new ON DUPLICATE KEY UPDATE last_no = GREATEST(order_no_counter.last_no, new.last_no);`;
 const codes = [...new Set([...products.map((p) => p.code), ...touchedBase])];
 const inList = (a) => a.map(q).join(', ');
 const sql = `-- 추가 예시 데이터 (상품 ${products.length}개, 브랜드 ${BRANDS.length}개, 회원 ${members.length}명, 주문 ${out.orders.length}건, 리뷰 ${out.product_review.length}개)
@@ -381,9 +498,7 @@ START TRANSACTION;
 
 ${inserts}
 -- 주문 번호 채번: 이미 있는 날짜는 더 큰 번호로
-INSERT INTO order_no_counter (counter_date, last_no, created_by, updated_by) VALUES
-${Object.entries(dayNo).map(([d, n]) => `  (${q(d)}, ${100 + n}, 'SYSTEM', 'SYSTEM')`).join(',\n')}
-AS new ON DUPLICATE KEY UPDATE last_no = GREATEST(order_no_counter.last_no, new.last_no);
+${counterSql(Object.entries({ ...Object.fromEntries(Object.entries(dayNo).map(([d, n]) => [d, 100 + n])), ...Object.fromEntries(Object.entries(claimDays).map(([d, n]) => [d, 500 + n])) }))}
 
 -- 이미 있던 상품의 재고: 추가 입고 후 주문만큼 차감 (지금 재고에서 더하고 뺌)
 ${statements.join('\n')}
@@ -400,5 +515,19 @@ UPDATE brand b SET b.like_count = (SELECT COUNT(*) FROM brand_like l WHERE l.bra
 COMMIT;
 `;
 fs.writeFileSync(path.join(ROOT, 'docs', 'sql', 'seed-more.sql'), sql);
+// 이미 추가 예시 데이터를 넣은 DB(개발·공개 서버)에 반품·교환만 더할 때
+const added = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.slice(before[k] || 0)]));
+fs.writeFileSync(path.join(ROOT, 'docs', 'sql', 'changes', '2026-12-28_claims.sql'), `-- 반품·교환 예시 ${added.delivery_claim.length}건 (새 주문 ${added.orders.length}건과 함께). seed-more.sql을 먼저 넣은 DB에 한 번만 실행
+-- 자동 생성: tools/design-doc/seed-more.js. 더하기만 하고, 두 번 실행하면 PK 중복으로 모두 되돌려짐. 새로 만드는 DB는 seed-more.sql에 이미 들어 있어 실행하지 않음
+SET NAMES utf8mb4;
+START TRANSACTION;
+
+${insertSql(added)}
+${counterSql(Object.entries(claimDays).map(([d, n]) => [d, 500 + n]))}
+
+${statements.slice(beforeStatements).join('\n')}
+
+COMMIT;
+`);
 const status = by(out.order_item, 'status');
-console.log(`seed-more.sql: 테이블 ${Object.keys(out).length}, ${rows}행 / 상품 ${products.length}, 회원 ${members.length}, 주문 ${out.orders.length}(상세 ${out.order_item.length}: ${Object.entries(status).map(([k, v]) => `${k} ${v.length}`).join(', ')}), 리뷰 ${reviews.length}(상품 ${new Set(out.product_review.map((r) => r.product_code)).size}개), 기존 상품 ${touchedBase.size}개에도 추가`);
+console.log(`seed-more.sql: 테이블 ${Object.keys(out).length}, ${rows}행 / 상품 ${products.length}, 회원 ${members.length}, 주문 ${out.orders.length}(상세 ${out.order_item.length}: ${Object.entries(status).map(([k, v]) => `${k} ${v.length}`).join(', ')}), 반품·교환 ${out.delivery_claim.length}, 리뷰 ${reviews.length}(상품 ${new Set(out.product_review.map((r) => r.product_code)).size}개), 기존 상품 ${touchedBase.size}개에도 추가`);
