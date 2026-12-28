@@ -4,7 +4,6 @@ import { api } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
 import { useHoverMenu } from '../components/CategoryMenu.jsx'
-import TopButton from '../components/TopButton.jsx'
 import PriceFilter, { parsePrice, priceCode } from '../components/PriceFilter.jsx'
 
 /**
@@ -215,7 +214,6 @@ export default function ProductList() {
 
       </div>
 
-      <TopButton />
       <button type="button" className="pl-open" onClick={() => setFilterOpen(true)} aria-haspopup="dialog" aria-expanded={filterOpen}
         aria-label={'필터' + (filterCount > 0 ? ` ${filterCount}개 적용 중` : '')}><FilterIcon /><span>필터</span>{filterCount > 0 && <b>{filterCount}</b>}</button>
     </div>

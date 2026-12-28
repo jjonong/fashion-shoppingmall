@@ -8,7 +8,6 @@ import ProductCard from '../components/ProductCard.jsx'
 import MainHero from '../components/MainHero.jsx'
 import { CATEGORY, EXCLUSIVE, MAIN_CREDITS, photoUrl } from '../components/mainPhotos.js'
 import { pageState, scrollToPage, setWheelPages } from '../smoothScroll.js'
-import TopButton from '../components/TopButton.jsx'
 import { dragRail } from '../dragRail.js'
 
 // 메인 (참고 이미지 docs/ref/main_ref01~04, 사용자 요청 2026-12-23):
@@ -275,7 +274,6 @@ export default function Main() {
     <div className="mn" ref={box}>
       <MainHero />
       <PageNav />
-      <TopButton />
 
       <Reveal className="mn-cate" label="CATEGORY">
         <div className="wrap mn-intro">

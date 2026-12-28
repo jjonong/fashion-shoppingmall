@@ -4,6 +4,7 @@ import Header from './components/Header.jsx'
 import SubVisual, { subVisualOf } from './components/SubVisual.jsx'
 import Footer from './components/Footer.jsx'
 import ChatWidget from './components/ChatWidget.jsx'
+import TopButton from './components/TopButton.jsx'
 import { stopScroll } from './smoothScroll.js'
 import Main from './pages/Main.jsx'
 import ProductList from './pages/ProductList.jsx'
@@ -119,6 +120,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <TopButton />
       <ChatWidget />
     </>
   )

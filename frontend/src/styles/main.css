@@ -175,14 +175,14 @@ main:has(.mn)+.ft{margin-top:200px}
   .mn-br-t span{font-size:var(--fs-14)}
 }
 
-/* 맨 위로 버튼(TopButton, 상품 목록과 같은 모양): 메인에는 필터 버튼이 없어 좁은 화면에서도 맨 아래에 두고 쇼핑 도우미 버튼을 그 위로 */
+/* 맨 위로 버튼(TopButton, 모든 화면 같은 모양): 상품 목록이 아니면 필터 버튼이 없어 좁은 화면에서도 맨 아래에 두고 쇼핑 도우미 버튼을 그 위로 */
 @media (max-width:1199.98px){
-  .mn .pl-top{bottom:32px}
-  body:has(.mn .pl-top) .chat-fab{bottom:104px}
+  body:not(:has(.pl-open)) .pl-top{bottom:32px}
+  body:has(.pl-top):not(:has(.pl-open)) .chat-fab{bottom:104px}
 }
 @media (max-width:768px){
-  .mn .pl-top{right:16px;bottom:20px}
-  body:has(.mn .pl-top) .chat-fab{right:16px;bottom:92px}
+  body:not(:has(.pl-open)) .pl-top{right:16px;bottom:20px}
+  body:has(.pl-top):not(:has(.pl-open)) .chat-fab{right:16px;bottom:92px}
 }
 
 /* 단독 상품 · 좁은 화면 */
