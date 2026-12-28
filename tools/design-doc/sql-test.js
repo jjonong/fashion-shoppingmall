@@ -24,6 +24,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, 'docs', 'sql', f), 'utf8');
 run(['-e', `DROP DATABASE IF EXISTS ${DB}; CREATE DATABASE ${DB} DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;`]);
 run([DB], read('schema.sql'));
 run([DB], read('seed.sql'));
+// 추가 예시 데이터(상품 약 200개)는 개발 DB에만: 테스트는 기초 데이터의 개수·금액에 맞춰져 있음
+if (DB === 'fashion_mall') run([DB], read('seed-more.sql'));
 const count = (sql) => run([DB, '-N', '-e', sql]).trim();
 const t = count(`SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB}'`);
 const ck = count(`SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_schema='${DB}' AND constraint_type='CHECK'`);

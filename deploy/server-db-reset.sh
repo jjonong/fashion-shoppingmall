@@ -14,6 +14,7 @@ systemctl stop hmall || true
 mysql -e "DROP DATABASE IF EXISTS fashion_mall; CREATE DATABASE fashion_mall CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;"
 mysql fashion_mall < "$DIR/schema.sql"
 mysql fashion_mall < "$DIR/seed.sql"
+if [ -f "$DIR/seed-more.sql" ]; then mysql fashion_mall < "$DIR/seed-more.sql"; fi   # 추가 예시 데이터 (상품 약 200개)
 mysql -N -e "SELECT CONCAT('테이블 ', COUNT(*), '개') FROM information_schema.tables WHERE table_schema = 'fashion_mall'"
 
 CHARS='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'

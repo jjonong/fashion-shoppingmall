@@ -1,0 +1,385 @@
+// 추가 예시 데이터: docs/sql/seed-more.sql 생성 (사용자 요청 2026-12-28: 상품 약 200개, 회원·주문·리뷰·브랜드도 함께)
+// - 테스트가 기초 데이터(docs/seed)의 개수·금액에 맞춰져 있어 docs/seed에는 넣지 않고 따로 둔다: 개발 DB와 공개 서버에만 넣고 테스트 DB에는 넣지 않음
+// - INSERT로만 더하므로 이미 있는 데이터(방문자가 가입·주문한 것 포함)는 지우지 않는다. 두 번 넣으면 PK 중복으로 처음부터 되돌려짐
+// - 상품 원본은 docs/seed-more/products.json(사진은 docs/demo-photos.json에도 같은 코드로), 브랜드·회원·주문·리뷰는 여기서 정해진 순서의 난수로 만들어 언제 돌려도 같은 결과
+// 사용: npm run sql:more
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { ROOT, load, logicalOf } = require('./lib');
+const { loadSeed, check, insertOrder } = require('./seed');
+
+const ctx = load(path.join(ROOT, 'docs', 'erd.dbml'));
+const { seed: base } = loadSeed(ctx);
+const products = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'seed-more', 'products.json'), 'utf8'));
+const { BRANDS, SELLERS, MEMBERS, REVIEW } = require('./seed-more-text');
+
+// ---------- 도구 ----------
+let seedNo = 20261228;
+const rnd = () => (seedNo = (seedNo * 48271) % 2147483647) / 2147483647;
+const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const pick = (a) => a[Math.floor(rnd() * a.length)];
+const shuffle = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = int(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const p2 = (n) => String(n).padStart(2, '0');
+const T = (s) => Date.parse(s.replace(' ', 'T') + 'Z');
+const fmt = (t) => new Date(t).toISOString().slice(0, 19).replace('T', ' ');
+const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const at = (t, h, m) => T(fmt(t).slice(0, 10) + ` ${p2(h)}:${p2(m)}:00`); // 그날 h시 m분
+const hash = (s) => crypto.createHash('sha256').update('seed-more:' + s).digest('hex');
+const uuid = (s) => { const h = hash(s); return `${h.slice(0, 8)}-${h.slice(8, 12)}-4${h.slice(13, 16)}-a${h.slice(17, 20)}-${h.slice(20, 32)}`; };
+const NOW = T('2026-12-27 15:00:00'); // 이 시각까지 일어난 일만
+
+const out = {};
+const add = (table, row, by, when, upBy = by, upAt = when) => {
+  (out[table] ??= []).push({ ...row, created_by: by, updated_by: upBy, created_at: fmt(when), updated_at: fmt(upAt) });
+  return row;
+};
+const by = (rows, k) => { const m = {}; for (const r of rows) (m[r[k]] ??= []).push(r); return m; };
+
+// ---------- 입점사 · 브랜드 ----------
+const ADMIN = 'A:admin01';
+const CONTRACT = T('2026-11-10 14:00:00');
+SELLERS.forEach((s, i) => {
+  const t = CONTRACT + i * 5 * HOUR;
+  add('seller', { seller_id: s.id, seller_name: s.name, ceo_name: s.ceo, biz_reg_no: s.biz, mail_order_no: s.mail, tax_type: 'GENERAL', biz_zipcode: s.zip, biz_address1: s.addr, biz_address2: s.addr2, cs_phone: s.phone, cs_email: `help@${s.id}.example.com`, contract_start_date: fmt(t).slice(0, 10), status: 'ACTIVE' }, ADMIN, t);
+  add('seller_status_history', { seller_id: s.id, history_no: 1, status: 'ACTIVE', actor_type: 'ADMIN', reason: '입점 계약 체결' }, ADMIN, t);
+  add('seller_commission', { seller_id: s.id, applied_from: fmt(t).slice(0, 10), commission_rate: s.rate, reason: '입점 계약' }, ADMIN, t);
+  add('seller_settle_account', { seller_id: s.id, bank_code: s.bank, settle_account_no_enc: `ENC(AES256:${s.id}-settle)`, settle_account_holder: s.name, settle_holder_verified_at: fmt(t + DAY) }, ADMIN, t, ADMIN, t + DAY);
+  // 비밀번호는 로그인할 수 없는 가짜 해시: 운영자 페이지에서 초기화하면 쓸 수 있음
+  add('brand_user', { brand_user_id: s.user, seller_id: s.id, password_hash: `$2b$10$${(s.user + 'ExampleHashOnlyForSeed').replace(/_/g, '')}${'0'.repeat(60)}`.slice(0, 60), brand_user_name: s.userName, email: `cs@${s.id}.example`, brand_user_phone_enc: `ENC(AES256:${s.user}-phone)`, brand_user_phone_hash: hash(s.user + '-phone'), role_type: 'MASTER', status: 'ACTIVE', password_changed_at: fmt(t + 2 * HOUR) }, ADMIN, t + 2 * HOUR);
+  add('brand_user_login', { brand_user_id: s.user, last_login_at: '2026-12-26 09:20:00', login_fail_count: 0 }, ADMIN, t + 2 * HOUR, 'SYSTEM', T('2026-12-26 09:20:00'));
+});
+const sellerOf = Object.fromEntries(SELLERS.map((s) => [s.id, s]));
+BRANDS.forEach((b, i) => {
+  const s = sellerOf[b.seller];
+  const t = CONTRACT + DAY + i * 3 * HOUR;
+  add('brand', { brand_id: b.id, seller_id: b.seller, brand_name_ko: b.ko, brand_name_en: b.en, brand_type: b.type || 'DESIGNER', logo_url: `/brand/${b.id}.svg`, description: b.desc, as_manager_name: `${b.ko} 고객센터`, as_phone: s.phone, quality_warranty: '소비자분쟁해결기준(공정거래위원회 고시)에 따름', status: 'ACTIVE', like_count: 0 }, ADMIN, t);
+  add('brand_status_history', { brand_id: b.id, history_no: 1, status: 'ACTIVE', actor_type: 'ADMIN', reason: '브랜드 입점' }, ADMIN, t);
+  add('brand_shipping_policy', { brand_id: b.id, base_shipping_fee: b.ship[0], free_shipping_min_amount: b.ship[1], jeju_extra_fee: 3000, remote_extra_fee: 5000, return_shipping_fee: 3000, exchange_shipping_fee: 6000, return_zipcode: s.zip, return_address1: s.addr, return_address2: `${b.ko} 물류` }, `B:${s.user}`, t + HOUR);
+});
+const brandOf = Object.fromEntries([...base.brand, ...out.brand].map((b) => [b.brand_id, b]));
+const policyOf = Object.fromEntries([...base.brand_shipping_policy, ...out.brand_shipping_policy].map((b) => [b.brand_id, b]));
+const actorOf = Object.fromEntries([...base.product.map((p) => [p.brand_id, p.created_by]), ...BRANDS.map((b) => [b.id, `B:${sellerOf[b.seller].user}`])]);
+const rateOf = (brandId, day) => +[...base.seller_commission, ...out.seller_commission].filter((c) => c.seller_id === brandOf[brandId].seller_id && c.applied_from <= day).sort((a, b) => (a.applied_from < b.applied_from ? 1 : -1))[0].commission_rate;
+
+// ---------- 상품 ----------
+const materialName = Object.fromEntries(base.product_std_material.map((m) => [m.material_code, m.material_name]));
+const careName = Object.fromEntries(base.product_std_care.map((m) => [m.care_code, [m.care_group_type, m.care_name]]));
+const PART = { OUTER: '겉감', LINING: '안감', FILLING: '충전재', UPPER: '겉감', SOLE: '밑창' };
+const itemType = Object.fromEntries(base.product_category.map((c) => [c.category_code, c]));
+const topOf = (code) => { let c = itemType[code]; while (c.parent_code) c = itemType[c.parent_code]; return c.category_code; };
+const tpl = {}; // 카테고리마다 기초 데이터의 첫 상품을 본으로
+for (const p of base.product) tpl[p.category_code] ??= p.product_code;
+const T1 = (t) => by(base[t], 'product_code');
+const B = { size: T1('product_size'), measure: T1('product_size_measure'), material: T1('product_material'), care: T1('product_care'), notice: T1('product_notice') };
+const KNITS = ['KNIT', 'CARDIGAN'];
+function careFor(cat, code, tplCare) {
+  if (!tplCare.length) return [];
+  const outer = ['COAT', 'TRENCH_COAT', 'JACKET'].includes(cat);
+  if (code === 'COW_LEATHER') return ['WASH_NO', 'BLEACH_NO', 'TUMBLE_DRY_NO', 'IRON_NO', 'DRYCLEAN_NO'];
+  if (outer || (['WOOL', 'CASHMERE'].includes(code) && !KNITS.includes(cat))) return ['WASH_NO', 'BLEACH_NO', 'TUMBLE_DRY_NO', 'IRON_LOW', 'DRYCLEAN_P'];
+  if (KNITS.includes(cat) || code === 'SILK') return ['WASH_HAND_AMBIENT', 'BLEACH_NO', 'TUMBLE_DRY_NO', 'FLAT_DRY_SHADE', 'IRON_LOW'];
+  if (cat === 'JUMPER') return ['WASH_NO', 'BLEACH_NO', 'TUMBLE_DRY_NO', 'IRON_NO', 'DRYCLEAN_P_MILD'];
+  if (code === 'NYLON') return ['WASH_30_MILD', 'BLEACH_NO', 'TUMBLE_DRY_LOW', 'IRON_NO', 'DRYCLEAN_NO'];
+  if (code === 'POLYESTER') return ['WASH_30_VERY_MILD', 'BLEACH_NO', 'TUMBLE_DRY_NO', 'LINE_DRY_SHADE', 'IRON_LOW'];
+  return ['WASH_30_MILD', 'BLEACH_NO', 'TUMBLE_DRY_NO', 'LINE_DRY_SHADE', 'IRON_MEDIUM'];
+}
+const CATCODE = { COAT: 'OU', TRENCH_COAT: 'OU', JACKET: 'OU', JUMPER: 'OU', PADDING: 'OU', VEST: 'OU' };
+const catalog = []; // 주문에 쓸 상품: { code, brand, name, list, sale, start, options:[{no,color,size,stock}] }
+products.forEach((p, i) => {
+  const top = topOf(p.cat);
+  const who = actorOf[p.brand];
+  const actor = who.startsWith('A:') ? 'ADMIN' : 'BRAND';
+  // 앞쪽은 11월 하순, 뒤쪽은 크리스마스 직전까지: 신상품 순에 여러 품목이 섞이게
+  const start = at(T('2026-11-19 00:00:00') + Math.floor(Math.pow(i / products.length, 1.6) * 36) * DAY, 10, 0) + (i % 6) * 10 * MIN;
+  const reg = at(start - 3 * DAY, 10, 0) + (i % 40) * MIN, ok = at(start - 2 * DAY, 11, 0) + (i % 40) * MIN, stockIn = at(start - DAY, 15, 0) + (i % 40) * MIN;
+  const code = p.code, src = tpl[p.cat];
+  const P = (table, row, t = reg) => add(table, { product_code: code, ...row }, who, t);
+  P('product', { brand_id: p.brand, category_code: p.cat, style_no: `${p.brand.split('-').map((w) => w[0]).join('').toUpperCase()}-26${CATCODE[p.cat] || p.cat.slice(0, 2)}-${code.slice(-3)}`, gender: p.gender, product_name: p.name, list_price: p.list, sale_price: p.sale, is_exclusive: i % 7 === 3 ? 'Y' : 'N', inspect_status: 'APPROVED', inspect_approved_at: fmt(ok), status: 'ACTIVE', sale_started_at: fmt(start) });
+  P('product_detail', { detail_html: `<h3>${p.name}</h3><p>${p.desc}</p>${p.photos.map((_, k) => `<img src="https://cdn.example.com/product/${code}/detail-0${k + 1}.jpg">`).join('')}` });
+  add('product_stat', { product_code: code }, 'SYSTEM', reg);
+  P('product_inspect_history', { history_no: 1, action_type: 'REQUEST', actor_type: 'BRAND' });
+  add('product_inspect_history', { product_code: code, history_no: 2, action_type: 'APPROVE', actor_type: 'ADMIN' }, ADMIN, ok);
+  p.colors.forEach(([name, c], k) => P('product_color', { color_no: k + 1, brand_color_name: name, color_code: c, sort_order: k + 1 }));
+
+  // 사이즈 · 실측: 본 상품의 표를 쓰되 남성은 한 치수 크게
+  let sizes = B.size[src].map((s) => s.size_label);
+  const men = p.gender === 'MEN';
+  if (top === 'SHOES') sizes = men ? ['250', '260', '270', '280'] : p.gender === 'UNISEX' ? ['230', '240', '250', '260', '270'] : ['225', '230', '235', '240', '245', '250'];
+  else if (top === 'CLOTHING') {
+    if (sizes[0] === '25' && p.gender !== 'WOMEN') sizes = ['28', '30', '32', '34'];
+    else if (men) sizes = ['M', 'L', 'XL'];
+    else if (sizes[0] === 'FREE') sizes = ['S', 'M', 'L'];
+    else if (p.gender === 'WOMEN' && sizes[0] === 'M') sizes = ['S', 'M', 'L'];
+  }
+  sizes.forEach((l, k) => P('product_size', { size_no: k + 1, size_label: l, sort_order: k + 1 }));
+  const mm = by(B.measure[src] || [], 'measure_item_code');
+  let heel = p.heel;
+  for (const [item, rows] of Object.entries(mm)) {
+    const first = +rows[0].measure_value, step = rows[1] ? +rows[1].measure_value - first : top === 'CLOTHING' ? 1.5 : 0;
+    const bump = top === 'CLOTHING' ? (men ? first * 0.07 : 0) + ((i * 7 + item.length) % 5 - 2) * 0.5 : top === 'BAG' ? ((i * 5 + item.length) % 7) - 3 : 0;
+    sizes.forEach((_, k) => {
+      let v = Math.max(2, Math.round((first + bump + step * k) * 2) / 2);
+      if (item === 'HEEL_HEIGHT') v = heel ??= first;
+      P('product_size_measure', { size_no: k + 1, measure_item_code: item, measure_value: v });
+    });
+  }
+
+  // 옵션 · 재고
+  const options = [];
+  p.colors.forEach(([color], c) => sizes.forEach((size, s) => {
+    const no = options.length + 1, qty = int(9, 24);
+    P('product_option', { option_no: no, color_no: c + 1, size_no: s + 1 });
+    const stock = add('product_option_stock', { product_code: code, option_no: no, stock_qty: qty }, who, stockIn);
+    add('product_stock_history', { product_code: code, option_no: no, history_no: 1, change_type: 'INBOUND', change_qty: qty, after_stock_qty: qty, actor_type: actor }, who, stockIn);
+    options.push({ no, color, size, row: out.product_option_stock.at(-1), hist: 1, stock });
+  }));
+  p.photos.forEach((_, k) => P('product_image', { image_no: k + 1, color_no: k ? undefined : 1, image_type: k ? 'SUB' : 'MAIN', image_url: `https://cdn.example.com/product/${code}/${k ? `sub-0${k}` : 'main'}.jpg`, sort_order: k + 1 }));
+
+  // 소재 · 세탁 · 고시
+  let mats = B.material[src].map((m) => ({ part_type: m.part_type, material_code: m.material_code, ratio: m.ratio }));
+  if (p.material) {
+    const main = top === 'SHOES' ? 'UPPER' : 'OUTER';
+    const own = p.material.split('+').map((m) => m.split(':')).map(([m, r]) => ({ part_type: main, material_code: m, ratio: r ? +r : undefined }));
+    mats = [...own, ...mats.filter((m) => m.part_type !== main)];
+  }
+  mats.forEach((m, k) => P('product_material', { ...m, sort_order: k + 1 }));
+  const care = careFor(p.cat, mats[0].material_code, B.care[src] || []);
+  care.forEach((c) => P('product_care', { care_group_type: careName[c][0], care_code: c }));
+  const n = B.notice[src][0];
+  const parts = by(mats, 'part_type');
+  const measures = (out.product_size_measure || []).filter((m) => m.product_code === code && m.size_no === 1);
+  const cm = Object.fromEntries(measures.map((m) => [m.measure_item_code, m.measure_value]));
+  const range = sizes.length > 1 ? `${sizes[0]}~${sizes.at(-1)}` : sizes[0];
+  const brand = brandOf[p.brand];
+  P('product_notice', {
+    notice_type: n.notice_type, item_kind: n.item_kind,
+    material_text: Object.entries(parts).map(([k, v]) => `${PART[k]}: ${v.map((m) => materialName[m.material_code] + (m.ratio ? ` ${m.ratio}%` : '')).join(', ')}`).join(' / '),
+    color_text: n.color_text ? p.colors.map((c) => c[0]).join(', ') : undefined,
+    size_text: top === 'SHOES' ? `${range}mm, 굽 높이 ${heel}cm` : top === 'BAG' ? `가로 ${cm.BAG_WIDTH}cm, 세로 ${cm.BAG_HEIGHT}cm, 폭 ${cm.BAG_DEPTH}cm` : top === 'CLOTHING' ? `${sizes.join(', ')} (상세 사이즈 표 참고)` : n.size_text,
+    weight_text: n.weight_text, manufacturer_name: brand.brand_type === 'IMPORT' ? `${brand.brand_name_en} (제조사)` : brand.brand_name_ko, importer_name: brand.brand_type === 'IMPORT' ? (p.brand === 'haru-bag' ? '하루트레이딩' : sellerOf[brand.seller_id].name) : undefined,
+    made_in: brand.brand_type === 'IMPORT' ? '이탈리아' : '대한민국',
+    care_text: care.length ? care.map((c) => careName[c][1]).join(', ') : top === 'ACC' && p.material !== undefined && mats[0].material_code !== B.material[src][0].material_code ? '물에 오래 담그지 말고 그늘에서 말려 주세요' : n.care_text,
+    manufactured_ym: n.manufactured_ym ? '2026년 11월' : undefined, spec_text: n.spec_text, is_warranty_card: n.is_warranty_card,
+    quality_warranty: brand.quality_warranty, as_manager_name: brand.as_manager_name, as_phone: brand.as_phone,
+  });
+  catalog.push({ code, cat: p.cat, top, brand: p.brand, name: p.name, list: p.list, sale: p.sale, gender: p.gender, start, options });
+});
+
+// ---------- 이미 있는 상품도 주문·리뷰를 받게: 옵션마다 겨울 추가 입고를 먼저 넣어 재고가 모자라지 않게 ----------
+const statements = []; // 이미 있는 행을 고치는 SQL (지금 값에 더하고 빼기만)
+const touchedBase = new Set();
+const busy = new Set(['1000123', '1000126', '1000132', '1000133', '1000206', '1000302', '1000309', '1000408', '1000409', '1000410', '1000411', '1000501', '1000502', '1000612', '1000613', '1000614']); // 12월에 재고 이력이 있는 상품은 이력 순서가 섞이지 않게 뺌
+const sizesOf = by(base.product_size, 'product_code'), colorsOf = by(base.product_color, 'product_code'), optionsOf = by(base.product_option, 'product_code');
+for (const p of base.product) {
+  if (busy.has(p.product_code) || p.status === 'ENDED' || p.status === 'PAUSED' || p.inspect_status !== 'APPROVED' || p.sale_started_at > '2026-12-01') continue;
+  const opts = optionsOf[p.product_code].filter((o) => (o.status || 'ACTIVE') === 'ACTIVE' && !o.extra_price);
+  if (!opts.length) continue;
+  catalog.push({ code: p.product_code, cat: p.category_code, top: topOf(p.category_code), brand: p.brand_id, name: p.product_name, list: p.list_price, sale: p.sale_price, gender: p.gender, start: T('2026-12-01 00:00:00'), base: true,
+    options: opts.map((o) => ({ no: o.option_no, color: colorsOf[p.product_code].find((c) => c.color_no === o.color_no).brand_color_name, size: sizesOf[p.product_code].find((s) => s.size_no === o.size_no).size_label })) });
+}
+const q = (v) => (v === null || v === undefined ? 'NULL' : typeof v === 'number' ? String(v) : `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "''")}'`);
+function moveStock(code, no, type, qty, actor, who, when, orderNo, itemNo) {
+  statements.push(`INSERT INTO product_stock_history (product_code, option_no, history_no, change_type, change_qty, after_stock_qty, order_no, item_no, actor_type, created_by, updated_by, created_at, updated_at) SELECT s.product_code, s.option_no, (SELECT MAX(h.history_no) + 1 FROM product_stock_history h WHERE h.product_code = s.product_code AND h.option_no = s.option_no), ${q(type)}, ${qty}, s.stock_qty + ${qty}, ${q(orderNo)}, ${q(itemNo)}, ${q(actor)}, ${q(who)}, ${q(who)}, ${q(fmt(when))}, ${q(fmt(when))} FROM product_option_stock s WHERE s.product_code = ${q(code)} AND s.option_no = ${no};`);
+  statements.push(`UPDATE product_option_stock SET stock_qty = stock_qty + ${qty}, updated_by = ${q(who)}, updated_at = ${q(fmt(when))} WHERE product_code = ${q(code)} AND option_no = ${no};`);
+}
+const restocked = new Set();
+
+// ---------- 회원 ----------
+const members = MEMBERS.map((m, i) => {
+  const joined = at(T('2026-09-05 00:00:00') + Math.floor((i * 83) / MEMBERS.length) * DAY, 9 + ((i * 5) % 13), (i * 17) % 60);
+  const app = pick(['APP_IOS', 'APP_ANDROID', 'PC_WEB', 'MOBILE_WEB']);
+  const ip = `198.51.100.${110 + i}`, last = at(T('2026-12-20 00:00:00') + int(0, 7) * DAY, int(8, 17), int(0, 59));
+  const M = (t, r, when = joined) => add(t, { member_id: m.id, ...r }, m.id, when);
+  const women = m.g === 'F';
+  const h = women ? int(155, 172) : int(168, 185), w = Math.round((h - 100) * (women ? 0.84 : 0.95)) + int(-4, 6);
+  const body = { height_cm: h, weight_kg: w, top_size: women ? (w < 52 ? 'S' : w < 59 ? 'M' : 'L') : w < 70 ? 'M' : w < 78 ? 'L' : 'XL', bottom_size: women ? String(Math.min(28, 24 + Math.floor((w - 44) / 4 + 1))) : String(28 + 2 * Math.min(3, Math.max(0, Math.floor((w - 62) / 6)))), shoe_size_mm: women ? 225 + 5 * Math.min(5, Math.max(0, Math.floor((h - 154) / 3))) : 250 + 10 * Math.min(3, Math.max(0, Math.floor((h - 167) / 5))) };
+  add('member_account', { member_id: m.id, password_hash: `$2b$10$${m.id}ExampleHashOnlyForSeed${'0'.repeat(60)}`.slice(0, 60), member_name: m.name, nickname: m.nick, email: `${m.id}@example.com`, phone_enc: `ENC(AES256:${m.id}-phone)`, phone_hash: `hmac-phone-${m.id}`, birth_date: m.birth, gender: m.g, ci_hash: `hmac-ci-${m.id}`, join_channel: app, verified_at: fmt(joined), email_verified_at: fmt(joined), grade_code: 'GREEN', status: 'ACTIVE' }, m.id, joined);
+  add('member_login', { member_id: m.id, last_login_at: fmt(last), login_fail_count: 0 }, m.id, joined, m.id, last);
+  if (i % 8 !== 5) M('member_body', { ...body, is_review_public: i % 6 === 4 ? 'N' : 'Y' });
+  M('member_address', { address_no: 1, address_name: '집', recipient_name: m.name, recipient_phone_enc: `ENC(AES256:${m.id}-phone)`, zipcode: m.zip, address1: m.addr, address2: m.addr2, is_default: 'Y', delivery_request: pick(['문 앞에 놓아 주세요', '경비실에 맡겨 주세요', undefined, '배송 전 문자 부탁드려요']) });
+  shuffle(base.style.map((s) => s.style_code)).slice(0, int(1, 3)).forEach((s) => M('member_style', { style_code: s }));
+  add('member_grade_history', { member_id: m.id, history_no: 1, grade_code: 'GREEN', change_type: 'JOIN', applied_at: fmt(joined) }, 'SYSTEM', joined);
+  M('member_status_history', { history_no: 1, status: 'ACTIVE', actor_type: 'CUSTOMER', reason: '회원 가입' });
+  const mk = i % 3 !== 0;
+  ['SERVICE', 'PRIVACY', 'AGE_14', ...(mk ? ['MARKETING'] : [])].forEach((t, k) => M('member_terms_agreement', { agreement_no: k + 1, terms_type: t, version: 1, is_agreed: 'Y', ip_address: ip }));
+  M('member_notification_setting', { is_sms_marketing: mk && i % 2 ? 'Y' : 'N', is_email_marketing: mk ? 'Y' : 'N', is_push_marketing: mk && app.startsWith('APP') ? 'Y' : 'N', is_night_push_marketing: 'N', marketing_agreed_at: mk ? fmt(joined) : undefined, is_like_alert: 'Y' });
+  const ua = { APP_IOS: 'FashionMall/1.4.0 (iPhone; iOS 18.1)', APP_ANDROID: 'FashionMall/1.4.0 (Android 15)', PC_WEB: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', MOBILE_WEB: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) Safari/604.1' }[app];
+  M('member_login_history', { login_no: 1, login_method: 'PASSWORD', login_result_type: 'SUCCESS', login_channel: app, ip_address: ip, user_agent: ua }, last);
+  return { ...m, app, ip, joined, body: i % 8 !== 5 ? body : null, pub: i % 6 !== 4, events: [], address: out.member_address.at(-1) };
+});
+
+// ---------- 주문 → 출고 → 구매 확정 → 리뷰 ----------
+const ORDERS = 170;
+const CARDS = [['SHINHAN', '5409-12'], ['KB', '4037-03'], ['SAMSUNG', '4333-27'], ['HYUNDAI', '4401-96'], ['LOTTE', '4148-12'], ['HANA', '4407-33']];
+const dayNo = {}, sold = {}, usedReview = new Set(), reviews = [];
+const wants = (m, c) => c.gender === 'UNISEX' || (m.g === 'F') === (c.gender === 'WOMEN');
+const times = Array.from({ length: ORDERS }, (_, i) => at(T('2026-12-01 00:00:00') + Math.floor((i * 27) / ORDERS) * DAY, 0, 0) + int(8 * 60, 23 * 60) * MIN).map((t) => Math.min(t, NOW - 20 * MIN)).sort((a, b) => a - b);
+const KIND = { CLOTHING: null, SHOES: 'SHOES', BAG: 'BAG', ACC: 'ACC' };
+const kindOf = (c) => KIND[c.top] || ({ COAT: 'OUTER', TRENCH_COAT: 'OUTER', JACKET: 'OUTER', JUMPER: 'OUTER', PADDING: 'OUTER', VEST: 'OUTER', KNIT: 'TOP', CARDIGAN: 'TOP', SHIRT: 'TOP', T_SHIRT: 'TOP', BLOUSE: 'TOP', SWEATSHIRT: 'TOP', HOODIE: 'TOP', SLACKS: 'BOTTOM', DENIM_PANTS: 'BOTTOM', WIDE_PANTS: 'BOTTOM', SHORTS: 'BOTTOM' }[c.cat] || 'DRESS');
+times.forEach((t, i) => {
+  const m = members[(i * 7 + int(0, 2)) % members.length];
+  const day = fmt(t).slice(0, 10);
+  const no = `${day.replace(/-/g, '')}${String(100 + (dayNo[day] = (dayNo[day] || 0) + 1)).padStart(6, '0')}`;
+  const pool = catalog.filter((c) => c.start < t - HOUR && wants(m, c));
+  const lines = [];
+  for (let k = pick([1, 1, 1, 2, 2, 3]); k > 0; k--) {
+    // 적게 팔린 상품을 먼저: 여러 상품에 리뷰가 고루 생기게 (가끔은 인기 상품이 더 팔리게)
+    const c = rnd() < 0.3 ? pick(pool) : pool.filter((x) => !sold[x.code]).length ? pick(pool.filter((x) => !sold[x.code])) : pick(pool);
+    if (lines.some((l) => l.c === c)) continue;
+    const mine = m.body && c.options.filter((o) => o.size === 'FREE' || [m.body.top_size, m.body.bottom_size, String(m.body.shoe_size_mm)].includes(o.size));
+    const o = pick(mine && mine.length ? mine : c.options);
+    if (!c.base && o.row.stock_qty < 4) continue;
+    sold[c.code] = (sold[c.code] || 0) + 1;
+    lines.push({ c, o, qty: c.sale < 60000 && rnd() < 0.15 ? 2 : 1 });
+  }
+  if (!lines.length) return;
+  const who = m.id, paidAt = t + 40000;
+  const brands = [...new Set(lines.map((l) => l.c.brand))];
+  const fee = {}, amount = {};
+  for (const b of brands) {
+    amount[b] = lines.filter((l) => l.c.brand === b).reduce((s, l) => s + l.c.sale * l.qty, 0);
+    const p = policyOf[b];
+    fee[b] = p.free_shipping_min_amount != null && amount[b] >= p.free_shipping_min_amount ? 0 : p.base_shipping_fee;
+  }
+  const goods = Object.values(amount).reduce((a, b) => a + b, 0), ship = Object.values(fee).reduce((a, b) => a + b, 0);
+  add('orders', { order_no: no, order_sheet_key: uuid(no), member_id: who, order_type: 'NORMAL', order_channel: m.app, orderer_name: m.name, orderer_phone_enc: `ENC(AES256:${who}-phone)`, orderer_phone_hash: `hmac-phone-${who}`, orderer_email: `${who}@example.com`, product_amount: goods, discount_amount: 0, point_amount: 0, shipping_fee: ship, pay_amount: goods + ship, status: 'PAID', paid_at: fmt(paidAt) }, who, t, who, paidAt);
+  for (const b of brands) add('order_brand', { order_no: no, brand_id: b, brand_name_en: brandOf[b].brand_name_en, product_amount: amount[b], shipping_fee: fee[b], extra_shipping_fee: 0 }, who, t);
+  const a = m.address;
+  add('order_delivery', { order_no: no, recipient_name: a.recipient_name, recipient_phone_enc: a.recipient_phone_enc, zipcode: a.zipcode, address1: a.address1, address2: a.address2, delivery_request: a.delivery_request }, who, t);
+  ['ORDER_PURCHASE', 'ORDER_SELLER_PRIVACY'].forEach((x) => add('order_terms_agreement', { order_no: no, terms_type: x, version: 1, ip_address: m.ip }, who, t));
+  const way = pick(['CARD', 'CARD', 'CARD', 'EASY_PAY', 'EASY_PAY', 'BANK_TRANSFER', 'MOBILE']);
+  add('payment', { order_no: no, payment_no: 1, tx_type: 'PAY', payment_type: 'ORDER', pay_method: way, easy_pay_provider: way === 'EASY_PAY' ? pick(['KAKAOPAY', 'NAVERPAY', 'TOSSPAY']) : undefined, pg_provider: 'TOSS', pg_tx_id: `tx${no}${hash(no).slice(0, 6)}`, amount: goods + ship, cancelled_amount: 0, status: 'COMPLETED', bank_code: way === 'BANK_TRANSFER' ? pick(['004', '088', '020']) : undefined, completed_at: fmt(paidAt) }, who, t, who, paidAt);
+  if (way === 'CARD') { const [co, bin] = pick(CARDS); add('payment_card', { order_no: no, payment_no: 1, card_company_code: co, card_no_masked: `${bin}**-****-${int(1000, 9999)}`, installment_months: goods >= 200000 ? pick([0, 0, 3, 6]) : 0, approval_no: String(int(10000000, 99999999)) }, who, t); }
+
+  // 브랜드마다 출고 1건: 다음 날 준비·송장·집하, 이틀 뒤 배송 완료
+  const flow = {};
+  brands.forEach((b, k) => {
+    const prep = at(t + DAY, 9, 10 + ((i * 7) % 45)), inv = at(t + DAY, 13, (i * 11) % 60), out_ = at(t + DAY, 17, (i * 13) % 50), hub = at(t + 2 * DAY, 2, (i * 5) % 60), done = at(t + (2 + (i % 3 === 0 ? 1 : 0)) * DAY, 12 + (i % 6), (i * 19) % 60);
+    const f = (flow[b] = { no: k + 1, prep: prep < NOW ? prep : 0, inv: inv < NOW ? inv : 0, out: out_ < NOW ? out_ : 0, done: done < NOW ? done : 0 });
+    if (!f.prep) return;
+    const s = f.done ? 'DELIVERED' : f.out ? 'SHIPPING' : f.inv ? 'INVOICED' : 'READY';
+    add('delivery_shipment', { order_no: no, shipment_no: k + 1, brand_id: b, status: s, carrier_code: f.inv ? pick(['CJ', 'CJ', 'HANJIN', 'LOTTE', 'POST']) : undefined, invoice_no: f.inv ? `63${String(1000000000 + i * 7919 + k)}` : undefined, invoiced_at: f.inv ? fmt(inv) : undefined, shipped_at: f.out ? fmt(out_) : undefined, delivered_at: f.done ? fmt(done) : undefined }, actorOf[b], prep, f.out ? 'SYSTEM' : actorOf[b], f.done || f.out || f.inv || f.prep);
+    [[f.out, 'PICKED_UP', '출고지 집배점', '상품을 인수했습니다'], [f.out && hub < NOW ? hub : 0, 'IN_TRANSIT', '곤지암 Hub', '간선 상차'], [f.done, 'DELIVERED', '도착지 집배점', '배송 완료']].filter((e) => e[0]).forEach((e, n) => add('delivery_tracking', { order_no: no, shipment_no: k + 1, tracking_no: n + 1, event_type: e[1], event_location: e[2], event_message: e[3], event_at: fmt(e[0]) }, 'SYSTEM', e[0]));
+  });
+
+  lines.forEach((l, k) => {
+    const { c, o, qty } = l, f = flow[c.brand], itemNo = k + 1;
+    const early = i % 5 !== 0; // 다섯에 하나는 자동 구매 확정을 기다림
+    const conf = f.done ? (early ? f.done + int(1, 4) * DAY + int(1, 5) * HOUR : f.done + 7 * DAY + 10 * MIN) : 0;
+    const confirmed = conf && conf < NOW ? conf : 0;
+    const status = confirmed ? 'CONFIRMED' : f.done ? 'DELIVERED' : f.out ? 'SHIPPING' : f.prep ? 'PREPARING' : 'ORDERED';
+    const earn = Math.floor(c.sale * qty * 0.005);
+    add('order_item', { order_no: no, item_no: itemNo, brand_id: c.brand, product_code: c.code, option_no: o.no, product_name: c.name, brand_color_name: o.color, size_label: o.size, list_price: c.list, sale_price: c.sale, extra_price: 0, quantity: qty, discount_amount: 0, point_amount: 0, earn_point: earn, commission_rate: rateOf(c.brand, day), status, confirmed_at: confirmed ? fmt(confirmed) : undefined }, who, t, confirmed ? (early ? who : 'SYSTEM') : f.out ? 'SYSTEM' : f.prep ? actorOf[c.brand] : who, confirmed || f.done || f.out || f.prep || paidAt);
+    const brandActor = actorOf[c.brand].startsWith('A:') ? 'ADMIN' : 'BRAND';
+    let prev;
+    [[paidAt, 'ORDERED', 'CUSTOMER', who], [f.prep, 'PREPARING', brandActor, actorOf[c.brand], brandActor === 'ADMIN' ? '자체 브랜드 출고 준비' : undefined], [f.out, 'SHIPPING', 'SYSTEM', 'SYSTEM'], [f.done, 'DELIVERED', 'SYSTEM', 'SYSTEM'], [confirmed, 'CONFIRMED', early ? 'CUSTOMER' : 'SYSTEM', early ? who : 'SYSTEM', early ? undefined : '배송 완료 7일 후 자동 구매 확정']].filter((e) => e[0]).forEach((e, n) => { add('order_item_history', { order_no: no, item_no: itemNo, history_no: n + 1, prev_status: prev, status: e[1], actor_type: e[2], reason: e[4] }, e[3], e[0]); prev = e[1]; });
+    if (f.prep) add('delivery_shipment_item', { order_no: no, item_no: itemNo, shipment_no: f.no, brand_id: c.brand, quantity: qty }, actorOf[c.brand], f.prep);
+    if (c.base) {
+      const key = `${c.code}/${o.no}`;
+      touchedBase.add(c.code);
+      if (!restocked.has(key)) { restocked.add(key); l.restock = true; }
+      l.move = () => { if (l.restock) moveStock(c.code, o.no, 'INBOUND', 10, brandActor, actorOf[c.brand], T('2026-12-01 07:00:00')); moveStock(c.code, o.no, 'ORDER', -qty, 'CUSTOMER', who, t, no, itemNo); };
+      l.move();
+    } else {
+      o.row.stock_qty -= qty; o.row.updated_by = who; o.row.updated_at = fmt(t);
+      add('product_stock_history', { product_code: c.code, option_no: o.no, history_no: ++o.hist, change_type: 'ORDER', change_qty: -qty, after_stock_qty: o.row.stock_qty, order_no: no, item_no: itemNo, actor_type: 'CUSTOMER' }, who, t);
+    }
+    if (confirmed && earn > 0) m.events.push({ t: confirmed, type: 'EARN_ORDER', point: earn, no, itemNo });
+
+    // 리뷰: 구매 확정한 상품의 열에 아홉쯤
+    if (confirmed && rnd() < 0.9) {
+      const when = Math.min(confirmed + int(5, 40) * MIN + (rnd() < 0.4 ? int(1, 2) * DAY : 0), NOW - MIN);
+      const kind = kindOf(c), pools = REVIEW[kind];
+      const wear = c.top === 'CLOTHING' || c.top === 'SHOES';
+      const rating = pick([5, 5, 5, 5, 5, 4, 4, 4, 4, 3]);
+      const fit = !wear ? undefined : pick(['TRUE_TO_SIZE', 'TRUE_TO_SIZE', 'TRUE_TO_SIZE', 'TRUE_TO_SIZE', 'LARGE', 'SMALL']);
+      let content;
+      for (let n = 0; n < 60 && (!content || usedReview.has(content)); n++) {
+        const size = o.size === 'FREE' ? '' : ` ${o.size}`;
+        content = [pick([`${o.color}${size} 받았어요.`, `${o.color} 색으로 샀는데 화면이랑 같아요.`, '', '']), pick(rating === 5 ? pools.best : rating === 4 ? pools.good : pools.soso), wear ? pick(REVIEW.fit[c.top === 'SHOES' ? 'SHOES' : 'WEAR'][fit]) : '', rnd() < 0.7 ? pick(pools.tail) : ''].filter(Boolean).join(' ');
+      }
+      usedReview.add(content);
+      const photo = rnd() < 0.35 ? int(1, 2) : 0;
+      const body = m.body || {};
+      const r = add('product_review', { order_no: no, item_no: itemNo, member_id: who, product_code: c.code, rating, content, size_fit_type: fit, width_fit_type: c.top === 'SHOES' ? pick(['NORMAL', 'NORMAL', 'NARROW', 'WIDE']) : undefined, ...body, is_body_public: m.body && m.pub ? 'Y' : 'N', is_photo_review: photo ? 'Y' : 'N', helpful_count: 0, status: 'ACTIVE' }, who, when);
+      reviews.push({ row: out.product_review.at(-1), when, r });
+      for (let n = 1; n <= photo; n++) add('product_review_image', { order_no: no, item_no: itemNo, image_no: n, image_url: `https://cdn.example.com/review/${no}-${itemNo}-${n}.jpg`, sort_order: n }, who, when);
+      m.events.push({ t: when, type: 'EARN_REVIEW', point: photo ? 1000 : 500, no, itemNo, reason: photo ? '포토 리뷰 작성' : '리뷰 작성' });
+      const replyAt = at(when + DAY, 10, (i * 3) % 60);
+      if (rnd() < 0.35 && replyAt < NOW) add('product_review_reply', { order_no: no, item_no: itemNo, reply_content: pick(rating === 3 ? REVIEW.replySoso : REVIEW.reply) }, actorOf[c.brand], replyAt);
+    }
+  });
+});
+for (const { row, when } of reviews) {
+  const n = pick([0, 0, 1, 1, 2, 3, 5]);
+  const fans = shuffle(members.filter((x) => x.id !== row.member_id)).slice(0, n);
+  let c = 0;
+  for (const x of fans) { const t = when + int(2, 60) * HOUR; if (t >= NOW) continue; add('product_review_helpful', { order_no: row.order_no, item_no: row.item_no, member_id: x.id }, x.id, t); c++; }
+  row.helpful_count = c;
+}
+// 포인트: 시간 순으로 잔액을 쌓음
+for (const m of members) {
+  let bal = 0;
+  m.events.sort((a, b) => a.t - b.t).forEach((e, k) => { bal += e.point; add('member_point_history', { member_id: m.id, history_no: k + 1, change_type: e.type, change_point: e.point, after_point_balance: bal, remaining_point: e.point, expires_at: fmt(T(fmt(e.t).replace('2026', '2027'))), order_no: e.no, item_no: e.itemNo, reason: e.reason }, 'SYSTEM', e.t); });
+  add('member_point', { member_id: m.id, point_balance: bal }, m.id, m.joined, bal ? 'SYSTEM' : m.id, bal ? m.events.at(-1).t : m.joined);
+}
+// 찜
+const likedBrand = new Set();
+for (const m of members) {
+  shuffle(catalog.filter((c) => wants(m, c))).slice(0, int(4, 14)).forEach((c) => {
+    const t = Math.min(Math.max(c.start, m.joined) + int(3, 200) * HOUR, NOW - int(1, 90) * MIN);
+    add('product_like', { member_id: m.id, product_code: c.code, liked_price: c.sale }, m.id, t);
+    if (c.base) touchedBase.add(c.code);
+  });
+  shuffle(Object.keys(brandOf)).slice(0, int(1, 5)).forEach((b) => { likedBrand.add(b); add('brand_like', { member_id: m.id, brand_id: b }, m.id, Math.min(Math.max(m.joined, CONTRACT + 3 * DAY) + int(1, 500) * HOUR, NOW - MIN)); });
+}
+
+// ---------- 검사 (기초 데이터와 합쳐 PK·FK·필수·코드 값) ----------
+const merged = {};
+for (const t of new Set([...Object.keys(base), ...Object.keys(out)])) merged[t] = [...(base[t] || []), ...(out[t] || [])];
+const errs = check(ctx, merged);
+if (errs.length) { console.error(`추가 데이터 오류 ${errs.length}개:\n  ` + errs.slice(0, 30).join('\n  ')); process.exit(1); }
+const photos = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs', 'demo-photos.json'), 'utf8')).product;
+const noPhoto = products.filter((p) => !photos[p.code]);
+if (noPhoto.length) { console.error('사진 표에 없는 상품: ' + noPhoto.map((p) => p.code).join(', ')); process.exit(1); }
+
+// ---------- SQL ----------
+let rows = 0;
+const inserts = insertOrder(ctx, Object.keys(out)).map((tn) => {
+  const list = out[tn], t = ctx.tableMap[tn];
+  rows += list.length;
+  const cols = t.fields.map((f) => f.name).filter((c) => list.some((r) => r[c] !== undefined));
+  return `-- ${logicalOf(t.note) || tn} (${list.length}행)\nINSERT INTO ${tn} (${cols.join(', ')}) VALUES\n${list.map((r) => `  (${cols.map((c) => (r[c] === undefined ? 'DEFAULT' : q(r[c]))).join(', ')})`).join(',\n')};\n`;
+}).join('\n');
+const codes = [...new Set([...products.map((p) => p.code), ...touchedBase])];
+const inList = (a) => a.map(q).join(', ');
+const sql = `-- 추가 예시 데이터 (상품 ${products.length}개, 브랜드 ${BRANDS.length}개, 회원 ${members.length}명, 주문 ${out.orders.length}건, 리뷰 ${out.product_review.length}개)
+-- 자동 생성: tools/design-doc/seed-more.js. 직접 고치지 말고 npm run sql:more
+-- schema.sql·seed.sql 다음에 한 번만 실행. 더하기만 하고 이미 있는 행은 지우지 않음. 두 번 실행하면 PK 중복으로 모두 되돌려짐. 테스트 DB에는 넣지 않음
+SET NAMES utf8mb4;
+START TRANSACTION;
+
+${inserts}
+-- 주문 번호 채번: 이미 있는 날짜는 더 큰 번호로
+INSERT INTO order_no_counter (counter_date, last_no, created_by, updated_by) VALUES
+${Object.entries(dayNo).map(([d, n]) => `  (${q(d)}, ${100 + n}, 'SYSTEM', 'SYSTEM')`).join(',\n')}
+AS new ON DUPLICATE KEY UPDATE last_no = GREATEST(order_no_counter.last_no, new.last_no);
+
+-- 이미 있던 상품의 재고: 추가 입고 후 주문만큼 차감 (지금 재고에서 더하고 뺌)
+${statements.join('\n')}
+
+-- 집계 다시 계산 (이번에 건드린 상품·브랜드만, 수정일시는 그대로)
+UPDATE product_stat s
+  LEFT JOIN (SELECT product_code, COUNT(*) n FROM product_like GROUP BY product_code) l ON l.product_code = s.product_code
+  LEFT JOIN (SELECT product_code, COUNT(*) n, SUM(rating) r, SUM(size_fit_type = 'SMALL') a, SUM(size_fit_type = 'TRUE_TO_SIZE') b, SUM(size_fit_type = 'LARGE') c FROM product_review WHERE status = 'ACTIVE' GROUP BY product_code) v ON v.product_code = s.product_code
+SET s.like_count = COALESCE(l.n, 0), s.review_count = COALESCE(v.n, 0), s.rating_sum = COALESCE(v.r, 0), s.rating_avg = COALESCE(ROUND(v.r / v.n, 1), 0),
+    s.size_small_count = COALESCE(v.a, 0), s.size_true_count = COALESCE(v.b, 0), s.size_large_count = COALESCE(v.c, 0), s.updated_at = s.updated_at
+WHERE s.product_code IN (${inList(codes)});
+UPDATE brand b SET b.like_count = (SELECT COUNT(*) FROM brand_like l WHERE l.brand_id = b.brand_id), b.updated_at = b.updated_at WHERE b.brand_id IN (${inList([...likedBrand])});
+
+COMMIT;
+`;
+fs.writeFileSync(path.join(ROOT, 'docs', 'sql', 'seed-more.sql'), sql);
+const status = by(out.order_item, 'status');
+console.log(`seed-more.sql: 테이블 ${Object.keys(out).length}, ${rows}행 / 상품 ${products.length}, 회원 ${members.length}, 주문 ${out.orders.length}(상세 ${out.order_item.length}: ${Object.entries(status).map(([k, v]) => `${k} ${v.length}`).join(', ')}), 리뷰 ${reviews.length}(상품 ${new Set(out.product_review.map((r) => r.product_code)).size}개), 기존 상품 ${touchedBase.size}개에도 추가`);

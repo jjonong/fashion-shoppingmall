@@ -46,7 +46,7 @@ fi
 if [ "$RESET" -eq 1 ]; then
   echo "== 4. DB를 기초 데이터로 다시 만들기"
   remote 'rm -rf /tmp/hmall-sql && mkdir -p /tmp/hmall-sql'
-  upload "$ROOT/docs/sql/schema.sql" "$ROOT/docs/sql/seed.sql" "$ROOT/deploy/server-db-reset.sh" "$HOST:/tmp/hmall-sql/"
+  upload "$ROOT/docs/sql/schema.sql" "$ROOT/docs/sql/seed.sql" "$ROOT/docs/sql/seed-more.sql" "$ROOT/deploy/server-db-reset.sh" "$HOST:/tmp/hmall-sql/"
   remote 'sudo bash /tmp/hmall-sql/server-db-reset.sh /tmp/hmall-sql && rm -rf /tmp/hmall-sql'
 else
   echo "== 4. 서버 다시 켜기"
