@@ -77,7 +77,13 @@ export default function ChatWidget() {
   }
 
   if (!open) {
-    return <button type="button" ref={fab} className="chat-fab" onClick={() => setOpen(true)} aria-label="쇼핑 도우미 열기">AI<small>도우미</small></button>
+    return <button type="button" ref={fab} className="chat-fab" onClick={() => setOpen(true)} aria-label="AI 쇼핑 도우미 열기" title="AI 쇼핑 도우미">
+      {/* 말풍선 + 반짝임 */}
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+        <path d="M14 4.25c5.8 0 10.25 3.9 10.25 8.9s-4.45 8.9-10.25 8.9c-1.2 0-2.35-.17-3.4-.48L5.9 23.9l.95-4.35c-1.95-1.6-3.1-3.85-3.1-6.4 0-5 4.45-8.9 10.25-8.9Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+        <path className="chat-star" d="M14 8c.55 3.3 1.85 4.6 5.15 5.15C15.85 13.7 14.55 15 14 18.3c-.55-3.3-1.85-4.6-5.15-5.15C12.15 12.6 13.45 11.3 14 8Z" />
+      </svg>
+    </button>
   }
   return (
     <section ref={panel} className="chat" role="dialog" aria-label="쇼핑 도우미" onKeyDown={(e) => e.key === 'Escape' && close()}>
