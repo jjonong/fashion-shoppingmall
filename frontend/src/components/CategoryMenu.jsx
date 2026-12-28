@@ -66,8 +66,8 @@ const loadMenu = () => {
 
 const BRAND_TYPES = [['', '전체 브랜드'], ['?type=DESIGNER', '디자이너'], ['?type=IMPORT', '수입'], ['?type=OWN', '자체']]
 
-/** 헤더 메뉴의 펼침. query = 그 메뉴의 조건(gender=WOMEN 등), 카테고리를 고르면 조건이 이어짐. brand면 브랜드 목록 */
-export function MegaMenu({ id, menu, ...area }) {
+/** 헤더 메뉴의 펼침. query = 그 메뉴의 조건(gender=WOMEN 등), 카테고리를 고르면 조건이 이어짐. brand면 브랜드 목록. open이 false면 위로 올라가며 닫히는 중 */
+export function MegaMenu({ id, menu, open, ...area }) {
   const [data, setData] = useState(null)
   const [cat, setCat] = useState(0)
   useEffect(() => {
@@ -84,7 +84,7 @@ export function MegaMenu({ id, menu, ...area }) {
     : data.cats.map((c) => ({ to: urlOf(c), label: c.label, src: menuPhoto(menu.label, new URLSearchParams(c.url.split('?')[1]).get('category')) }))
   const pic = pics[cat] ?? pics[0]
   return (
-    <div className="mega" id={id} {...area}><div className="wrap mega-in">
+    <div className={'mega' + (open ? ' mega-show' : '')} id={id} inert={!open} {...area}><div className="mega-bg"><div className="wrap mega-in">
       {menu.brand
         ? <div className="mega-l">{BRAND_TYPES.map(([q, label], i) => <Link key={q} to={'/brands' + q} className={i === cat ? 'on' : undefined} onPointerEnter={() => setCat(i)} onFocus={() => setCat(i)}>{label}</Link>)}</div>
         : <div className="mega-l">
@@ -101,6 +101,6 @@ export function MegaMenu({ id, menu, ...area }) {
         {pics.map((p) => p.src && <img key={p.to} className={p === pic ? 'on' : undefined} src={p.src} alt="" />)}
         <span>{pic.label}</span>
       </Link>}
-    </div></div>
+    </div></div></div>
   )
 }

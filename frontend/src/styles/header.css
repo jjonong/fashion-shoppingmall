@@ -81,7 +81,11 @@
 .hd-me-menu a:hover,.hd-me-menu .lnk-btn:hover{text-decoration:underline}
 
 /* 서브메뉴 (1025 이상, 마우스를 올리면): 왼쪽 1단 · 오른쪽 2단 + 최하단. */
-.mega{position:absolute;left:0;right:0;top:var(--hh);background:var(--white);border-bottom:1px solid var(--line);box-shadow:0 16px 32px rgba(0,0,0,.06);animation:cm-in .3s var(--ease)}
+/* 헤더 밑에서 미끄러져 내려오고, 닫으면 다시 올라감. 바깥(.mega)은 자리와 자르기(헤더 위로는 안 보이고 아래 그림자는 보이게), 안쪽(.mega-bg)이 움직임 */
+.mega{position:absolute;left:0;right:0;top:var(--hh);clip-path:inset(0 0 -60px 0)}
+.mega-bg{background:var(--white);border-bottom:1px solid var(--line);box-shadow:0 16px 32px rgba(0,0,0,.06);transform:translateY(calc(-100% - 60px));transition:transform .35s cubic-bezier(.4,0,.2,1)}
+.mega.mega-show .mega-bg{transform:none;transition:transform .5s var(--ease)}
+@starting-style{.mega.mega-show .mega-bg{transform:translateY(calc(-100% - 60px))}}
 .mega-in{display:flex;gap:56px;min-height:320px;padding-top:32px;padding-bottom:40px}
 .mega-l{flex:none;width:150px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);font-size:var(--fs-16);line-height:32px;color:var(--mute)}
 .mega-l a{transition:color .2s}
@@ -107,7 +111,7 @@
 .cm-cols li a{display:block;font-size:var(--fs-14);line-height:28px;color:var(--body);transition:color .2s}
 .cm-cols a.on,.cm-cols a:hover,.cm-cols li a:hover{color:var(--point-ink)}
 @keyframes cm-in{from{opacity:0;transform:translateY(-6px)}}
-@media (prefers-reduced-motion:reduce){.mega,.pl-drop{animation:none}}
+@media (prefers-reduced-motion:reduce){.mega .mega-bg,.mega.mega-show .mega-bg{transition:none}.pl-drop{animation:none}}
 @media (max-width:1024px){.mega,.pl-drop{display:none}}
 
 /* 사진 위 투명 헤더 */

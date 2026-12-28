@@ -108,8 +108,16 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [location.pathname])
   const mega = useHoverMenu()
-  // 서브메뉴가 열리면 사진 위에서도 흰 헤더
-  const over = (photo || (sv && !scrolled)) && !(searchOpen && !isWide()) && !mega.open
+  // 닫을 때 위로 올라가는 동안은 그리던 메뉴를 남겨 두었다가 치움 (header.css .mega의 올라가는 시간보다 조금 길게)
+  const [lastMenu, setLastMenu] = useState(null)
+  useEffect(() => {
+    if (mega.open) { setLastMenu(mega.open); return undefined }
+    const t = setTimeout(() => setLastMenu(null), 400)
+    return () => clearTimeout(t)
+  }, [mega.open])
+  const megaMenu = mega.open ?? lastMenu
+  // 서브메뉴가 열려 있으면(올라가는 동안에도) 사진 위에서도 흰 헤더
+  const over = (photo || (sv && !scrolled)) && !(searchOpen && !isWide()) && !megaMenu
   const light = over && (photo ? photo === 'light' : sv.tone === 'light')
   const now = nowMenu(location.pathname, location.search)
 
@@ -149,6 +157,6 @@ export default function Header() {
           <Link className="hd-ic hd-cart" to="/cart" aria-label="장바구니" title="장바구니"><Icon src={icCart} />{cartCount > 0 && <b className="cnt">{cartCount}</b>}</Link>
         </div>
       </div>
-    </div>{mega.open && <MegaMenu id="mega" menu={mega.open} {...mega.panel} />}</header>
+    </div>{megaMenu && <MegaMenu id="mega" menu={megaMenu} open={!!mega.open} {...mega.panel} />}</header>
   )
 }
