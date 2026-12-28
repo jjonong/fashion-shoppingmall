@@ -19,4 +19,3 @@ export function menuPhoto(menu, key) {
   return p ? `https://images.unsplash.com/photo-${p[0]}?w=600&h=536&fit=crop&crop=faces,entropy&q=75&auto=format` : null
 }
 
-/** 펼침 메뉴 사진 작가 (메뉴는 모든 화면에 있어 꼬리말에 늘 표기) */
