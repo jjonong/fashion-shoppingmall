@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
@@ -222,11 +222,11 @@ function BrandList({ rows }) {
     <Reveal className="wrap mn-brands" label="BRAND">
       <div className="mn-br-l">
         <h2 className="mn-h">BRAND</h2>
-        <div className="mn-br-pic" aria-hidden="true">{rows.map((r, i) => <img key={r.id} className={i === at ? 'on' : undefined} src={r.img} alt="" loading="lazy" />)}</div>
+        <Link className="mn-br-pic" to={`/brands/${rows[at].id}`} data-cursor="VIEW" aria-hidden="true" tabIndex={-1}>{rows.map((r, i) => <img key={r.id} className={i === at ? 'on' : undefined} src={r.img} alt="" loading="lazy" />)}</Link>
       </div>
       <div className="mn-br-r">
         <ul>{rows.map((r, i) => (
-          <li key={r.id}><Link to={`/brands/${r.id}`} className={i === at ? 'on' : undefined} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)}>
+          <li key={r.id}><Link to={`/brands/${r.id}`} data-cursor="VIEW" data-cursor-tone="dark" className={i === at ? 'on' : undefined} onPointerEnter={() => setAt(i)} onFocus={() => setAt(i)}>
             <img src={r.img} alt="" loading="lazy" />
             <span className="mn-br-t"><b>{r.name}</b><span>{r.text}</span></span>
             <small>{r.type}</small><Arrow />
@@ -252,7 +252,8 @@ export default function Main() {
   const box = useRef(null)
   useTitle('메인')
 
-  useEffect(() => setWheelPages(() => mainPages(box.current)), [])
+  // 화면이 사라지는 순간 바로 풀리게 layout effect로 (늦으면 없어진 화면의 구역을 재려다 오류)
+  useLayoutEffect(() => setWheelPages(() => mainPages(box.current)), [])
   // 목록이 늦게 와서 위 구역 높이가 바뀌면 스크롤 효과의 시작·끝 자리를 다시 잼
   useEffect(() => { ScrollTrigger.refresh() }, [lists, brands])
 
