@@ -97,10 +97,15 @@ public class BrandService {
 
 	private static Info info(Brand b, Set<String> liked) {
 		return new Info(b.getBrandId(), b.getBrandNameEn(), b.getBrandNameKo(), b.getBrandType(), TYPE_NAMES.get(b.getBrandType()),
-				b.getDescription(), initials(b.getBrandNameEn()), b.getLikeCount(), liked.contains(b.getBrandId()));
+				b.getDescription(), logo(b.getLogoUrl()), initials(b.getBrandNameEn()), b.getLikeCount(), liked.contains(b.getBrandId()));
 	}
 
-	/** 로고 자리 글자: 영문명 낱말 첫 글자 2개 (ATELIER NOON → AN) */
+	/** 로고는 이 사이트에 있는 이미지만 (다른 주소나 비어 있으면 null: 화면은 글자 로고로) */
+	static String logo(String url) {
+		return url != null && url.startsWith("/") && !url.startsWith("//") ? url : null;
+	}
+
+	/** 로고가 없을 때 쓰는 글자: 영문명 낱말 첫 글자 2개 (ATELIER NOON → AN) */
 	static String initials(String nameEn) {
 		StringBuilder sb = new StringBuilder();
 		for (String w : nameEn.trim().split("\\s+")) {
@@ -113,7 +118,7 @@ public class BrandService {
 
 	/** 브랜드 정보 (화면에 보내는 칸만) */
 	public record Info(String brandId, String brandNameEn, String brandNameKo, String brandType, String typeName,
-			String description, String initials, int likeCount, boolean liked) {
+			String description, String logoUrl, String initials, int likeCount, boolean liked) {
 	}
 
 	public record BrandRow(Info brand, int productCount, List<ProductCard> preview) {

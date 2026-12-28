@@ -61,7 +61,7 @@ export default function BrandHome() {
       )}
       <div className="wrap">
         <div className="b-head">
-          <div className="b-logo" aria-hidden="true">{b.initials}</div>
+          <div className="b-logo" aria-hidden="true">{b.logoUrl ? <img src={b.logoUrl} alt="" /> : b.initials}</div>
           <div className="b-tx">
             <h1>{b.brandNameEn}</h1>
             <p className="b-ko">{b.brandNameKo} · {b.typeName} 브랜드{d.sellerName && <> · 판매자 {d.sellerName}</>}</p>

@@ -171,6 +171,7 @@ small{font-size:var(--fs-12);color:var(--mute);font-weight:var(--fw-r)}
 .b-head{border-bottom:1px solid var(--line)}
 .b-head h1{font-size:var(--fs-30);font-weight:var(--fw-sb)}
 .b-logo{border:1px solid var(--ink);font-weight:var(--fw-sb);font-size:var(--fs-28)}
+.b-logo img{display:block;width:100%;height:100%}
 .b-ko{color:var(--mute);font-size:var(--fs-14)}
 .auth-tabs{border-bottom:1px solid var(--line)}
 .auth-tabs .at{color:var(--mute);font-weight:var(--fw-sb)}

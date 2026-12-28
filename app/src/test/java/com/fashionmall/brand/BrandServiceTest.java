@@ -38,6 +38,9 @@ class BrandServiceTest {
 		assertThat(noon.productCount()).isEqualTo(15);
 		assertThat(noon.preview()).hasSize(4).allMatch(p -> p.getImageUrl() != null);
 		assertThat(noon.brand().initials()).isEqualTo("AN");
+		assertThat(all.brands()).allMatch(r -> r.brand().logoUrl().equals("/brand/" + r.brand().brandId() + ".svg"));
+		jdbc.update("UPDATE brand SET logo_url = 'https://cdn.example.com/x.png' WHERE brand_id = 'atelier-noon'");
+		assertThat(brandService.list(null, null).brands().get(0).brand().logoUrl()).isNull(); // 다른 사이트 주소면 글자 로고
 		assertThat(noon.brand().typeName()).isEqualTo("디자이너");
 
 		BrandList imports = brandService.list("IMPORT", null);
