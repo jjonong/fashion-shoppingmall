@@ -63,6 +63,11 @@
      LIMIT #{limit}
   </select>
 
+  <insert id="insertRole">
+    INSERT INTO admin_role (role_code, role_name, description, sort_order, created_by, updated_by)
+    VALUES (#{roleCode}, #{roleName}, #{description}, #{sortOrder}, #{createdBy}, #{updatedBy})
+  </insert>
+
   <select id="findRoles" resultType="AdminRole">SELECT * FROM admin_role WHERE is_active = 'Y' ORDER BY sort_order</select>
 
   <select id="findActiveIds" resultType="string">

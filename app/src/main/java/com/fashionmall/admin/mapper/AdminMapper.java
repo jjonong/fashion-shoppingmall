@@ -45,6 +45,8 @@ public interface AdminMapper {
 
 	List<AdminView.History> findHistories(@Param("limit") int limit);
 
+	void insertRole(AdminRole role);
+
 	List<AdminRole> findRoles();
 
 	List<String> findActiveIds(String roleCode);

@@ -99,6 +99,20 @@ class PracticeAccountTest {
 	}
 
 	@Test
+	void 실습_역할이_없는_예전_DB에서도_기초_데이터와_같게_준비() throws Exception {
+		String sql = "SELECT GROUP_CONCAT(permission_type ORDER BY permission_type) FROM admin_role_permission WHERE role_code = 'PRACTICE'";
+		String seed = jdbc.queryForObject(sql, String.class);
+		for (String t : new String[] { "admin_access_log", "admin_role_history", "admin_login", "admin_user" }) {
+			jdbc.update("DELETE FROM " + t + " WHERE admin_id = 'practice'");
+		}
+		jdbc.update("DELETE FROM admin_role_permission WHERE role_code = 'PRACTICE'");
+		jdbc.update("DELETE FROM admin_role WHERE role_code = 'PRACTICE'");
+		setup.prepare();
+		assertThat(jdbc.queryForObject(sql, String.class)).isEqualTo(seed);
+		admin();
+	}
+
+	@Test
 	void 계정_관리와_가림_해제는_못_함() throws Exception {
 		admin();
 		read("/admin/accounts").andExpect(status().isForbidden());

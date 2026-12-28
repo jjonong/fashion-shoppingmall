@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 실습용 공용 계정: 같은 아이디·비밀번호로 쇼핑몰(회원)·브랜드 관리자 센터(대표 관리자)·운영자 페이지(실습 역할)에 로그인.
- * 비밀번호는 git에 올리지 않는 설정 {@code fashionmall.practice.password}에만 두고, 비어 있거나 연습용 기능이 꺼진 서버에서는 없는 것과 같다.
+ * 비밀번호는 설정 {@code fashionmall.practice.password}(내 PC는 저장소의 값, 공개 서버는 그 서버의 비밀 값 파일)이고, 비어 있거나 연습용 기능이 꺼진 서버에서는 없는 것과 같다.
  * <p>
  * 여러 사람이 함께 쓰므로 비밀번호 변경·탈퇴·정지처럼 다른 사람이 못 들어오게 되는 처리는 막고, 운영자 로그인의 OTP는 건너뛴다.
  */

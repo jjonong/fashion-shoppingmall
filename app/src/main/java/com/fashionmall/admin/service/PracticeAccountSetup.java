@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import com.fashionmall.admin.domain.AdminLogin;
+import com.fashionmall.admin.domain.AdminRole;
 import com.fashionmall.admin.domain.AdminRoleHistory;
 import com.fashionmall.admin.domain.AdminUser;
 import com.fashionmall.admin.mapper.AdminMapper;
@@ -152,7 +153,27 @@ public class PracticeAccountSetup {
 		partnerMapper.updateLogin(login);
 	}
 
+	/** 예전 기초 데이터로 만든 DB(다른 PC)에는 실습 역할이 없으므로 기초 데이터와 같은 값으로 넣음 */
+	private void role() {
+		if (adminMapper.findRole(PracticeAccount.ROLE) != null) {
+			return;
+		}
+		AdminRole r = new AdminRole();
+		r.setRoleCode(PracticeAccount.ROLE);
+		r.setRoleName("실습");
+		r.setDescription("실습용 공용 계정: 계정 관리·개인정보 가림 해제를 뺀 모든 업무");
+		r.setSortOrder(6);
+		r.setCreatedBy(ACTOR);
+		r.setUpdatedBy(ACTOR);
+		adminMapper.insertRole(r);
+		for (String p : List.of("MEMBER_VIEW", "MEMBER_MANAGE", "ORDER_MANAGE", "PRODUCT_INSPECT", "SELLER_MANAGE", "SETTLEMENT_MANAGE",
+				"REVIEW_HIDE", "BENEFIT_MANAGE")) {
+			adminMapper.insertPermission(PracticeAccount.ROLE, p, ACTOR);
+		}
+	}
+
 	private void admin() {
+		role();
 		String id = practice.id();
 		AdminUser u = adminMapper.findUser(id);
 		if (u == null) {
