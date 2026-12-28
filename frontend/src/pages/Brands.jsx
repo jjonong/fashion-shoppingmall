@@ -51,8 +51,8 @@ export default function Brands() {
         const ch = b.brandNameEn.charAt(0).toUpperCase()
         return (
           <div key={b.brandId} className="brow" id={first[ch] === b.brandId ? 'az-' + ch : undefined}>
-            <Link to={'/brands/' + b.brandId} className="b-logo" data-cursor="VIEW" data-cursor-tone="dark" aria-hidden="true" tabIndex={-1}>{b.logoUrl ? <img src={b.logoUrl} alt="" /> : b.initials}</Link>
-            <Link to={'/brands/' + b.brandId} className="brow-n" data-cursor="VIEW" data-cursor-tone="dark"><b>{b.brandNameEn}</b><span>{b.brandNameKo} · {b.typeName} · 상품 {r.productCount}</span><small>{b.description}</small></Link>
+            <Link to={'/brands/' + b.brandId} className="b-logo" aria-hidden="true" tabIndex={-1}>{b.logoUrl ? <img src={b.logoUrl} alt="" /> : b.initials}</Link>
+            <Link to={'/brands/' + b.brandId} className="brow-n"><b>{b.brandNameEn}</b><span>{b.brandNameKo} · {b.typeName} · 상품 {r.productCount}</span><small>{b.description}</small></Link>
             <div className="brow-p">{r.preview.map((p) => (
               <Link key={p.productCode} to={'/products/' + p.productCode} title={p.productName}>
                 <div className="im" style={{ background: p.bgColor ?? 'var(--surface)' }}><img src={p.imageUrl} alt={p.productName} loading="lazy" /></div>
