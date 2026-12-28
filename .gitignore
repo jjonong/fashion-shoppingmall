@@ -16,3 +16,7 @@ docs/화면 캡처*.png
 
 # React 빌드 결과
 frontend/dist/
+
+# 서버 접속 키 (절대 올리지 않음)
+*.pem
+*.ppk

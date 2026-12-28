@@ -20,7 +20,8 @@ CHARS='ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789'
 echo
 echo "== 운영자 임시 비밀번호 (지금 한 번만 보임, 첫 로그인 때 OTP 등록 후 새 비밀번호를 정함)"
 for id in $(mysql -N -e "SELECT admin_id FROM fashion_mall.admin_user WHERE status = 'ACTIVE' ORDER BY admin_id"); do
-  pw="TMP-$(tr -dc "$CHARS" < /dev/urandom | head -c 12)"
+  raw="$(head -c 2048 /dev/urandom | LC_ALL=C tr -dc "$CHARS")"   # urandom을 끝없이 읽다 끊기면 pipefail에 걸려 멈춤
+  pw="TMP-${raw:0:12}"
   hash="$(htpasswd -bnBC 12 "" "$pw" | tr -d ':\n')"
   mysql fashion_mall -e "UPDATE admin_user SET password_hash = '${hash}', otp_secret_enc = NULL WHERE admin_id = '${id}'"
   printf '  %-10s %s\n' "$id" "$pw"
