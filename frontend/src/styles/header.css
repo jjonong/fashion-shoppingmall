@@ -72,7 +72,7 @@
 .hd-light .hd-name{color:var(--white)}
 @media (hover:hover){.hd .hd-user:hover .hd-name{color:var(--point)}}
 .hd-r>.hd-sbtn{display:none}
-.hd-cart .cnt{position:absolute;top:-6px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:var(--fs-10);line-height:17px;color:var(--white)}
+.hd-cart .cnt{position:absolute;top:-6px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:var(--fs-10);line-height:17px;color:var(--ink)}
 .hd-me-wrap{position:relative;display:flex}
 .hd-me-menu{position:absolute;top:calc(100% + 12px);right:-10px;z-index:30;min-width:180px;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--ink);padding:14px 18px;font-size:var(--fs-14);color:var(--ink);text-align:left}
 .hd-me-menu::before{content:'';position:absolute;left:0;right:0;top:-14px;height:14px}
