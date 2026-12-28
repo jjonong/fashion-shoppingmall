@@ -4,7 +4,7 @@ import { api, won } from '../../api.js'
 import { dt, useBrandQuery } from './PartnerApp.jsx'
 import PartnerStats from './PartnerStats.jsx'
 
-/** 대시보드: 처리할 일 숫자 + 판매 그래프 + 최근 주문 (시안 partner-index.html) */
+/** 대시보드: 판매 그래프 + 처리할 일 숫자 + 최근 주문 (시안 partner-index.html) */
 export default function PartnerDashboard() {
   const q = useBrandQuery()
   const [data, setData] = useState(null)
@@ -33,12 +33,12 @@ export default function PartnerDashboard() {
   return (
     <>
       <h1 className="pt">대시보드</h1>
+      <PartnerStats stats={data.stats} />
       <div className="kpis pd-kpis">
         {tiles.map(([label, n, to]) => (
           <Link key={label} className={'kpi' + (n > 0 && (to.includes('NEW') || to.includes('cancels') || to.includes('claims')) ? ' hot' : '')} to={to}><span>{label}</span><b>{won(n)}</b></Link>
         ))}
       </div>
-      <PartnerStats stats={data.stats} />
       <div className="two-col eq" style={data.settle ? undefined : { gridTemplateColumns: '1fr' }}>
         <section className="box">
           <h3>최근 주문</h3>

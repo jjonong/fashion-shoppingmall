@@ -84,3 +84,22 @@
 .ad-pt a{text-decoration:underline}
 .ad-why .ad-amt .in{width:auto;margin:0}
 .ad-why .ad-amt .btn{margin:0}
+
+/* 운영 비서 */
+.as-log{display:flex;flex-direction:column;gap:28px;padding:8px 0 24px}
+.as-ex{display:flex;flex-wrap:wrap;gap:8px}
+.as-turn{display:flex;flex-direction:column;gap:12px;min-width:0}
+.as-turn p{margin:0;line-height:1.7;white-space:pre-line;overflow-wrap:anywhere}
+.as-q{align-self:flex-end;max-width:80%;padding:10px 16px;background:var(--ink);color:var(--white);font-size:var(--fs-14)}
+.as-a{max-width:800px;color:var(--ink);font-size:var(--fs-16)}
+.as-w{color:var(--mute)}
+.as-tb{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.as-tb summary{cursor:pointer;font-size:var(--fs-14);color:var(--ink-2)}
+.as-tb summary .lnk{margin-left:12px;font-size:var(--fs-12)}
+.as-tb .tb{margin-top:8px}
+.as-tb .tb td{overflow-wrap:anywhere;min-width:64px}
+.as-tb .as-n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.as-f{display:flex;gap:8px;padding:12px 0;border-top:1px solid var(--line);background:var(--white);position:sticky;bottom:0}
+.as-f .in{flex:1;min-width:0;margin:0}
+.ad-app .as-f .btn.sm{margin:0;white-space:nowrap}
+@media (max-width:768px){.as-f{flex-wrap:wrap}.as-f .in{flex-basis:100%}.as-q{max-width:100%}}

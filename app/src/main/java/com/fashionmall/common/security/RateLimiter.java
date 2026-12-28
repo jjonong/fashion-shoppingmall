@@ -40,6 +40,13 @@ public class RateLimiter {
 			Map.entry("recent", "120/1"), // 최근 본 상품·추천, IP
 			Map.entry("recent-day", "50/1440"), // AI가 고르는 추천 하루, 회원(없으면 IP). 넘으면 규칙으로 고름
 			Map.entry("recent-total", "500/1440"), // AI가 고르는 추천 하루, 쇼핑몰 전체 (AI 요금 상한)
+			Map.entry("partner-ai", "20/10"), // AI 초안(답변·답글·상품 설명), 브랜드 관리자
+			Map.entry("partner-ai-day", "100/1440"), // AI 초안 하루, 브랜드 관리자
+			Map.entry("partner-ai-total", "300/1440"), // AI 초안 하루, 쇼핑몰 전체 (AI 요금 상한)
+			Map.entry("admin-ai", "20/10"), // 운영 비서 질문, 운영자
+			Map.entry("admin-ai-day", "100/1440"), // 운영 비서 하루, 운영자
+			Map.entry("admin-ai-total", "300/1440"), // 운영 비서 하루, 전체 (AI 요금 상한)
+			Map.entry("summary-total", "200/1440"), // AI가 새로 만드는 리뷰 요약 하루, 쇼핑몰 전체 (AI 요금 상한)
 			Map.entry("order", "10/10"), // 결제하기(주문 생성, 재고 차감), 회원
 			Map.entry("payment", "30/10"), // 다시 결제·결제 승인, 회원
 			Map.entry("claim", "20/10"), // 반품·교환·취소 신청, 회원

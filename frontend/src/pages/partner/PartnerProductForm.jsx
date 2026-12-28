@@ -92,6 +92,7 @@ export default function PartnerProductForm() {
   const rangeRef = useRef(null)
   const [newColor, setNewColor] = useState({ name: '', colorCode: '' })
   const [newSize, setNewSize] = useState('')
+  const [ai, setAi] = useState({ points: '', busy: false, error: '', checks: [], before: null }) // 상세 설명 AI 초안
 
   useEffect(() => {
     let alive = true
@@ -224,6 +225,22 @@ export default function PartnerProductForm() {
       }
     }
   }
+
+  // AI 초안은 지금 본문 위에 넣음 (넣은 이미지와 글은 그대로)
+  const draftDetail = async () => {
+    if (tab === 'ed') syncFromEditor()
+    setAi((a) => ({ ...a, busy: true, error: '' }))
+    try {
+      const d = await api('/partner/ai/description', { method: 'POST', body: { form: toBody(), points: ai.points } })
+      setHtml((h) => {
+        setAi((a) => ({ ...a, busy: false, checks: d.checks, before: h }))
+        return d.text + h
+      })
+    } catch (e) {
+      setAi((a) => ({ ...a, busy: false, error: e.message }))
+    }
+  }
+  const undoDraft = () => { setHtml(ai.before); setAi((a) => ({ ...a, before: null, checks: [] })) }
 
   // ----- 컬러·사이즈 -----
   const addColor = () => {
@@ -419,6 +436,14 @@ export default function PartnerProductForm() {
 
         <section className="box">
           <h3>상세 설명 <small>상세페이지 '상품 정보' 영역 · 브랜드가 만든 긴 상세 이미지와 글</small></h3>
+          <div className="ai-bar">
+            <input className="in" value={ai.points} onChange={(e) => setAi({ ...ai, points: e.target.value })} maxLength={300} placeholder="강조할 점 (선택) 예: 출근과 주말에 모두 입는 코트" aria-label="AI 초안에 강조할 점" />
+            <button type="button" className="btn sm" onClick={draftDetail} disabled={ai.busy}>{ai.busy ? '초안을 쓰는 중…' : 'AI 설명 초안'}</button>
+            {ai.before !== null && !ai.busy && <button type="button" className="btn sm" onClick={undoDraft}>되돌리기</button>}
+            <small className="sub">이름·카테고리·컬러·소재·세탁·실측을 넣고 누르면 본문 맨 위에 초안을 넣습니다. 입력한 값은 외부 AI(Anthropic)로 보내집니다.</small>
+          </div>
+          {ai.error && <p className="ai-err" role="alert">{ai.error}</p>}
+          {ai.checks.length > 0 && <ul className="ai-chk" role="status">{ai.checks.map((c, i) => <li key={i}>{c}</li>)}</ul>}
           <div className="de-tabs">
             {[['ed', '편집'], ['src', 'HTML'], ['pv', '미리보기']].map(([t, l]) => <button key={t} type="button" className={'de-tab' + (tab === t ? ' on' : '')} onClick={() => switchTab(t)}>{l}</button>)}
           </div>

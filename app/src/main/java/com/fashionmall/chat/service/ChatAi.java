@@ -1,6 +1,8 @@
 package com.fashionmall.chat.service;
 
 import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 
 import com.fashionmall.chat.dto.ChatTurn;
 
@@ -32,6 +34,36 @@ public interface ChatAi {
 	 */
 	default List<Pick> pick(List<Item> seen, List<Item> candidates, int count) {
 		return List.of();
+	}
+
+	/**
+	 * 정해진 모양의 답을 받는 일 (답변 초안, 리뷰 요약, 운영 비서…)
+	 *
+	 * @param name   기록에 남길 이름
+	 * @param fields 답의 칸 이름 → JSON 스키마 (모두 필수)
+	 */
+	record Job(String name, String system, Map<String, Object> fields) {
+	}
+
+	/** AI가 부를 수 있는 조회 기능. fields = 입력 칸 이름 → JSON 스키마 (모두 선택) */
+	record Skill(String name, String description, Map<String, Object> fields) {
+	}
+
+	/** 앞서 주고받은 말 */
+	record Said(String question, String answer) {
+	}
+
+	/**
+	 * @param skills 비우면 조회 없이 한 번에 답함
+	 * @param run    기능 이름과 입력 → 결과 (입력이 틀리면 error에 이유)
+	 * @throws ChatAiException 답을 만들지 못함 (연습용은 늘)
+	 */
+	default <T> T work(Job job, List<Said> history, String input, List<Skill> skills, BiFunction<String, Map<?, ?>, Map<String, Object>> run, Class<T> type) {
+		throw new ChatAiException("연습용");
+	}
+
+	default <T> T write(Job job, String input, Class<T> type) {
+		return work(job, List.of(), input, List.of(), (n, in) -> Map.of(), type);
 	}
 
 	/** 연습용 응답인지 (화면에 표시) */

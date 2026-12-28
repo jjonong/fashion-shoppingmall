@@ -517,3 +517,15 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .rv-h .qa-type{letter-spacing:0}
 .qa-foot .btn,.qa-bar .btn{margin:0}
 .qa-foot .sub{margin:0}
+
+/* AI 리뷰 요약 (components/ReviewSummary.jsx) */
+.rs-box{margin:20px 0 0;padding:20px 24px;background:var(--surface)}
+.rs-box p{margin:0}
+.rs-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;font-size:var(--fs-12);color:var(--mute)}
+.rs-h b{font-size:var(--fs-14);font-weight:var(--fw-sb);color:var(--point-ink)}
+.rs-box .rs-tx{margin:10px 0 0;font-size:var(--fs-16);line-height:1.7;color:var(--ink)}
+.rs-li{margin:12px 0 0;display:grid;gap:4px;font-size:var(--fs-14);line-height:1.7}
+.rs-li div{display:flex;gap:12px}
+.rs-li dt{flex:none;width:64px;color:var(--mute)}
+.rs-li dd{margin:0;color:var(--body)}
+@media (max-width:768px){.rs-box{padding:16px}}

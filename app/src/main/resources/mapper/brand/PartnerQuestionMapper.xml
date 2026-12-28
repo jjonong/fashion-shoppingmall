@@ -51,4 +51,22 @@
     DELETE FROM product_question_answer WHERE product_code = #{productCode} AND question_no = #{questionNo}
   </delete>
 
+
+  <select id="findOne" resultType="com.fashionmall.brand.dto.PartnerQuestionView$Row">
+    SELECT q.product_code, q.question_no, q.member_id, q.question_type, q.question_content, q.is_secret, q.created_at, p.product_name, b.brand_name_en,
+           a.answer_content, a.updated_by AS answered_by, a.created_at AS answered_at, a.updated_at AS answer_updated_at
+    <include refid="base"/> AND q.product_code = #{productCode} AND q.question_no = #{questionNo}
+  </select>
+
+  <select id="findPublicAnswers" resultType="com.fashionmall.brand.dto.PartnerQuestionView$Row">
+    SELECT q.product_code, q.question_no, q.member_id, q.question_type, q.question_content, q.is_secret, q.created_at, p.product_name, b.brand_name_en,
+           a.answer_content, a.updated_by AS answered_by, a.created_at AS answered_at, a.updated_at AS answer_updated_at
+      FROM product_question q
+      JOIN product p ON p.product_code = q.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN product_question_answer a ON a.product_code = q.product_code AND a.question_no = q.question_no
+     WHERE q.product_code = #{productCode} AND q.status = 'ACTIVE' AND q.is_secret = 'N'
+     ORDER BY a.created_at DESC, q.question_no DESC
+     LIMIT #{limit}
+  </select>
 </mapper>

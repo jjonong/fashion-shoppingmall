@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { useBrandQuery } from './PartnerApp.jsx'
+import ReplyEditor from './ReplyEditor.jsx'
 
 const REPLY = [['', '전체'], ['N', '미답변'], ['Y', '답변함']]
-const MAX = 1000
 
 /** 상품 문의 관리: 맡은 브랜드 상품의 문의(비밀글 포함)와 답변(문의마다 1개, 상품 상세에 보임) */
 export default function PartnerQuestions() {
@@ -70,10 +70,9 @@ export default function PartnerQuestions() {
 
 function Question({ x, act }) {
   const [editing, setEditing] = useState(false)
-  const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const base = `/partner/questions/${x.productCode}/${x.questionNo}/answer`
-  const open = () => { setText(x.answer?.content ?? ''); setEditing(true) }
+  const open = () => setEditing(true)
   const run = async (path, body) => {
     setBusy(true)
     if (await act(path, body)) setEditing(false)
@@ -95,14 +94,9 @@ function Question({ x, act }) {
       )}
       {!x.answer && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답변 쓰기</button></div>}
       {editing && (
-        <form onSubmit={(e) => { e.preventDefault(); run(base, { content: text }) }}>
-          <textarea className="ta" rows={3} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} placeholder={x.secret ? '문의한 고객에게만 보이는 답변' : '모든 고객에게 보이는 답변'} aria-label="답변" autoFocus />
-          <div className="p-acts">
-            <button type="submit" className="btn sm blk" disabled={busy || !text.trim()}>{x.answer ? '저장' : '등록'}</button>
-            <button type="button" className="btn sm" onClick={() => setEditing(false)}>닫기</button>
-            <small className="sub">{won(text.length)} / {won(MAX)}자</small>
-          </div>
-        </form>
+        <ReplyEditor initial={x.answer?.content ?? ''} label="답변" placeholder={x.secret ? '문의한 고객에게만 보이는 답변' : '모든 고객에게 보이는 답변'}
+          draftPath={x.secret ? null : `/partner/ai/questions/${x.productCode}/${x.questionNo}`} submitText={x.answer ? '저장' : '등록'} busy={busy}
+          onSubmit={(content) => run(base, { content })} onClose={() => setEditing(false)} />
       )}
     </article>
   )

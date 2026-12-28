@@ -64,4 +64,13 @@
     DELETE FROM product_review_reply WHERE order_no = #{orderNo} AND item_no = #{itemNo}
   </delete>
 
+
+  <select id="findForDraft" resultType="com.fashionmall.brand.dto.PartnerReviewView$DraftRow">
+    SELECT r.product_code, p.product_name, b.brand_name_en, r.rating, r.content, r.size_fit_type, r.width_fit_type
+      FROM product_review r
+      JOIN product p ON p.product_code = r.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+     WHERE r.order_no = #{orderNo} AND r.item_no = #{itemNo} AND r.status = 'ACTIVE'
+       AND p.brand_id IN <foreach collection="brandIds" item="b" open="(" separator="," close=")">#{b}</foreach>
+  </select>
 </mapper>

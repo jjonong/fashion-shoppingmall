@@ -5,6 +5,7 @@ import { api, rating, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import { addGuestLines } from '../guestCart.js'
 import ProductQuestions from '../components/ProductQuestions.jsx'
+import ReviewSummary from '../components/ReviewSummary.jsx'
 import QtyBox from '../components/QtyBox.jsx'
 import NotFound from './NotFound.jsx'
 
@@ -340,6 +341,7 @@ export default function ProductDetail() {
                 : <Link to={`/login?redirect=/products/${p.productCode}`} className="chip" title="로그인하면 회원 정보의 체형으로 거를 수 있어요">나와 비슷한 체형 · 로그인</Link>}
           </div>
         </div>
+        <ReviewSummary productCode={p.productCode} reviewCount={s.reviewCount} />
         {rs.similar && <p className="rv-simnote on">내 체형(키 {rs.me.heightCm}cm · 몸무게 {rs.me.weightKg}kg, 회원 정보의 체형) 기준 키 ±{rs.range}cm · 몸무게 ±{rs.range}kg, 체형을 공개한 리뷰만</p>}
         <div className="rv-bar"><span>{rs.filterLabel} <b>{rs.shownCount}</b>개</span><span>최신순</span></div>
         {rs.reviews.length === 0 && <p className="rv-none on">{rs.total === 0 ? '아직 리뷰가 없습니다.' : '조건에 맞는 리뷰가 없습니다.'}</p>}

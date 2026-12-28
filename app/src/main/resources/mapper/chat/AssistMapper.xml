@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.chat.mapper.AssistMapper">
+
+  <sql id="end">CAST(#{to} AS DATE) + INTERVAL 1 DAY</sql>
+  <sql id="brandIs"><if test="brand != null">AND (INSTR(b.brand_name_en, #{brand}) &gt; 0 OR INSTR(b.brand_name_ko, #{brand}) &gt; 0)</if></sql>
+
+  <select id="visits" resultType="java.util.LinkedHashMap">
+    WITH RECURSIVE d AS (
+      SELECT CAST(#{from} AS DATE) AS day
+      UNION ALL SELECT day + INTERVAL 1 DAY FROM d WHERE day &lt; #{to}
+    ), t AS (
+      SELECT d.day, COALESCE(v.visitors, 0) AS visitors, COALESCE(v.page_views, 0) AS page_views, COALESCE(m.joins, 0) AS joins, COALESCE(o.paid, 0) AS paid
+        FROM d
+        LEFT JOIN (SELECT visit_date, COUNT(*) AS visitors, SUM(page_view_count) AS page_views
+                     FROM visit_daily WHERE visit_date BETWEEN #{from} AND #{to} GROUP BY visit_date) v ON v.visit_date = d.day
+        LEFT JOIN (SELECT DATE(created_at) AS day, COUNT(*) AS joins FROM member_account
+                    WHERE created_at &gt;= #{from} AND created_at &lt; <include refid="end"/> GROUP BY DATE(created_at)) m ON m.day = d.day
+        LEFT JOIN (SELECT DATE(paid_at) AS day, COUNT(*) AS paid FROM orders
+                    WHERE paid_at &gt;= #{from} AND paid_at &lt; <include refid="end"/> GROUP BY DATE(paid_at)) o ON o.day = d.day
+    )
+    <choose>
+      <when test="byDay">SELECT DATE_FORMAT(day, '%Y-%m-%d') AS `날짜`, visitors AS `방문자`, page_views AS `페이지뷰`, joins AS `가입자`, paid AS `결제 완료` FROM t ORDER BY day</when>
+      <otherwise>SELECT CONCAT(#{from}, ' ~ ', #{to}) AS `기간`, SUM(visitors) AS `방문자(날마다 합)`, SUM(page_views) AS `페이지뷰`, SUM(joins) AS `가입자`, SUM(paid) AS `결제 완료` FROM t</otherwise>
+    </choose>
+  </select>
+
+  <!-- 결제한 날 기준, 할인 전 상품 금액. 나중에 취소·반품해도 그대로 (브랜드 관리자 센터 대시보드와 같은 기준) -->
+  <select id="sales" resultType="java.util.LinkedHashMap">
+    SELECT
+    <choose>
+      <when test='group == "CATEGORY"'>COALESCE(c1.category_name, c2.category_name, c3.category_name) AS `카테고리`,</when>
+      <when test='group == "PRODUCT"'>MAX(b.brand_name_en) AS `브랜드`, MAX(p.product_name) AS `상품`, p.product_code AS `상품 코드`,</when>
+      <when test='group == "DAY"'>DATE_FORMAT(o.paid_at, '%Y-%m-%d') AS `날짜`,</when>
+      <otherwise>b.brand_name_en AS `브랜드`,</otherwise>
+    </choose>
+           COUNT(DISTINCT o.order_no) AS `주문 수`, SUM(i.quantity) AS `판매 수량`, SUM((i.sale_price + i.extra_price) * i.quantity) AS `판매 금액(원)`
+      FROM orders o
+      JOIN order_item i ON i.order_no = o.order_no
+      JOIN product p ON p.product_code = i.product_code
+      JOIN brand b ON b.brand_id = i.brand_id
+      LEFT JOIN product_category c3 ON c3.category_code = p.category_code
+      LEFT JOIN product_category c2 ON c2.category_code = c3.parent_code
+      LEFT JOIN product_category c1 ON c1.category_code = c2.parent_code
+     WHERE o.paid_at &gt;= #{from} AND o.paid_at &lt; <include refid="end"/> <include refid="brandIs"/>
+    <choose>
+      <when test='group == "CATEGORY"'>GROUP BY COALESCE(c1.category_name, c2.category_name, c3.category_name)</when>
+      <when test='group == "PRODUCT"'>GROUP BY p.product_code</when>
+      <when test='group == "DAY"'>GROUP BY DATE_FORMAT(o.paid_at, '%Y-%m-%d')</when>
+      <otherwise>GROUP BY b.brand_id, b.brand_name_en</otherwise>
+    </choose>
+    <choose>
+      <when test='group == "DAY"'>ORDER BY 1</when>
+      <when test="byQuantity">ORDER BY `판매 수량` DESC, `판매 금액(원)` DESC, 1</when>
+      <otherwise>ORDER BY `판매 금액(원)` DESC, 1</otherwise>
+    </choose>
+     LIMIT #{limit}
+  </select>
+
+  <select id="salesTotal" resultType="java.util.LinkedHashMap">
+    SELECT COUNT(DISTINCT o.order_no) AS `주문 수`, COALESCE(SUM(i.quantity), 0) AS `판매 수량`, COALESCE(SUM((i.sale_price + i.extra_price) * i.quantity), 0) AS `판매 금액(원)`
+      FROM orders o
+      JOIN order_item i ON i.order_no = o.order_no
+      JOIN brand b ON b.brand_id = i.brand_id
+     WHERE o.paid_at &gt;= #{from} AND o.paid_at &lt; <include refid="end"/> <include refid="brandIs"/>
+  </select>
+
+  <!-- 같은 기간에 결제한 수량: 신청이 많은 것이 많이 팔려서인지 볼 수 있게 -->
+  <sql id="sold">
+    (SELECT COALESCE(SUM(si.quantity), 0) FROM orders so JOIN order_item si ON si.order_no = so.order_no
+      WHERE so.paid_at &gt;= #{from} AND so.paid_at &lt; <include refid="end"/>
+  </sql>
+
+  <sql id="claimHead">
+    <choose>
+      <when test='group == "REASON"'>x.reason AS `사유`, COUNT(DISTINCT x.request_key) AS `신청 수`, SUM(x.quantity) AS `상품 수량`</when>
+      <when test='group == "PRODUCT"'>MAX(b.brand_name_en) AS `브랜드`, MAX(p.product_name) AS `상품`, x.product_code AS `상품 코드`, COUNT(DISTINCT x.request_key) AS `신청 수`,
+        SUM(x.quantity) AS `상품 수량`, <include refid="sold"/> AND si.product_code = x.product_code) AS `같은 기간 판매 수량`</when>
+      <otherwise>MAX(b.brand_name_en) AS `브랜드`, COUNT(DISTINCT x.request_key) AS `신청 수`, SUM(x.quantity) AS `상품 수량`,
+        <include refid="sold"/> AND si.brand_id = x.brand_id) AS `같은 기간 판매 수량`</otherwise>
+    </choose>
+  </sql>
+  <sql id="claimTail">
+      JOIN product p ON p.product_code = x.product_code
+      JOIN brand b ON b.brand_id = x.brand_id
+    <where><include refid="brandIs"/></where>
+    <choose>
+      <when test='group == "REASON"'>GROUP BY x.reason</when>
+      <when test='group == "PRODUCT"'>GROUP BY x.product_code</when>
+      <otherwise>GROUP BY x.brand_id</otherwise>
+    </choose>
+     ORDER BY `신청 수` DESC, `상품 수량` DESC, 1
+     LIMIT #{limit}
+  </sql>
+
+  <select id="claims" resultType="java.util.LinkedHashMap">
+    SELECT <include refid="claimHead"/>
+      FROM (SELECT CONCAT(c.order_no, '-', c.claim_no) AS request_key, c.brand_id, oi.product_code, ci.quantity, COALESCE(cc.code_name, c.claim_reason_type) AS reason
+              FROM delivery_claim c
+              JOIN delivery_claim_item ci ON ci.order_no = c.order_no AND ci.claim_no = c.claim_no
+              JOIN order_item oi ON oi.order_no = ci.order_no AND oi.item_no = ci.item_no
+              LEFT JOIN common_code cc ON cc.group_code = 'CLAIM_REASON_TYPE' AND cc.code = c.claim_reason_type
+             WHERE c.claim_type = #{type} AND c.status &lt;&gt; 'WITHDRAWN' AND c.created_at &gt;= #{from} AND c.created_at &lt; <include refid="end"/>) x
+    <include refid="claimTail"/>
+  </select>
+
+  <select id="cancels" resultType="java.util.LinkedHashMap">
+    SELECT <include refid="claimHead"/>
+      FROM (SELECT CONCAT(c.order_no, '-', c.cancel_request_no) AS request_key, c.brand_id, oi.product_code, ci.quantity, COALESCE(cc.code_name, c.cancel_reason_type) AS reason
+              FROM order_cancel_request c
+              JOIN order_cancel_request_item ci ON ci.order_no = c.order_no AND ci.cancel_request_no = c.cancel_request_no
+              JOIN order_item oi ON oi.order_no = ci.order_no AND oi.item_no = ci.item_no
+              LEFT JOIN common_code cc ON cc.group_code = 'CANCEL_REASON_TYPE' AND cc.code = c.cancel_reason_type
+             WHERE c.status &lt;&gt; 'WITHDRAWN' AND c.created_at &gt;= #{from} AND c.created_at &lt; <include refid="end"/>) x
+    <include refid="claimTail"/>
+  </select>
+
+  <!-- 지금 고객에게 보이는 상품의 판매 중 옵션. 기다리는 사람이 많은 것부터 -->
+  <select id="lowStocks" resultType="java.util.LinkedHashMap">
+    SELECT b.brand_name_en AS `브랜드`, p.product_name AS `상품`, p.product_code AS `상품 코드`, CONCAT(c.brand_color_name, ' / ', s.size_label) AS `옵션`,
+           k.stock_qty AS `재고`, (SELECT COUNT(*) FROM product_restock_alert r WHERE r.product_code = o.product_code AND r.option_no = o.option_no AND r.notified_at IS NULL) AS `재입고 알림 대기`
+      FROM product_option_stock k
+      JOIN product_option o ON o.product_code = k.product_code AND o.option_no = k.option_no AND o.status = 'ACTIVE'
+      JOIN product p ON p.product_code = o.product_code AND p.inspect_status = 'APPROVED' AND p.status = 'ACTIVE'
+      JOIN brand b ON b.brand_id = p.brand_id AND b.status = 'ACTIVE'
+      JOIN product_color c ON c.product_code = o.product_code AND c.color_no = o.color_no
+      JOIN product_size s ON s.product_code = o.product_code AND s.size_no = o.size_no
+     WHERE k.stock_qty &lt;= #{max} <include refid="brandIs"/>
+     ORDER BY `재입고 알림 대기` DESC, k.stock_qty, p.product_code, o.option_no
+     LIMIT #{limit}
+  </select>
+
+  <!-- 한 사람만 검색한 말은 뺌: 검색창에 적은 개인정보가 섞일 수 있어서 -->
+  <select id="keywords" resultType="java.util.LinkedHashMap">
+    SELECT keyword AS `검색어`, COUNT(DISTINCT visitor_key) AS `검색한 사람`, COUNT(*) AS `검색 횟수`, MAX(result_count) AS `찾은 상품 수`
+      FROM search_log
+     WHERE created_at &gt;= #{from} AND created_at &lt; <include refid="end"/>
+     GROUP BY keyword
+    HAVING COUNT(DISTINCT visitor_key) &gt;= 2 <if test="noResult">AND MAX(result_count) = 0</if>
+     ORDER BY `검색한 사람` DESC, `검색 횟수` DESC, keyword
+     LIMIT #{limit}
+  </select>
+
+  <select id="feedback" resultType="java.util.LinkedHashMap">
+    SELECT b.brand_name_en AS `브랜드`, COALESCE(r.cnt, 0) AS `리뷰 수`, COALESCE(r.rating, '-') AS `평균 별점`, COALESCE(r.low, 0) AS `3점 이하 리뷰`,
+           COALESCE(q.cnt, 0) AS `문의 수`, COALESCE(q.waiting, 0) AS `답변 안 한 문의`
+      FROM brand b
+      LEFT JOIN (SELECT p.brand_id, COUNT(*) AS cnt, ROUND(AVG(v.rating), 1) AS rating, SUM(v.rating &lt;= 3) AS low
+                   FROM product_review v JOIN product p ON p.product_code = v.product_code
+                  WHERE v.status = 'ACTIVE' AND v.created_at &gt;= #{from} AND v.created_at &lt; <include refid="end"/> GROUP BY p.brand_id) r ON r.brand_id = b.brand_id
+      LEFT JOIN (SELECT p.brand_id, COUNT(*) AS cnt, SUM(a.question_no IS NULL) AS waiting
+                   FROM product_question w JOIN product p ON p.product_code = w.product_code
+                   LEFT JOIN product_question_answer a ON a.product_code = w.product_code AND a.question_no = w.question_no
+                  WHERE w.status = 'ACTIVE' AND w.created_at &gt;= #{from} AND w.created_at &lt; <include refid="end"/> GROUP BY p.brand_id) q ON q.brand_id = b.brand_id
+     WHERE r.cnt IS NOT NULL OR q.cnt IS NOT NULL
+     ORDER BY `3점 이하 리뷰` DESC, `답변 안 한 문의` DESC, `리뷰 수` DESC, b.brand_id
+     LIMIT #{limit}
+  </select>
+
+  <!-- 상품 상세에 공개된 리뷰 (작성자는 넣지 않음) -->
+  <select id="reviews" resultType="java.util.LinkedHashMap">
+    SELECT b.brand_name_en AS `브랜드`, p.product_name AS `상품`, v.rating AS `별점`, DATE_FORMAT(v.created_at, '%Y-%m-%d') AS `작성일`, LEFT(v.content, 200) AS `내용`
+      FROM product_review v
+      JOIN product p ON p.product_code = v.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+     WHERE v.status = 'ACTIVE' AND v.rating &lt;= #{maxRating} AND v.created_at &gt;= #{from} AND v.created_at &lt; <include refid="end"/> <include refid="brandIs"/>
+     ORDER BY v.rating, v.created_at DESC, v.order_no, v.item_no
+     LIMIT #{limit}
+  </select>
+
+  <select id="settlements" resultType="java.util.LinkedHashMap">
+    SELECT s.seller_name AS `입점사`, COALESCE(cc.code_name, t.status) AS `상태`, t.product_amount AS `상품 금액(원)`, t.commission_amount AS `수수료(원)`,
+           t.settle_amount AS `정산 금액(원)`, DATE_FORMAT(t.pay_due_date, '%Y-%m-%d') AS `지급 예정일`, COALESCE(t.hold_reason, '-') AS `보류 사유`
+      FROM settlement t
+      JOIN seller s ON s.seller_id = t.seller_id
+      LEFT JOIN common_code cc ON cc.group_code = 'SETTLEMENT_STATUS' AND cc.code = t.status
+     WHERE t.settle_ym = #{ym}
+     ORDER BY t.settle_amount DESC, t.seller_id
+  </select>
+</mapper>

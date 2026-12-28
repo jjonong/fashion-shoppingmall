@@ -32,6 +32,9 @@ public final class PartnerReviewView {
 			String replyBy, LocalDateTime replyAt, LocalDateTime replyUpdatedAt) {
 	}
 
+	public record DraftRow(String productCode, String productName, String brandNameEn, int rating, String content, String sizeFitType, String widthFitType) {
+	}
+
 	public record ImageRow(String orderNo, int itemNo, String imageUrl) {
 	}
 }

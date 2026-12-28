@@ -5,6 +5,7 @@ import logo from '../../assets/logo.svg'
 import '../../styles/admin.css'
 import AdminLogin from './AdminLogin.jsx'
 import AdminDashboard from './AdminDashboard.jsx'
+import AdminAssistant from './AdminAssistant.jsx'
 import AdminProducts from './AdminProducts.jsx'
 import AdminProduct from './AdminProduct.jsx'
 import AdminMembers from './AdminMembers.jsx'
@@ -35,6 +36,7 @@ export const useAdmin = () => useContext(AdminContext)
 /** [주소, 이름, 필요한 권한] 권한이 없으면 메뉴에도 없음 (서버가 요청마다 다시 확인) */
 const MENU = [
   ['/admin', '대시보드', null],
+  ['/admin/assistant', '운영 비서', null],
   ['/admin/products', '상품 검수', 'PRODUCT_INSPECT'],
   ['/admin/orders', '주문 관리', 'ORDER_MANAGE'],
   ['/admin/claims', '취소 · 반품 · 교환', 'ORDER_MANAGE'],
@@ -80,6 +82,7 @@ export default function AdminApp() {
       <AdminLayout>
         <Routes>
           <Route index element={<AdminDashboard />} />
+          <Route path="assistant" element={<AdminAssistant />} />
           <Route path="products" element={allow('PRODUCT_INSPECT', <AdminProducts />)} />
           <Route path="products/:code" element={allow('PRODUCT_INSPECT', <AdminProduct />)} />
           <Route path="orders" element={allow('ORDER_MANAGE', <AdminOrders />)} />

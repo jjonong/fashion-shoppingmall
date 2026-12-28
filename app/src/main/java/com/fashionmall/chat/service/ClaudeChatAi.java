@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.Supplier;
 
 import org.slf4j.Logger;
@@ -17,6 +18,7 @@ import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
+import com.anthropic.models.messages.AssistantMessageParam;
 import com.anthropic.models.messages.CacheControlEphemeral;
 import com.anthropic.models.messages.ContentBlock;
 import com.anthropic.models.messages.ContentBlockParam;
@@ -32,13 +34,14 @@ import com.anthropic.models.messages.ToolChoiceNone;
 import com.anthropic.models.messages.ToolResultBlockParam;
 import com.anthropic.models.messages.ToolUseBlock;
 import com.anthropic.models.messages.Usage;
+import com.anthropic.models.messages.UserMessageParam;
 import com.fashionmall.chat.dto.ChatTurn;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Claude API로 답 만들기. AI가 상품 찾기 기능을 부르면 서버가 실행해 결과를 돌려주고, 답이 나올 때까지 되풀이한다(최대 {@value #MAX_TOOL_ROUNDS}번).
+ * Claude API로 답 만들기. AI가 조회 기능을 부르면 서버가 실행해 결과를 돌려주고, 답이 나올 때까지 되풀이한다(최대 {@value #MAX_TOOL_ROUNDS}번).
  * 답은 정해진 모양(글 + 보여 줄 상품 코드)의 JSON으로 받는다. 질문·답은 로그에 남기지 않고 사용량(토큰 수)만 남긴다.
  */
 public class ClaudeChatAi implements ChatAi {
@@ -88,11 +91,47 @@ public class ClaudeChatAi implements ChatAi {
 		ChatTurn before = null;
 		for (ChatTurn t : history) {
 			messages.add(user(before, t));
-			messages.add(MessageParam.ofAssistant(com.anthropic.models.messages.AssistantMessageParam.builder().content(t.answer()).build()));
+			messages.add(MessageParam.ofAssistant(AssistantMessageParam.builder().content(t.answer()).build()));
 			before = t;
 		}
 		messages.add(user(before, now));
-		return call(() -> loop(messages, tools));
+		return call(() -> parse(loop("쇼핑 도우미", ChatPrompt.system(tools.catalog()), messages, List.of(SEARCH_TOOL, DETAIL_TOOL), ANSWER_FORMAT, tools::run)));
+	}
+
+	@Override
+	public <T> T work(Job job, List<Said> history, String input, List<Skill> skills, BiFunction<String, Map<?, ?>, Map<String, Object>> run, Class<T> type) {
+		List<MessageParam> messages = new ArrayList<>();
+		for (Said h : history) {
+			messages.add(MessageParam.ofUser(UserMessageParam.builder().content(h.question()).build()));
+			messages.add(MessageParam.ofAssistant(AssistantMessageParam.builder().content(h.answer()).build()));
+		}
+		messages.add(MessageParam.ofUser(UserMessageParam.builder().content(input).build()));
+		return call(() -> {
+			Message m = loop(job.name(), job.system(), messages, skills.stream().map(ClaudeChatAi::tool).toList(), format(job.fields()), run);
+			try {
+				T t = json.readValue(text(m), type);
+				if (t == null) {
+					throw new ChatAiException("빈 답");
+				}
+				return t;
+			} catch (JacksonException e) {
+				throw new ChatAiException("답의 모양이 다름");
+			}
+		});
+	}
+
+	private static Tool tool(Skill s) {
+		Tool.InputSchema.Properties.Builder p = Tool.InputSchema.Properties.builder();
+		s.fields().forEach((k, v) -> p.putAdditionalProperty(k, JsonValue.from(v)));
+		return Tool.builder().name(s.name()).description(s.description()).inputSchema(Tool.InputSchema.builder().properties(p.build()).build()).build();
+	}
+
+	private static JsonOutputFormat format(Map<String, Object> fields) {
+		return JsonOutputFormat.builder().schema(JsonOutputFormat.Schema.builder()
+				.putAdditionalProperty("type", JsonValue.from("object"))
+				.putAdditionalProperty("properties", JsonValue.from(fields))
+				.putAdditionalProperty("required", JsonValue.from(List.copyOf(fields.keySet())))
+				.putAdditionalProperty("additionalProperties", JsonValue.from(false)).build()).build();
 	}
 
 	/** SDK 오류를 기록하고 {@link ChatAiException}으로 바꿈 */
@@ -100,31 +139,33 @@ public class ClaudeChatAi implements ChatAi {
 		try {
 			return work.get();
 		} catch (UnauthorizedException e) {
-			log.error("쇼핑 도우미: Claude API 인증 실패. anthropic.api-key를 확인할 것");
+			log.error("Claude API 인증 실패. anthropic.api-key를 확인할 것");
 			throw new ChatAiException("인증 실패", e);
 		} catch (RateLimitException e) {
-			log.warn("쇼핑 도우미: Claude API 사용 한도 초과");
+			log.warn("Claude API 사용 한도 초과");
 			throw new ChatAiException("사용 한도 초과", e);
 		} catch (AnthropicServiceException e) {
-			log.error("쇼핑 도우미: Claude API 오류 {} {}", e.statusCode(), e.type().map(Object::toString).orElse(""));
+			log.error("Claude API 오류 {} {}", e.statusCode(), e.type().map(Object::toString).orElse(""));
 			throw new ChatAiException("API 오류", e);
 		} catch (AnthropicException e) {
-			log.error("쇼핑 도우미: Claude API에 연결하지 못함 ({})", e.getClass().getSimpleName());
+			log.error("Claude API에 연결하지 못함 ({})", e.getClass().getSimpleName());
 			throw new ChatAiException("연결 실패", e);
 		}
 	}
 
-	private Answer loop(List<MessageParam> messages, ChatTools tools) {
+	/** 기능을 부르지 않은 마지막 답이 나올 때까지 되풀이 */
+	private Message loop(String name, String prompt, List<MessageParam> messages, List<Tool> tools, JsonOutputFormat format,
+			BiFunction<String, Map<?, ?>, Map<String, Object>> run) {
 		// 안내문은 누구에게나 같아서 따로 캐시 (대화는 아래 cacheControl이 이어서 캐시)
-		List<TextBlockParam> system = List.of(TextBlockParam.builder().text(ChatPrompt.system(tools.catalog()))
-				.cacheControl(CacheControlEphemeral.builder().build()).build());
+		List<TextBlockParam> system = List.of(TextBlockParam.builder().text(prompt).cacheControl(CacheControlEphemeral.builder().build()).build());
 		long in = 0, cached = 0, out = 0;
 		for (int round = 0;; round++) {
 			MessageCreateParams.Builder b = MessageCreateParams.builder().model(model).maxTokens(MAX_TOKENS)
-					.systemOfTextBlockParams(system).messages(messages).addTool(SEARCH_TOOL).addTool(DETAIL_TOOL)
-					.outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).format(ANSWER_FORMAT).build())
+					.systemOfTextBlockParams(system).messages(messages)
+					.outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).format(format).build())
 					.cacheControl(CacheControlEphemeral.builder().build());
-			if (round >= MAX_TOOL_ROUNDS) {
+			tools.forEach(b::addTool);
+			if (round >= MAX_TOOL_ROUNDS && !tools.isEmpty()) {
 				b.toolChoice(ToolChoiceNone.builder().build()); // 그만 찾고 지금까지 찾은 것으로 답하게
 			}
 			Message m = client().messages().create(b.build());
@@ -138,16 +179,16 @@ public class ClaudeChatAi implements ChatAi {
 				messages.add(m.toParam()); // 생각 블록까지 받은 그대로 돌려보내야 함
 				List<ContentBlockParam> results = new ArrayList<>();
 				for (ContentBlock block : m.content()) {
-					block.toolUse().ifPresent(use -> results.add(ContentBlockParam.ofToolResult(run(use, tools))));
+					block.toolUse().ifPresent(use -> results.add(ContentBlockParam.ofToolResult(run(name, use, run))));
 				}
 				messages.add(MessageParam.ofUserOfContentBlockParams(results));
 				continue;
 			}
-			log.info("쇼핑 도우미 사용량: 호출 {}번, 입력 {} · 캐시 {} · 출력 {} 토큰", round + 1, in, cached, out);
+			log.info("{} 사용량: 호출 {}번, 입력 {} · 캐시 {} · 출력 {} 토큰", name, round + 1, in, cached, out);
 			if (!StopReason.END_TURN.equals(stop)) {
 				throw new ChatAiException("답이 끝나지 않음: " + (stop == null ? "" : stop.asString()));
 			}
-			return parse(m);
+			return m;
 		}
 	}
 
@@ -192,13 +233,13 @@ public class ClaudeChatAi implements ChatAi {
 		return m.content().stream().flatMap(c -> c.text().stream()).map(t -> t.text()).reduce((a, b) -> b).orElse("");
 	}
 
-	private ToolResultBlockParam run(ToolUseBlock use, ChatTools tools) {
+	private ToolResultBlockParam run(String name, ToolUseBlock use, BiFunction<String, Map<?, ?>, Map<String, Object>> tools) {
 		ToolResultBlockParam.Builder r = ToolResultBlockParam.builder().toolUseId(use.id());
 		try {
-			Map<String, Object> result = tools.run(use.name(), use._input().convert(Map.class));
+			Map<String, Object> result = tools.apply(use.name(), use._input().convert(Map.class));
 			return r.content(json.writeValueAsString(result)).isError(result.containsKey("error")).build();
 		} catch (RuntimeException e) {
-			log.error("쇼핑 도우미: {} 실행 실패", use.name(), e);
+			log.error("{}: {} 실행 실패", name, use.name(), e);
 			return r.content("지금 조회할 수 없음").isError(true).build();
 		}
 	}
@@ -231,7 +272,7 @@ public class ClaudeChatAi implements ChatAi {
 		if (t.pageProduct() != null) {
 			sb.append("<viewing_product>").append(t.pageProduct()).append("</viewing_product>\n");
 		}
-		return MessageParam.ofUser(com.anthropic.models.messages.UserMessageParam.builder().content(sb.append(t.question()).toString()).build());
+		return MessageParam.ofUser(UserMessageParam.builder().content(sb.append(t.question()).toString()).build());
 	}
 
 	// ---------------------------------------------------------------- AI에 알려 주는 기능과 답의 모양

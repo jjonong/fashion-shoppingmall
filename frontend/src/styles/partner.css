@@ -186,3 +186,13 @@
 /* 대시보드의 처리할 일 9칸 */
 @media (min-width:1025px){.pd-kpis{grid-template-columns:repeat(3,1fr)}}
 @media (max-width:1024px){.pd-kpis .kpi:last-child{grid-column:1/-1}}
+
+/* AI 초안 (답변·답글·상품 설명, 운영 비서도 같이 씀) */
+.ai-bar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
+.pt-app .ai-bar .btn.sm{margin:0}
+.ai-bar .in{flex:1 1 280px;min-width:0;max-width:480px;margin:0}
+.pt-app .ai-bar .sub{margin:0}
+.ai-err{margin:8px 0;color:var(--error);font-size:var(--fs-14)}
+.ai-chk{margin:8px 0;padding:10px 14px 10px 30px;background:var(--surface);color:var(--body);font-size:var(--fs-14);line-height:1.6;list-style:disc}
+.ai-chk b{color:var(--ink);font-weight:var(--fw-sb)}
+@media (max-width:768px){.ai-bar .in{flex-basis:100%;max-width:none;font-size:var(--fs-16)}}

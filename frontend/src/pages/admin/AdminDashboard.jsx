@@ -9,7 +9,7 @@ const TO = { INSPECT: '/admin/products', OLD_CANCEL: '/admin/cancels', CLOSED_CL
 const HOT = ['INSPECT', 'OLD_CANCEL', 'CLOSED_CLAIM', 'SETTLE_CONFIRMED', 'SETTLE_HELD', 'LOCKED']
 const ACTION = { REQUEST: '검수 요청', APPROVE: '승인', REJECT: '반려' }
 
-/** 대시보드: 내 권한으로 할 일 + 방문·가입·결제 그래프 */
+/** 대시보드: 방문·가입·결제 그래프 + 내 권한으로 할 일 */
 export default function AdminDashboard() {
   const { user } = useAdmin()
   const [data, setData] = useState(null)
@@ -21,6 +21,7 @@ export default function AdminDashboard() {
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
+          <AdminStats stats={data.stats} />
           <div className="kpis">
             {data.todos.map((t) => {
               const cls = 'kpi' + (t.count > 0 && HOT.includes(t.code) ? ' hot' : '')
@@ -29,7 +30,6 @@ export default function AdminDashboard() {
             })}
           </div>
           {data.todos.length === 0 && <p className="sub">{user.roleName} 역할로 처리할 일은 아직 이 페이지에 없습니다.</p>}
-          <AdminStats stats={data.stats} />
           {user.permissions.includes('PRODUCT_INSPECT') && (
             <section className="box">
               <h3>최근 검수</h3>
