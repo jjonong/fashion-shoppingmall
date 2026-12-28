@@ -185,11 +185,11 @@ function PageNav() {
   )
 }
 
-/** 단독 상품: 콘텐츠 폭 안의 낮은 배너, 왼쪽 검정 칸에 글 · 오른쪽 사진 (첫 화면처럼 보이지 않게, 사용자 요청 2026-12-28) */
+/** 단독 상품: 헤더 아래 화면을 꽉 채운 사진 배경을 어둡게 누르고 그 위 가운데에 글 (사용자 요청 2026-12-28: 첫 화면처럼 보이지 않게 글은 작게 모음) */
 function Exclusive() {
   const src = (w) => `https://images.unsplash.com/photo-${EXCLUSIVE.id}?rect=${EXCLUSIVE.rect}&w=${w}&q=75&auto=format`
   return (
-    <Reveal className="wrap mn-ex" label="EXCLUSIVE">
+    <Reveal className="mn-ex" label="EXCLUSIVE">
       <div className="mn-ex-box">
         <div className="mn-ex-in">
           <p className="mn-ex-eye">ONLY AT H MALL</p>
@@ -197,7 +197,7 @@ function Exclusive() {
           <p className="mn-ex-lead">다른 곳에서는 찾을 수 없는, H MALL 단독 상품</p>
           <Link className="mn-ex-more" to="/products?exclusive=Y">단독 상품 보기<Arrow /></Link>
         </div>
-        <div className="mn-ex-pic"><img src={src(1720)} srcSet={`${src(860)} 860w, ${src(1720)} 1720w`} sizes="(max-width:768px) 100vw, 860px" alt="" loading="lazy" /></div>
+        <div className="mn-ex-pic"><img src={src(2400)} srcSet={`${src(1200)} 1200w, ${src(2400)} 2400w`} sizes="(max-aspect-ratio:3/2) 150vh, 100vw" alt="" loading="lazy" /></div>
       </div>
     </Reveal>
   )

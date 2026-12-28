@@ -87,12 +87,13 @@
 @media (hover:hover){.mn-dots button:hover{color:var(--c)}.mn-dots button:hover span{opacity:1;translate:none}}
 
 /* 브랜드: 왼쪽 제목·사진, 오른쪽 목록. 사진 아래 끝을 목록 끝에 맞춤 */
-/* 단독 상품: 콘텐츠 폭 배너. 왼쪽 검정 칸에 글, 오른쪽 사진 */
+/* 단독 상품: 헤더 아래 화면을 꽉 채운 사진 배경(어둡게 누름), 그 위 가운데에 글 */
 .mn-ex{margin-top:200px}
-.mn-ex-box{display:grid;grid-template-columns:2fr 3fr;min-height:480px;background:var(--ink)}
-.mn-ex-pic{position:relative;overflow:hidden}
-.mn-ex-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
-.mn-ex-in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:48px 60px;color:var(--white)}
+.mn-ex-box{position:relative;display:flex;align-items:center;justify-content:center;height:calc(100svh - var(--hd-s));min-height:520px;overflow:hidden;background:var(--ink)}
+.mn-ex-pic{position:absolute;inset:0}
+.mn-ex-pic::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.mn-ex-pic img{width:100%;height:100%;object-fit:cover;object-position:56% 72%}
+.mn-ex-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;padding:144px 24px 24px;text-align:center;color:var(--white)}
 .mn-ex-eye{font-size:var(--fs-14);font-weight:var(--fw-sb);letter-spacing:.2em;color:var(--point)}
 .mn-ex-h{margin-top:16px;font-size:var(--fs-46);font-weight:var(--fw-sb);line-height:1.2;letter-spacing:.02em}
 .mn-ex-lead{margin-top:16px;font-size:var(--fs-16);line-height:1.6;word-break:keep-all}
@@ -120,7 +121,6 @@ main:has(.mn)+.ft{margin-top:200px}
 
 @media (max-width:1280px){
   .mn-brands{gap:60px}
-  .mn-ex-in{padding:40px}
   .mn-br-pic{flex:none;aspect-ratio:4/5}
 }
 @media (max-width:1024px){
@@ -187,9 +187,6 @@ main:has(.mn)+.ft{margin-top:200px}
 
 /* 단독 상품 · 좁은 화면 */
 @media (max-width:768px){
-  .mn-ex-box{grid-template-columns:1fr;min-height:0}
-  .mn-ex-pic{order:-1;aspect-ratio:3/2}
-  .mn-ex-in{padding:32px 24px 36px}
   .mn-ex-eye{font-size:var(--fs-12)}
   .mn-ex-h{margin-top:12px;font-size:var(--fs-34)}
   .mn-ex-lead{margin-top:16px;font-size:var(--fs-14)}
