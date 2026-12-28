@@ -12,18 +12,10 @@ import icCart from '../assets/icons/cart.svg'
 import icSearch from '../assets/icons/search.svg'
 import { subVisualOf } from './SubVisual.jsx'
 import { HERO } from './mainPhotos.js'
+import { MENUS } from './menus.js'
 import { MegaMenu, useHoverMenu } from './CategoryMenu.jsx'
 import { searchUrl } from '../pages/Search.jsx'
 
-// query = 펼친 카테고리에 이어 붙일 조건
-const MENUS = [
-  { label: 'WOMEN', to: '/products?gender=WOMEN', query: 'gender=WOMEN' },
-  { label: 'MEN', to: '/products?gender=MEN', query: 'gender=MEN' },
-  { label: 'NEW', to: '/products', query: '' },
-  { label: 'BEST', to: '/products?sort=popular', query: 'sort=popular' },
-  { label: 'BRAND', to: '/brands', brand: true },
-  { label: 'EXCLUSIVE', to: '/products?exclusive=Y', query: 'exclusive=Y' },
-]
 
 /** 선 아이콘: SVG 모양대로 색을 칠해서 글자색처럼 바꿀 수 있음 (확대하지 않아 깨지지 않음) */
 const Icon = ({ src }) => <span className="ic" style={{ '--ic': `url("${src}")` }} />

@@ -80,6 +80,9 @@ img{max-width:100%}
   .rv-flt{margin-left:0;flex-wrap:wrap}
 
   .ft{margin-top:80px}
+  .ft-in{flex-wrap:wrap}
+  .ft-co{flex:1 1 60%}
+  .ft-nav{order:3;flex:1 1 100%;margin:0}
 }
 
 /* ---------- 모바일 ---------- */
@@ -150,7 +153,9 @@ img{max-width:100%}
   .coming,.home{padding:72px 0}
   .home h1{font-size:var(--fs-28)}
   .ft{margin-top:64px;padding:40px 0 32px}
-  .ft-in{flex-direction:column}
+  .ft-in{flex-direction:column;flex-wrap:nowrap;gap:32px}
+  .ft-co,.ft-nav{flex:none}
+  .ft-nav{gap:24px;justify-content:space-between;width:100%;order:0}
   .ft-co dl{flex-direction:column}
   .ft-cs{text-align:left}
 }

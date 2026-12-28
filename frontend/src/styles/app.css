@@ -13,13 +13,19 @@ button.btn{cursor:pointer;font-family:inherit}
 .ft{padding:56px 0 48px}
 .ft-in{display:flex;justify-content:space-between;align-items:flex-start;gap:40px 80px;font-size:var(--fs-14);line-height:1.6;color:var(--body)}
 .ft-in b{display:block;font-weight:var(--fw-sb);color:var(--ink)}
-.ft-co dl{display:flex;flex-wrap:wrap;gap:4px 24px;max-width:640px;margin:10px 0 0}
+.ft-co{max-width:480px}
+.ft-co dl{display:flex;flex-wrap:wrap;gap:4px 24px;margin:10px 0 0}
+.ft-nav{display:flex;gap:40px 72px;margin-left:auto}
+.ft-nav ul{list-style:none;margin:12px 0 0;padding:0}
+.ft-nav li{margin-top:6px;white-space:nowrap}
+.ft-nav a{transition:color .2s}
+@media (hover:hover){.ft-nav a:hover{color:var(--point-ink)}}
 .ft-co dl div{display:flex;gap:8px}
 .ft-co dt{flex:none;color:var(--mute)}
-.ft-co dd{margin:0}
+.ft-co dd{margin:0;word-break:keep-all}
 .ft-cs{flex:none;text-align:right}
 .ft-cs strong{display:block;margin:4px 0 2px;font-size:var(--fs-24);font-weight:var(--fw-sb);line-height:1.4;color:var(--ink)}
-.ft-end{margin-top:32px;padding-top:20px;border-top:1px solid var(--line);word-break:keep-all}
+.ft .ft-end{margin-top:40px;padding-top:20px;border-top:1px solid var(--line);word-break:keep-all}
 
 /* 안내·오류 문장 */
 .msg{border:1px solid var(--ink);padding:12px 14px;font-size:var(--fs-14);margin-bottom:16px}
