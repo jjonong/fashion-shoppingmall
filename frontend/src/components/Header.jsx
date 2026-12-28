@@ -129,7 +129,7 @@ export default function Header() {
       <div className="hd-r" onPointerEnter={() => mega.set(null, 180)}>
         {/* 취향 추천: 로그인하지 않아도 들어감. 폰에서는 메뉴 줄 오른쪽 끝에 (header.css) */}
         <Link className="hd-taste" to="/taste" aria-current={location.pathname === '/taste' ? 'page' : undefined}>
-          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M7 1.5c.6 3.6 1.9 4.9 5.5 5.5C8.900 7.600 7.600 8.900 7 12.500 6.400 8.900 5.100 7.600 1.500 7 5.100 6.400 6.400 5.100 7 1.500ZM12.800 10.200c.25 1.500.8 2.050 2.300 2.300-1.500.25-2.050.8-2.300 2.300-.25-1.500-.8-2.050-2.300-2.300 1.500-.25 2.050-.8 2.300-2.300Z" fill="currentColor" /></svg>취향 추천</Link>
+          취향 추천</Link>
         <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); if (q.trim()) pick(q, 'TYPED'); else if (isWide()) setSearchOpen(false) }}
           onBlur={(e) => { if (isWide() && !e.currentTarget.contains(e.relatedTarget)) setSearchOpen(false) }}>
           <input ref={searchRef} type="search" value={q} onChange={(e) => setQ(e.target.value)} maxLength={50} placeholder="브랜드 및 상품을 검색하세요." aria-label="검색어"
