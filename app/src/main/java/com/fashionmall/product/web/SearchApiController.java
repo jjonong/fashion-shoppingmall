@@ -46,11 +46,11 @@ public class SearchApiController {
 
 	@InitBinder("cond")
 	void allowedFields(WebDataBinder binder) {
-		binder.setAllowedFields("q", "sort", "page");
+		binder.setAllowedFields("q", "category", "gender", "color", "material", "price", "sort", "page");
 	}
 
 	/**
-	 * 검색 결과: /api/search?q=울&sort=low&page=2. in(TYPED/RELATED/POPULAR)은 새로 검색했을 때만 보내고, 그때만 검색 기록을 남김.
+	 * 검색 결과: /api/search?q=울&category=CLOTHING&color=BLACK&sort=low&page=2 (거르기는 상품 목록과 같은 이름). in(TYPED/RELATED/POPULAR)은 새로 검색했을 때만 보내고, 그때만 검색 기록을 남김.
 	 */
 	@GetMapping("/api/search")
 	public PageData<SearchService.Result> search(@ModelAttribute("cond") ProductSearch cond, BindingResult ignored,

@@ -46,6 +46,20 @@ class SearchApiTest {
 	}
 
 	@Test
+	void 검색_결과를_거르고_정렬_주소에도_거르기를_유지() throws Exception {
+		mvc.perform(get("/api/search").param("q", "울").param("category", "CLOTHING").param("gender", "WOMEN")
+				.param("color", "BLACK").param("material", "WOOL").param("price", "100000-"))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.page.cond.category").value("CLOTHING"))
+				.andExpect(jsonPath("$.data.page.cond.gender").value("WOMEN"))
+				.andExpect(jsonPath("$.data.page.cond.color[0]").value("BLACK"))
+				.andExpect(jsonPath("$.data.page.cond.material[0]").value("WOOL"))
+				.andExpect(jsonPath("$.data.page.sortLinks[2].url").value(org.hamcrest.Matchers.allOf(
+						org.hamcrest.Matchers.startsWith("/search?q="), containsString("category=CLOTHING"),
+						containsString("color=BLACK"), containsString("price=100000-"))));
+	}
+
+	@Test
 	void 정렬만_바꾸면_쿠키도_기록도_없음() throws Exception {
 		mvc.perform(get("/api/search").param("q", "코트").param("sort", "low"))
 				.andExpect(status().isOk()).andExpect(header().doesNotExist("Set-Cookie"))

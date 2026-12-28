@@ -126,6 +126,15 @@ public class ProductService {
 		return productMapper.categoryCounts(cond, LocalDateTime.now(clock));
 	}
 
+	/** 조건에 맞는 상품의 대분류별 수 (상품이 있는 대분류만, 카테고리 정렬 순) */
+	public List<com.fashionmall.product.dto.CategoryCount> rootCategoryCounts(ProductSearch cond) {
+		CategoryTree tree = categoryTree();
+		Map<String, Integer> sum = new java.util.HashMap<>();
+		categoryCounts(cond).forEach(c -> sum.merge(tree.rootCode(c.categoryCode()), c.productCount(), Integer::sum));
+		return tree.roots().stream().filter(r -> sum.containsKey(r.getCategoryCode()))
+				.map(r -> new com.fashionmall.product.dto.CategoryCount(r.getCategoryCode(), r.getCategoryName(), sum.get(r.getCategoryCode()))).toList();
+	}
+
 	private List<ProductCard> withPhotos(List<ProductCard> cards) {
 		for (ProductCard c : cards) {
 			c.setImageUrl(photos.product(c.getProductCode(), 0, 600, 800));

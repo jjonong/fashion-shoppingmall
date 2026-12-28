@@ -86,6 +86,26 @@ class SearchServiceTest {
 	}
 
 	@Test
+	void 거르기를_걸면_결과가_줄고_카테고리_수는_검색어_기준() {
+		Result all = searchService.search(q("블랙"), guest(), null);
+		assertThat(all.categories()).isNotEmpty();
+		assertThat(all.categories().stream().mapToInt(c -> c.productCount()).sum()).isEqualTo(all.page().getTotal());
+		for (var c : all.categories()) {
+			ProductSearch cond = q("블랙");
+			cond.setCategory(c.categoryCode());
+			Result r = searchService.search(cond, guest(), null);
+			assertThat(r.page().getTotal()).isEqualTo(c.productCount());
+			assertThat(r.categories()).isEqualTo(all.categories());
+		}
+		// 거르기 때문에 0개면 인기 검색어를 보여 주지 않음
+		ProductSearch none = q("블랙");
+		none.setPrice("90000000-");
+		Result r = searchService.search(none, guest(), null);
+		assertThat(r.page().getTotal()).isZero();
+		assertThat(r.popular()).isEmpty();
+	}
+
+	@Test
 	void 낱말마다_어딘가에_있어야_함() {
 		Result both = searchService.search(q("블랙 코트"), guest(), "TYPED");
 		assertThat(both.page().getItems()).extracting(ProductCard::getProductCode).contains("1000123");

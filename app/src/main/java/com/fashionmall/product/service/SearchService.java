@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.product.dto.CategoryCount;
 import com.fashionmall.product.dto.ProductListPage;
 import com.fashionmall.product.dto.ProductSearch;
 import com.fashionmall.product.mapper.SearchMapper;
@@ -73,14 +74,19 @@ public class SearchService {
 		String q = normalize(cond.getQ());
 		cond.setQ(q);
 		if (q == null) {
-			return new Result(null, null, List.of(), popular());
+			return new Result(null, null, List.of(), List.of(), popular());
 		}
 		ProductListPage page = productService.list(cond, who.memberId());
 		if (inputType != null) {
 			log(who, q, page.getTotal(), inputType);
 		}
-		return new Result(q, page, searchMapper.findRelated(q, relatedMinCount, RELATED_LIMIT),
-				page.getTotal() == 0 ? popular() : List.of());
+		// 거르기의 카테고리 수는 검색어로만 셈 (고른 거르기에 따라 보기가 사라지지 않게)
+		ProductSearch keywordOnly = new ProductSearch();
+		keywordOnly.setQ(q);
+		List<CategoryCount> categories = productService.rootCategoryCounts(keywordOnly);
+		// 인기 검색어는 검색어에 맞는 상품이 아예 없을 때만 (거르기 때문에 0개면 거르기를 풀면 됨)
+		return new Result(q, page, categories, searchMapper.findRelated(q, relatedMinCount, RELATED_LIMIT),
+				categories.isEmpty() ? popular() : List.of());
 	}
 
 	private void log(Who who, String q, int total, String inputType) {
@@ -133,8 +139,8 @@ public class SearchService {
 	public record Who(String memberId, String visitorKey, String channel) {
 	}
 
-	/** @param popular 결과가 없을 때 보여 줄 인기 검색어 */
-	public record Result(String keyword, ProductListPage page, List<String> related, List<String> popular) {
+	/** @param categories 검색어에 맞는 상품의 대분류별 수 (거르기) @param popular 결과가 없을 때 보여 줄 인기 검색어 */
+	public record Result(String keyword, ProductListPage page, List<CategoryCount> categories, List<String> related, List<String> popular) {
 	}
 
 	public record Suggest(List<String> recent, List<String> popular) {
