@@ -4114,7 +4114,7 @@ INSERT INTO product_review_helpful (order_no, item_no, member_id, created_by, up
 
 -- 공통 코드 그룹 (79행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active, created_by, updated_by) VALUES
-  ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, search_log.search_channel, orders.order_channel', 'Y', 'A:admin01', 'A:admin01'),
+  ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, search_log.search_channel, orders.order_channel, visit_daily.visit_channel', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_STATUS', '회원 상태', 'member_account.status, member_status_history.prev_status, member_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_GENDER', '회원 성별', 'member_account.gender', 'Y', 'A:admin01', 'A:admin01'),
   ('TOP_SIZE', '회원 평소 상의 사이즈', 'member_body.top_size, product_review.top_size', 'Y', 'A:admin01', 'A:admin01'),

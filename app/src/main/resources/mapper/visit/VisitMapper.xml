@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.visit.VisitMapper">
+
+  <insert id="count">
+    INSERT INTO visit_daily (visit_date, visitor_key, page_view_count, visit_channel, created_by, updated_by)
+    VALUES (#{date}, #{visitorKey}, 1, #{channel}, 'SYSTEM', 'SYSTEM')
+    ON DUPLICATE KEY UPDATE page_view_count = page_view_count + 1
+  </insert>
+
+</mapper>

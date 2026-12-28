@@ -14,6 +14,10 @@
 		DELETE FROM admin_access_log WHERE created_at &lt; #{before} LIMIT #{limit}
 	</delete>
 
+	<delete id="deleteVisits">
+		DELETE FROM visit_daily WHERE visit_date &lt; #{before} LIMIT #{limit}
+	</delete>
+
 	<delete id="deleteAdminRoleHistory">
 		DELETE FROM admin_role_history WHERE created_at &lt; #{before} LIMIT #{limit}
 	</delete>

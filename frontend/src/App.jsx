@@ -5,6 +5,7 @@ import SubVisual, { subVisualOf } from './components/SubVisual.jsx'
 import Footer from './components/Footer.jsx'
 import ChatWidget from './components/ChatWidget.jsx'
 import TopButton from './components/TopButton.jsx'
+import { api } from './api.js'
 import { stopScroll } from './smoothScroll.js'
 import Main from './pages/Main.jsx'
 import ProductList from './pages/ProductList.jsx'
@@ -45,6 +46,22 @@ function ScrollToTop() {
   return null
 }
 
+let counted = null // 개발 모드(StrictMode)가 두 번 실행해도 한 번만
+
+/** 방문 세기: 쇼핑몰 화면을 열거나 주소가 바뀔 때마다 한 번 (운영자 대시보드의 방문자·페이지뷰, 주소는 보내지 않음). 실패해도 화면은 그대로 */
+function CountVisit() {
+  const { pathname, search } = useLocation()
+  const params = new URLSearchParams(search)
+  params.delete('in') // 검색 화면이 받은 뒤 지우는 값
+  const page = pathname + '?' + params
+  useEffect(() => {
+    if (counted === page) return
+    counted = page
+    api('/visits', { method: 'POST' }).catch(() => {})
+  }, [page])
+  return null
+}
+
 /** 목록형 화면(상품 목록·검색·브랜드 목록)의 서브비주얼, 헤더가 그 위에 투명하게 올라감 */
 function TopVisual() {
   const { pathname, search } = useLocation()
@@ -75,6 +92,7 @@ export default function App() {
   return (
     <>
       <ScrollToTop />
+      <CountVisit />
       <Header />
       <TopVisual />
       <main>

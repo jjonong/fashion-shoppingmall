@@ -1,11 +1,5 @@
 package com.fashionmall.product.web;
 
-import java.time.Duration;
-import java.util.UUID;
-import java.util.regex.Pattern;
-
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.ResponseCookie;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +13,7 @@ import org.springframework.web.bind.annotation.SessionAttribute;
 
 import com.fashionmall.common.web.Channels;
 import com.fashionmall.common.web.PageData;
-import com.fashionmall.member.web.LoginCookies;
+import com.fashionmall.common.web.VisitorKeys;
 import com.fashionmall.member.web.LoginMember;
 import com.fashionmall.product.dto.ProductSearch;
 import com.fashionmall.product.service.SearchService;
@@ -34,9 +28,6 @@ import jakarta.servlet.http.HttpServletResponse;
  */
 @RestController
 public class SearchApiController {
-
-	static final String VISITOR_KEY = "VISITOR_KEY";
-	private static final Pattern UUID_PATTERN = Pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
 
 	private final SearchService searchService;
 
@@ -57,7 +48,7 @@ public class SearchApiController {
 			@RequestParam(name = "in", required = false) String in,
 			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login,
 			HttpServletRequest request, HttpServletResponse response) {
-		Who who = new Who(memberId(login), visitorKey(request, response, in != null), Channels.of(request));
+		Who who = new Who(memberId(login), VisitorKeys.of(request, response, in != null), Channels.of(request));
 		return PageData.of(searchService.search(cond, who, in));
 	}
 
@@ -65,7 +56,7 @@ public class SearchApiController {
 	@GetMapping("/api/search/suggest")
 	public SearchService.Suggest suggest(@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login,
 			HttpServletRequest request, HttpServletResponse response) {
-		return searchService.suggest(memberId(login), visitorKey(request, response, false));
+		return searchService.suggest(memberId(login), VisitorKeys.of(request, response, false));
 	}
 
 	public record DeleteBody(String keyword) {
@@ -76,27 +67,11 @@ public class SearchApiController {
 	public SearchService.Suggest deleteRecent(@RequestBody DeleteBody body,
 			@SessionAttribute(name = LoginMember.SESSION_KEY, required = false) LoginMember login,
 			HttpServletRequest request, HttpServletResponse response) {
-		return searchService.deleteRecent(memberId(login), visitorKey(request, response, false), body.keyword());
+		return searchService.deleteRecent(memberId(login), VisitorKeys.of(request, response, false), body.keyword());
 	}
 
 	private static String memberId(LoginMember login) {
 		return login == null ? null : login.getMemberId();
-	}
-
-	/** 쿠키의 방문자 키 (없고 create면 새로 발급) */
-	private static String visitorKey(HttpServletRequest request, HttpServletResponse response, boolean create) {
-		String v = LoginCookies.read(request, VISITOR_KEY);
-		if (v != null && UUID_PATTERN.matcher(v).matches()) {
-			return v;
-		}
-		if (!create) {
-			return null;
-		}
-		String key = UUID.randomUUID().toString();
-		ResponseCookie c = ResponseCookie.from(VISITOR_KEY, key).path("/").httpOnly(true).sameSite("Lax").secure(request.isSecure())
-				.maxAge(Duration.ofDays(365)).build();
-		response.addHeader(HttpHeaders.SET_COOKIE, c.toString());
-		return key;
 	}
 
 }

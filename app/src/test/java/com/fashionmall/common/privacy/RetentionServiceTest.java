@@ -52,6 +52,11 @@ class RetentionServiceTest {
 				+ " VALUES ('doha90', ?, SHA2(?, 256), 'PC_WEB', '198.51.100.7', ?, ?, ?, 'doha90', 'doha90')", no, "s" + no, NOW, expires, revoked);
 	}
 
+	private void visit(LocalDateTime at) {
+		jdbc.update("INSERT INTO visit_daily (visit_date, visitor_key, visit_channel, created_by, updated_by) VALUES (?, UUID(), 'PC_WEB', 'SYSTEM', 'SYSTEM')",
+				at.toLocalDate());
+	}
+
 	private void token(int no, LocalDateTime expires) {
 		jdbc.update("INSERT INTO member_token (member_id, token_no, token_type, token_hash, expires_at, created_by, updated_by)"
 				+ " VALUES ('doha90', ?, 'PASSWORD_RESET', SHA2(?, 256), ?, 'SYSTEM', 'SYSTEM')", no, "t" + no, expires);
@@ -63,6 +68,8 @@ class RetentionServiceTest {
 		loginHistory(2, NOW.minusMonths(3).plusDays(1));
 		accessLog(1, NOW.minusYears(2).minusDays(1));
 		accessLog(2, NOW.minusYears(2).plusDays(1));
+		visit(NOW.minusDays(91));
+		visit(NOW.minusDays(89));
 		session(1, NOW.minusDays(31), null); // 만료 31일
 		session(2, NOW.plusDays(5), NOW.minusDays(31)); // 폐기 31일
 		session(3, NOW.minusDays(29), null);
@@ -70,7 +77,7 @@ class RetentionServiceTest {
 		token(1, NOW.minusDays(8));
 		token(2, NOW.minusDays(6));
 
-		assertThat(service.purge(NOW)).containsEntry("로그인 기록", 1).containsEntry("브랜드 관리자 접속 기록", 1)
+		assertThat(service.purge(NOW)).containsEntry("로그인 기록", 1).containsEntry("브랜드 관리자 접속 기록", 1).containsEntry("일별 방문", 1)
 				.containsEntry("자동 로그인 세션", 2).containsEntry("인증 토큰", 1);
 		assertThat(jdbc.queryForList("SELECT login_no FROM member_login_history", Integer.class)).containsExactly(2);
 		assertThat(jdbc.queryForList("SELECT log_no FROM brand_user_access_log", Integer.class)).containsExactly(2);

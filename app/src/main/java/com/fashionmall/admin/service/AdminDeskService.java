@@ -38,7 +38,10 @@ public class AdminDeskService {
 		this.clock = clock;
 	}
 
-	/** 권한이 있는 일만 보여 줌 */
+	/** 그래프로 보여 주는 날 수 (오늘 포함) */
+	static final int STAT_DAYS = 30;
+
+	/** 할 일은 권한이 있는 것만. 그래프는 사람을 알 수 없는 개수라 모든 운영자에게 */
 	@Transactional(readOnly = true)
 	public AdminView.Dashboard dashboard(AdminPrincipal me) {
 		LocalDateTime now = LocalDateTime.now(clock);
@@ -62,7 +65,9 @@ public class AdminDeskService {
 		if (me.can("ADMIN_MANAGE")) {
 			todos.add(new AdminView.Todo("LOCKED", "잠긴 운영자 계정", mapper.countLockedAdmins()));
 		}
-		return new AdminView.Dashboard(todos, me.can("PRODUCT_INSPECT") ? mapper.findInspectLogs(8) : List.of(),
+		AdminView.Stats stats = new AdminView.Stats(mapper.findDayStats(now.toLocalDate().minusDays(STAT_DAYS - 1), now.toLocalDate()),
+				mapper.countJoinedMembers());
+		return new AdminView.Dashboard(todos, stats, me.can("PRODUCT_INSPECT") ? mapper.findInspectLogs(8) : List.of(),
 				mapper.findLogs(me.adminId(), null, 5, 0));
 	}
 

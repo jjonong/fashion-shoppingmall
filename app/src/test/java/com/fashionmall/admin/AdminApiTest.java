@@ -212,6 +212,33 @@ class AdminApiTest {
 	}
 
 	@Test
+	void 대시보드_그래프는_날마다_방문자_페이지뷰_가입자_결제완료() throws Exception {
+		MockHttpSession md = login("md_admin");
+		// 방문: 한 브라우저가 두 화면, 다른 브라우저가 한 화면, 검색 로봇은 세지 않음
+		var first = mvc.perform(post("/api/visits")).andExpect(status().isNoContent()).andReturn().getResponse().getCookie("VISITOR_KEY");
+		assertThat(first).isNotNull();
+		mvc.perform(post("/api/visits").cookie(first)).andExpect(status().isNoContent());
+		mvc.perform(post("/api/visits")).andExpect(status().isNoContent());
+		mvc.perform(post("/api/visits").header("User-Agent", "Mozilla/5.0 (compatible; Googlebot/2.1)")).andExpect(status().isNoContent());
+		assertThat(jdbc.queryForList("SELECT DISTINCT created_by FROM visit_daily", String.class)).containsExactly("SYSTEM");
+
+		String today = one("SELECT visit_date FROM visit_daily LIMIT 1");
+		// 오늘로 옮긴 가입 1명·결제 1건
+		jdbc.update("UPDATE member_account SET created_at = ? WHERE member_id = 'doha90'", today + " 00:00:00");
+		jdbc.update("UPDATE orders SET paid_at = ? WHERE order_no = '20261128000001'", today + " 23:59:59");
+		int members = Integer.parseInt(one("SELECT COUNT(*) FROM member_account WHERE status <> 'WITHDRAWN'"));
+		mvc.perform(get("/api/admin/dashboard").session(md)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.stats.days.length()").value(30))
+				.andExpect(jsonPath("$.stats.days[29].date").value(today))
+				.andExpect(jsonPath("$.stats.days[29].visitors").value(2))
+				.andExpect(jsonPath("$.stats.days[29].pageViews").value(3))
+				.andExpect(jsonPath("$.stats.days[29].joins").value(1))
+				.andExpect(jsonPath("$.stats.days[29].paidOrders").value(1))
+				.andExpect(jsonPath("$.stats.days[28].visitors").value(0))
+				.andExpect(jsonPath("$.stats.memberTotal").value(members));
+	}
+
+	@Test
 	void 쓰지_않으면_로그아웃() throws Exception {
 		MockHttpSession s = login("admin01");
 		forward(29 * 60);

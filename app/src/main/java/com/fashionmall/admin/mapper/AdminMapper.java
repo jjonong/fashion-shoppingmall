@@ -68,6 +68,11 @@ public interface AdminMapper {
 
 	long countPaidOrders(@Param("from") LocalDateTime from);
 
+	/** from부터 to까지 날마다 1행 (없는 날은 0) */
+	List<AdminView.DayStat> findDayStats(@Param("from") java.time.LocalDate from, @Param("to") java.time.LocalDate to);
+
+	long countJoinedMembers();
+
 	long countSettlements(String status);
 
 	long countMembers(String status);

@@ -107,6 +107,26 @@
 
   <select id="countPaidOrders" resultType="long">SELECT COUNT(*) FROM orders WHERE paid_at >= #{from}</select>
 
+  <!-- 가입자는 가입한 날(나중에 탈퇴해도 그날 수는 그대로), 결제 완료는 결제한 날(나중에 취소해도 그대로) 기준 -->
+  <select id="findDayStats" resultType="com.fashionmall.admin.dto.AdminView$DayStat">
+    WITH RECURSIVE d AS (
+      SELECT CAST(#{from} AS DATE) AS day
+      UNION ALL SELECT day + INTERVAL 1 DAY FROM d WHERE day &lt; #{to}
+    )
+    SELECT d.day AS date, COALESCE(v.visitors, 0) AS visitors, COALESCE(v.page_views, 0) AS page_views,
+           COALESCE(m.joins, 0) AS joins, COALESCE(o.paid_orders, 0) AS paid_orders
+      FROM d
+      LEFT JOIN (SELECT visit_date, COUNT(*) AS visitors, SUM(page_view_count) AS page_views
+                   FROM visit_daily WHERE visit_date BETWEEN #{from} AND #{to} GROUP BY visit_date) v ON v.visit_date = d.day
+      LEFT JOIN (SELECT DATE(created_at) AS day, COUNT(*) AS joins FROM member_account
+                  WHERE created_at >= #{from} AND created_at &lt; CAST(#{to} AS DATE) + INTERVAL 1 DAY GROUP BY DATE(created_at)) m ON m.day = d.day
+      LEFT JOIN (SELECT DATE(paid_at) AS day, COUNT(*) AS paid_orders FROM orders
+                  WHERE paid_at >= #{from} AND paid_at &lt; CAST(#{to} AS DATE) + INTERVAL 1 DAY GROUP BY DATE(paid_at)) o ON o.day = d.day
+     ORDER BY d.day
+  </select>
+
+  <select id="countJoinedMembers" resultType="long">SELECT COUNT(*) FROM member_account WHERE status &lt;&gt; 'WITHDRAWN'</select>
+
   <select id="countSettlements" resultType="long">SELECT COUNT(*) FROM settlement WHERE status = #{status}</select>
 
   <select id="countMembers" resultType="long">SELECT COUNT(*) FROM member_account WHERE status = #{status}</select>

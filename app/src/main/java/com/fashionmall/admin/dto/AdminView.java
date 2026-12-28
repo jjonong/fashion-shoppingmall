@@ -17,7 +17,15 @@ public final class AdminView {
 	public record Todo(String code, String label, long count) {
 	}
 
-	public record Dashboard(List<Todo> todos, List<InspectLog> inspects, List<LogRow> myLogs) {
+	public record Dashboard(List<Todo> todos, Stats stats, List<InspectLog> inspects, List<LogRow> myLogs) {
+	}
+
+	/** 그래프: 최근 30일(오늘이 마지막, 없는 날은 0) + 총 회원 수(탈퇴 제외) */
+	public record Stats(List<DayStat> days, long memberTotal) {
+	}
+
+	/** 하루 숫자: 방문자·페이지뷰·가입자·결제 완료 주문 */
+	public record DayStat(java.time.LocalDate date, long visitors, long pageViews, long joins, long paidOrders) {
 	}
 
 	public record InspectLog(LocalDateTime at, String productCode, String productName, String brandNameEn, String actionType, String actor,

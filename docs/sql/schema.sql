@@ -3,6 +3,7 @@
 -- MySQL 8.0.16 이상 (CHECK 제약), utf8mb4 / utf8mb4_0900_ai_ci
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS visit_daily;
 DROP TABLE IF EXISTS admin_role_permission;
 DROP TABLE IF EXISTS admin_role;
 DROP TABLE IF EXISTS admin_access_log;
@@ -2246,6 +2247,21 @@ CREATE TABLE admin_role_permission (
   PRIMARY KEY (role_code, permission_type),
   CONSTRAINT ck_admin_role_permission_permission_type_in CHECK (permission_type IN ('MEMBER_VIEW', 'MEMBER_MANAGE', 'PERSONAL_UNMASK', 'PERSONAL_DOWNLOAD', 'ORDER_MANAGE', 'PRODUCT_INSPECT', 'SELLER_MANAGE', 'SETTLEMENT_MANAGE', 'REVIEW_HIDE', 'BENEFIT_MANAGE', 'ADMIN_MANAGE'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자 역할 권한';
+
+-- 일별 방문
+CREATE TABLE visit_daily (
+  visit_date date NOT NULL COMMENT '방문일',
+  visitor_key char(36) NOT NULL COMMENT '방문자 키',
+  page_view_count int NOT NULL DEFAULT 1 COMMENT '페이지뷰 수',
+  visit_channel varchar(20) NOT NULL COMMENT '방문 경로',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (visit_date, visitor_key),
+  CONSTRAINT ck_visit_daily_page_view_count CHECK (page_view_count >= 1),
+  CONSTRAINT ck_visit_daily_visit_channel_in CHECK (visit_channel IN ('PC_WEB', 'MOBILE_WEB', 'APP_IOS', 'APP_ANDROID'))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='일별 방문';
 
 -- 외래 키
 ALTER TABLE member_login ADD CONSTRAINT fk_member_login_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;

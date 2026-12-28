@@ -335,6 +335,25 @@ for (const m of members) {
   shuffle(Object.keys(brandOf)).slice(0, int(1, 5)).forEach((b) => { likedBrand.add(b); add('brand_like', { member_id: m.id, brand_id: b }, m.id, Math.min(Math.max(m.joined, CONTRACT + 3 * DAY) + int(1, 500) * HOUR, NOW - MIN)); });
 }
 
+// 일별 방문: 11-28 ~ 12-27 30일. 난수를 따로 써서 위에서 만든 데이터는 그대로
+{
+  let no = 20261128;
+  const r = () => (no = (no * 48271) % 2147483647) / 2147483647;
+  for (let d = 0; d < 30; d++) {
+    const day = T('2026-11-28 00:00:00') + d * DAY;
+    const last = Math.min(day + DAY, NOW) - MIN;
+    const weekend = [0, 6].includes(new Date(day).getUTCDay());
+    const n = Math.round((52 + d * 0.9 + (weekend ? 18 : 0)) * (0.85 + r() * 0.3) * ((last - day) / DAY));
+    const seen = new Set();
+    while (seen.size < n) seen.add(Math.floor(r() ** 1.6 * 900)); // 자주 오는 방문자가 있게
+    for (const v of seen) {
+      const start = Math.min(day + Math.floor((8 + r() * 16) * HOUR), last - 30 * MIN * r());
+      const views = 1 + Math.floor(-Math.log(1 - r() * 0.99) * 4.2);
+      add('visit_daily', { visit_date: fmt(day).slice(0, 10), visitor_key: uuid('visitor-' + v), page_view_count: views, visit_channel: v % 5 < 3 ? 'MOBILE_WEB' : 'PC_WEB' }, 'SYSTEM', start, 'SYSTEM', Math.min(start + (views - 1) * 50000, last));
+    }
+  }
+}
+
 // ---------- 검사 (기초 데이터와 합쳐 PK·FK·필수·코드 값) ----------
 const merged = {};
 for (const t of new Set([...Object.keys(base), ...Object.keys(out)])) merged[t] = [...(base[t] || []), ...(out[t] || [])];

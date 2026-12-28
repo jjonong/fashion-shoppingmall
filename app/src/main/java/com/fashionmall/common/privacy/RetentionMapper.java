@@ -15,6 +15,8 @@ public interface RetentionMapper {
 
 	int deleteAdminAccessLog(@Param("before") LocalDateTime before, @Param("limit") int limit);
 
+	int deleteVisits(@Param("before") java.time.LocalDate before, @Param("limit") int limit);
+
 	int deleteAdminRoleHistory(@Param("before") LocalDateTime before, @Param("limit") int limit);
 
 	int deleteSessions(@Param("before") LocalDateTime before, @Param("limit") int limit);

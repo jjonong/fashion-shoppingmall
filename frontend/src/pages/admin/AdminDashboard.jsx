@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, useAdmin } from './AdminApp.jsx'
 import { LOG_TYPE } from './AdminLogs.jsx'
+import AdminStats from './AdminStats.jsx'
 
 const TO = { INSPECT: '/admin/products', OLD_CANCEL: '/admin/cancels', CLOSED_CLAIM: '/admin/claims?closed=true', LOCKED: '/admin/accounts', SETTLE_CONFIRMED: '/admin/settlements?status=CONFIRMED', SETTLE_HELD: '/admin/settlements?status=HELD', MEMBERS: '/admin/members?status=ACTIVE', SUSPENDED: '/admin/members?status=SUSPENDED' }
 const HOT = ['INSPECT', 'OLD_CANCEL', 'CLOSED_CLAIM', 'SETTLE_CONFIRMED', 'SETTLE_HELD', 'LOCKED']
 const ACTION = { REQUEST: '검수 요청', APPROVE: '승인', REJECT: '반려' }
 
-/** 대시보드: 내 권한으로 할 일만 */
+/** 대시보드: 내 권한으로 할 일 + 방문·가입·결제 그래프 */
 export default function AdminDashboard() {
   const { user } = useAdmin()
   const [data, setData] = useState(null)
@@ -28,6 +29,7 @@ export default function AdminDashboard() {
             })}
           </div>
           {data.todos.length === 0 && <p className="sub">{user.roleName} 역할로 처리할 일은 아직 이 페이지에 없습니다.</p>}
+          <AdminStats stats={data.stats} />
           {user.permissions.includes('PRODUCT_INSPECT') && (
             <section className="box">
               <h3>최근 검수</h3>
