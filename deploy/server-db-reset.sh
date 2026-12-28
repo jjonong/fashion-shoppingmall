@@ -26,6 +26,8 @@ for id in $(mysql -N -e "SELECT admin_id FROM fashion_mall.admin_user WHERE stat
   printf '  %-10s %s\n' "$id" "$pw"
 done
 echo
+echo "== 실습용 공용 계정 (쇼핑몰·브랜드 관리자·운영자 공용, 아는 사람에게만): practice / $(sed -n 's/^fashionmall.practice.password=//p' /etc/hmall/secrets.properties)"
+echo
 
 mkdir -p /var/lib/hmall/uploads && chown -R hmall:hmall /var/lib/hmall
 systemctl start hmall

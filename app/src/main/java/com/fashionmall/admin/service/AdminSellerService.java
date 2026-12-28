@@ -17,6 +17,7 @@ import com.fashionmall.admin.mapper.AdminSellerMapper;
 import com.fashionmall.admin.web.AdminPrincipal;
 import com.fashionmall.brand.mapper.SettlementMapper;
 import com.fashionmall.brand.service.SettlementService;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.payment.pg.TossCodes;
 
 /**
@@ -40,8 +41,11 @@ public class AdminSellerService {
 	private final AdminLoginService loginService;
 	private final Clock clock;
 
+	private final PracticeAccount practice;
+
 	public AdminSellerService(AdminSellerMapper mapper, SettlementMapper settlementMapper, SettlementService settlements,
-			AdminLoginService loginService, Clock clock) {
+			AdminLoginService loginService, Clock clock, PracticeAccount practice) {
+		this.practice = practice;
 		this.mapper = mapper;
 		this.settlementMapper = settlementMapper;
 		this.settlements = settlements;
@@ -89,6 +93,9 @@ public class AdminSellerService {
 		}
 		boolean end = "TERMINATED".equals(status);
 		if (end) {
+			if (practice.enabled() && practice.sellerId().equals(id)) {
+				throw new AdminException("실습용 계정이 쓰는 입점사라 계약을 해지할 수 없습니다.");
+			}
 			checkFinished(id, null, "계약을 해지할");
 		}
 		LocalDateTime now = now();

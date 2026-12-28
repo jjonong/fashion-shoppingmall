@@ -2144,8 +2144,8 @@ Table admin_access_log [note: '[운영자 접속 기록] 운영자의 로그인�
   }
 }
 
-Table admin_role [note: '[운영자 역할] 역할 기준표. SUPER/OPERATOR/CS/MD/MARKETING. 할 수 있는 일은 운영자 역할 권한에'] {
-  role_code varchar(20) [pk, note: '[운영자 역할 코드] 영문 대문자. SUPER(최고관리자), OPERATOR(운영), CS(고객상담), MD(상품 MD), MARKETING(마케팅). 변경 불가']
+Table admin_role [note: '[운영자 역할] 역할 기준표. SUPER/OPERATOR/CS/MD/MARKETING/PRACTICE. 할 수 있는 일은 운영자 역할 권한에'] {
+  role_code varchar(20) [pk, note: '[운영자 역할 코드] 영문 대문자. SUPER(최고관리자), OPERATOR(운영), CS(고객상담), MD(상품 MD), MARKETING(마케팅), PRACTICE(실습, 여러 사람이 함께 쓰는 실습용 계정 하나만). 변경 불가']
   role_name varchar(50) [not null, note: '[운영자 역할 이름] 화면 표시 이름']
   description varchar(200) [note: '[설명] 담당 업무 범위']
   sort_order smallint [not null, default: 0, note: '[정렬 순서] 역할 표시 순서']

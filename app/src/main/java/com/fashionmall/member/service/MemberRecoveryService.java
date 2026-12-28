@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.domain.MemberToken;
 import com.fashionmall.member.dto.VerifiedIdentity;
@@ -38,8 +39,11 @@ public class MemberRecoveryService {
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
 
+	private final PracticeAccount practice;
+
 	public MemberRecoveryService(MemberRecoveryMapper recoveryMapper, MemberMapper memberMapper, MemberInfoMapper infoMapper,
-			PersonalDataCrypto crypto, PasswordEncoder passwordEncoder, Clock clock) {
+			PersonalDataCrypto crypto, PasswordEncoder passwordEncoder, Clock clock, PracticeAccount practice) {
+		this.practice = practice;
 		this.recoveryMapper = recoveryMapper;
 		this.memberMapper = memberMapper;
 		this.infoMapper = infoMapper;
@@ -79,7 +83,8 @@ public class MemberRecoveryService {
 		String id = memberId == null ? "" : memberId.strip().toLowerCase();
 		String e = email == null ? "" : email.strip();
 		MemberAccount a = id.isEmpty() ? null : infoMapper.lockAccount(id);
-		if (a == null || "WITHDRAWN".equals(a.getStatus()) || !e.equalsIgnoreCase(a.getEmail())) {
+		// 실습용 공용 계정은 재설정 불가: 링크가 화면에 보이는 연습용 기능이라 비밀번호를 몰라도 바꿀 수 있게 됨
+		if (a == null || practice.is(id) || "WITHDRAWN".equals(a.getStatus()) || !e.equalsIgnoreCase(a.getEmail())) {
 			return null;
 		}
 		LocalDateTime now = now();

@@ -19,6 +19,7 @@ import com.fashionmall.brand.domain.BrandUserAccessLog;
 import com.fashionmall.brand.domain.BrandUserLogin;
 import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.brand.web.PartnerUser;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.DecoyPassword;
 import com.fashionmall.common.security.TempPassword;
 import com.fashionmall.member.service.MemberRules;
@@ -56,7 +57,10 @@ public class PartnerLoginService {
 	private final DecoyPassword decoy;
 	private final Clock clock;
 
-	public PartnerLoginService(PartnerMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, Clock clock) {
+	private final PracticeAccount practice;
+
+	public PartnerLoginService(PartnerMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, Clock clock, PracticeAccount practice) {
+		this.practice = practice;
 		this.mapper = mapper;
 		this.passwordEncoder = passwordEncoder;
 		this.decoy = decoy;
@@ -124,6 +128,9 @@ public class PartnerLoginService {
 	/** 로그인한 브랜드 관리자가 비밀번호 바꾸기 */
 	@Transactional
 	public Current changePassword(PartnerUser me, String current, String password, String confirm) {
+		if (practice.is(me.brandUserId())) {
+			throw new PartnerException(PracticeAccount.BLOCKED);
+		}
 		mapper.lockLogin(me.brandUserId());
 		if (current == null || !passwordEncoder.matches(current, mapper.findUser(me.brandUserId()).getPasswordHash())) {
 			throw new PartnerException("지금 비밀번호가 맞지 않습니다.");

@@ -10,6 +10,7 @@ import com.fashionmall.admin.dto.AdminMemberView;
 import com.fashionmall.admin.mapper.AdminMemberMapper;
 import com.fashionmall.admin.web.AdminPrincipal;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.mapper.MemberAddressMapper;
 import com.fashionmall.member.mapper.MemberMapper;
@@ -35,9 +36,12 @@ public class AdminMemberService {
 	private final MemberGradeService gradeService;
 	private final PersonalDataCrypto crypto;
 
+	private final PracticeAccount practice;
+
 	public AdminMemberService(AdminMemberMapper mapper, AdminLoginService loginService, MemberMapper memberMapper,
 			MemberAddressMapper addressMapper, MemberStatusService statusService,
-			MemberGradeService gradeService, PersonalDataCrypto crypto) {
+			MemberGradeService gradeService, PersonalDataCrypto crypto, PracticeAccount practice) {
+		this.practice = practice;
 		this.mapper = mapper;
 		this.loginService = loginService;
 		this.memberMapper = memberMapper;
@@ -98,6 +102,9 @@ public class AdminMemberService {
 	@Transactional
 	public void suspend(AdminPrincipal me, String memberId, Integer days, String reason) {
 		String id = row(memberId).memberId();
+		if (practice.is(id)) {
+			throw new AdminException(PracticeAccount.BLOCKED);
+		}
 		statusService.suspend(id, days, AdminAccountService.text(reason, 200, "사유"), me.actor());
 		loginService.logAccess(me, "UPDATE", id, null, "이용 정지 (" + (days == null ? "기한 없음" : days + "일") + ")");
 	}

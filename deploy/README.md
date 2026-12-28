@@ -71,6 +71,9 @@ bash deploy/deploy.sh ubuntu@3.34.12.1                         # 그다음부터
 - `https://주소` 메인 → 상품 → 장바구니 → 주문서(토스 결제위젯 **테스트 모드**: 실제 돈이 나가지 않음)
 - 회원가입: 연습용 기능이 켜져 있어 인증번호가 화면에 보인다
 - 브랜드 관리자 `https://주소/partner/login`: `an_admin` / `partner1234!`(인증번호는 화면에)
+- **실습용 공용 계정** `practice`: 같은 아이디·비밀번호로 쇼핑몰 `/login`, 브랜드 관리자 `/partner`(눈컴퍼니 대표), 운영자 `/admin`(OTP 없음).
+  비밀번호는 서버마다 새로 만들어지고 `--reset-db` 끝에 보인다. 다시 보기: `sudo grep practice /etc/hmall/secrets.properties`,
+  바꾸기: 그 줄을 고치고 `sudo systemctl restart hmall`(로그인해 있던 사람도 끊김). OTP가 없으니 **아는 사람에게만** 알려 준다.
 - 비회원 주문 조회: 20261128000001 / `guest1234!`
 
 ## 공개 서버의 연습용 기능 (켜 둠, 2026-12-28 결정)

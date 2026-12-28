@@ -4512,13 +4512,14 @@ INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, cre
   ('ADMIN_PERMISSION_TYPE', 'BENEFIT_MANAGE', '쿠폰·포인트 지급', 10, 'Y', 'A:admin01', 'A:admin01'),
   ('ADMIN_PERMISSION_TYPE', 'ADMIN_MANAGE', '운영자 계정 관리', 11, 'Y', 'A:admin01', 'A:admin01');
 
--- 운영자 역할 (5행)
+-- 운영자 역할 (6행)
 INSERT INTO admin_role (role_code, role_name, description, sort_order, is_active, created_by, updated_by, created_at, updated_at) VALUES
   ('SUPER', '최고관리자', '모든 업무와 운영자 계정·권한 관리', 1, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
   ('OPERATOR', '운영', '회원·주문·입점사·정산·혜택 운영', 2, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
   ('CS', '고객상담', '고객 문의 응대, 주문·취소·반품 처리, 리뷰 숨김', 3, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
   ('MD', '상품 MD', '상품 검수와 입점사·브랜드 관리', 4, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
-  ('MARKETING', '마케팅', '쿠폰·포인트 지급', 5, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00');
+  ('MARKETING', '마케팅', '쿠폰·포인트 지급', 5, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', '실습', '실습용 공용 계정: 계정 관리·개인정보 가림 해제를 뺀 모든 업무', 6, 'Y', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00');
 
 -- 운영자 (5행)
 INSERT INTO admin_user (admin_id, password_hash, admin_name, email, role_code, otp_secret_enc, status, retired_at, password_changed_at, created_by, updated_by, created_at, updated_at) VALUES
@@ -4557,7 +4558,7 @@ INSERT INTO admin_access_log (admin_id, log_no, access_type, member_id, order_no
   ('md_admin', 1, 'LOGIN', NULL, NULL, NULL, '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:md_admin', 'A:md_admin', '2026-11-30 09:20:00', '2026-11-30 09:20:00'),
   ('mk_admin', 1, 'LOGIN', NULL, NULL, NULL, '203.0.113.10', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0', 'A:mk_admin', 'A:mk_admin', '2026-11-27 10:10:00', '2026-11-27 10:10:00');
 
--- 운영자 역할 권한 (27행)
+-- 운영자 역할 권한 (35행)
 INSERT INTO admin_role_permission (role_code, permission_type, created_by, updated_by, created_at, updated_at) VALUES
   ('SUPER', 'MEMBER_VIEW', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
   ('SUPER', 'MEMBER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
@@ -4585,6 +4586,14 @@ INSERT INTO admin_role_permission (role_code, permission_type, created_by, updat
   ('CS', 'REVIEW_HIDE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
   ('MD', 'PRODUCT_INSPECT', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
   ('MD', 'SELLER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
-  ('MARKETING', 'BENEFIT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00');
+  ('MARKETING', 'BENEFIT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', 'MEMBER_VIEW', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', 'MEMBER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', 'ORDER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', 'PRODUCT_INSPECT', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', 'SELLER_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', 'SETTLEMENT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', 'REVIEW_HIDE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
+  ('PRACTICE', 'BENEFIT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00');
 
 COMMIT;

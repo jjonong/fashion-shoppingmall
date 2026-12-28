@@ -23,6 +23,7 @@ import com.fashionmall.admin.domain.AdminUser;
 import com.fashionmall.admin.mapper.AdminMapper;
 import com.fashionmall.admin.web.AdminPrincipal;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.DecoyPassword;
 import com.fashionmall.common.security.TempPassword;
 import com.fashionmall.common.security.Totp;
@@ -66,7 +67,10 @@ public class AdminLoginService {
 	/** 운영자 → 마지막으로 쓴 OTP 시간 칸 */
 	private final Map<String, Long> usedSteps = new ConcurrentHashMap<>();
 
-	public AdminLoginService(AdminMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, PersonalDataCrypto crypto, Clock clock) {
+	private final PracticeAccount practice;
+
+	public AdminLoginService(AdminMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, PersonalDataCrypto crypto, Clock clock, PracticeAccount practice) {
+		this.practice = practice;
 		this.mapper = mapper;
 		this.passwordEncoder = passwordEncoder;
 		this.decoy = decoy;
@@ -100,6 +104,13 @@ public class AdminLoginService {
 			return new Checked(Result.SUSPENDED, false);
 		}
 		return new Checked(Result.OK, user.getOtpSecretEnc() == null);
+	}
+
+	/** 실습용 공용 계정이면 OTP 단계를 건너뜀 */
+	@Transactional(readOnly = true)
+	public boolean skipsOtp(String adminId) {
+		AdminUser u = mapper.findUser(adminId);
+		return u != null && practice.skipsOtp(u.getAdminId(), u.getRoleCode());
 	}
 
 	/** @param pendingSecret 등록 중인 비밀키 (이미 등록했으면 null) */
@@ -145,7 +156,8 @@ public class AdminLoginService {
 	public Current complete(String adminId, String newSecret, String newPassword, String ip, String userAgent) {
 		AdminLogin login = mapper.lockLogin(adminId);
 		AdminUser user = mapper.findUser(adminId);
-		if (login.getLockedAt() != null || !"ACTIVE".equals(user.getStatus()) || (user.getOtpSecretEnc() == null) != (newSecret != null)) {
+		if (login.getLockedAt() != null || !"ACTIVE".equals(user.getStatus()) 
+				|| !practice.skipsOtp(adminId, user.getRoleCode()) && (user.getOtpSecretEnc() == null) != (newSecret != null)) {
 			return null;
 		}
 		if (newPassword != null) {
@@ -185,6 +197,9 @@ public class AdminLoginService {
 	/** 로그인한 운영자가 비밀번호 바꾸기 */
 	@Transactional
 	public Current changePassword(AdminPrincipal me, String current, String password, String confirm) {
+		if (practice.is(me.adminId())) {
+			throw new AdminException(PracticeAccount.BLOCKED);
+		}
 		mapper.lockLogin(me.adminId());
 		AdminUser user = mapper.findUser(me.adminId());
 		if (current == null || user.getPasswordHash() == null || !passwordEncoder.matches(current, user.getPasswordHash())) {
@@ -203,13 +218,14 @@ public class AdminLoginService {
 	@Transactional(readOnly = true)
 	public Current current(String adminId) {
 		AdminUser user = mapper.findUser(adminId);
-		return user == null || !"ACTIVE".equals(user.getStatus()) || user.getOtpSecretEnc() == null ? null : toCurrent(user);
+		return user == null || !"ACTIVE".equals(user.getStatus()) 
+				|| user.getOtpSecretEnc() == null && !practice.skipsOtp(user.getAdminId(), user.getRoleCode()) ? null : toCurrent(user);
 	}
 
 	private Current toCurrent(AdminUser u) {
 		return new Current(new AdminPrincipal(u.getAdminId(), u.getAdminName(), u.getRoleCode(), mapper.findRole(u.getRoleCode()).getRoleName(),
 				new LinkedHashSet<>(mapper.findPermissions(u.getRoleCode()))), stamp(u.getPasswordHash() + u.getOtpSecretEnc()),
-				u.getPasswordChangedAt().isBefore(now().minusDays(PASSWORD_DAYS)));
+				!practice.is(u.getAdminId()) && u.getPasswordChangedAt().isBefore(now().minusDays(PASSWORD_DAYS)));
 	}
 
 	private LocalDateTime now() {

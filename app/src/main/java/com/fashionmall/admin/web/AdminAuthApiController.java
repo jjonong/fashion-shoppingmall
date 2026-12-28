@@ -93,6 +93,9 @@ public class AdminAuthApiController {
 			return fail(r.result(), "아이디 또는 비밀번호가 맞지 않습니다.");
 		}
 		String id = AdminLoginService.normalize(body.adminId());
+		if (loginService.skipsOtp(id)) {
+			return complete(new Pending(id, null, false, true, LocalDateTime.now(clock)), null, request, session);
+		}
 		String secret = r.enroll() ? enrollSecret(session, id) : null;
 		session.setAttribute(PENDING_KEY, new Pending(id, secret, body.password().startsWith(AdminLoginService.TEMP_PREFIX), false,
 				LocalDateTime.now(clock).plusMinutes(PENDING_MINUTES)));

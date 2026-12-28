@@ -70,6 +70,8 @@ FLUSH PRIVILEGES;
 EOF
 fi
 sed -i "s#^site.origin=.*#site.origin=https://${SITE}#" "$SECRETS"
+# 실습용 공용 계정(practice) 비밀번호: 서버마다 새로 만듦. 비우고 다시 켜면 그 계정으로는 못 들어옴
+grep -q '^fashionmall.practice.password=' "$SECRETS" || echo "fashionmall.practice.password=Hm!$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-12)" >> "$SECRETS"
 
 echo "== 6. 서비스 등록 (서버를 켜면 자동 시작, 죽으면 다시 시작)"
 cat > /etc/systemd/system/hmall.service <<'EOF'

@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.domain.MemberAddress;
 import com.fashionmall.member.domain.MemberBody;
@@ -80,9 +81,12 @@ public class MemberInfoService {
 	private final Clock clock;
 	private final MemberGradeService gradeService;
 
+	private final PracticeAccount practice;
+
 	public MemberInfoService(MemberInfoMapper infoMapper, MemberMapper memberMapper, MemberAddressMapper addressMapper,
 			MemberLoginMapper loginMapper, TermsMapper termsMapper, RefundAccountService refundAccounts, MyOrderService myOrderService,
-			PersonalDataCrypto crypto, PasswordEncoder passwordEncoder, Clock clock, MemberGradeService gradeService) {
+			PersonalDataCrypto crypto, PasswordEncoder passwordEncoder, Clock clock, MemberGradeService gradeService, PracticeAccount practice) {
+		this.practice = practice;
 		this.infoMapper = infoMapper;
 		this.memberMapper = memberMapper;
 		this.addressMapper = addressMapper;
@@ -224,6 +228,7 @@ public class MemberInfoService {
 	 */
 	@Transactional
 	public int changePassword(String memberId, String current, String next, String confirm, String currentToken) {
+		notPractice(memberId);
 		MemberAccount a = lockActive(memberId);
 		if (current == null || a.getPasswordHash() == null || !passwordEncoder.matches(current, a.getPasswordHash())) {
 			throw new MemberInfoException("지금 비밀번호가 맞지 않습니다.");
@@ -592,6 +597,7 @@ public class MemberInfoService {
 	 */
 	@Transactional
 	public void withdraw(String memberId, WithdrawInput in) {
+		notPractice(memberId);
 		MemberAccount a = lockActive(memberId);
 		if (in.password() == null || a.getPasswordHash() == null || !passwordEncoder.matches(in.password(), a.getPasswordHash())) {
 			throw new MemberInfoException("비밀번호가 맞지 않습니다.");
@@ -643,6 +649,12 @@ public class MemberInfoService {
 			throw new MemberInfoException("이용 중인 회원이 아닙니다.");
 		}
 		return a;
+	}
+
+	private void notPractice(String memberId) {
+		if (practice.is(memberId)) {
+			throw new MemberInfoException(PracticeAccount.BLOCKED);
+		}
 	}
 
 	private MemberAccount lockActive(String memberId) {

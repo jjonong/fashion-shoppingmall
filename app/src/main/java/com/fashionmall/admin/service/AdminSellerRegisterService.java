@@ -22,6 +22,7 @@ import com.fashionmall.brand.domain.Seller;
 import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.brand.mapper.SettlementMapper;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.TempPassword;
 
 /**
@@ -60,8 +61,11 @@ public class AdminSellerRegisterService {
 	private final PersonalDataCrypto crypto;
 	private final Clock clock;
 
+	private final PracticeAccount practice;
+
 	public AdminSellerRegisterService(AdminSellerMapper mapper, SettlementMapper settlementMapper, PartnerMapper partnerMapper,
-			AdminLoginService loginService, PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, Clock clock) {
+			AdminLoginService loginService, PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, Clock clock, PracticeAccount practice) {
+		this.practice = practice;
 		this.mapper = mapper;
 		this.settlementMapper = settlementMapper;
 		this.partnerMapper = partnerMapper;
@@ -165,6 +169,7 @@ public class AdminSellerRegisterService {
 	public AdminView.Issued resetUser(AdminPrincipal me, String sellerId, String brandUserId) {
 		String id = lock(sellerId);
 		BrandUser u = user(id, brandUserId);
+		notPractice(u);
 		String temp = TempPassword.create();
 		partnerMapper.lockLogin(u.getBrandUserId());
 		mapper.unlockUser(u.getBrandUserId(), me.actor());
@@ -178,6 +183,7 @@ public class AdminSellerRegisterService {
 		String why = AdminAccountService.text(reason, 200, "사유");
 		String id = lock(sellerId);
 		BrandUser u = user(id, brandUserId);
+		notPractice(u);
 		if ("MASTER".equals(u.getRoleType()) && mapper.countOtherMasters(id, u.getBrandUserId()) == 0) {
 			throw new AdminException("마지막 대표 관리자입니다. 새 대표 관리자를 먼저 발급해 주세요.");
 		}
@@ -296,6 +302,12 @@ public class AdminSellerRegisterService {
 			throw new AdminException("계약이 끝난 입점사입니다.");
 		}
 		return s.sellerId();
+	}
+
+	private void notPractice(BrandUser u) {
+		if (practice.is(u.getBrandUserId())) {
+			throw new AdminException(PracticeAccount.BLOCKED);
+		}
 	}
 
 	private BrandUser user(String sellerId, String brandUserId) {
