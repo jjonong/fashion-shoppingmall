@@ -29,7 +29,9 @@ echo "== 1. 서버 프로그램 빌드 (테스트는 따로: cd app && ./mvnw te
 JAR="$(ls "$ROOT"/app/target/fashion-mall-*.jar | head -1)"
 
 echo "== 2. 화면 빌드"
-(cd "$ROOT/frontend" && npm run build >/dev/null)
+# 링크 공유 미리보기 이미지는 전체 주소여야 해서 사이트 주소를 넘김 (frontend/vite.config.js)
+SITE="$(remote "sudo sed -n 's#^site.origin=##p' /etc/hmall/secrets.properties")"
+(cd "$ROOT/frontend" && SITE_ORIGIN="$SITE" npm run build >/dev/null)
 
 echo "== 3. 올리기"
 upload "$JAR" "$HOST:/tmp/fashion-mall.jar"
@@ -56,7 +58,6 @@ fi
 echo "== 5. 켜질 때까지 기다림"
 for i in $(seq 1 45); do
   if remote 'curl -sf -o /dev/null http://127.0.0.1:8080/api/me'; then
-    SITE="$(remote "sudo sed -n 's#^site.origin=##p' /etc/hmall/secrets.properties")"
     echo "올리기 끝: $SITE"
     exit 0
   fi
