@@ -49,6 +49,7 @@ function mainPages(box) {
   const pages = [{ start: 0, end: 0, label: 'MAIN' }]
   for (const el of box.querySelectorAll(':scope > section:not(.mn-hero)')) {
     const top = docTop(el), h = el.offsetHeight
+    if ('hdOver' in el.dataset) { pages.push({ start: top, end: top, label: el.dataset.label }); continue }
     const room = vh - slim - h
     if (room >= 0) {
       const start = top - slim - Math.min(160, room * 0.65) // 위쪽 여백을 아래보다 조금 넉넉히
@@ -185,11 +186,23 @@ function PageNav() {
   )
 }
 
-/** 단독 상품: 헤더 아래 화면을 꽉 채운 사진 배경을 어둡게 누르고 그 위 가운데에 글 (사용자 요청 2026-12-28: 첫 화면처럼 보이지 않게 글은 작게 모음) */
+/** 단독 상품: 화면을 꽉 채운 사진 배경(헤더는 그 위에서 투명, 흰 글자)을 어둡게 누르고 그 위 가운데에 글 (사용자 요청 2026-12-28: 첫 화면처럼 보이지 않게 글은 작게 모음).
+ *  들어올 때 사진이 콘텐츠 폭에서 화면 끝까지 펼쳐지고, 글이 차례로 올라옴(스크롤에 맞춰) */
 function Exclusive() {
+  const box = useRef(null)
+  useEffect(() => {
+    const el = box.current
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const side = () => Math.max(24, (window.innerWidth - 1440) / 2, window.innerWidth * 0.06) // 처음 상자: 콘텐츠 폭(좁은 화면도 양옆 6%는 비워 펼쳐지는 게 보이게)
+      gsap.fromTo(el.querySelector('.mn-ex-pic'), { clipPath: () => `inset(0px ${side()}px)` }, { clipPath: 'inset(0px 0px)', ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } })
+      gsap.from(el.querySelectorAll('.mn-ex-in > *'), { opacity: 0, y: 32, stagger: 0.2, ease: 'none', scrollTrigger: { trigger: el, start: 'top 55%', end: 'top 10%', scrub: true } })
+    })
+    return () => mm.revert()
+  }, [])
   const src = (w) => `https://images.unsplash.com/photo-${EXCLUSIVE.id}?rect=${EXCLUSIVE.rect}&w=${w}&q=75&auto=format`
   return (
-    <Reveal className="mn-ex" label="EXCLUSIVE">
+    <section ref={box} className="mn-ex" data-label="EXCLUSIVE" data-hd-over="light">
       <div className="mn-ex-box">
         <div className="mn-ex-in">
           <p className="mn-ex-eye">ONLY AT H MALL</p>
@@ -199,7 +212,7 @@ function Exclusive() {
         </div>
         <div className="mn-ex-pic"><img src={src(2400)} srcSet={`${src(1200)} 1200w, ${src(2400)} 2400w`} sizes="(max-aspect-ratio:3/2) 150vh, 100vw" alt="" loading="lazy" /></div>
       </div>
-    </Reveal>
+    </section>
   )
 }
 
