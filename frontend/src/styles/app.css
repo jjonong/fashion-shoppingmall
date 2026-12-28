@@ -148,8 +148,18 @@ span.like{cursor:default}
 .em-demo{display:block;color:var(--body);font-weight:var(--fw-r);margin-top:4px}
 .em-demo b{color:var(--ink);letter-spacing:.1em}
 
-/* 상품 상세 하단(사이즈 정보 ~ 판매자): 섹션 폭을 하나로(1100, 가운데), 표·목록의 선·줄 높이를 맞춤 */
-.pd-sec,.pd-sec.two{max-width:1100px;margin-left:auto;margin-right:auto}
+/* 탭: 지금 보는 구역의 탭은 진하게, 금색 밑줄이 그 탭으로 미끄러져 감 (ProductTabs.jsx) */
+.pd-tabs a{transition:color .3s}
+.pd-tabs a.on{color:var(--ink)}
+.pd-tabs a:hover{box-shadow:none}
+.pd-tab-bar{position:absolute;left:0;bottom:-1px;height:3px;background:var(--point);pointer-events:none;transition:transform .5s var(--ease),width .5s var(--ease)}
+@media (prefers-reduced-motion:reduce){.pd-tab-bar{transition:none}}
+@media (max-width:1024px){.pd-tab-bar{bottom:0}}
+/* 상품 상세 하단: 상품 정보(상세 본문)만 1100 가운데, 나머지는 콘텐츠 폭을 모두 씀 (사용자 요청 2026-12-28). 표·목록의 선·줄 높이를 맞춤 */
+.pd-sec,.pd-sec.two{max-width:none}
+#info.pd-sec{max-width:1100px;margin-left:auto;margin-right:auto}
+/* 넓어진 줄에서도 읽기 좋게 글만 1100까지 */
+.pd-sec .rv>p,.pd-sec .qa-tx,.rs-box .rs-tx{max-width:1100px}
 .pd-sec.two{gap:40px}
 .size-tb{table-layout:fixed}
 .size-tb th:first-child{width:120px}

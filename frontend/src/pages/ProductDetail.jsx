@@ -5,6 +5,7 @@ import { api, rating, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import { addGuestLines } from '../guestCart.js'
 import ProductQuestions from '../components/ProductQuestions.jsx'
+import ProductTabs from '../components/ProductTabs.jsx'
 import RelatedProducts from '../components/RelatedProducts.jsx'
 import ReviewSummary from '../components/ReviewSummary.jsx'
 import QtyBox from '../components/QtyBox.jsx'
@@ -287,7 +288,14 @@ export default function ProductDetail() {
         </div>
       </div>
 
-      <nav className="tabs"><a href="#info">상품 정보</a><a href="#size">사이즈</a><a href="#review">리뷰 ({s.reviewCount})</a><a href="#qna">Q&amp;A{questionCount === null ? '' : ` (${questionCount})`}</a><a href="#seller">판매자 · 배송 · 교환/반품</a><a href="#related">추천 상품</a></nav>
+      <ProductTabs key={'tabs-' + p.productCode} tabs={[
+        { id: 'info', label: '상품 정보' },
+        v.measureItems.length > 0 && { id: 'size', label: '사이즈' },
+        { id: 'review', label: `리뷰 (${s.reviewCount})` },
+        { id: 'qna', label: 'Q&A' + (questionCount === null ? '' : ` (${questionCount})`) },
+        { id: 'seller', label: '판매자 · 배송 · 교환/반품' },
+        { id: 'related', label: '추천 상품' },
+      ].filter(Boolean)} />
       {/* 상세 본문은 서버가 허용한 태그만 남긴 HTML (ProductService.renderDetail) */}
       <section className="pd-sec" id="info"><h3>상품 정보</h3><div className="detail" dangerouslySetInnerHTML={{ __html: v.detailHtml }} /></section>
 

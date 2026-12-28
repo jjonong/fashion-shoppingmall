@@ -33,11 +33,11 @@ export function stopScroll() {
   root.style.scrollBehavior = ''
 }
 
-function go(y, duration, ease) {
+function go(y, duration, ease, done) {
   tween?.kill()
   root.style.scrollBehavior = 'auto' // style.css의 scroll-behavior:smooth와 겹치지 않게 움직이는 동안만
   // autoKill: 스크롤바·키보드·화면 이동으로 위치가 바뀌면 바로 멈춤
-  tween = gsap.to(window, { duration, ease, scrollTo: { y, autoKill: true, onAutoKill: stopScroll }, onComplete: stopScroll })
+  tween = gsap.to(window, { duration, ease, scrollTo: { y, autoKill: true, onAutoKill: stopScroll }, onComplete: () => { stopScroll(); done?.() } })
 }
 
 /** 정한 자리로 */
@@ -45,6 +45,17 @@ export function scrollToY(y) {
   wheelTarget = null
   if (calm()) { stopScroll(); window.scrollTo({ top: y, behavior: 'instant' }); return }
   go(y, 1, 'power3.inOut')
+}
+
+/** 요소가 보이는 자리로 (CSS scroll-margin-top만큼 띄움). 가는 동안 사진이 늦게 떠서 자리가 밀렸으면 도착해서 한 번 더 맞춤 */
+export function scrollToElement(el) {
+  const spot = () => {
+    const y = el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0)
+    return Math.round(Math.min(root.scrollHeight - window.innerHeight, Math.max(0, y)))
+  }
+  wheelTarget = null
+  if (calm()) { stopScroll(); window.scrollTo({ top: spot(), behavior: 'instant' }); return }
+  go(spot(), 0.9, 'power3.inOut', () => { if (Math.abs(spot() - window.scrollY) > 4) go(spot(), 0.3, 'power2.out') })
 }
 
 /** 맨 위로 (리모컨 TOP 버튼) */
