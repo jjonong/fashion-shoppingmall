@@ -84,7 +84,8 @@ export default function PartnerLogin() {
             <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" autoComplete="current-password" />
             <button type="submit" className="btn blk full" disabled={busy || !id.trim() || !password}>다음</button>
             <p className="sub">5회 연속 틀리면 30분 동안 잠깁니다. 로그인 성공·실패는 접속 기록에 2년 보관합니다.</p>
-            {demo && <p className="demo-note"><b>연습용 계정</b> an_admin(눈컴퍼니 대표) · ss_admin(소라 스튜디오 담당) · ms_admin(모노웍스 대표) · tl_admin(트레드 랩 담당) · hb_admin(하루트레이딩 대표) · mp_admin(메종 포리) / 비밀번호 partner1234!</p>}
+            {/* 내 PC(npm run dev)에서만: 빌드본(공개 서버)에는 계정·비밀번호 글자 자체가 들어가지 않음 */}
+            {import.meta.env.DEV && demo && <p className="demo-note"><b>연습용 계정</b> an_admin(눈컴퍼니 대표) · ss_admin(소라 스튜디오 담당) · ms_admin(모노웍스 대표) · tl_admin(트레드 랩 담당) · hb_admin(하루트레이딩 대표) · mp_admin(메종 포리) / 비밀번호 partner1234!</p>}
           </form>
         ) : step.password ? (
           <form onSubmit={submitNew}>
