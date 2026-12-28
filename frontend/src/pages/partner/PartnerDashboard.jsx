@@ -38,7 +38,7 @@ export default function PartnerDashboard() {
         ))}
       </div>
       <PartnerStats stats={data.stats} />
-      <div className="two-col eq">
+      <div className="two-col eq" style={data.settle ? undefined : { gridTemplateColumns: '1fr' }}>
         <section className="box">
           <h3>최근 주문</h3>
           <div className="tb-scroll">
@@ -58,17 +58,14 @@ export default function PartnerDashboard() {
             </table>
           </div>
         </section>
-        <section className="box">
-          <h3>알림</h3>
-          <ul className="noti">
-            {data.settle
-              ? <li><b>정산</b> <Link className="lnk" to="/partner/settlement">보기</Link> {data.settle.settleYm.slice(0, 4)}년 {Number(data.settle.settleYm.slice(4))}월 정산 {data.settle.statusName} · {won(data.settle.settleAmount)}원{data.settle.payDueDate && ` · 지급 예정일 ${data.settle.payDueDate}`}</li>
-              : <li><b>정산</b> 정산 내역은 대표 관리자만 볼 수 있습니다.</li>}
-            <li><b>출고</b> 송장 입력 전 출고 {won(c.ready)}건 · 신규 주문은 [상품 준비중 처리]로 출고를 만듭니다.</li>
-            <li><b>취소</b> 상품 준비중에 들어온 취소 신청은 1영업일 안에 승인 또는 거부해 주세요.</li>
-            <li><b>보안</b> 받는 분 연락처·주소를 열 때마다 접속 기록(조회)이 남습니다.</li>
-          </ul>
-        </section>
+        {data.settle && (
+          <section className="box">
+            <h3>정산 <Link className="lnk" to="/partner/settlement">보기</Link></h3>
+            <ul className="noti">
+              <li>{data.settle.settleYm.slice(0, 4)}년 {Number(data.settle.settleYm.slice(4))}월 정산 {data.settle.statusName} · {won(data.settle.settleAmount)}원{data.settle.payDueDate && ` · 지급 예정일 ${data.settle.payDueDate}`}</li>
+            </ul>
+          </section>
+        )}
       </div>
     </>
   )

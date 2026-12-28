@@ -12,6 +12,7 @@ export function AppProvider({ children }) {
   const [mergeFailed, setMergeFailed] = useState(false)
   const merging = useRef(false)
   const [credits, setCredits] = useState([])
+  const [sideCredits, setSideCredits] = useState([]) // 오른쪽 리모컨 사진의 작가
   const [visual, setVisual] = useState(null) // 서브비주얼 위 글자 { title, crumbs: [[이름, 주소], ...] } (상품 목록이 채움)
 
   useEffect(() => {
@@ -41,7 +42,7 @@ export function AppProvider({ children }) {
   }, [cartMerging])
 
   return (
-    <AppContext.Provider value={{ member, setMember, cartCount: member ? cartCount : guestCount, setCartCount, cartMerging, credits, setCredits, visual, setVisual }}>
+    <AppContext.Provider value={{ member, setMember, cartCount: member ? cartCount : guestCount, setCartCount, cartMerging, credits: [...credits, ...sideCredits], setCredits, setSideCredits, visual, setVisual }}>
       {children}
     </AppContext.Provider>
   )

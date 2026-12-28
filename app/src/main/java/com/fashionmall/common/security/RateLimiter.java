@@ -37,6 +37,9 @@ public class RateLimiter {
 			Map.entry("chat", "20/10"), // 쇼핑 도우미 질문, 회원(없으면 IP)
 			Map.entry("chat-day", "50/1440"), // 쇼핑 도우미 하루, 회원(없으면 IP)
 			Map.entry("chat-total", "500/1440"), // 쇼핑 도우미 하루, 쇼핑몰 전체 (AI 요금 상한)
+			Map.entry("recent", "120/1"), // 최근 본 상품·추천, IP
+			Map.entry("recent-day", "50/1440"), // AI가 고르는 추천 하루, 회원(없으면 IP). 넘으면 규칙으로 고름
+			Map.entry("recent-total", "500/1440"), // AI가 고르는 추천 하루, 쇼핑몰 전체 (AI 요금 상한)
 			Map.entry("order", "10/10"), // 결제하기(주문 생성, 재고 차감), 회원
 			Map.entry("payment", "30/10"), // 다시 결제·결제 승인, 회원
 			Map.entry("claim", "20/10"), // 반품·교환·취소 신청, 회원

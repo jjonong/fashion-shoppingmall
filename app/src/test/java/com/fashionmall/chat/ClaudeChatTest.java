@@ -29,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fashionmall.chat.dto.ChatTurn;
 import com.fashionmall.chat.service.ChatAiException;
 import com.fashionmall.chat.service.ChatService;
+import com.fashionmall.chat.service.RecentPickService;
 import com.sun.net.httpserver.HttpServer;
 
 import tools.jackson.databind.JsonNode;
@@ -80,6 +81,8 @@ class ClaudeChatTest {
 
 	@Autowired
 	ChatService chat;
+	@Autowired
+	RecentPickService picks;
 	@Autowired
 	JsonMapper json;
 
@@ -188,5 +191,46 @@ class ClaudeChatTest {
 		REPLIES.add(new Reply(401, "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}"));
 		assertThatThrownBy(() -> chat.ask(null, List.of(), "비밀질문", null)).isInstanceOf(ChatAiException.class);
 		assertThat(out.getAll()).contains("인증 실패").doesNotContain("비밀질문", "test-secret-key");
+	}
+
+	private void replyPicks(String... codeAndReason) {
+		List<Map<String, String>> picks = new ArrayList<>();
+		for (int i = 0; i < codeAndReason.length; i += 2) {
+			picks.add(Map.of("product_code", codeAndReason[i], "reason", codeAndReason[i + 1]));
+		}
+		reply("end_turn", Map.of("type", "text", "text", json.writeValueAsString(Map.of("picks", picks))));
+	}
+
+	@Test
+	void 최근_본_상품_추천은_후보에서만_고르고_같은_상품이면_다시_묻지_않음() {
+		replyPicks("9999999", "없는 상품"); // 첫 요청으로 후보를 알아냄. 후보에 없는 코드뿐이라 규칙으로 고름
+		RecentPickService.Picks rule = picks.picks(List.of("1000123"), "m:jiwoo01");
+		assertThat(rule.ai()).isFalse();
+		assertThat(rule.items()).hasSize(3);
+		String asked = request(0).get("messages").toString();
+		assertThat(asked).contains("<seen_products>", "1000123", "비슷한 품목", "함께 쓸 품목");
+		assertThat(String.join("", REQUESTS)).doesNotContain("jiwoo01");
+		assertThat(request(0).get("output_config").get("format").get("type").asString()).isEqualTo("json_schema");
+
+		List<String> codes = java.util.regex.Pattern.compile("(\\d{7}) \\| ").matcher(asked.substring(asked.indexOf("<candidates>"))).results().map(r -> r.group(1)).toList();
+		assertThat(codes).doesNotContain("1000123").doesNotHaveDuplicates().hasSizeGreaterThan(5);
+		REPLIES.clear();
+		REQUESTS.clear();
+		replyPicks(codes.get(4), "코트와 어울리는 상품", "9999999", "없는 상품", codes.get(1), "지금 30% 할인", codes.get(4), "또", codes.get(2), "비슷한 분위기");
+		for (int i = 0; i < 2; i++) {
+			RecentPickService.Picks ai = picks.picks(List.of("1000123"), "m:jiwoo01");
+			assertThat(ai.ai()).isTrue();
+			assertThat(ai.items()).extracting(p -> p.product().getProductCode()).containsExactly(codes.get(4), codes.get(1), codes.get(2));
+			assertThat(ai.items()).extracting(RecentPickService.Pick::reason).containsExactly("코트와 어울리는 상품", null, "비슷한 분위기");
+		}
+		assertThat(REQUESTS).hasSize(1);
+	}
+
+	@Test
+	void 추천을_AI가_못_하면_규칙으로_고름() {
+		REPLIES.add(new Reply(401, "{\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}"));
+		RecentPickService.Picks p = picks.picks(List.of("1000124"), "ip:1");
+		assertThat(p.ai()).isFalse();
+		assertThat(p.items()).hasSize(3);
 	}
 }

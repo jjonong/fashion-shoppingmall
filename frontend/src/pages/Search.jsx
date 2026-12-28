@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { api } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import RecentPanel from '../components/RecentPanel.jsx'
 import FilterPanel, { Applied, IN_LIST, appliedOf, listUrl, scrollToBar } from '../components/FilterPanel.jsx'
 
 /** 검색 화면 주소: 새로 검색할 때만 in(TYPED/RELATED/POPULAR)을 붙여 서버가 검색 기록을 남김 */
@@ -112,6 +113,7 @@ export default function Search() {
                   <nav className="pager" aria-label="쪽">{page.pageLinks.map((l) => <Link key={l.url + l.label} to={l.url} state={IN_LIST} className={l.on ? 'on' : undefined}>{l.label}</Link>)}</nav>
                 )}
               </section>
+              <RecentPanel />
             </div>
           </>}
         </>

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { addRecent } from '../recent.js'
 import { api, rating, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import { addGuestLines } from '../guestCart.js'
@@ -60,6 +61,7 @@ export default function ProductDetail() {
   useEffect(() => setCartMsg(null), [productCode])
   // 다른 화면에서 #review 같은 주소로 들어오면 데이터를 받은 뒤 그 칸으로 (마이페이지 [리뷰 보기])
   const loaded = v?.product?.productCode
+  useEffect(() => { if (loaded) addRecent(loaded) }, [loaded])
   useEffect(() => {
     if (loaded && location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
     // eslint-disable-next-line react-hooks/exhaustive-deps

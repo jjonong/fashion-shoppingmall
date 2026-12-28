@@ -18,6 +18,22 @@ public interface ChatAi {
 	 */
 	Answer answer(List<ChatTurn> history, ChatTurn now, ChatTools tools);
 
+	/** 추천에 쓰는 상품 정보. similar = 본 상품과 비슷한 후보인지(아니면 다른 품목) */
+	record Item(String productCode, String brand, String name, String category, long price, boolean similar) {
+	}
+
+	record Pick(String productCode, String reason) {
+	}
+
+	/**
+	 * 최근 본 상품을 보고 후보에서 고름. 연습용은 고르지 않음(빈 목록)
+	 *
+	 * @throws ChatAiException 고르지 못함
+	 */
+	default List<Pick> pick(List<Item> seen, List<Item> candidates, int count) {
+		return List.of();
+	}
+
 	/** 연습용 응답인지 (화면에 표시) */
 	boolean demo();
 }

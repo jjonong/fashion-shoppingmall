@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { clearRecent } from '../recent.js'
 import { api } from '../api.js'
 import { useApp } from '../AppContext.jsx'
 import logo from '../assets/logo.svg'
@@ -86,6 +87,7 @@ export default function Header() {
   const logout = async () => {
     setMeOpen(false)
     await api('/logout', { method: 'POST' })
+    clearRecent()
     setMember(null)
     setCartCount(0)
     navigate('/')

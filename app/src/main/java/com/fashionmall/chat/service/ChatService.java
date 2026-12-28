@@ -56,6 +56,11 @@ public class ChatService {
 		return ai != null;
 	}
 
+	/** 꺼져 있으면 null */
+	ChatAi ai() {
+		return ai;
+	}
+
 	public boolean demo() {
 		return ai != null && ai.demo();
 	}

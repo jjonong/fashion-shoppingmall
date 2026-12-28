@@ -70,6 +70,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/visits", "visit", false),
 			new Route("POST", "/api/cart/guest", "guest-cart", false),
 			new Route("POST", "/api/chat", "chat", true),
+			new Route("POST", "/api/recent", "recent", false),
+			new Route("POST", "/api/recent/picks", "recent", false),
 			// 재고를 잡거나 결제사를 부르는 요청
 			new Route("POST", "/api/orders", "order", true),
 			new Route("POST", "/api/orders/*/payments", "payment", true),

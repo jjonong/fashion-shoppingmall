@@ -4,6 +4,7 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,6 +12,7 @@ import org.slf4j.LoggerFactory;
 import com.anthropic.client.AnthropicClient;
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 import com.anthropic.core.JsonValue;
+import com.anthropic.core.RequestOptions;
 import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.errors.RateLimitException;
@@ -90,8 +92,13 @@ public class ClaudeChatAi implements ChatAi {
 			before = t;
 		}
 		messages.add(user(before, now));
+		return call(() -> loop(messages, tools));
+	}
+
+	/** SDK 오류를 기록하고 {@link ChatAiException}으로 바꿈 */
+	private static <T> T call(Supplier<T> work) {
 		try {
-			return loop(messages, tools);
+			return work.get();
 		} catch (UnauthorizedException e) {
 			log.error("쇼핑 도우미: Claude API 인증 실패. anthropic.api-key를 확인할 것");
 			throw new ChatAiException("인증 실패", e);
@@ -144,6 +151,47 @@ public class ClaudeChatAi implements ChatAi {
 		}
 	}
 
+	@Override
+	public List<Pick> pick(List<Item> seen, List<Item> candidates, int count) {
+		String products = "<seen_products>\n" + lines(seen, false) + "</seen_products>\n<candidates>\n" + lines(candidates, true) + "</candidates>\n" + count + "개를 골라 줘.";
+		return call(() -> {
+			Message m = client().messages().create(MessageCreateParams.builder().model(model).maxTokens(MAX_TOKENS)
+					.system(ChatPrompt.PICK).addUserMessage(products)
+					.outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.LOW).format(PICK_FORMAT).build()).build(),
+					RequestOptions.builder().timeout(Duration.ofSeconds(12)).build());
+			log.info("최근 본 상품 추천 사용량: 입력 {} · 출력 {} 토큰", m.usage().inputTokens(), m.usage().outputTokens());
+			StopReason stop = m.stopReason().orElse(null);
+			if (!StopReason.END_TURN.equals(stop)) {
+				throw new ChatAiException("답이 끝나지 않음: " + (stop == null ? "" : stop.asString()));
+			}
+			try {
+				PicksJson p = json.readValue(text(m), PicksJson.class);
+				return p.picks() == null ? List.of() : p.picks().stream().map(x -> new Pick(x.product_code(), x.reason())).toList();
+			} catch (JacksonException e) {
+				throw new ChatAiException("답의 모양이 다름");
+			}
+		});
+	}
+
+	private static String lines(List<Item> items, boolean kind) {
+		StringBuilder sb = new StringBuilder();
+		for (Item i : items) {
+			sb.append(i.productCode()).append(" | ").append(i.category()).append(" | ").append(i.brand()).append(" | ").append(i.name())
+					.append(" | ").append(i.price()).append("원").append(kind ? i.similar() ? " | 비슷한 품목" : " | 함께 쓸 품목" : "").append('\n');
+		}
+		return sb.toString();
+	}
+
+	private record PickJson(String product_code, String reason) {
+	}
+
+	private record PicksJson(List<PickJson> picks) {
+	}
+
+	private static String text(Message m) {
+		return m.content().stream().flatMap(c -> c.text().stream()).map(t -> t.text()).reduce((a, b) -> b).orElse("");
+	}
+
 	private ToolResultBlockParam run(ToolUseBlock use, ChatTools tools) {
 		ToolResultBlockParam.Builder r = ToolResultBlockParam.builder().toolUseId(use.id());
 		try {
@@ -159,9 +207,8 @@ public class ClaudeChatAi implements ChatAi {
 	}
 
 	private Answer parse(Message m) {
-		String text = m.content().stream().flatMap(c -> c.text().stream()).map(t -> t.text()).reduce((a, b) -> b).orElse("");
 		try {
-			AnswerJson a = json.readValue(text, AnswerJson.class);
+			AnswerJson a = json.readValue(text(m), AnswerJson.class);
 			if (a.answer() == null || a.answer().isBlank()) {
 				throw new ChatAiException("빈 답");
 			}
@@ -218,6 +265,19 @@ public class ClaudeChatAi implements ChatAi {
 					.putAdditionalProperty("product_code", type("string", "상품 코드")).build())
 					.required(List.of("product_code")).build())
 			.build();
+
+	private static final JsonOutputFormat PICK_FORMAT = JsonOutputFormat.builder().schema(JsonOutputFormat.Schema.builder()
+			.putAdditionalProperty("type", JsonValue.from("object"))
+			.putAdditionalProperty("properties", JsonValue.from(Map.of("picks", Map.of("type", "array", "items", Map.of(
+					"type", "object",
+					"properties", Map.of(
+							"product_code", Map.of("type", "string", "description", "candidates에 있는 상품 코드"),
+							"reason", Map.of("type", "string", "description", "고른 이유, 공백 포함 20자 안쪽")),
+					"required", List.of("product_code", "reason"),
+					"additionalProperties", false)))))
+			.putAdditionalProperty("required", JsonValue.from(List.of("picks")))
+			.putAdditionalProperty("additionalProperties", JsonValue.from(false))
+			.build()).build();
 
 	private static final JsonOutputFormat ANSWER_FORMAT = JsonOutputFormat.builder().schema(JsonOutputFormat.Schema.builder()
 			.putAdditionalProperty("type", JsonValue.from("object"))

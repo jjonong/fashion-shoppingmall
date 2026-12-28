@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { api } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import ProductCard from '../components/ProductCard.jsx'
+import RecentPanel from '../components/RecentPanel.jsx'
 import { useHoverMenu } from '../components/CategoryMenu.jsx'
 import FilterPanel, { Applied, IN_LIST, appliedOf, scrollToBar } from '../components/FilterPanel.jsx'
 
@@ -116,7 +117,7 @@ export default function ProductList() {
           <nav className="pager" aria-label="쪽">{page.pageLinks.map((l) => <Link key={l.url + l.label} to={l.url} state={IN_LIST} className={l.on ? 'on' : undefined}>{l.label}</Link>)}</nav>
         )}
       </section>
-
+      <RecentPanel />
       </div>
     </div>
   )
