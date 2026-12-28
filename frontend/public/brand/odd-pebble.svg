@@ -1,2 +1,6 @@
-<!-- 조약돌: 크기가 다른 돌 셋 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><ellipse cx="48" cy="69" rx="29" ry="11" fill="#111"/><ellipse cx="45" cy="47" rx="19" ry="8.500" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="51" cy="28" rx="10" ry="6" fill="#111"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#2f2638">
+  <title>ODD PEBBLE</title>
+  <rect width="120" height="120" fill="#dddade"/>
+  <path fill-rule="evenodd" d="M31 49C29 28 69 8 84 27S80 69 59 71Q32 73 31 49M48 55C57 67 85 39 71 31S38 46 48 55"/>
+  <text x="60" y="96" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" textLength="95" lengthAdjust="spacingAndGlyphs" font-weight="bold" letter-spacing="-1">odd pebble</text>
+</svg>

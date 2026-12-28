@@ -1,2 +1,7 @@
-<!-- 밑창 무늬(셰브런)로 쌓은 T -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><path d="M18 20h60v13H18z" fill="#111"/><path d="M36 39l12 6 12-6v8l-12 6-12-6z" fill="#111"/><path d="M36 53l12 6 12-6v8l-12 6-12-6z" fill="#111"/><path d="M36 67l12 6 12-6v8l-12 6-12-6z" fill="#111"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#191915">
+  <title>TREAD LAB</title>
+  <rect width="120" height="120" fill="#f15b2a"/>
+  <text x="60" y="56" text-anchor="middle" font-family="Impact, sans-serif" font-size="39" textLength="99" lengthAdjust="spacingAndGlyphs" >TREAD</text>
+  <text x="42" y="90" text-anchor="middle" font-family="Impact, sans-serif" font-size="39" textLength="63" lengthAdjust="spacingAndGlyphs" >LAB</text>
+  <path d="M78 63H108V70H78ZM78 73H108V80H78ZM78 83H108V90H78Z"/>
+</svg>

@@ -1,2 +1,6 @@
-<!-- 발걸음: 구두 굽 옆모습 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><path d="M18 34C30 36 38 54 56 60C66 63 76 62 80 70H56C44 70 36 62 28 58V72H20C22 58 18 46 18 34Z" fill="#111"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#555e49">
+  <title>PALE STEP</title>
+  <rect width="120" height="120" fill="#edece3"/>
+  <text x="47" y="58" text-anchor="middle" font-family="Times New Roman, serif" font-size="36" textLength="69" lengthAdjust="spacingAndGlyphs" font-style="italic">pale</text>
+  <text x="73" y="84" text-anchor="middle" font-family="Times New Roman, serif" font-size="36" textLength="66" lengthAdjust="spacingAndGlyphs" font-style="italic">step</text>
+</svg>

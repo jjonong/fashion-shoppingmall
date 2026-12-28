@@ -1,2 +1,42 @@
-<!-- 두 번째 아침: 겹친 두 해 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><circle cx="38" cy="48" r="22" fill="none" stroke="#111" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M58 26a22 22 0 1 1 0 44a30 30 0 0 0 0 -44Z" fill="#111"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#a73c20">
+  <title>SECOND MORNING</title>
+  <rect width="120" height="120" fill="#fae7bc"/>
+  <g transform="rotate(0 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(30 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(60 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(90 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(120 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(150 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(180 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(210 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(240 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(270 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(300 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <g transform="rotate(330 60 46)">
+  <ellipse cx="60" cy="32" rx="3.8" ry="11"/>
+  </g>
+  <text x="60" y="89" text-anchor="middle" font-family="Georgia, serif" font-size="22" textLength="76" lengthAdjust="spacingAndGlyphs" font-weight="bold" font-style="italic">Second</text>
+  <text x="60" y="106" text-anchor="middle" font-family="Georgia, serif" font-size="21" textLength="87" lengthAdjust="spacingAndGlyphs" font-weight="bold" font-style="italic">Morning</text>
+</svg>

@@ -1,2 +1,6 @@
-<!-- 손잡이 달린 가방 모양의 H -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96"><path d="M34 38V32a14 14 0 0 1 28 0v6" fill="none" stroke="#111" stroke-width="4"/><path d="M20 38h18v16h20V38h18v40H58V64H38v14H20z" fill="#111"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="#f3dbb8">
+  <title>HARU BAG</title>
+  <rect width="120" height="120" fill="#541e2d"/>
+  <path d="M35 22H57V24H51V44Q63 44 69 34V24H63V22H85V24H79V67H85V69H63V67H69V39Q63 48 51 48V67H57V69H35V67H41V24H35Z"/>
+  <text x="60" y="95" text-anchor="middle" font-family="Times New Roman, serif" font-size="21" textLength="71" lengthAdjust="spacingAndGlyphs" letter-spacing="3">HARU</text>
+</svg>
