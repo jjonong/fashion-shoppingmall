@@ -94,23 +94,16 @@ export default function Header() {
   // 맨 위: 메인·서브비주얼 화면이면 투명 헤더(글자색은 사진에 맞춰 흰색/검정). 조금이라도 내리면 낮은 흰 헤더
   const sv = location.pathname === '/' ? HERO : subVisualOf(location.pathname, location.search)
   const [scrolled, setScrolled] = useState(false)
-  // 화면 중간의 사진 구역(data-hd-over="light|dark", 메인 단독 상품)이 헤더 밑을 덮으면 그 동안도 투명 헤더
-  const [photo, setPhoto] = useState(null)
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 0)
-      const hh = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hd-s'), 10) || 65
-      const el = [...document.querySelectorAll('[data-hd-over]')].find((e) => { const r = e.getBoundingClientRect(); return r.top <= 1 && r.bottom >= hh })
-      setPhoto(el ? el.dataset.hdOver : null)
-    }
+    const onScroll = () => setScrolled(window.scrollY > 0)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [location.pathname])
   const mega = useHoverMenu()
   // 서브메뉴가 열리면 사진 위에서도 흰 헤더
-  const over = (photo || (sv && !scrolled)) && !(searchOpen && !isWide()) && !mega.open
-  const light = over && (photo ? photo === 'light' : sv.tone === 'light')
+  const over = sv && !scrolled && !(searchOpen && !isWide()) && !mega.open
+  const light = over && sv.tone === 'light'
   const now = nowMenu(location.pathname, location.search)
 
   // 이름 + 사람 아이콘: 로그인 전이면 [비회원] → 로그인 화면, 로그인 회원이면 닉네임·마이페이지·로그아웃 작은 메뉴

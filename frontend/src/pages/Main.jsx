@@ -49,7 +49,6 @@ function mainPages(box) {
   const pages = [{ start: 0, end: 0, label: 'MAIN' }]
   for (const el of box.querySelectorAll(':scope > section:not(.mn-hero)')) {
     const top = docTop(el), h = el.offsetHeight
-    if ('hdOver' in el.dataset) { pages.push({ start: top, end: top, label: el.dataset.label }); continue }
     const room = vh - slim - h
     if (room >= 0) {
       const start = top - slim - Math.min(160, room * 0.65) // 위쪽 여백을 아래보다 조금 넉넉히
@@ -162,7 +161,7 @@ function PageNav() {
       const at = s.pages[s.at]?.label ? s.at : items[items.length - 1].i // 꼬리말이면 마지막 구역
       // 뒤에 어두운 사진(첫 화면·카테고리·단독 상품)이 있으면 흰색
       const behind = document.elementsFromPoint(window.innerWidth - 60, window.innerHeight / 2).find((e) => !e.closest('.mn-dots'))
-      const light = !!behind?.closest('.mn-hero, .mn-cate-l a')
+      const light = !!behind?.closest('.mn-hero, .mn-cate-l a, .mn-ex-box')
       const key = at + '|' + light + '|' + items.map((p) => p.i + p.label).join()
       setSt((prev) => (prev?.key === key ? prev : { key, at, light, items }))
     }
@@ -186,31 +185,21 @@ function PageNav() {
   )
 }
 
-/** 단독 상품: 화면을 꽉 채운 인물 화보, 왼쪽 비어 있는 하늘 위에 글 네 줄 (참고: abim.inpiad.co.kr 끝부분).
- *  들어올 때 사진이 콘텐츠 폭에서 화면 끝까지 펼쳐지고, 글이 차례로 올라옴(스크롤에 맞춰). 하늘이 밝아서 헤더·글은 검정 */
+/** 단독 상품: 콘텐츠 폭 안의 낮은 배너, 왼쪽 검정 칸에 글 · 오른쪽 사진 (첫 화면처럼 보이지 않게, 사용자 요청 2026-12-28) */
 function Exclusive() {
-  const box = useRef(null)
-  useEffect(() => {
-    const el = box.current
-    const mm = gsap.matchMedia()
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const side = () => Math.max(24, (window.innerWidth - 1440) / 2, window.innerWidth * 0.06) // 처음 상자: 콘텐츠 폭(좁은 화면도 양옆 6%는 비워 펼쳐지는 게 보이게)
-      gsap.fromTo(el.querySelector('.mn-ex-bg'), { clipPath: () => `inset(0px ${side()}px)` }, { clipPath: 'inset(0px 0px)', ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true } })
-      gsap.from(el.querySelectorAll('.mn-ex-in > *'), { opacity: 0, y: 32, stagger: 0.2, ease: 'none', scrollTrigger: { trigger: el, start: 'top 55%', end: 'top 10%', scrub: true } })
-    })
-    return () => mm.revert()
-  }, [])
-  const src = (w) => `https://images.unsplash.com/photo-${EXCLUSIVE.id}?w=${w}&q=75&auto=format`
+  const src = (w) => `https://images.unsplash.com/photo-${EXCLUSIVE.id}?rect=${EXCLUSIVE.rect}&w=${w}&q=75&auto=format`
   return (
-    <section ref={box} className="mn-ex" data-label="EXCLUSIVE" data-hd-over="dark">
-      <div className="mn-ex-bg"><img src={src(2400)} srcSet={`${src(1200)} 1200w, ${src(2400)} 2400w`} sizes="100vw" alt="" loading="lazy" /></div>
-      <div className="wrap mn-ex-in">
-        <p className="mn-ex-eye">ONLY AT H MALL</p>
-        <h2 className="mn-ex-h">EXCLUSIVE</h2>
-        <p className="mn-ex-lead">다른 곳에서는 찾을 수 없는, H MALL 단독 상품</p>
-        <Link className="mn-ex-more" to="/products?exclusive=Y">단독 상품 보기<Arrow /></Link>
+    <Reveal className="wrap mn-ex" label="EXCLUSIVE">
+      <div className="mn-ex-box">
+        <div className="mn-ex-in">
+          <p className="mn-ex-eye">ONLY AT H MALL</p>
+          <h2 className="mn-ex-h">EXCLUSIVE</h2>
+          <p className="mn-ex-lead">다른 곳에서는 찾을 수 없는, H MALL 단독 상품</p>
+          <Link className="mn-ex-more" to="/products?exclusive=Y">단독 상품 보기<Arrow /></Link>
+        </div>
+        <div className="mn-ex-pic"><img src={src(1720)} srcSet={`${src(860)} 860w, ${src(1720)} 1720w`} sizes="(max-width:768px) 100vw, 860px" alt="" loading="lazy" /></div>
       </div>
-    </section>
+    </Reveal>
   )
 }
 

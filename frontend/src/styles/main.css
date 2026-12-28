@@ -86,22 +86,19 @@
 .mn-dots button.on i{width:40px;background:var(--point)}
 @media (hover:hover){.mn-dots button:hover{color:var(--c)}.mn-dots button:hover span{opacity:1;translate:none}}
 
-/* 단독 상품: 브랜드 구역과 같은 틀(좌우만 바꿈). 왼쪽 제목·소개·특징 목록(브랜드 목록과 같은 선), 오른쪽 상품 사진과 아래 상품 정보.
-   사진은 한 화면에 들어오게 높이 제한 (Main.jsx Exclusive) */
-
-
 /* 브랜드: 왼쪽 제목·사진, 오른쪽 목록. 사진 아래 끝을 목록 끝에 맞춤 */
-/* 단독 상품: 화면을 꽉 채운 사진(들어올 때 콘텐츠 폭 → 화면 끝, Main.jsx), 왼쪽 하늘 위에 글 네 줄 */
-.mn-ex{position:relative;display:flex;align-items:center;height:100svh;min-height:560px;margin-top:200px}
-.mn-ex-bg{position:absolute;inset:0;overflow:hidden;background:#b7c6c7} /* 사진 위쪽 하늘색 */
-.mn-ex-bg img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
-.mn-ex-in{position:relative;display:flex;flex-direction:column;align-items:flex-start;width:100%;padding-bottom:12svh;color:var(--ink)}
-.mn-ex-eye{font-size:var(--fs-14);font-weight:var(--fw-sb);letter-spacing:.2em;color:var(--ink-2)}
-.mn-ex-h{margin-top:20px;font-size:clamp(48px,5.4vw,104px);font-weight:var(--fw-sb);line-height:1;letter-spacing:.02em}
-.mn-ex-lead{margin-top:24px;font-size:var(--fs-18);line-height:1.6;color:var(--ink-2)}
-.mn-ex-more{display:inline-flex;align-items:center;gap:12px;margin-top:48px;padding:16px 32px;border:1px solid var(--ink);font-size:var(--fs-16);font-weight:var(--fw-m);color:var(--ink);transition:background-color .3s,color .3s}
+/* 단독 상품: 콘텐츠 폭 배너. 왼쪽 검정 칸에 글, 오른쪽 사진 */
+.mn-ex{margin-top:200px}
+.mn-ex-box{display:grid;grid-template-columns:2fr 3fr;min-height:480px;background:var(--ink)}
+.mn-ex-pic{position:relative;overflow:hidden}
+.mn-ex-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.mn-ex-in{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:48px 60px;color:var(--white)}
+.mn-ex-eye{font-size:var(--fs-14);font-weight:var(--fw-sb);letter-spacing:.2em;color:var(--point)}
+.mn-ex-h{margin-top:16px;font-size:var(--fs-46);font-weight:var(--fw-sb);line-height:1.2;letter-spacing:.02em}
+.mn-ex-lead{margin-top:16px;font-size:var(--fs-16);line-height:1.6;word-break:keep-all}
+.mn-ex-more{display:inline-flex;align-items:center;gap:12px;margin-top:40px;padding:14px 28px;border:1px solid var(--white);font-size:var(--fs-16);font-weight:var(--fw-m);color:var(--white);transition:background-color .3s,color .3s}
 .mn-ex-more svg{width:28px}
-@media (hover:hover){.mn-ex-more:hover{background:var(--ink);color:var(--white)}}
+@media (hover:hover){.mn-ex-more:hover{background:var(--white);color:var(--ink)}}
 .mn-brands{display:grid;grid-template-columns:5fr 7fr;gap:100px;margin-top:200px}
 main:has(.mn)+.ft{margin-top:200px}
 .mn-br-l{display:flex;flex-direction:column}
@@ -123,6 +120,7 @@ main:has(.mn)+.ft{margin-top:200px}
 
 @media (max-width:1280px){
   .mn-brands{gap:60px}
+  .mn-ex-in{padding:40px}
   .mn-br-pic{flex:none;aspect-ratio:4/5}
 }
 @media (max-width:1024px){
@@ -189,12 +187,11 @@ main:has(.mn)+.ft{margin-top:200px}
 
 /* 단독 상품 · 좁은 화면 */
 @media (max-width:768px){
-  .mn-ex{align-items:flex-start;height:min(100svh,720px)}
-  /* 세로 화면: 사진을 아래에 붙여 줄이고 위는 하늘색으로 이어서, 글이 사람 머리 위 하늘에 오게 */
-  .mn-ex-bg img{position:absolute;left:0;bottom:0;height:66%;object-position:56% 100%;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-  .mn-ex-in{padding-top:calc(var(--hd-h) + 5svh);padding-bottom:0}
+  .mn-ex-box{grid-template-columns:1fr;min-height:0}
+  .mn-ex-pic{order:-1;aspect-ratio:3/2}
+  .mn-ex-in{padding:32px 24px 36px}
   .mn-ex-eye{font-size:var(--fs-12)}
-  .mn-ex-h{margin-top:14px}
+  .mn-ex-h{margin-top:12px;font-size:var(--fs-34)}
   .mn-ex-lead{margin-top:16px;font-size:var(--fs-14)}
   .mn-ex-more{margin-top:28px;padding:12px 24px;font-size:var(--fs-14)}
 }

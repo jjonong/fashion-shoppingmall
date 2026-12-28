@@ -7,8 +7,9 @@ export const CATEGORY = [
   { code: 'BAG', label: '가방', en: 'BAGS', id: '1789110854963-5a33f2aa2e43', who: 'engin akyurt' },
   { code: 'ACC', label: '잡화', en: 'ACCESSORIES', id: '1664815535218-30497990b10c', who: 'pure julia' },
 ]
-// 단독 상품 구역: 해 질 녘 바위 해변을 걷는 검은 원피스 모델 (왼쪽 하늘이 비어 글을 올림, 사람은 가운데 오른쪽)
-export const EXCLUSIVE = { id: '1528521269196-a364e0051f49', who: 'Jenna Anderson' }
+// 단독 상품 배너: 짙은 벽 앞의 네이비 수트 (어둡고 얼굴이 안 보이는 사진, 사용자 요청 2026-12-28).
+// rect: 원본(5760×3840)에서 잘라 쓸 범위 x,y,폭,높이. 위쪽 입·턱을 잘라 냄
+export const EXCLUSIVE = { id: '1579731342642-7931d1f3ba4e', rect: '500,620,4700,3220', who: 'Andrew Wagner' }
 export const MAIN_CREDITS = [HERO, ...CATEGORY, EXCLUSIVE].map((p) => p.who)
 
 export const photoUrl = (p, w, h) => `https://images.unsplash.com/photo-${p.id}?w=${w}&h=${h}&fit=crop&q=75&auto=format`
