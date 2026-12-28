@@ -426,6 +426,8 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .blist .chips a.chip{text-decoration:none}
 .brow-n small{font-size:var(--fs-14);color:var(--mute);line-height:1.5}
 .brow-n:hover b{text-decoration:underline}
+.brow .b-logo{transition:border-color .2s}
+.brow .b-logo:hover{border-color:var(--point)}
 .brow-p a{flex:none}
 .brow .btn-like{flex:none;padding:10px 14px}
 .brow .btn-like,.b-like{--ht:18px}

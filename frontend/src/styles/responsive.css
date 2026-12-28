@@ -281,7 +281,7 @@ img{max-width:100%}
 }
 @media (max-width:1024px){
   .brow{flex-wrap:wrap;gap:14px}
-  .brow-n{width:auto;flex:1 1 calc(100% - 120px)}
+  .brow-n{width:auto;flex:1 1 0;min-width:0}
   .brow-p{order:3;flex:1 1 100%}
   .b-banner{height:320px}
   .b-ban-tx{left:24px;bottom:28px;font-size:var(--fs-30)}

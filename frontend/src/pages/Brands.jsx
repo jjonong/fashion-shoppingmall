@@ -7,7 +7,7 @@ import BrandLike from '../components/BrandLike.jsx'
 const TYPES = [[null, '전체'], ['DESIGNER', '디자이너'], ['IMPORT', '수입'], ['OWN', '자체']]
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
-/** 브랜드 목록 (시안 brands.html): 유형 칩 · A~Z 바로가기 · 브랜드 줄(이름·소개·상품 미리 보기·찜) */
+/** 브랜드 목록 (시안 brands.html): 유형 칩 · A~Z 바로가기 · 브랜드 줄(로고·이름·소개·상품 미리 보기·찜) */
 export default function Brands() {
   const { setCredits } = useApp()
   const [params] = useSearchParams()
@@ -51,6 +51,7 @@ export default function Brands() {
         const ch = b.brandNameEn.charAt(0).toUpperCase()
         return (
           <div key={b.brandId} className="brow" id={first[ch] === b.brandId ? 'az-' + ch : undefined}>
+            <Link to={'/brands/' + b.brandId} className="b-logo" aria-hidden="true" tabIndex={-1}>{b.logoUrl ? <img src={b.logoUrl} alt="" /> : b.initials}</Link>
             <Link to={'/brands/' + b.brandId} className="brow-n"><b>{b.brandNameEn}</b><span>{b.brandNameKo} · {b.typeName} · 상품 {r.productCount}</span><small>{b.description}</small></Link>
             <div className="brow-p">{r.preview.map((p) => (
               <Link key={p.productCode} to={'/products/' + p.productCode} title={p.productName}>
