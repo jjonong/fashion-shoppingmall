@@ -23,9 +23,9 @@
 .st-rise{transform-origin:0 var(--base)}
 .st-wait .st-rise{transform:scaleY(0)}
 .st-wait rect{opacity:0}
-/* 네모가 한 칸씩 뿅 튀어나옴: 크게 부풀었다가 눌렸다가 제 크기로 (흐려졌다 나타나는 효과는 쓰지 않음, 사용자 요청) */
-.st-play rect{transform-box:fill-box;transform-origin:center;animation:bk-pop .52s var(--d) ease-out backwards}
-@keyframes bk-pop{from{transform:scale(0)}42%{transform:scale(1.55)}66%{transform:scale(.78)}84%{transform:scale(1.1)}}
+/* 네모가 한 칸씩 뿅 나옴: 제 크기를 아주 조금(1.12배)만 넘었다가 자리 잡음. 더 크게 부풀리면 과함 (흐려졌다 나타나는 효과는 쓰지 않음, 사용자 요청) */
+.st-play rect{transform-box:fill-box;transform-origin:center;animation:bk-pop .36s var(--d) ease-out backwards}
+@keyframes bk-pop{from{transform:scale(0)}60%{transform:scale(1.12)}}
 .st-wait .st-late{opacity:0}
 .st-play .st-rise{animation:st-rise .9s cubic-bezier(.22,1,.36,1) backwards}
 .st-play .st-late{animation:st-late .3s .8s backwards}
