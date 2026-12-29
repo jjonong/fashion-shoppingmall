@@ -27,8 +27,8 @@ function load(key) {
   } catch { return [] }
 }
 
-// 용수철: [당기는 힘, 멈추는 힘]. 멈추는 힘이 약할수록 지나쳤다가 돌아옴
-const SPRING = { settle: [260, 21], hold: [900, 46], size: [700, 40], scale: [420, 17] }
+// 용수철: [당기는 힘, 멈추는 힘]. 멈추는 힘이 약할수록 지나쳤다가 돌아옴. 손에 잡힌 것(hold·size)은 늦게 따라오면 렉처럼 느껴져 바짝 붙임(늦는 시간 = 멈추는 힘 ÷ 당기는 힘)
+const SPRING = { settle: [260, 21], hold: [3200, 76], size: [2400, 68], scale: [420, 17] }
 const newBody = () => ({ x: 0, y: 0, w: 0, s: 1, vx: 0, vy: 0, vw: 0, vs: 0 })
 
 /** 한 값을 dt초만큼 용수철로 옮김 */
@@ -77,6 +77,7 @@ export default function Board({ title, name, items }) {
   const run = useCallback(() => {
     if (frame.current || !grid.current) return
     let last = performance.now()
+    grid.current.dataset.live = '' // 움직이는 동안만 상자를 따로 층으로 (board.css): 안 그러면 매 프레임 화면 전체를 다시 그려 끊김
     const tick = (t) => {
       frame.current = 0
       if (!grid.current) return
@@ -86,12 +87,12 @@ export default function Board({ title, name, items }) {
       let busy = !!g
       const steps = Math.ceil(left / 0.008)
       left /= steps
-      for (const el of grid.current.children) {
+      // 자리를 모두 읽은 뒤에 한꺼번에 옮김: 읽고 쓰기를 섞으면 상자마다 화면 계산을 다시 함
+      const moving = [...grid.current.children].filter((el) => bodies.current.has(el.dataset.id)).map((el) => [el, place(el)])
+      for (const [el, spot] of moving) {
         const id = el.dataset.id
         const b = bodies.current.get(id)
-        if (!b) continue
         const me = g?.id === id ? g.kind : null
-        const spot = place(el)
         let to = { x: 0, y: 0, w: 0 }
         if (me === 'move') to = { x: g.x - g.grabX - spot.x, y: g.y - g.grabY - spot.y, w: 0 }
         if (me === 'size') {
@@ -116,6 +117,7 @@ export default function Board({ title, name, items }) {
         } else { busy = true; paint(el, b, me) }
       }
       if (busy) frame.current = requestAnimationFrame(tick)
+      else delete grid.current.dataset.live
     }
     frame.current = requestAnimationFrame(tick)
   }, [])

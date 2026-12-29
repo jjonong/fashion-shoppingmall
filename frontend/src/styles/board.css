@@ -39,7 +39,8 @@
 .bd-edge:hover svg{opacity:1!important;stroke-dashoffset:0!important;stroke-width:4}
 .bd-c:focus-visible{outline:2px solid var(--point);outline-offset:3px}
 @media (hover:none){.bd-edge svg{opacity:.35}}
-/* 끄는 동안 */
+/* 끄는 동안. data-live = 상자가 움직이는 동안 (Board.jsx): 늘 켜 두면 말풍선이 옆 상자에 가리므로 그때만 */
+.bd[data-live] .bd-i{will-change:transform}
 .bd-on,.bd-on *{user-select:none}
 .bd-move,.bd-size,.bd-fly{z-index:5}
 .bd-move,.bd-size{z-index:10}
