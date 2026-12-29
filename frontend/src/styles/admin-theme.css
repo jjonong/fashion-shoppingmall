@@ -106,12 +106,12 @@
 .ad-app .kpi span{font-size:var(--fs-14);color:var(--body)}
 .ad-app a.kpi:hover{box-shadow:inset 0 0 0 1px var(--point),var(--lift-s)}
 .ad-app .kpi.hot{background:linear-gradient(135deg,rgb(195 159 93/.3),rgb(255 255 255/.55))}
-.ad-app .ad-desk a{border-radius:var(--r-s)}
-.ad-app .ad-desk a+a{border-left:0}
+/* 현황 네 상자: 첫 영역의 오늘 숫자와 같은 모양 (왼쪽 맞춤 숫자 + 이름, 얇은 세로선) */
+.ad-app .ad-desk .box>div{margin:0 -12px}
+.ad-app .ad-desk a{position:relative;align-items:flex-start;border:0;border-radius:var(--r-s)}
+.ad-app .ad-desk a+a::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line)}
 .ad-app .ad-desk a:hover,.ad-app .ad-desk a:focus-visible{background:var(--point-soft)}
-.ad-app .ad-desk a:hover b{color:var(--point)}
 .ad-app .ad-desk a.zero b{color:var(--mute)}
-.ad-app .ad-desk .box>div{margin-top:0}
 
 /* ===== 그래프: 네모를 쌓은 그래프 · 가는 막대 ===== */
 .ad-app .bk-key{position:absolute;left:0;top:-4px;z-index:1;display:flex;gap:16px;margin:0;font-size:var(--fs-12);line-height:16px;color:var(--body)}
@@ -299,15 +299,6 @@
 .hl-tip em{position:absolute;left:50%;bottom:16px;translate:-50% 0;padding:5px 10px;border-radius:var(--r);background:rgb(253 251 247/.94);box-shadow:var(--lift);font-size:var(--fs-12);font-style:normal;color:var(--body);white-space:nowrap}
 .hl-tip b{color:var(--ink);font-weight:var(--fw-sb)}
 .hl-tl em{left:0;translate:0 0}.hl-tr em{left:auto;right:0;translate:0 0}
-/* 주문·취소·상품 상자의 나눔 막대 */
-.ad-app .ds-bar{display:flex;gap:2px;height:10px;margin:16px 0 0;border-radius:var(--r);background:var(--surface);overflow:hidden}
-.ds-bar i{min-width:6px}
-.ds-dot{display:block;width:18px;height:4px;margin:2px auto 6px;border-radius:2px}
-.ad-app .ad-desk a span:not(:has(.ds-dot),.mo-n,.mo-n *){padding-top:12px}
-:is(.ds-bar i,.ds-dot)[data-t="0"]{background:#E1CDA3}
-:is(.ds-bar i,.ds-dot)[data-t="1"]{background:var(--point)}
-:is(.ds-bar i,.ds-dot)[data-t="2"]{background:#7D6233}
-:is(.ds-bar i,.ds-dot)[data-t="3"]{background:#333}
 @media (max-width:768px){.hl-w{margin:16px -20px 0}.hl-w>p{padding:0 20px}.hl-t h2{font-size:var(--fs-22)}}
 @media (prefers-reduced-motion:no-preference){
   /* 물결은 왼쪽부터 그려짐 */
@@ -315,9 +306,7 @@
   .hl-f b{animation:hl-flow 6s steps(180) infinite}
   @keyframes hl-flow{to{transform:translateX(33.3333%)}}
   .hl-end:not(.hl-ring){animation:mo-in .5s var(--spring) 1.4s backwards}
-  .ds-bar i{animation:ds-in .8s var(--soft) .2s backwards;transform-origin:0 0}
   @keyframes hl-draw{from{clip-path:inset(-10px 100% 0 0)}to{clip-path:inset(-10px 0 0 0)}}
-  @keyframes ds-in{from{transform:scaleX(0)}}
   /* 마우스 쪽으로: 앞에 있는 조각일수록 많이 */
   /* 배경의 금빛 구슬이 천천히 떠다님 */
   .ad-app::before{animation:bg-a 19s steps(120) infinite alternate} /* 1초에 12번만 옮김: 크고 흐려서 차이가 안 보이고, 화면 전체를 매번 다시 그리지 않아 가벼움 */

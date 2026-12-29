@@ -10,11 +10,14 @@ const CELL = 10 // 네모 한 칸과 사이 간격
 export const BLOCK_PAD = PAD
 export const BLOCK_H = 264
 
-/** 하루치 네모 칸. 움직임은 하루치를 통째로 (칸마다 따로 나타나면 구멍이 흩어져 보여 징그러움) */
-const Cells = memo(function Cells({ x0, base, cols, rows, cw, ch, className }) {
+/** 0~1 사이의 뒤섞인 수. 같은 칸은 늘 같은 값이라 다시 그려도 순서가 바뀌지 않음 */
+export const mix = (n) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
+
+/** 하루치 네모 칸. 여기저기서 한 칸씩 통통 나옴 (stat.css bk-ton, --d = 나오는 때). seed = 묶음마다 다른 수 */
+const Cells = memo(function Cells({ x0, base, cols, rows, cw, ch, seed, className }) {
   return Array.from({ length: cols * rows }, (_, i) => {
     const c = i % cols, r = Math.floor(i / cols)
-    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} />
+    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} style={{ '--d': `${Math.round(mix(seed * 1000 + i + 1) * 800)}ms` }} />
   })
 })
 
@@ -67,7 +70,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
       {rows.map((r, i) => (last - i) % every === 0 && <text key={r.date} x={x(i)} y={h - 8} textAnchor="middle" className={r.date === today || at === i ? 'st-now' : undefined}>{r.date === today ? '오늘' : dateText(r.date)}</text>)}
       <g key={name + bar + rows.map((r) => r.date + r.value)} className={seen ? 'st-play' : 'st-wait'} style={{ '--base': `${base}px` }}>
         {rows.map((r, i) => (
-          <g key={r.date} className={bar ? 'st-rise' : 'st-rise bk-ton'} style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }}>
+          <g key={r.date} className={bar ? 'st-rise' : undefined} style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }}>
             <g opacity={at === null || at === i ? 1 : 0.4}>
               {bar ? (
                 <>
@@ -76,8 +79,8 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
                 </>
               ) : (
                 <>
-                  {before > 0 && r.prev > 0 && <Cells {...{ base, cw, ch }} x0={from(i)} cols={before} rows={count(r.prev)} className="bk-prev" />}
-                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} className="bk-cell" />}
+                  {before > 0 && r.prev > 0 && <Cells {...{ base, cw, ch }} x0={from(i)} cols={before} rows={count(r.prev)} seed={i * 2} className="bk-prev" />}
+                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} seed={i * 2 + 1} className="bk-cell" />}
                 </>
               )}
             </g>

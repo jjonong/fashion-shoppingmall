@@ -53,7 +53,7 @@
   .ad-app .dc-goods li:hover img{scale:1.12}
 
   /* 그래프: 올라왔다가 살짝 눌림 */
-  .ad-app .st-play .st-rise:not(.bk-ton){animation:st-rise .95s var(--spring) backwards}
+  .ad-app .st-play .st-rise{animation:st-rise .95s var(--spring) backwards}
 }
 
 /* ===== 대시보드 그림 (components/DeskCharts.jsx) ===== */

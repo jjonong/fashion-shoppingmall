@@ -7,12 +7,9 @@
 .bd-c .gl-ic{width:26px;height:26px}
 .bd-c .gl-ic svg{width:15px;height:15px}
 .bd-c .ad-desk h3{gap:8px}
-.bd-c .ad-desk a{gap:0;padding:2px}
+.bd-c .ad-desk a{gap:2px;padding:6px 12px}
 .bd-c .ad-desk a b{font-size:var(--fs-24);line-height:30px}
-.bd-c .ad-desk a span{text-align:center;word-break:keep-all}
-.bd-c .ds-dot{height:3px;margin:1px auto 3px}
-.ad-app .bd-c .ad-desk a span:not(:has(.ds-dot),.mo-n,.mo-n *){padding-top:7px}
-.ad-app .bd-c .ds-bar{height:6px;margin-top:8px}
+.bd-c .ad-desk a span{word-break:keep-all}
 /* 그래프 */
 .bd-c .st-box{gap:12px}
 .bd-c .st-chart{min-height:0}
@@ -50,7 +47,9 @@
 /* ===== 첫 상자 (사용자 요청 2026-12-29, 참고 이미지): 상자 경계 없이 화면 배경의 옅은 금빛 위에 인사말·오늘 숫자를 바로 놓고 오른쪽에 매출 목표 ===== */
 .ad-app .p-main .bd-c .hl{--body:#5F5038;--mute:#5F5038;--point-ink:#80540F;--rule:rgb(110 70 10/.16);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;gap:0 48px;align-items:start;min-height:0;padding:20px 16px 0;overflow:visible;border-radius:0;background:none;box-shadow:none}
 /* 금빛은 상자가 아니라 화면 위쪽 전체에 번짐 (메뉴 뒤까지, 아래로 스러짐) */
-.ad-app:has(.hl){background:radial-gradient(75% 100% at 100% 0,rgb(249 221 158/.72),rgb(251 233 192/.4) 45%,transparent) 0 0/100% 640px no-repeat,linear-gradient(#FEF9ED,#FAFAF9) 0 0/100% 640px no-repeat #FAFAF9}
+.ad-app:has(.hl){background:radial-gradient(75% 100% at 100% 0,rgb(249 221 158/.46),rgb(251 233 192/.25) 45%,transparent) 0 0/100% 640px no-repeat,linear-gradient(#FDFAF3,#FAFAF9) 0 0/100% 640px no-repeat #FAFAF9}
+.ad-app:has(.hl)::before{opacity:.65}
+.ad-app:has(.hl){overflow-x:clip} /* 물결 끝점의 번지는 빛이 좁은 화면에서 옆으로 넘치지 않게 */
 @media (max-width:1024px){.ad-app:has(.hl) .ad-side-bar{background:rgb(255 251 241/.72)}}
 /* 경계가 없으므로 테두리 빛·모서리 선도 없음. 구석에 직접 올리면 옮기는 손잡이만 보임 */
 .bd-i:has(.hl) :is(.bd-glow,.bd-ping){display:none}
