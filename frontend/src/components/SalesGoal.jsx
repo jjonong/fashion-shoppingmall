@@ -4,26 +4,23 @@ import { mix } from './BlockChart.jsx'
 import { Count } from './Motion.jsx'
 import Info from './Info.jsx'
 
-// 반원을 나눈 조각: 바깥쪽으로 3줄, 왼쪽 끝부터 30칸 (네모 그래프와 같은 모양)
-const RINGS = [80, 89.5, 99]
-const STEPS = 30
-const PIECES = Array.from({ length: STEPS * RINGS.length }, (_, i) => {
-  const r = RINGS[i % RINGS.length], c = Math.floor(i / RINGS.length)
-  const at = (k) => { const a = Math.PI * (1 - k / STEPS); return `${(110 + r * Math.cos(a)).toFixed(2)},${(110 - r * Math.sin(a)).toFixed(2)}` }
-  const gap = 0.75 / r * STEPS / Math.PI // 어느 줄이든 사이 간격이 같게
-  return `M${at(c + gap)}A${r},${r} 0 0 1 ${at(c + 1 - gap)}`
+// 반원을 따라 나란히 세운 막대 (왼쪽 끝부터)
+const BARS = Array.from({ length: 40 }, (_, i) => {
+  const a = Math.PI * (1 - (i + 0.5) / 40)
+  const at = (r) => `${(110 + r * Math.cos(a)).toFixed(2)},${(110 - r * Math.sin(a)).toFixed(2)}`
+  return `M${at(80)}L${at(102)}`
 })
 const monthName = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`
 
-/** 조각으로 나눈 반원 게이지. 켜진 조각 = 달성률(100%면 모두, 화면에 나올 때 무작위 순서로 켜짐), 작은 금 = 이번 달이 지나간 정도 */
+/** 막대를 이어 세운 반원 게이지. 켜진 막대 = 달성률(100%면 모두, 화면에 나올 때 무작위 순서로 켜짐), 작은 금 = 이번 달이 지나간 정도 */
 function Gauge({ rate, time }) {
   const a = Math.PI * (1 - Math.min(100, time) / 100)
-  const on = rate >= 100 ? PIECES.length : Math.min(PIECES.length - 1, Math.ceil((rate / 100) * PIECES.length))
+  const on = rate >= 100 ? BARS.length : Math.min(BARS.length - 1, Math.ceil((rate / 100) * BARS.length))
   const at = (r) => `${110 + r * Math.cos(a)},${110 - r * Math.sin(a)}`
   return (
     <div className="goal-g">
       <svg viewBox="0 0 220 122" aria-hidden="true">
-        {PIECES.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={{ '--d': `${Math.round(mix(i + 1) * 1100)}ms` }} />)}
+        {BARS.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={{ '--d': `${Math.round(mix(i + 1) * 1100)}ms` }} />)}
         <path d={`M${at(71)}L${at(62)}`} className="goal-now" />
       </svg>
       <p><b><Count n={rate} /><small>%</small></b><span>{rate >= 100 ? '목표 달성' : '달성'}</span></p>

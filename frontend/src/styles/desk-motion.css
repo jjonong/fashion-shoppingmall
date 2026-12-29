@@ -139,7 +139,7 @@
 .goal-box h3 .lnk{margin-left:auto}
 .goal-g{position:relative;max-width:280px;margin:0 auto}
 .goal-g svg{display:block;width:100%;overflow:visible}
-.goal-g path{fill:none;stroke-width:8}
+.goal-g path{fill:none;stroke-width:4;stroke-linecap:round}
 .goal-off{stroke:var(--surface)}
 .goal-on{stroke:var(--point)}
 .goal-g .goal-now{stroke:var(--ink-2);stroke-width:2.5;stroke-linecap:round}
