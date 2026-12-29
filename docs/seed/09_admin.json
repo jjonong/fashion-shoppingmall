@@ -60,6 +60,11 @@
       {"admin_id":"md_admin","last_login_at":"2026-11-30 09:20:00","login_fail_count":0,"locked_at":null,"created_by":"A:admin01","updated_by":"SYSTEM","created_at":"2026-01-05 09:10:00"},
       {"admin_id":"mk_admin","last_login_at":"2026-11-27 10:10:00","login_fail_count":0,"locked_at":null,"created_by":"A:admin01","updated_by":"SYSTEM","created_at":"2026-06-01 09:00:00"}
     ],
+    "admin_session": [
+      {"admin_id":"admin01","session_no":1,"refresh_token_hash":"sha256-refresh-admin01-pc","device_name":"Chrome on Windows","ip_address":"203.0.113.5","last_used_at":"2026-12-01 08:50:00","expires_at":"2026-12-12 09:00:00","revoked_at":null,"created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-11-28 09:00:00"},
+      {"admin_id":"op_admin","session_no":1,"refresh_token_hash":"sha256-refresh-op_admin-home","device_name":"Safari on Mac","ip_address":"198.51.100.61","last_used_at":"2026-11-25 20:10:00","expires_at":"2026-12-09 20:10:00","revoked_at":"2026-11-26 09:05:00","created_by":"A:op_admin","updated_by":"A:admin01","created_at":"2026-11-25 20:10:00"},
+      {"admin_id":"op_admin","session_no":2,"refresh_token_hash":"sha256-refresh-op_admin-pc","device_name":"Edge on Windows","ip_address":"203.0.113.6","last_used_at":"2026-12-01 09:05:00","expires_at":"2026-12-10 09:10:00","revoked_at":null,"created_by":"A:op_admin","updated_by":"A:op_admin","created_at":"2026-11-26 09:10:00"}
+    ],
     "admin_role_history": [
       {"admin_id":"admin01","history_no":1,"action_type":"GRANT","prev_role_code":null,"role_code":"SUPER","reason":"최초 최고관리자 계정","created_by":"SYSTEM","updated_by":"SYSTEM","created_at":"2026-01-02 08:00:00"},
       {"admin_id":"op_admin","history_no":1,"action_type":"GRANT","prev_role_code":null,"role_code":"OPERATOR","reason":"신규 입사","created_by":"A:admin01","updated_by":"A:admin01","created_at":"2026-01-05 09:00:00"},

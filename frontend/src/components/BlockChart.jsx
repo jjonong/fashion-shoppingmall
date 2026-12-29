@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { won } from '../api.js'
+import { Count } from './Motion.jsx'
 
 const PAD = { top: 28, right: 12, bottom: 32, left: 52 }
 const CELL = 10 // 네모 한 칸과 사이 간격
@@ -106,7 +107,7 @@ function MiniBars({ values }) {
 export function StatCard({ name, n, unit, values, foot }) {
   return (
     <div className="ad-card">
-      <div><span>{name}</span><b>{won(n)}<small>{unit}</small></b>{values && <MiniBars values={values} />}</div>
+      <div><span>{name}</span><b><Count n={n} /><small>{unit}</small></b>{values && <MiniBars values={values} />}</div>
       <p>{foot}</p>
     </div>
   )

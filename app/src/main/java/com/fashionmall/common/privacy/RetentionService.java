@@ -49,6 +49,8 @@ public class RetentionService {
 		run(done, "운영자 권한 이력", n -> mapper.deleteAdminRoleHistory(now.minusYears(ADMIN_ROLE_HISTORY_YEARS), n));
 		run(done, "일별 방문", n -> mapper.deleteVisits(now.toLocalDate().minusDays(VISIT_DAYS), n));
 		run(done, "자동 로그인 세션", n -> mapper.deleteSessions(now.minusDays(SESSION_DAYS), n));
+		run(done, "운영자 자동 로그인 세션", n -> mapper.deleteAdminSessions(now.minusDays(SESSION_DAYS), n));
+		run(done, "브랜드 관리자 자동 로그인 세션", n -> mapper.deleteBrandUserSessions(now.minusDays(SESSION_DAYS), n));
 		run(done, "인증 토큰", n -> mapper.deleteTokens(now.minusDays(TOKEN_DAYS), n));
 		run(done, "탈퇴 회원 재가입 확인값", n -> mapper.clearWithdrawnCi(now.minusDays(MemberRules.REJOIN_BLOCK_DAYS), n));
 		run(done, "탈퇴 의견", n -> mapper.clearWithdrawText(now.minusYears(WITHDRAW_TEXT_YEARS), n));

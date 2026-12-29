@@ -266,3 +266,6 @@
 .ad-app .ad-cat .box>.btn.sm{margin-top:12px}
 .ad-app .p-tb td:has(>.thumb){width:76px}
 .ad-app .p-tb tr:has(>td>.thumb)>td{vertical-align:middle}
+.ld-staff+.ld-staff{margin-top:20px}
+.ld-staff p{margin:0 0 8px;font-size:var(--fs-14);color:var(--body)}
+.ld-staff p b{color:var(--ink);font-weight:var(--fw-sb)}

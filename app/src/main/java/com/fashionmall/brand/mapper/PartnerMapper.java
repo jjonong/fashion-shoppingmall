@@ -29,6 +29,9 @@ public interface PartnerMapper {
 
 	void updateLogin(BrandUserLogin login);
 
+	/** 같은 입점사의 담당자 (퇴사 제외) */
+	List<com.fashionmall.brand.service.PartnerLoginService.Staff> findStaff(String sellerId);
+
 	void updatePassword(@Param("brandUserId") String brandUserId, @Param("passwordHash") String passwordHash, @Param("now") LocalDateTime now,
 			@Param("actor") String actor);
 

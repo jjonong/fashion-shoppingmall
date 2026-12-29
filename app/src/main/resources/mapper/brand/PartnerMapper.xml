@@ -27,6 +27,11 @@
      WHERE brand_user_id = #{brandUserId}
   </update>
 
+  <select id="findStaff" resultType="com.fashionmall.brand.service.PartnerLoginService$Staff">
+    SELECT brand_user_id, brand_user_name AS name FROM brand_user
+     WHERE seller_id = #{sellerId} AND role_type = 'STAFF' AND status &lt;&gt; 'RETIRED' ORDER BY brand_user_name, brand_user_id
+  </select>
+
   <update id="updatePassword">
     UPDATE brand_user SET password_hash = #{passwordHash}, password_changed_at = #{now}, updated_by = #{actor} WHERE brand_user_id = #{brandUserId}
   </update>

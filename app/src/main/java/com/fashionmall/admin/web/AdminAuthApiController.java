@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
@@ -13,6 +14,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fashionmall.admin.service.AdminException;
 import com.fashionmall.admin.service.AdminLoginService;
 import com.fashionmall.common.security.Totp;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.DeviceLogin;
 import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.web.ApiError;
@@ -70,11 +73,13 @@ public class AdminAuthApiController {
 	private final AdminSession adminSession;
 	private final DeviceLogin device;
 	private final Clock clock;
+	private final PracticeAccount practice;
 	private final boolean demo;
 
-	public AdminAuthApiController(AdminLoginService loginService, AdminSession adminSession, DeviceLogin device, Clock clock,
+	public AdminAuthApiController(AdminLoginService loginService, AdminSession adminSession, DeviceLogin device, Clock clock, PracticeAccount practice,
 			@Value("${fashionmall.demo.enabled:false}") boolean demo) {
 		this.demo = demo;
+		this.practice = practice;
 		this.device = device;
 		this.loginService = loginService;
 		this.adminSession = adminSession;
@@ -90,7 +95,7 @@ public class AdminAuthApiController {
 		m.put("passwordOld", c != null && c.passwordOld());
 		m.put("demo", demo);
 		m.put("idleMinutes", adminSession.idleMinutes());
-		m.put("autoLogin", c != null && device.valid(request, Desk.ADMIN, c.user().adminId(), c.stamp()));
+		m.put("autoLogin", c != null && adminSession.deviceNo(request.getSession()) != null);
 		m.put("savedId", device.savedId(request, Desk.ADMIN));
 		m.put("autoLoginDays", device.days(Desk.ADMIN));
 		return m;
@@ -164,9 +169,10 @@ public class AdminAuthApiController {
 		adminSession.start(request, c);
 		device.saveId(request, response, Desk.ADMIN, id, keep.saveId());
 		if (keep.autoLogin()) {
-			device.remember(request, response, Desk.ADMIN, id, c.stamp());
+			adminSession.setDevice(request.getSession(), device.remember(request, response, Desk.ADMIN, id));
 		} else {
 			device.forget(request, response, Desk.ADMIN);
+			adminSession.setDevice(request.getSession(), null);
 		}
 	}
 
@@ -195,14 +201,42 @@ public class AdminAuthApiController {
 	@AdminAllow(AdminAllow.ANY)
 	@PostMapping("/api/admin/password")
 	public ResponseEntity<Void> password(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @RequestBody PasswordBody body,
-			HttpServletRequest request, HttpServletResponse response, HttpSession session) {
-		boolean auto = device.valid(request, Desk.ADMIN, me.adminId(), loginService.current(me.adminId()).stamp());
-		AdminLoginService.Current c = loginService.changePassword(me, body.current(), body.password(), body.passwordConfirm());
+			HttpSession session) {
+		AdminLoginService.Current c = loginService.changePassword(me, body.current(), body.password(), body.passwordConfirm(),
+				adminSession.deviceNo(session));
 		adminSession.restamp(session, c);
-		if (auto) { // 비밀번호가 바뀌면 예전 쿠키는 못 쓰므로 이 기기는 새로 발급
-			device.remember(request, response, Desk.ADMIN, me.adminId(), c.stamp());
-		}
 		return ResponseEntity.noContent().build();
+	}
+
+	/** 내 자동 로그인 기기. 실습용 공용 계정은 다른 사람의 기기가 보이지 않게 이 브라우저만 */
+	@AdminAllow(AdminAllow.ANY)
+	@GetMapping("/api/admin/devices")
+	public List<DeviceLogin.Row> devices(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, HttpSession session) {
+		return device.list(Desk.ADMIN, me.adminId(), adminSession.deviceNo(session)).stream().filter(d -> d.current() || !practice.is(me.adminId()))
+				.toList();
+	}
+
+	@AdminAllow(AdminAllow.ANY)
+	@PostMapping("/api/admin/devices/{sessionNo}/revoke")
+	public ResponseEntity<?> revoke(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @PathVariable int sessionNo) {
+		noPractice(me);
+		device.revoke(Desk.ADMIN, me.adminId(), sessionNo, me.actor());
+		return ResponseEntity.noContent().build();
+	}
+
+	/** 지금 쓰는 기기를 뺀 나머지 */
+	@AdminAllow(AdminAllow.ANY)
+	@PostMapping("/api/admin/devices/revoke-others")
+	public ResponseEntity<?> revokeOthers(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, HttpSession session) {
+		noPractice(me);
+		device.revokeAll(Desk.ADMIN, me.adminId(), adminSession.deviceNo(session), me.actor());
+		return ResponseEntity.noContent().build();
+	}
+
+	private void noPractice(AdminPrincipal me) {
+		if (practice.is(me.adminId())) {
+			throw new AdminException(PracticeAccount.BLOCKED);
+		}
 	}
 
 	private String enrollSecret(HttpSession session, String adminId) {

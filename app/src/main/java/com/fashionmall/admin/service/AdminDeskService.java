@@ -14,6 +14,7 @@ import com.fashionmall.admin.dto.AdminView;
 import com.fashionmall.admin.mapper.AdminMapper;
 import com.fashionmall.admin.web.AdminPrincipal;
 import com.fashionmall.brand.service.PartnerProductService;
+import com.fashionmall.common.desk.DeskChartService;
 import com.fashionmall.common.photo.DemoPhotos;
 
 /** 운영자 대시보드와 상품 검수 */
@@ -30,10 +31,12 @@ public class AdminDeskService {
 	private final AdminOrderService orders;
 	private final AdminCatalogService catalog;
 	private final AdminLoginService loginService;
+	private final DeskChartService charts;
 	private final Clock clock;
 
 	public AdminDeskService(AdminMapper mapper, PartnerProductService products, DemoPhotos photos, AdminOrderService orders,
-			AdminCatalogService catalog, AdminLoginService loginService, Clock clock) {
+			AdminCatalogService catalog, AdminLoginService loginService, DeskChartService charts, Clock clock) {
+		this.charts = charts;
 		this.catalog = catalog;
 		this.loginService = loginService;
 		this.orders = orders;
@@ -73,7 +76,8 @@ public class AdminDeskService {
 		AdminView.Stats stats = new AdminView.Stats(mapper.findDayStats(now.toLocalDate().minusDays(STAT_DAYS - 1), now.toLocalDate()),
 				mapper.countJoinedMembers());
 		return new AdminView.Dashboard(cards(me, now), new AdminView.Recents(me.can("ORDER_MANAGE") ? mapper.recentOrders(5) : null,
-				me.can("REVIEW_HIDE") ? mapper.recentQuestions(5) : null, me.can("REVIEW_HIDE") ? mapper.recentReviews(5) : null), todos, stats, me.can("PRODUCT_INSPECT") ? mapper.findInspectLogs(8) : List.of(),
+				me.can("REVIEW_HIDE") ? mapper.recentQuestions(5) : null, me.can("REVIEW_HIDE") ? mapper.recentReviews(5) : null), todos, stats,
+				charts.charts(null, me.can("ORDER_MANAGE"), me.can("PRODUCT_INSPECT")), me.can("PRODUCT_INSPECT") ? mapper.findInspectLogs(8) : List.of(),
 				mapper.findLogs(me.adminId(), null, 5, 0));
 	}
 

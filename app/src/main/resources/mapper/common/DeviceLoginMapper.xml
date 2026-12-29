@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 운영자 세션·브랜드 관리자 세션: 표 이름과 아이디 컬럼은 DeviceLogin.Desk에 적힌 값만 들어옴 -->
+<mapper namespace="com.fashionmall.common.security.DeviceLoginMapper">
+
+  <sql id="cols">${desk.idColumn} AS user_id, session_no, device_name, ip_address, last_used_at, expires_at, created_at</sql>
+  <sql id="open">revoked_at IS NULL AND expires_at &gt; #{now}</sql>
+
+  <select id="findByToken" resultType="com.fashionmall.common.security.DeviceLogin$Device">
+    SELECT <include refid="cols"/> FROM ${desk.table} WHERE refresh_token_hash = #{hash} AND <include refid="open"/>
+  </select>
+
+  <select id="findAlive" resultType="com.fashionmall.common.security.DeviceLogin$Device">
+    SELECT <include refid="cols"/> FROM ${desk.table} WHERE ${desk.idColumn} = #{userId} AND session_no = #{no} AND <include refid="open"/>
+  </select>
+
+  <select id="findDevices" resultType="com.fashionmall.common.security.DeviceLogin$Device">
+    SELECT <include refid="cols"/> FROM ${desk.table} WHERE ${desk.idColumn} = #{userId} AND <include refid="open"/>
+     ORDER BY last_used_at DESC, session_no DESC
+  </select>
+
+  <select id="isAlive" resultType="boolean">
+    SELECT COUNT(*) &gt; 0 FROM ${desk.table} WHERE ${desk.idColumn} = #{userId} AND session_no = #{no} AND revoked_at IS NULL
+  </select>
+
+  <insert id="insert">
+    INSERT INTO ${desk.table} (${desk.idColumn}, session_no, refresh_token_hash, device_name, ip_address, last_used_at, expires_at, created_by, updated_by)
+    SELECT #{userId}, COALESCE(MAX(session_no), 0) + 1, #{hash}, #{name}, #{ip}, #{now}, #{expiresAt}, #{actor}, #{actor}
+      FROM ${desk.table} WHERE ${desk.idColumn} = #{userId}
+  </insert>
+
+  <update id="rotate">
+    UPDATE ${desk.table}
+       SET refresh_token_hash = #{hash}, device_name = #{name}, ip_address = #{ip}, last_used_at = #{now}, updated_by = #{actor}
+     WHERE ${desk.idColumn} = #{userId} AND session_no = #{no} AND refresh_token_hash = #{old} AND revoked_at IS NULL
+  </update>
+
+  <update id="revoke">
+    UPDATE ${desk.table} SET revoked_at = #{now}, updated_by = #{actor}
+     WHERE ${desk.idColumn} = #{userId} AND session_no = #{no} AND revoked_at IS NULL
+  </update>
+
+  <update id="revokeAll">
+    UPDATE ${desk.table} SET revoked_at = #{now}, updated_by = #{actor}
+     WHERE ${desk.idColumn} = #{userId} AND revoked_at IS NULL
+    <if test="keepNo != null">AND session_no &lt;&gt; #{keepNo}</if>
+  </update>
+</mapper>

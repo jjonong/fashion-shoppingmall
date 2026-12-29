@@ -25,6 +25,8 @@ import com.fashionmall.admin.web.AdminPrincipal;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
 import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.DecoyPassword;
+import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.security.TempPassword;
 import com.fashionmall.common.security.Totp;
 import com.fashionmall.member.service.MemberRules;
@@ -68,8 +70,11 @@ public class AdminLoginService {
 	private final Map<String, Long> usedSteps = new ConcurrentHashMap<>();
 
 	private final PracticeAccount practice;
+	private final DeviceLogin device;
 
-	public AdminLoginService(AdminMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, PersonalDataCrypto crypto, Clock clock, PracticeAccount practice) {
+	public AdminLoginService(AdminMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, PersonalDataCrypto crypto, Clock clock, PracticeAccount practice,
+			DeviceLogin device) {
+		this.device = device;
 		this.practice = practice;
 		this.mapper = mapper;
 		this.passwordEncoder = passwordEncoder;
@@ -162,6 +167,7 @@ public class AdminLoginService {
 		}
 		if (newPassword != null) {
 			setPassword(user, newPassword);
+			device.revokeAll(Desk.ADMIN, adminId, null, "A:" + adminId);
 		}
 		if (newSecret != null) {
 			user.setOtpSecretEnc(crypto.encrypt(newSecret));
@@ -179,16 +185,15 @@ public class AdminLoginService {
 	}
 
 	/**
-	 * 자동 로그인: 쿠키를 확인한 뒤 부름. 마지막 로그인일시·접속 기록만 남기고 실패 횟수는 그대로 둔다
+	 * 자동 로그인: 쿠키의 기기를 확인한 뒤 부름. 마지막 로그인일시·접속 기록만 남기고 실패 횟수는 그대로 둔다
 	 * (다른 사람이 틀린 횟수가 지워지지 않게). 잠긴 계정은 자동 로그인도 막음.
-	 *
-	 * @param stamp 쿠키를 확인할 때 쓴 확인값 (그 사이 바뀌었으면 null)
+	 * 정지·퇴사했거나 잠겼으면 null.
 	 */
 	@Transactional
-	public Current resume(String adminId, String stamp, String ip, String userAgent) {
+	public Current resume(String adminId, String ip, String userAgent) {
 		AdminLogin login = mapper.lockLogin(adminId);
 		Current c = login == null || login.getLockedAt() != null ? null : current(adminId);
-		if (c == null || !c.stamp().equals(stamp)) {
+		if (c == null) {
 			return null;
 		}
 		login.setLastLoginAt(now());
@@ -214,9 +219,9 @@ public class AdminLoginService {
 		user.setPasswordChangedAt(now());
 	}
 
-	/** 로그인한 운영자가 비밀번호 바꾸기 */
+	/** 로그인한 운영자가 비밀번호 바꾸기: 다른 자동 로그인 기기는 끊음. @param keepNo 지금 쓰는 기기 번호 (없으면 null) */
 	@Transactional
-	public Current changePassword(AdminPrincipal me, String current, String password, String confirm) {
+	public Current changePassword(AdminPrincipal me, String current, String password, String confirm, Integer keepNo) {
 		if (practice.is(me.adminId())) {
 			throw new AdminException(PracticeAccount.BLOCKED);
 		}
@@ -231,6 +236,7 @@ public class AdminLoginService {
 		setPassword(user, password);
 		user.setUpdatedBy(me.actor());
 		mapper.updateUser(user);
+		device.revokeAll(Desk.ADMIN, me.adminId(), keepNo, me.actor());
 		return toCurrent(user);
 	}
 

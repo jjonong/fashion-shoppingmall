@@ -258,7 +258,7 @@ public class MemberLoginService {
 	}
 
 	/** 로그인 기기 목록에 보일 이름: User-Agent에서 브라우저 · 운영체제만 (예: Chrome on Windows) */
-	static String deviceName(String ua) {
+	public static String deviceName(String ua) {
 		if (ua == null || ua.isBlank()) {
 			return null;
 		}
@@ -269,7 +269,7 @@ public class MemberLoginService {
 		return os == null ? browser : browser + " on " + os;
 	}
 
-	static String newToken() {
+	public static String newToken() {
 		byte[] b = new byte[32];
 		RANDOM.nextBytes(b);
 		return Base64.getUrlEncoder().withoutPadding().encodeToString(b);
@@ -288,7 +288,7 @@ public class MemberLoginService {
 	}
 
 	/** 무작위 토큰이라 SHA-256으로 충분 (HMAC은 휴대폰 번호처럼 경우의 수가 적은 값) */
-	static String sha256(String token) {
+	public static String sha256(String token) {
 		try {
 			return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(token.getBytes(StandardCharsets.UTF_8)));
 		} catch (NoSuchAlgorithmException e) {

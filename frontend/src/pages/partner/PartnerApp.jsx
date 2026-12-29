@@ -5,6 +5,7 @@ import logo from '../../assets/logo.svg'
 import '../../styles/admin.css'
 import '../../styles/admin-theme.css'
 import '../../styles/board.css'
+import '../../styles/desk-motion.css'
 import { icon } from '../admin/adminMenu.jsx'
 import PartnerLogin from './PartnerLogin.jsx'
 import PartnerDashboard from './PartnerDashboard.jsx'
@@ -31,7 +32,7 @@ const MENU = [
   ['/partner/reviews', '리뷰 관리', icon('M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.700l5.600-.7z')],
   ['/partner/questions', '상품 문의', icon('M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5')],
   ['/partner/settlement', '정산', icon('M5 3h14v18l-3.500-2-3.500 2-3.500-2L5 21zM9 8h6M9 12h6')],
-  ['/partner/password', '비밀번호 변경', icon('M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3M12 14.500v2')],
+  ['/partner/password', '비밀번호 · 기기', icon('M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3M12 14.500v2')],
 ]
 
 /** 고객 화면과 따로 그리는 브랜드 관리자 센터 (/partner/...): 쇼핑몰 머리말·꼬리말 없이 왼쪽 메뉴 */

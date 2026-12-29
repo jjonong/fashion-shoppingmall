@@ -6,6 +6,7 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.HexFormat;
+import java.util.List;
 
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -21,6 +22,8 @@ import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.DecoyPassword;
+import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.security.TempPassword;
 import com.fashionmall.member.service.MemberRules;
 
@@ -58,8 +61,11 @@ public class PartnerLoginService {
 	private final Clock clock;
 
 	private final PracticeAccount practice;
+	private final DeviceLogin device;
 
-	public PartnerLoginService(PartnerMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, Clock clock, PracticeAccount practice) {
+	public PartnerLoginService(PartnerMapper mapper, PasswordEncoder passwordEncoder, DecoyPassword decoy, Clock clock, PracticeAccount practice,
+			DeviceLogin device) {
+		this.device = device;
 		this.practice = practice;
 		this.mapper = mapper;
 		this.passwordEncoder = passwordEncoder;
@@ -121,13 +127,13 @@ public class PartnerLoginService {
 		if (now == null || !now.stamp().equals(stamp)) {
 			return null;
 		}
-		setPassword(brandUserId, password, confirm);
+		setPassword(brandUserId, password, confirm, null);
 		return complete(brandUserId, ip, userAgent);
 	}
 
-	/** 로그인한 브랜드 관리자가 비밀번호 바꾸기 */
+	/** 로그인한 브랜드 관리자가 비밀번호 바꾸기. @param keepNo 지금 쓰는 자동 로그인 기기 번호 (없으면 null) */
 	@Transactional
-	public Current changePassword(PartnerUser me, String current, String password, String confirm) {
+	public Current changePassword(PartnerUser me, String current, String password, String confirm, Integer keepNo) {
 		if (practice.is(me.brandUserId())) {
 			throw new PartnerException(PracticeAccount.BLOCKED);
 		}
@@ -135,11 +141,12 @@ public class PartnerLoginService {
 		if (current == null || !passwordEncoder.matches(current, mapper.findUser(me.brandUserId()).getPasswordHash())) {
 			throw new PartnerException("지금 비밀번호가 맞지 않습니다.");
 		}
-		setPassword(me.brandUserId(), password, confirm);
+		setPassword(me.brandUserId(), password, confirm, keepNo);
 		return current(me.brandUserId());
 	}
 
-	private void setPassword(String brandUserId, String password, String confirm) {
+	/** 새 비밀번호 저장 + 다른 자동 로그인 기기 끊기 */
+	private void setPassword(String brandUserId, String password, String confirm, Integer keepNo) {
 		String problem = password == null || !password.equals(confirm) ? "새 비밀번호가 서로 다릅니다." : MemberRules.passwordProblem(password, brandUserId);
 		if (problem == null && TempPassword.isTemp(password)) {
 			problem = "비밀번호는 " + TempPassword.PREFIX + "로 시작할 수 없습니다.";
@@ -151,6 +158,7 @@ public class PartnerLoginService {
 			throw new PartnerException(problem);
 		}
 		mapper.updatePassword(brandUserId, passwordEncoder.encode(password), LocalDateTime.now(clock).withNano(0), "B:" + brandUserId);
+		device.revokeAll(Desk.PARTNER, brandUserId, keepNo, "B:" + brandUserId);
 	}
 
 	/** 2차 인증까지 끝남: 마지막 로그인일시·접속 기록 LOGIN, 세션에 둘 값 (그 사이 퇴사·정지되었으면 null) */
@@ -168,12 +176,12 @@ public class PartnerLoginService {
 		return toCurrent(user);
 	}
 
-	/** 자동 로그인: 쿠키를 확인한 뒤 부름. 마지막 로그인일시·접속 기록만 남김 (그 사이 확인값이 바뀌었으면 null) */
+	/** 자동 로그인: 쿠키의 기기를 확인한 뒤 부름. 마지막 로그인일시·접속 기록만 남김 (정지·퇴사했으면 null) */
 	@Transactional
-	public Current resume(String brandUserId, String stamp, String ip, String userAgent) {
+	public Current resume(String brandUserId, String ip, String userAgent) {
 		BrandUserLogin login = mapper.lockLogin(brandUserId);
 		Current c = login == null ? null : current(brandUserId);
-		if (c == null || !c.stamp().equals(stamp)) {
+		if (c == null) {
 			return null;
 		}
 		login.setLastLoginAt(LocalDateTime.now(clock).withNano(0));
@@ -189,6 +197,16 @@ public class PartnerLoginService {
 	 * @param stamp 로그인 세션 확인값 (비밀번호가 바뀌면 달라짐)
 	 */
 	public record Current(PartnerUser user, String stamp) {
+	}
+
+	/** 같은 입점사의 담당자 1명 */
+	public record Staff(String brandUserId, String name) {
+	}
+
+	/** 대표 관리자가 기기를 볼 수 있는 담당자 (퇴사 제외). 담당자에게는 빈 목록 */
+	@Transactional(readOnly = true)
+	public List<Staff> staff(PartnerUser me) {
+		return me.master() ? mapper.findStaff(me.sellerId()) : List.of();
 	}
 
 	/** 요청마다 다시 읽는 계정: 퇴사·이용 정지면 null */

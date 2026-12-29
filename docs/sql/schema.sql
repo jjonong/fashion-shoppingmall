@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS admin_role_permission;
 DROP TABLE IF EXISTS admin_role;
 DROP TABLE IF EXISTS admin_access_log;
 DROP TABLE IF EXISTS admin_role_history;
+DROP TABLE IF EXISTS admin_session;
 DROP TABLE IF EXISTS admin_login;
 DROP TABLE IF EXISTS admin_user;
 DROP TABLE IF EXISTS common_code;
@@ -82,6 +83,7 @@ DROP TABLE IF EXISTS shipping_extra_zipcode;
 DROP TABLE IF EXISTS brand_shipping_policy;
 DROP TABLE IF EXISTS brand_user_access_log;
 DROP TABLE IF EXISTS brand_user_brand;
+DROP TABLE IF EXISTS brand_user_session;
 DROP TABLE IF EXISTS brand_user_login;
 DROP TABLE IF EXISTS brand_user;
 DROP TABLE IF EXISTS brand_like;
@@ -651,6 +653,25 @@ CREATE TABLE brand_user_login (
   PRIMARY KEY (brand_user_id),
   KEY ix_brand_user_login_last (last_login_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 관리자 로그인 상태';
+
+-- 브랜드 관리자 세션
+CREATE TABLE brand_user_session (
+  brand_user_id varchar(20) NOT NULL COMMENT '브랜드 관리자 아이디',
+  session_no int NOT NULL COMMENT '세션 번호',
+  refresh_token_hash char(64) NOT NULL COMMENT '리프레시 토큰 검색값',
+  device_name varchar(100) NULL COMMENT '기기 이름',
+  ip_address varchar(45) NOT NULL COMMENT '접속 IP',
+  last_used_at datetime NOT NULL COMMENT '마지막 사용일시',
+  expires_at datetime NOT NULL COMMENT '만료일시',
+  revoked_at datetime NULL COMMENT '폐기일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (brand_user_id, session_no),
+  UNIQUE KEY uk_brand_user_session_token (refresh_token_hash),
+  KEY ix_brand_user_session_expires (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 관리자 세션';
 
 -- 브랜드 관리자 담당 브랜드
 CREATE TABLE brand_user_brand (
@@ -2215,6 +2236,25 @@ CREATE TABLE admin_login (
   KEY ix_admin_login_last (last_login_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자 로그인 상태';
 
+-- 운영자 세션
+CREATE TABLE admin_session (
+  admin_id varchar(20) NOT NULL COMMENT '운영자 아이디',
+  session_no int NOT NULL COMMENT '세션 번호',
+  refresh_token_hash char(64) NOT NULL COMMENT '리프레시 토큰 검색값',
+  device_name varchar(100) NULL COMMENT '기기 이름',
+  ip_address varchar(45) NOT NULL COMMENT '접속 IP',
+  last_used_at datetime NOT NULL COMMENT '마지막 사용일시',
+  expires_at datetime NOT NULL COMMENT '만료일시',
+  revoked_at datetime NULL COMMENT '폐기일시',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (admin_id, session_no),
+  UNIQUE KEY uk_admin_session_token (refresh_token_hash),
+  KEY ix_admin_session_expires (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='운영자 세션';
+
 -- 운영자 권한 이력
 CREATE TABLE admin_role_history (
   admin_id varchar(20) NOT NULL COMMENT '운영자 아이디',
@@ -2330,6 +2370,7 @@ ALTER TABLE brand_like ADD CONSTRAINT fk_brand_like_brand FOREIGN KEY (brand_id)
 ALTER TABLE seller_status_history ADD CONSTRAINT fk_seller_status_history_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id) ON DELETE CASCADE;
 ALTER TABLE brand_user ADD CONSTRAINT fk_brand_user_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id);
 ALTER TABLE brand_user_login ADD CONSTRAINT fk_brand_user_login_brand_user FOREIGN KEY (brand_user_id) REFERENCES brand_user (brand_user_id) ON DELETE CASCADE;
+ALTER TABLE brand_user_session ADD CONSTRAINT fk_brand_user_session_brand_user FOREIGN KEY (brand_user_id) REFERENCES brand_user (brand_user_id) ON DELETE CASCADE;
 ALTER TABLE brand_user_brand ADD CONSTRAINT fk_brand_user_brand_brand_user FOREIGN KEY (brand_user_id, seller_id) REFERENCES brand_user (brand_user_id, seller_id) ON DELETE CASCADE;
 ALTER TABLE brand_user_brand ADD CONSTRAINT fk_brand_user_brand_brand FOREIGN KEY (brand_id, seller_id) REFERENCES brand (brand_id, seller_id);
 ALTER TABLE brand_user_access_log ADD CONSTRAINT fk_brand_user_access_log_brand_user FOREIGN KEY (brand_user_id) REFERENCES brand_user (brand_user_id);
@@ -2449,6 +2490,7 @@ ALTER TABLE member_point_history ADD CONSTRAINT fk_member_point_history_order_it
 ALTER TABLE common_code ADD CONSTRAINT fk_common_code_common_code_group FOREIGN KEY (group_code) REFERENCES common_code_group (group_code);
 ALTER TABLE admin_user ADD CONSTRAINT fk_admin_user_admin_role FOREIGN KEY (role_code) REFERENCES admin_role (role_code);
 ALTER TABLE admin_login ADD CONSTRAINT fk_admin_login_admin_user FOREIGN KEY (admin_id) REFERENCES admin_user (admin_id);
+ALTER TABLE admin_session ADD CONSTRAINT fk_admin_session_admin_user FOREIGN KEY (admin_id) REFERENCES admin_user (admin_id) ON DELETE CASCADE;
 ALTER TABLE admin_role_history ADD CONSTRAINT fk_admin_role_history_admin_user FOREIGN KEY (admin_id) REFERENCES admin_user (admin_id);
 ALTER TABLE admin_role_history ADD CONSTRAINT fk_admin_role_history_admin_role FOREIGN KEY (prev_role_code) REFERENCES admin_role (role_code);
 ALTER TABLE admin_role_history ADD CONSTRAINT fk_admin_role_history_admin_role_2 FOREIGN KEY (role_code) REFERENCES admin_role (role_code);

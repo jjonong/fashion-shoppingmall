@@ -52,7 +52,7 @@ const MENU = [
     ['/admin/roles', '역할 · 권한', 'ADMIN_MANAGE'],
     ['/admin/logs', '접속 기록', 'ADMIN_MANAGE'],
     ['/admin/terms', '약관', 'ADMIN_MANAGE'],
-    ['/admin/password', '비밀번호 변경', null],
+    ['/admin/password', '비밀번호 · 기기', null],
   ] },
   { name: 'AI 비서', foot: true, icon: icon('M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM19 3v4M17 5h4'), items: [['/admin/assistant', '운영 비서', null]] },
 ]

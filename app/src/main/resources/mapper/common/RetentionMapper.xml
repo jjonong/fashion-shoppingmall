@@ -27,6 +27,14 @@
 		DELETE FROM member_session WHERE expires_at &lt; #{before} OR revoked_at &lt; #{before} LIMIT #{limit}
 	</delete>
 
+	<delete id="deleteAdminSessions">
+		DELETE FROM admin_session WHERE expires_at &lt; #{before} OR revoked_at &lt; #{before} LIMIT #{limit}
+	</delete>
+
+	<delete id="deleteBrandUserSessions">
+		DELETE FROM brand_user_session WHERE expires_at &lt; #{before} OR revoked_at &lt; #{before} LIMIT #{limit}
+	</delete>
+
 	<delete id="deleteTokens">
 		DELETE FROM member_token WHERE expires_at &lt; #{before} LIMIT #{limit}
 	</delete>

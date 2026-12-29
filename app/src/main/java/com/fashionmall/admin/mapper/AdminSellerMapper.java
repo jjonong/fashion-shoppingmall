@@ -53,6 +53,9 @@ public interface AdminSellerMapper {
 	/** 계약 해지: 브랜드 관리자를 모두 퇴사로, 비밀번호·휴대폰 파기 */
 	void retireUsers(@Param("sellerId") String sellerId, @Param("now") LocalDateTime now, @Param("actor") String actor);
 
+	/** 계약 해지: 브랜드 관리자의 자동 로그인 기기를 모두 끊음 */
+	void revokeUserSessions(@Param("sellerId") String sellerId, @Param("now") LocalDateTime now, @Param("actor") String actor);
+
 	/** 계약 해지: 아직 지급하지 않은 정산서 */
 	List<String> findUnpaidMonths(String sellerId);
 

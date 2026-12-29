@@ -18,6 +18,7 @@ import com.fashionmall.admin.service.AdminAccountService;
 import com.fashionmall.admin.service.AdminDeskService;
 import com.fashionmall.admin.service.AdminException;
 import com.fashionmall.brand.service.PartnerException;
+import com.fashionmall.common.security.DeviceLogin;
 import com.fashionmall.common.web.ApiError;
 
 /** 운영자 페이지 API. 주소마다 {@link AdminAllow}로 필요한 권한을 적는다 (없으면 {@link AdminInterceptor}가 막음) */
@@ -135,6 +136,20 @@ public class AdminApiController {
 	@PostMapping("/api/admin/accounts/{adminId}/reset")
 	public AdminView.Issued reset(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @PathVariable String adminId) {
 		return accounts.reset(me, adminId);
+	}
+
+	@AdminAllow("ADMIN_MANAGE")
+	@GetMapping("/api/admin/accounts/{adminId}/devices")
+	public List<DeviceLogin.Row> devices(@PathVariable String adminId) {
+		return accounts.devices(adminId);
+	}
+
+	@AdminAllow("ADMIN_MANAGE")
+	@PostMapping("/api/admin/accounts/{adminId}/devices/{sessionNo}/revoke")
+	public ResponseEntity<Void> revokeDevice(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @PathVariable String adminId,
+			@PathVariable int sessionNo) {
+		accounts.revokeDevice(me, adminId, sessionNo);
+		return ResponseEntity.noContent().build();
 	}
 
 	@AdminAllow("ADMIN_MANAGE")

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../api.js'
+import { DeviceTable } from '../../components/LoginDevices.jsx'
 import { at, useAdmin } from './AdminApp.jsx'
 import { State } from './AdminUi.jsx'
 
@@ -56,6 +57,7 @@ export default function AdminAccounts() {
     switch (open.kind) {
       case 'edit': return <><input className="in sm" value={f.name} onChange={set('name')} aria-label="이름" /><input className="in sm" value={f.email} onChange={set('email')} aria-label="이메일" />{buttons('저장', f.name.trim() && f.email.trim(), () => send(base, { name: f.name, email: f.email }, '저장했습니다.'))}</>
       case 'role': return <>{roleSelect}{reason}{buttons('역할 변경', f.roleCode && f.roleCode !== a.roleCode && f.reason.trim(), () => send(base + '/role', { roleCode: f.roleCode, reason: f.reason }, '역할을 바꿨습니다. 로그인해 있으면 바로 적용됩니다.'))}</>
+      case 'devices': return <><Devices id={a.adminId} /><div className="p-acts"><button type="button" className="btn sm" onClick={() => setOpen(null)}>닫기</button></div></>
       case 'reset': return <><p className="sub">새 임시 비밀번호를 발급하고 OTP 등록을 지웁니다. 로그인해 있으면 끊깁니다.</p>{buttons('초기화', true, () => send(base + '/reset'))}</>
       default: {
         const label = { ACTIVE: '정지 해제', SUSPENDED: '이용 정지', RETIRED: '퇴사 처리' }[open.kind]
@@ -110,6 +112,7 @@ export default function AdminAccounts() {
                           {a.adminId !== user.adminId && (
                             <>
                               {a.lockedAt && <button type="button" className="btn sm blk" disabled={busy} onClick={() => send(`/${a.adminId}/unlock`, undefined, '잠금을 풀었습니다.')}>잠금 해제</button>}
+                              <button type="button" className="btn sm" onClick={() => start({ id: a.adminId, kind: 'devices' })}>기기</button>
                               {a.status === 'ACTIVE' && <button type="button" className="btn sm" onClick={() => start({ id: a.adminId, kind: 'role' }, { roleCode: a.roleCode })}>역할</button>}
                               <button type="button" className="btn sm" onClick={() => start({ id: a.adminId, kind: a.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' })}>{a.status === 'ACTIVE' ? '정지' : '정지 해제'}</button>
                               <button type="button" className="btn sm" onClick={() => start({ id: a.adminId, kind: 'reset' })}>초기화</button>
@@ -136,4 +139,15 @@ export default function AdminAccounts() {
       )}
     </>
   )
+}
+
+/** 다른 운영자의 자동 로그인 기기를 보고 끊기 */
+function Devices({ id }) {
+  const [rows, setRows] = useState(null)
+  const [error, setError] = useState(null)
+  const path = `/admin/accounts/${id}/devices`
+  const load = useCallback(() => api(path).then(setRows).catch((e) => setError(e.message)), [path])
+  useEffect(() => { load() }, [load])
+  if (error) return <p className="p-warn">{error}</p>
+  return rows && <DeviceTable rows={rows} onRevoke={(no) => api(`${path}/${no}/revoke`, { method: 'POST', body: {} }).then(load).catch((e) => setError(e.message))} />
 }

@@ -18,6 +18,7 @@ import com.fashionmall.brand.dto.PartnerView;
 import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.desk.DeskChartService;
 import com.fashionmall.delivery.mapper.ClaimMapper;
 import com.fashionmall.order.domain.Orders;
 import com.fashionmall.order.dto.CancelView;
@@ -60,10 +61,12 @@ public class PartnerOrderService {
 	private final OrderCancelRequestService cancelService;
 	private final PartnerLoginService loginService;
 	private final PersonalDataCrypto crypto;
+	private final DeskChartService charts;
 	private final Clock clock;
 
 	public PartnerOrderService(PartnerMapper mapper, OrderMapper orderMapper, ClaimMapper claimMapper,
-			OrderCancelRequestService cancelService, PartnerLoginService loginService, PersonalDataCrypto crypto, Clock clock) {
+			OrderCancelRequestService cancelService, PartnerLoginService loginService, PersonalDataCrypto crypto, DeskChartService charts, Clock clock) {
+		this.charts = charts;
 		this.mapper = mapper;
 		this.orderMapper = orderMapper;
 		this.claimMapper = claimMapper;
@@ -93,6 +96,7 @@ public class PartnerOrderService {
 		java.time.LocalDate today = java.time.LocalDate.now(clock);
 		return new PartnerView.Dashboard(mapper.counts(scope),
 				new PartnerView.Stats(mapper.findDayStats(scope, today.minusDays(STAT_DAYS - 1), today), mapper.countLikes(scope)),
+				charts.charts(scope, true, true),
 				s == null ? null : new PartnerView.Settle(s.settleYm(), SETTLE_STATUS.getOrDefault(s.status(), s.status()), s.settleAmount(),
 						s.payDueDate()),
 				recent);

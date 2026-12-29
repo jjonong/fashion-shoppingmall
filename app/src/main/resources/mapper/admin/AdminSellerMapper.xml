@@ -100,6 +100,11 @@
      WHERE seller_id = #{sellerId} AND status &lt;&gt; 'RETIRED'
   </update>
 
+  <update id="revokeUserSessions">
+    UPDATE brand_user_session s JOIN brand_user u ON u.brand_user_id = s.brand_user_id SET s.revoked_at = #{now}, s.updated_by = #{actor}
+     WHERE u.seller_id = #{sellerId} AND s.revoked_at IS NULL
+  </update>
+
   <select id="findUnpaidMonths" resultType="string">
     SELECT settle_ym FROM settlement WHERE seller_id = #{sellerId} AND status = 'CALCULATED' ORDER BY settle_ym
   </select>

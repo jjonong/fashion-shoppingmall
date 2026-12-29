@@ -22,6 +22,8 @@ import com.fashionmall.brand.domain.Seller;
 import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.brand.mapper.SettlementMapper;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.TempPassword;
 
@@ -63,8 +65,11 @@ public class AdminSellerRegisterService {
 
 	private final PracticeAccount practice;
 
+	private final DeviceLogin device;
+
 	public AdminSellerRegisterService(AdminSellerMapper mapper, SettlementMapper settlementMapper, PartnerMapper partnerMapper,
-			AdminLoginService loginService, PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, Clock clock, PracticeAccount practice) {
+			AdminLoginService loginService, PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, Clock clock, PracticeAccount practice, DeviceLogin device) {
+		this.device = device;
 		this.practice = practice;
 		this.mapper = mapper;
 		this.settlementMapper = settlementMapper;
@@ -174,6 +179,7 @@ public class AdminSellerRegisterService {
 		partnerMapper.lockLogin(u.getBrandUserId());
 		mapper.unlockUser(u.getBrandUserId(), me.actor());
 		partnerMapper.updatePassword(u.getBrandUserId(), passwordEncoder.encode(temp), now(), me.actor());
+		device.revokeAll(Desk.PARTNER, u.getBrandUserId(), null, me.actor());
 		loginService.logAccess(me, "UPDATE", null, null, "브랜드 관리자 비밀번호 초기화 " + u.getBrandUserId());
 		return new AdminView.Issued(u.getBrandUserId(), temp, "비밀번호를 초기화했습니다.");
 	}
@@ -188,6 +194,7 @@ public class AdminSellerRegisterService {
 			throw new AdminException("마지막 대표 관리자입니다. 새 대표 관리자를 먼저 발급해 주세요.");
 		}
 		mapper.retireUser(u.getBrandUserId(), now(), me.actor());
+		device.revokeAll(Desk.PARTNER, u.getBrandUserId(), null, me.actor());
 		loginService.logAccess(me, "UPDATE", null, null, "브랜드 관리자 퇴사 " + u.getBrandUserId() + " " + why);
 	}
 

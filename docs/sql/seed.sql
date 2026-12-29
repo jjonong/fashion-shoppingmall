@@ -444,6 +444,12 @@ INSERT INTO brand_user_login (brand_user_id, last_login_at, login_fail_count, lo
   ('hb_admin', '2026-12-01 08:55:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-09-16 09:00:00', '2026-12-01 08:55:00'),
   ('mp_admin', '2026-11-30 11:00:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-10-05 09:00:00', '2026-11-30 11:00:00');
 
+-- 브랜드 관리자 세션 (3행)
+INSERT INTO brand_user_session (brand_user_id, session_no, refresh_token_hash, device_name, ip_address, last_used_at, expires_at, revoked_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('an_admin', 1, 'sha256-refresh-an_admin-pc', 'Chrome on Windows', '203.0.113.21', '2026-12-01 09:12:00', '2026-12-18 09:00:00', NULL, 'B:an_admin', 'B:an_admin', '2026-11-18 09:00:00', '2026-12-01 09:12:00'),
+  ('an_staff', 1, 'sha256-refresh-an_staff-phone', 'Chrome on Android', '198.51.100.71', '2026-11-14 17:40:00', '2026-12-10 10:00:00', '2026-11-20 10:00:00', 'B:an_staff', 'B:an_admin', '2026-11-10 10:00:00', '2026-11-20 10:00:00'),
+  ('ms_admin', 1, 'sha256-refresh-ms_admin-pc', 'Edge on Windows', '203.0.113.31', '2026-11-30 09:30:00', '2026-12-22 09:00:00', NULL, 'B:ms_admin', 'B:ms_admin', '2026-11-22 09:00:00', '2026-11-30 09:30:00');
+
 -- 브랜드 관리자 담당 브랜드 (2행)
 INSERT INTO brand_user_brand (brand_user_id, brand_id, seller_id, created_by, updated_by, created_at, updated_at) VALUES
   ('ss_admin', 'sora-studio', 'noon-company', 'B:an_admin', 'B:an_admin', '2026-08-30 11:05:00', '2026-08-30 11:05:00'),
@@ -4575,6 +4581,12 @@ INSERT INTO admin_login (admin_id, last_login_at, login_fail_count, locked_at, c
   ('cs_admin', '2026-12-01 08:58:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-03-02 09:00:00', '2026-12-01 08:58:00'),
   ('md_admin', '2026-11-30 09:20:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-01-05 09:10:00', '2026-11-30 09:20:00'),
   ('mk_admin', '2026-11-27 10:10:00', 0, NULL, 'A:admin01', 'SYSTEM', '2026-06-01 09:00:00', '2026-11-27 10:10:00');
+
+-- 운영자 세션 (3행)
+INSERT INTO admin_session (admin_id, session_no, refresh_token_hash, device_name, ip_address, last_used_at, expires_at, revoked_at, created_by, updated_by, created_at, updated_at) VALUES
+  ('admin01', 1, 'sha256-refresh-admin01-pc', 'Chrome on Windows', '203.0.113.5', '2026-12-01 08:50:00', '2026-12-12 09:00:00', NULL, 'A:admin01', 'A:admin01', '2026-11-28 09:00:00', '2026-12-01 08:50:00'),
+  ('op_admin', 1, 'sha256-refresh-op_admin-home', 'Safari on Mac', '198.51.100.61', '2026-11-25 20:10:00', '2026-12-09 20:10:00', '2026-11-26 09:05:00', 'A:op_admin', 'A:admin01', '2026-11-25 20:10:00', '2026-11-26 09:05:00'),
+  ('op_admin', 2, 'sha256-refresh-op_admin-pc', 'Edge on Windows', '203.0.113.6', '2026-12-01 09:05:00', '2026-12-10 09:10:00', NULL, 'A:op_admin', 'A:op_admin', '2026-11-26 09:10:00', '2026-12-01 09:05:00');
 
 -- 운영자 권한 이력 (6행)
 INSERT INTO admin_role_history (admin_id, history_no, action_type, prev_role_code, role_code, reason, created_by, updated_by, created_at, updated_at) VALUES

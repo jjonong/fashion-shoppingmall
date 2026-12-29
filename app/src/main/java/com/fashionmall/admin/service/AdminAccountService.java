@@ -22,6 +22,8 @@ import com.fashionmall.admin.domain.AdminUser;
 import com.fashionmall.admin.dto.AdminView;
 import com.fashionmall.admin.mapper.AdminMapper;
 import com.fashionmall.admin.web.AdminPrincipal;
+import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.security.TempPassword;
 
 /**
@@ -55,10 +57,12 @@ public class AdminAccountService {
 
 	private final AdminMapper mapper;
 	private final AdminLoginService loginService;
+	private final DeviceLogin device;
 	private final PasswordEncoder passwordEncoder;
 	private final Clock clock;
 
-	public AdminAccountService(AdminMapper mapper, AdminLoginService loginService, PasswordEncoder passwordEncoder, Clock clock) {
+	public AdminAccountService(AdminMapper mapper, AdminLoginService loginService, PasswordEncoder passwordEncoder, DeviceLogin device, Clock clock) {
+		this.device = device;
 		this.mapper = mapper;
 		this.loginService = loginService;
 		this.passwordEncoder = passwordEncoder;
@@ -166,7 +170,10 @@ public class AdminAccountService {
 		mapper.updateUser(u);
 		if ("ACTIVE".equals(status)) {
 			history(me, u.getAdminId(), "GRANT", null, u.getRoleCode(), why);
-		} else if ("ACTIVE".equals(prev)) { // 정지 중 퇴사는 이미 말소되어 있음
+			return;
+		}
+		device.revokeAll(Desk.ADMIN, u.getAdminId(), null, me.actor());
+		if ("ACTIVE".equals(prev)) { // 정지 중 퇴사는 이미 말소되어 있음
 			history(me, u.getAdminId(), "REVOKE", u.getRoleCode(), null, why);
 		}
 	}
@@ -193,7 +200,20 @@ public class AdminAccountService {
 		u.setOtpSecretEnc(null);
 		u.setUpdatedBy(me.actor());
 		mapper.updateUser(u);
+		device.revokeAll(Desk.ADMIN, u.getAdminId(), null, me.actor());
 		return new AdminView.Issued(u.getAdminId(), temp, "로그인 정보를 초기화했습니다.");
+	}
+
+	/** 다른 운영자의 자동 로그인 기기 (접속 IP 마지막 칸은 가림) */
+	@Transactional(readOnly = true)
+	public List<DeviceLogin.Row> devices(String adminId) {
+		return DeviceLogin.masked(device.list(Desk.ADMIN, active(adminId).getAdminId(), null));
+	}
+
+	@Transactional
+	public void revokeDevice(AdminPrincipal me, String adminId, int sessionNo) {
+		lock(me);
+		device.revoke(Desk.ADMIN, active(adminId).getAdminId(), sessionNo, me.actor());
 	}
 
 	/** 역할의 권한 바꾸기: 그 역할의 활동 중인 운영자마다 권한 이력 1행 */

@@ -24,6 +24,7 @@ public class AdminSession {
 	public static final String ID_KEY = "loginAdmin";
 	private static final String STAMP_KEY = "loginAdminStamp";
 	private static final String SEEN_KEY = "loginAdminSeen";
+	private static final String DEVICE_KEY = "loginAdminDevice";
 
 	private final AdminLoginService loginService;
 	private final DeviceLogin device;
@@ -58,7 +59,8 @@ public class AdminSession {
 		}
 		boolean idle = !(session.getAttribute(SEEN_KEY) instanceof Long seen) || clock.millis() - seen > idleMinutes * 60_000L;
 		AdminLoginService.Current c = idle ? null : loginService.current(id);
-		if (c == null || !c.stamp().equals(session.getAttribute(STAMP_KEY))) {
+		if (c == null || !c.stamp().equals(session.getAttribute(STAMP_KEY))
+				|| deviceNo(session) != null && !device.alive(Desk.ADMIN, id, deviceNo(session))) {
 			end(session);
 			return null;
 		}
@@ -69,21 +71,21 @@ public class AdminSession {
 	/** 로그인 세션이 없거나 끝났으면 이 기기의 자동 로그인 쿠키로 다시 로그인 */
 	public AdminLoginService.Current current(HttpServletRequest request, HttpServletResponse response) {
 		AdminLoginService.Current now = current(request.getSession(false));
-		String id = now != null ? null : device.claimedId(request, Desk.ADMIN);
-		if (id == null) {
+		DeviceLogin.Device d = now != null ? null : device.find(request, Desk.ADMIN);
+		if (d == null) {
+			if (now == null) {
+				device.forget(request, response, Desk.ADMIN); // 끊었거나 기한이 지난 기기의 쿠키 정리
+			}
 			return now;
 		}
-		AdminLoginService.Current c = loginService.current(id);
-		if (c != null && device.valid(request, Desk.ADMIN, id, c.stamp())) {
-			c = loginService.resume(id, c.stamp(), request.getRemoteAddr(), request.getHeader("User-Agent"));
-		} else {
-			c = null;
-		}
+		AdminLoginService.Current c = loginService.resume(d.userId(), request.getRemoteAddr(), request.getHeader("User-Agent"));
 		if (c == null) {
-			device.forget(request, response, Desk.ADMIN); // 비밀번호가 바뀌었거나 정지·잠긴 계정
+			device.forget(request, response, Desk.ADMIN); // 정지·퇴사했거나 잠긴 계정
 			return null;
 		}
+		device.used(request, response, Desk.ADMIN, d);
 		start(request, c);
+		setDevice(request.getSession(), d.sessionNo());
 		return c;
 	}
 
@@ -91,6 +93,16 @@ public class AdminSession {
 		session.removeAttribute(ID_KEY);
 		session.removeAttribute(STAMP_KEY);
 		session.removeAttribute(SEEN_KEY);
+		session.removeAttribute(DEVICE_KEY);
+	}
+
+	/** 이 로그인이 쓰는 자동 로그인 기기 번호 (켜지 않았으면 null). 이 기기를 끊으면 지금 로그인도 끊김 */
+	public Integer deviceNo(HttpSession session) {
+		return session.getAttribute(DEVICE_KEY) instanceof Integer no ? no : null;
+	}
+
+	public void setDevice(HttpSession session, Integer sessionNo) {
+		session.setAttribute(DEVICE_KEY, sessionNo);
 	}
 
 	public int idleMinutes() {

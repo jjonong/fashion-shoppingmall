@@ -194,6 +194,23 @@ class PartnerApiTest {
 	}
 
 	@Test
+	void 대표_관리자는_담당자의_기기를_끊을_수_있다() throws Exception {
+		jdbc.update("DELETE FROM brand_user_session");
+		jdbc.update("INSERT INTO brand_user_session (brand_user_id, session_no, refresh_token_hash, device_name, ip_address, last_used_at, expires_at,"
+				+ " created_by, updated_by) SELECT brand_user_id, 1, SHA2(brand_user_id, 256), 'Chrome on Windows', '10.0.0.7', NOW(), NOW() + INTERVAL 10 DAY,"
+				+ " 'B:x', 'B:x' FROM brand_user WHERE brand_user_id IN ('tl_admin', 'hb_admin')");
+		MockHttpSession s = login("ms_admin");
+		mvc.perform(get("/api/partner/devices").session(s)).andExpect(jsonPath("$.mine.length()").value(0))
+				.andExpect(jsonPath("$.staff[?(@.brandUserId == 'tl_admin')].devices[0].ipAddress").value("10.0.0.***"))
+				.andExpect(jsonPath("$.staff[?(@.brandUserId == 'hb_admin')]").isEmpty());
+		mvc.perform(post("/api/partner/staff/hb_admin/devices/1/revoke").session(s)).andExpect(status().isNotFound()); // 다른 입점사
+		mvc.perform(post("/api/partner/staff/tl_admin/devices/1/revoke").session(s)).andExpect(status().isNoContent());
+		assertThat(jdbc.queryForObject("SELECT updated_by FROM brand_user_session WHERE brand_user_id = 'tl_admin' AND revoked_at IS NOT NULL",
+				String.class)).isEqualTo("B:ms_admin");
+		mvc.perform(get("/api/partner/devices").session(login("tl_admin"))).andExpect(jsonPath("$.staff.length()").value(0));
+	}
+
+	@Test
 	void 자동_로그인과_아이디_저장() throws Exception {
 		MockHttpSession s = new MockHttpSession();
 		String body = mvc.perform(post("/api/partner/login").session(s).contentType(MediaType.APPLICATION_JSON)
@@ -205,7 +222,9 @@ class PartnerApiTest {
 		assertThat(auto.getPath()).isEqualTo("/api/partner");
 		mvc.perform(get("/api/partner/me").cookie(r.getCookie("PARTNER_ID"))).andExpect(jsonPath("$.savedId").value("ms_admin"))
 				.andExpect(jsonPath("$.user").doesNotExist());
-		mvc.perform(get("/api/partner/dashboard").cookie(auto)).andExpect(status().isOk());
+		auto = mvc.perform(get("/api/partner/dashboard").cookie(auto)).andExpect(status().isOk()).andExpect(jsonPath("$.charts.hours").isArray())
+				.andExpect(jsonPath("$.charts.tops").isArray()).andExpect(jsonPath("$.charts.stocks").isArray()).andReturn().getResponse()
+				.getCookie("PARTNER_AUTO");
 		assertThat(jdbc.queryForObject("SELECT access_detail FROM brand_user_access_log WHERE brand_user_id = 'ms_admin' ORDER BY log_no DESC LIMIT 1",
 				String.class)).isEqualTo("자동 로그인");
 		assertThat(mvc.perform(post("/api/partner/logout").cookie(auto)).andReturn().getResponse().getCookie("PARTNER_AUTO").getMaxAge()).isZero();

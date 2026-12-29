@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.common.desk.DeskChartMapper">
+
+  <sql id="inBrands"><foreach collection="brands" item="b" open="(" separator="," close=")">#{b}</foreach></sql>
+
+  <!-- 결제한 때 기준 (나중에 취소해도 그대로: 결제완료건수 그래프와 같은 기준) -->
+  <select id="findHours" resultType="com.fashionmall.common.desk.DeskCharts$Hour">
+    SELECT WEEKDAY(o.paid_at) AS week, HOUR(o.paid_at) AS hour, COUNT(*) AS orders
+      FROM orders o
+     WHERE o.paid_at &gt;= #{from} AND o.paid_at &lt; #{to}
+    <if test="brands != null">AND EXISTS (SELECT 1 FROM order_brand ob WHERE ob.order_no = o.order_no AND ob.brand_id IN <include refid="inBrands"/>)</if>
+     GROUP BY WEEKDAY(o.paid_at), HOUR(o.paid_at)
+     ORDER BY week, hour
+  </select>
+
+  <!-- 상품 순위 화면과 같은 기준: 결제한 날, 할인 전 상품 금액, 취소·반품해도 그대로 -->
+  <select id="findTops" resultType="com.fashionmall.common.desk.DeskCharts$TopRow">
+    SELECT p.product_code, p.product_name, b.brand_name_en, SUM(i.quantity) AS quantity, SUM((i.sale_price + i.extra_price) * i.quantity) AS amount
+      FROM orders o
+      JOIN order_item i ON i.order_no = o.order_no
+      JOIN product p ON p.product_code = i.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+     WHERE o.paid_at &gt;= #{from}
+    <if test="brands != null">AND p.brand_id IN <include refid="inBrands"/></if>
+     GROUP BY p.product_code, p.product_name, b.brand_name_en
+     ORDER BY quantity DESC, amount DESC, p.product_code
+     LIMIT #{limit}
+  </select>
+
+  <select id="findStocks" resultType="com.fashionmall.common.desk.DeskCharts$StockRow">
+    SELECT x.product_code, x.option_no, x.product_name, x.option_name, x.stock_qty, x.sold_qty
+      FROM (SELECT o.product_code, o.option_no, p.product_name, CONCAT(c.brand_color_name, ' / ', z.size_label) AS option_name, s.stock_qty,
+                   COALESCE(t.sold_qty, 0) AS sold_qty
+              FROM product_option o
+              JOIN product_option_stock s ON s.product_code = o.product_code AND s.option_no = o.option_no AND s.stock_qty &gt; 0
+              JOIN product p ON p.product_code = o.product_code AND p.status = 'ACTIVE' AND p.inspect_status = 'APPROVED'
+              JOIN brand b ON b.brand_id = p.brand_id AND b.status = 'ACTIVE'
+              JOIN product_color c ON c.product_code = o.product_code AND c.color_no = o.color_no
+              JOIN product_size z ON z.product_code = o.product_code AND z.size_no = o.size_no
+              LEFT JOIN (SELECT i.product_code, i.option_no, SUM(i.quantity) AS sold_qty
+                           FROM order_item i JOIN orders d ON d.order_no = i.order_no
+                          WHERE d.paid_at &gt;= #{from} GROUP BY i.product_code, i.option_no) t
+                     ON t.product_code = o.product_code AND t.option_no = o.option_no
+             WHERE o.status = 'ACTIVE'
+            <if test="brands != null">AND p.brand_id IN <include refid="inBrands"/></if>) x
+     WHERE x.stock_qty &lt;= #{low} OR x.stock_qty &lt;= x.sold_qty
+     ORDER BY x.sold_qty = 0, x.stock_qty / NULLIF(x.sold_qty, 0), x.stock_qty, x.product_code, x.option_no
+     LIMIT #{limit}
+  </select>
+</mapper>

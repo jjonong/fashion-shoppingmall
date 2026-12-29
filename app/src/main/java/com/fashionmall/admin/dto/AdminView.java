@@ -46,7 +46,8 @@ public final class AdminView {
 	public record PointPage(List<PointRow> rows, List<PointCode> types, long plus, long minus, int total, int page, int pages) {
 	}
 
-	public record Dashboard(List<Card> cards, Recents recents, List<Todo> todos, Stats stats, List<InspectLog> inspects, List<LogRow> myLogs) {
+	public record Dashboard(List<Card> cards, Recents recents, List<Todo> todos, Stats stats,
+			com.fashionmall.common.desk.DeskCharts charts, List<InspectLog> inspects, List<LogRow> myLogs) {
 	}
 
 	/** 그래프: 최근 30일(오늘이 마지막, 없는 날은 0) + 총 회원 수(탈퇴 제외) */

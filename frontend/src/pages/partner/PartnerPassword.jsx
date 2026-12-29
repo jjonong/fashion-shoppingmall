@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api } from '../../api.js'
+import LoginDevices from '../../components/LoginDevices.jsx'
 import { passwordProblem } from '../../rules.js'
 import { usePartner } from './PartnerApp.jsx'
 
@@ -24,15 +25,17 @@ export default function PartnerPassword() {
   }
   return (
     <>
-      <h1 className="pt">비밀번호 변경</h1>
+      <h1 className="pt">비밀번호 · 로그인 기기</h1>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')}>{msg.text}</div>}
       <form className="box" style={{ maxWidth: 520 }} onSubmit={submit}>
+        <h3>비밀번호 변경</h3>
         <input className="in" type="password" value={f.current} onChange={set('current')} placeholder="지금 비밀번호" aria-label="지금 비밀번호" autoComplete="current-password" />
         <input className="in" type="password" value={f.password} onChange={set('password')} placeholder="새 비밀번호 (8~20자, 2종류 이상)" aria-label="새 비밀번호" autoComplete="new-password" />
         <input className="in" type="password" value={f.passwordConfirm} onChange={set('passwordConfirm')} placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" autoComplete="new-password" />
         {(problem || (f.passwordConfirm && f.passwordConfirm !== f.password)) && <p className="p-warn">{problem || '새 비밀번호가 서로 다릅니다.'}</p>}
         <button type="submit" className="btn blk full" disabled={!f.current || !f.password || !!problem || f.password !== f.passwordConfirm}>바꾸기</button>
       </form>
+      <LoginDevices base="/partner" again={msg} />
     </>
   )
 }

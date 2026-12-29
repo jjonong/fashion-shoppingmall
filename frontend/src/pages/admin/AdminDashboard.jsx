@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api, won } from '../../api.js'
+import { api } from '../../api.js'
 import { at, useAdmin } from './AdminApp.jsx'
 import { LOG_TYPE } from './AdminLogs.jsx'
 import Board from '../../components/Board.jsx'
+import { chartBoxes } from '../../components/DeskCharts.jsx'
+import { Count } from '../../components/Motion.jsx'
 import { statBoxes } from './AdminStats.jsx'
 
 const TO = { INSPECT: '/admin/products', OLD_CANCEL: '/admin/cancels', CLOSED_CLAIM: '/admin/claims?closed=true', LOCKED: '/admin/accounts', SETTLE_CONFIRMED: '/admin/settlements?status=CONFIRMED', SETTLE_HELD: '/admin/settlements?status=HELD', MEMBERS: '/admin/members?status=ACTIVE', SUSPENDED: '/admin/members?status=SUSPENDED' }
@@ -22,14 +24,14 @@ const OPEN = {
 function deskBoxes(cards) {
   return cards.map((c) => (c.code === 'FEEDBACK' ? {
     id: 'feedback', title: '문의와 후기', w: 12, min: 3,
-    el: <section className="box ad-fb" aria-label="문의와 후기">{c.items.map((i) => <Link key={i.code} to={OPEN[i.code]}><span>{i.label}</span><b>{won(i.count)}<small>건</small></b></Link>)}</section>,
+    el: <section className="box ad-fb" aria-label="문의와 후기">{c.items.map((i) => <Link key={i.code} to={OPEN[i.code]}><span>{i.label}</span><b><Count n={i.count} /><small>건</small></b></Link>)}</section>,
   } : {
     id: 'desk-' + c.code, title: CARD[c.code], w: 4, min: 3,
     el: (
       <div className="ad-desk">
         <section className="box" style={{ '--n': c.items.length }}>
           <h3>{CARD[c.code]}</h3>
-          <div>{c.items.map((i) => <Link key={i.code} to={OPEN[i.code]} className={i.count ? undefined : 'zero'}><b>{won(i.count)}</b><span>{i.label}</span></Link>)}</div>
+          <div>{c.items.map((i) => <Link key={i.code} to={OPEN[i.code]} className={i.count ? undefined : 'zero'}><b><Count n={i.count} /></b><span>{i.label}</span></Link>)}</div>
         </section>
       </div>
     ),
@@ -58,7 +60,7 @@ const todoBox = (todos) => ({
       <div className="kpis" style={{ '--n': Math.ceil(todos.length / 2) }}>
         {todos.map((t) => {
           const cls = 'kpi' + (t.count > 0 && HOT.includes(t.code) ? ' hot' : '')
-          const body = <><span>{t.label}</span><b>{won(t.count)}</b></>
+          const body = <><span>{t.label}</span><b><Count n={t.count} /></b></>
           return TO[t.code] ? <Link key={t.code} className={cls} to={TO[t.code]}>{body}</Link> : <div key={t.code} className={cls}>{body}</div>
         })}
       </div>
@@ -73,12 +75,17 @@ export default function AdminDashboard() {
   const [error, setError] = useState(null)
   useEffect(() => { api('/admin/dashboard').then(setData).catch((e) => setError(e.message)) }, [])
   if (!data) return <><h1 className="pt">대시보드</h1>{error && <div className="msg err">{error}</div>}</>
+  const inspect = user.permissions.includes('PRODUCT_INSPECT')
   const items = [
     ...deskBoxes(data.cards),
     ...statBoxes(data.stats),
+    ...chartBoxes({
+      charts: data.charts, rankTo: '/admin/stats/ranking', stockTo: '/admin/stocks?state=LOW', link: (code) => (inspect ? '/admin/products/' + code : null),
+      flow: data.cards.find((c) => c.code === 'ORDER')?.items.map((i) => ({ label: i.label, count: i.count, to: OPEN[i.code] })),
+    }),
     ...recentBoxes(data.recents),
     ...(data.todos.length ? [todoBox(data.todos)] : []),
-    ...(user.permissions.includes('PRODUCT_INSPECT') ? [{ id: 'inspects', title: '최근 검수', w: 12, min: 4, el: (
+    ...(inspect ? [{ id: 'inspects', title: '최근 검수', w: 12, min: 4, el: (
       <section className="box">
         <h3>최근 검수</h3>
         <div className="tb-scroll">

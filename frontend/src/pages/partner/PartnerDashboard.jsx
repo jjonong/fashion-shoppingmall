@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
 import Board from '../../components/Board.jsx'
+import { chartBoxes } from '../../components/DeskCharts.jsx'
+import { Count } from '../../components/Motion.jsx'
 import { salesBoxes } from './PartnerStats.jsx'
 
 /** 대시보드: 판매 그래프 + 처리할 일 숫자 + 최근 주문 (시안 partner-index.html) */
@@ -34,12 +36,13 @@ export default function PartnerDashboard() {
   ]
   const items = [
     ...salesBoxes(data.stats),
+    ...chartBoxes({ charts: data.charts, link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),
     { id: 'todos', title: '처리할 일', w: 12, min: 3, el: (
       <section className="box">
         <h3>처리할 일</h3>
         <div className="kpis" style={{ '--n': Math.ceil(tiles.length / 2) }}>
           {tiles.map(([label, n, to]) => (
-            <Link key={label} className={'kpi' + (n > 0 && (to.includes('NEW') || to.includes('cancels') || to.includes('claims')) ? ' hot' : '')} to={to}><span>{label}</span><b>{won(n)}</b></Link>
+            <Link key={label} className={'kpi' + (n > 0 && (to.includes('NEW') || to.includes('cancels') || to.includes('claims')) ? ' hot' : '')} to={to}><span>{label}</span><b><Count n={n} /></b></Link>
           ))}
         </div>
       </section>

@@ -24,6 +24,8 @@ import com.fashionmall.brand.domain.BrandUser;
 import com.fashionmall.brand.domain.BrandUserLogin;
 import com.fashionmall.brand.mapper.PartnerMapper;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
+import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.member.domain.MemberAccount;
 import com.fashionmall.member.dto.JoinRequest;
@@ -58,9 +60,12 @@ public class PracticeAccountSetup {
 	private final TransactionTemplate tx;
 	private final Clock clock;
 
+	private final DeviceLogin device;
+
 	public PracticeAccountSetup(PracticeAccount practice, MemberJoinService joinService, MemberInfoMapper memberMapper,
 			MemberRecoveryMapper recoveryMapper, PartnerMapper partnerMapper, AdminSellerMapper sellerMapper, AdminMapper adminMapper,
-			PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, TransactionTemplate tx, Clock clock) {
+			PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, TransactionTemplate tx, Clock clock, DeviceLogin device) {
+		this.device = device;
 		this.practice = practice;
 		this.joinService = joinService;
 		this.memberMapper = memberMapper;
@@ -145,6 +150,7 @@ public class PracticeAccountSetup {
 		}
 		if (!passwordEncoder.matches(practice.password(), u.getPasswordHash())) {
 			partnerMapper.updatePassword(id, passwordEncoder.encode(practice.password()), now(), ACTOR);
+			device.revokeAll(Desk.PARTNER, id, null, ACTOR);
 		}
 		BrandUserLogin login = partnerMapper.lockLogin(id);
 		login.setLoginFailCount(0);
@@ -206,6 +212,7 @@ public class PracticeAccountSetup {
 			u.setPasswordChangedAt(now());
 			u.setUpdatedBy(ACTOR);
 			adminMapper.updateUser(u);
+			device.revokeAll(Desk.ADMIN, id, null, ACTOR);
 		}
 		AdminLogin login = adminMapper.lockLogin(id);
 		login.setLoginFailCount(0);

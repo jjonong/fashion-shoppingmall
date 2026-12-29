@@ -21,6 +21,11 @@ public interface RetentionMapper {
 
 	int deleteSessions(@Param("before") LocalDateTime before, @Param("limit") int limit);
 
+	/** 운영자·브랜드 관리자의 자동 로그인 기기 */
+	int deleteAdminSessions(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
+	int deleteBrandUserSessions(@Param("before") LocalDateTime before, @Param("limit") int limit);
+
 	int deleteTokens(@Param("before") LocalDateTime before, @Param("limit") int limit);
 
 	int clearWithdrawnCi(@Param("before") LocalDateTime before, @Param("limit") int limit);

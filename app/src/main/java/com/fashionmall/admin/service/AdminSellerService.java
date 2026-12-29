@@ -115,6 +115,7 @@ public class AdminSellerService {
 		}
 		if (end) {
 			mapper.retireUsers(id, now, me.actor());
+			mapper.revokeUserSessions(id, now, me.actor());
 			for (String ym : mapper.findUnpaidMonths(id)) { // 확정할 대표 관리자가 없어짐: 운영자가 확인하고 보류를 풀면 확정
 				settlements.hold(id, ym, "입점사 계약 해지", me.actor());
 			}

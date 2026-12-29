@@ -6,6 +6,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -13,6 +14,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -21,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fashionmall.brand.service.PartnerException;
 import com.fashionmall.brand.service.PartnerLoginService;
 import com.fashionmall.common.security.TempPassword;
+import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.DeviceLogin;
 import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.web.ApiError;
@@ -71,12 +74,14 @@ public class PartnerAuthApiController {
 	private final DeviceLogin device;
 	private final Clock clock;
 	private final PartnerSession partnerSession;
+	private final PracticeAccount practice;
 	private final boolean demo;
 
-	public PartnerAuthApiController(PartnerLoginService loginService, DeviceLogin device, Clock clock, PartnerSession partnerSession,
+	public PartnerAuthApiController(PartnerLoginService loginService, DeviceLogin device, Clock clock, PartnerSession partnerSession, PracticeAccount practice,
 			@Value("${fashionmall.demo.enabled:false}") boolean demo) {
 		this.partnerSession = partnerSession;
 		this.demo = demo;
+		this.practice = practice;
 		this.device = device;
 		this.loginService = loginService;
 		this.clock = clock;
@@ -178,23 +183,65 @@ public class PartnerAuthApiController {
 		partnerSession.start(request, c);
 		device.saveId(request, response, Desk.PARTNER, id, keep.saveId());
 		if (keep.autoLogin()) {
-			device.remember(request, response, Desk.PARTNER, id, c.stamp());
+			partnerSession.setDevice(request.getSession(), device.remember(request, response, Desk.PARTNER, id));
 		} else {
 			device.forget(request, response, Desk.PARTNER);
+			partnerSession.setDevice(request.getSession(), null);
 		}
 	}
 
 	/** 비밀번호 바꾸기: 다른 브라우저의 로그인은 끊기고 이 브라우저만 이어 감 */
 	@PostMapping("/api/partner/password")
 	public ResponseEntity<Void> password(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, @RequestBody PasswordBody body,
-			HttpServletRequest request, HttpServletResponse response) {
-		boolean auto = device.valid(request, Desk.PARTNER, user.brandUserId(), loginService.current(user.brandUserId()).stamp());
-		PartnerLoginService.Current c = loginService.changePassword(user, body.current(), body.password(), body.passwordConfirm());
+			HttpServletRequest request) {
+		PartnerLoginService.Current c = loginService.changePassword(user, body.current(), body.password(), body.passwordConfirm(),
+				partnerSession.deviceNo(request.getSession()));
 		partnerSession.start(request, c);
-		if (auto) { // 비밀번호가 바뀌면 예전 쿠키는 못 쓰므로 이 기기는 새로 발급
-			device.remember(request, response, Desk.PARTNER, user.brandUserId(), c.stamp());
-		}
 		return ResponseEntity.noContent().build();
+	}
+
+	/** 내 자동 로그인 기기 + 대표 관리자면 같은 입점사 담당자의 기기. 실습용 공용 계정은 이 브라우저만 */
+	@GetMapping("/api/partner/devices")
+	public Map<String, Object> devices(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, HttpSession session) {
+		boolean shared = practice.is(user.brandUserId());
+		List<DeviceLogin.Row> mine = device.list(Desk.PARTNER, user.brandUserId(), partnerSession.deviceNo(session)).stream()
+				.filter(d -> d.current() || !shared).toList();
+		return Map.of("mine", mine, "staff", shared ? List.of() : loginService.staff(user).stream()
+				.map(s -> Map.of("brandUserId", s.brandUserId(), "name", s.name(), "devices",
+						DeviceLogin.masked(device.list(Desk.PARTNER, s.brandUserId(), null)))).toList());
+	}
+
+	@PostMapping("/api/partner/devices/{sessionNo}/revoke")
+	public ResponseEntity<Void> revoke(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, @PathVariable int sessionNo) {
+		noPractice(user);
+		device.revoke(Desk.PARTNER, user.brandUserId(), sessionNo, user.actor());
+		return ResponseEntity.noContent().build();
+	}
+
+	/** 지금 쓰는 기기를 뺀 나머지 */
+	@PostMapping("/api/partner/devices/revoke-others")
+	public ResponseEntity<Void> revokeOthers(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, HttpSession session) {
+		noPractice(user);
+		device.revokeAll(Desk.PARTNER, user.brandUserId(), partnerSession.deviceNo(session), user.actor());
+		return ResponseEntity.noContent().build();
+	}
+
+	/** 대표 관리자가 같은 입점사 담당자의 기기를 끊음 */
+	@PostMapping("/api/partner/staff/{brandUserId}/devices/{sessionNo}/revoke")
+	public ResponseEntity<Void> revokeStaff(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, @PathVariable String brandUserId,
+			@PathVariable int sessionNo) {
+		noPractice(user);
+		if (loginService.staff(user).stream().noneMatch(s -> s.brandUserId().equals(brandUserId))) {
+			return ResponseEntity.notFound().build();
+		}
+		device.revoke(Desk.PARTNER, brandUserId, sessionNo, user.actor());
+		return ResponseEntity.noContent().build();
+	}
+
+	private void noPractice(PartnerUser user) {
+		if (practice.is(user.brandUserId())) {
+			throw new PartnerException(PracticeAccount.BLOCKED);
+		}
 	}
 
 	@ExceptionHandler(PartnerException.class)

@@ -367,22 +367,31 @@ class AdminApiTest {
 		mvc.perform(get("/api/admin/me").cookie(c[0])).andExpect(jsonPath("$.savedId").value("admin01")).andExpect(jsonPath("$.user").doesNotExist())
 				.andExpect(jsonPath("$.autoLoginDays").value(14));
 		MockHttpSession s = new MockHttpSession();
-		mvc.perform(get("/api/admin/me").session(s).cookie(c)).andExpect(jsonPath("$.user.adminId").value("admin01")).andExpect(jsonPath("$.autoLogin").value(true));
+		Cookie now = mvc.perform(get("/api/admin/me").session(s).cookie(c)).andExpect(jsonPath("$.user.adminId").value("admin01"))
+				.andExpect(jsonPath("$.autoLogin").value(true)).andReturn().getResponse().getCookie("ADMIN_AUTO");
+		assertThat(now.getValue()).isNotEqualTo(c[1].getValue()); // 쓸 때마다 새 토큰
+		assertThat(dashboard(c[1]).andExpect(status().isOk()).andReturn().getResponse().getCookie("ADMIN_AUTO")).isNull(); // 동시에 온 요청
 		assertThat(one("SELECT access_detail FROM admin_access_log WHERE admin_id = 'admin01' ORDER BY log_no DESC LIMIT 1")).isEqualTo("자동 로그인");
 		forward(31 * 60); // 쓰지 않아 끝난 세션도 이 기기에서는 이어짐
-		mvc.perform(get("/api/admin/dashboard").session(s).cookie(c)).andExpect(status().isOk());
+		dashboard(c[1]).andExpect(status().isUnauthorized()); // 바꾸기 전 토큰은 1분만
+		now = mvc.perform(get("/api/admin/dashboard").session(s).cookie(now)).andExpect(status().isOk()).andReturn().getResponse().getCookie("ADMIN_AUTO");
 
-		// 꾸민 쿠키: 다른 아이디, 늘린 기한
-		String[] p = c[1].getValue().split("\\.");
-		dashboard(new Cookie("ADMIN_AUTO", "op_admin." + p[1] + "." + p[2])).andExpect(status().isUnauthorized());
-		dashboard(new Cookie("ADMIN_AUTO", p[0] + "." + (Long.parseLong(p[1]) + 1) + "." + p[2])).andExpect(status().isUnauthorized());
-		dashboard(new Cookie("PARTNER_AUTO", c[1].getValue())).andExpect(status().isUnauthorized());
+		// 꾸민 쿠키, 다른 페이지의 쿠키
+		dashboard(new Cookie("ADMIN_AUTO", "A" + now.getValue().substring(1) + "x")).andExpect(status().isUnauthorized());
+		dashboard(new Cookie("PARTNER_AUTO", now.getValue())).andExpect(status().isUnauthorized());
+		assertThat(one("SELECT COUNT(*) FROM admin_session WHERE refresh_token_hash = '" + now.getValue() + "'")).isEqualTo("0"); // 원문은 저장하지 않음
 
-		var out = mvc.perform(post("/api/admin/logout").session(s).cookie(c)).andExpect(status().isNoContent()).andReturn().getResponse();
+		var out = mvc.perform(post("/api/admin/logout").session(s).cookie(c[0], now)).andExpect(status().isNoContent()).andReturn().getResponse();
 		assertThat(out.getCookie("ADMIN_AUTO").getMaxAge()).isZero();
 		assertThat(out.getCookie("ADMIN_ID")).isNull(); // 저장한 아이디는 남음
-		forward(14 * 86400);
-		dashboard(c).andExpect(status().isUnauthorized()); // 기한이 지남
+		dashboard(now).andExpect(status().isUnauthorized()); // 로그아웃한 기기
+
+		Cookie auto = remember("admin01")[1];
+		forward(13 * 86400);
+		auto = dashboard(auto).andExpect(status().isOk()).andReturn().getResponse().getCookie("ADMIN_AUTO");
+		assertThat(auto.getMaxAge()).isLessThanOrEqualTo(86400);
+		forward(2 * 86400);
+		dashboard(auto).andExpect(status().isUnauthorized()); // 써도 기한은 늘어나지 않음
 	}
 
 	@Test
@@ -390,19 +399,67 @@ class AdminApiTest {
 		Cookie[] mine = remember("admin01");
 		Cookie[] other = remember("admin01");
 		MockHttpSession s = new MockHttpSession();
-		var r = mvc.perform(post("/api/admin/password").session(s).cookie(mine).contentType(MediaType.APPLICATION_JSON)
+		mvc.perform(post("/api/admin/password").session(s).cookie(mine).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"current\":\"" + PW + "\",\"password\":\"another12!\",\"passwordConfirm\":\"another12!\"}"))
-				.andExpect(status().isNoContent()).andReturn().getResponse();
-		dashboard(r.getCookies()[r.getCookies().length - 1]).andExpect(status().isOk()); // 바꾼 기기는 새 쿠키
+				.andExpect(status().isNoContent());
+		dashboard(mine).andExpect(status().isOk()); // 바꾼 기기는 그대로
 		assertThat(dashboard(other).andExpect(status().isUnauthorized()).andReturn().getResponse().getCookie("ADMIN_AUTO").getMaxAge()).isZero();
 
 		Cookie[] mk = remember("mk_admin");
 		jdbc.update("UPDATE admin_login SET locked_at = NOW() WHERE admin_id = 'mk_admin'");
 		dashboard(mk).andExpect(status().isUnauthorized());
-		jdbc.update("UPDATE admin_login SET locked_at = NULL, login_fail_count = 3 WHERE admin_id = 'mk_admin'");
+		jdbc.update("UPDATE admin_login SET locked_at = NULL WHERE admin_id = 'mk_admin'");
+		dashboard(mk).andExpect(status().isUnauthorized()); // 잠겼을 때 끊은 기기는 풀려도 다시 로그인
+		mk = remember("mk_admin");
+		jdbc.update("UPDATE admin_login SET login_fail_count = 3 WHERE admin_id = 'mk_admin'");
 		dashboard(mk).andExpect(status().isOk());
 		assertThat(one("SELECT login_fail_count FROM admin_login WHERE admin_id = 'mk_admin'")).isEqualTo("3"); // 틀린 횟수는 그대로
 		jdbc.update("UPDATE admin_user SET status = 'SUSPENDED' WHERE admin_id = 'mk_admin'");
 		dashboard(mk).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void 로그인_기기_목록과_기기_로그아웃() throws Exception {
+		jdbc.update("DELETE FROM admin_session");
+		Cookie[] pc = remember("op_admin");
+		Cookie[] home = remember("op_admin");
+		MockHttpSession s = new MockHttpSession();
+		mvc.perform(get("/api/admin/devices").session(s).cookie(pc)).andExpect(jsonPath("$.length()").value(2))
+				.andExpect(jsonPath("$[?(@.current == true)].sessionNo").value(1)).andExpect(jsonPath("$[0].ipAddress").value("127.0.0.1"))
+				.andExpect(jsonPath("$[0].refreshTokenHash").doesNotExist());
+		MockHttpSession h = new MockHttpSession();
+		mvc.perform(get("/api/admin/dashboard").session(h).cookie(home)).andExpect(status().isOk());
+		send(s, "/devices/2/revoke", "{}").andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/dashboard").session(h)).andExpect(status().isUnauthorized()); // 로그인해 있던 화면도 끊김
+		dashboard(home).andExpect(status().isUnauthorized());
+
+		remember("op_admin");
+		send(s, "/devices/revoke-others", "{}").andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/devices").session(s)).andExpect(jsonPath("$.length()").value(1)).andExpect(jsonPath("$[0].current").value(true));
+
+		// 최고관리자가 다른 운영자의 기기를 끊음, 다른 역할은 볼 수 없음
+		send(s, "/accounts/admin01/devices/1/revoke", "{}").andExpect(status().isForbidden());
+		MockHttpSession admin = login("admin01");
+		mvc.perform(get("/api/admin/accounts/op_admin/devices").session(admin)).andExpect(jsonPath("$[0].ipAddress").value("127.0.0.***"));
+		send(admin, "/accounts/op_admin/devices/1/revoke", "{}").andExpect(status().isNoContent());
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isUnauthorized());
+		assertThat(one("SELECT updated_by FROM admin_session WHERE admin_id = 'op_admin' AND session_no = 1")).isEqualTo("A:admin01");
+
+		// 이용 정지·초기화하면 모두 끊김
+		remember("op_admin");
+		send(admin, "/accounts/op_admin/status", "{\"status\":\"SUSPENDED\",\"reason\":\"휴직\"}").andExpect(status().isNoContent());
+		assertThat(one("SELECT COUNT(*) FROM admin_session WHERE admin_id = 'op_admin' AND revoked_at IS NULL")).isEqualTo("0");
+	}
+
+	@Test
+	void 대시보드_그림은_권한에_맞게() throws Exception {
+		jdbc.update("UPDATE orders SET paid_at = ? WHERE order_no = (SELECT * FROM (SELECT MIN(order_no) FROM orders WHERE status = 'PAID') x)",
+				java.time.LocalDate.now(clock).minusDays(1).atTime(21, 30));
+		int week = java.time.LocalDate.now(clock).minusDays(1).getDayOfWeek().getValue() - 1;
+		mvc.perform(get("/api/admin/dashboard").session(login("admin01")))
+				.andExpect(jsonPath("$.charts.hours[?(@.week == " + week + " && @.hour == 21)].orders").exists())
+				.andExpect(jsonPath("$.charts.tops[0].row.quantity").isNumber()).andExpect(jsonPath("$.charts.stocks").isArray());
+		mvc.perform(get("/api/admin/dashboard").session(login("mk_admin"))).andExpect(jsonPath("$.charts.hours").isArray())
+				.andExpect(jsonPath("$.charts.tops").value(org.hamcrest.Matchers.nullValue()));
 	}
 }
