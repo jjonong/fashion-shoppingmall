@@ -341,7 +341,7 @@
 }
 
 /* ===== 제목 옆 i 아이콘과 설명 창 (components/Info.jsx) ===== */
-.ad-app .inf{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:1px solid rgb(17 17 17/.22);border-radius:50%;background:none;color:var(--mute);font:600 11px/1 Georgia,serif;font-style:italic;vertical-align:middle;cursor:help;position:relative;transition:color .2s,border-color .2s,background-color .2s}
+.ad-app .inf{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:1px solid rgb(17 17 17/.22);border-radius:50%;background:none;color:var(--mute);font:600 11px/1 Georgia,serif;font-style:italic;vertical-align:middle;cursor:default;position:relative;transition:color .2s,border-color .2s,background-color .2s}
 .ad-app .inf::after{content:'';position:absolute;inset:-9px}
 .ad-app .inf:is(:hover,:focus-visible,[aria-describedby]){border-color:var(--ink);background:var(--ink);color:#fff}
 .inf-tip{position:fixed;z-index:60;padding:12px 14px;border-radius:var(--r);background:rgb(255 255 255/.9);box-shadow:var(--edge),0 10px 30px rgb(60 52 36/.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--body);font-size:var(--fs-12);font-weight:var(--fw-r);line-height:1.65;text-align:left;word-break:keep-all;pointer-events:none}
