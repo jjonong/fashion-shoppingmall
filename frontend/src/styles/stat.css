@@ -22,12 +22,17 @@
 /* 그래프가 바닥에서 올라옴: 보이기 전에는 접어 두고(st-wait), 보이면 한 번(st-play). 끝점·값은 다 올라온 뒤 */
 .st-rise{transform-origin:0 var(--base)}
 .st-wait .st-rise{transform:scaleY(0)}
+/* 네모 그래프: 한 칸씩 밝은 금빛으로 켜졌다가 제 색으로 (BlockChart.jsx) */
+.st-wait rect{opacity:0}
+.st-play rect{animation:bk-fill .5s var(--d) ease-out backwards}
+.st-play .bk-prev{animation-name:st-late}
+@keyframes bk-fill{from{opacity:0;fill:#FFE08C}25%{opacity:1;fill:#FFE08C}}
 .st-wait .st-late{opacity:0}
 .st-play .st-rise{animation:st-rise .9s cubic-bezier(.22,1,.36,1) backwards}
 .st-play .st-late{animation:st-late .3s .8s backwards}
 @keyframes st-rise{from{transform:scaleY(0)}}
 @keyframes st-late{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.st-play .st-rise,.st-play .st-late{animation:none}}
+@media (prefers-reduced-motion:reduce){.st-play :is(.st-rise,.st-late,rect){animation:none}}
 .st-tip{position:absolute;transform:translateX(-50%);padding:8px 12px;background:var(--white);border:1px solid var(--ink);pointer-events:none;white-space:nowrap;text-align:center}
 .st-tip b,.st-tip span{display:block}
 .st-tip b{font-size:var(--fs-16);font-weight:var(--fw-sb)}

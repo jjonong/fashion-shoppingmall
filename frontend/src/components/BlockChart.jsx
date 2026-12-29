@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { memo, useId } from 'react'
 import { won } from '../api.js'
 import { Count } from './Motion.jsx'
 
@@ -9,12 +9,13 @@ const CELL = 10 // 네모 한 칸과 사이 간격
 export const BLOCK_PAD = PAD
 export const BLOCK_H = 264
 
-/** 네모를 한 칸씩 쌓은 모양 (한 하루 = path 하나) */
-function cells(x0, base, cols, rows, cw, ch) {
-  let d = ''
-  for (let c = 0; c < cols; c++) for (let r = 1; r <= rows; r++) d += `M${(x0 + c * cw + 0.75).toFixed(2)},${(base - r * ch + 0.75).toFixed(2)}h${(cw - 1.5).toFixed(2)}v${(ch - 1.5).toFixed(2)}h${(1.5 - cw).toFixed(2)}z`
-  return d
-}
+/** 하루치 네모 칸. 화면에 나올 때 왼쪽 아래부터 한 칸씩 색이 채워짐 (stat.css bk-fill, --d = 차례). wait = 이 날이 시작하는 때, step = 다음 칸까지 (ms) */
+const Cells = memo(function Cells({ x0, base, cols, rows, cw, ch, wait, step, className }) {
+  return Array.from({ length: cols * rows }, (_, i) => {
+    const c = i % cols, r = Math.floor(i / cols)
+    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} style={{ '--d': `${Math.round(wait + i * step)}ms` }} />
+  })
+})
 
 /**
  * 운영자 페이지·브랜드 관리자 센터 그래프 모양: 네모를 쌓은 그래프(기본) 또는 가는 막대(bar).
@@ -65,7 +66,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
       {rows.map((r, i) => (last - i) % every === 0 && <text key={r.date} x={x(i)} y={h - 8} textAnchor="middle" className={r.date === today || at === i ? 'st-now' : undefined}>{r.date === today ? '오늘' : dateText(r.date)}</text>)}
       <g key={name + bar + rows.map((r) => r.date + r.value)} className={seen ? 'st-play' : 'st-wait'} style={{ '--base': `${base}px` }}>
         {rows.map((r, i) => (
-          <g key={r.date} className="st-rise" style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }}>
+          <g key={r.date} className={bar ? 'st-rise' : undefined} style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }}>
             <g opacity={at === null || at === i ? 1 : 0.4}>
               {bar ? (
                 <>
@@ -74,8 +75,8 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
                 </>
               ) : (
                 <>
-                  {before > 0 && r.prev > 0 && <path d={cells(from(i), base, before, count(r.prev), cw, ch)} className="bk-prev" />}
-                  {r.value > 0 && <path d={cells(from(i) + before * cw, base, used - before, count(r.value), cw, ch)} className="bk-cell" />}
+                  {before > 0 && r.prev > 0 && <Cells {...{ base, cw, ch }} x0={from(i)} cols={before} rows={count(r.prev)} wait={(i / rows.length) * 450} step={900 / (before * lines)} className="bk-prev" />}
+                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} wait={(i / rows.length) * 450} step={900 / ((used - before) * lines)} className="bk-cell" />}
                 </>
               )}
             </g>
