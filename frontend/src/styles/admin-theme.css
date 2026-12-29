@@ -261,7 +261,7 @@
   .ad-app .p-main:has(>.bd){padding:4px 12px 48px}
 }
 @media (max-width:768px){
-  .ad-me>p,#desk-slot .bd-live time{display:none}
+  .ad-me>p{display:none}
   .ad-me{gap:8px}
   .ad-app .ad-side-bar .p-brand{grid-column:1/-1;justify-self:stretch}
   .ad-side-bar:has(.p-brand) .logo span{display:none}

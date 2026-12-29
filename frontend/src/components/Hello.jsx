@@ -88,7 +88,7 @@ export default function Hello({ name, jobs, trend, cards, goal }) {
   return (
     <section className="box hl" aria-label="오늘 할 일">
       <div className="hl-t">
-        <h2>{name}님, 안녕하세요.</h2>
+        <h2><b>{name}</b>님, 안녕하세요.</h2>
         <p>{now.getMonth() + 1}월 {now.getDate()}일 {'일월화수목금토'[now.getDay()]}요일 · {total ? <>처리할 일이 <em><Count n={total} />건</em> 있습니다.</> : '밀린 일이 없습니다.'}</p>
         {left.length > 0 && <div className="hl-l">{left.slice(0, 3).map((j) => <Link key={j.label} to={j.to}>{j.label}<b>{won(j.count)}</b></Link>)}</div>}
       </div>

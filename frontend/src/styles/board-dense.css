@@ -56,6 +56,7 @@
 .bd-i:has(.hl) .bd-c:hover .bd-edge svg{opacity:0}
 .hl-t{position:relative;z-index:1}
 .hl-t h2{margin:0;font-size:var(--fs-32);font-weight:var(--fw-m);line-height:1.3;color:var(--ink);word-break:keep-all}
+.hl-t h2 b{font-weight:700;color:#A5680F}
 .hl-t p{margin:6px 0 0;font-size:var(--fs-14);color:var(--body)}
 .hl-t em{font-style:normal;font-weight:var(--fw-sb);color:var(--point-ink)}
 .hl-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
@@ -96,6 +97,7 @@
 .bd-c .hl-f b{background-image:linear-gradient(90deg,#D3A04A,#DE8A3C 20%,#F0AA4C 42%,#F8CF78 62%,#FFF3D0 80%,#D3A04A)}
 @media (max-width:1440px){
   .goal-box{grid-template-columns:240px}
+  .goal-box{padding-top:16px} /* 오른쪽 위 실시간 표시와 떨어지게 */
   .goal-box dl{justify-content:space-between;gap:6px 16px;margin-top:12px}
   .goal-box dd{font-size:var(--fs-14)}
   .ad-app .p-main .bd-c .hl{column-gap:56px}
@@ -104,10 +106,11 @@
 }
 @media (max-width:768px){
   .ad-app .p-main .bd-c .hl{grid-template-columns:minmax(0,1fr);padding:12px 8px 0}
-  .hl-t h2{font-size:var(--fs-26)}
+  .hl-t h2{padding-right:56px;font-size:var(--fs-26)}
+  .bd-now time{display:none}
   .hl-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;margin-top:28px}
   .hl-n .ad-card>div>b{font-size:var(--fs-22);line-height:32px}
-  .goal-box{grid-column:1;grid-row:auto;grid-template-columns:minmax(0,1fr);align-self:stretch;justify-self:stretch;margin-top:36px}
+  .goal-box{grid-column:1;grid-row:auto;grid-template-columns:minmax(0,1fr);align-self:stretch;justify-self:stretch;margin-top:36px;padding-top:0}
   .bd-c .hl-w{margin:18px -20px 0}
   .bd-c .hl-w>p{padding:0 20px}
 }

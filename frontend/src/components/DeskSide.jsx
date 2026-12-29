@@ -3,7 +3,7 @@ import logo from '../assets/logo.svg'
 
 /**
  * 두 관리자 페이지의 왼쪽 줄 (사용자 요청 2026-12-29: 위쪽 머리말 없이 콘텐츠가 화면 맨 위부터 오른쪽 끝까지 쓰게).
- * 위에서부터 로고 → 계정·로그아웃 → extra(브랜드 고르기) → 메뉴 → 실시간 표시 자리(#desk-slot, Board가 채움). 좁은 화면은 위쪽에 가로로.
+ * 위에서부터 로고 → 계정·로그아웃 → extra(브랜드 고르기) → 메뉴 → [기본 배치로] 자리(#desk-slot, Board가 채움). 좁은 화면은 위쪽에 가로로.
  * @param who 계정 이름 줄  @param sub 그 아래 작은 글
  */
 export default function DeskSide({ home, tag, extra, who, sub, onLogout, children }) {

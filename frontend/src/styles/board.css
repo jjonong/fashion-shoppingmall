@@ -66,6 +66,9 @@
   .bd:hover .bd-glow.on b{will-change:transform}
 }
 /* 실시간 (useLive.jsx): 제목 옆 표시, 값이 바뀐 상자는 한 번 빛남 */
+/* 실시간 표시: 화면 오른쪽 위 (사용자 요청). 첫 상자의 위쪽 여백 안에 들어가고, 구석의 옮기기 손잡이는 피함 */
+.ad-app .p-main:has(>.bd){position:relative}
+.bd-now{position:absolute;z-index:4;top:12px;right:calc(12px + var(--box-x));line-height:20px}
 .bd-live{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-12);color:var(--body);white-space:nowrap}
 .bd-live i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--point)}
 .bd-live time{color:var(--mute);font-variant-numeric:tabular-nums}

@@ -300,7 +300,8 @@ export default function Board({ title, name, items, live }) {
   return (
     <>
       <h1 className="mo-sr">{title}</h1>
-      {slot && createPortal(<>{live}{saved.length > 0 && <button type="button" className="lnk" onClick={reset}>기본 배치로</button>}</>, slot)}
+      {live && <div className="bd-now">{live}</div>}
+      {slot && saved.length > 0 && createPortal(<button type="button" className="lnk" onClick={reset}>기본 배치로</button>, slot)}
       <p className="bd-said" role="status">{said}</p>
       <div className={'bd' + (act ? ' bd-on' : '')} ref={grid}>
         {list.map((l, i) => ({ ...l, i })).sort((a, b) => nth(a.id) - nth(b.id)).map(({ id, w, h, i }) => (
