@@ -40,7 +40,7 @@
 .ad-side-bar .logo span{font-size:var(--fs-12);font-weight:var(--fw-r);letter-spacing:.12em;color:var(--body)}
 .ad-app .ad-side-bar .p-brand{flex:none;margin:0 0 10px;padding:9px 10px}
 .ad-app .ad-rail{position:static;flex:1;width:auto;height:auto;min-height:0;margin:0 -4px;padding:2px 4px;gap:2px;border:0;background:none;align-self:stretch;scrollbar-width:thin}
-.ad-me{margin-bottom:12px;padding:0 10px 14px;border-bottom:1px solid var(--line);font-size:var(--fs-12)}
+.ad-me{margin-bottom:10px;padding:0 10px 12px;font-size:var(--fs-12)}
 .ad-me p{margin:0}
 .ad-me>p b{display:block;font-size:var(--fs-14);font-weight:var(--fw-sb);color:var(--ink)}
 .ad-me>p span{color:var(--body);word-break:keep-all}
@@ -106,10 +106,9 @@
 .ad-app .kpi span{font-size:var(--fs-14);color:var(--body)}
 .ad-app a.kpi:hover{box-shadow:inset 0 0 0 1px var(--point),var(--lift-s)}
 .ad-app .kpi.hot{background:linear-gradient(135deg,rgb(195 159 93/.3),rgb(255 255 255/.55))}
-/* 현황 네 상자: 첫 영역의 오늘 숫자와 같은 모양 (왼쪽 맞춤 숫자 + 이름, 얇은 세로선) */
+/* 현황 네 상자: 첫 영역의 오늘 숫자와 같은 모양 (왼쪽 맞춤 숫자 + 이름, 구분선 없음) */
 .ad-app .ad-desk .box>div{margin:0 -12px}
 .ad-app .ad-desk a{position:relative;align-items:flex-start;border:0;border-radius:var(--r-s)}
-.ad-app .ad-desk a+a::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:1px;background:var(--line)}
 .ad-app .ad-desk a:hover,.ad-app .ad-desk a:focus-visible{background:var(--point-soft)}
 .ad-app .ad-desk a.zero b{color:var(--mute)}
 
