@@ -106,11 +106,10 @@ export function StockGauge({ stocks, link, more }) {
   )
 }
 
-/** 두 대시보드가 같이 쓰는 상자. flow = 주문 흐름 단계, goal = 매출 목표 상자 (볼 수 없으면 null) */
-export const chartBoxes = ({ charts, flow, goal, link, rankTo, stockTo }) => [
+/** 두 대시보드가 같이 쓰는 상자. flow = 주문 흐름 단계 (매출 목표는 맨 위 인사 상자 옆이라 여기 없음) */
+export const chartBoxes = ({ charts, flow, link, rankTo, stockTo }) => [
   ...(flow ? [{ id: 'flow', title: '주문 흐름', w: 12, min: 5, el: <OrderFlow steps={flow} /> }] : []),
-  { id: 'hours', title: '요일 · 시간대 주문', w: goal ? 8 : 12, min: 5, el: <HourMap hours={charts.hours} /> },
-  ...(goal ? [goal] : []),
+  { id: 'hours', title: '요일 · 시간대 주문', w: 12, min: 5, el: <HourMap hours={charts.hours} /> },
   ...(charts.tops ? [{ id: 'tops', title: '많이 팔린 상품', w: 6, min: 4, el: <TopGoods tops={charts.tops} link={link} more={rankTo} /> }] : []),
   ...(charts.stocks ? [{ id: 'stocks', title: '재고가 적은 상품', w: 6, min: 4, el: <StockGauge stocks={charts.stocks} link={link} more={stockTo} /> }] : []),
 ]

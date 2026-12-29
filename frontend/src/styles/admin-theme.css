@@ -281,11 +281,41 @@
 .hl-l a{padding:6px 14px;border-radius:var(--r);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);font-size:var(--fs-14);color:var(--ink)}
 .hl-l a b{margin-left:4px;color:var(--point-ink);font-weight:var(--fw-sb)}
 .hl-l a:hover{color:var(--point-ink)}
+.ad-app .p-main .hl:has(.hl-w){flex-direction:column;align-items:flex-start;padding-bottom:0}
+.hl:has(.hl-w) .hl-t{padding-right:min(380px,42%);max-width:none}
+/* 아래에 깔리는 물결 */
+.hl-w{position:relative;z-index:1;display:flex;flex-direction:column;flex:1 0 116px;align-self:stretch;margin:18px -32px 0}
+.hl-w>p{margin:0;padding:0 32px;font-size:var(--fs-12);color:var(--body)}
+.hl-w>p b{margin-left:4px;color:var(--ink);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums}
+.hl-w>div{position:relative;display:flex;flex:1;min-height:92px}
+.hl-w svg{position:absolute;inset:0;width:100%;height:100%;border-radius:0 0 var(--r-box) var(--r-box)}
+.hl-line{fill:none;stroke:var(--point);stroke-width:2;vector-effect:non-scaling-stroke}
+.hl-w>div>i{flex:1;position:relative}
+.hl-tip{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:var(--point);box-shadow:0 0 0 2px #fff;pointer-events:none}
+.hl-tip em{position:absolute;left:50%;bottom:16px;translate:-50% 0;padding:5px 10px;border-radius:var(--r);background:rgb(253 251 247/.94);box-shadow:var(--lift);font-size:var(--fs-12);font-style:normal;color:var(--body);white-space:nowrap}
+.hl-tip b{color:var(--ink);font-weight:var(--fw-sb)}
+.hl-tl em{left:0;translate:0 0}.hl-tr em{left:auto;right:0;translate:0 0}
+/* 주문·취소·상품 상자의 나눔 막대 */
+.ad-app .ds-bar{display:flex;gap:2px;height:10px;margin:16px 0 0;border-radius:var(--r);background:var(--surface);overflow:hidden}
+.ds-bar i{min-width:6px}
+.ds-dot{display:block;width:18px;height:4px;margin:2px auto 6px;border-radius:2px}
+.ad-app .ad-desk a span:not(:has(.ds-dot),.mo-n,.mo-n *){padding-top:12px}
+:is(.ds-bar i,.ds-dot)[data-t="0"]{background:#E1CDA3}
+:is(.ds-bar i,.ds-dot)[data-t="1"]{background:var(--point)}
+:is(.ds-bar i,.ds-dot)[data-t="2"]{background:#7D6233}
+:is(.ds-bar i,.ds-dot)[data-t="3"]{background:#333}
 .hl-art{position:absolute;right:5%;top:50%;translate:0 -50%;width:min(360px,40%);height:auto;overflow:visible}
+.hl:has(.hl-w) .hl-art{top:14px;translate:none}
 .bd-s .hl-art{display:none}
+.bd-s .hl:has(.hl-w) .hl-t,.bd-m .hl:has(.hl-w) .hl-t{padding-right:0}
+.bd-m .hl-art{opacity:.35}
 .bd-s .hl-t{max-width:none}
-@media (max-width:768px){.hl-art{opacity:.35;right:-20px;width:240px}.hl-t{max-width:none}.ad-app .p-main .hl{padding:20px}.hl-t h2{font-size:var(--fs-22)}}
+@media (max-width:768px){.hl-art{opacity:.35;right:-20px;width:240px}.hl-t{max-width:none}.ad-app .p-main .hl{padding:20px}.hl:has(.hl-w) .hl-t{padding-right:0}.hl-w{margin:16px -20px 0}.hl-w>p{padding:0 20px}.hl-t h2{font-size:var(--fs-22)}}
 @media (prefers-reduced-motion:no-preference){
+  .hl-w svg{animation:hl-rise 1s var(--spring) .15s backwards;transform-origin:0 100%}
+  .ds-bar i{animation:ds-in .8s var(--soft) .2s backwards;transform-origin:0 0}
+  @keyframes hl-rise{from{transform:scaleY(0)}}
+  @keyframes ds-in{from{transform:scaleX(0)}}
   .hl-art g{animation:hl-float 6s ease-in-out infinite alternate}
   .hl-art g:nth-of-type(2){animation-delay:-2s;animation-duration:7s}
   .hl-art g:nth-of-type(3){animation-delay:-4s;animation-duration:5s}

@@ -6,7 +6,7 @@ import Board from '../../components/Board.jsx'
 import { chartBoxes } from '../../components/DeskCharts.jsx'
 import { goalBox } from '../../components/SalesGoal.jsx'
 import { Count } from '../../components/Motion.jsx'
-import Hello from '../../components/Hello.jsx'
+import Hello, { trendOf } from '../../components/Hello.jsx'
 import { salesBoxes } from './PartnerStats.jsx'
 
 /** 대시보드: 판매 그래프 + 처리할 일 숫자 + 최근 주문 (시안 partner-index.html) */
@@ -37,9 +37,10 @@ export default function PartnerDashboard() {
     ['상품 문의 미답변', c.unansweredQuestions, '/partner/questions?reply=N'],
   ]
   const items = [
-    { id: 'hello', title: '인사', w: 12, min: 4, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} /> },
+    { id: 'hello', title: '인사', w: 8, min: 4, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} /> },
+    goalBox({ goal: data.goal, path: q('/partner/sales-goals'), base: '매출은 할인 전 판매 금액이고 취소·반품해도 그대로입니다.' }),
     ...salesBoxes(data.stats),
-    ...chartBoxes({ charts: data.charts, goal: goalBox({ goal: data.goal, path: q('/partner/sales-goals'), base: '매출은 할인 전 판매 금액이고 취소·반품해도 그대로입니다.' }), link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),
+    ...chartBoxes({ charts: data.charts, link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),
     { id: 'todos', title: '처리할 일', w: 12, min: 3, el: (
       <section className="box">
         <h3>처리할 일</h3>

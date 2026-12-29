@@ -7,7 +7,7 @@ import Board from '../../components/Board.jsx'
 import { chartBoxes } from '../../components/DeskCharts.jsx'
 import { goalBox } from '../../components/SalesGoal.jsx'
 import { Count } from '../../components/Motion.jsx'
-import Hello from '../../components/Hello.jsx'
+import Hello, { trendOf } from '../../components/Hello.jsx'
 import { DESK_ICON } from './adminMenu.jsx'
 import { statBoxes } from './AdminStats.jsx'
 
@@ -23,6 +23,12 @@ const OPEN = {
   UNANSWERED: '/admin/questions?status=WAITING', TODAY_REVIEW: '/admin/reviews',
 }
 
+/** 숫자가 어떻게 나뉘는지 보여 주는 막대. 재입고 신청은 상품 수가 아니라 신청 수라 뺌 */
+function Share({ items }) {
+  const parts = items.filter((i) => i.code !== 'RESTOCK')
+  return <p className="ds-bar" aria-hidden="true">{parts.map((i, k) => i.count > 0 && <i key={i.code} data-t={k} style={{ flexGrow: i.count }} title={`${i.label} ${i.count}`} />)}</p>
+}
+
 /** 오늘의 현황 상자: 주문 / 취소·반품·교환 / 상품, 그리고 문의·후기 줄. 숫자를 누르면 그 목록 */
 function deskBoxes(cards) {
   return cards.map((c) => (c.code === 'FEEDBACK' ? {
@@ -34,7 +40,8 @@ function deskBoxes(cards) {
       <div className="ad-desk">
         <section className="box" style={{ '--n': c.items.length }}>
           <h3><i className="gl-ic" aria-hidden="true">{DESK_ICON[c.code]}</i>{CARD[c.code]}</h3>
-          <div>{c.items.map((i) => <Link key={i.code} to={OPEN[i.code]} className={i.count ? undefined : 'zero'}><b><Count n={i.count} /></b><span>{i.label}</span></Link>)}</div>
+          <div>{c.items.map((i, k) => <Link key={i.code} to={OPEN[i.code]} className={i.count ? undefined : 'zero'}><b><Count n={i.count} /></b><span>{i.code !== 'RESTOCK' && <i className="ds-dot" data-t={k} />}{i.label}</span></Link>)}</div>
+          <Share items={c.items} />
         </section>
       </div>
     ),
@@ -81,12 +88,12 @@ export default function AdminDashboard() {
   const inspect = user.permissions.includes('PRODUCT_INSPECT')
   const waiting = [...data.todos.filter((t) => HOT.includes(t.code) && !['OLD_CANCEL', 'CLOSED_CLAIM'].includes(t.code)) /* 이 둘은 아래 취소·반품 요청에 이미 들어 있음 */, ...(data.cards.find((c) => c.code === 'FEEDBACK')?.items.filter((i) => i.code === 'UNANSWERED') || []), ...(data.cards.find((c) => c.code === 'CLAIM')?.items || [])]
   const items = [
-    { id: 'hello', title: '인사', w: 12, min: 4, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} /> },
+    { id: 'hello', title: '인사', w: data.goal ? 8 : 12, min: 4, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} /> },
+    ...(data.goal ? [goalBox({ goal: data.goal, path: '/admin/sales-goals', base: '매출은 결제 금액에서 환불 금액을 뺀 값입니다.' })] : []),
     ...deskBoxes(data.cards),
     ...statBoxes(data.stats),
     ...chartBoxes({
       charts: data.charts, rankTo: '/admin/stats/ranking', stockTo: '/admin/stocks?state=LOW', link: (code) => (inspect ? '/admin/products/' + code : null),
-      goal: data.goal && goalBox({ goal: data.goal, path: '/admin/sales-goals', base: '매출은 결제 금액에서 환불 금액을 뺀 값입니다.' }),
       flow: data.cards.find((c) => c.code === 'ORDER')?.items.map((i) => ({ label: i.label, count: i.count, to: OPEN[i.code] })),
     }),
     ...recentBoxes(data.recents),

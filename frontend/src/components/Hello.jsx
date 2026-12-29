@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { won } from '../api.js'
 
@@ -15,11 +16,36 @@ function Cube({ x, y, a, h, gold }) {
 
 const Fill = ({ id, from, to, o = 1, p = 1 }) => <linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor={from} stopOpacity={o} /><stop offset="1" stopColor={to} stopOpacity={p} /></linearGradient>
 
+/** 인사 상자 아래에 깔리는 물결: 어제까지 14일의 실제 값 (오늘은 아직 덜 찬 값이라 뺌). 올리면 그날 값 */
+function Wave({ name, unit, days }) {
+  const [at, setAt] = useState(null)
+  const max = Math.max(...days.map((d) => d.value), 1)
+  const px = (i) => ((i + 0.5) / days.length) * 100
+  const py = (v) => 92 - (v / max) * 80
+  const pts = [[0, py(days[0].value)], ...days.map((d, i) => [px(i), py(d.value)]), [100, py(days.at(-1).value)]]
+  const line = 'M' + pts[0].join() + pts.slice(1).map(([x, y], i) => { const [a, b] = pts[i]; const c = (a + x) / 2; return `C${c},${b} ${c},${y} ${x},${y}` }).join('')
+  const day = (d) => `${Number(d.date.slice(5, 7))}/${Number(d.date.slice(8))}`
+  const total = days.reduce((a, d) => a + d.value, 0)
+  return (
+    <div className="hl-w">
+      <p>최근 14일 {name} <b>{won(total)}{unit}</b></p>
+      <div role="img" aria-label={`어제까지 14일 ${name} ${won(total)}${unit}`} onPointerLeave={() => setAt(null)}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs><Fill id="hl-wf" from="#C39F5D" to="#C39F5D" o={0.34} p={0.03} /></defs>
+          <path d={line + 'V100H0Z'} fill="url(#hl-wf)" /><path d={line} className="hl-line" />
+        </svg>
+        {days.map((d, i) => <i key={d.date} onPointerEnter={() => setAt(i)} />)}
+        {at !== null && days[at] && <span className={'hl-tip' + (at < 2 ? ' hl-tl' : at > days.length - 3 ? ' hl-tr' : '')} style={{ left: px(at) + '%', top: py(days[at].value) + '%' }}><em>{day(days[at])} <b>{won(days[at].value)}{unit}</b></em></span>}
+      </div>
+    </div>
+  )
+}
+
 /**
  * 대시보드 맨 위 인사 상자 (운영자 페이지·브랜드 관리자 센터). 할 일이 있으면 많은 순으로 3개까지 바로가기.
- * @param name 로그인한 사람  @param jobs [{ label, count, to }] 지금 처리할 일
+ * @param name 로그인한 사람  @param jobs [{ label, count, to }] 지금 처리할 일  @param trend { name, unit, days: [{ date, value }] } 아래에 깔 물결
  */
-export default function Hello({ name, jobs }) {
+export default function Hello({ name, jobs, trend }) {
   const now = new Date()
   const left = jobs.filter((j) => j.count > 0).toSorted((a, b) => b.count - a.count)
   const total = left.reduce((a, j) => a + j.count, 0)
@@ -45,6 +71,10 @@ export default function Hello({ name, jobs }) {
         </g>
         <Cube x={312} y={52} a={20} h={16} gold />
       </svg>
+      {trend?.days.length > 1 && <Wave {...trend} />}
     </section>
   )
 }
+
+/** 최근 30일 숫자에서 물결에 쓸 어제까지 14일 */
+export const trendOf = (days, key, name, unit) => ({ name, unit, days: days.slice(-15, -1).map((d) => ({ date: d.date, value: d[key] })) })
