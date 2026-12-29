@@ -18,6 +18,8 @@ import com.fashionmall.admin.service.AdminAccountService;
 import com.fashionmall.admin.service.AdminDeskService;
 import com.fashionmall.admin.service.AdminException;
 import com.fashionmall.brand.service.PartnerException;
+import com.fashionmall.common.desk.SalesGoalService;
+import com.fashionmall.common.desk.SalesGoalView;
 import com.fashionmall.common.security.DeviceLogin;
 import com.fashionmall.common.web.ApiError;
 
@@ -27,8 +29,10 @@ public class AdminApiController {
 
 	private final AdminDeskService desk;
 	private final AdminAccountService accounts;
+	private final SalesGoalService goals;
 
-	public AdminApiController(AdminDeskService desk, AdminAccountService accounts) {
+	public AdminApiController(AdminDeskService desk, AdminAccountService accounts, SalesGoalService goals) {
+		this.goals = goals;
 		this.desk = desk;
 		this.accounts = accounts;
 	}
@@ -46,6 +50,24 @@ public class AdminApiController {
 	@GetMapping("/api/admin/dashboard")
 	public AdminView.Dashboard dashboard(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me) {
 		return desk.dashboard(me);
+	}
+
+	/** @param month 2026-12  @param amount 없으면 목표를 없앰 */
+	public record GoalBody(String month, Long amount) {
+	}
+
+	/** 쇼핑몰 매출 목표를 정하는 칸 (최고관리자만) */
+	@AdminAllow("ADMIN_MANAGE")
+	@GetMapping("/api/admin/sales-goals")
+	public SalesGoalView.Form goalForm() {
+		return goals.mallForm();
+	}
+
+	@AdminAllow("ADMIN_MANAGE")
+	@PostMapping("/api/admin/sales-goals")
+	public SalesGoalView saveGoal(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @RequestBody GoalBody b) {
+		goals.saveMall(me, b.month(), b.amount());
+		return goals.mall(me);
 	}
 
 	@AdminAllow("ADMIN_MANAGE")

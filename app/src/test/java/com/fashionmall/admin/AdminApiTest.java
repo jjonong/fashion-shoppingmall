@@ -462,4 +462,44 @@ class AdminApiTest {
 		mvc.perform(get("/api/admin/dashboard").session(login("mk_admin"))).andExpect(jsonPath("$.charts.hours").isArray())
 				.andExpect(jsonPath("$.charts.tops").value(org.hamcrest.Matchers.nullValue()));
 	}
+
+	/** 쇼핑몰 매출 목표: 최고관리자가 정하고 주문 관리 권한이 있으면 봄. 매출은 결제 원장의 결제 − 환불 */
+	@Test
+	void 쇼핑몰_매출_목표() throws Exception {
+		MockHttpSession su = login("admin01");
+		var now = java.time.YearMonth.now(clock);
+		String ym = now.format(java.time.format.DateTimeFormatter.ofPattern("yyyyMM"));
+		jdbc.update("DELETE FROM admin_sales_goal WHERE goal_ym = ?", ym);
+		mvc.perform(get("/api/admin/dashboard").session(su)).andExpect(status().isOk()).andExpect(jsonPath("$.goal.goalAmount").doesNotExist())
+				.andExpect(jsonPath("$.goal.editable").value(true));
+		goal(su, now.toString(), "30000000").andExpect(status().isOk()).andExpect(jsonPath("$.goalAmount").value(30000000));
+		long sales = jdbc.queryForObject("SELECT COALESCE(SUM(amount), 0) FROM payment WHERE status = 'COMPLETED' AND completed_at >= ?", Long.class,
+				now.atDay(1).atStartOfDay());
+		mvc.perform(get("/api/admin/dashboard").session(su)).andExpect(jsonPath("$.goal.salesAmount").value(sales))
+				.andExpect(jsonPath("$.goal.goalAmount").value(30000000));
+		goal(su, now.toString(), "40000000").andExpect(jsonPath("$.goalAmount").value(40000000)); // 다시 정하면 고침 (1행 그대로)
+		assertThat(one("SELECT CONCAT(COUNT(*), '|', MAX(updated_by)) FROM admin_sales_goal WHERE goal_ym = ?", ym)).isEqualTo("1|A:admin01");
+
+		goal(su, now.minusMonths(1).toString(), "30000000").andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("지난달 목표는 바꿀 수 없습니다."));
+		goal(su, now.plusMonths(12).toString(), "30000000").andExpect(status().isBadRequest());
+		goal(su, "2026-13", "30000000").andExpect(status().isBadRequest());
+		goal(su, now.toString(), "9999").andExpect(status().isBadRequest());
+		goal(su, now.toString(), "-1").andExpect(status().isBadRequest());
+		goal(su, now.toString(), "100000000001").andExpect(status().isBadRequest());
+		mvc.perform(get("/api/admin/sales-goals").session(su)).andExpect(status().isOk()).andExpect(jsonPath("$.months.length()").value(12))
+				.andExpect(jsonPath("$.months[0]").value(now.toString()));
+		goal(su, now.toString(), "null").andExpect(status().isOk()).andExpect(jsonPath("$.goalAmount").doesNotExist());
+
+		MockHttpSession cs = login("cs_admin"); // 주문 관리는 있고 운영자 계정 관리는 없음
+		mvc.perform(get("/api/admin/dashboard").session(cs)).andExpect(jsonPath("$.goal.editable").value(false));
+		goal(cs, now.toString(), "30000000").andExpect(status().isForbidden());
+		mvc.perform(get("/api/admin/sales-goals").session(cs)).andExpect(status().isForbidden());
+		MockHttpSession mk = login("mk_admin"); // 주문 관리가 없으면 매출을 보내지 않음
+		mvc.perform(get("/api/admin/dashboard").session(mk)).andExpect(status().isOk()).andExpect(jsonPath("$.goal").doesNotExist());
+	}
+
+	private ResultActions goal(MockHttpSession s, String month, String amount) throws Exception {
+		return mvc.perform(post("/api/admin/sales-goals").session(s).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"month\":\"" + month + "\",\"amount\":" + amount + "}"));
+	}
 }

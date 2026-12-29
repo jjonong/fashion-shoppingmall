@@ -1,7 +1,7 @@
 // =====================================================================
 // 패션 브랜드 입점형 쇼핑몰 DB 설계 (dbdiagram.io용 DBML)
 // 벤치마킹: W컨셉 (디자이너 브랜드 입점, 의류·신발·가방·잡화)
-// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 16개(입점사 2 + 브랜드 기본 3 + 브랜드 관리자 5 + 배송 정책 2 + 정산 4) + 상품 24개(상품 기본 10 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 2 + 검색 2) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 5개(결제 기본 5) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 6개(리뷰 4 + 상품 문의 2) + 공통 2개(공통 코드 2) + 운영 8개(운영자 기본 7 + 방문 통계 1) = 108개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
+// 진행 중: 회원 20개(회원 기본 9 + 회원 등급 3 + 보안·상태 5 + 약관·동의 3) + 브랜드 17개(입점사 2 + 브랜드 기본 3 + 브랜드 관리자 5 + 배송 정책 2 + 정산 4 + 매출 목표 1) + 상품 24개(상품 기본 10 + 기준 데이터 4 + 실측 3 + 정보 고시 1 + 재고 2 + 고객 연결 2 + 검색 2) + 주문 12개(장바구니 1 + 주문 기본 8 + 취소 신청 3) + 결제 5개(결제 기본 5) + 배송 8개(출고 기본 4 + 반품·교환 4) + 혜택 7개(쿠폰 5 + 포인트 2) + 커뮤니티 6개(리뷰 4 + 상품 문의 2) + 공통 2개(공통 코드 2) + 운영 9개(운영자 기본 7 + 방문 통계 1 + 매출 목표 1) = 110개 테이블 (묶음 단위로 컬럼까지 확정하며 추가)
 // 사용법: https://dbdiagram.io/d 에 접속 → 왼쪽 편집기에 이 파일 내용을 전체 붙여넣기
 // DBMS: MySQL 8.0 (8.0.16 이상: CHECK 제약 적용, 8.0.13 이상: 함수 기반 인덱스)
 // =====================================================================
@@ -761,6 +761,24 @@ Table seller_settle_account [note: '[입점사 정산 계좌] 입점사 1:1, 정
   updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
   created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 정산 계좌 등록일시']
   updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 정산 계좌 수정일시. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+}
+
+// =====================================================================
+// 브랜드 - 매출 목표
+// =====================================================================
+
+Table brand_sales_goal [note: '[브랜드 매출 목표] 브랜드마다 한 달에 1행. 대표 관리자가 정하고 담당자는 맡은 브랜드의 목표만 봄. 달성률은 저장하지 않고 화면을 열 때 계산: 그 달에 결제한 판매 금액(할인 전, 배송비 제외, 나중에 취소해도 그대로 = 브랜드 대시보드의 판매 금액) ÷ 목표 금액. 이번 달과 앞으로의 달만 고칠 수 있음(앱)'] {
+  brand_id varchar(30) [not null, note: '[브랜드 아이디] 목표를 정한 브랜드']
+  goal_ym char(6) [not null, note: '[목표 월] YYYYMM. CHECK (goal_ym REGEXP \'^[0-9]{4}(0[1-9]|1[0-2])$\')']
+  goal_amount bigint [not null, note: '[목표 금액] 원 단위. 목표를 없애면 행을 삭제. CHECK (goal_amount > 0)']
+  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
+  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 목표를 처음 정한 시각']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 목표를 마지막으로 고친 시각. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+
+  indexes {
+    (brand_id, goal_ym) [pk]
+  }
 }
 
 // =====================================================================
@@ -2277,6 +2295,19 @@ Table visit_daily [note: '[일별 방문] 한 방문자의 하루 = 1행. 운영
 }
 
 // =====================================================================
+// 운영 - 매출 목표
+// =====================================================================
+
+Table admin_sales_goal [note: '[쇼핑몰 매출 목표] 쇼핑몰 전체의 한 달 목표 = 1행. 최고관리자가 정하고 주문 관리 권한이 있는 운영자가 봄. 달성률은 저장하지 않고 화면을 열 때 계산: 그 달의 결제 금액 − 환불 금액(결제 원장, 매출 통계와 같은 기준) ÷ 목표 금액. 이번 달과 앞으로의 달만 고칠 수 있음(앱). 브랜드의 목표는 정하는 주체가 달라 브랜드 매출 목표에'] {
+  goal_ym char(6) [pk, note: '[목표 월] YYYYMM. CHECK (goal_ym REGEXP \'^[0-9]{4}(0[1-9]|1[0-2])$\')']
+  goal_amount bigint [not null, note: '[목표 금액] 원 단위. 목표를 없애면 행을 삭제. CHECK (goal_amount > 0)']
+  created_by varchar(30) [not null, note: '[등록자] 행을 만든 주체: 회원 아이디 / B:브랜드 관리자 아이디 / A:운영자 아이디(접두사로 회원 아이디와 구분) / GUEST(비회원) / SYSTEM(배치·PG·택배사 웹훅 같은 자동 처리)']
+  updated_by varchar(30) [not null, note: '[수정자] 마지막으로 고친 주체(등록자와 같은 형식). 등록 뒤 고치지 않았으면 등록자와 같음']
+  created_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[등록일시] 목표를 처음 정한 시각']
+  updated_at datetime [not null, default: `CURRENT_TIMESTAMP`, note: '[수정일시] 목표를 마지막으로 고친 시각. 등록할 때는 등록일시와 같고, 고칠 때마다 갱신(ON UPDATE)']
+}
+
+// =====================================================================
 // 관계
 // =====================================================================
 
@@ -2323,6 +2354,7 @@ Ref: settlement_item.(order_no, claim_no, brand_id) > delivery_claim.(order_no, 
 Ref: settlement_item.(order_no, cancel_payment_no) > payment.(order_no, payment_no)
 Ref: seller_commission.seller_id > seller.seller_id
 Ref: seller_settle_account.seller_id - seller.seller_id [delete: cascade]
+Ref: brand_sales_goal.brand_id > brand.brand_id [delete: cascade]
 Ref: product.brand_id > brand.brand_id
 Ref: product.category_code > product_category.category_code
 Ref: product_color.product_code > product.product_code [delete: cascade]
@@ -2509,6 +2541,10 @@ TableGroup brand_settle [note: '브랜드 - 정산'] {
   seller_settle_account
 }
 
+TableGroup brand_goal [note: '브랜드 - 매출 목표'] {
+  brand_sales_goal
+}
+
 TableGroup product_basic [note: '상품 - 상품 기본'] {
   product
   product_detail
@@ -2639,4 +2675,8 @@ TableGroup admin_basic [note: '운영 - 운영자 기본'] {
 
 TableGroup admin_visit [note: '운영 - 방문 통계'] {
   visit_daily
+}
+
+TableGroup admin_goal [note: '운영 - 매출 목표'] {
+  admin_sales_goal
 }

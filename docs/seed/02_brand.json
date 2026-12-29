@@ -149,6 +149,20 @@
       { "seller_id": "noon-company", "bank_code": "088", "settle_account_no_enc": "ENC(AES256:noon-company-settle)", "settle_account_holder": "주식회사 눈컴퍼니", "settle_holder_verified_at": "2026-07-29 10:00:00", "created_by": "A:admin01", "updated_by": "A:admin01", "created_at": "2026-07-28 15:00:00" },
       { "seller_id": "mono-works", "bank_code": "004", "settle_account_no_enc": "ENC(AES256:mono-works-settle)", "settle_account_holder": "모노웍스 주식회사", "settle_holder_verified_at": "2026-08-28 10:00:00", "created_by": "A:admin01", "updated_by": "A:admin01", "created_at": "2026-08-27 11:00:00" },
       { "seller_id": "haru-trading", "bank_code": "020", "settle_account_no_enc": "ENC(AES256:haru-trading-settle)", "settle_account_holder": "하루트레이딩", "settle_holder_verified_at": null, "created_by": "A:admin01", "updated_by": "A:admin01", "created_at": "2026-09-12 17:00:00" }
+    ],
+    "brand_sales_goal": [
+      {"brand_id":"atelier-noon","goal_ym":"202612","goal_amount":9000000,"created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-11-30 10:00:00"},
+      {"brand_id":"atelier-noon","goal_ym":"202701","goal_amount":9900000,"created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-12-01 09:00:00"},
+      {"brand_id":"haru-bag","goal_ym":"202612","goal_amount":5000000,"created_by":"B:hb_admin","updated_by":"B:hb_admin","created_at":"2026-11-30 10:00:00"},
+      {"brand_id":"haru-bag","goal_ym":"202701","goal_amount":5500000,"created_by":"B:hb_admin","updated_by":"B:hb_admin","created_at":"2026-12-01 09:00:00"},
+      {"brand_id":"maison-pori","goal_ym":"202612","goal_amount":3500000,"created_by":"B:mp_admin","updated_by":"B:mp_admin","created_at":"2026-11-30 10:00:00"},
+      {"brand_id":"maison-pori","goal_ym":"202701","goal_amount":3900000,"created_by":"B:mp_admin","updated_by":"B:mp_admin","created_at":"2026-12-01 09:00:00"},
+      {"brand_id":"mono-shoes","goal_ym":"202612","goal_amount":3000000,"created_by":"B:ms_admin","updated_by":"B:ms_admin","created_at":"2026-11-30 10:00:00"},
+      {"brand_id":"mono-shoes","goal_ym":"202701","goal_amount":3300000,"created_by":"B:ms_admin","updated_by":"B:ms_admin","created_at":"2026-12-01 09:00:00"},
+      {"brand_id":"sora-studio","goal_ym":"202612","goal_amount":3000000,"created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-11-30 10:00:00"},
+      {"brand_id":"sora-studio","goal_ym":"202701","goal_amount":3300000,"created_by":"B:an_admin","updated_by":"B:an_admin","created_at":"2026-12-01 09:00:00"},
+      {"brand_id":"tread-lab","goal_ym":"202612","goal_amount":7000000,"created_by":"B:ms_admin","updated_by":"B:ms_admin","created_at":"2026-11-30 10:00:00"},
+      {"brand_id":"tread-lab","goal_ym":"202701","goal_amount":7700000,"created_by":"B:ms_admin","updated_by":"B:ms_admin","created_at":"2026-12-01 09:00:00"}
     ]
   }
 }

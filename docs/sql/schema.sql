@@ -3,6 +3,7 @@
 -- MySQL 8.0.16 이상 (CHECK 제약), utf8mb4 / utf8mb4_0900_ai_ci
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS admin_sales_goal;
 DROP TABLE IF EXISTS visit_daily;
 DROP TABLE IF EXISTS admin_role_permission;
 DROP TABLE IF EXISTS admin_role;
@@ -75,6 +76,7 @@ DROP TABLE IF EXISTS product_inspect_history;
 DROP TABLE IF EXISTS product_stat;
 DROP TABLE IF EXISTS product_detail;
 DROP TABLE IF EXISTS product;
+DROP TABLE IF EXISTS brand_sales_goal;
 DROP TABLE IF EXISTS seller_settle_account;
 DROP TABLE IF EXISTS seller_commission;
 DROP TABLE IF EXISTS settlement_item;
@@ -852,6 +854,20 @@ CREATE TABLE seller_settle_account (
   updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
   PRIMARY KEY (seller_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='입점사 정산 계좌';
+
+-- 브랜드 매출 목표
+CREATE TABLE brand_sales_goal (
+  brand_id varchar(30) NOT NULL COMMENT '브랜드 아이디',
+  goal_ym char(6) NOT NULL COMMENT '목표 월',
+  goal_amount bigint NOT NULL COMMENT '목표 금액',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (brand_id, goal_ym),
+  CONSTRAINT ck_brand_sales_goal_goal_ym CHECK (goal_ym REGEXP '^[0-9]{4}(0[1-9]|1[0-2])$'),
+  CONSTRAINT ck_brand_sales_goal_goal_amount CHECK (goal_amount > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='브랜드 매출 목표';
 
 -- 상품
 CREATE TABLE product (
@@ -2343,6 +2359,19 @@ CREATE TABLE visit_daily (
   CONSTRAINT ck_visit_daily_visit_channel_in CHECK (visit_channel IN ('PC_WEB', 'MOBILE_WEB', 'APP_IOS', 'APP_ANDROID'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='일별 방문';
 
+-- 쇼핑몰 매출 목표
+CREATE TABLE admin_sales_goal (
+  goal_ym char(6) NOT NULL COMMENT '목표 월',
+  goal_amount bigint NOT NULL COMMENT '목표 금액',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (goal_ym),
+  CONSTRAINT ck_admin_sales_goal_goal_ym CHECK (goal_ym REGEXP '^[0-9]{4}(0[1-9]|1[0-2])$'),
+  CONSTRAINT ck_admin_sales_goal_goal_amount CHECK (goal_amount > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='쇼핑몰 매출 목표';
+
 -- 외래 키
 ALTER TABLE member_login ADD CONSTRAINT fk_member_login_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
 ALTER TABLE member_social_account ADD CONSTRAINT fk_member_social_account_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id) ON DELETE CASCADE;
@@ -2385,6 +2414,7 @@ ALTER TABLE settlement_item ADD CONSTRAINT fk_settlement_item_delivery_claim FOR
 ALTER TABLE settlement_item ADD CONSTRAINT fk_settlement_item_payment FOREIGN KEY (order_no, cancel_payment_no) REFERENCES payment (order_no, payment_no);
 ALTER TABLE seller_commission ADD CONSTRAINT fk_seller_commission_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id);
 ALTER TABLE seller_settle_account ADD CONSTRAINT fk_seller_settle_account_seller FOREIGN KEY (seller_id) REFERENCES seller (seller_id) ON DELETE CASCADE;
+ALTER TABLE brand_sales_goal ADD CONSTRAINT fk_brand_sales_goal_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id) ON DELETE CASCADE;
 ALTER TABLE product ADD CONSTRAINT fk_product_brand FOREIGN KEY (brand_id) REFERENCES brand (brand_id);
 ALTER TABLE product ADD CONSTRAINT fk_product_product_category FOREIGN KEY (category_code) REFERENCES product_category (category_code);
 ALTER TABLE product_color ADD CONSTRAINT fk_product_color_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;

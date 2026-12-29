@@ -231,4 +231,50 @@ class PartnerApiTest {
 		jdbc.update("UPDATE brand_user SET status = 'SUSPENDED' WHERE brand_user_id = 'ms_admin'");
 		mvc.perform(get("/api/partner/dashboard").cookie(auto)).andExpect(status().isUnauthorized());
 	}
+
+	/** 브랜드 매출 목표: 대표 관리자만 정하고, 여러 브랜드면 목표를 정한 브랜드끼리만 더함 */
+	@Test
+	void 브랜드_매출_목표() throws Exception {
+		var now = java.time.YearMonth.now(java.time.ZoneId.of("Asia/Seoul"));
+		jdbc.update("DELETE FROM brand_sales_goal");
+		jdbc.update("UPDATE orders SET paid_at = ? WHERE order_no IN (SELECT order_no FROM order_brand WHERE brand_id IN ('atelier-noon', 'sora-studio')) AND paid_at IS NOT NULL",
+				now.atDay(1).atStartOfDay()); // 이번 달 판매로
+		MockHttpSession master = login("an_admin");
+		String url = "/api/partner/sales-goals";
+		mvc.perform(get("/api/partner/dashboard").session(master)).andExpect(jsonPath("$.goal.goalAmount").doesNotExist())
+				.andExpect(jsonPath("$.goal.noGoalBrands.length()").value(2)).andExpect(jsonPath("$.goal.editable").value(true));
+		goals(master, now.toString(), "{\"brandId\":\"atelier-noon\",\"amount\":5000000}").andExpect(status().isOk());
+		long noon = sales("atelier-noon");
+		assertThat(noon).isPositive();
+		assertThat(sales("sora-studio")).isPositive();
+		mvc.perform(get("/api/partner/dashboard").session(master)).andExpect(jsonPath("$.goal.goalAmount").value(5000000))
+				.andExpect(jsonPath("$.goal.salesAmount").value(noon)).andExpect(jsonPath("$.goal.brandCount").value(1))
+				.andExpect(jsonPath("$.goal.noGoalBrands[0]").value("SORA STUDIO"));
+		goals(master, now.toString(), "{\"brandId\":\"atelier-noon\",\"amount\":6000000},{\"brandId\":\"sora-studio\",\"amount\":3000000}")
+				.andExpect(jsonPath("$.goalAmount").value(9000000)).andExpect(jsonPath("$.salesAmount").value(noon + sales("sora-studio")));
+		mvc.perform(get("/api/partner/dashboard?brand=sora-studio").session(master)).andExpect(jsonPath("$.goal.goalAmount").value(3000000));
+		mvc.perform(get(url).session(master)).andExpect(jsonPath("$.targets.length()").value(2)).andExpect(jsonPath("$.goals.length()").value(2));
+
+		// 다른 입점사 브랜드가 하나라도 있으면 찾을 수 없음
+		goals(master, now.toString(), "{\"brandId\":\"mono-shoes\",\"amount\":3000000}").andExpect(status().isNotFound());
+		goals(master, now.minusMonths(1).toString(), "{\"brandId\":\"atelier-noon\",\"amount\":3000000}").andExpect(status().isBadRequest());
+		goals(master, now.toString(), "{\"brandId\":\"atelier-noon\",\"amount\":0}").andExpect(status().isBadRequest());
+		goals(master, now.toString(), "").andExpect(status().isBadRequest());
+		goals(master, now.toString(), "{\"brandId\":\"sora-studio\",\"amount\":null}").andExpect(jsonPath("$.goalAmount").value(6000000));
+
+		MockHttpSession staff = login("ss_admin"); // 담당자는 맡은 브랜드만 보고 정하지 못함
+		mvc.perform(get("/api/partner/dashboard").session(staff)).andExpect(jsonPath("$.goal.editable").value(false));
+		mvc.perform(get(url).session(staff)).andExpect(status().isForbidden());
+		goals(staff, now.toString(), "{\"brandId\":\"sora-studio\",\"amount\":3000000}").andExpect(status().isForbidden());
+	}
+
+	private long sales(String brandId) {
+		return jdbc.queryForObject("SELECT COALESCE(SUM(b.product_amount), 0) FROM order_brand b JOIN orders o ON o.order_no = b.order_no WHERE b.brand_id = ? AND o.paid_at IS NOT NULL",
+				Long.class, brandId);
+	}
+
+	private org.springframework.test.web.servlet.ResultActions goals(MockHttpSession s, String month, String goals) throws Exception {
+		return mvc.perform(post("/api/partner/sales-goals").session(s).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"month\":\"" + month + "\",\"goals\":[" + goals + "]}"));
+	}
 }

@@ -11,9 +11,11 @@ public final class PartnerView {
 	}
 
 	/**
+	 * @param goal 이번 달 매출 목표
 	 * @param settle 지급 전 최근 정산 (대표 관리자만, 없으면 null)
 	 */
-	public record Dashboard(PartnerRows.Counts counts, Stats stats, com.fashionmall.common.desk.DeskCharts charts, Settle settle, List<Recent> recent) {
+	public record Dashboard(PartnerRows.Counts counts, Stats stats, com.fashionmall.common.desk.DeskCharts charts,
+			com.fashionmall.common.desk.SalesGoalView goal, Settle settle, List<Recent> recent) {
 	}
 
 	/** 그래프: 최근 30일(오늘이 마지막, 없는 날은 0) + 상품 찜 전체 수 */

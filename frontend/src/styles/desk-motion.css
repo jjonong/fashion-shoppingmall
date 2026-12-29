@@ -119,8 +119,42 @@
 .bd-h .dc-row>i{height:auto}
 .bd-h .dc-goods ol{justify-content:space-between}
 .ad-app .dc-low p b{color:var(--error)}
+/* 옆 상자(매출 목표)가 더 길면 시간대 칸이 늘어나 같은 높이로 */
+@media (min-width:1025px){
+  .pt-app .dc-hours,.dc-hours>div{display:flex;flex-direction:column}
+  .dc-hours>div{flex:1 0 auto}
+  .dc-map{flex:1;grid-template-rows:repeat(7,minmax(18px,1fr)) auto}
+  .dc-row{align-items:stretch}
+  .dc-row>span{align-self:center}
+  .dc-row>i{height:auto}
+}
+/* 매출 목표 반원 게이지 */
+.goal-box h3 .lnk{margin-left:auto}
+.goal-g{position:relative;max-width:280px;margin:0 auto}
+.goal-g svg{display:block;width:100%;overflow:visible}
+.goal-g path{fill:none;stroke-width:16;stroke-linecap:round}
+.goal-track{stroke:var(--surface)}
+.goal-g .goal-bar{stroke:url(#goal-fill);stroke-dasharray:var(--v) 200}
+.goal-g .goal-now{stroke:var(--ink-2);stroke-width:2.5}
+.goal-g p{position:absolute;inset:auto 0 2px;margin:0;text-align:center;line-height:1.2}
+.goal-g b{display:block;font-size:36px;font-weight:var(--fw-sb);color:var(--ink);font-variant-numeric:tabular-nums}
+.goal-g b small{margin-left:2px;font-size:var(--fs-18)}
+.goal-g span{font-size:var(--fs-12)}.goal-g b span{font-size:inherit}
+.goal-box dl{display:grid;gap:6px;margin:14px 0 10px;font-size:var(--fs-14)}
+.goal-box dl div{display:flex;justify-content:space-between;gap:12px}
+.goal-box dt{color:var(--body)}
+.goal-box dd{margin:0;color:var(--ink);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums;text-align:right}
+.goal-box dd small{font-weight:400;color:var(--mute)}
+.goal-f{display:grid;gap:10px}
+.goal-f label{display:grid;gap:4px;font-size:var(--fs-14)}
+.goal-f select{width:100%;height:40px}
+.goal-in{display:flex;align-items:center;gap:8px}.goal-in input{flex:1;min-width:0;margin:0;text-align:right}
+.goal-b{display:flex;justify-content:flex-end;gap:8px}.goal-b .btn{margin:0}
+.goal-no{text-align:center;padding:20px 0}.goal-no b{font-size:var(--fs-18);color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){
   .dc-flow path{animation:mo-swell 1s var(--spring) .2s backwards}
+  .goal-bar{animation:goal-fill 1.2s var(--spring) .2s backwards}
+  @keyframes goal-fill{from{stroke-dasharray:0 200}}
   .dc-flow .dc-run{animation:dc-run 4.5s linear infinite}
   .dc-row>i{animation:mo-in .5s var(--spring) backwards;animation-delay:var(--d);transition:scale .3s var(--spring)}
   .dc-row>i.dc-at{scale:1.18}

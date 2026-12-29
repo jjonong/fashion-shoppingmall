@@ -4,6 +4,7 @@ import { api, won } from '../../api.js'
 import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
 import Board from '../../components/Board.jsx'
 import { chartBoxes } from '../../components/DeskCharts.jsx'
+import { goalBox } from '../../components/SalesGoal.jsx'
 import { Count } from '../../components/Motion.jsx'
 import Hello from '../../components/Hello.jsx'
 import { salesBoxes } from './PartnerStats.jsx'
@@ -38,7 +39,7 @@ export default function PartnerDashboard() {
   const items = [
     { id: 'hello', title: '인사', w: 12, min: 4, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} /> },
     ...salesBoxes(data.stats),
-    ...chartBoxes({ charts: data.charts, link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),
+    ...chartBoxes({ charts: data.charts, goal: goalBox({ goal: data.goal, path: q('/partner/sales-goals'), base: '매출은 할인 전 판매 금액이고 취소·반품해도 그대로입니다.' }), link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),
     { id: 'todos', title: '처리할 일', w: 12, min: 3, el: (
       <section className="box">
         <h3>처리할 일</h3>

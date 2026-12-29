@@ -5,6 +5,7 @@ import { at, useAdmin } from './AdminApp.jsx'
 import { LOG_TYPE } from './AdminLogs.jsx'
 import Board from '../../components/Board.jsx'
 import { chartBoxes } from '../../components/DeskCharts.jsx'
+import { goalBox } from '../../components/SalesGoal.jsx'
 import { Count } from '../../components/Motion.jsx'
 import Hello from '../../components/Hello.jsx'
 import { DESK_ICON } from './adminMenu.jsx'
@@ -85,6 +86,7 @@ export default function AdminDashboard() {
     ...statBoxes(data.stats),
     ...chartBoxes({
       charts: data.charts, rankTo: '/admin/stats/ranking', stockTo: '/admin/stocks?state=LOW', link: (code) => (inspect ? '/admin/products/' + code : null),
+      goal: data.goal && goalBox({ goal: data.goal, path: '/admin/sales-goals', base: '매출은 결제 금액에서 환불 금액을 뺀 값입니다.' }),
       flow: data.cards.find((c) => c.code === 'ORDER')?.items.map((i) => ({ label: i.label, count: i.count, to: OPEN[i.code] })),
     }),
     ...recentBoxes(data.recents),

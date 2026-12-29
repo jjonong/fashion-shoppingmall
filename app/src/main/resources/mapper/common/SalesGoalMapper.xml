@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.common.desk.SalesGoalMapper">
+
+  <sql id="inBrands"><foreach collection="brands" item="b" open="(" separator="," close=")">#{b}</foreach></sql>
+
+  <select id="findMallGoal" resultType="long">SELECT goal_amount FROM admin_sales_goal WHERE goal_ym = #{ym}</select>
+
+  <!-- 매출 통계(AdminStatMapper.salesMonths)와 같은 기준: 결제 원장의 완료된 행, 승인 + · 취소 − -->
+  <select id="sumMallSales" resultType="long">
+    SELECT COALESCE(SUM(amount), 0) FROM payment WHERE status = 'COMPLETED' AND completed_at &gt;= #{from} AND completed_at &lt; #{to}
+  </select>
+
+  <!-- 브랜드 대시보드의 판매 금액(PartnerMapper.findDayStats)과 같은 기준: 결제한 날, 할인 전 상품 금액 -->
+  <select id="findBrandGoals" resultType="com.fashionmall.common.desk.SalesGoalView$BrandGoal">
+    SELECT b.brand_id, b.brand_name_en, g.goal_amount, COALESCE(s.sales_amount, 0) AS sales_amount
+      FROM brand b
+      LEFT JOIN brand_sales_goal g ON g.brand_id = b.brand_id AND g.goal_ym = #{ym}
+      LEFT JOIN (SELECT ob.brand_id, SUM(ob.product_amount) AS sales_amount
+                   FROM order_brand ob JOIN orders o ON o.order_no = ob.order_no
+                  WHERE ob.brand_id IN <include refid="inBrands"/> AND o.paid_at &gt;= #{from} AND o.paid_at &lt; #{to}
+                  GROUP BY ob.brand_id) s ON s.brand_id = b.brand_id
+     WHERE b.brand_id IN <include refid="inBrands"/>
+     ORDER BY b.brand_name_en
+  </select>
+
+  <select id="findMallGoals" resultType="com.fashionmall.common.desk.SalesGoalView$Goal">
+    SELECT NULL AS brand_id, goal_ym, goal_amount FROM admin_sales_goal WHERE goal_ym &gt;= #{fromYm} ORDER BY goal_ym
+  </select>
+
+  <select id="findGoalsOfBrands" resultType="com.fashionmall.common.desk.SalesGoalView$Goal">
+    SELECT brand_id, goal_ym, goal_amount FROM brand_sales_goal
+     WHERE brand_id IN <include refid="inBrands"/> AND goal_ym &gt;= #{fromYm} ORDER BY goal_ym, brand_id
+  </select>
+
+  <insert id="saveMall">
+    INSERT INTO admin_sales_goal (goal_ym, goal_amount, created_by, updated_by) VALUES (#{ym}, #{amount}, #{actor}, #{actor}) AS n
+    ON DUPLICATE KEY UPDATE updated_by = IF(admin_sales_goal.goal_amount = n.goal_amount, admin_sales_goal.updated_by, n.updated_by), goal_amount = n.goal_amount
+  </insert>
+
+  <delete id="deleteMall">DELETE FROM admin_sales_goal WHERE goal_ym = #{ym}</delete>
+
+  <insert id="saveBrand">
+    INSERT INTO brand_sales_goal (brand_id, goal_ym, goal_amount, created_by, updated_by) VALUES (#{brandId}, #{ym}, #{amount}, #{actor}, #{actor}) AS n
+    ON DUPLICATE KEY UPDATE updated_by = IF(brand_sales_goal.goal_amount = n.goal_amount, brand_sales_goal.updated_by, n.updated_by), goal_amount = n.goal_amount
+  </insert>
+
+  <delete id="deleteBrand">DELETE FROM brand_sales_goal WHERE brand_id = #{brandId} AND goal_ym = #{ym}</delete>
+</mapper>

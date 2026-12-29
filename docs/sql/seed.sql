@@ -1475,6 +1475,21 @@ INSERT INTO seller_settle_account (seller_id, bank_code, settle_account_no_enc, 
   ('mono-works', '004', 'ENC(AES256:mono-works-settle)', '모노웍스 주식회사', '2026-08-28 10:00:00', 'A:admin01', 'A:admin01', '2026-08-27 11:00:00', '2026-08-27 11:00:00'),
   ('haru-trading', '020', 'ENC(AES256:haru-trading-settle)', '하루트레이딩', NULL, 'A:admin01', 'A:admin01', '2026-09-12 17:00:00', '2026-09-12 17:00:00');
 
+-- 브랜드 매출 목표 (12행)
+INSERT INTO brand_sales_goal (brand_id, goal_ym, goal_amount, created_by, updated_by, created_at, updated_at) VALUES
+  ('atelier-noon', '202612', 9000000, 'B:an_admin', 'B:an_admin', '2026-11-30 10:00:00', '2026-11-30 10:00:00'),
+  ('atelier-noon', '202701', 9900000, 'B:an_admin', 'B:an_admin', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+  ('haru-bag', '202612', 5000000, 'B:hb_admin', 'B:hb_admin', '2026-11-30 10:00:00', '2026-11-30 10:00:00'),
+  ('haru-bag', '202701', 5500000, 'B:hb_admin', 'B:hb_admin', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+  ('maison-pori', '202612', 3500000, 'B:mp_admin', 'B:mp_admin', '2026-11-30 10:00:00', '2026-11-30 10:00:00'),
+  ('maison-pori', '202701', 3900000, 'B:mp_admin', 'B:mp_admin', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+  ('mono-shoes', '202612', 3000000, 'B:ms_admin', 'B:ms_admin', '2026-11-30 10:00:00', '2026-11-30 10:00:00'),
+  ('mono-shoes', '202701', 3300000, 'B:ms_admin', 'B:ms_admin', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+  ('sora-studio', '202612', 3000000, 'B:an_admin', 'B:an_admin', '2026-11-30 10:00:00', '2026-11-30 10:00:00'),
+  ('sora-studio', '202701', 3300000, 'B:an_admin', 'B:an_admin', '2026-12-01 09:00:00', '2026-12-01 09:00:00'),
+  ('tread-lab', '202612', 7000000, 'B:ms_admin', 'B:ms_admin', '2026-11-30 10:00:00', '2026-11-30 10:00:00'),
+  ('tread-lab', '202701', 7700000, 'B:ms_admin', 'B:ms_admin', '2026-12-01 09:00:00', '2026-12-01 09:00:00');
+
 -- 상품 상세 (66행)
 INSERT INTO product_detail (product_code, detail_html, created_by, updated_by, created_at, updated_at) VALUES
   ('1000123', '<h3>손으로 마감한 울 캐시미어 코트</h3><p>울 90%, 캐시미어 10% 원단을 공방에서 한 벌씩 손바느질로 마감했습니다. 가볍고 따뜻해 한겨울까지 입을 수 있어요.</p><img src="https://cdn.example.com/product/1000123/detail-01.jpg"><p>어깨선이 자연스럽게 떨어지는 세미 오버핏, 무릎 아래로 내려오는 기장입니다.</p><img src="https://cdn.example.com/product/1000123/detail-02.jpg"><p>모델 168cm, S 착용</p>', 'B:an_admin', 'B:an_admin', DEFAULT, DEFAULT),
@@ -4646,5 +4661,11 @@ INSERT INTO admin_role_permission (role_code, permission_type, created_by, updat
   ('PRACTICE', 'SETTLEMENT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
   ('PRACTICE', 'REVIEW_HIDE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00'),
   ('PRACTICE', 'BENEFIT_MANAGE', 'SYSTEM', 'SYSTEM', '2026-01-02 08:00:00', '2026-01-02 08:00:00');
+
+-- 쇼핑몰 매출 목표 (3행)
+INSERT INTO admin_sales_goal (goal_ym, goal_amount, created_by, updated_by, created_at, updated_at) VALUES
+  ('202611', 6000000, 'A:admin01', 'A:admin01', '2026-10-30 10:00:00', '2026-10-30 10:00:00'),
+  ('202612', 50000000, 'A:admin01', 'A:admin01', '2026-11-30 10:00:00', '2026-11-30 10:00:00'),
+  ('202701', 55000000, 'A:admin01', 'A:admin01', '2026-12-01 09:00:00', '2026-12-01 09:00:00');
 
 COMMIT;

@@ -20,6 +20,8 @@ import com.fashionmall.brand.service.PartnerException;
 import com.fashionmall.brand.service.PartnerQuestionService;
 import com.fashionmall.brand.service.PartnerReviewService;
 import com.fashionmall.brand.service.SettlementService;
+import com.fashionmall.common.desk.SalesGoalService;
+import com.fashionmall.common.desk.SalesGoalView;
 import com.fashionmall.common.web.ApiError;
 
 /** 브랜드 관리자 센터 리뷰·문의 관리와 정산 API */
@@ -32,14 +34,33 @@ public class PartnerDeskApiController {
 	private final PartnerReviewService reviews;
 	private final PartnerQuestionService questions;
 	private final SettlementService settlements;
+	private final SalesGoalService goals;
 
-	public PartnerDeskApiController(PartnerReviewService reviews, PartnerQuestionService questions, SettlementService settlements) {
+	public PartnerDeskApiController(PartnerReviewService reviews, PartnerQuestionService questions, SettlementService settlements,
+			SalesGoalService goals) {
+		this.goals = goals;
 		this.reviews = reviews;
 		this.questions = questions;
 		this.settlements = settlements;
 	}
 
 	public record ReplyBody(String content) {
+	}
+
+	/** @param month 2026-12  @param goals 브랜드마다 목표 금액 (금액이 없으면 목표를 없앰) */
+	public record GoalBody(String month, java.util.List<SalesGoalService.Change> goals) {
+	}
+
+	/** 브랜드 매출 목표를 정하는 칸 (대표 관리자만) */
+	@GetMapping("/sales-goals")
+	public SalesGoalView.Form goalForm(@RequestAttribute(USER) PartnerUser user, @RequestParam(required = false) String brand) {
+		return goals.brandForm(user, brand);
+	}
+
+	@PostMapping("/sales-goals")
+	public SalesGoalView saveGoals(@RequestAttribute(USER) PartnerUser user, @RequestParam(required = false) String brand, @RequestBody GoalBody body) {
+		goals.saveBrands(user, body.month(), body.goals());
+		return goals.brands(user, brand);
 	}
 
 	@GetMapping("/reviews")
