@@ -63,14 +63,6 @@
 }
 @media (max-width:768px){.bd{gap:12px}}
 
-/* 마우스를 따라오는 빛: 상자 뒤에서 둥근 빛이 따라다녀 테두리로 새어 나오고 유리 너머로 비침 (자리는 Board.jsx). 옮기기만 해서 다시 그리지 않음 */
-.bd-glow{display:none;position:absolute;inset:-1.5px;z-index:-1;border-radius:calc(var(--r-box) + 1.5px);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .4s}
-.bd-glow b{position:absolute;left:-280px;top:-280px;width:560px;height:560px;background:radial-gradient(closest-side,rgb(217 167 77/.95),rgb(207 164 92/.4) 45%,transparent)}
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
-  .bd-glow{display:block}
-  .bd:hover:not(.bd-on) .bd-glow.on{opacity:1}
-  .bd:hover .bd-glow.on b{will-change:transform}
-}
 /* 실시간 (useLive.jsx): 제목 옆 표시, 값이 바뀐 상자는 한 번 빛남 */
 .bd-live{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-12);color:var(--body);white-space:nowrap}
 .bd-live i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--point)}
