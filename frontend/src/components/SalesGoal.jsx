@@ -1,22 +1,30 @@
 import { useState } from 'react'
 import { api, won } from '../api.js'
+import { mix } from './BlockChart.jsx'
 import { Count } from './Motion.jsx'
 import Info from './Info.jsx'
 
-const ARC = 'M20,110A90,90 0 0 1 200,110'
+// 반원을 나눈 조각: 바깥쪽으로 3줄, 왼쪽 끝부터 30칸 (네모 그래프와 같은 모양)
+const RINGS = [80, 89.5, 99]
+const STEPS = 30
+const PIECES = Array.from({ length: STEPS * RINGS.length }, (_, i) => {
+  const r = RINGS[i % RINGS.length], c = Math.floor(i / RINGS.length)
+  const at = (k) => { const a = Math.PI * (1 - k / STEPS); return `${(110 + r * Math.cos(a)).toFixed(2)},${(110 - r * Math.sin(a)).toFixed(2)}` }
+  const gap = 0.75 / r * STEPS / Math.PI // 어느 줄이든 사이 간격이 같게
+  return `M${at(c + gap)}A${r},${r} 0 0 1 ${at(c + 1 - gap)}`
+})
 const monthName = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`
 
-/** 반원 게이지. 채운 만큼 = 달성률(100%면 가득), 작은 금 = 이번 달이 지나간 정도 */
+/** 조각으로 나눈 반원 게이지. 켜진 조각 = 달성률(100%면 모두, 화면에 나올 때 무작위 순서로 켜짐), 작은 금 = 이번 달이 지나간 정도 */
 function Gauge({ rate, time }) {
   const a = Math.PI * (1 - Math.min(100, time) / 100)
+  const on = rate >= 100 ? PIECES.length : Math.min(PIECES.length - 1, Math.ceil((rate / 100) * PIECES.length))
   const at = (r) => `${110 + r * Math.cos(a)},${110 - r * Math.sin(a)}`
   return (
     <div className="goal-g">
       <svg viewBox="0 0 220 122" aria-hidden="true">
-        <defs><linearGradient id="goal-fill" x1="0" x2="1"><stop stopColor="#E6D3AA" /><stop offset="1" stopColor="var(--point)" /></linearGradient></defs>
-        <path d={ARC} className="goal-track" />
-        {rate > 0 && <path d={ARC} className="goal-bar" pathLength="100" style={{ '--v': Math.min(100, rate) }} />}
-        <path d={`M${at(73)}L${at(65)}`} className="goal-now" />
+        {PIECES.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={{ '--d': `${Math.round(mix(i + 1) * 1100)}ms` }} />)}
+        <path d={`M${at(71)}L${at(62)}`} className="goal-now" />
       </svg>
       <p><b><Count n={rate} /><small>%</small></b><span>{rate >= 100 ? '목표 달성' : '달성'}</span></p>
     </div>
@@ -90,4 +98,4 @@ export default function SalesGoal({ goal, path, base }) {
   )
 }
 
-export const goalBox = (props) => ({ id: 'goal', title: '매출 목표', w: 4, min: 3, el: <SalesGoal {...props} /> })
+export const goalBox = (props) => ({ id: 'goal', title: '매출 목표', w: 6, min: 3, el: <SalesGoal {...props} /> })

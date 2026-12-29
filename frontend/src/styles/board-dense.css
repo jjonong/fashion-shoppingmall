@@ -69,9 +69,27 @@
   /* 넓은 화면: 게이지 옆에 금액, 그래프 옆에 오늘 리포트 */
   .bd-m .goal-box:has(.goal-g){display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);grid-template-rows:auto 1fr;gap:0 24px;align-items:center}
   .bd-m .goal-box:has(.goal-g)>:is(h3,.sub){grid-column:1/-1}
+  .bd-m .goal-box dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+  .bd-m .goal-box dl div{flex-direction:column;justify-content:flex-start;gap:0;padding:8px 14px;border-radius:var(--r);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s)}
+  .bd-m .goal-box dt{font-size:var(--fs-12)}
+  .bd-m .goal-box dd{text-align:left;font-size:var(--fs-16)}
+  .bd-m .hl-t h2 br{display:none}
+  .bd-m .hl-art{opacity:1}
+  .bd-m .hl:has(.hl-w) .hl-t{padding-right:210px}
+  .bd-m .hl .hl-art{right:16px;width:190px}
   .bd-m .st-box:has(.st-rep){grid-template-columns:minmax(0,1fr) 172px;grid-template-rows:minmax(0,1fr);gap:20px}
   .bd-m .st-rep dl{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:1440px) and (min-width:1025px){.bd-s .ad-desk a span{font-size:var(--fs-12)}}
 @media (min-width:769px) and (max-width:1024px){.bd-c .hl-art{width:220px}}
 @media (max-width:768px){.bd-s:has(.ad-desk){grid-column:1/-1}}
+/* ===== 인사 상자만 어둡게 (사용자 요청 2026-12-29, 참고 이미지): 검정에 가까운 바탕, 아래에서 번지는 금빛 ===== */
+.ad-app .p-main .bd-c .hl{--ink:#fff;--body:#CFC7B8;--point-ink:#F0CC85;--glass-in:rgb(255 255 255/.09);--edge:inset 0 0 0 1px rgb(255 255 255/.16);--lift-s:none;
+  background:radial-gradient(60% 90% at 22% 118%,rgb(214 152 58/.62),transparent),radial-gradient(55% 80% at 84% 122%,rgb(214 152 58/.5),transparent),linear-gradient(160deg,#0E0D0B,#1D1810);
+  box-shadow:0 10px 30px rgb(60 44 16/.22)}
+.bd-c .hl-l a:hover{background:rgb(255 255 255/.18)}
+.bd-c .hl-f b{background-image:linear-gradient(90deg,#D9A74D,#B65A1C 20%,#F0873A 42%,#FFC24A 62%,#FFF0B8 80%,#D9A74D)}
+.bd-c .hl-end,.bd-c .hl-tip{background:#FFD98A;box-shadow:0 0 0 2px #17130D}
+.bd-c .hl-ring{box-shadow:none}
+.bd-c .hl-tip em{background:rgb(38 32 22/.96);box-shadow:inset 0 0 0 1px rgb(255 255 255/.18)}
+@media (max-width:1024px){.bd-c .hl .hl-art{opacity:.18}}

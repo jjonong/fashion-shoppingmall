@@ -40,7 +40,7 @@ export default function PartnerDashboard() {
     ['상품 문의 미답변', c.unansweredQuestions, '/partner/questions?reply=N'],
   ]
   const items = [
-    { id: 'hello', title: '인사', w: 8, min: 4, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} /> },
+    { id: 'hello', title: '인사', w: 6, min: 4, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} /> },
     goalBox({ goal: data.goal, path: q('/partner/sales-goals'), base: '매출은 할인 전 판매 금액이고 취소·반품해도 그대로입니다.' }),
     ...salesBoxes(data.stats),
     ...chartBoxes({ charts: data.charts, link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),

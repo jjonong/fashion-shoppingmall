@@ -87,7 +87,7 @@ export default function AdminDashboard() {
   const inspect = user.permissions.includes('PRODUCT_INSPECT')
   const waiting = [...data.todos.filter((t) => HOT.includes(t.code) && !['OLD_CANCEL', 'CLOSED_CLAIM'].includes(t.code)) /* 이 둘은 아래 취소·반품 요청에 이미 들어 있음 */, ...(data.cards.find((c) => c.code === 'FEEDBACK')?.items.filter((i) => i.code === 'UNANSWERED') || []), ...(data.cards.find((c) => c.code === 'CLAIM')?.items || [])]
   const items = [
-    { id: 'hello', title: '인사', w: data.goal ? 8 : 12, min: 4, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} /> },
+    { id: 'hello', title: '인사', w: data.goal ? 6 : 12, min: 4, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} /> },
     ...(data.goal ? [goalBox({ goal: data.goal, path: '/admin/sales-goals', base: '매출은 결제 금액에서 환불 금액을 뺀 값입니다.' })] : []),
     ...deskBoxes(data.cards),
     ...statBoxes(data.stats),
