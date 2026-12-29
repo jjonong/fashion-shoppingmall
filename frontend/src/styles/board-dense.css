@@ -1,7 +1,7 @@
 /* 대시보드를 촘촘하게: 1920 화면의 첫 화면에 인사·오늘 숫자 → 목표·그래프 → 현황까지 보이게. 대시보드(.bd)에만 적용 */
 @media (min-width:1025px){.ad-app .p-main:has(>.bd){padding:12px 12px 48px 8px}}
 .bd{gap:12px;margin:0}
-.ad-app .p-main .bd-c .box{padding:14px 16px}
+.ad-app .p-main .bd-c .box{padding:20px var(--box-x)}
 .ad-app .bd-c .box>h3:first-child,.ad-app .bd-c .st-box>div:first-child>.st-h{margin-bottom:8px;min-height:26px;font-size:var(--fs-14)}
 /* 현황 · 오늘 숫자 */
 .bd-c .gl-ic{width:26px;height:26px}
@@ -45,7 +45,7 @@
 @media (max-width:1440px) and (min-width:1025px){.bd-s .ad-desk a span{font-size:var(--fs-12)}}
 @media (max-width:768px){.bd-s:has(.ad-desk){grid-column:1/-1}}
 /* ===== 첫 상자 (사용자 요청 2026-12-29, 참고 이미지): 상자 경계 없이 화면 배경의 옅은 금빛 위에 인사말·오늘 숫자를 바로 놓고 오른쪽에 매출 목표 ===== */
-.ad-app .p-main .bd-c .hl{--body:#5F5038;--mute:#5F5038;--point-ink:#80540F;display:grid;grid-template-columns:minmax(0,820px) minmax(max-content,1fr);grid-template-rows:auto 1fr auto;gap:0 96px;align-items:start;min-height:0;padding:20px 16px 0;overflow:visible;border-radius:0;background:none;box-shadow:none}
+.ad-app .p-main .bd-c .hl{--body:#5F5038;--mute:#5F5038;--point-ink:#80540F;display:grid;grid-template-columns:minmax(0,820px) minmax(max-content,1fr);grid-template-rows:auto 1fr auto;gap:0 96px;align-items:start;min-height:0;padding:20px var(--box-x) 0;overflow:visible;border-radius:0;background:none;box-shadow:none}
 /* 금빛은 상자가 아니라 화면 위쪽 전체에 번짐 (메뉴 뒤까지, 아래로 스러짐) */
 .ad-app:has(.hl){background:radial-gradient(75% 100% at 100% 0,rgb(249 221 158/.46),rgb(251 233 192/.25) 45%,transparent) 0 0/100% 640px no-repeat,linear-gradient(#FDFAF3,#FAFAF9) 0 0/100% 640px no-repeat #FAFAF9}
 .ad-app:has(.hl)::before{opacity:.65}
@@ -89,8 +89,8 @@
 .goal-box .goal-off{stroke:#fff}
 .goal-f{width:360px;max-width:100%}
 /* 물결: 바닥에 옅게 */
-.bd-c .hl-w{grid-column:1/-1;flex:none;margin:16px -28px 0 -16px}
-.bd-c .hl-w>p{padding:0 16px}
+.bd-c .hl-w{grid-column:1/-1;flex:none;margin:16px calc(-12px - var(--box-x)) 0 calc(-1*var(--box-x))}
+.bd-c .hl-w>p{padding:0 var(--box-x)}
 .bd-c .hl-draw{border-radius:0;-webkit-mask:linear-gradient(90deg,transparent,#000 9%);mask:linear-gradient(90deg,transparent,#000 9%)}
 .bd-c .hl-w>div{height:64px;min-height:0;flex:none}
 .bd-c .hl-f b{background-image:linear-gradient(90deg,#D3A04A,#DE8A3C 20%,#F0AA4C 42%,#F8CF78 62%,#FFF3D0 80%,#D3A04A)}

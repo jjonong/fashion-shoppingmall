@@ -64,7 +64,10 @@
 
 /* ===== 상자: 반투명 유리 한 장 ===== */
 .ad-app .p-main .box,.ad-card,.ad-app .p-main>.tb-scroll,.ad-app .p-ed-h{border:0;border-radius:var(--r-box);background:var(--glass);box-shadow:var(--edge),var(--lift)}
-.ad-app .p-main .box{padding:20px}
+/* 상자 안 여백: 위아래 20 · 좌우 30 (사용자 요청 2026-12-29: 좁으면 답답함). 좁은 화면은 좌우만 줄임 */
+.ad-app .p-main .box{padding:20px var(--box-x)}
+.ad-app{--box-x:30px}
+@media (max-width:1440px){.ad-app{--box-x:22px}}
 .ad-app .p-main .box>h3:first-child,.ad-app .box>.st-h:first-child,.ad-app .st-box>div:first-child>.st-h{margin:0 0 16px;font-size:var(--fs-16);min-height:30px}
 /* 상자 안의 상자·숫자 칸 */
 .ad-app .kpi,.ad-app .p-main .box .box{border:0;border-radius:var(--r);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s)}
@@ -266,7 +269,8 @@
   .ad-card>div{padding:14px 14px 0}
   .ad-card p{padding:2px 14px 12px}
   .ad-card .gl-ic{right:10px;top:10px;width:30px;height:30px}
-  .ad-app .p-main .box{padding:16px}
+  .ad-app{--box-x:16px}
+  .ad-app .p-main .box,.ad-app .p-main .bd-c .box{padding:16px}
   .ad-app .p-main .pc-tb{border-radius:0}
 }
 @media (prefers-reduced-motion:no-preference){
