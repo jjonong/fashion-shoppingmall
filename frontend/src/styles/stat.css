@@ -23,9 +23,9 @@
 .st-rise{transform-origin:0 var(--base)}
 .st-wait .st-rise{transform:scaleY(0)}
 .st-wait rect{opacity:0}
-/* 네모가 여기저기서 한 칸씩 통통 나옴. 점에서 커지면 깨알이 흩어진 것처럼 징그러워 처음부터 칸의 70% 크기로 나와 살짝 넘쳤다 자리 잡음 (흐려졌다 나타나거나 하루치가 통째로 올라오는 것도 쓰지 않음, 사용자 요청) */
-.st-play rect{transform-box:fill-box;transform-origin:center;animation:bk-ton .48s var(--d) ease-in-out backwards}
-@keyframes bk-ton{0%{transform:scale(0)}1%{transform:scale(.7)}40%{transform:scale(1.14)}70%{transform:scale(.95)}}
+/* 네모가 여기저기서 한 칸씩 톡 놓임. 효과는 아주 살짝만: 거의 제 크기(88%)로 나와 그대로 자리 잡고, 넘치거나 출렁이지 않음 (점에서 커지기·흐려졌다 나타나기·하루치가 통째로 올라오기도 쓰지 않음, 사용자 요청) */
+.st-play rect{transform-box:fill-box;transform-origin:center;animation:bk-ton .2s var(--d) ease-out backwards}
+@keyframes bk-ton{0%{transform:scale(0)}1%{transform:scale(.88)}}
 .st-wait .st-late{opacity:0}
 .st-play .st-rise{animation:st-rise .9s cubic-bezier(.22,1,.36,1) backwards}
 .st-play .st-late{animation:st-late .3s .8s backwards}
