@@ -63,6 +63,15 @@
 }
 @media (max-width:768px){.bd{gap:12px}}
 
+/* 마우스를 따라 테두리 색만 변함: 둥근 빛이 따라다니되 테두리 2px만 남기고 오려 냄 (안쪽까지 번지면 지저분함, 자리는 Board.jsx). 옮기기만 해서 다시 그리지 않음 */
+.bd-glow{display:none;position:absolute;inset:-1px;z-index:1;padding:2px;border-radius:calc(var(--r-box) + 1px);overflow:hidden;pointer-events:none;opacity:0;transition:opacity .4s;
+  -webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.bd-glow b{position:absolute;left:-280px;top:-280px;width:560px;height:560px;background:radial-gradient(closest-side,rgb(217 167 77/.95),rgb(207 164 92/.4) 45%,transparent)}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .bd-glow{display:block}
+  .bd:hover:not(.bd-on) .bd-glow.on{opacity:1}
+  .bd:hover .bd-glow.on b{will-change:transform}
+}
 /* 실시간 (useLive.jsx): 제목 옆 표시, 값이 바뀐 상자는 한 번 빛남 */
 .bd-live{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-12);color:var(--body);white-space:nowrap}
 .bd-live i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--point)}
