@@ -95,4 +95,4 @@ export default function SalesGoal({ goal, path, base }) {
   )
 }
 
-export const goalBox = (props) => ({ id: 'goal', title: '매출 목표', w: 6, min: 3, el: <SalesGoal {...props} /> })
+export const goalBox = (props) => ({ id: 'goal', title: '매출 목표', w: 4, min: 3, el: <SalesGoal {...props} /> })

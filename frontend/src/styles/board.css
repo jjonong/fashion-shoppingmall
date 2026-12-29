@@ -56,10 +56,10 @@
 }
 @media (min-width:769px) and (max-width:1024px){
   .bd-m{grid-column:span 6}
-  /* 매출 목표 바로 뒤가 작은 숫자 카드면(브랜드 관리자 센터) 나란히 두지 않고 한 줄을 다 씀 */
-  .bd-i:not(.bd-m:has(.hl))+.bd-m:has(.goal-box):has(+.bd-s){grid-column:1/-1}
-  .bd-i:not(.bd-m:has(.hl))+.bd-m:has(+.bd-s) .goal-box:has(.goal-g){display:grid;grid-template-columns:280px minmax(0,1fr);gap:0 40px;align-items:center}
-  .bd-i:not(.bd-m:has(.hl))+.bd-m:has(+.bd-s) .goal-box:has(.goal-g)>:is(h3,.sub){grid-column:1/-1}
+  /* 매출 목표 옆에 놓일 반쪽 상자가 없으면 한 줄을 다 씀 */
+  .bd-i:not(.bd-m)+.bd-m:has(.goal-box):has(+.bd-i:not(.bd-m)){grid-column:1/-1}
+  .bd-i:not(.bd-m)+.bd-m:has(+.bd-i:not(.bd-m)) .goal-box:has(.goal-g){display:grid;grid-template-columns:280px minmax(0,1fr);gap:0 40px;align-items:center}
+  .bd-i:not(.bd-m)+.bd-m:has(+.bd-i:not(.bd-m)) .goal-box:has(.goal-g)>:is(h3,.sub){grid-column:1/-1}
 }
 @media (max-width:768px){.bd{gap:12px}}
 

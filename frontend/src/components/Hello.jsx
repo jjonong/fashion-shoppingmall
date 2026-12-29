@@ -95,9 +95,9 @@ function Wave({ name, unit, days }) {
 
 /**
  * 대시보드 맨 위 인사 상자 (운영자 페이지·브랜드 관리자 센터). 할 일이 있으면 많은 순으로 3개까지 바로가기.
- * @param name 로그인한 사람  @param jobs [{ label, count, to }] 지금 처리할 일  @param trend { name, unit, days: [{ date, value }] } 아래에 깔 물결
+ * @param name 로그인한 사람  @param jobs [{ label, count, to }] 지금 처리할 일  @param trend { name, unit, days: [{ date, value }] } 아래에 깔 물결  @param cards 안에 넣는 오늘 숫자 카드들
  */
-export default function Hello({ name, jobs, trend }) {
+export default function Hello({ name, jobs, trend, cards }) {
   const now = new Date()
   const left = jobs.filter((j) => j.count > 0).toSorted((a, b) => b.count - a.count)
   const total = left.reduce((a, j) => a + j.count, 0)
@@ -133,6 +133,7 @@ export default function Hello({ name, jobs, trend }) {
         </Piece>
         <Piece><Cube x={312} y={52} a={20} h={16} gold /></Piece>
       </div>
+      <div className="hl-n">{cards}</div>
       {trend?.days.length > 1 && <Wave {...trend} />}
     </section>
   )

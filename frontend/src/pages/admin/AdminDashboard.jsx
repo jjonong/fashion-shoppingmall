@@ -86,11 +86,14 @@ export default function AdminDashboard() {
   if (!data) return <><h1 className="pt">대시보드</h1>{error && <div className="msg err">{error}</div>}</>
   const inspect = user.permissions.includes('PRODUCT_INSPECT')
   const waiting = [...data.todos.filter((t) => HOT.includes(t.code) && !['OLD_CANCEL', 'CLOSED_CLAIM'].includes(t.code)) /* 이 둘은 아래 취소·반품 요청에 이미 들어 있음 */, ...(data.cards.find((c) => c.code === 'FEEDBACK')?.items.filter((i) => i.code === 'UNANSWERED') || []), ...(data.cards.find((c) => c.code === 'CLAIM')?.items || [])]
+  const stats = statBoxes(data.stats)
   const items = [
-    { id: 'hello', title: '인사', w: data.goal ? 6 : 12, min: 4, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} /> },
+    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} cards={stats.cards} /> },
     ...(data.goal ? [goalBox({ goal: data.goal, path: '/admin/sales-goals', base: '매출은 결제 금액에서 환불 금액을 뺀 값입니다.' })] : []),
+    data.goal ? stats.main : { ...stats.main, w: 6 },
+    ...(data.goal ? [] : [stats.paid]),
     ...deskBoxes(data.cards),
-    ...statBoxes(data.stats),
+    ...(data.goal ? [stats.paid] : []),
     ...chartBoxes({
       charts: data.charts, rankTo: '/admin/stats/ranking', stockTo: '/admin/stocks?state=LOW', link: (code) => (inspect ? '/admin/products/' + code : null),
       flow: data.cards.find((c) => c.code === 'ORDER')?.items.map((i) => ({ label: i.label, count: i.count, to: OPEN[i.code] })),

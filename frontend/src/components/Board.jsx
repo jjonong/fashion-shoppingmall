@@ -15,7 +15,7 @@ const wide = () => window.innerWidth > 1024
 
 /** 저장한 배치를 지금 상자에 맞춤: 없어진 상자(권한이 바뀜)는 빼고, 새로 생긴 상자는 원래 앞 상자 뒤에 */
 function arrange(items, saved) {
-  const list = saved.filter((s) => items.some((i) => i.id === s.id)).map((s) => ({ ...s }))
+  const list = saved.filter((s) => items.some((i) => i.id === s.id)).map((s) => ({ ...s, w: Math.max(s.w, items.find((i) => i.id === s.id).min) }))
   items.forEach((item, n) => {
     if (!list.some((l) => l.id === item.id)) list.splice(n ? list.findIndex((l) => l.id === items[n - 1].id) + 1 : 0, 0, { id: item.id, w: item.w })
   })
