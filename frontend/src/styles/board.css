@@ -63,3 +63,14 @@
   .bd-m:has(+.bd-s) .goal-box:has(.goal-g)>:is(h3,.sub){grid-column:1/-1}
 }
 @media (max-width:768px){.bd{gap:12px}.bd-tip{flex-basis:100%}}
+
+/* 마우스를 따라오는 빛: 마우스 둘레의 테두리가 금빛으로, 안쪽은 옅게 (자리 --gx·--gy는 Board.jsx). 옆 상자도 가까운 테두리가 함께 밝아짐.
+   물려주지 않는 값으로 정해 상자 안의 글까지 다시 계산하지 않게 */
+@property --gx{syntax:"<length>";inherits:false;initial-value:-999px}
+@property --gy{syntax:"<length>";inherits:false;initial-value:-999px}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .bd-c::before{--gx:inherit;--gy:inherit;content:'';position:absolute;inset:0;z-index:2;padding:1.5px;border-radius:var(--r-box);pointer-events:none;opacity:0;transition:opacity .4s;
+    background:radial-gradient(280px circle at var(--gx) var(--gy),#D9AF61,rgb(195 159 93/.45) 45%,transparent);
+    -webkit-mask:linear-gradient(rgb(0 0 0/.84) 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(rgb(0 0 0/.84) 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  .bd:hover:not(.bd-on) .bd-c::before{opacity:1}
+}

@@ -1,6 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { won } from '../api.js'
 
+/** 마우스를 쓰고 '동작 줄이기'를 켜지 않은 기기인지 */
+const lively = () => matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches
+
+/** 마우스 자리를 한 화면에 한 번만 알려 줌: look(x, y). 스크롤해도 다시 부름 */
+export function usePointer(look) {
+  useEffect(() => {
+    if (!lively()) return undefined
+    let id = 0, x = 0, y = 0, known = false
+    const run = () => { id = 0; look(x, y) }
+    const ask = () => { if (known && !id) id = requestAnimationFrame(run) }
+    const move = (e) => { if (e.pointerType !== 'mouse') return; x = e.clientX; y = e.clientY; known = true; ask() }
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('scroll', ask, { passive: true })
+    return () => { cancelAnimationFrame(id); window.removeEventListener('pointermove', move); window.removeEventListener('scroll', ask) }
+  }, [look])
+}
+
 /** 화면에 처음 보일 때 0부터 올라가는 숫자. 값이 바뀌면 지금 숫자에서 이어 감. 읽기 프로그램에는 처음부터 최종 값 */
 export function Count({ n }) {
   const el = useRef(null)

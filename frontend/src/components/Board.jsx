@@ -1,4 +1,5 @@
 import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { usePointer } from './Motion.jsx'
 
 /** 상자 높이를 직접 정했으면 true: 그래프가 상자 높이에 맞춰 늘어남 (StatChart) */
 export const BoxFit = createContext(false)
@@ -55,6 +56,12 @@ export default function Board({ title, name, items }) {
   const spots = useRef(new Map()) // 상자마다 마지막으로 놓인 자리 (움직임 제외)
   const hand = useRef(null) // 끄는 동안의 손 위치
   const frame = useRef(0)
+  // 마우스를 따라오는 빛의 자리 (board.css). 상자를 끄는 동안은 쉼
+  usePointer(useCallback((x, y) => {
+    if (!grid.current.matches(':hover') || grid.current.matches('.bd-on,[data-live]')) return
+    const all = [...grid.current.querySelectorAll('.bd-c')].map((el) => [el, el.getBoundingClientRect()])
+    for (const [el, r] of all) { el.style.setProperty('--gx', x - r.left + 'px'); el.style.setProperty('--gy', y - r.top + 'px') }
+  }, []))
   const list = arrange(items, saved)
   // 태그 순서는 처음 그린 대로 두고 보이는 순서(order)만 바꿈: 태그를 옮기면 등장 효과가 다시 재생되고 상자 안 스크롤도 처음으로 돌아감
   const [first] = useState(() => list.map((l) => l.id))
