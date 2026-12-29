@@ -6,6 +6,8 @@ import { LOG_TYPE } from './AdminLogs.jsx'
 import Board from '../../components/Board.jsx'
 import { chartBoxes } from '../../components/DeskCharts.jsx'
 import { Count } from '../../components/Motion.jsx'
+import Hello from '../../components/Hello.jsx'
+import { DESK_ICON } from './adminMenu.jsx'
 import { statBoxes } from './AdminStats.jsx'
 
 const TO = { INSPECT: '/admin/products', OLD_CANCEL: '/admin/cancels', CLOSED_CLAIM: '/admin/claims?closed=true', LOCKED: '/admin/accounts', SETTLE_CONFIRMED: '/admin/settlements?status=CONFIRMED', SETTLE_HELD: '/admin/settlements?status=HELD', MEMBERS: '/admin/members?status=ACTIVE', SUSPENDED: '/admin/members?status=SUSPENDED' }
@@ -30,7 +32,7 @@ function deskBoxes(cards) {
     el: (
       <div className="ad-desk">
         <section className="box" style={{ '--n': c.items.length }}>
-          <h3>{CARD[c.code]}</h3>
+          <h3><i className="gl-ic" aria-hidden="true">{DESK_ICON[c.code]}</i>{CARD[c.code]}</h3>
           <div>{c.items.map((i) => <Link key={i.code} to={OPEN[i.code]} className={i.count ? undefined : 'zero'}><b><Count n={i.count} /></b><span>{i.label}</span></Link>)}</div>
         </section>
       </div>
@@ -76,7 +78,9 @@ export default function AdminDashboard() {
   useEffect(() => { api('/admin/dashboard').then(setData).catch((e) => setError(e.message)) }, [])
   if (!data) return <><h1 className="pt">대시보드</h1>{error && <div className="msg err">{error}</div>}</>
   const inspect = user.permissions.includes('PRODUCT_INSPECT')
+  const waiting = [...data.todos.filter((t) => HOT.includes(t.code) && !['OLD_CANCEL', 'CLOSED_CLAIM'].includes(t.code)) /* 이 둘은 아래 취소·반품 요청에 이미 들어 있음 */, ...(data.cards.find((c) => c.code === 'FEEDBACK')?.items.filter((i) => i.code === 'UNANSWERED') || []), ...(data.cards.find((c) => c.code === 'CLAIM')?.items || [])]
   const items = [
+    { id: 'hello', title: '인사', w: 12, min: 4, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} /> },
     ...deskBoxes(data.cards),
     ...statBoxes(data.stats),
     ...chartBoxes({

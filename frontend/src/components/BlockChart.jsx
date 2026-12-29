@@ -104,10 +104,10 @@ function MiniBars({ values }) {
 }
 
 /** 숫자 카드: 오늘 값 + 최근 7일 작은 막대, 아래 칸은 어제와 비교 */
-export function StatCard({ name, n, unit, values, foot }) {
+export function StatCard({ name, n, unit, values, foot, icon }) {
   return (
     <div className="ad-card">
-      <div><span>{name}</span><b><Count n={n} /><small>{unit}</small></b>{values && <MiniBars values={values} />}</div>
+      <div><span>{name}</span>{icon && <i className="gl-ic" aria-hidden="true">{icon}</i>}<b><Count n={n} /><small>{unit}</small></b>{values && <MiniBars values={values} />}</div>
       <p>{foot}</p>
     </div>
   )
