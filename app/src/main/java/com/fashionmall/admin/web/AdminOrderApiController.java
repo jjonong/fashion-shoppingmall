@@ -49,6 +49,13 @@ public class AdminOrderApiController {
 	}
 
 	@AdminAllow("ORDER_MANAGE")
+	@GetMapping("/shippings")
+	public AdminOrderView.ShippingPage shippings(@RequestAttribute(USER) AdminPrincipal me, @RequestParam(required = false) String status,
+			@RequestParam(required = false) String q, @RequestParam(defaultValue = "1") int page) {
+		return service.shippings(me, status, q, page);
+	}
+
+	@AdminAllow("ORDER_MANAGE")
 	@PostMapping("/orders/{orderNo}/view")
 	public AdminOrderView.Detail view(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String orderNo) {
 		return service.view(me, orderNo);

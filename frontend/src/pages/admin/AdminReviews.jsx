@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
+import { Tabs } from './AdminUi.jsx'
 
 const STATUS = [['', '전체'], ['ACTIVE', '게시 중'], ['HIDDEN', '숨김']]
 const REASONS = ['욕설·비방', '광고·도배', '개인정보 노출', '상품과 관계없는 내용']
@@ -36,10 +37,10 @@ export default function AdminReviews() {
 
   return (
     <>
-      <h1 className="pt">리뷰 관리</h1>
+      <h1 className="pt">상품 후기</h1>
+      <Tabs label="후기 상태" value={status} onChange={(v) => go({ status: v })} items={STATUS} />
       <div className="flt">
         <div className="chips">
-          {STATUS.map(([v, l]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v })}>{l}</button>)}
           <button type="button" className={'chip' + (photo ? ' on' : '')} aria-pressed={!!photo} onClick={() => go({ photo: photo ? '' : 'true' })}>포토 리뷰만</button>
         </div>
         <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 고르기">

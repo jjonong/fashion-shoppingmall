@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
+import { Tabs } from './AdminUi.jsx'
 
 export const MEMBER_STATUS = { ACTIVE: '이용 중', DORMANT: '휴면', SUSPENDED: '이용 정지', WITHDRAWN: '탈퇴' }
 
@@ -27,9 +28,9 @@ export default function AdminMembers() {
   const go = (n, nextQ = q) => setParams(Object.fromEntries(Object.entries({ status, grade, ...n }).filter(([, v]) => v)), { state: { q: nextQ } })
   return (
     <>
-      <h1 className="pt">회원 관리</h1>
+      <h1 className="pt">회원 조회</h1>
+      <Tabs label="회원 상태" value={status} onChange={(v) => go({ status: v })} items={[['', '전체', data?.counts.ALL], ...Object.entries(MEMBER_STATUS).map(([v, l]) => [v, l, data?.counts[v]])]} />
       <div className="flt">
-        <div className="chips">{[['', '전체'], ...Object.entries(MEMBER_STATUS)].map(([v, l]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v })}>{l}</button>)}</div>
         <select className="p-brand" value={grade} onChange={(e) => go({ grade: e.target.value })} aria-label="등급">
           <option value="">모든 등급</option>
           {data?.grades.map((g) => <option key={g.gradeCode} value={g.gradeCode}>{g.gradeName}</option>)}

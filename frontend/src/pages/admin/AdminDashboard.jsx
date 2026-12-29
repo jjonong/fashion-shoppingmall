@@ -9,7 +9,50 @@ const TO = { INSPECT: '/admin/products', OLD_CANCEL: '/admin/cancels', CLOSED_CL
 const HOT = ['INSPECT', 'OLD_CANCEL', 'CLOSED_CLAIM', 'SETTLE_CONFIRMED', 'SETTLE_HELD', 'LOCKED']
 const ACTION = { REQUEST: '검수 요청', APPROVE: '승인', REJECT: '반려' }
 
-/** 대시보드: 방문·가입·결제 그래프 + 내 권한으로 할 일 */
+const CARD = { ORDER: '주문', CLAIM: '취소 · 반품 · 교환', PRODUCT: '상품' }
+const OPEN = {
+  PAYMENT_WAITING: '/admin/orders?status=PAYMENT_WAITING', ORDERED: '/admin/shippings?status=ORDERED', PREPARING: '/admin/shippings?status=PREPARING', SHIPPING: '/admin/shippings?status=SHIPPING',
+  CANCEL: '/admin/cancels', RETURN: '/admin/claims?type=RETURN&status=REQUESTED', EXCHANGE: '/admin/claims?type=EXCHANGE&status=REQUESTED',
+  ON_SALE: '/admin/goods?state=ON_SALE', SOLD_OUT: '/admin/goods?state=SOLD_OUT', RESTOCK: '/admin/restocks?state=WAITING',
+  UNANSWERED: '/admin/questions?status=WAITING', TODAY_REVIEW: '/admin/reviews',
+}
+
+/** 오늘의 현황: 주문 / 취소·반품·교환 / 상품 상자와 문의·후기 줄. 숫자를 누르면 그 목록 */
+function Desk({ cards }) {
+  const feedback = cards.find((c) => c.code === 'FEEDBACK')
+  return (
+    <>
+      <div className="ad-desk">
+        {cards.filter((c) => CARD[c.code]).map((c) => (
+          <section key={c.code} className="box" style={{ '--n': c.items.length }}>
+            <h3>{CARD[c.code]}</h3>
+            <div>{c.items.map((i) => <Link key={i.code} to={OPEN[i.code]} className={i.count ? undefined : 'zero'}><b>{won(i.count)}</b><span>{i.label}</span></Link>)}</div>
+          </section>
+        ))}
+      </div>
+      {feedback && <section className="box ad-fb" aria-label="문의와 후기">{feedback.items.map((i) => <Link key={i.code} to={OPEN[i.code]}><span>{i.label}</span><b>{won(i.count)}<small>건</small></b></Link>)}</section>}
+    </>
+  )
+}
+
+const LATEST = [['orders', '최근 주문', '/admin/orders', (r) => '/admin/orders/' + r.id], ['questions', '최근 상품 문의', '/admin/questions', (r) => '/admin/questions?q=' + r.id], ['reviews', '최근 상품 후기', '/admin/reviews', (r) => '/admin/reviews?q=' + r.id]]
+
+function Recents({ recents }) {
+  const shown = LATEST.filter(([k]) => recents[k])
+  if (!shown.length) return null
+  return (
+    <div className="ad-late">
+      {shown.map(([k, title, more, to]) => (
+        <section key={k} className="box">
+          <h3>{title}<Link className="lnk" to={more}>더보기</Link></h3>
+          <ul>{recents[k].length === 0 && <li className="sub">아직 없습니다.</li>}{recents[k].map((r, i) => <li key={i}><Link to={to(r)}>{r.title}</Link><span>{r.note}</span><time>{at(r.at).slice(5)}</time></li>)}</ul>
+        </section>
+      ))}
+    </div>
+  )
+}
+
+/** 대시보드: 오늘의 현황 → 방문·가입·결제 그래프 → 최근 목록 → 내 권한으로 할 일 */
 export default function AdminDashboard() {
   const { user } = useAdmin()
   const [data, setData] = useState(null)
@@ -21,7 +64,10 @@ export default function AdminDashboard() {
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
+          {data.cards.length > 0 && <Desk cards={data.cards} />}
           <AdminStats stats={data.stats} />
+          <Recents recents={data.recents} />
+          {data.todos.length > 0 && <h2 className="ad-h2">처리할 일</h2>}
           <div className="kpis">
             {data.todos.map((t) => {
               const cls = 'kpi' + (t.count > 0 && HOT.includes(t.code) ? ' hot' : '')

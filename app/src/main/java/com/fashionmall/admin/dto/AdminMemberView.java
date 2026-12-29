@@ -1,8 +1,10 @@
 package com.fashionmall.admin.dto;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import com.fashionmall.member.service.MemberGradeService;
 
@@ -17,7 +19,32 @@ public final class AdminMemberView {
 			LocalDateTime suspendedUntil, LocalDateTime joinedAt, LocalDateTime lastLoginAt) {
 	}
 
-	public record Page(List<MemberRow> rows, int total, int page, int pages, List<Grade> grades) {
+	/** @param counts 상태마다 회원 수 (검색 조건은 그대로, ALL = 전체) */
+	public record Page(List<MemberRow> rows, Map<String, Integer> counts, int total, int page, int pages, List<Grade> grades) {
+	}
+
+	/** 탈퇴 회원 한 줄. @param opinion 탈퇴할 때 쓴 의견 (1년 뒤 지워짐) */
+	public record Withdrawal(String memberId, LocalDateTime withdrawnAt, LocalDateTime joinedAt, String reasonName, String opinion) {
+	}
+
+	public record WithdrawReason(String code, String name, int count) {
+	}
+
+	public record WithdrawalPage(List<Withdrawal> rows, List<WithdrawReason> reasons, int total, int page, int pages) {
+	}
+
+	/** 회원 등급 기준표 한 줄. @param members 지금 이 등급인 회원 수 (탈퇴 제외) */
+	public record GradeRow(String gradeCode, String gradeName, int gradeLevel, long minScore, BigDecimal pointRate, String slogan, int members,
+			String updatedBy, LocalDateTime updatedAt) {
+	}
+
+	public record GradeBenefit(String gradeCode, String benefitName, String title, String description) {
+	}
+
+	public record GradePage(List<GradeRow> grades, List<GradeBenefit> benefits) {
+	}
+
+	public record GradeBody(Long minScore, BigDecimal pointRate, String slogan) {
 	}
 
 	public record Grade(String gradeCode, String gradeName) {

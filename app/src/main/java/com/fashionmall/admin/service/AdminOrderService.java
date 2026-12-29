@@ -117,10 +117,29 @@ public class AdminOrderService {
 		int total = mapper.count(query, digits, phoneHash, st);
 		int pages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
 		int p = Math.min(Math.max(page, 1), pages);
+		Map<String, Integer> counts = AdminCatalogService.counts(mapper.countByStatus(query, digits, phoneHash), "PAYMENT_WAITING", "PAID", "CANCELLED");
 		return new AdminOrderView.Page(mapper.find(query, digits, phoneHash, st, PAGE_SIZE, (p - 1) * PAGE_SIZE).stream()
 				.map(r -> new AdminOrderView.Row(r.orderNo(), r.orderedAt(), showId(me, r.memberId()), AdminMemberService.maskName(r.ordererName()),
 						r.productName(), r.itemCount(), r.payAmount(), r.status(), r.openWork()))
-				.toList(), total, p, pages);
+				.toList(), counts, total, p, pages);
+	}
+
+	private static final List<String> SHIP_STATUSES = List.of("ORDERED", "PREPARING", "SHIPPING", "DELIVERED", "CONFIRMED");
+
+	/** 배송 관리 (조회만: 상품 준비중 처리와 송장 입력은 브랜드가 함). @param q 주문 번호 앞부분·송장 번호 전체·브랜드 이름 */
+	@Transactional(readOnly = true)
+	public AdminOrderView.ShippingPage shippings(AdminPrincipal me, String status, String q, int page) {
+		String query = q == null || q.isBlank() ? null : q.strip();
+		String st = status != null && SHIP_STATUSES.contains(status) ? status : "ORDERED";
+		Map<String, Integer> counts = AdminCatalogService.counts(mapper.countShippings(query), SHIP_STATUSES.toArray(String[]::new));
+		int total = counts.get(st);
+		int pages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
+		int p = Math.min(Math.max(page, 1), pages);
+		return new AdminOrderView.ShippingPage(mapper.findShippings(query, st, LocalDateTime.now(clock), PAGE_SIZE, (p - 1) * PAGE_SIZE).stream()
+				.map(r -> new AdminOrderView.Shipping(r.orderNo(), r.brandId(), r.brandNameEn(), r.paidAt(), showId(me, r.memberId()),
+						AdminMemberService.maskName(r.ordererName()), r.productName(), r.itemCount(), r.shipStatus(), r.carrierName(), r.invoiceNo(),
+						r.shippedAt(), r.deliveredAt(), r.waitDays()))
+				.toList(), counts, st, total, p, pages);
 	}
 
 	/** 주문 상세 (여는 것이 접속 기록에 남음) */
@@ -334,7 +353,7 @@ public class AdminOrderService {
 				+ "습니다.";
 	}
 
-	private static String showId(AdminPrincipal me, String memberId) {
+	static String showId(AdminPrincipal me, String memberId) {
 		return memberId == null || me.can("MEMBER_VIEW") ? memberId : memberId.substring(0, 2) + "***";
 	}
 

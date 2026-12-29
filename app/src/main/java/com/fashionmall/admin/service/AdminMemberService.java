@@ -1,5 +1,6 @@
 package com.fashionmall.admin.service;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Set;
 
@@ -62,8 +63,54 @@ public class AdminMemberService {
 		int pages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
 		int p = Math.min(Math.max(page, 1), pages);
 		return new AdminMemberView.Page(
-				mapper.find(query, phoneHash, st, gr, PAGE_SIZE, (p - 1) * PAGE_SIZE).stream().map(AdminMemberService::mask).toList(), total, p, pages,
-				grades());
+				mapper.find(query, phoneHash, st, gr, PAGE_SIZE, (p - 1) * PAGE_SIZE).stream().map(AdminMemberService::mask).toList(),
+				AdminCatalogService.counts(mapper.countByStatus(query, phoneHash, gr), "ACTIVE", "DORMANT", "SUSPENDED", "WITHDRAWN"), total, p, pages, grades());
+	}
+
+	/** 탈퇴 회원: 개인정보는 이미 파기해서 아이디·날짜·사유만 */
+	@Transactional(readOnly = true)
+	public AdminMemberView.WithdrawalPage withdrawals(String reason, int page) {
+		List<AdminMemberView.WithdrawReason> reasons = mapper.withdrawReasons();
+		String code = reasons.stream().map(AdminMemberView.WithdrawReason::code).filter(c -> c.equals(reason)).findFirst().orElse(null);
+		int total = reasons.stream().filter(r -> code == null || r.code().equals(code)).mapToInt(AdminMemberView.WithdrawReason::count).sum();
+		int pages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
+		int p = Math.min(Math.max(page, 1), pages);
+		return new AdminMemberView.WithdrawalPage(mapper.findWithdrawals(code, PAGE_SIZE, (p - 1) * PAGE_SIZE), reasons, total, p, pages);
+	}
+
+	@Transactional(readOnly = true)
+	public AdminMemberView.GradePage gradePage() {
+		return new AdminMemberView.GradePage(mapper.gradeRows(), mapper.gradeBenefits());
+	}
+
+	/** 등급 기준: 최소 점수는 다음 달 1일 산정부터, 적립률은 저장한 뒤의 주문부터 (이미 한 주문의 적립 예정 포인트는 그대로) */
+	@Transactional
+	public String editGrade(AdminPrincipal me, String gradeCode, AdminMemberView.GradeBody b) {
+		mapper.lockGrades();
+		List<AdminMemberView.GradeRow> all = mapper.gradeRows();
+		int i = 0;
+		while (i < all.size() && !all.get(i).gradeCode().equals(gradeCode)) {
+			i++;
+		}
+		if (i == all.size()) {
+			throw new AdminException.NotFound();
+		}
+		if (b.minScore() == null || b.minScore() < 0 || b.minScore() > 100_000_000) {
+			throw new AdminException("최소 점수는 0~1억으로 적어 주세요.");
+		}
+		if (i == 0 && b.minScore() != 0) {
+			throw new AdminException("가장 낮은 등급의 최소 점수는 0점이어야 합니다.");
+		}
+		if (i > 0 && b.minScore() <= all.get(i - 1).minScore() || i < all.size() - 1 && b.minScore() >= all.get(i + 1).minScore()) {
+			throw new AdminException("최소 점수는 아래 등급보다 높고 위 등급보다 낮아야 합니다.");
+		}
+		if (b.pointRate() == null || b.pointRate().signum() < 0 || b.pointRate().compareTo(BigDecimal.TEN) > 0
+				|| b.pointRate().stripTrailingZeros().scale() > 2) {
+			throw new AdminException("구매 적립률은 0~10%, 소수 둘째 자리까지 적어 주세요.");
+		}
+		String slogan = b.slogan() == null || b.slogan().isBlank() ? null : AdminAccountService.text(b.slogan(), 100, "소개 문구");
+		mapper.updateGrade(gradeCode, new AdminMemberView.GradeBody(b.minScore(), b.pointRate(), slogan), me.actor());
+		return all.get(i).gradeName() + " 등급을 저장했습니다.";
 	}
 
 	/** 회원 상세 (여는 것이 기록으로 남음) */

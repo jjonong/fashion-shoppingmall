@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
+import { Tabs } from './AdminUi.jsx'
 
 const CHIPS = [['', '검수 대기'], ['REJECTED', '반려'], ['APPROVED', '승인'], ['ALL', '전체']]
 
@@ -26,8 +27,8 @@ export default function AdminProducts() {
   return (
     <>
       <h1 className="pt">상품 검수</h1>
+      <Tabs label="검수 상태" value={status} onChange={(v) => go({ status: v })} items={CHIPS} />
       <div className="flt">
-        <div className="chips">{CHIPS.map(([v, l]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v })}>{l}</button>)}</div>
         <form className="p-search" onSubmit={(e) => { e.preventDefault(); go({ q: search.trim() }) }}>
           <input className="in sm" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="상품 코드·이름·품번·브랜드" aria-label="상품 찾기" />
           <button type="submit" className="btn sm">찾기</button>

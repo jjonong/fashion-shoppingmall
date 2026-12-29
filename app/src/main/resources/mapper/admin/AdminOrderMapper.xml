@@ -32,6 +32,42 @@
      LIMIT #{limit} OFFSET #{offset}
   </select>
 
+  <select id="countByStatus" resultType="com.fashionmall.admin.mapper.AdminCatalogMapper$StateCount">
+    <bind name="status" value="null"/>
+    SELECT o.status AS state, COUNT(*) AS count <include refid="where"/> GROUP BY o.status
+  </select>
+
+  <!-- ===== 배송 관리: 주문 안의 브랜드 하나에서 같은 상태인 상품들이 한 줄 ===== -->
+  <sql id="shipWhere">
+      FROM order_item i
+      JOIN orders o ON o.order_no = i.order_no AND o.status = 'PAID'
+      JOIN order_brand b ON b.order_no = i.order_no AND b.brand_id = i.brand_id
+     WHERE i.status IN ('ORDERED', 'PREPARING', 'SHIPPING', 'DELIVERED', 'CONFIRMED')
+    <if test="q != null">
+       AND (i.order_no LIKE CONCAT(#{q}, '%') OR INSTR(b.brand_name_en, #{q}) &gt; 0
+            OR EXISTS (SELECT 1 FROM delivery_shipment s WHERE s.order_no = i.order_no AND s.brand_id = i.brand_id AND s.invoice_no = #{q}))
+    </if>
+  </sql>
+
+  <select id="countShippings" resultType="com.fashionmall.admin.mapper.AdminCatalogMapper$StateCount">
+    SELECT i.status AS state, COUNT(DISTINCT i.order_no, i.brand_id) AS count <include refid="shipWhere"/> GROUP BY i.status
+  </select>
+
+  <select id="findShippings" resultType="com.fashionmall.admin.dto.AdminOrderView$Shipping">
+    SELECT x.order_no, x.brand_id, x.brand_name_en, x.paid_at, x.member_id, x.orderer_name,
+           (SELECT f.product_name FROM order_item f WHERE f.order_no = x.order_no AND f.item_no = x.first_item) AS product_name, x.item_count,
+           s.status AS ship_status, c.carrier_name, s.invoice_no, s.shipped_at, s.delivered_at, TIMESTAMPDIFF(DAY, x.paid_at, #{now}) AS wait_days
+      FROM (SELECT i.order_no, i.brand_id, MAX(b.brand_name_en) AS brand_name_en, MAX(o.paid_at) AS paid_at, MAX(o.member_id) AS member_id,
+                   MAX(o.orderer_name) AS orderer_name, MIN(i.item_no) AS first_item, COUNT(*) AS item_count
+            <include refid="shipWhere"/> AND i.status = #{status}
+             GROUP BY i.order_no, i.brand_id) x
+      LEFT JOIN delivery_shipment s ON s.order_no = x.order_no
+           AND s.shipment_no = (SELECT MAX(m.shipment_no) FROM delivery_shipment m WHERE m.order_no = x.order_no AND m.brand_id = x.brand_id AND m.claim_no IS NULL)
+      LEFT JOIN delivery_carrier c ON c.carrier_code = s.carrier_code
+     ORDER BY <choose><when test="status == 'ORDERED' or status == 'PREPARING'">x.paid_at, x.order_no</when><otherwise>x.paid_at DESC, x.order_no DESC</otherwise></choose>, x.brand_id
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
   <select id="histories" resultType="com.fashionmall.admin.dto.AdminOrderView$History">
     SELECT x.at, x.target, x.kind, x.prev_status, x.status, x.reason, x.created_by
       FROM (SELECT h.created_at AS at, i.product_name AS target, 'ITEM' AS kind, h.prev_status, h.status, h.reason, h.created_by, h.item_no AS n, h.history_no

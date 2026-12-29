@@ -28,6 +28,45 @@
      ORDER BY a.created_at DESC, a.member_id LIMIT #{limit} OFFSET #{offset}
   </select>
 
+  <select id="countByStatus" resultType="com.fashionmall.admin.mapper.AdminCatalogMapper$StateCount">
+    <bind name="status" value="null"/>
+    SELECT a.status AS state, COUNT(*) AS count FROM member_account a <include refid="where"/> GROUP BY a.status
+  </select>
+
+  <select id="withdrawReasons" resultType="com.fashionmall.admin.dto.AdminMemberView$WithdrawReason">
+    SELECT c.code, c.code_name AS name, COUNT(w.member_id) AS count
+      FROM common_code c LEFT JOIN member_withdrawal w ON w.withdraw_reason_type = c.code
+     WHERE c.group_code = 'WITHDRAW_REASON_TYPE'
+     GROUP BY c.code, c.code_name, c.sort_order ORDER BY c.sort_order
+  </select>
+
+  <select id="findWithdrawals" resultType="com.fashionmall.admin.dto.AdminMemberView$Withdrawal">
+    SELECT w.member_id, a.withdrawn_at, a.created_at AS joined_at, COALESCE(c.code_name, w.withdraw_reason_type) AS reason_name, w.withdraw_free_text AS opinion
+      FROM member_withdrawal w
+      JOIN member_account a ON a.member_id = w.member_id
+      LEFT JOIN common_code c ON c.group_code = 'WITHDRAW_REASON_TYPE' AND c.code = w.withdraw_reason_type
+    <if test="reason != null">WHERE w.withdraw_reason_type = #{reason}</if>
+     ORDER BY a.withdrawn_at DESC, w.member_id LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="gradeRows" resultType="com.fashionmall.admin.dto.AdminMemberView$GradeRow">
+    SELECT g.grade_code, g.grade_name, g.grade_level, g.min_score, g.point_rate, g.slogan,
+           (SELECT COUNT(*) FROM member_account a WHERE a.grade_code = g.grade_code AND a.status &lt;&gt; 'WITHDRAWN') AS members, g.updated_by, g.updated_at
+      FROM member_grade g WHERE g.is_active = 'Y' ORDER BY g.grade_level
+  </select>
+
+  <select id="lockGrades" resultType="string">SELECT grade_code FROM member_grade ORDER BY grade_code FOR UPDATE</select>
+
+  <select id="gradeBenefits" resultType="com.fashionmall.admin.dto.AdminMemberView$GradeBenefit">
+    SELECT b.grade_code, COALESCE(c.code_name, b.benefit_type) AS benefit_name, b.title, b.description
+      FROM member_grade_benefit b LEFT JOIN common_code c ON c.group_code = 'BENEFIT_TYPE' AND c.code = b.benefit_type
+     WHERE b.is_active = 'Y' ORDER BY b.grade_code, b.sort_order, b.benefit_no
+  </select>
+
+  <update id="updateGrade">
+    UPDATE member_grade SET min_score = #{b.minScore}, point_rate = #{b.pointRate}, slogan = #{b.slogan}, updated_by = #{actor} WHERE grade_code = #{gradeCode}
+  </update>
+
   <select id="findOne" resultType="com.fashionmall.admin.dto.AdminMemberView$MemberRow">
     <include refid="select"/> WHERE a.member_id = #{memberId}
   </select>

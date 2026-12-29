@@ -3,11 +3,13 @@ package com.fashionmall.admin.web;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fashionmall.admin.dto.AdminMemberView;
@@ -37,6 +39,28 @@ public class AdminMemberApiController {
 	@PostMapping("/search")
 	public AdminMemberView.Page search(@RequestBody SearchBody b) {
 		return service.search(b.q(), b.status(), b.grade(), b.page() == null ? 1 : b.page());
+	}
+
+	@AdminAllow("MEMBER_VIEW")
+	@GetMapping("/withdrawals")
+	public AdminMemberView.WithdrawalPage withdrawals(@RequestParam(required = false) String reason, @RequestParam(defaultValue = "1") int page) {
+		return service.withdrawals(reason, page);
+	}
+
+	@AdminAllow("MEMBER_VIEW")
+	@GetMapping("/grades")
+	public AdminMemberView.GradePage grades() {
+		return service.gradePage();
+	}
+
+	public record Done(String message) {
+	}
+
+	@AdminAllow("MEMBER_MANAGE")
+	@PostMapping("/grades/{gradeCode}")
+	public Done editGrade(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @PathVariable String gradeCode,
+			@RequestBody AdminMemberView.GradeBody b) {
+		return new Done(service.editGrade(me, gradeCode, b));
 	}
 
 	@AdminAllow("MEMBER_VIEW")

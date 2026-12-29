@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
+import { Tabs } from './AdminUi.jsx'
 
 export const ORDER_STATUS = { PAYMENT_WAITING: '결제 대기', PAID: '결제 완료', CANCELLED: '취소' }
 
@@ -26,9 +27,9 @@ export default function AdminOrders() {
   const go = (n, nextQ = q) => setParams(Object.fromEntries(Object.entries({ status, ...n }).filter(([, v]) => v)), { state: { q: nextQ } })
   return (
     <>
-      <h1 className="pt">주문 관리</h1>
+      <h1 className="pt">{status === 'PAYMENT_WAITING' ? '결제 대기' : '전체 주문'}</h1>
+      <Tabs label="주문 상태" value={status} onChange={(v) => go({ status: v })} items={[['', '전체', data?.counts.ALL], ...Object.entries(ORDER_STATUS).map(([v, l]) => [v, l, data?.counts[v]])]} />
       <div className="flt">
-        <div className="chips">{[['', '전체'], ...Object.entries(ORDER_STATUS)].map(([v, l]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v })}>{l}</button>)}</div>
         <form className="p-search ad-find" onSubmit={(e) => { e.preventDefault(); go({}, search.trim()) }}>
           <input className="in sm" value={search} maxLength={40} onChange={(e) => setSearch(e.target.value)} placeholder="주문 번호·회원 아이디·휴대폰·승인번호·송장" aria-label="주문 찾기" autoComplete="off" />
           <button type="submit" className="btn sm">찾기</button>

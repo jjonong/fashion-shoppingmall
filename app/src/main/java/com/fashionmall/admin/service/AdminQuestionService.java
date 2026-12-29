@@ -34,7 +34,7 @@ public class AdminQuestionService {
 
 	@Transactional(readOnly = true)
 	public AdminQuestionView.Page questions(AdminPrincipal me, String status, String type, String q, int page) {
-		String st = status != null && Set.of("ACTIVE", "HIDDEN").contains(status) ? status : null;
+		String st = status != null && Set.of("ACTIVE", "HIDDEN", "WAITING").contains(status) ? status : null;
 		String t = type != null && QuestionService.TYPES.containsKey(type) ? type : null;
 		String query = q == null || q.isBlank() ? null : q.strip();
 		int total = mapper.count(st, t, query);

@@ -1,5 +1,6 @@
 package com.fashionmall.admin.mapper;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Set;
 
@@ -17,6 +18,14 @@ public interface AdminOrderMapper {
 
 	List<AdminOrderView.Row> find(@Param("q") String q, @Param("digits") String digits, @Param("phoneHash") String phoneHash,
 			@Param("status") String status, @Param("limit") int limit, @Param("offset") int offset);
+
+	List<AdminCatalogMapper.StateCount> countByStatus(@Param("q") String q, @Param("digits") String digits, @Param("phoneHash") String phoneHash);
+
+	/** 배송 관리: 주문 상세 상태마다 (주문, 브랜드) 묶음 수 */
+	List<AdminCatalogMapper.StateCount> countShippings(@Param("q") String q);
+
+	List<AdminOrderView.Shipping> findShippings(@Param("q") String q, @Param("status") String status, @Param("now") LocalDateTime now,
+			@Param("limit") int limit, @Param("offset") int offset);
 
 	List<AdminOrderView.History> histories(String orderNo);
 

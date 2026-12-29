@@ -28,9 +28,14 @@ public class AdminDeskService {
 	private final PartnerProductService products;
 	private final DemoPhotos photos;
 	private final AdminOrderService orders;
+	private final AdminCatalogService catalog;
+	private final AdminLoginService loginService;
 	private final Clock clock;
 
-	public AdminDeskService(AdminMapper mapper, PartnerProductService products, DemoPhotos photos, AdminOrderService orders, Clock clock) {
+	public AdminDeskService(AdminMapper mapper, PartnerProductService products, DemoPhotos photos, AdminOrderService orders,
+			AdminCatalogService catalog, AdminLoginService loginService, Clock clock) {
+		this.catalog = catalog;
+		this.loginService = loginService;
 		this.orders = orders;
 		this.mapper = mapper;
 		this.products = products;
@@ -67,8 +72,57 @@ public class AdminDeskService {
 		}
 		AdminView.Stats stats = new AdminView.Stats(mapper.findDayStats(now.toLocalDate().minusDays(STAT_DAYS - 1), now.toLocalDate()),
 				mapper.countJoinedMembers());
-		return new AdminView.Dashboard(todos, stats, me.can("PRODUCT_INSPECT") ? mapper.findInspectLogs(8) : List.of(),
+		return new AdminView.Dashboard(cards(me, now), new AdminView.Recents(me.can("ORDER_MANAGE") ? mapper.recentOrders(5) : null,
+				me.can("REVIEW_HIDE") ? mapper.recentQuestions(5) : null, me.can("REVIEW_HIDE") ? mapper.recentReviews(5) : null), todos, stats, me.can("PRODUCT_INSPECT") ? mapper.findInspectLogs(8) : List.of(),
 				mapper.findLogs(me.adminId(), null, 5, 0));
+	}
+
+	/** 오늘의 현황: 숫자마다 눌렀을 때 열리는 목록의 개수와 같게 */
+	private List<AdminView.Card> cards(AdminPrincipal me, LocalDateTime now) {
+		AdminMapper.Desk d = mapper.findDesk(now.toLocalDate().atStartOfDay());
+		List<AdminView.Card> cards = new ArrayList<>();
+		if (me.can("ORDER_MANAGE")) {
+			Map<String, Integer> ship = orders.shippings(me, null, null, 1).counts();
+			cards.add(new AdminView.Card("ORDER", List.of(new AdminView.Todo("PAYMENT_WAITING", "결제 대기", d.paymentWaiting()),
+					new AdminView.Todo("ORDERED", "신규 주문", ship.get("ORDERED")), new AdminView.Todo("PREPARING", "상품 준비중", ship.get("PREPARING")),
+					new AdminView.Todo("SHIPPING", "배송중", ship.get("SHIPPING")))));
+			cards.add(new AdminView.Card("CLAIM", List.of(new AdminView.Todo("CANCEL", "취소 요청", d.cancelRequested()),
+					new AdminView.Todo("RETURN", "반품 요청", d.returnRequested()), new AdminView.Todo("EXCHANGE", "교환 요청", d.exchangeRequested()))));
+		}
+		if (me.can("PRODUCT_INSPECT")) {
+			Map<String, Integer> goods = catalog.goods(null, null, null, null, 1).counts();
+			cards.add(new AdminView.Card("PRODUCT", List.of(new AdminView.Todo("ON_SALE", "판매중", goods.get("ON_SALE")),
+					new AdminView.Todo("SOLD_OUT", "품절", goods.get("SOLD_OUT")), new AdminView.Todo("RESTOCK", "재입고 대기", d.restockWaiting()))));
+		}
+		if (me.can("REVIEW_HIDE")) {
+			cards.add(new AdminView.Card("FEEDBACK", List.of(new AdminView.Todo("UNANSWERED", "미답변 상품 문의", d.unanswered()),
+					new AdminView.Todo("TODAY_REVIEW", "오늘 올라온 상품 후기", d.todayReviews()))));
+		}
+		return cards;
+	}
+
+	@Transactional(readOnly = true)
+	public List<AdminView.Terms> terms() {
+		return mapper.findTerms(LocalDateTime.now(clock));
+	}
+
+	/** 모든 회원의 포인트 내역. 한 회원의 내역은 회원 아이디 전체를 적어야 하고 여는 것이 접속 기록에 남음 */
+	@Transactional
+	public AdminView.PointPage points(AdminPrincipal me, String type, String memberId, int days, int page) {
+		List<AdminView.PointCode> types = mapper.findPointTypes();
+		String t = types.stream().map(AdminView.PointCode::code).filter(c -> c.equals(type)).findFirst().orElse(null);
+		String id = memberId == null || memberId.isBlank() ? null : memberId.strip().toLowerCase();
+		LocalDateTime from = LocalDateTime.now(clock).toLocalDate().minusDays((Set.of(7, 30, 90, 365).contains(days) ? days : 30) - 1).atStartOfDay();
+		AdminMapper.PointSum sum = mapper.sumPoints(t, id, from);
+		int pages = Math.max(1, (sum.total() + PAGE_SIZE - 1) / PAGE_SIZE);
+		int p = Math.min(Math.max(page, 1), pages);
+		if (id != null && p == 1 && sum.total() > 0) {
+			loginService.logAccess(me, "VIEW", id, null, "포인트 내역 조회");
+		}
+		return new AdminView.PointPage(mapper.findPoints(t, id, from, PAGE_SIZE, (p - 1) * PAGE_SIZE).stream().map(r -> new AdminView.PointRow(r.at(),
+				AdminOrderService.showId(me, r.memberId()), r.changeName(), r.changePoint(), r.afterBalance(), r.reason(),
+				me.can("ORDER_MANAGE") ? r.orderNo() : null, r.actor().equals("SYSTEM") ? "자동 처리" : r.actor().startsWith("A:") ? r.actor() : "회원"))
+				.toList(), types, sum.plus(), sum.minus(), sum.total(), p, pages);
 	}
 
 	@Transactional(readOnly = true)

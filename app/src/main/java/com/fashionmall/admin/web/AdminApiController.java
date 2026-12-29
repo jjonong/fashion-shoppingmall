@@ -47,6 +47,22 @@ public class AdminApiController {
 		return desk.dashboard(me);
 	}
 
+	@AdminAllow("ADMIN_MANAGE")
+	@GetMapping("/api/admin/terms")
+	public List<AdminView.Terms> terms() {
+		return desk.terms();
+	}
+
+	public record PointBody(String type, String memberId, Integer days, Integer page) {
+	}
+
+	/** 회원 아이디가 주소에 남지 않게 POST */
+	@AdminAllow("BENEFIT_MANAGE")
+	@PostMapping("/api/admin/points/search")
+	public AdminView.PointPage points(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @RequestBody PointBody b) {
+		return desk.points(me, b.type(), b.memberId(), b.days() == null ? 30 : b.days(), b.page() == null ? 1 : b.page());
+	}
+
 	// ===== 상품 검수 =====
 
 	@AdminAllow("PRODUCT_INSPECT")

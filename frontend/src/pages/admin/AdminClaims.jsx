@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { ClaimTable } from '../partner/ClaimDesk.jsx'
 import { Pager, useAdmin } from './AdminApp.jsx'
+import { Tabs } from './AdminUi.jsx'
 
 const TYPES = [['', '반품 · 교환'], ['RETURN', '반품'], ['EXCHANGE', '교환']]
 const STATUSES = [['', '처리할 일'], ['REQUESTED', '신청'], ['COLLECTING', '회수중'], ['COLLECTED', '검수'], ['RESHIPPING', '재배송중'], ['CLOSED', '끝난 신청'], ['ALL', '전체']]
@@ -29,13 +30,10 @@ export default function AdminClaims() {
   }
   return (
     <>
-      <h1 className="pt">취소 · 반품 · 교환</h1>
+      <h1 className="pt">{{ RETURN: '반품 관리', EXCHANGE: '교환 관리' }[type] || '반품 · 교환'}</h1>
+      <Tabs label="진행 단계" value={status} onChange={(v) => go({ status: v })} items={STATUSES.filter(([v]) => type !== 'RETURN' || v !== 'RESHIPPING')} />
       <div className="flt">
-        <div className="chips">
-          <Link className="chip" to="/admin/cancels">취소 신청</Link>
-          {TYPES.map(([v, l]) => <button key={v} type="button" className={'chip' + (type === v ? ' on' : '')} onClick={() => go({ type: v })}>{l}</button>)}
-        </div>
-        <div className="chips">{STATUSES.map(([v, l]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v })}>{l}</button>)}</div>
+        {!type && <div className="chips">{TYPES.map(([v, l]) => <button key={v} type="button" className={'chip' + (type === v ? ' on' : '')} onClick={() => go({ type: v })}>{l}</button>)}</div>}
         <div className="chips"><button type="button" className={'chip' + (closed ? ' on' : '')} aria-pressed={!!closed} onClick={() => go({ closed: closed ? '' : 'true' })}>퇴점한 브랜드만</button></div>
       </div>
       <p className="sub">퇴점한 브랜드는 처리할 브랜드 관리자가 없어 여기서 끝까지 처리합니다. 운영 중인 브랜드는 브랜드가 먼저 처리합니다.</p>

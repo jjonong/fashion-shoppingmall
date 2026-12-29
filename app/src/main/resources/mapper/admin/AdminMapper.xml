@@ -135,6 +135,69 @@
     SELECT COUNT(*) FROM admin_login l JOIN admin_user u ON u.admin_id = l.admin_id WHERE l.locked_at IS NOT NULL AND u.status = 'ACTIVE'
   </select>
 
+  <select id="findDesk" resultType="com.fashionmall.admin.mapper.AdminMapper$Desk">
+    SELECT (SELECT COUNT(*) FROM orders WHERE status = 'PAYMENT_WAITING') AS payment_waiting,
+           (SELECT COUNT(*) FROM order_cancel_request WHERE status = 'REQUESTED') AS cancel_requested,
+           (SELECT COUNT(*) FROM delivery_claim WHERE status = 'REQUESTED' AND claim_type = 'RETURN') AS return_requested,
+           (SELECT COUNT(*) FROM delivery_claim WHERE status = 'REQUESTED' AND claim_type = 'EXCHANGE') AS exchange_requested,
+           (SELECT COUNT(*) FROM product_question q WHERE q.status = 'ACTIVE'
+               AND NOT EXISTS (SELECT 1 FROM product_question_answer a WHERE a.product_code = q.product_code AND a.question_no = q.question_no)) AS unanswered,
+           (SELECT COUNT(*) FROM product_review WHERE status = 'ACTIVE' AND created_at &gt;= #{today}) AS today_reviews,
+           (SELECT COUNT(DISTINCT product_code, option_no) FROM product_restock_alert WHERE notified_at IS NULL) AS restock_waiting
+  </select>
+
+  <select id="recentOrders" resultType="com.fashionmall.admin.dto.AdminView$Recent">
+    SELECT o.order_no AS id, CONCAT(MIN(i.product_name), IF(COUNT(*) &gt; 1, CONCAT(' 외 ', COUNT(*) - 1, '개'), '')) AS title,
+           CONCAT(FORMAT(o.pay_amount, 0), '원') AS note, o.created_at AS at
+      FROM (SELECT * FROM orders ORDER BY created_at DESC, order_no DESC LIMIT #{limit}) o
+      JOIN order_item i ON i.order_no = o.order_no
+     GROUP BY o.order_no, o.pay_amount, o.created_at ORDER BY at DESC, id DESC
+  </select>
+
+  <!-- 비밀글은 내용을 넣지 않음 -->
+  <select id="recentQuestions" resultType="com.fashionmall.admin.dto.AdminView$Recent">
+    SELECT q.product_code AS id, IF(q.is_secret = 'Y', '비밀글입니다', LEFT(q.question_content, 60)) AS title,
+           IF(EXISTS (SELECT 1 FROM product_question_answer a WHERE a.product_code = q.product_code AND a.question_no = q.question_no), '답변 완료', '미답변') AS note, q.created_at AS at
+      FROM product_question q WHERE q.status = 'ACTIVE' ORDER BY q.created_at DESC, q.product_code, q.question_no DESC LIMIT #{limit}
+  </select>
+
+  <select id="recentReviews" resultType="com.fashionmall.admin.dto.AdminView$Recent">
+    SELECT r.product_code AS id, LEFT(r.content, 60) AS title, CONCAT('★ ', r.rating) AS note, r.created_at AS at
+      FROM product_review r WHERE r.status = 'ACTIVE' ORDER BY r.created_at DESC, r.order_no DESC, r.item_no LIMIT #{limit}
+  </select>
+
+  <select id="findTerms" resultType="com.fashionmall.admin.dto.AdminView$Terms">
+    SELECT t.terms_type, t.version, t.terms_name, COALESCE(c.code_name, t.agree_point_type) AS point_name, t.is_required = 'Y' AS required,
+           t.terms_content AS content, t.announced_at, t.effective_at,
+           t.effective_at = (SELECT MAX(n.effective_at) FROM terms n WHERE n.terms_type = t.terms_type AND n.effective_at &lt;= #{now}) AS now
+      FROM terms t LEFT JOIN common_code c ON c.group_code = 'AGREE_POINT_TYPE' AND c.code = t.agree_point_type
+     ORDER BY c.sort_order, t.terms_type, t.version DESC
+  </select>
+
+  <!-- ===== 포인트 내역 (모든 회원) ===== -->
+  <sql id="pointWhere">
+     WHERE h.created_at &gt;= #{from}
+    <if test="type != null">AND h.change_type = #{type}</if>
+    <if test="memberId != null">AND h.member_id = #{memberId}</if>
+  </sql>
+
+  <select id="sumPoints" resultType="com.fashionmall.admin.mapper.AdminMapper$PointSum">
+    SELECT COUNT(*) AS total, COALESCE(SUM(IF(h.change_point &gt; 0, h.change_point, 0)), 0) AS plus, COALESCE(SUM(IF(h.change_point &lt; 0, -h.change_point, 0)), 0) AS minus
+      FROM member_point_history h <include refid="pointWhere"/>
+  </select>
+
+  <select id="findPoints" resultType="com.fashionmall.admin.dto.AdminView$PointRow">
+    SELECT h.created_at AS at, h.member_id, COALESCE(c.code_name, h.change_type) AS change_name, h.change_point, h.after_point_balance AS after_balance,
+           h.reason, h.order_no, h.created_by AS actor
+      FROM member_point_history h LEFT JOIN common_code c ON c.group_code = 'POINT_CHANGE_TYPE' AND c.code = h.change_type
+    <include refid="pointWhere"/>
+     ORDER BY h.created_at DESC, h.member_id, h.history_no DESC LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findPointTypes" resultType="com.fashionmall.admin.dto.AdminView$PointCode">
+    SELECT code, code_name AS name FROM common_code WHERE group_code = 'POINT_CHANGE_TYPE' ORDER BY sort_order
+  </select>
+
   <select id="findInspectLogs" resultType="com.fashionmall.admin.dto.AdminView$InspectLog">
     SELECT h.created_at, h.product_code, p.product_name, b.brand_name_en, h.action_type, h.created_by, h.reason
       FROM product_inspect_history h

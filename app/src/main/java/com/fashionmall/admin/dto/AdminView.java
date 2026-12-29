@@ -17,7 +17,36 @@ public final class AdminView {
 	public record Todo(String code, String label, long count) {
 	}
 
-	public record Dashboard(List<Todo> todos, Stats stats, List<InspectLog> inspects, List<LogRow> myLogs) {
+	/** 오늘의 현황 상자. code = ORDER/CLAIM/PRODUCT/FEEDBACK, 권한이 있는 상자만 */
+	public record Card(String code, List<Todo> items) {
+	}
+
+	/** 최근 목록 한 줄. id는 주문 번호 또는 상품 코드 */
+	public record Recent(String id, String title, String note, LocalDateTime at) {
+	}
+
+	/** 최근 주문·문의·후기 5개씩 (권한이 없으면 null) */
+	public record Recents(List<Recent> orders, List<Recent> questions, List<Recent> reviews) {
+	}
+
+	/** 약관 버전 하나. @param now 지금 적용 중인 버전 */
+	public record Terms(String termsType, int version, String termsName, String pointName, boolean required, String content,
+			LocalDateTime announcedAt, LocalDateTime effectiveAt, boolean now) {
+	}
+
+	/** 포인트 내역 한 줄 (모든 회원). @param memberId 회원 조회 권한이 없으면 가린 값 */
+	public record PointRow(LocalDateTime at, String memberId, String changeName, int changePoint, int afterBalance, String reason, String orderNo,
+			String actor) {
+	}
+
+	public record PointCode(String code, String name) {
+	}
+
+	/** @param plus 조건에 맞는 적립 합계, minus = 차감 합계 */
+	public record PointPage(List<PointRow> rows, List<PointCode> types, long plus, long minus, int total, int page, int pages) {
+	}
+
+	public record Dashboard(List<Card> cards, Recents recents, List<Todo> todos, Stats stats, List<InspectLog> inspects, List<LogRow> myLogs) {
 	}
 
 	/** 그래프: 최근 30일(오늘이 마지막, 없는 날은 0) + 총 회원 수(탈퇴 제외) */

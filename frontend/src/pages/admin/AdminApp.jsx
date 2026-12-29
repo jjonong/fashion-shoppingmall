@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../api.js'
 import logo from '../../assets/logo.svg'
 import '../../styles/admin.css'
@@ -29,29 +29,23 @@ import AdminAccounts from './AdminAccounts.jsx'
 import AdminRoles from './AdminRoles.jsx'
 import AdminLogs from './AdminLogs.jsx'
 import AdminPassword from './AdminPassword.jsx'
+import AdminShippings from './AdminShippings.jsx'
+import AdminGoods from './AdminGoods.jsx'
+import AdminCategories from './AdminCategories.jsx'
+import AdminStocks from './AdminStocks.jsx'
+import AdminRestocks from './AdminRestocks.jsx'
+import AdminWithdrawals from './AdminWithdrawals.jsx'
+import AdminGrades from './AdminGrades.jsx'
+import AdminPointHistory from './AdminPointHistory.jsx'
+import AdminSales from './AdminSales.jsx'
+import AdminVisits from './AdminVisits.jsx'
+import AdminRanking from './AdminRanking.jsx'
+import AdminKeywords from './AdminKeywords.jsx'
+import AdminTerms from './AdminTerms.jsx'
+import { currentMenu, menusFor } from './adminMenu.jsx'
 
 const AdminContext = createContext(null)
 export const useAdmin = () => useContext(AdminContext)
-
-/** [주소, 이름, 필요한 권한] 권한이 없으면 메뉴에도 없음 (서버가 요청마다 다시 확인) */
-const MENU = [
-  ['/admin', '대시보드', null],
-  ['/admin/assistant', '운영 비서', null],
-  ['/admin/products', '상품 검수', 'PRODUCT_INSPECT'],
-  ['/admin/orders', '주문 관리', 'ORDER_MANAGE'],
-  ['/admin/claims', '취소 · 반품 · 교환', 'ORDER_MANAGE'],
-  ['/admin/members', '회원 관리', 'MEMBER_VIEW'],
-  ['/admin/sellers', '입점사', 'SELLER_MANAGE'],
-  ['/admin/settlements', '정산', 'SETTLEMENT_MANAGE'],
-  ['/admin/reviews', '리뷰 관리', 'REVIEW_HIDE'],
-  ['/admin/questions', '상품 문의 관리', 'REVIEW_HIDE'],
-  ['/admin/coupons', '쿠폰 관리', 'BENEFIT_MANAGE'],
-  ['/admin/points', '포인트 관리', 'BENEFIT_MANAGE'],
-  ['/admin/accounts', '운영자 계정', 'ADMIN_MANAGE'],
-  ['/admin/roles', '역할 · 권한', 'ADMIN_MANAGE'],
-  ['/admin/logs', '접속 기록', 'ADMIN_MANAGE'],
-  ['/admin/password', '비밀번호 변경', null],
-]
 
 /** 운영자 페이지 (/admin/...): 고객·브랜드 관리자와 따로 로그인 */
 export default function AdminApp() {
@@ -109,6 +103,19 @@ export default function AdminApp() {
           <Route path="accounts" element={allow('ADMIN_MANAGE', <AdminAccounts />)} />
           <Route path="roles" element={allow('ADMIN_MANAGE', <AdminRoles />)} />
           <Route path="logs" element={allow('ADMIN_MANAGE', <AdminLogs />)} />
+          <Route path="shippings" element={allow('ORDER_MANAGE', <AdminShippings />)} />
+          <Route path="goods" element={allow('PRODUCT_INSPECT', <AdminGoods />)} />
+          <Route path="categories" element={allow('PRODUCT_INSPECT', <AdminCategories />)} />
+          <Route path="stocks" element={allow('PRODUCT_INSPECT', <AdminStocks />)} />
+          <Route path="restocks" element={allow('PRODUCT_INSPECT', <AdminRestocks />)} />
+          <Route path="withdrawals" element={allow('MEMBER_VIEW', <AdminWithdrawals />)} />
+          <Route path="grades" element={allow('MEMBER_VIEW', <AdminGrades />)} />
+          <Route path="point-history" element={allow('BENEFIT_MANAGE', <AdminPointHistory />)} />
+          <Route path="stats/sales" element={allow('ORDER_MANAGE', <AdminSales />)} />
+          <Route path="stats/visits" element={<AdminVisits />} />
+          <Route path="stats/ranking" element={allow('ORDER_MANAGE', <AdminRanking />)} />
+          <Route path="stats/keywords" element={<AdminKeywords />} />
+          <Route path="terms" element={allow('ADMIN_MANAGE', <AdminTerms />)} />
           <Route path="password" element={<AdminPassword />} />
           <Route path="*" element={<Navigate to="/admin" replace />} />
         </Routes>
@@ -120,6 +127,10 @@ export default function AdminApp() {
 function AdminLayout({ children }) {
   const { user, setUser, info } = useAdmin()
   const navigate = useNavigate()
+  const location = useLocation()
+  const menus = menusFor(user.permissions)
+  const here = currentMenu(menus, location)
+  const group = menus.find((g) => g.items.some(([to]) => to === here)) || menus[0]
   const logout = async () => {
     await api('/admin/logout', { method: 'POST' }).catch(() => {})
     setUser(null)
@@ -129,17 +140,22 @@ function AdminLayout({ children }) {
     <div className="pt-app ad-app">
       <div className="p-top">
         <Link className="logo" to="/admin"><img src={logo} alt="H MALL" /><span>ADMIN</span></Link>
-        <span className="p-who"><b>{user.name}</b> ({user.roleName} · A:{user.adminId})</span>
+        <span className="p-who"><b>{user.name}</b> ({user.roleName} · A:{user.adminId}) <small>{info.idleMinutes}분 동안 쓰지 않으면 로그아웃</small></span>
         <a className="lnk" href="/" target="_blank" rel="noreferrer">쇼핑몰 보기</a>
         <button type="button" className="lnk p-out" onClick={logout}>로그아웃</button>
       </div>
       <div className="p-wrap">
-        <nav className="p-nav">
-          {MENU.filter(([, , p]) => !p || user.permissions.includes(p)).map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === '/admin'} className={({ isActive }) => (isActive ? 'on' : '')}>{label}</NavLink>
+        <nav className="ad-rail" aria-label="운영자 메뉴">
+          {menus.map((g) => (
+            <Link key={g.name} to={g.items[0][0]} className={[g === group && 'on', g.foot && 'foot'].filter(Boolean).join(' ') || undefined} aria-current={g === group ? 'true' : undefined}>{g.icon}<span>{g.name}</span></Link>
           ))}
-          <div className="p-nav-f">{info.idleMinutes}분 동안 쓰지 않으면 로그아웃됩니다</div>
         </nav>
+        {group.items.length > 1 && (
+          <nav className="ad-sub" aria-label={group.name}>
+            <b>{group.name}</b>
+            {group.items.map(([to, label]) => <Link key={to} to={to} className={to === here ? 'on' : undefined} aria-current={to === here ? 'page' : undefined}>{label}</Link>)}
+          </nav>
+        )}
         <main className="p-main">
           {info.passwordOld && <div className="msg">비밀번호를 바꾼 지 90일이 지났습니다. <Link className="lnk" to="/admin/password">비밀번호 변경</Link></div>}
           {children}

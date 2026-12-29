@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminCatalogMapper">
+
+  <sql id="find">
+    <if test="q != null">
+      AND (p.product_code = #{q} OR p.style_no = #{q} OR INSTR(p.product_name, #{q}) &gt; 0 OR INSTR(b.brand_name_en, #{q}) &gt; 0 OR INSTR(b.brand_name_ko, #{q}) &gt; 0)
+    </if>
+  </sql>
+
+  <!-- ===== 상품 목록: 상태는 판매 상태·검수·재고로 정함 ===== -->
+  <sql id="goods">
+    (SELECT p.product_code, p.product_name, b.brand_name_en, c.category_name, p.list_price, p.sale_price,
+            CASE WHEN p.status = 'ENDED' THEN 'ENDED' WHEN p.status = 'PAUSED' THEN 'PAUSED' WHEN p.inspect_status &lt;&gt; 'APPROVED' THEN 'INSPECT'
+                 WHEN COALESCE(k.stock, 0) = 0 THEN 'SOLD_OUT' ELSE 'ON_SALE' END AS state,
+            COALESCE(k.stock, 0) AS stock,
+            p.status = 'ACTIVE' AND p.inspect_status = 'APPROVED' AND p.sale_started_at &lt;= NOW() AND b.status = 'ACTIVE' AS visible,
+            p.sale_started_at, p.created_at
+       FROM product p
+       JOIN brand b ON b.brand_id = p.brand_id
+       JOIN product_category c ON c.category_code = p.category_code
+       LEFT JOIN product_category c2 ON c2.category_code = c.parent_code
+       LEFT JOIN (SELECT o.product_code, SUM(s.stock_qty) AS stock
+                    FROM product_option o JOIN product_option_stock s ON s.product_code = o.product_code AND s.option_no = o.option_no
+                   WHERE o.status = 'ACTIVE' GROUP BY o.product_code) k ON k.product_code = p.product_code
+      <where>
+        <include refid="find"/>
+        <if test="brand != null">AND p.brand_id = #{brand}</if>
+        <if test="category != null">AND #{category} IN (c.category_code, c.parent_code, c2.parent_code)</if>
+      </where>) g
+  </sql>
+
+  <select id="countGoods" resultType="com.fashionmall.admin.mapper.AdminCatalogMapper$StateCount">
+    SELECT g.state, COUNT(*) AS count FROM <include refid="goods"/> GROUP BY g.state
+  </select>
+
+  <select id="findGoods" resultType="com.fashionmall.admin.dto.AdminCatalogView$Goods">
+    SELECT g.* FROM <include refid="goods"/>
+    <if test="state != null">WHERE g.state = #{state}</if>
+     ORDER BY g.created_at DESC, g.product_code DESC
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <!-- ===== 재고: 판매가 끝나지 않은 상품의 판매 중 옵션 ===== -->
+  <sql id="stockFrom">
+      FROM product_option o
+      JOIN product_option_stock s ON s.product_code = o.product_code AND s.option_no = o.option_no
+      JOIN product p ON p.product_code = o.product_code AND p.status &lt;&gt; 'ENDED'
+      JOIN brand b ON b.brand_id = p.brand_id
+      JOIN product_color c ON c.product_code = o.product_code AND c.color_no = o.color_no
+      JOIN product_size z ON z.product_code = o.product_code AND z.size_no = o.size_no
+     WHERE o.status = 'ACTIVE'
+      <include refid="find"/>
+      <if test="brand != null">AND p.brand_id = #{brand}</if>
+  </sql>
+
+  <select id="countStocks" resultType="com.fashionmall.admin.mapper.AdminCatalogMapper$StateCount">
+    SELECT x.state, COUNT(*) AS count
+      FROM (SELECT CASE WHEN s.stock_qty = 0 THEN 'SOLD_OUT' WHEN s.stock_qty &lt;= #{low} THEN 'LOW' ELSE 'OK' END AS state <include refid="stockFrom"/>) x
+     GROUP BY x.state
+  </select>
+
+  <select id="findStocks" resultType="com.fashionmall.admin.dto.AdminCatalogView$Stock">
+    SELECT o.product_code, o.option_no, p.product_name, b.brand_name_en, CONCAT(c.brand_color_name, ' / ', z.size_label) AS option_name,
+           p.status AS option_status, s.stock_qty,
+           (SELECT COALESCE(SUM(i.quantity), 0) FROM order_item i JOIN orders d ON d.order_no = i.order_no
+             WHERE i.product_code = o.product_code AND i.option_no = o.option_no AND d.paid_at &gt;= NOW() - INTERVAL 30 DAY) AS sold_qty,
+           (SELECT COUNT(*) FROM product_restock_alert r
+             WHERE r.product_code = o.product_code AND r.option_no = o.option_no AND r.notified_at IS NULL) AS waiting,
+           s.updated_at AS changed_at
+    <include refid="stockFrom"/>
+    <if test="state == 'SOLD_OUT'">AND s.stock_qty = 0</if>
+    <if test="state == 'LOW'">AND s.stock_qty BETWEEN 1 AND #{low}</if>
+     ORDER BY <if test="state != null">waiting DESC,</if> s.stock_qty, p.product_code DESC, o.option_no
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <select id="findStockHistories" resultType="com.fashionmall.admin.dto.AdminCatalogView$StockHistory">
+    SELECT h.created_at AS at, COALESCE(cc.code_name, h.change_type) AS change_name, h.change_qty, h.after_stock_qty AS after_qty, h.order_no, h.reason,
+           CASE h.actor_type WHEN 'CUSTOMER' THEN '고객' WHEN 'BRAND' THEN '브랜드' WHEN 'ADMIN' THEN '운영자' ELSE '자동 처리' END AS actor_name
+      FROM product_stock_history h
+      LEFT JOIN common_code cc ON cc.group_code = 'STOCK_CHANGE_TYPE' AND cc.code = h.change_type
+     WHERE h.product_code = #{productCode} AND h.option_no = #{optionNo}
+     ORDER BY h.history_no DESC LIMIT #{limit}
+  </select>
+
+  <!-- ===== 재입고 알림: 옵션마다 모음 ===== -->
+  <sql id="restocks">
+    (SELECT r.product_code, r.option_no, p.product_name, b.brand_name_en, CONCAT(c.brand_color_name, ' / ', z.size_label) AS option_name, s.stock_qty,
+            r.waiting, r.notified, r.first_waiting_at, r.last_notified_at, IF(r.waiting &gt; 0, 'WAITING', 'NOTIFIED') AS state
+       FROM (SELECT product_code, option_no, SUM(notified_at IS NULL) AS waiting, SUM(notified_at IS NOT NULL) AS notified,
+                    MIN(CASE WHEN notified_at IS NULL THEN updated_at END) AS first_waiting_at, MAX(notified_at) AS last_notified_at
+               FROM product_restock_alert GROUP BY product_code, option_no) r
+       JOIN product_option o ON o.product_code = r.product_code AND o.option_no = r.option_no
+       JOIN product_option_stock s ON s.product_code = r.product_code AND s.option_no = r.option_no
+       JOIN product p ON p.product_code = r.product_code
+       JOIN brand b ON b.brand_id = p.brand_id
+       JOIN product_color c ON c.product_code = o.product_code AND c.color_no = o.color_no
+       JOIN product_size z ON z.product_code = o.product_code AND z.size_no = o.size_no
+      <where><include refid="find"/></where>) g
+  </sql>
+
+  <select id="countRestocks" resultType="com.fashionmall.admin.mapper.AdminCatalogMapper$StateCount">
+    SELECT g.state, COUNT(*) AS count FROM <include refid="restocks"/> GROUP BY g.state
+  </select>
+
+  <select id="findRestocks" resultType="com.fashionmall.admin.dto.AdminCatalogView$Restock">
+    SELECT g.product_code, g.option_no, g.product_name, g.brand_name_en, g.option_name, g.stock_qty, g.waiting, g.notified, g.first_waiting_at, g.last_notified_at
+      FROM <include refid="restocks"/>
+    <if test="state != null">WHERE g.state = #{state}</if>
+     ORDER BY g.waiting DESC, g.last_notified_at DESC, g.product_code, g.option_no
+     LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+  <!-- ===== 고르기 목록 · 카테고리 ===== -->
+  <select id="findBrands" resultType="com.fashionmall.admin.dto.AdminCatalogView$Code">
+    SELECT brand_id AS code, brand_name_en AS name FROM brand ORDER BY brand_name_en
+  </select>
+
+  <select id="findCodes" resultType="com.fashionmall.admin.dto.AdminCatalogView$Code">
+    SELECT code, code_name AS name FROM common_code WHERE group_code = #{groupCode} ORDER BY sort_order
+  </select>
+
+  <select id="findCategories" resultType="com.fashionmall.admin.dto.AdminCatalogView$Category">
+    SELECT c.category_code, c.parent_code, c.category_name, c.depth, c.sort_order, c.item_type, c.default_notice_type AS notice_type,
+           c.is_active = 'Y' AS active, COALESCE(p.products, 0) AS products, COALESCE(p.on_sale, 0) AS on_sale, c.updated_by, c.updated_at
+      FROM product_category c
+      LEFT JOIN (SELECT category_code, COUNT(*) AS products, SUM(status = 'ACTIVE' AND inspect_status = 'APPROVED') AS on_sale
+                   FROM product GROUP BY category_code) p ON p.category_code = c.category_code
+     ORDER BY c.depth, c.sort_order, c.category_code
+  </select>
+
+  <select id="lockCategories" resultType="string">SELECT category_code FROM product_category WHERE depth = 1 ORDER BY category_code FOR UPDATE</select>
+
+  <insert id="insertCategory">
+    INSERT INTO product_category (category_code, parent_code, category_name, depth, sort_order, item_type, default_notice_type, is_active, created_by, updated_by)
+    VALUES (#{c.categoryCode}, #{c.parentCode}, #{c.categoryName}, #{c.depth}, #{c.sortOrder}, #{c.itemType}, #{c.noticeType}, IF(#{c.active}, 'Y', 'N'), #{actor}, #{actor})
+  </insert>
+
+  <update id="updateCategory">
+    UPDATE product_category
+       SET category_name = #{c.categoryName}, sort_order = #{c.sortOrder}, default_notice_type = #{c.noticeType}, is_active = IF(#{c.active}, 'Y', 'N'),
+           updated_by = #{actor}
+     WHERE category_code = #{c.categoryCode}
+  </update>
+</mapper>

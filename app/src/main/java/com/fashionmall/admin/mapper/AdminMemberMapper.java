@@ -18,6 +18,20 @@ public interface AdminMemberMapper {
 	List<AdminMemberView.MemberRow> find(@Param("q") String q, @Param("phoneHash") String phoneHash, @Param("status") String status,
 			@Param("grade") String grade, @Param("limit") int limit, @Param("offset") int offset);
 
+	List<AdminCatalogMapper.StateCount> countByStatus(@Param("q") String q, @Param("phoneHash") String phoneHash, @Param("grade") String grade);
+
+	List<AdminMemberView.WithdrawReason> withdrawReasons();
+
+	List<AdminMemberView.Withdrawal> findWithdrawals(@Param("reason") String reason, @Param("limit") int limit, @Param("offset") int offset);
+
+	List<AdminMemberView.GradeRow> gradeRows();
+
+	List<String> lockGrades();
+
+	List<AdminMemberView.GradeBenefit> gradeBenefits();
+
+	void updateGrade(@Param("gradeCode") String gradeCode, @Param("b") AdminMemberView.GradeBody b, @Param("actor") String actor);
+
 	AdminMemberView.MemberRow findOne(String memberId);
 
 	/** 비밀번호를 5번 틀려 잠겨 있으면 풀리는 시각, 아니면 null */

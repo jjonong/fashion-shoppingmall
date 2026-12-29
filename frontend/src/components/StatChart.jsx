@@ -20,9 +20,9 @@ function ticksOf(max) {
  * 하루 한 값 그래프 (한 계열이라 범례 없이 제목이 이름). bar = 막대(건수), 아니면 선 + 옅은 면.
  * 화면에 보이기 시작할 때, 그리고 탭·기간을 바꿀 때 바닥에서 올라옴(stat.css st-rise).
  * 마우스를 올리거나 ← → 로 날짜를 옮기면 그날 값, [표로 보기]면 같은 값을 표로.
- * @param rows [{ date, value }]  @param unit 건·명·뷰  @param today 마지막 날이 오늘이면 그 날짜 (금색으로 표시)
+ * @param rows [{ date, value, label }] label = 날짜 대신 보일 이름 (주 단위 등)  @param unit 건·명·뷰  @param today 마지막 날이 오늘이면 그 날짜 (금색으로 표시)
  */
-function StatChart({ name, rows, unit, bar, today, table }) {
+export function StatChart({ name, rows, unit, bar, today, table }) {
   const box = useRef(null)
   const [w, setW] = useState(0)
   const [at, setAt] = useState(null)
@@ -66,7 +66,7 @@ function StatChart({ name, rows, unit, bar, today, table }) {
     <div className="st-chart" ref={box}>
       {table ? (
         <div className="st-tb"><table className="tb"><thead><tr><th>날짜</th><th>{name}</th></tr></thead>
-          <tbody>{rows.toReversed().map((r) => <tr key={r.date}><td>{full(r.date)}{r.date === today && ' · 오늘'}</td><td>{won(r.value)}{unit}</td></tr>)}</tbody></table></div>
+          <tbody>{rows.toReversed().map((r) => <tr key={r.date}><td>{r.label || full(r.date)}{r.date === today && ' · 오늘'}</td><td>{won(r.value)}{unit}</td></tr>)}</tbody></table></div>
       ) : w > 0 && (
         <>
           <svg width={w} height={H} role="img" tabIndex={0} aria-label={`${name} 그래프, ${full(rows[0].date)}부터 ${full(rows[last].date)}까지 합계 ${won(rows.reduce((a, r) => a + r.value, 0))}${unit}`}
@@ -89,7 +89,7 @@ function StatChart({ name, rows, unit, bar, today, table }) {
             {at === null && <text x={x(last)} y={y(rows[last].value) - 10} textAnchor="middle" className="st-v st-late">{won(rows[last].value)}</text>}
             </g>
           </svg>
-          {at !== null && <div className="st-tip" role="status" style={{ left: Math.min(w - 74, Math.max(74, x(at))), top: Math.max(0, y(rows[at].value) - 66) }}><b>{won(rows[at].value)}{unit}</b><span>{full(rows[at].date)}</span></div>}
+          {at !== null && <div className="st-tip" role="status" style={{ left: Math.min(w - 74, Math.max(74, x(at))), top: Math.max(0, y(rows[at].value) - 66) }}><b>{won(rows[at].value)}{unit}</b><span>{rows[at].label || full(rows[at].date)}</span></div>}
         </>
       )}
     </div>

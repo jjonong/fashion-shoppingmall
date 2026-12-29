@@ -79,6 +79,32 @@ public interface AdminMapper {
 
 	long countLockedAdmins();
 
+	// 오늘의 현황
+	record Desk(long paymentWaiting, long cancelRequested, long returnRequested, long exchangeRequested, long unanswered, long todayReviews,
+			long restockWaiting) {
+	}
+
+	Desk findDesk(@Param("today") LocalDateTime today);
+
+	List<AdminView.Recent> recentOrders(@Param("limit") int limit);
+
+	List<AdminView.Recent> recentQuestions(@Param("limit") int limit);
+
+	List<AdminView.Recent> recentReviews(@Param("limit") int limit);
+
+	List<AdminView.Terms> findTerms(@Param("now") LocalDateTime now);
+
+	// 포인트 내역
+	record PointSum(int total, long plus, long minus) {
+	}
+
+	PointSum sumPoints(@Param("type") String type, @Param("memberId") String memberId, @Param("from") LocalDateTime from);
+
+	List<AdminView.PointRow> findPoints(@Param("type") String type, @Param("memberId") String memberId, @Param("from") LocalDateTime from,
+			@Param("limit") int limit, @Param("offset") int offset);
+
+	List<AdminView.PointCode> findPointTypes();
+
 	List<AdminView.InspectLog> findInspectLogs(@Param("limit") int limit);
 
 	// 상품 검수

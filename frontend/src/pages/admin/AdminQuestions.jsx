@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
+import { Tabs } from './AdminUi.jsx'
 
-const STATUS = [['', '전체'], ['ACTIVE', '게시 중'], ['HIDDEN', '숨김']]
+const STATUS = [['', '전체'], ['WAITING', '답변 전'], ['ACTIVE', '게시 중'], ['HIDDEN', '숨김']]
 const REASONS = ['욕설·비방', '광고·도배', '개인정보 노출', '상품과 관계없는 내용']
 
 /** 상품 문의 관리: 숨기면 상품 상세와 브랜드의 문의 목록에서 빠지고, 작성자는 내 문의에서 사유를 봄 */
@@ -36,11 +37,9 @@ export default function AdminQuestions() {
 
   return (
     <>
-      <h1 className="pt">상품 문의 관리</h1>
+      <h1 className="pt">상품 문의</h1>
+      <Tabs label="문의 상태" value={status} onChange={(v) => go({ status: v })} items={STATUS} />
       <div className="flt">
-        <div className="chips">
-          {STATUS.map(([v, l]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v })}>{l}</button>)}
-        </div>
         <select className="p-brand" value={type} onChange={(e) => go({ type: e.target.value })} aria-label="문의 유형 고르기">
           <option value="">유형 전체</option>
           {data?.types.map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}

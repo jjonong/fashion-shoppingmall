@@ -6,7 +6,7 @@
       FROM product_question q
       JOIN product p ON p.product_code = q.product_code
       JOIN brand b ON b.brand_id = p.brand_id
-     WHERE q.status <choose><when test="status != null">= #{status}</when><otherwise>&lt;&gt; 'DELETED'</otherwise></choose>
+     WHERE q.status <choose><when test="status == 'WAITING'">= 'ACTIVE' AND NOT EXISTS (SELECT 1 FROM product_question_answer w WHERE w.product_code = q.product_code AND w.question_no = q.question_no)</when><when test="status != null">= #{status}</when><otherwise>&lt;&gt; 'DELETED'</otherwise></choose>
     <if test="type != null">AND q.question_type = #{type}</if>
     <if test="q != null">
        AND (q.product_code = #{q} OR INSTR(p.product_name, #{q}) &gt; 0 OR INSTR(b.brand_name_en, #{q}) &gt; 0 OR INSTR(q.question_content, #{q}) &gt; 0)

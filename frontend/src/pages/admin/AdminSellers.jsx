@@ -23,7 +23,7 @@ export default function AdminSellers() {
   const go = (n) => setParams(Object.fromEntries(Object.entries({ status, q, ...n }).filter(([, v]) => v)))
   return (
     <>
-      <h1 className="pt">입점사</h1>
+      <h1 className="pt">입점사 조회</h1>
       <div className="flt">
         <div className="chips">{[['', '전체'], ...Object.entries(SELLER_STATUS)].map(([v, l]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v })}>{l}</button>)}</div>
         <form className="p-search ad-find" onSubmit={(e) => { e.preventDefault(); go({ q: search.trim() }) }}>

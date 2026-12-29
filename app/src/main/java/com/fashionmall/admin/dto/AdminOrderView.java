@@ -2,6 +2,7 @@ package com.fashionmall.admin.dto;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 import com.fashionmall.brand.dto.PartnerClaimView;
 import com.fashionmall.brand.dto.PartnerView;
@@ -21,7 +22,22 @@ public final class AdminOrderView {
 			long payAmount, String status, int openWork) {
 	}
 
-	public record Page(List<Row> rows, int total, int page, int pages) {
+	/** @param counts 상태마다 개수 (검색 조건은 그대로, ALL = 전체) */
+	public record Page(List<Row> rows, Map<String, Integer> counts, int total, int page, int pages) {
+	}
+
+	/**
+	 * 배송 관리 한 줄 = 주문 안의 브랜드 하나에서 같은 상태인 상품들.
+	 *
+	 * @param shipStatus 가장 최근 일반 출고의 상태 (출고를 만들기 전이면 null)
+	 * @param waitDays   결제하고 지난 날 (보내기 전 상품만 화면에서 씀)
+	 */
+	public record Shipping(String orderNo, String brandId, String brandNameEn, LocalDateTime paidAt, String memberId, String ordererName,
+			String productName, int itemCount, String shipStatus, String carrierName, String invoiceNo, LocalDateTime shippedAt,
+			LocalDateTime deliveredAt, int waitDays) {
+	}
+
+	public record ShippingPage(List<Shipping> rows, Map<String, Integer> counts, String status, int total, int page, int pages) {
 	}
 
 	/** 운영자가 지금 취소할 수 있는 상품 (주문 접수·상품 준비중이고 송장을 넣기 전) */

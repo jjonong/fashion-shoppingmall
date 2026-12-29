@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.admin.mapper.AdminStatMapper">
+
+  <sql id="end">CAST(#{to} AS DATE) + INTERVAL 1 DAY</sql>
+
+  <!-- 결제 원장의 완료된 행: 승인 +, 취소 −. 교환 배송비 결제도 포함 -->
+  <select id="salesDays" resultType="com.fashionmall.admin.dto.AdminStatView$SalesDay">
+    WITH RECURSIVE d AS (
+      SELECT CAST(#{from} AS DATE) AS day
+      UNION ALL SELECT day + INTERVAL 1 DAY FROM d WHERE day &lt; #{to}
+    )
+    SELECT d.day AS date, COALESCE(p.paid, 0) AS paid, COALESCE(p.refund, 0) AS refund, COALESCE(p.orders, 0) AS orders
+      FROM d
+      LEFT JOIN (SELECT DATE(completed_at) AS day, SUM(IF(tx_type = 'PAY', amount, 0)) AS paid, SUM(IF(tx_type = 'CANCEL', -amount, 0)) AS refund,
+                        SUM(tx_type = 'PAY' AND payment_type = 'ORDER') AS orders
+                   FROM payment
+                  WHERE status = 'COMPLETED' AND completed_at &gt;= #{from} AND completed_at &lt; <include refid="end"/>
+                  GROUP BY DATE(completed_at)) p ON p.day = d.day
+     ORDER BY d.day
+  </select>
+
+  <select id="salesMonths" resultType="com.fashionmall.admin.dto.AdminStatView$SalesMonth">
+    SELECT MONTH(completed_at) AS month, SUM(amount) AS net
+      FROM payment
+     WHERE status = 'COMPLETED' AND completed_at &gt;= #{from} AND completed_at &lt; <include refid="end"/>
+     GROUP BY MONTH(completed_at) ORDER BY 1
+  </select>
+
+  <select id="channels" resultType="com.fashionmall.admin.dto.AdminStatView$Channel">
+    SELECT COALESCE(MAX(c.code_name), v.visit_channel) AS name, COUNT(*) AS visitors, SUM(v.page_view_count) AS page_views
+      FROM visit_daily v
+      LEFT JOIN common_code c ON c.group_code = 'CHANNEL' AND c.code = v.visit_channel
+     WHERE v.visit_date BETWEEN #{from} AND #{to}
+     GROUP BY v.visit_channel ORDER BY visitors DESC
+  </select>
+
+  <select id="firstVisit" resultType="java.time.LocalDate">SELECT MIN(visit_date) FROM visit_daily</select>
+
+  <!-- 결제한 날 기준, 할인 전 상품 금액. 나중에 취소·반품해도 그대로 (운영 비서·브랜드 관리자 센터와 같은 기준) -->
+  <select id="ranks" resultType="com.fashionmall.admin.dto.AdminStatView$Rank">
+    SELECT
+    <choose>
+      <when test="group == 'BRAND'">b.brand_id AS code, b.brand_name_en AS name, b.brand_name_en,</when>
+      <when test="group == 'CATEGORY'">c1.category_code AS code, c1.category_name AS name, NULL AS brand_name_en,</when>
+      <otherwise>p.product_code AS code, p.product_name AS name, b.brand_name_en,</otherwise>
+    </choose>
+           COUNT(DISTINCT o.order_no) AS orders, SUM(i.quantity) AS quantity, SUM((i.sale_price + i.extra_price) * i.quantity) AS amount
+      FROM orders o
+      JOIN order_item i ON i.order_no = o.order_no
+      JOIN product p ON p.product_code = i.product_code
+      JOIN brand b ON b.brand_id = i.brand_id
+      JOIN product_category c3 ON c3.category_code = p.category_code
+      LEFT JOIN product_category c2 ON c2.category_code = c3.parent_code
+      JOIN product_category c1 ON c1.category_code = COALESCE(c2.parent_code, c3.parent_code, c3.category_code)
+     WHERE o.paid_at &gt;= #{from} AND o.paid_at &lt; <include refid="end"/>
+    <choose>
+      <when test="group == 'BRAND'">GROUP BY b.brand_id</when>
+      <when test="group == 'CATEGORY'">GROUP BY c1.category_code</when>
+      <otherwise>GROUP BY p.product_code, b.brand_name_en</otherwise>
+    </choose>
+     ORDER BY <choose><when test="byAmount">amount DESC, quantity DESC</when><otherwise>quantity DESC, amount DESC</otherwise></choose>, code
+     LIMIT #{limit}
+  </select>
+
+  <sql id="stock">
+    COALESCE((SELECT SUM(s.stock_qty) FROM product_option o JOIN product_option_stock s ON s.product_code = o.product_code AND s.option_no = o.option_no
+      WHERE o.product_code = p.product_code AND o.status = 'ACTIVE'), 0) AS stock
+  </sql>
+
+  <select id="carts" resultType="com.fashionmall.admin.dto.AdminStatView$Interest">
+    SELECT p.product_code, p.product_name, b.brand_name_en, p.sale_price, x.members, x.quantity, <include refid="stock"/>
+      FROM (SELECT product_code, COUNT(DISTINCT member_id) AS members, SUM(quantity) AS quantity FROM cart_item GROUP BY product_code) x
+      JOIN product p ON p.product_code = x.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+     ORDER BY x.members DESC, x.quantity DESC, p.product_code LIMIT #{limit}
+  </select>
+
+  <select id="likes" resultType="com.fashionmall.admin.dto.AdminStatView$Interest">
+    SELECT p.product_code, p.product_name, b.brand_name_en, p.sale_price, x.members, x.members AS quantity, <include refid="stock"/>
+      FROM (SELECT product_code, COUNT(*) AS members FROM product_like GROUP BY product_code) x
+      JOIN product p ON p.product_code = x.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+     ORDER BY x.members DESC, p.product_code LIMIT #{limit}
+  </select>
+
+  <select id="keywords" resultType="com.fashionmall.admin.dto.AdminStatView$Keyword">
+    SELECT keyword, COUNT(DISTINCT visitor_key) AS visitors, COUNT(*) AS searches,
+           CAST(SUBSTRING_INDEX(GROUP_CONCAT(result_count ORDER BY created_at DESC), ',', 1) AS SIGNED) AS results
+      FROM search_log
+     WHERE created_at &gt;= #{from} AND created_at &lt; <include refid="end"/>
+     GROUP BY keyword
+    HAVING visitors &gt;= 2 <if test="noResult">AND results = 0</if>
+     ORDER BY visitors DESC, searches DESC, keyword
+     LIMIT #{limit}
+  </select>
+</mapper>

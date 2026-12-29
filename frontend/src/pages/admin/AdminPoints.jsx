@@ -46,7 +46,7 @@ export default function AdminPoints() {
 
   return (
     <>
-      <h1 className="pt">포인트 관리</h1>
+      <h1 className="pt">포인트 지급 · 회수</h1>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
       <Give key={member} member={member} send={send} busy={busy} />
       <section className="box">

@@ -30,7 +30,7 @@ export default function AdminCoupons() {
   const go = (n) => setParams(Object.fromEntries(Object.entries({ state, issueType, q, ...n }).filter(([, v]) => v)))
   return (
     <>
-      <h1 className="pt">쿠폰 관리</h1>
+      <h1 className="pt">할인 쿠폰</h1>
       <div className="flt">
         <div className="chips">{[['', '전체'], ...Object.entries(COUPON_STATE)].map(([v, l]) => <button key={v} type="button" className={'chip' + (state === v ? ' on' : '')} onClick={() => go({ state: v })}>{l}</button>)}</div>
         <select className="p-brand" value={issueType} onChange={(e) => go({ issueType: e.target.value })} aria-label="발급 방식 고르기">
