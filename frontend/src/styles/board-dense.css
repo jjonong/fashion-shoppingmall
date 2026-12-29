@@ -59,10 +59,18 @@
 .hl-t h2 b{font-weight:700;color:#A5680F}
 .hl-t p{margin:6px 0 0;font-size:var(--fs-14);color:var(--body)}
 .hl-t em{font-style:normal;font-weight:var(--fw-sb);color:var(--point-ink)}
-.hl-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
-.hl-l a{padding:3px 12px;border-radius:var(--r);background:rgb(255 255 255/.75);font-size:var(--fs-12);line-height:22px;color:var(--ink)}
-.hl-l a b{margin-left:4px;color:var(--point-ink);font-weight:var(--fw-sb)}
-.hl-l a:hover{background:#fff}
+/* 할 일 바로가기: 먼저 눈에 들어와야 하는 것이라 크게, 건수는 채운 칸에 흰 숫자로 (사용자 요청) */
+.hl-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ad-app .hl-l a{display:flex;align-items:center;gap:12px;padding:7px 7px 7px 16px;border-radius:var(--r);background:#fff;box-shadow:0 4px 14px rgb(120 78 14/.14);font-size:var(--fs-16);font-weight:var(--fw-sb);line-height:30px;color:var(--ink);transition:background-color .2s,color .2s,translate .3s var(--spring)}
+.ad-app .hl-l a b{position:relative;isolation:isolate;min-width:30px;margin:0;padding:0 8px;border-radius:var(--r);background:#A5680F;color:#fff;font-weight:700;text-align:center;font-variant-numeric:tabular-nums}
+.ad-app .hl-l a:hover{background:var(--ink);color:#fff;translate:0 -2px}
+/* 건수 칸만 은은하게 깜빡임 (사용자 요청): 밝은 금색을 겹쳐 두고 투명도만 바꿔 가벼움. 올리면 멈춤 */
+.hl-l a b::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#DB8F22;box-shadow:0 0 0 4px rgb(219 143 34/.28);opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  .hl-l a b::before{animation:hl-blink 1.8s ease-in-out infinite}
+  .hl-l a:hover b::before{animation:none}
+  @keyframes hl-blink{0%,15%,100%{opacity:0}55%{opacity:1}}
+}
 /* 오늘 숫자: 큰 숫자를 인사말과 같은 왼쪽 선에 맞추고, 아래에 아이콘 + 이름과 어제와의 차이. 첫 영역에는 구분선을 긋지 않고 여백으로만 나눔 (사용자 요청) */
 .hl-n{position:relative;z-index:1;align-self:end;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 24px;margin-top:40px}
 .bd-c .hl-n .ad-card{display:block;border-radius:0;background:none;box-shadow:none;color:inherit}
@@ -108,6 +116,8 @@
   .ad-app .p-main .bd-c .hl{grid-template-columns:minmax(0,1fr);padding:12px 8px 0}
   .hl-t h2{padding-right:56px;font-size:var(--fs-26)}
   .bd-now time{display:none}
+  .ad-app .hl-l a{gap:8px;padding:5px 5px 5px 12px;font-size:var(--fs-14);line-height:26px}
+  .ad-app .hl-l a b{min-width:26px}
   .hl-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;margin-top:28px}
   .hl-n .ad-card>div>b{font-size:var(--fs-22);line-height:32px}
   .goal-box{grid-column:1;grid-row:auto;grid-template-columns:minmax(0,1fr);align-self:stretch;justify-self:stretch;margin-top:36px;padding-top:0}
