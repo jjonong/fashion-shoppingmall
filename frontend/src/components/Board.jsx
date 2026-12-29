@@ -288,7 +288,7 @@ export default function Board({ title, name, items }) {
               {CORNERS.map(([c, sx, sy]) => (
                 <span key={c} className={'bd-k bd-' + c} aria-hidden="true">
                   <i className="bd-face" title="끌어서 옮기기" onPointerDown={begin(id, 'move')} />
-                  <i className="bd-edge" title="끌어서 크기 바꾸기 · 두 번 눌러 원래 크기로" onPointerDown={begin(id, 'size', sx, sy)} onDoubleClick={() => back(id)}><svg width="26" height="26" viewBox="0 0 26 26"><path d="M24 2V9A15 15 0 019 24H2" /></svg></i>
+                  <i className="bd-edge" title="끌어서 크기 바꾸기 · 두 번 눌러 원래 크기로" onPointerDown={begin(id, 'size', sx, sy)} onDoubleClick={() => back(id)}><svg width="26" height="26" viewBox="0 0 26 26"><path d="M24 2V14A10 10 0 0114 24H2" /></svg></i>
                 </span>
               ))}
             </div>
