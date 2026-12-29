@@ -45,10 +45,11 @@
 @media (max-width:1440px) and (min-width:1025px){.bd-s .ad-desk a span{font-size:var(--fs-12)}}
 @media (max-width:768px){.bd-s:has(.ad-desk){grid-column:1/-1}}
 /* ===== 첫 상자 (사용자 요청 2026-12-29, 참고 이미지): 상자 경계 없이 화면 배경의 옅은 금빛 위에 인사말·오늘 숫자를 바로 놓고 오른쪽에 매출 목표 ===== */
-.ad-app .p-main .bd-c .hl{--body:#5F5038;--mute:#5F5038;--point-ink:#80540F;display:grid;grid-template-columns:minmax(0,820px) minmax(max-content,1fr);grid-template-rows:auto 1fr auto;gap:0 96px;align-items:start;min-height:0;padding:20px var(--box-x) 0;overflow:visible;border-radius:0;background:none;box-shadow:none}
+.ad-app .p-main .bd-c .hl{--body:var(--on-cream);--mute:var(--on-cream);--point-ink:#80540F;display:grid;grid-template-columns:minmax(0,820px) minmax(max-content,1fr);grid-template-rows:auto 1fr auto;gap:0 96px;align-items:start;min-height:0;padding:20px var(--box-x) 0;overflow:visible;border-radius:0;background:none;box-shadow:none}
 /* 금빛은 상자가 아니라 화면 위쪽 전체에 번짐 (메뉴 뒤까지, 아래로 스러짐) */
 .ad-app:has(.hl){background:radial-gradient(75% 100% at 100% 0,rgb(249 221 158/.46),rgb(251 233 192/.25) 45%,transparent) 0 0/100% 640px no-repeat,linear-gradient(#FDFAF3,#FAFAF9) 0 0/100% 640px no-repeat #FAFAF9}
 .ad-app:has(.hl)::before{opacity:.65}
+.ad-app:has(.hl) :is(.bd-now,.ad-me){--mute:var(--on-cream);--body:var(--on-cream)}
 .ad-app:has(.hl){overflow-x:clip} /* 물결 끝점의 번지는 빛이 좁은 화면에서 옆으로 넘치지 않게 */
 @media (max-width:1024px){.ad-app:has(.hl) .ad-side-bar{background:rgb(255 251 241/.72)}}
 /* 경계가 없으므로 테두리 빛·모서리 선도 없음. 구석에 직접 올리면 옮기는 손잡이만 보임 */
@@ -84,7 +85,7 @@
 /* 금빛 배경에 묻히지 않게: 채운 덩어리는 짙은 금색, 남은 덩어리는 흰색 */
 .goal-box .goal-on{fill:var(--deep);stroke:var(--deep)}
 .goal-box .goal-now{stroke:var(--ink)}
-.goal-box :is(dt,dd small,h3 small,.goal-g span){color:#4F4026}
+.goal-box :is(dt,dd small,h3 small,.goal-g span){color:var(--on-cream)}
 .goal-box>:is(h3,.sub,.goal-f,.goal-no){grid-column:1/-1}
 .goal-box h3{margin:0 0 10px;font-size:var(--fs-14)}
 .goal-box .goal-g{width:100%}

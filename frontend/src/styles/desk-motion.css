@@ -69,10 +69,10 @@
 .dc-flow ol{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0;padding:0;list-style:none}
 .dc-flow li a{display:flex;flex-direction:column;align-items:center;color:var(--ink);text-align:center}
 .dc-flow li b{display:flex;align-items:center;justify-content:center;height:96px;font-size:var(--fs-26);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums}
-.dc-flow li b small{margin-left:3px;font-size:var(--fs-12);font-weight:var(--fw-r)}
+.ad-app .dc-flow li b small{margin-left:3px;color:var(--on-cream);font-size:var(--fs-12);font-weight:var(--fw-r)}
 .dc-flow li a>span{padding:4px 12px;border-radius:var(--r);font-size:var(--fs-14);color:var(--body)}
-.dc-flow li a:hover>span{background:var(--point-soft);color:var(--point)}
-.dc-flow li.dc-top b{color:var(--point)}
+.dc-flow li a:hover>span{background:var(--point-soft);color:var(--deep)}
+.dc-flow li.dc-top b{color:var(--deep)}
 .dc-flow li.dc-top a>span{color:var(--ink);font-weight:var(--fw-sb)}
 /* 요일·시간대 */
 .dc-hours{--t0:rgb(17 17 17/.05);--t1:#EFE3CB;--t2:#E1CDA3;--t3:#D2B67F;--t4:var(--point)}
@@ -101,7 +101,7 @@
 .dc-goods ol{display:flex;flex-direction:column;gap:14px;margin:0;padding:0;list-style:none}
 .dc-goods li{display:flex;align-items:center;gap:14px}
 .dc-goods em{flex:none;width:14px;font-style:normal;font-size:var(--fs-18);font-weight:var(--fw-sb);color:var(--mute);text-align:center}
-.dc-goods li:first-child em{color:var(--point)}
+.dc-goods li:first-child em{color:var(--deep)}
 .dc-goods img{flex:none;width:48px;height:60px;object-fit:cover;border-radius:var(--r);background:var(--surface)}
 .dc-goods li>div{flex:1;min-width:0}
 .dc-goods li p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:var(--fs-14)}
