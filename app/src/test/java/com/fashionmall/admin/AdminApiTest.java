@@ -9,30 +9,32 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
+import com.fashionmall.MovingClock;
 import com.fashionmall.admin.web.AdminAllow;
 import com.fashionmall.common.crypto.PersonalDataCrypto;
 import com.fashionmall.common.security.Totp;
 
+import jakarta.servlet.http.Cookie;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -55,19 +57,26 @@ class AdminApiTest {
 	PersonalDataCrypto crypto;
 	@Autowired
 	List<RequestMappingHandlerMapping> mappings;
-	@MockitoBean
+	@Autowired
 	Clock clock;
+
+	@TestConfiguration
+	static class ClockConfig {
+		@Bean
+		@Primary
+		Clock movingClock() {
+			return new MovingClock();
+		}
+	}
 
 	@BeforeEach
 	void clock() {
-		Mockito.when(clock.getZone()).thenReturn(ZoneId.of("Asia/Seoul"));
 		forward(300);
 	}
 
 	private void forward(long seconds) {
 		time += seconds;
-		Mockito.when(clock.instant()).thenReturn(Instant.ofEpochSecond(time));
-		Mockito.when(clock.millis()).thenReturn(time * 1000);
+		((MovingClock) clock).set(Instant.ofEpochSecond(time));
 	}
 
 	private String otp(String secret) {
@@ -332,5 +341,68 @@ class AdminApiTest {
 				.andExpect(status().isNoContent());
 		mvc.perform(get("/api/admin/dashboard").session(a)).andExpect(status().isOk());
 		mvc.perform(get("/api/admin/dashboard").session(b)).andExpect(status().isUnauthorized());
+	}
+
+	/** 아이디 저장·자동 로그인을 켜고 로그인한 뒤 받은 쿠키 [아이디, 자동 로그인] */
+	private Cookie[] remember(String id) throws Exception {
+		jdbc.update("UPDATE admin_user SET otp_secret_enc = ? WHERE admin_id = ? AND otp_secret_enc IS NULL", crypto.encrypt(SECRET), id);
+		MockHttpSession s = new MockHttpSession();
+		var first = send(s, "/login", "{\"adminId\":\"" + id + "\",\"password\":\"" + PW + "\",\"saveId\":true,\"autoLogin\":true}")
+				.andExpect(status().isOk()).andReturn().getResponse();
+		assertThat(first.getCookie("ADMIN_AUTO")).isNull(); // 2차 인증 전에는 주지 않음
+		forward(60);
+		var r = code(s, otp(SECRET)).andExpect(status().isOk()).andReturn().getResponse();
+		assertThat(r.getCookie("ADMIN_AUTO").isHttpOnly()).isTrue();
+		assertThat(r.getCookie("ADMIN_AUTO").getPath()).isEqualTo("/api/admin");
+		return new Cookie[] { r.getCookie("ADMIN_ID"), r.getCookie("ADMIN_AUTO") };
+	}
+
+	private ResultActions dashboard(Cookie... cookies) throws Exception {
+		return mvc.perform(get("/api/admin/dashboard").session(new MockHttpSession()).cookie(cookies));
+	}
+
+	@Test
+	void 자동_로그인과_아이디_저장() throws Exception {
+		Cookie[] c = remember("admin01");
+		mvc.perform(get("/api/admin/me").cookie(c[0])).andExpect(jsonPath("$.savedId").value("admin01")).andExpect(jsonPath("$.user").doesNotExist())
+				.andExpect(jsonPath("$.autoLoginDays").value(14));
+		MockHttpSession s = new MockHttpSession();
+		mvc.perform(get("/api/admin/me").session(s).cookie(c)).andExpect(jsonPath("$.user.adminId").value("admin01")).andExpect(jsonPath("$.autoLogin").value(true));
+		assertThat(one("SELECT access_detail FROM admin_access_log WHERE admin_id = 'admin01' ORDER BY log_no DESC LIMIT 1")).isEqualTo("자동 로그인");
+		forward(31 * 60); // 쓰지 않아 끝난 세션도 이 기기에서는 이어짐
+		mvc.perform(get("/api/admin/dashboard").session(s).cookie(c)).andExpect(status().isOk());
+
+		// 꾸민 쿠키: 다른 아이디, 늘린 기한
+		String[] p = c[1].getValue().split("\\.");
+		dashboard(new Cookie("ADMIN_AUTO", "op_admin." + p[1] + "." + p[2])).andExpect(status().isUnauthorized());
+		dashboard(new Cookie("ADMIN_AUTO", p[0] + "." + (Long.parseLong(p[1]) + 1) + "." + p[2])).andExpect(status().isUnauthorized());
+		dashboard(new Cookie("PARTNER_AUTO", c[1].getValue())).andExpect(status().isUnauthorized());
+
+		var out = mvc.perform(post("/api/admin/logout").session(s).cookie(c)).andExpect(status().isNoContent()).andReturn().getResponse();
+		assertThat(out.getCookie("ADMIN_AUTO").getMaxAge()).isZero();
+		assertThat(out.getCookie("ADMIN_ID")).isNull(); // 저장한 아이디는 남음
+		forward(14 * 86400);
+		dashboard(c).andExpect(status().isUnauthorized()); // 기한이 지남
+	}
+
+	@Test
+	void 비밀번호가_바뀌거나_정지되거나_잠기면_자동_로그인도_막힘() throws Exception {
+		Cookie[] mine = remember("admin01");
+		Cookie[] other = remember("admin01");
+		MockHttpSession s = new MockHttpSession();
+		var r = mvc.perform(post("/api/admin/password").session(s).cookie(mine).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"current\":\"" + PW + "\",\"password\":\"another12!\",\"passwordConfirm\":\"another12!\"}"))
+				.andExpect(status().isNoContent()).andReturn().getResponse();
+		dashboard(r.getCookies()[r.getCookies().length - 1]).andExpect(status().isOk()); // 바꾼 기기는 새 쿠키
+		assertThat(dashboard(other).andExpect(status().isUnauthorized()).andReturn().getResponse().getCookie("ADMIN_AUTO").getMaxAge()).isZero();
+
+		Cookie[] mk = remember("mk_admin");
+		jdbc.update("UPDATE admin_login SET locked_at = NOW() WHERE admin_id = 'mk_admin'");
+		dashboard(mk).andExpect(status().isUnauthorized());
+		jdbc.update("UPDATE admin_login SET locked_at = NULL, login_fail_count = 3 WHERE admin_id = 'mk_admin'");
+		dashboard(mk).andExpect(status().isOk());
+		assertThat(one("SELECT login_fail_count FROM admin_login WHERE admin_id = 'mk_admin'")).isEqualTo("3"); // 틀린 횟수는 그대로
+		jdbc.update("UPDATE admin_user SET status = 'SUSPENDED' WHERE admin_id = 'mk_admin'");
+		dashboard(mk).andExpect(status().isUnauthorized());
 	}
 }

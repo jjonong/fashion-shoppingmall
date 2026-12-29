@@ -1,5 +1,5 @@
 /** 메뉴 그림: 24 × 24 선 */
-const icon = (d) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={d} /></svg>
+export const icon = (d) => <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d={d} /></svg>
 
 /**
  * 왼쪽 메뉴: 묶음 → 화면. items = [주소, 이름, 필요한 권한]. 권한이 없으면 메뉴에도 없음 (서버가 요청마다 다시 확인).

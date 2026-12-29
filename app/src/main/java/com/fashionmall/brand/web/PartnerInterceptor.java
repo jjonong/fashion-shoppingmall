@@ -23,7 +23,7 @@ public class PartnerInterceptor implements HandlerInterceptor {
 
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-		PartnerUser user = partnerSession.current(request.getSession(false));
+		PartnerUser user = partnerSession.current(request, response);
 		if (user != null && user.brands().isEmpty()) {
 			return fail(response, HttpServletResponse.SC_FORBIDDEN, "담당 브랜드가 없습니다. 입점사 대표 관리자에게 담당 브랜드 지정을 요청해 주세요.");
 		}

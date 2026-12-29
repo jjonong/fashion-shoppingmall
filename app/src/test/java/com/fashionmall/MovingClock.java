@@ -15,6 +15,10 @@ public class MovingClock extends Clock {
 		now = t.atZone(SEOUL).toInstant();
 	}
 
+	public void set(Instant t) {
+		now = t;
+	}
+
 	@Override
 	public Instant instant() {
 		return now;

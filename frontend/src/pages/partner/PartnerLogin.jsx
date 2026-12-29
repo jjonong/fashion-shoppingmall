@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api } from '../../api.js'
 import { passwordProblem } from '../../rules.js'
+import KeepLogin from '../../components/KeepLogin.jsx'
 import logo from '../../assets/logo.svg'
 import { usePartner } from './PartnerApp.jsx'
 
 /** 브랜드 관리자 로그인: 아이디·비밀번호 → 휴대폰 인증번호(연습용은 화면에 보여 줌) */
 export default function PartnerLogin() {
-  const { setUser, demo } = usePartner()
+  const { setUser, demo, saved, setSaved } = usePartner()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [id, setId] = useState('')
+  const [id, setId] = useState(saved.id || '')
+  const [keep, setKeep] = useState({ saveId: !!saved.id, autoLogin: false })
   const [password, setPassword] = useState('')
   const [step, setStep] = useState(null) // { demoCode, validMinutes }
   const [code, setCode] = useState('')
@@ -23,6 +25,11 @@ export default function PartnerLogin() {
     return r && r.startsWith('/partner') && !r.startsWith('//') ? r : '/partner'
   }
 
+  const enter = (user) => {
+    setSaved({ ...saved, id: keep.saveId ? user.brandUserId : null })
+    setUser(user)
+  }
+
   const run = async (fn) => {
     setBusy(true)
     setError(null)
@@ -32,7 +39,7 @@ export default function PartnerLogin() {
   const submitPassword = (e) => {
     e.preventDefault()
     run(async () => {
-      const d = await api('/partner/login', { method: 'POST', body: { brandUserId: id, password } })
+      const d = await api('/partner/login', { method: 'POST', body: { brandUserId: id, password, ...keep } })
       setPassword('')
       setCode('')
       setStep(d)
@@ -45,7 +52,7 @@ export default function PartnerLogin() {
       try {
         const d = await api('/partner/login/verify', { method: 'POST', body: { code } })
         if (d.passwordRequired) { setStep({ password: true }); return }
-        setUser(d.user)
+        enter(d.user)
         navigate(redirect(), { replace: true })
       } catch (err) {
         if (/처음부터|다시 입력/.test(err.message)) setStep(null)
@@ -59,7 +66,7 @@ export default function PartnerLogin() {
     run(async () => {
       try {
         const d = await api('/partner/login/password', { method: 'POST', body: { password, passwordConfirm: confirm } })
-        setUser(d.user)
+        enter(d.user)
         navigate(redirect(), { replace: true })
       } catch (err) {
         if (/처음부터/.test(err.message)) { setStep(null); setPassword(''); setConfirm('') }
@@ -72,7 +79,7 @@ export default function PartnerLogin() {
   const resend = () => run(async () => { setStep(await api('/partner/login/resend', { method: 'POST' })); setCode('') })
 
   return (
-    <div className="pt-app p-login">
+    <div className="pt-app ad-app p-login">
       <div className="p-login-box">
         <div className="p-login-h"><img src={logo} alt="H MALL" /><span>PARTNER</span></div>
         <h1>브랜드 관리자 센터</h1>
@@ -80,8 +87,9 @@ export default function PartnerLogin() {
         {error && <div className="msg err">{error}</div>}
         {!step ? (
           <form onSubmit={submitPassword}>
-            <input className="in" value={id} onChange={(e) => setId(e.target.value)} placeholder="브랜드 관리자 아이디" autoComplete="username" autoFocus />
-            <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" autoComplete="current-password" />
+            <input className="in" value={id} onChange={(e) => setId(e.target.value)} placeholder="브랜드 관리자 아이디" autoComplete="username" autoFocus={!saved.id} />
+            <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" autoComplete="current-password" autoFocus={!!saved.id} />
+            <KeepLogin value={keep} onChange={setKeep} days={saved.days} />
             <button type="submit" className="btn blk full" disabled={busy || !id.trim() || !password}>다음</button>
             <p className="sub">5회 연속 틀리면 30분 동안 잠깁니다. 로그인 성공·실패는 접속 기록에 2년 보관합니다.</p>
             {/* 내 PC(npm run dev)에서만: 빌드본(공개 서버)에는 계정·비밀번호 글자 자체가 들어가지 않음 */}

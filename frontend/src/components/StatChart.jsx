@@ -1,12 +1,7 @@
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { won } from '../api.js'
 import { BLOCK_H, BLOCK_PAD, BlockChart } from './BlockChart.jsx'
 
-/** 그래프 모양: true면 네모를 쌓은 그래프·가는 막대 (운영자 페이지), 아니면 선·막대 (브랜드 관리자 센터) */
-export const BlockLook = createContext(false)
-
-const H = 220
-const PAD = { top: 24, right: 12, bottom: 28, left: 44 }
 const WEEK = '일월화수목금토'
 const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`
 const full = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 (${WEEK[new Date(d + 'T00:00:00').getDay()]})`
@@ -21,13 +16,12 @@ function ticksOf(max) {
 }
 
 /**
- * 하루 한 값 그래프 (한 계열이라 범례 없이 제목이 이름). bar = 막대(건수), 아니면 선 + 옅은 면.
+ * 하루 한 값 그래프. bar = 가는 막대(건수), 아니면 네모를 쌓은 그래프. 7일 전 값이 있으면 옆에 회색으로.
  * 화면에 보이기 시작할 때, 그리고 탭·기간을 바꿀 때 바닥에서 올라옴(stat.css st-rise).
  * 마우스를 올리거나 ← → 로 날짜를 옮기면 그날 값, [표로 보기]면 같은 값을 표로.
- * @param rows [{ date, value, label }] label = 날짜 대신 보일 이름 (주 단위 등), prev = 7일 전 값 (네모 그래프에서만 회색으로)  @param unit 건·명·뷰  @param today 마지막 날이 오늘이면 그 날짜 (금색으로 표시)
+ * @param rows [{ date, value, label }] label = 날짜 대신 보일 이름 (주 단위 등), prev = 7일 전 값  @param unit 건·명·뷰  @param today 마지막 날이 오늘이면 그 날짜 (글자를 진하게)
  */
 export function StatChart({ name, rows, unit, bar, today, table }) {
-  const block = useContext(BlockLook)
   const box = useRef(null)
   const [w, setW] = useState(0)
   const [at, setAt] = useState(null)
@@ -44,19 +38,11 @@ export function StatChart({ name, rows, unit, bar, today, table }) {
   }, [])
   useEffect(() => { setAt(null) }, [rows])
 
-  const ticks = ticksOf(Math.max(...rows.map((r) => Math.max(r.value, (block && r.prev) || 0))))
+  const ticks = ticksOf(Math.max(...rows.map((r) => Math.max(r.value, r.prev || 0))))
   const top = ticks.at(-1)
-  const left = block ? BLOCK_PAD.left : PAD.left
-  const iw = w - left - PAD.right
-  const ih = H - PAD.top - PAD.bottom
-  const band = iw / rows.length
+  const { left } = BLOCK_PAD
+  const band = (w - left - BLOCK_PAD.right) / rows.length
   const x = (i) => left + band * (i + 0.5)
-  const y = (v) => PAD.top + ih - (v / top) * ih
-  const base = PAD.top + ih
-  const bw = Math.min(24, band * 0.6)
-  const every = Math.ceil(rows.length / Math.max(1, Math.floor(iw / 48))) // 날짜 글자가 겹치지 않게
-  const line = rows.map((r, i) => `${i ? 'L' : 'M'}${x(i)},${y(r.value)}`).join('')
-  const color = (r) => (r.date === today ? 'var(--point)' : 'var(--ink)')
   const last = rows.length - 1
   const move = (e) => {
     const i = Math.floor((e.clientX - box.current.getBoundingClientRect().left - left) / band)
@@ -69,10 +55,9 @@ export function StatChart({ name, rows, unit, bar, today, table }) {
   }
 
   const tickText = (t) => (top < 10000 ? won(t) : t ? won(t / 10000) + '만' : 0)
-  const twin = block && rows.some((r) => r.prev !== undefined)
-  const tipTop = block ? 4 : at === null ? 0 : Math.max(0, y(rows[at].value) - 66)
-  // 네모 그래프의 설명 상자는 막대를 가리지 않게 옆에
-  const tipLeft = at === null ? 0 : !block ? Math.min(w - 74, Math.max(74, x(at))) : x(at) > w / 2 ? x(at) - 86 : x(at) + 86
+  const twin = rows.some((r) => r.prev !== undefined)
+  // 설명 상자는 막대를 가리지 않게 옆에
+  const tipLeft = at === null ? 0 : x(at) > w / 2 ? x(at) - 86 : x(at) + 86
 
   return (
     <div className="st-chart" ref={box}>
@@ -82,29 +67,11 @@ export function StatChart({ name, rows, unit, bar, today, table }) {
           <tbody>{rows.toReversed().map((r) => <tr key={r.date}><td>{r.label || full(r.date)}{r.date === today && ' · 오늘'}</td><td>{won(r.value)}{unit}</td>{twin && <td>{won(r.prev)}{unit}</td>}</tr>)}</tbody></table></div>
       ) : w > 0 && (
         <>
-          <svg width={w} height={block ? BLOCK_H : H} role="img" tabIndex={0} aria-label={`${name} 그래프, ${full(rows[0].date)}부터 ${full(rows[last].date)}까지 합계 ${won(rows.reduce((a, r) => a + r.value, 0))}${unit}`}
+          <svg width={w} height={BLOCK_H} role="img" tabIndex={0} aria-label={`${name} 그래프, ${full(rows[0].date)}부터 ${full(rows[last].date)}까지 합계 ${won(rows.reduce((a, r) => a + r.value, 0))}${unit}`}
             onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
-            {block ? <BlockChart {...{ w, rows, ticks, bar, today, at, seen, name, tickText }} dateText={md} /> : <>
-            {ticks.map((t) => <g key={t}><line x1={PAD.left} x2={w - PAD.right} y1={y(t)} y2={y(t)} className={t ? 'st-grid' : 'st-base'} /><text x={PAD.left - 10} y={y(t) + 4} textAnchor="end">{tickText(t)}</text></g>)}
-            {rows.map((r, i) => (last - i) % every === 0 && <text key={r.date} x={x(i)} y={H - 8} textAnchor="middle" className={r.date === today ? 'st-now' : undefined}>{r.date === today ? '오늘' : md(r.date)}</text>)}
-            {/* key가 바뀌면(탭·기간·브랜드) 새로 그려져 다시 올라옴 */}
-            <g key={name + rows.map((r) => r.date + r.value)} className={seen ? 'st-play' : 'st-wait'} style={{ '--base': `${base}px` }}>
-            {bar ? rows.map((r, i) => {
-              if (!r.value) return null
-              return <rect key={r.date} className="st-rise" style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }} x={x(i) - bw / 2} y={y(r.value)} width={bw} height={base - y(r.value)} fill={color(r)} opacity={at === null || at === i ? 1 : 0.35} />
-            }) : <>
-              <path d={`${line}L${x(last)},${base}L${x(0)},${base}z`} className="st-rise" fill="var(--ink)" opacity=".07" />
-              <path d={line} className="st-rise" vectorEffect="non-scaling-stroke" fill="none" stroke="var(--ink)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
-              {at !== null && <line x1={x(at)} x2={x(at)} y1={PAD.top} y2={base} className="st-cross" />}
-              <circle className="st-late" cx={x(last)} cy={y(rows[last].value)} r="4.5" fill={color(rows[last])} stroke="var(--white)" strokeWidth="2" />
-              {at !== null && <circle cx={x(at)} cy={y(rows[at].value)} r="5" fill={color(rows[at])} stroke="var(--white)" strokeWidth="2" />}
-            </>}
-            {/* 마지막 날 값만 글자로 (나머지는 올려서 보거나 표로) */}
-            {at === null && <text x={x(last)} y={y(rows[last].value) - 10} textAnchor="middle" className="st-v st-late">{won(rows[last].value)}</text>}
-            </g>
-            </>}
+            <BlockChart {...{ w, rows, ticks, bar, today, at, seen, name, tickText }} dateText={md} />
           </svg>
-          {at !== null && <div className="st-tip" role="status" style={{ left: tipLeft, top: tipTop }}><b>{won(rows[at].value)}{unit}</b><span>{rows[at].label || full(rows[at].date)}</span>{twin && <span className="prev">7일 전 {won(rows[at].prev)}{unit}</span>}</div>}
+          {at !== null && <div className="st-tip" role="status" style={{ left: tipLeft, top: 4 }}><b>{won(rows[at].value)}{unit}</b><span>{rows[at].label || full(rows[at].date)}</span>{twin && <span className="prev">7일 전 {won(rows[at].prev)}{unit}</span>}</div>}
         </>
       )}
     </div>
@@ -158,15 +125,6 @@ export function PaidOrders({ days }) {
           <div><dt>최근 30일</dt><dd><b>{count(days)}건</b><span>하루 평균 {(sum(days, 'paidOrders') / days.length).toFixed(1)}건</span></dd></div>
         </dl>
       </div>
-    </section>
-  )
-}
-
-/** 오늘 숫자 한 줄: 값마다 [이름, 숫자, 단위] */
-export function TodayRow({ label, items }) {
-  return (
-    <section className="box st-now-box" aria-label={label}>
-      {items.map(([name, n, unit]) => <div key={name}><span>{name}</span><b>{won(n)}<small>{unit}</small></b></div>)}
     </section>
   )
 }

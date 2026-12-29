@@ -18,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
 
+import jakarta.servlet.http.Cookie;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -190,5 +191,25 @@ class PartnerApiTest {
 			mvc.perform(get("/api/partner/" + p).session(s)).andExpect(status().isForbidden())
 					.andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.startsWith("담당 브랜드가 없습니다")));
 		}
+	}
+
+	@Test
+	void 자동_로그인과_아이디_저장() throws Exception {
+		MockHttpSession s = new MockHttpSession();
+		String body = mvc.perform(post("/api/partner/login").session(s).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"brandUserId\":\"ms_admin\",\"password\":\"partner1234!\",\"saveId\":true,\"autoLogin\":true}"))
+				.andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+		var r = mvc.perform(post("/api/partner/login/verify").session(s).contentType(MediaType.APPLICATION_JSON)
+				.content(json("code", JsonMapper.builder().build().readTree(body).get("demoCode").asString()))).andExpect(status().isOk()).andReturn().getResponse();
+		Cookie auto = r.getCookie("PARTNER_AUTO");
+		assertThat(auto.getPath()).isEqualTo("/api/partner");
+		mvc.perform(get("/api/partner/me").cookie(r.getCookie("PARTNER_ID"))).andExpect(jsonPath("$.savedId").value("ms_admin"))
+				.andExpect(jsonPath("$.user").doesNotExist());
+		mvc.perform(get("/api/partner/dashboard").cookie(auto)).andExpect(status().isOk());
+		assertThat(jdbc.queryForObject("SELECT access_detail FROM brand_user_access_log WHERE brand_user_id = 'ms_admin' ORDER BY log_no DESC LIMIT 1",
+				String.class)).isEqualTo("자동 로그인");
+		assertThat(mvc.perform(post("/api/partner/logout").cookie(auto)).andReturn().getResponse().getCookie("PARTNER_AUTO").getMaxAge()).isZero();
+		jdbc.update("UPDATE brand_user SET status = 'SUSPENDED' WHERE brand_user_id = 'ms_admin'");
+		mvc.perform(get("/api/partner/dashboard").cookie(auto)).andExpect(status().isUnauthorized());
 	}
 }

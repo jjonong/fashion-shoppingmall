@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import qrcode from 'qrcode-generator'
 import { api } from '../../api.js'
 import { passwordProblem } from '../../rules.js'
+import KeepLogin from '../../components/KeepLogin.jsx'
 import logo from '../../assets/logo.svg'
 import { useAdmin } from './AdminApp.jsx'
 
@@ -25,7 +26,8 @@ export default function AdminLogin() {
   const { setUser, info, setInfo } = useAdmin()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const [id, setId] = useState('')
+  const [id, setId] = useState(info.savedId || '')
+  const [keep, setKeep] = useState({ saveId: !!info.savedId, autoLogin: false })
   const [password, setPassword] = useState('')
   const [confirm, setConfirm] = useState('')
   const [step, setStep] = useState(null) // 서버 응답 { step: OTP | ENROLL | PASSWORD, secret, uri }
@@ -38,7 +40,7 @@ export default function AdminLogin() {
     setConfirm('')
     setCode('')
     if (d.step !== 'DONE') { setStep(d); return }
-    setInfo({ ...info, passwordOld: d.passwordOld })
+    setInfo({ ...info, passwordOld: d.passwordOld, savedId: keep.saveId ? d.user.adminId : null, autoLogin: keep.autoLogin })
     setUser(d.user)
     const r = params.get('redirect')
     navigate(r && /^\/admin(\/|\?|$)/.test(r) ? r : '/admin', { replace: true })
@@ -66,9 +68,10 @@ export default function AdminLogin() {
         <h1>운영자 페이지</h1>
         {error && <div className="msg err">{error}</div>}
         {!step && (
-          <form onSubmit={send('/login', { adminId: id, password })}>
-            <input className="in" value={id} onChange={(e) => setId(e.target.value)} placeholder="운영자 아이디" aria-label="운영자 아이디" autoComplete="username" autoFocus />
-            <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" aria-label="비밀번호" autoComplete="current-password" />
+          <form onSubmit={send('/login', { adminId: id, password, ...keep })}>
+            <input className="in" value={id} onChange={(e) => setId(e.target.value)} placeholder="운영자 아이디" aria-label="운영자 아이디" autoComplete="username" autoFocus={!info.savedId} />
+            <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" aria-label="비밀번호" autoComplete="current-password" autoFocus={!!info.savedId} />
+            <KeepLogin value={keep} onChange={setKeep} days={info.autoLoginDays} />
             <button type="submit" className="btn blk full" disabled={busy || !id.trim() || !password}>다음</button>
             <p className="sub">비밀번호와 인증번호를 합쳐 5번 틀리면 잠깁니다. 잠긴 계정은 최고관리자가 풉니다.</p>
           </form>

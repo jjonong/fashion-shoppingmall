@@ -21,9 +21,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fashionmall.admin.service.AdminException;
 import com.fashionmall.admin.service.AdminLoginService;
 import com.fashionmall.common.security.Totp;
+import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.web.ApiError;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 /**
@@ -39,6 +42,7 @@ public class AdminAuthApiController {
 	private static final int PENDING_MINUTES = 10;
 	static final String ENROLL_KEY = "adminEnroll";
 	private static final int ENROLL_MINUTES = 60;
+	private static final String KEEP_KEY = "adminKeep";
 	private static final String RESTART = "아이디·비밀번호부터 다시 입력해 주세요.";
 
 	/** @param secret 등록 중인 OTP 비밀키 (이미 등록했으면 null) */
@@ -49,7 +53,11 @@ public class AdminAuthApiController {
 	record Enroll(String adminId, String secret, LocalDateTime expiresAt) implements Serializable {
 	}
 
-	public record LoginBody(String adminId, String password) {
+	/** 로그인 화면에서 고른 것: 모든 단계가 끝날 때 씀 */
+	record Keep(boolean saveId, boolean autoLogin) implements Serializable {
+	}
+
+	public record LoginBody(String adminId, String password, Boolean saveId, Boolean autoLogin) {
 	}
 
 	public record CodeBody(String code) {
@@ -60,12 +68,14 @@ public class AdminAuthApiController {
 
 	private final AdminLoginService loginService;
 	private final AdminSession adminSession;
+	private final DeviceLogin device;
 	private final Clock clock;
 	private final boolean demo;
 
-	public AdminAuthApiController(AdminLoginService loginService, AdminSession adminSession, Clock clock,
+	public AdminAuthApiController(AdminLoginService loginService, AdminSession adminSession, DeviceLogin device, Clock clock,
 			@Value("${fashionmall.demo.enabled:false}") boolean demo) {
 		this.demo = demo;
+		this.device = device;
 		this.loginService = loginService;
 		this.adminSession = adminSession;
 		this.clock = clock;
@@ -73,19 +83,22 @@ public class AdminAuthApiController {
 
 	@AdminAllow(AdminAllow.OPEN)
 	@GetMapping("/api/admin/me")
-	public Map<String, Object> me(HttpSession session) {
-		AdminLoginService.Current c = adminSession.current(session);
+	public Map<String, Object> me(HttpServletRequest request, HttpServletResponse response) {
+		AdminLoginService.Current c = adminSession.current(request, response);
 		Map<String, Object> m = new HashMap<>();
 		m.put("user", c == null ? null : c.user());
 		m.put("passwordOld", c != null && c.passwordOld());
 		m.put("demo", demo);
 		m.put("idleMinutes", adminSession.idleMinutes());
+		m.put("autoLogin", c != null && device.valid(request, Desk.ADMIN, c.user().adminId(), c.stamp()));
+		m.put("savedId", device.savedId(request, Desk.ADMIN));
+		m.put("autoLoginDays", device.days(Desk.ADMIN));
 		return m;
 	}
 
 	@AdminAllow(AdminAllow.OPEN)
 	@PostMapping("/api/admin/login")
-	public ResponseEntity<?> login(@RequestBody LoginBody body, HttpServletRequest request, HttpSession session) {
+	public ResponseEntity<?> login(@RequestBody LoginBody body, HttpServletRequest request, HttpServletResponse response, HttpSession session) {
 		session.removeAttribute(PENDING_KEY);
 		AdminLoginService.Checked r = loginService.checkPassword(body.adminId(), body.password(), request.getRemoteAddr(),
 				request.getHeader("User-Agent"));
@@ -93,8 +106,9 @@ public class AdminAuthApiController {
 			return fail(r.result(), "아이디 또는 비밀번호가 맞지 않습니다.");
 		}
 		String id = AdminLoginService.normalize(body.adminId());
+		session.setAttribute(KEEP_KEY, new Keep(Boolean.TRUE.equals(body.saveId()), Boolean.TRUE.equals(body.autoLogin())));
 		if (loginService.skipsOtp(id)) {
-			return complete(new Pending(id, null, false, true, LocalDateTime.now(clock)), null, request, session);
+			return complete(new Pending(id, null, false, true, LocalDateTime.now(clock)), null, request, response, session);
 		}
 		String secret = r.enroll() ? enrollSecret(session, id) : null;
 		session.setAttribute(PENDING_KEY, new Pending(id, secret, body.password().startsWith(AdminLoginService.TEMP_PREFIX), false,
@@ -109,7 +123,7 @@ public class AdminAuthApiController {
 
 	@AdminAllow(AdminAllow.OPEN)
 	@PostMapping("/api/admin/login/verify")
-	public ResponseEntity<?> verify(@RequestBody CodeBody body, HttpServletRequest request, HttpSession session) {
+	public ResponseEntity<?> verify(@RequestBody CodeBody body, HttpServletRequest request, HttpServletResponse response, HttpSession session) {
 		Pending p = pending(session);
 		if (p == null || p.otpOk()) {
 			return restart(session);
@@ -126,13 +140,13 @@ public class AdminAuthApiController {
 			session.setAttribute(PENDING_KEY, new Pending(p.adminId(), p.secret(), true, true, p.expiresAt()));
 			return ResponseEntity.ok(Map.of("step", "PASSWORD"));
 		}
-		return complete(p, null, request, session);
+		return complete(p, null, request, response, session);
 	}
 
 	/** 임시 비밀번호로 로그인한 사람이 새 비밀번호를 정함 */
 	@AdminAllow(AdminAllow.OPEN)
 	@PostMapping("/api/admin/login/password")
-	public ResponseEntity<?> firstPassword(@RequestBody PasswordBody body, HttpServletRequest request, HttpSession session) {
+	public ResponseEntity<?> firstPassword(@RequestBody PasswordBody body, HttpServletRequest request, HttpServletResponse response, HttpSession session) {
 		Pending p = pending(session);
 		if (p == null || !p.otpOk()) {
 			return restart(session);
@@ -140,10 +154,23 @@ public class AdminAuthApiController {
 		if (body.password() == null || !body.password().equals(body.passwordConfirm())) {
 			throw new AdminException("새 비밀번호가 서로 다릅니다.");
 		}
-		return complete(p, body.password(), request, session);
+		return complete(p, body.password(), request, response, session);
 	}
 
-	private ResponseEntity<?> complete(Pending p, String newPassword, HttpServletRequest request, HttpSession session) {
+	/** 로그인 끝: 세션을 만들고 고른 대로 아이디 저장·자동 로그인 쿠키 */
+	private void enter(AdminLoginService.Current c, String id, HttpServletRequest request, HttpServletResponse response) {
+		Keep keep = request.getSession().getAttribute(KEEP_KEY) instanceof Keep k ? k : new Keep(false, false);
+		request.getSession().removeAttribute(KEEP_KEY);
+		adminSession.start(request, c);
+		device.saveId(request, response, Desk.ADMIN, id, keep.saveId());
+		if (keep.autoLogin()) {
+			device.remember(request, response, Desk.ADMIN, id, c.stamp());
+		} else {
+			device.forget(request, response, Desk.ADMIN);
+		}
+	}
+
+	private ResponseEntity<?> complete(Pending p, String newPassword, HttpServletRequest request, HttpServletResponse response, HttpSession session) {
 		AdminLoginService.Current c = loginService.complete(p.adminId(), p.secret(), newPassword, request.getRemoteAddr(),
 				request.getHeader("User-Agent"));
 		if (c == null) {
@@ -151,13 +178,14 @@ public class AdminAuthApiController {
 		}
 		session.removeAttribute(PENDING_KEY);
 		session.removeAttribute(ENROLL_KEY);
-		adminSession.start(request, c);
+		enter(c, p.adminId(), request, response);
 		return ResponseEntity.ok(Map.of("step", "DONE", "user", c.user(), "passwordOld", c.passwordOld()));
 	}
 
 	@AdminAllow(AdminAllow.OPEN)
 	@PostMapping("/api/admin/logout")
-	public ResponseEntity<Void> logout(HttpSession session) {
+	public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response, HttpSession session) {
+		device.forget(request, response, Desk.ADMIN);
 		adminSession.end(session);
 		session.removeAttribute(PENDING_KEY);
 		session.removeAttribute(ENROLL_KEY);
@@ -167,8 +195,13 @@ public class AdminAuthApiController {
 	@AdminAllow(AdminAllow.ANY)
 	@PostMapping("/api/admin/password")
 	public ResponseEntity<Void> password(@RequestAttribute(AdminInterceptor.USER_ATTR) AdminPrincipal me, @RequestBody PasswordBody body,
-			HttpSession session) {
-		adminSession.restamp(session, loginService.changePassword(me, body.current(), body.password(), body.passwordConfirm()));
+			HttpServletRequest request, HttpServletResponse response, HttpSession session) {
+		boolean auto = device.valid(request, Desk.ADMIN, me.adminId(), loginService.current(me.adminId()).stamp());
+		AdminLoginService.Current c = loginService.changePassword(me, body.current(), body.password(), body.passwordConfirm());
+		adminSession.restamp(session, c);
+		if (auto) { // 비밀번호가 바뀌면 예전 쿠키는 못 쓰므로 이 기기는 새로 발급
+			device.remember(request, response, Desk.ADMIN, me.adminId(), c.stamp());
+		}
 		return ResponseEntity.noContent().build();
 	}
 

@@ -4,7 +4,6 @@ import { api } from '../../api.js'
 import logo from '../../assets/logo.svg'
 import '../../styles/admin.css'
 import '../../styles/admin-theme.css'
-import { BlockLook } from '../../components/StatChart.jsx'
 import AdminLogin from './AdminLogin.jsx'
 import AdminDashboard from './AdminDashboard.jsx'
 import AdminAssistant from './AdminAssistant.jsx'
@@ -56,7 +55,7 @@ export default function AdminApp() {
   const location = useLocation()
 
   useEffect(() => {
-    api('/admin/me').then((d) => { setInfo({ passwordOld: d.passwordOld, idleMinutes: d.idleMinutes, demo: d.demo === true }); setUser(d.user ?? null) }).catch(() => setUser(null))
+    api('/admin/me').then((d) => { setInfo({ passwordOld: d.passwordOld, idleMinutes: d.idleMinutes, demo: d.demo === true, savedId: d.savedId, autoLoginDays: d.autoLoginDays, autoLogin: d.autoLogin === true }); setUser(d.user ?? null) }).catch(() => setUser(null))
     const ended = () => setUser(null)
     window.addEventListener('admin-401', ended)
     return () => window.removeEventListener('admin-401', ended)
@@ -127,7 +126,7 @@ export default function AdminApp() {
 }
 
 function AdminLayout({ children }) {
-  const { user, setUser, info } = useAdmin()
+  const { user, setUser, info, setInfo } = useAdmin()
   const navigate = useNavigate()
   const location = useLocation()
   const menus = menusFor(user.permissions)
@@ -137,6 +136,7 @@ function AdminLayout({ children }) {
   const subs = group.items.map(([to, name]) => <Link key={to} to={to} className={to === here ? 'on' : undefined} aria-current={to === here ? 'page' : undefined}>{name}</Link>)
   const logout = async () => {
     await api('/admin/logout', { method: 'POST' }).catch(() => {})
+    setInfo({ ...info, autoLogin: false })
     setUser(null)
     navigate('/admin/login', { replace: true })
   }
@@ -145,7 +145,7 @@ function AdminLayout({ children }) {
       <div className="p-top">
         <Link className="logo" to="/admin"><img src={logo} alt="H MALL" /><span>ADMIN</span></Link>
         <span className="ad-crumb">{group.name}{label && label !== group.name && <> <i aria-hidden="true">›</i> <b>{label}</b></>}</span>
-        <span className="p-who"><b>{user.name}</b> ({user.roleName} · A:{user.adminId}) <small>{info.idleMinutes}분 동안 쓰지 않으면 로그아웃</small></span>
+        <span className="p-who"><b>{user.name}</b> ({user.roleName} · A:{user.adminId}) <small>{info.autoLogin ? '이 기기에서 자동 로그인 중' : `${info.idleMinutes}분 동안 쓰지 않으면 로그아웃`}</small></span>
         <a className="lnk" href="/" target="_blank" rel="noreferrer">쇼핑몰 보기</a>
         <button type="button" className="lnk p-out" onClick={logout}>로그아웃</button>
       </div>
@@ -166,7 +166,7 @@ function AdminLayout({ children }) {
         )}
         <main className="p-main">
           {info.passwordOld && <div className="msg">비밀번호를 바꾼 지 90일이 지났습니다. <Link className="lnk" to="/admin/password">비밀번호 변경</Link></div>}
-          <BlockLook.Provider value>{children}</BlockLook.Provider>
+          {children}
         </main>
       </div>
     </div>

@@ -39,7 +39,7 @@ public class AdminInterceptor implements HandlerInterceptor {
 		if (allow != null && AdminAllow.OPEN.equals(allow.value())) {
 			return true;
 		}
-		AdminLoginService.Current c = adminSession.current(request.getSession(false));
+		AdminLoginService.Current c = adminSession.current(request, response);
 		if (c == null) {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "운영자로 로그인해 주세요.");
 		}

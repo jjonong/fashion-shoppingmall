@@ -16,7 +16,7 @@ function cells(x0, base, cols, rows, cw, ch) {
 }
 
 /**
- * 운영자 페이지 그래프 모양: 네모를 쌓은 그래프(기본) 또는 가는 막대(bar).
+ * 운영자 페이지·브랜드 관리자 센터 그래프 모양: 네모를 쌓은 그래프(기본) 또는 가는 막대(bar).
  * 회색은 7일 전 같은 요일의 실제 값(prev), 파란색은 그날 값. 네모 수는 눈금에 맞춘 어림이라 정확한 값은 올려서 보거나 표로.
  */
 export function BlockChart({ w, rows, ticks, bar, today, at, seen, name, dateText, tickText }) {
@@ -93,7 +93,7 @@ export function BlockChart({ w, rows, ticks, bar, today, at, seen, name, dateTex
 }
 
 /** 숫자 카드에 넣는 작은 막대: 최근 며칠, 마지막 날(오늘)만 파란색 */
-export function MiniBars({ values }) {
+function MiniBars({ values }) {
   const max = Math.max(...values, 1)
   return (
     <svg className="bk-mini" width={values.length * 8 - 4} height="36" aria-hidden="true">
@@ -101,3 +101,16 @@ export function MiniBars({ values }) {
     </svg>
   )
 }
+
+/** 숫자 카드: 오늘 값 + 최근 7일 작은 막대, 아래 칸은 어제와 비교 */
+export function StatCard({ name, n, unit, values, foot }) {
+  return (
+    <div className="ad-card">
+      <div><span>{name}</span><b>{won(n)}<small>{unit}</small></b>{values && <MiniBars values={values} />}</div>
+      <p>{foot}</p>
+    </div>
+  )
+}
+
+/** 어제와의 차이: +3, −1, 0 */
+export const diff = (n) => (n > 0 ? '+' : n < 0 ? '−' : '') + won(Math.abs(n))

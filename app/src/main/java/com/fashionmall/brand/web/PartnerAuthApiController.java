@@ -21,9 +21,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fashionmall.brand.service.PartnerException;
 import com.fashionmall.brand.service.PartnerLoginService;
 import com.fashionmall.common.security.TempPassword;
+import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.web.ApiError;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 /**
@@ -36,6 +39,7 @@ public class PartnerAuthApiController {
 
 	static final String CODE_KEY = "partnerCode";
 	static final String PASSWORD_KEY = "partnerNewPassword";
+	private static final String KEEP_KEY = "partnerKeep";
 	static final int PASSWORD_MINUTES = 10;
 	static final int CODE_MINUTES = 3;
 	static final int CODE_MAX_FAIL = 5;
@@ -53,30 +57,38 @@ public class PartnerAuthApiController {
 	public record PasswordBody(String current, String password, String passwordConfirm) {
 	}
 
-	public record LoginBody(String brandUserId, String password) {
+	/** 로그인 화면에서 고른 것: 모든 단계가 끝날 때 씀 */
+	record Keep(boolean saveId, boolean autoLogin) implements Serializable {
+	}
+
+	public record LoginBody(String brandUserId, String password, Boolean saveId, Boolean autoLogin) {
 	}
 
 	public record CodeBody(String code) {
 	}
 
 	private final PartnerLoginService loginService;
+	private final DeviceLogin device;
 	private final Clock clock;
 	private final PartnerSession partnerSession;
 	private final boolean demo;
 
-	public PartnerAuthApiController(PartnerLoginService loginService, Clock clock, PartnerSession partnerSession,
+	public PartnerAuthApiController(PartnerLoginService loginService, DeviceLogin device, Clock clock, PartnerSession partnerSession,
 			@Value("${fashionmall.demo.enabled:false}") boolean demo) {
 		this.partnerSession = partnerSession;
 		this.demo = demo;
+		this.device = device;
 		this.loginService = loginService;
 		this.clock = clock;
 	}
 
 	@GetMapping("/api/partner/me")
-	public Map<String, Object> me(HttpSession session) {
+	public Map<String, Object> me(HttpServletRequest request, HttpServletResponse response) {
 		Map<String, Object> m = new HashMap<>();
-		m.put("user", partnerSession.current(session));
+		m.put("user", partnerSession.current(request, response));
 		m.put("demo", demo); // 연습용 버튼을 보일지
+		m.put("savedId", device.savedId(request, Desk.PARTNER));
+		m.put("autoLoginDays", device.days(Desk.PARTNER));
 		return m;
 	}
 
@@ -86,6 +98,7 @@ public class PartnerAuthApiController {
 		session.removeAttribute(PASSWORD_KEY);
 		PartnerLoginService.LoginResult r = loginService.checkPassword(body.brandUserId(), body.password(), request.getRemoteAddr(),
 				request.getHeader("User-Agent"));
+		session.setAttribute(KEEP_KEY, new Keep(Boolean.TRUE.equals(body.saveId()), Boolean.TRUE.equals(body.autoLogin())));
 		return switch (r.result()) {
 		case NOT_FOUND, WRONG_PASSWORD -> fail(HttpStatus.BAD_REQUEST, "아이디 또는 비밀번호가 맞지 않습니다.");
 		case LOCKED -> fail(HttpStatus.BAD_REQUEST, "비밀번호를 " + PartnerLoginService.FAIL_LIMIT + "번 틀려 잠겼습니다. "
@@ -105,7 +118,7 @@ public class PartnerAuthApiController {
 	}
 
 	@PostMapping("/api/partner/login/verify")
-	public ResponseEntity<?> verify(@RequestBody CodeBody body, HttpServletRequest request, HttpSession session) {
+	public ResponseEntity<?> verify(@RequestBody CodeBody body, HttpServletRequest request, HttpServletResponse response, HttpSession session) {
 		if (!(session.getAttribute(CODE_KEY) instanceof PendingCode p)) {
 			return fail(HttpStatus.BAD_REQUEST, "아이디·비밀번호부터 다시 입력해 주세요.");
 		}
@@ -137,13 +150,13 @@ public class PartnerAuthApiController {
 		if (user == null) {
 			return fail(HttpStatus.FORBIDDEN, "로그인할 수 없는 계정입니다.");
 		}
-		partnerSession.start(request, user);
+		enter(user, p.brandUserId(), request, response);
 		return ResponseEntity.ok(Map.of("user", user.user()));
 	}
 
 	/** 임시 비밀번호 대신 쓸 새 비밀번호를 정하고 로그인 */
 	@PostMapping("/api/partner/login/password")
-	public ResponseEntity<?> newPassword(@RequestBody PasswordBody body, HttpServletRequest request, HttpSession session) {
+	public ResponseEntity<?> newPassword(@RequestBody PasswordBody body, HttpServletRequest request, HttpServletResponse response, HttpSession session) {
 		if (!(session.getAttribute(PASSWORD_KEY) instanceof PendingPassword p) || p.expiresAt().isBefore(LocalDateTime.now(clock))) {
 			session.removeAttribute(PASSWORD_KEY);
 			return fail(HttpStatus.BAD_REQUEST, "시간이 지났습니다. 처음부터 다시 로그인해 주세요.");
@@ -154,15 +167,33 @@ public class PartnerAuthApiController {
 		if (user == null) {
 			return fail(HttpStatus.BAD_REQUEST, "계정 정보가 바뀌었습니다. 처음부터 다시 로그인해 주세요.");
 		}
-		partnerSession.start(request, user);
+		enter(user, p.brandUserId(), request, response);
 		return ResponseEntity.ok(Map.of("user", user.user()));
+	}
+
+	/** 로그인 끝: 세션을 만들고 고른 대로 아이디 저장·자동 로그인 쿠키 */
+	private void enter(PartnerLoginService.Current c, String id, HttpServletRequest request, HttpServletResponse response) {
+		Keep keep = request.getSession().getAttribute(KEEP_KEY) instanceof Keep k ? k : new Keep(false, false);
+		request.getSession().removeAttribute(KEEP_KEY);
+		partnerSession.start(request, c);
+		device.saveId(request, response, Desk.PARTNER, id, keep.saveId());
+		if (keep.autoLogin()) {
+			device.remember(request, response, Desk.PARTNER, id, c.stamp());
+		} else {
+			device.forget(request, response, Desk.PARTNER);
+		}
 	}
 
 	/** 비밀번호 바꾸기: 다른 브라우저의 로그인은 끊기고 이 브라우저만 이어 감 */
 	@PostMapping("/api/partner/password")
 	public ResponseEntity<Void> password(@RequestAttribute(PartnerInterceptor.USER_ATTR) PartnerUser user, @RequestBody PasswordBody body,
-			HttpServletRequest request) {
-		partnerSession.start(request, loginService.changePassword(user, body.current(), body.password(), body.passwordConfirm()));
+			HttpServletRequest request, HttpServletResponse response) {
+		boolean auto = device.valid(request, Desk.PARTNER, user.brandUserId(), loginService.current(user.brandUserId()).stamp());
+		PartnerLoginService.Current c = loginService.changePassword(user, body.current(), body.password(), body.passwordConfirm());
+		partnerSession.start(request, c);
+		if (auto) { // 비밀번호가 바뀌면 예전 쿠키는 못 쓰므로 이 기기는 새로 발급
+			device.remember(request, response, Desk.PARTNER, user.brandUserId(), c.stamp());
+		}
 		return ResponseEntity.noContent().build();
 	}
 
@@ -172,7 +203,8 @@ public class PartnerAuthApiController {
 	}
 
 	@PostMapping("/api/partner/logout")
-	public ResponseEntity<Void> logout(HttpSession session) {
+	public ResponseEntity<Void> logout(HttpServletRequest request, HttpServletResponse response, HttpSession session) {
+		device.forget(request, response, Desk.PARTNER);
 		partnerSession.end(session);
 		session.removeAttribute(CODE_KEY);
 		session.removeAttribute(PASSWORD_KEY);

@@ -3,8 +3,11 @@ package com.fashionmall.brand.web;
 import org.springframework.stereotype.Component;
 
 import com.fashionmall.brand.service.PartnerLoginService;
+import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.security.DeviceLogin.Desk;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 /**
@@ -17,8 +20,10 @@ public class PartnerSession {
 	private static final String STAMP_KEY = "loginPartnerStamp";
 
 	private final PartnerLoginService loginService;
+	private final DeviceLogin device;
 
-	public PartnerSession(PartnerLoginService loginService) {
+	public PartnerSession(PartnerLoginService loginService, DeviceLogin device) {
+		this.device = device;
 		this.loginService = loginService;
 	}
 
@@ -40,6 +45,27 @@ public class PartnerSession {
 			end(session);
 			return null;
 		}
+		return c.user();
+	}
+
+	/** 로그인 세션이 없거나 끝났으면 이 기기의 자동 로그인 쿠키로 다시 로그인 */
+	public PartnerUser current(HttpServletRequest request, HttpServletResponse response) {
+		PartnerUser now = current(request.getSession(false));
+		String id = now != null ? null : device.claimedId(request, Desk.PARTNER);
+		if (id == null) {
+			return now;
+		}
+		PartnerLoginService.Current c = loginService.current(id);
+		if (c != null && device.valid(request, Desk.PARTNER, id, c.stamp())) {
+			c = loginService.resume(id, c.stamp(), request.getRemoteAddr(), request.getHeader("User-Agent"));
+		} else {
+			c = null;
+		}
+		if (c == null) {
+			device.forget(request, response, Desk.PARTNER); // 비밀번호가 바뀌었거나 정지·잠긴 계정
+			return null;
+		}
+		start(request, c);
 		return c.user();
 	}
 

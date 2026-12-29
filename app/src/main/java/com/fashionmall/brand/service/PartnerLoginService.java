@@ -168,6 +168,21 @@ public class PartnerLoginService {
 		return toCurrent(user);
 	}
 
+	/** 자동 로그인: 쿠키를 확인한 뒤 부름. 마지막 로그인일시·접속 기록만 남김 (그 사이 확인값이 바뀌었으면 null) */
+	@Transactional
+	public Current resume(String brandUserId, String stamp, String ip, String userAgent) {
+		BrandUserLogin login = mapper.lockLogin(brandUserId);
+		Current c = login == null ? null : current(brandUserId);
+		if (c == null || !c.stamp().equals(stamp)) {
+			return null;
+		}
+		login.setLastLoginAt(LocalDateTime.now(clock).withNano(0));
+		login.setUpdatedBy("B:" + brandUserId);
+		mapper.updateLogin(login);
+		log(brandUserId, "LOGIN", null, "자동 로그인", ip, userAgent);
+		return c;
+	}
+
 	/**
 	 * 지금 쓸 수 있는 관리자
 	 *

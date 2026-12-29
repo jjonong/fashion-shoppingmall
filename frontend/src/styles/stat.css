@@ -1,10 +1,10 @@
 /* 대시보드 그래프: 운영자 페이지·브랜드 관리자 센터 공용 (components/StatChart.jsx) */
-/* 넓은 화면은 왼쪽 선그래프 · 오른쪽 막대그래프, 상자마다 그래프 아래에 오늘 리포트 */
+/* 넓은 화면은 왼쪽 네모 그래프 · 오른쪽 가는 막대, 상자마다 그래프 아래에 오늘 리포트 */
 .st-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
 .pt-app .st-pair .box{margin-top:0}
 .st-pair .st-tabs,.st-pair .st-h h3{display:flex;align-items:center;height:34px}
 .st-box{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;gap:20px}
-.st-now-box+.kpis{margin-top:20px}
+.st-pair+.kpis{margin-top:20px}
 .st-box+.two-col{margin-top:0}
 .st-h{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;min-height:32px;margin-bottom:12px}
 .st-h h3,.st-rep h3{margin:0}

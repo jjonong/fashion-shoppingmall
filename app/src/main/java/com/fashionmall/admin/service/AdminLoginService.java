@@ -178,6 +178,26 @@ public class AdminLoginService {
 		return toCurrent(user);
 	}
 
+	/**
+	 * 자동 로그인: 쿠키를 확인한 뒤 부름. 마지막 로그인일시·접속 기록만 남기고 실패 횟수는 그대로 둔다
+	 * (다른 사람이 틀린 횟수가 지워지지 않게). 잠긴 계정은 자동 로그인도 막음.
+	 *
+	 * @param stamp 쿠키를 확인할 때 쓴 확인값 (그 사이 바뀌었으면 null)
+	 */
+	@Transactional
+	public Current resume(String adminId, String stamp, String ip, String userAgent) {
+		AdminLogin login = mapper.lockLogin(adminId);
+		Current c = login == null || login.getLockedAt() != null ? null : current(adminId);
+		if (c == null || !c.stamp().equals(stamp)) {
+			return null;
+		}
+		login.setLastLoginAt(now());
+		login.setUpdatedBy("SYSTEM");
+		mapper.updateLogin(login);
+		log(adminId, "LOGIN", null, null, "자동 로그인", ip, userAgent);
+		return c;
+	}
+
 	/** 새 비밀번호 규칙에 맞는지 (지금 것과 같으면 안 됨) */
 	private void setPassword(AdminUser user, String password) {
 		String problem = MemberRules.passwordProblem(password, user.getAdminId());
