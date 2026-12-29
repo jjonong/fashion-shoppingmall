@@ -67,7 +67,8 @@
 .dc-flow-in{position:relative;min-height:96px}
 .dc-flow-in svg{position:absolute;inset:0 0 auto;width:100%;height:96px;overflow:visible}
 .dc-flow path{fill:var(--point);opacity:.14;transform-origin:50% 48px}
-.dc-flow .dc-run{opacity:.16;-webkit-mask:linear-gradient(90deg,transparent,#000,transparent) 0 0/40% 100% no-repeat;mask:linear-gradient(90deg,transparent,#000,transparent) 0 0/40% 100% no-repeat}
+.dc-run{position:absolute;inset:0 0 auto;height:96px;overflow:hidden;opacity:.2;-webkit-mask:var(--mask) 0 0/100% 100% no-repeat;mask:var(--mask) 0 0/100% 100% no-repeat}
+.dc-run b{position:absolute;inset:0 auto 0 -40%;width:40%;background:linear-gradient(90deg,transparent,var(--point),transparent)}
 .dc-flow ol{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0;padding:0;list-style:none}
 .dc-flow li a{display:flex;flex-direction:column;align-items:center;color:var(--ink);text-align:center}
 .dc-flow li b{display:flex;align-items:center;justify-content:center;height:96px;font-size:var(--fs-26);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums}
@@ -155,13 +156,13 @@
   .dc-flow path{animation:mo-swell 1s var(--spring) .2s backwards}
   .goal-bar{animation:goal-fill 1.2s var(--spring) .2s backwards}
   @keyframes goal-fill{from{stroke-dasharray:0 200}}
-  .dc-flow .dc-run{animation:dc-run 4.5s linear infinite}
+  .dc-run b{animation:dc-run 4.5s linear infinite}
   .dc-row>i{animation:mo-in .5s var(--spring) backwards;animation-delay:var(--d);transition:scale .3s var(--spring)}
   .dc-row>i.dc-at{scale:1.18}
   .dc-bar::after{animation:mo-grow .9s var(--spring) backwards;animation-delay:calc(.3s + var(--d))}
   @keyframes mo-swell{from{transform:scaleY(.1)}}
   @keyframes mo-grow{from{transform:scaleX(0)}}
-  @keyframes dc-run{from{-webkit-mask-position:-80% 0;mask-position:-80% 0}to{-webkit-mask-position:180% 0;mask-position:180% 0}}
+  @keyframes dc-run{to{transform:translateX(350%)}}
 }
 @media (prefers-reduced-motion:reduce){.dc-flow .dc-run{display:none}}
 @media (max-width:768px){

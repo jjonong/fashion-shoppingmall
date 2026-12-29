@@ -1,9 +1,12 @@
 package com.fashionmall.brand.web;
 
+import java.time.Clock;
+
 import org.springframework.stereotype.Component;
 
 import com.fashionmall.brand.service.PartnerLoginService;
 import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.web.AutoRefresh;
 import com.fashionmall.common.security.DeviceLogin.Desk;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -19,11 +22,14 @@ public class PartnerSession {
 
 	private static final String STAMP_KEY = "loginPartnerStamp";
 	private static final String DEVICE_KEY = "loginPartnerDevice";
+	private static final String SEEN_KEY = "loginPartnerSeen";
 
 	private final PartnerLoginService loginService;
 	private final DeviceLogin device;
+	private final Clock clock;
 
-	public PartnerSession(PartnerLoginService loginService, DeviceLogin device) {
+	public PartnerSession(PartnerLoginService loginService, DeviceLogin device, Clock clock) {
+		this.clock = clock;
 		this.device = device;
 		this.loginService = loginService;
 	}
@@ -34,6 +40,13 @@ public class PartnerSession {
 		HttpSession session = request.getSession();
 		session.setAttribute(PartnerUser.SESSION_KEY, c.user());
 		session.setAttribute(STAMP_KEY, c.stamp());
+		session.setAttribute(SEEN_KEY, clock.millis());
+	}
+
+	/** 세션 유지 시간 동안 사람이 쓰지 않았는지. 스스로 다시 부르는 요청이 서버의 세션 시간을 늘려서 직접 셈 */
+	private boolean idle(HttpSession session) {
+		int limit = session.getMaxInactiveInterval();
+		return limit > 0 && session.getAttribute(SEEN_KEY) instanceof Long seen && clock.millis() - seen > limit * 1000L;
 	}
 
 	/** 지금 값으로 새로 읽은 관리자, 로그인하지 않았거나 더 쓸 수 없는 계정이면 null */
@@ -52,7 +65,17 @@ public class PartnerSession {
 
 	/** 로그인 세션이 없거나 끝났으면 이 기기의 자동 로그인 쿠키로 다시 로그인 */
 	public PartnerUser current(HttpServletRequest request, HttpServletResponse response) {
-		PartnerUser now = current(request.getSession(false));
+		HttpSession session = request.getSession(false);
+		if (session != null && idle(session)) {
+			end(session);
+		}
+		PartnerUser now = current(session);
+		if (AutoRefresh.is(request)) {
+			return now; // 자동 로그인으로 되살리지도 않음
+		}
+		if (now != null) {
+			session.setAttribute(SEEN_KEY, clock.millis());
+		}
 		DeviceLogin.Device d = now != null ? null : device.find(request, Desk.PARTNER);
 		if (d == null) {
 			if (now == null) {
@@ -82,6 +105,7 @@ public class PartnerSession {
 
 	public void end(HttpSession session) {
 		session.removeAttribute(DEVICE_KEY);
+		session.removeAttribute(SEEN_KEY);
 		session.removeAttribute(PartnerUser.SESSION_KEY);
 		session.removeAttribute(STAMP_KEY);
 	}

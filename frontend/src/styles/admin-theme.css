@@ -22,10 +22,11 @@
   --lift-s:0 2px 6px rgb(60 52 36/.05);
   color:var(--ink);background:#FAFAF9;isolation:isolate;position:relative;
 }
-/* 배경: 거의 흰 바탕에 금빛 구슬 두 개만 (유리 상자 너머로 비침). 무늬를 더 넣으면 지저분해 보임 */
-.ad-app::before,.ad-app::after{content:'';position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(38px)}
-.ad-app::before{right:-9vw;top:-16vh;width:44vw;height:44vw;background:radial-gradient(circle at 36% 62%,#FAEFD8,#EED9AE 58%,#E4C88F);opacity:.56}
-.ad-app::after{left:9vw;bottom:-24vh;width:34vw;height:34vw;background:radial-gradient(circle at 60% 30%,#FCF5E6,#EFDDB8 70%);opacity:.56}
+/* 배경: 거의 흰 바탕에 금빛 구슬 두 개만 (유리 상자 너머로 비침). 무늬를 더 넣으면 지저분해 보임.
+   천천히 떠다니므로 흐림 필터 대신 가장자리가 스러지는 그림으로 (필터는 움직일 때마다 화면을 다시 흐려 느림) */
+.ad-app::before,.ad-app::after{content:'';position:fixed;z-index:-2;pointer-events:none}
+.ad-app::before{right:-15vw;top:-26vh;width:56vw;height:56vw;background:radial-gradient(closest-side,rgb(238 217 174/.62),rgb(240 221 182/.5) 45%,rgb(243 228 196/.2) 75%,transparent)}
+.ad-app::after{left:3vw;bottom:-34vh;width:46vw;height:46vw;background:radial-gradient(closest-side,rgb(243 226 190/.6),rgb(244 229 198/.46) 45%,rgb(247 236 212/.18) 75%,transparent)}
 
 /* ===== 틀: 떠 있는 유리 머리말과 메뉴 ===== */
 .pt-app.ad-app .p-top{top:12px;height:60px;margin:0 20px;padding:0 12px 0 20px;gap:12px;border:0;border-radius:var(--r-box);background:var(--glass-top);box-shadow:var(--edge),var(--lift);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
@@ -281,11 +282,13 @@
 .hl-w>p{margin:0;padding:0 32px;font-size:var(--fs-12);color:var(--body)}
 .hl-w>p b{margin-left:4px;color:var(--ink);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums}
 .hl-w>div{position:relative;display:flex;flex:1;min-height:92px}
-.hl-w svg{position:absolute;inset:0;width:100%;height:100%;border-radius:0 0 var(--r-box) var(--r-box)}
-.hl-line{fill:none;stroke:url(#hl-flow);stroke-width:2.5;vector-effect:non-scaling-stroke}
-/* 흐르는 빛 (자리는 Hello.jsx useFlow가 옮김) */
-.hl-line.hl-tail{stroke:url(#hl-tail);stroke-width:3.5}
-.hl-lit,.hl-dot{opacity:0}
+.hl-draw{position:absolute;inset:0;overflow:hidden;border-radius:0 0 var(--r-box) var(--r-box)}
+/* 흐르는 색: 선 모양으로 오린 창(--mask) 뒤에서 색 띠가 한 무늬만큼 옮겨 감. 색은 여기 다섯 가지 */
+.hl-f{position:absolute;inset:0;overflow:hidden;-webkit-mask:var(--mask) 0 0/100% 100% no-repeat;mask:var(--mask) 0 0/100% 100% no-repeat}
+.hl-f b,.hl-f u{position:absolute;top:0;bottom:0}
+.hl-f b{left:-50%;width:150%;background:linear-gradient(90deg,#C39F5D,#8A4A12 20%,#CF6F24 42%,#E9A833 62%,#FFE08C 80%,#C39F5D) 0 0/33.3333% 100%}
+.hl-f u{left:-22%;width:22%;opacity:0;background:linear-gradient(90deg,transparent,#FFF4D2 82%,transparent)}
+.hl-dot{opacity:0}
 .hl-dot,.hl-end{position:absolute;pointer-events:none;border-radius:50%}
 .hl-dot{left:0;top:0;width:8px;height:8px;margin:-4px;background:#FFF6DF;box-shadow:0 0 0 1.5px var(--point),0 0 14px 5px rgb(226 178 88/.75);will-change:transform}
 .hl-end{width:8px;height:8px;margin:-4px;background:var(--point);box-shadow:0 0 0 2px #fff}
@@ -304,7 +307,8 @@
 :is(.ds-bar i,.ds-dot)[data-t="1"]{background:var(--point)}
 :is(.ds-bar i,.ds-dot)[data-t="2"]{background:#7D6233}
 :is(.ds-bar i,.ds-dot)[data-t="3"]{background:#333}
-.hl-art{position:absolute;right:5%;top:50%;translate:0 -50%;width:min(360px,40%);height:auto;overflow:visible}
+.hl-art{position:absolute;right:5%;top:50%;translate:0 -50%;width:min(360px,40%);aspect-ratio:360/190}
+.hl-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .hl:has(.hl-w) .hl-art{top:14px;translate:none}
 .bd-s .hl-art{display:none}
 .bd-s .hl:has(.hl-w) .hl-t,.bd-m .hl:has(.hl-w) .hl-t{padding-right:0}
@@ -313,23 +317,26 @@
 @media (max-width:768px){.hl-art{opacity:.35;right:-20px;width:240px}.hl-t{max-width:none}.ad-app .p-main .hl{padding:20px}.hl:has(.hl-w) .hl-t{padding-right:0}.hl-w{margin:16px -20px 0}.hl-w>p{padding:0 20px}.hl-t h2{font-size:var(--fs-22)}}
 @media (prefers-reduced-motion:no-preference){
   /* 물결은 왼쪽부터 그려짐 */
-  .hl-w svg{animation:hl-draw 1.3s cubic-bezier(.6,0,.2,1) .25s backwards}
+  .hl-draw{animation:hl-draw 1.3s cubic-bezier(.6,0,.2,1) .25s backwards}
+  .hl-f b{animation:hl-flow 6s steps(180) infinite}
+  @keyframes hl-flow{to{transform:translateX(33.3333%)}}
   .hl-end:not(.hl-ring){animation:mo-in .5s var(--spring) 1.4s backwards}
   .ds-bar i{animation:ds-in .8s var(--soft) .2s backwards;transform-origin:0 0}
   @keyframes hl-draw{from{clip-path:inset(-10px 100% 0 0)}to{clip-path:inset(-10px 0 0 0)}}
   @keyframes ds-in{from{transform:scaleX(0)}}
-  .hl-art g{animation:hl-float 6s ease-in-out infinite alternate}
-  .hl-art g:nth-of-type(2){animation-delay:-2s;animation-duration:7s}
-  .hl-art g:nth-of-type(3){animation-delay:-4s;animation-duration:5s}
-  .hl-art g:nth-of-type(4){animation-delay:-3s;animation-duration:8s}
+  .hl-art svg{animation:hl-float 6s steps(90) infinite alternate}
+  .hl-art svg:nth-child(2){animation-delay:-2s;animation-duration:7s}
+  .hl-art svg:nth-child(3){animation-delay:-4s;animation-duration:5s}
+  .hl-art svg:nth-child(4){animation-delay:-3s;animation-duration:8s}
   /* 마우스 쪽으로: 앞에 있는 조각일수록 많이 */
-  .hl-art g{translate:calc(var(--mx,0)*var(--k)*1px) calc(var(--my,0)*var(--k)*.6px);transition:translate .9s var(--soft)}
-  .hl-art g:nth-of-type(1){--k:-10}.hl-art g:nth-of-type(2){--k:12}.hl-art g:nth-of-type(3){--k:20}.hl-art g:nth-of-type(4){--k:30}.hl-art g:nth-of-type(5){--k:-26}
+  .hl-art svg{translate:calc(var(--mx,0)*var(--k)*1px) calc(var(--my,0)*var(--k)*.6px);transition:translate .9s var(--soft)}
+  .hl-art svg:nth-child(1){--k:-10}.hl-art svg:nth-child(2){--k:12}.hl-art svg:nth-child(3){--k:20}.hl-art svg:nth-child(4){--k:30}.hl-art svg:nth-child(5){--k:-26}
   /* 배경의 금빛 구슬이 천천히 떠다님 */
-  .ad-app::before{animation:bg-a 19s ease-in-out infinite alternate;will-change:transform}
-  .ad-app::after{animation:bg-b 23s ease-in-out infinite alternate;will-change:transform}
-  @keyframes bg-a{50%{transform:translate(-16vw,14vh) scale(1.12)}to{transform:translate(-34vw,2vh) scale(.92)}}
-  @keyframes bg-b{50%{transform:translate(18vw,-16vh) scale(1.15)}to{transform:translate(38vw,-4vh) scale(.95)}}
+  .ad-app::before{animation:bg-a 19s steps(120) infinite alternate} /* 1초에 12번만 옮김: 크고 흐려서 차이가 안 보이고, 화면 전체를 매번 다시 그리지 않아 가벼움 */
+  .ad-app::after{animation:bg-b 23s steps(145) infinite alternate}
+  .ad-app.bg-rest::before,.ad-app.bg-rest::after{animation-play-state:paused}
+  @keyframes bg-a{50%{transform:translate(-16vw,14vh)}to{transform:translate(-34vw,2vh)}}
+  @keyframes bg-b{50%{transform:translate(18vw,-16vh)}to{transform:translate(38vw,-4vh)}}
   @keyframes hl-float{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
 }
 

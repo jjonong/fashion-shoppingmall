@@ -7,6 +7,7 @@ export const BoxFit = createContext(false)
 const COLS = 12
 const GAP = 20
 const MIN_H = 120
+const LIGHT = 280 // 마우스 빛의 반지름 (board.css .bd-glow b)
 const CORNERS = [['tl', -1, -1], ['tr', 1, -1], ['bl', -1, 1], ['br', 1, 1]] // 이름, 가로·세로로 커지는 방향
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n))
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches
@@ -44,9 +45,10 @@ function pull(b, k, v, to, [stiff, damp], dt) {
  * 움직임은 용수철(라이브러리 없음)이라 옮기는 동안 다른 상자가 비켜나고, 놓으면 살짝 지나쳤다가 자리를 잡음.
  * 배치는 이 브라우저에 계정마다 저장(localStorage). 폭은 12칸 중 몇 칸, 높이는 정하지 않으면 내용만큼.
  * 1024 이하에서는 폭을 한 줄에 한두 개로 정리해 보여 주고 순서·높이만 바꿈.
+ * @param live 제목 옆 실시간 표시 (useLive.jsx)
  * @param name 저장 이름 (화면 + 계정)  @param items [{ id, title, w: 기본 칸 수, min: 가장 좁은 칸 수, el }]
  */
-export default function Board({ title, name, items }) {
+export default function Board({ title, name, items, live }) {
   const key = 'hmall-board-' + name
   const [saved, setSaved] = useState(() => load(key))
   const [act, setAct] = useState(null) // 지금 끄는 상자 { id, kind: 'move' | 'size' }
@@ -57,10 +59,20 @@ export default function Board({ title, name, items }) {
   const hand = useRef(null) // 끄는 동안의 손 위치
   const frame = useRef(0)
   // 마우스를 따라오는 빛의 자리 (board.css). 상자를 끄는 동안은 쉼
+  const rest = useRef(0)
   usePointer(useCallback((x, y) => {
+    // 마우스·스크롤이 움직이는 동안 배경 금빛은 잠깐 멈춤 (화면 전체를 함께 다시 그려 끊기지 않게, admin-theme.css)
+    const app = grid.current.closest('.ad-app')
+    app.classList.add('bg-rest')
+    clearTimeout(rest.current)
+    rest.current = setTimeout(() => app.classList.remove('bg-rest'), 500)
     if (!grid.current.matches(':hover') || grid.current.matches('.bd-on,[data-live]')) return
-    const all = [...grid.current.querySelectorAll('.bd-c')].map((el) => [el, el.getBoundingClientRect()])
-    for (const [el, r] of all) { el.style.setProperty('--gx', x - r.left + 'px'); el.style.setProperty('--gy', y - r.top + 'px') }
+    const all = [...grid.current.querySelectorAll('.bd-glow')].map((el) => [el, el.getBoundingClientRect()])
+    for (const [el, r] of all) {
+      const near = x > r.left - LIGHT && x < r.right + LIGHT && y > r.top - LIGHT && y < r.bottom + LIGHT
+      el.classList.toggle('on', near)
+      if (near) el.firstChild.style.transform = `translate(${x - r.left}px,${y - r.top}px)`
+    }
   }, []))
   const list = arrange(items, saved)
   // 태그 순서는 처음 그린 대로 두고 보이는 순서(order)만 바꿈: 태그를 옮기면 등장 효과가 다시 재생되고 상자 안 스크롤도 처음으로 돌아감
@@ -286,6 +298,7 @@ export default function Board({ title, name, items }) {
     <>
       <div className="bd-head">
         <h1 className="pt">{title}</h1>
+        {live}
         {saved.length > 0 && <button type="button" className="btn sm" onClick={reset}>기본 배치로</button>}
       </div>
       <p className="bd-said" role="status">{said}</p>
@@ -293,6 +306,7 @@ export default function Board({ title, name, items }) {
         {list.map((l, i) => ({ ...l, i })).sort((a, b) => nth(a.id) - nth(b.id)).map(({ id, w, h, i }) => (
           <div key={id} data-id={id} className={['bd-i', w <= 3 ? 'bd-s' : w <= 6 ? 'bd-m' : '', h && 'bd-h', act?.id === id && 'bd-' + act.kind].filter(Boolean).join(' ')} style={{ '--w': w, '--i': Math.min(nth(id), 12), order: i, height: h }}>
             <div className="bd-c" tabIndex={0} role="group" aria-label={`${of(id).title} 상자. Alt와 방향키로 옮기고 Alt, Shift와 방향키로 크기를 바꿉니다.`} onKeyDown={keys(id)}>
+              <i className="bd-glow" aria-hidden="true"><b /></i><i className="bd-ping" aria-hidden="true" />
               <BoxFit.Provider value={!!h}>{of(id).el}</BoxFit.Provider>
               {CORNERS.map(([c, sx, sy]) => (
                 <span key={c} className={'bd-k bd-' + c} aria-hidden="true">

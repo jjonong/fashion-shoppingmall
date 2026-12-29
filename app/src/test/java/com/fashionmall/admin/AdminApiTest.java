@@ -502,4 +502,16 @@ class AdminApiTest {
 		return mvc.perform(post("/api/admin/sales-goals").session(s).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"month\":\"" + month + "\",\"amount\":" + amount + "}"));
 	}
+
+	@Test
+	void 스스로_다시_부르는_요청은_사용_시간을_늘리지_않음() throws Exception {
+		MockHttpSession s = login("admin01");
+		for (int i = 0; i < 2; i++) {
+			forward(14 * 60);
+			mvc.perform(get("/api/admin/dashboard").session(s).header("X-Auto-Refresh", "1")).andExpect(status().isOk());
+		}
+		forward(3 * 60); // 사람이 쓴 지 31분
+		mvc.perform(get("/api/admin/dashboard").session(s).header("X-Auto-Refresh", "1")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/admin/dashboard").session(s)).andExpect(status().isUnauthorized());
+	}
 }

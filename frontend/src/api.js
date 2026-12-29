@@ -1,8 +1,9 @@
+// quiet = 화면이 스스로 다시 부름(useLive.jsx): 서버가 사용한 것으로 치지 않고, 로그인이 끝났어도 화면을 닫지 않음
 // 서버 API 부르기: /api/... 로 JSON을 주고받음. 실패(400·404 등)면 서버가 보낸 문장을 담은 오류를 던짐
-export async function api(path, { method = 'GET', body } = {}) {
+export async function api(path, { method = 'GET', body, quiet } = {}) {
   const res = await fetch('/api' + path, {
     method,
-    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+    headers: { ...(body !== undefined && { 'Content-Type': 'application/json' }), ...(quiet && { 'X-Auto-Refresh': '1' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   const text = await res.text()
@@ -12,7 +13,7 @@ export async function api(path, { method = 'GET', body } = {}) {
     error.status = res.status
     error.data = data
     // 로그인이 끝남(정지·비밀번호 변경·시간 지남): 화면이 로그인 상태를 비우게 알림
-    if (res.status === 401) window.dispatchEvent(new CustomEvent(path.startsWith('/partner') ? 'partner-401' : path.startsWith('/admin') ? 'admin-401' : 'member-401'))
+    if (res.status === 401 && !quiet) window.dispatchEvent(new CustomEvent(path.startsWith('/partner') ? 'partner-401' : path.startsWith('/admin') ? 'admin-401' : 'member-401'))
     throw error
   }
   return data

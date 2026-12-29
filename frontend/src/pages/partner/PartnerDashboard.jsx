@@ -6,6 +6,7 @@ import Board from '../../components/Board.jsx'
 import { chartBoxes } from '../../components/DeskCharts.jsx'
 import { goalBox } from '../../components/SalesGoal.jsx'
 import { Count } from '../../components/Motion.jsx'
+import { useLive } from '../../components/useLive.jsx'
 import Hello, { trendOf } from '../../components/Hello.jsx'
 import { salesBoxes } from './PartnerStats.jsx'
 
@@ -21,6 +22,8 @@ export default function PartnerDashboard() {
     api(q('/partner/dashboard')).then((d) => { if (alive) { setData(d); setError(null) } }).catch((e) => alive && setError(e.message))
     return () => { alive = false }
   }, [q])
+
+  const live = useLive(q('/partner/dashboard'), setData)
 
   if (error) return <><h1 className="pt">대시보드</h1><div className="msg err">{error}</div></>
   if (!data) return <h1 className="pt">대시보드</h1>
@@ -81,5 +84,5 @@ export default function PartnerDashboard() {
       </section>
     ) }] : []),
   ]
-  return <Board title="대시보드" name={'partner-' + user.brandUserId} items={items} />
+  return <Board title="대시보드" name={'partner-' + user.brandUserId} items={items} live={live} />
 }

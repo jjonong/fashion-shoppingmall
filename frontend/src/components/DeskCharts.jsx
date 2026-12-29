@@ -34,8 +34,8 @@ export function OrderFlow({ steps }) {
       <div className="dc-flow-in">
         <svg viewBox={`0 0 ${w} ${FLOW_H}`} preserveAspectRatio="none" aria-hidden="true">
           <path d={ribbon(steps.map((s) => s.count), w)} />
-          <path d={ribbon(steps.map((s) => s.count), w)} className="dc-run" />
         </svg>
+        <i className="dc-run" aria-hidden="true" style={{ '--mask': `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${FLOW_H}" preserveAspectRatio="none"><path d="${ribbon(steps.map((s) => s.count), w)}"/></svg>`)}")` }}><b /></i>
         <ol>{steps.map((s) => <li key={s.label} className={max > 0 && s.count === max ? 'dc-top' : undefined}><Link to={s.to}><b><Count n={s.count} /><small>건</small></b><span>{s.label}</span></Link></li>)}</ol>
       </div>
     </section>

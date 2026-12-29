@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { won } from '../api.js'
 
+/** 대시보드가 스스로 새 값을 받은 때 (useLive.jsx) */
+export const live = { at: -Infinity }
+
 /** 마우스를 쓰고 '동작 줄이기'를 켜지 않은 기기인지 */
 const lively = () => matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)').matches
 
@@ -22,6 +25,7 @@ export function usePointer(look) {
 export function Count({ n }) {
   const el = useRef(null)
   const shown = useRef(0)
+  const was = useRef(null) // 앞서 보여 준 값
   const [seen, setSeen] = useState(false)
   const [v, setV] = useState(() => (matchMedia('(prefers-reduced-motion:reduce)').matches ? n : 0))
   useEffect(() => {
@@ -31,6 +35,9 @@ export function Count({ n }) {
   }, [])
   useEffect(() => {
     if (!seen) return undefined
+    // 실시간으로 바뀐 값이면 이 숫자가 든 상자가 한 번 빛남
+    if (was.current !== null && was.current !== n && performance.now() - live.at < 1000) el.current.closest('.bd-c')?.querySelector('.bd-ping').animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 1800, easing: 'ease-out' })
+    was.current = n
     if (matchMedia('(prefers-reduced-motion:reduce)').matches || shown.current === n) { setV(n); return undefined }
     const from = shown.current
     const start = performance.now()

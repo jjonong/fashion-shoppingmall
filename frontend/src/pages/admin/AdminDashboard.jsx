@@ -8,6 +8,7 @@ import { chartBoxes } from '../../components/DeskCharts.jsx'
 import { goalBox } from '../../components/SalesGoal.jsx'
 import { Count } from '../../components/Motion.jsx'
 import Hello, { trendOf } from '../../components/Hello.jsx'
+import { useLive } from '../../components/useLive.jsx'
 import { DESK_ICON } from './adminMenu.jsx'
 import { statBoxes } from './AdminStats.jsx'
 
@@ -84,6 +85,7 @@ export default function AdminDashboard() {
   const [data, setData] = useState(null)
   const [error, setError] = useState(null)
   useEffect(() => { api('/admin/dashboard').then(setData).catch((e) => setError(e.message)) }, [])
+  const live = useLive('/admin/dashboard', setData)
   if (!data) return <><h1 className="pt">대시보드</h1>{error && <div className="msg err">{error}</div>}</>
   const inspect = user.permissions.includes('PRODUCT_INSPECT')
   const waiting = [...data.todos.filter((t) => HOT.includes(t.code) && !['OLD_CANCEL', 'CLOSED_CLAIM'].includes(t.code)) /* 이 둘은 아래 취소·반품 요청에 이미 들어 있음 */, ...(data.cards.find((c) => c.code === 'FEEDBACK')?.items.filter((i) => i.code === 'UNANSWERED') || []), ...(data.cards.find((c) => c.code === 'CLAIM')?.items || [])]
@@ -127,7 +129,7 @@ export default function AdminDashboard() {
   ]
   return (
     <>
-      <Board title="대시보드" name={'admin-' + user.adminId} items={items} />
+      <Board title="대시보드" name={'admin-' + user.adminId} items={items} live={live} />
       {data.todos.length === 0 && <p className="sub">{user.roleName} 역할로 처리할 일은 아직 이 페이지에 없습니다.</p>}
     </>
   )

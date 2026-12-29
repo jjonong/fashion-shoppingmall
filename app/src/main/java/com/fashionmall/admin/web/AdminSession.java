@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.fashionmall.admin.service.AdminLoginService;
 import com.fashionmall.common.security.DeviceLogin;
+import com.fashionmall.common.web.AutoRefresh;
 import com.fashionmall.common.security.DeviceLogin.Desk;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,6 +55,11 @@ public class AdminSession {
 
 	/** 지금 값으로 새로 읽은 운영자, 로그인하지 않았거나 더 쓸 수 없으면 null */
 	public AdminLoginService.Current current(HttpSession session) {
+		return current(session, false);
+	}
+
+	/** @param auto 화면이 스스로 다시 부른 요청: 확인만 하고 마지막 사용 시각은 그대로 */
+	private AdminLoginService.Current current(HttpSession session, boolean auto) {
 		if (session == null || !(session.getAttribute(ID_KEY) instanceof String id)) {
 			return null;
 		}
@@ -64,13 +70,19 @@ public class AdminSession {
 			end(session);
 			return null;
 		}
-		session.setAttribute(SEEN_KEY, clock.millis());
+		if (!auto) {
+			session.setAttribute(SEEN_KEY, clock.millis());
+		}
 		return c;
 	}
 
 	/** 로그인 세션이 없거나 끝났으면 이 기기의 자동 로그인 쿠키로 다시 로그인 */
 	public AdminLoginService.Current current(HttpServletRequest request, HttpServletResponse response) {
-		AdminLoginService.Current now = current(request.getSession(false));
+		boolean auto = AutoRefresh.is(request);
+		AdminLoginService.Current now = current(request.getSession(false), auto);
+		if (auto) {
+			return now; // 자동 로그인으로 되살리지도 않음
+		}
 		DeviceLogin.Device d = now != null ? null : device.find(request, Desk.ADMIN);
 		if (d == null) {
 			if (now == null) {

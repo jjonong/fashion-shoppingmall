@@ -277,4 +277,19 @@ class PartnerApiTest {
 		return mvc.perform(post("/api/partner/sales-goals").session(s).contentType(MediaType.APPLICATION_JSON)
 				.content("{\"month\":\"" + month + "\",\"goals\":[" + goals + "]}"));
 	}
+
+	@Test
+	void 스스로_다시_부르는_요청은_사용_시간을_늘리지_않음() throws Exception {
+		MockHttpSession s = login("ms_admin");
+		s.setMaxInactiveInterval(1800);
+		long before = System.currentTimeMillis() - 20 * 60_000L;
+		s.setAttribute("loginPartnerSeen", before);
+		mvc.perform(get("/api/partner/dashboard").session(s).header("X-Auto-Refresh", "1")).andExpect(status().isOk());
+		assertThat(s.getAttribute("loginPartnerSeen")).isEqualTo(before);
+		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isOk());
+		assertThat((Long) s.getAttribute("loginPartnerSeen")).isGreaterThan(before);
+		s.setAttribute("loginPartnerSeen", System.currentTimeMillis() - 31 * 60_000L);
+		mvc.perform(get("/api/partner/dashboard").session(s).header("X-Auto-Refresh", "1")).andExpect(status().isUnauthorized());
+		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isUnauthorized());
+	}
 }
