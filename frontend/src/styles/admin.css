@@ -142,7 +142,7 @@
 .ad-desk a b{font-size:var(--fs-34);font-weight:var(--fw-sb);line-height:1.3;font-variant-numeric:tabular-nums}
 .ad-desk a.zero b{color:var(--line)}
 .ad-desk a span,.ad-fb span{font-size:var(--fs-14);color:var(--body)}
-.ad-desk a:hover span,.ad-fb a:hover span{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.ad-app :is(.ad-desk,.ad-fb) a:hover :is(b,span){color:var(--hover)}
 .ad-fb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .ad-fb a{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 24px;color:var(--ink)}
 .ad-fb a:first-child{padding-left:0}.ad-fb a:last-child{padding-right:0;border-left:1px solid var(--line)}
@@ -154,7 +154,7 @@
 .ad-late ul{list-style:none;margin:0;padding:0}
 .ad-late li{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:var(--fs-14)}
 .ad-late li a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-.ad-late li a:hover{text-decoration:underline;text-underline-offset:3px}
+.ad-late li a:hover,.ad-late li a:hover *{color:var(--hover)}
 .ad-late li span{flex:none;color:var(--body)}
 .ad-late li time{flex:none;color:var(--mute);font-size:var(--fs-12)}
 /* 카테고리 */

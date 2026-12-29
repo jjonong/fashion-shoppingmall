@@ -12,6 +12,7 @@
   --ink-2:#333;
   --ink:#111;
   --ghost:#CFCFCC;     /* 그래프의 7일 전 값 */
+  --hover:#A5680F;     /* 누를 수 있는 글자에 올렸을 때 (밑줄 대신 색만, 사용자 요청) */
   --wait:#C39F5D;
   --r-box:10px;--r:5px;--r-s:5px; /* 바깥 상자 10, 안의 버튼·칸 5 */
   --glass:linear-gradient(135deg,rgb(255 255 255/.8),rgb(255 255 255/.5));
@@ -29,6 +30,7 @@
 .ad-app::after{left:3vw;bottom:-34vh;width:46vw;height:46vw;background:radial-gradient(closest-side,rgb(243 226 190/.6),rgb(244 229 198/.46) 45%,rgb(247 236 212/.18) 75%,transparent)}
 
 /* ===== 틀: 위쪽 머리말 없이 왼쪽 한 줄(DeskSide)에 로고·메뉴·계정, 콘텐츠는 맨 위부터 오른쪽 끝까지 ===== */
+.ad-app .lnk-btn:hover{color:var(--hover);text-decoration:none}
 .ad-app .p-wrap{min-height:100vh}
 .ad-app .p-main{max-width:none;padding:24px 20px 60px 12px;background:none;border:0}
 /* 메뉴 한 줄: 묶음 아래에 그 묶음의 화면 */

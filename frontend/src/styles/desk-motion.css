@@ -106,7 +106,7 @@
 .dc-goods li>div{flex:1;min-width:0}
 .dc-goods li p{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:var(--fs-14)}
 .dc-goods li p>:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-.dc-goods li p>a:hover{text-decoration:underline;text-underline-offset:3px}
+.dc-goods li p>a:hover{color:var(--hover)}
 .dc-goods li p b{flex:none;font-weight:var(--fw-sb);font-variant-numeric:tabular-nums}
 .dc-goods small{font-size:var(--fs-12);color:var(--mute)}
 .dc-bar{display:block;height:8px;margin:6px 0 4px;border-radius:8px;background:var(--surface);overflow:hidden}
