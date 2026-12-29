@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { won } from '../api.js'
 import { BLOCK_H, BLOCK_PAD, BlockChart } from './BlockChart.jsx'
+import { BoxFit } from './Board.jsx'
 
 const WEEK = '일월화수목금토'
 const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`
@@ -23,10 +24,13 @@ function ticksOf(max) {
  */
 export function StatChart({ name, rows, unit, bar, today, table }) {
   const box = useRef(null)
+  const fit = useContext(BoxFit) // 대시보드에서 상자 높이를 정했으면 그 높이에 맞춤
   const [w, setW] = useState(0)
+  const [tall, setTall] = useState(BLOCK_H)
+  const h = fit ? Math.max(180, tall) : BLOCK_H
   const [at, setAt] = useState(null)
   useEffect(() => {
-    const ob = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width)))
+    const ob = new ResizeObserver(([e]) => { setW(Math.round(e.contentRect.width)); setTall(Math.floor(e.contentRect.height)) })
     ob.observe(box.current)
     return () => ob.disconnect()
   }, [])
@@ -67,9 +71,9 @@ export function StatChart({ name, rows, unit, bar, today, table }) {
           <tbody>{rows.toReversed().map((r) => <tr key={r.date}><td>{r.label || full(r.date)}{r.date === today && ' · 오늘'}</td><td>{won(r.value)}{unit}</td>{twin && <td>{won(r.prev)}{unit}</td>}</tr>)}</tbody></table></div>
       ) : w > 0 && (
         <>
-          <svg width={w} height={BLOCK_H} role="img" tabIndex={0} aria-label={`${name} 그래프, ${full(rows[0].date)}부터 ${full(rows[last].date)}까지 합계 ${won(rows.reduce((a, r) => a + r.value, 0))}${unit}`}
+          <svg width={w} height={h} role="img" tabIndex={0} aria-label={`${name} 그래프, ${full(rows[0].date)}부터 ${full(rows[last].date)}까지 합계 ${won(rows.reduce((a, r) => a + r.value, 0))}${unit}`}
             onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
-            <BlockChart {...{ w, rows, ticks, bar, today, at, seen, name, tickText }} dateText={md} />
+            <BlockChart {...{ w, h, rows, ticks, bar, today, at, seen, name, tickText }} dateText={md} />
           </svg>
           {at !== null && <div className="st-tip" role="status" style={{ left: tipLeft, top: 4 }}><b>{won(rows[at].value)}{unit}</b><span>{rows[at].label || full(rows[at].date)}</span>{twin && <span className="prev">7일 전 {won(rows[at].prev)}{unit}</span>}</div>}
         </>

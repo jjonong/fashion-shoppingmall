@@ -55,9 +55,9 @@
 .ad-app .p-main .box>h3:first-child::after,.ad-app .box>.st-h:first-child::after,.ad-app .st-box>div:first-child>.st-h::after{
   content:'';position:absolute;left:0;right:0;top:100%;height:9px;pointer-events:none;
   background:radial-gradient(circle at 100% 100%,transparent 8.5px,var(--surface) 9px) 0 0/9px 9px no-repeat,radial-gradient(circle at 0 100%,transparent 8.5px,var(--surface) 9px) 100% 0/9px 9px no-repeat}
-.ad-app .st-pair .st-h{align-items:center;flex-direction:row}
+.ad-app .bd-i .st-h{align-items:center;flex-direction:row}
 .ad-app .st-h h3{font-size:var(--fs-14)}
-.ad-app .st-pair .st-tabs,.ad-app .st-pair .st-h h3{height:30px}
+.ad-app .bd-i .st-tabs,.ad-app .bd-i .st-h h3{height:30px}
 .ad-app .pc-panel .box,.ad-app .ad-side .box{border-width:2px}
 /* 상자 밖에 바로 놓인 표도 같은 틀 */
 .ad-app .p-main>.tb-scroll{border:3px solid var(--surface);border-radius:12px;box-shadow:0 0 0 1px var(--line);background:var(--white)}

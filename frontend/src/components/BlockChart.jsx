@@ -19,11 +19,11 @@ function cells(x0, base, cols, rows, cw, ch) {
  * 운영자 페이지·브랜드 관리자 센터 그래프 모양: 네모를 쌓은 그래프(기본) 또는 가는 막대(bar).
  * 회색은 7일 전 같은 요일의 실제 값(prev), 파란색은 그날 값. 네모 수는 눈금에 맞춘 어림이라 정확한 값은 올려서 보거나 표로.
  */
-export function BlockChart({ w, rows, ticks, bar, today, at, seen, name, dateText, tickText }) {
+export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, name, dateText, tickText }) {
   const id = useId()
   const top = ticks.at(-1)
   const iw = w - PAD.left - PAD.right
-  const ih = BLOCK_H - PAD.top - PAD.bottom
+  const ih = h - PAD.top - PAD.bottom
   const base = PAD.top + ih
   const band = iw / rows.length
   const x = (i) => PAD.left + band * (i + 0.5)
@@ -61,7 +61,7 @@ export function BlockChart({ w, rows, ticks, bar, today, at, seen, name, dateTex
           <rect x={PAD.left} y={PAD.top} width={iw} height={ih} fill={`url(#${id})`} />
         </>
       )}
-      {rows.map((r, i) => (last - i) % every === 0 && <text key={r.date} x={x(i)} y={BLOCK_H - 8} textAnchor="middle" className={r.date === today || at === i ? 'st-now' : undefined}>{r.date === today ? '오늘' : dateText(r.date)}</text>)}
+      {rows.map((r, i) => (last - i) % every === 0 && <text key={r.date} x={x(i)} y={h - 8} textAnchor="middle" className={r.date === today || at === i ? 'st-now' : undefined}>{r.date === today ? '오늘' : dateText(r.date)}</text>)}
       <g key={name + bar + rows.map((r) => r.date + r.value)} className={seen ? 'st-play' : 'st-wait'} style={{ '--base': `${base}px` }}>
         {rows.map((r, i) => (
           <g key={r.date} className="st-rise" style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }}>
