@@ -12,7 +12,8 @@
   --ink-2:#333;
   --ink:#111;
   --ghost:#CFCFCC;     /* 그래프의 7일 전 값 */
-  --hover:#A5680F;     /* 누를 수 있는 글자에 올렸을 때 (밑줄 대신 색만, 사용자 요청) */
+  --deep:#A5680F;      /* 짙은 금색: 아이콘·매출 목표·닉네임·할 일 숫자. 그래프·선의 금색(--point)과 구분 (사용자 요청) */
+  --hover:var(--deep);     /* 누를 수 있는 글자에 올렸을 때 (밑줄 대신 색만, 사용자 요청) */
   --wait:#C39F5D;
   --r-box:10px;--r:5px;--r-s:5px; /* 바깥 상자 10, 안의 버튼·칸 5 */
   --glass:linear-gradient(135deg,rgb(255 255 255/.8),rgb(255 255 255/.5));
@@ -53,9 +54,9 @@
 .ad-app .ad-rail svg{width:18px;height:18px}
 .ad-app .ad-rail a:hover{background:var(--surface);color:var(--ink)}
 .ad-app .ad-rail>a.on{background:linear-gradient(100deg,rgb(195 159 93/.36),rgb(255 255 255/.5)) border-box;border-color:transparent;box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-weight:var(--fw-sb)}
-.ad-app .ad-rail a.on svg{color:var(--point)}
+.ad-app .ad-rail a.on svg{color:var(--deep)}
 .ad-app .ad-rail a.foot{margin:auto 0 0;padding:11px 12px;border-color:transparent;background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);color:var(--ink)}
-.ad-app .ad-rail a.foot svg{color:var(--point)}
+.ad-app .ad-rail a.foot svg{color:var(--deep)}
 .ad-app .ad-rail a.foot:hover,.ad-app .ad-rail a.foot.on{border-color:var(--point)}
 .ad-in-sub{display:flex;flex-direction:column;gap:2px;margin:2px 0 8px 19px;padding-left:10px;border-left:1px solid var(--line)}
 .ad-app .ad-in-sub a{padding:6px 10px;border:0}
@@ -99,7 +100,7 @@
 .ad-card p{margin:0;padding:4px 18px 16px;font-size:var(--fs-12);color:var(--body)}
 .ad-card p b{color:var(--point-ink);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums}
 /* 그림이 든 작은 유리 조각 */
-.gl-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:var(--r);color:var(--point);background:linear-gradient(145deg,#fff,rgb(240 226 198/.8));box-shadow:var(--edge),0 4px 10px rgb(150 118 60/.18)}
+.gl-ic{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:var(--r);color:var(--deep);background:linear-gradient(145deg,#fff,rgb(240 226 198/.8));box-shadow:var(--edge),0 4px 10px rgb(150 118 60/.18)}
 .gl-ic svg{width:19px;height:19px}
 .ad-card .gl-ic{position:absolute;right:16px;top:14px}
 .ad-app .ad-desk h3{display:flex;align-items:center}
