@@ -1,4 +1,5 @@
 import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { usePointer } from './Motion.jsx'
 
 /** 상자 높이를 직접 정했으면 true: 그래프가 상자 높이에 맞춰 늘어남 (StatChart) */
@@ -45,7 +46,7 @@ function pull(b, k, v, to, [stiff, damp], dt) {
  * 움직임은 용수철(라이브러리 없음)이라 옮기는 동안 다른 상자가 비켜나고, 놓으면 살짝 지나쳤다가 자리를 잡음.
  * 배치는 이 브라우저에 계정마다 저장(localStorage). 폭은 12칸 중 몇 칸, 높이는 정하지 않으면 내용만큼.
  * 1024 이하에서는 폭을 한 줄에 한두 개로 정리해 보여 주고 순서·높이만 바꿈.
- * @param live 제목 옆 실시간 표시 (useLive.jsx)
+ * @param live 왼쪽 줄에 놓는 실시간 표시 (useLive.jsx)
  * @param name 저장 이름 (화면 + 계정)  @param items [{ id, title, w: 기본 칸 수, min: 가장 좁은 칸 수, el }]
  */
 export default function Board({ title, name, items, live }) {
@@ -53,6 +54,8 @@ export default function Board({ title, name, items, live }) {
   const [saved, setSaved] = useState(() => load(key))
   const [act, setAct] = useState(null) // 지금 끄는 상자 { id, kind: 'move' | 'size' }
   const [said, setSaid] = useState('')
+  const [slot, setSlot] = useState(null) // 실시간 표시·기본 배치로는 왼쪽 줄(DeskSide)에
+  useEffect(() => setSlot(document.getElementById('desk-slot')), [])
   const grid = useRef(null)
   const bodies = useRef(new Map()) // 상자마다 제자리에서 벗어난 거리·속도
   const spots = useRef(new Map()) // 상자마다 마지막으로 놓인 자리 (움직임 제외)
@@ -296,11 +299,8 @@ export default function Board({ title, name, items, live }) {
 
   return (
     <>
-      <div className="bd-head">
-        <h1 className="pt">{title}</h1>
-        {live}
-        {saved.length > 0 && <button type="button" className="btn sm" onClick={reset}>기본 배치로</button>}
-      </div>
+      <h1 className="mo-sr">{title}</h1>
+      {slot && createPortal(<>{live}{saved.length > 0 && <button type="button" className="lnk" onClick={reset}>기본 배치로</button>}</>, slot)}
       <p className="bd-said" role="status">{said}</p>
       <div className={'bd' + (act ? ' bd-on' : '')} ref={grid}>
         {list.map((l, i) => ({ ...l, i })).sort((a, b) => nth(a.id) - nth(b.id)).map(({ id, w, h, i }) => (

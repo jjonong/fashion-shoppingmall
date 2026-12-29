@@ -51,8 +51,11 @@ public final class AdminView {
 			com.fashionmall.common.desk.DeskCharts charts, com.fashionmall.common.desk.SalesGoalView goal, List<InspectLog> inspects, List<LogRow> myLogs) {
 	}
 
-	/** 그래프: 최근 30일(오늘이 마지막, 없는 날은 0) + 총 회원 수(탈퇴 제외) */
-	public record Stats(List<DayStat> days, long memberTotal) {
+	/**
+	 * 그래프: 최근 30일(오늘이 마지막, 없는 날은 0) + 총 회원 수(탈퇴 제외)
+	 * @param sales 같은 날들의 매출 (주문 관리 권한이 없으면 null)
+	 */
+	public record Stats(List<DayStat> days, long memberTotal, List<Long> sales) {
 	}
 
 	/** 하루 숫자: 방문자·페이지뷰·가입자·결제 완료 주문 */

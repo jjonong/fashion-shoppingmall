@@ -22,9 +22,9 @@
   @keyframes mo-slide{from{opacity:0;translate:-8px 0}}
 
   /* 누르면 쏙 들어갔다가 튕겨 나옴 */
-  .ad-app :is(.btn,.chip,.kpi,.ad-rail a,.ad-sub a,.ad-tabs button,.pager button,.p-top .lnk,.ad-desk a,.ad-fb a,.ps-tabs .at,.st-tabs button){
+  .ad-app :is(.btn,.chip,.kpi,.ad-rail a,.ad-sub a,.ad-tabs button,.pager button,.ad-me .lnk,.ad-desk a,.ad-fb a,.ps-tabs .at,.st-tabs button){
     transition:background-color .2s,border-color .2s,color .2s,box-shadow .25s,scale .5s var(--spring),translate .5s var(--spring)}
-  .ad-app :is(.btn,.chip,.kpi,.ad-rail a,.ad-sub a,.ad-tabs button,.pager button,.p-top .lnk,.ad-desk a,.ps-tabs .at,.st-tabs button):active:not(:disabled){scale:.94;transition-duration:.1s}
+  .ad-app :is(.btn,.chip,.kpi,.ad-rail a,.ad-sub a,.ad-tabs button,.pager button,.ad-me .lnk,.ad-desk a,.ps-tabs .at,.st-tabs button):active:not(:disabled){scale:.94;transition-duration:.1s}
   .ad-app a.kpi:hover{translate:0 -3px}
   .ad-app .ad-desk a:hover{translate:0 -2px}
   .ad-app .ad-rail svg{transition:scale .5s var(--spring),rotate .5s var(--spring)}
@@ -54,9 +54,6 @@
 
   /* 그래프: 올라왔다가 살짝 눌림 */
   .ad-app .st-play .st-rise{animation:st-rise .95s var(--spring) backwards}
-  .ad-app .bk-mini line{transform-origin:0 35px;animation:st-rise .8s var(--spring) backwards}
-  .ad-app .bk-mini line:nth-child(n+3){animation-delay:.08s}
-  .ad-app .bk-mini line:nth-child(n+5){animation-delay:.16s}
 }
 
 /* ===== 대시보드 그림 (components/DeskCharts.jsx) ===== */

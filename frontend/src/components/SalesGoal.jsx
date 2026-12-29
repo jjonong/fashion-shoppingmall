@@ -60,7 +60,7 @@ function GoalForm({ form, path, close, done }) {
 }
 
 /**
- * 이번 달 매출 목표 달성률 (운영자 페이지·브랜드 관리자 센터 공용)
+ * 이번 달 매출 목표 달성률: 대시보드 첫 상자(Hello)의 오른쪽 (운영자 페이지·브랜드 관리자 센터 공용)
  * @param goal 대시보드가 받은 값  @param path 목표를 읽고 저장하는 주소  @param base 매출 기준 설명
  */
 export default function SalesGoal({ goal, path, base }) {
@@ -74,7 +74,7 @@ export default function SalesGoal({ goal, path, base }) {
   const left = has ? g.goalAmount - g.salesAmount : 0
   const open = () => { put({ note: null }); api(path).then((f) => put({ form: { ...f, path } })).catch((e) => put({ note: e.message })) }
   return (
-    <section className="box goal-box">
+    <section className="goal-box">
       <h3>{Number(g.ym.slice(5))}월 매출 목표 {form ? <Info>비워 두고 저장하면 그 달의 목표가 없어집니다. 지난달 목표는 바꿀 수 없습니다.</Info> : has && <Info>작은 금은 이번 달이 지나간 정도({g.timeRate}%)입니다. {base}{g.noGoalBrands.length > 0 && ` 목표가 없는 ${g.noGoalBrands.join(', ')}은(는) 빼고 더했습니다.`}</Info>}{g.brandCount > 1 && <small>브랜드 {g.brandCount}개 합계</small>}{g.editable && !form && has && <button type="button" className="lnk" onClick={open}>목표 바꾸기</button>}</h3>
       {form ? <GoalForm form={form} path={form.path} close={() => put({ form: null })} done={(v, m) => put({ now: v, form: null, note: m === v.ym ? null : `${monthName(m)} 목표를 저장했습니다.` })} />
         : has ? (
@@ -95,4 +95,3 @@ export default function SalesGoal({ goal, path, base }) {
   )
 }
 
-export const goalBox = (props) => ({ id: 'goal', title: '매출 목표', w: 4, min: 3, el: <SalesGoal {...props} /> })

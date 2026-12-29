@@ -1,19 +1,8 @@
 /* 대시보드를 촘촘하게: 1920 화면의 첫 화면에 인사·오늘 숫자 → 목표·그래프 → 현황까지 보이게. 대시보드(.bd)에만 적용 */
-.ad-app .p-main:has(>.bd){padding-top:14px}
-.bd-head .pt{margin:0;font-size:var(--fs-20)}
-.bd{gap:12px;margin-top:10px}
+@media (min-width:1025px){.ad-app .p-main:has(>.bd){padding:12px 12px 48px 8px}}
+.bd{gap:12px;margin:0}
 .ad-app .p-main .bd-c .box{padding:14px 16px}
 .ad-app .bd-c .box>h3:first-child,.ad-app .bd-c .st-box>div:first-child>.st-h{margin-bottom:8px;min-height:26px;font-size:var(--fs-14)}
-/* 인사 */
-.ad-app .p-main .bd-c .hl{min-height:0;padding:18px 20px 0}
-.bd-c .hl-t h2{margin:2px 0 0;font-size:var(--fs-24)}
-.bd-c .hl-t p{font-size:var(--fs-12)}
-.bd-c .hl-l{gap:6px;margin-top:8px}
-.bd-c .hl-l a{padding:3px 10px;font-size:var(--fs-12);line-height:20px}
-.bd-c .hl-w{flex-basis:92px;margin:8px -20px 0}
-.bd-c .hl-w>p{padding:0 20px}
-.bd-c .hl-w>div{min-height:70px}
-.bd-c .hl:has(.hl-w) .hl-art{top:6px}
 /* 현황 · 오늘 숫자 */
 .bd-c .gl-ic{width:26px;height:26px}
 .bd-c .gl-ic svg{width:15px;height:15px}
@@ -24,11 +13,6 @@
 .bd-c .ds-dot{height:3px;margin:1px auto 3px}
 .ad-app .bd-c .ad-desk a span:not(:has(.ds-dot),.mo-n,.mo-n *){padding-top:7px}
 .ad-app .bd-c .ds-bar{height:6px;margin-top:8px}
-.bd-c .ad-card>div{padding:12px 16px 0}
-.bd-c .ad-card>div>b{margin-top:2px;font-size:var(--fs-22);line-height:28px}
-.bd-c .ad-card p{padding:0 16px 10px}
-.bd-c .ad-card .gl-ic{right:14px;top:10px}
-.bd-c .bk-mini{right:16px;bottom:-14px;height:32px}
 /* 그래프 */
 .bd-c .st-box{gap:12px}
 .bd-c .st-chart{min-height:0}
@@ -41,19 +25,6 @@
 .bd-c .st-rep dl>div{padding:6px 0}
 .bd-c .st-rep dt{font-size:var(--fs-12);line-height:18px}
 .bd-c .st-rep dd b{line-height:22px}
-/* 매출 목표 */
-.bd-c .goal-box dl{gap:4px;margin:8px 0 0}
-.bd-c .goal-g{max-width:220px}
-.bd-c .goal-g b{font-size:var(--fs-28)}
-.bd-c .goal-g b small{font-size:var(--fs-14)}
-.bd-c .goal-no{padding:8px 0}
-.bd-c .goal-box:has(.goal-g){display:grid;grid-template-rows:auto 1fr auto;align-items:center}
-.bd-c .goal-g{width:100%}
-.bd-c .goal-box dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 0}
-.bd-c .goal-box dl div{flex-direction:column;gap:0;padding:6px 14px;border-radius:var(--r);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s)}
-.bd-c .goal-box dt{font-size:var(--fs-12)}
-.bd-c .goal-box dd{text-align:left;font-size:var(--fs-16)}
-.bd-s .goal-box dl{grid-template-columns:minmax(0,1fr)}
 /* 주문 흐름 · 시간대 · 상품 · 목록 */
 .bd-c .dc-goods ol{gap:8px}
 .bd-c .dc-goods li{gap:10px}
@@ -66,9 +37,6 @@
 .bd-c .kpi b{font-size:var(--fs-20)}
 .bd-c .tb :is(th,td){padding-top:6px;padding-bottom:6px}
 @media (min-width:1025px){
-  .bd-c .hl-t h2 br{display:none}
-  .bd-c .hl .hl-art{right:24px;width:190px}
-  .bd-c .hl:has(.hl-w) .hl-t{padding-right:min(260px,30%)}
   .bd-c .dc-map{grid-template-rows:repeat(7,minmax(14px,1fr)) auto}
   .bd-c .dc-flow{display:grid;grid-template-rows:auto 1fr;align-items:center}
 }
@@ -78,28 +46,59 @@
   .bd-i:not(.bd-s) .st-rep dl{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:1440px) and (min-width:1025px){.bd-s .ad-desk a span{font-size:var(--fs-12)}}
-@media (min-width:769px) and (max-width:1024px){.bd-c .hl-art{width:220px}}
 @media (max-width:768px){.bd-s:has(.ad-desk){grid-column:1/-1}}
-/* ===== 인사 상자만 어둡게 (사용자 요청 2026-12-29, 참고 이미지): 검정에 가까운 바탕, 아래에서 번지는 금빛 ===== */
-.ad-app .p-main .bd-c .hl{--ink:#fff;--body:#CFC7B8;--point-ink:#F0CC85;--glass-in:rgb(255 255 255/.09);--edge:inset 0 0 0 1px rgb(255 255 255/.16);--lift-s:none;
-  background:radial-gradient(60% 90% at 22% 118%,rgb(214 152 58/.62),transparent),radial-gradient(55% 80% at 84% 122%,rgb(214 152 58/.5),transparent),linear-gradient(160deg,#0E0D0B,#1D1810);
-  box-shadow:0 10px 30px rgb(60 44 16/.22)}
-.bd-c .hl-l a:hover{background:rgb(255 255 255/.18)}
-.bd-c .hl-f b{background-image:linear-gradient(90deg,#D9A74D,#B65A1C 20%,#F0873A 42%,#FFC24A 62%,#FFF0B8 80%,#D9A74D)}
-.bd-c .hl-end,.bd-c .hl-tip{background:#FFD98A;box-shadow:0 0 0 2px #17130D}
-.bd-c .hl-ring{box-shadow:none}
-.bd-c .hl-tip em{background:rgb(38 32 22/.96);box-shadow:inset 0 0 0 1px rgb(255 255 255/.18)}
-@media (max-width:1024px){.bd-c .hl .hl-art{opacity:.18}}
-/* 안에 넣은 오늘 숫자 카드 4장: 어두운 유리 */
-.hl-n{position:relative;z-index:1;align-self:stretch;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
-.bd-c .hl-n .ad-card{--mute:#CFC7B8;--line:rgb(255 255 255/.26);--point:#FFC96B;background:linear-gradient(160deg,rgb(255 255 255/.13),rgb(255 255 255/.05));box-shadow:inset 0 0 0 1px rgb(255 255 255/.18)}
-.bd-c .hl-n .ad-card>div{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 10px;padding:14px 16px 0}
-.bd-c .hl-n .gl-ic{position:static;order:-1;width:30px;height:30px;color:#F0CC85;background:rgb(255 255 255/.1);box-shadow:inset 0 0 0 1px rgb(255 255 255/.2)}
-.bd-c .hl-n .ad-card>div>b{grid-column:1/-1;margin-top:8px;font-size:var(--fs-28);line-height:36px;color:#fff}
-.bd-c .hl-n .ad-card p{padding:2px 16px 14px}
+/* ===== 첫 상자 (사용자 요청 2026-12-29, 참고 이미지): 옅은 금빛 바탕에 인사말·오늘 숫자를 상자 없이 바로 놓고 오른쪽에 매출 목표 ===== */
+.ad-app .p-main .bd-c .hl{--body:#5F5038;--mute:#5F5038;--point-ink:#80540F;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto 1fr auto;gap:0 40px;align-items:start;min-height:0;padding:32px 36px 0;
+  background:radial-gradient(45% 100% at 100% 0,rgb(247 222 166/.75),transparent),linear-gradient(105deg,#FFFEFB,#FDF7E9 55%,#FAEFD4);
+  box-shadow:inset 0 0 0 1px #fff,0 10px 30px rgb(150 112 44/.09)}
+.hl-t{position:relative;z-index:1}
+.hl-t h2{margin:0;font-size:var(--fs-32);font-weight:var(--fw-m);line-height:1.3;color:var(--ink);word-break:keep-all}
+.hl-t p{margin:6px 0 0;font-size:var(--fs-14);color:var(--body)}
+.hl-t em{font-style:normal;font-weight:var(--fw-sb);color:var(--point-ink)}
+.hl-l{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.hl-l a{padding:3px 12px;border-radius:var(--r);background:rgb(255 255 255/.7);box-shadow:var(--edge);font-size:var(--fs-12);line-height:22px;color:var(--ink)}
+.hl-l a b{margin-left:4px;color:var(--point-ink);font-weight:var(--fw-sb)}
+.hl-l a:hover{background:#fff}
+/* 오늘 숫자: 아이콘과 큰 숫자, 아래에 이름과 어제와의 차이 */
+.hl-n{position:relative;z-index:1;align-self:end;display:flex;flex-wrap:wrap;gap:20px clamp(28px,4vw,72px);margin-top:32px}
+.bd-c .hl-n .ad-card{display:block;border-radius:0;background:none;box-shadow:none;color:inherit}
+.hl-n .ad-card>div{display:grid;grid-template-columns:auto auto;justify-content:start;align-items:center;gap:2px 10px;padding:0}
+.hl-n .ad-card>div>b{margin:0;font-size:var(--fs-32);font-weight:var(--fw-m);line-height:40px;color:var(--ink);white-space:nowrap}
+.hl-n .gl-ic{position:static;order:-1;width:28px;height:28px}
+.hl-n .ad-card>div>span{grid-column:1/-1;order:3;color:var(--ink)}
+.hl-n .ad-card p{padding:2px 0 0}
+.hl-n a.ad-card:hover>div>span{text-decoration:underline;text-underline-offset:4px}
+/* 매출 목표: 반원 옆에 금액 */
+.goal-box{position:relative;z-index:2;grid-column:2;grid-row:1/3;display:grid;grid-template-columns:260px auto;gap:0 36px;align-items:center;align-self:center}
+.goal-box>:is(h3,.sub,.goal-f,.goal-no){grid-column:1/-1}
+.goal-box h3{margin:0 0 10px;font-size:var(--fs-14)}
+.goal-box .goal-g{width:100%}
+.goal-box .goal-g b{font-size:var(--fs-30)}
+.goal-box dl{grid-template-columns:auto auto;gap:14px 28px;margin:0}
+.goal-box dl div{display:block}
+.goal-box dt{font-size:var(--fs-12)}
+.goal-box dd{text-align:left;font-size:var(--fs-16);white-space:nowrap}
+.goal-off{stroke:rgb(127 84 16/.13)}
+.goal-f{width:360px;max-width:100%}
+/* 물결: 바닥에 옅게 */
+.bd-c .hl-w{grid-column:1/-1;flex:none;margin:18px -36px 0}
+.bd-c .hl-w>p{padding:0 36px}
+.bd-c .hl-w>div{height:64px;min-height:0;flex:none}
+.bd-c .hl-f b{background-image:linear-gradient(90deg,#D3A04A,#DE8A3C 20%,#F0AA4C 42%,#F8CF78 62%,#FFF3D0 80%,#D3A04A)}
+@media (max-width:1440px){
+  .goal-box{grid-template-columns:240px}
+  .goal-box dl{justify-content:space-between;gap:6px 16px;margin-top:12px}
+  .goal-box dd{font-size:var(--fs-14)}
+  .hl-n{gap:20px 32px}
+  .hl-n .ad-card>div>b{font-size:var(--fs-28)}
+}
 @media (max-width:768px){
-  .hl-n{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-  .bd-c .hl-n .ad-card>div{gap:0 8px;padding:12px 12px 0}
-  .bd-c .hl-n .ad-card>div>b{font-size:var(--fs-22);line-height:30px}
-  .bd-c .hl-n .ad-card p{padding:2px 12px 12px}
+  .ad-app .p-main .bd-c .hl{grid-template-columns:minmax(0,1fr);padding:24px 20px 0}
+  .hl-t h2{font-size:var(--fs-26)}
+  .hl-n{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;margin-top:24px}
+  .hl-n .ad-card>div>b{font-size:var(--fs-22);line-height:32px}
+  .hl-n .gl-ic{width:24px;height:24px}
+  .goal-box{grid-column:1;grid-row:auto;grid-template-columns:minmax(0,1fr);align-self:stretch;margin-top:28px}
+  .bd-c .hl-w{margin:18px -20px 0}
+  .bd-c .hl-w>p{padding:0 20px}
 }

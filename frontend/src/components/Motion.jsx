@@ -21,8 +21,8 @@ export function usePointer(look) {
   }, [look])
 }
 
-/** 화면에 처음 보일 때 0부터 올라가는 숫자. 값이 바뀌면 지금 숫자에서 이어 감. 읽기 프로그램에는 처음부터 최종 값 */
-export function Count({ n }) {
+/** 화면에 처음 보일 때 0부터 올라가는 숫자. 값이 바뀌면 지금 숫자에서 이어 감. show = 숫자를 글자로 (기본은 쉼표). 읽기 프로그램에는 처음부터 최종 값 */
+export function Count({ n, show = won }) {
   const el = useRef(null)
   const shown = useRef(0)
   const was = useRef(null) // 앞서 보여 준 값
@@ -49,5 +49,5 @@ export function Count({ n }) {
     })
     return () => cancelAnimationFrame(id)
   }, [seen, n])
-  return <span className="mo-n" ref={el}><span aria-hidden="true">{won(v)}</span><span className="mo-sr">{won(n)}</span></span>
+  return <span className="mo-n" ref={el}><span aria-hidden="true">{show(v)}</span><span className="mo-sr">{show(n)}</span></span>
 }

@@ -17,7 +17,7 @@
 .ad-roles th small{font-weight:var(--fw-r)}
 /* 검수 */
 .ad-prod{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
-.ad-side{position:sticky;top:60px}
+.ad-side{position:sticky;top:20px}
 .ad-side textarea.in{width:100%;margin:12px 0 0}
 .ad-imgs{display:flex;flex-wrap:wrap;gap:8px}
 .ad-imgs img{width:120px;height:160px;object-fit:cover;display:block;background:var(--surface)}
@@ -117,7 +117,7 @@
 .ad-sub a{padding:10px 20px;font-size:var(--fs-14);color:var(--body);border-left:2px solid transparent;white-space:nowrap}
 .ad-sub a:hover{background:var(--surface);color:var(--ink)}
 .ad-sub a.on{color:var(--ink);font-weight:var(--fw-sb);border-color:var(--point);background:var(--surface)}
-.ad-app .p-who small{color:var(--mute);margin-left:10px}
+
 /* 상태 탭 · 표 위 한 줄 */
 .ad-tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-bottom:20px;overflow-x:auto;scrollbar-width:none}
 .ad-tabs button{flex:none;padding:8px 0 12px;border:0;border-bottom:2px solid transparent;background:none;font:inherit;font-size:var(--fs-16);font-weight:var(--fw-m);color:var(--mute);cursor:pointer;white-space:nowrap}
@@ -250,7 +250,6 @@
   .ad-sales>div{padding:0 0 0 12px}.ad-sales>div:nth-child(odd){padding-left:0;border-left:0}
   .ad-sales b{font-size:var(--fs-20)}
   .ad-bars li>*{grid-template-columns:104px minmax(0,1fr) 84px;gap:10px;padding:8px 0}
-  .ad-app .p-who small{display:none}
   /* 달력은 결제가 있던 날만 목록으로 */
   .ad-cal{display:block;border-left:0}
   .ad-cal>i,.ad-cal-w,.ad-day.none{display:none}

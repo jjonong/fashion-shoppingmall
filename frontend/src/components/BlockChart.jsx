@@ -1,5 +1,6 @@
 import { memo, useId } from 'react'
 import { won } from '../api.js'
+import { Link } from 'react-router-dom'
 import { Count } from './Motion.jsx'
 
 const PAD = { top: 28, right: 12, bottom: 32, left: 52 }
@@ -97,24 +98,15 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
   )
 }
 
-/** 숫자 카드에 넣는 작은 막대: 최근 며칠, 마지막 날(오늘)만 금색 */
-function MiniBars({ values }) {
-  const max = Math.max(...values, 1)
-  return (
-    <svg className="bk-mini" width={values.length * 8 - 4} height="36" aria-hidden="true">
-      {values.map((v, i) => <line key={i} x1={i * 8 + 2} x2={i * 8 + 2} y1="35" y2={33 - (v / max) * 32} className={i === values.length - 1 ? 'on' : undefined} />)}
-    </svg>
-  )
-}
-
-/** 숫자 카드: 오늘 값 + 최근 7일 작은 막대, 아래 칸은 어제와 비교 */
-export function StatCard({ name, n, unit, values, foot, icon }) {
-  return (
-    <div className="ad-card">
-      <div><span>{name}</span>{icon && <i className="gl-ic" aria-hidden="true">{icon}</i>}<b><Count n={n} /><small>{unit}</small></b>{values && <MiniBars values={values} />}</div>
+/** 숫자 카드: 오늘 값 + 어제와 비교. to가 있으면 누르면 그 화면으로 */
+export function StatCard({ name, n, unit, foot, icon, show, to }) {
+  const body = (
+    <>
+      <div><span>{name}</span>{icon && <i className="gl-ic" aria-hidden="true">{icon}</i>}<b><Count n={n} show={show} /><small>{unit}</small></b></div>
       <p>{foot}</p>
-    </div>
+    </>
   )
+  return to ? <Link className="ad-card" to={to}>{body}</Link> : <div className="ad-card">{body}</div>
 }
 
 /** 어제와의 차이: +3, −1, 0 */

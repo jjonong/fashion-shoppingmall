@@ -77,7 +77,7 @@ public class AdminDeskService {
 			todos.add(new AdminView.Todo("LOCKED", "잠긴 운영자 계정", mapper.countLockedAdmins()));
 		}
 		AdminView.Stats stats = new AdminView.Stats(mapper.findDayStats(now.toLocalDate().minusDays(STAT_DAYS - 1), now.toLocalDate()),
-				mapper.countJoinedMembers());
+				mapper.countJoinedMembers(), me.can("ORDER_MANAGE") ? goals.mallDays(STAT_DAYS) : null);
 		return new AdminView.Dashboard(cards(me, now), new AdminView.Recents(me.can("ORDER_MANAGE") ? mapper.recentOrders(5) : null,
 				me.can("REVIEW_HIDE") ? mapper.recentQuestions(5) : null, me.can("REVIEW_HIDE") ? mapper.recentReviews(5) : null), todos, stats,
 				charts.charts(null, me.can("ORDER_MANAGE"), me.can("PRODUCT_INSPECT")), me.can("ORDER_MANAGE") ? goals.mall(me) : null,

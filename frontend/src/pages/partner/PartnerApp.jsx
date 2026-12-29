@@ -1,12 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../api.js'
-import logo from '../../assets/logo.svg'
 import '../../styles/admin.css'
 import '../../styles/admin-theme.css'
 import '../../styles/board.css'
 import '../../styles/desk-motion.css'
 import '../../styles/board-dense.css'
+import DeskSide from '../../components/DeskSide.jsx'
 import { icon } from '../admin/adminMenu.jsx'
 import PartnerLogin from './PartnerLogin.jsx'
 import PartnerDashboard from './PartnerDashboard.jsx'
@@ -98,21 +98,18 @@ function PartnerLayout({ children }) {
   const here = menus.find(([to]) => to === path) || (path.startsWith('/partner/products/') ? menus[1] : menus[0])
   return (
     <div className="pt-app ad-app">
-      <div className="p-top">
-        <Link className="logo" to="/partner"><img src={logo} alt="H MALL" /><span>PARTNER</span></Link>
-        <span className="ad-crumb"><b>{here[1]}</b></span>
-        <select className="p-brand" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="브랜드 고르기">
-          <option value="">{user.brands.length > 1 ? '전체 브랜드' : '맡은 브랜드'}</option>
-          {user.brands.map((b) => <option key={b.brandId} value={b.brandId}>{b.brandNameEn}</option>)}
-        </select>
-        <span className="p-who">{user.sellerName} · <b>{user.name}</b> ({user.roleType === 'MASTER' ? '대표 관리자' : '담당자'} · B:{user.brandUserId})</span>
-        <a className="lnk" href="/" target="_blank" rel="noreferrer">쇼핑몰 보기</a>
-        <button type="button" className="lnk p-out" onClick={logout}>로그아웃</button>
-      </div>
       <div className="p-wrap">
+        <DeskSide home="/partner" tag="PARTNER" who={user.name} sub={<>{user.sellerName} · {user.roleType === 'MASTER' ? '대표 관리자' : '담당자'} · B:{user.brandUserId}</>} onLogout={logout}
+          extra={(
+            <select className="p-brand" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="브랜드 고르기">
+              <option value="">{user.brands.length > 1 ? '전체 브랜드' : '맡은 브랜드'}</option>
+              {user.brands.map((b) => <option key={b.brandId} value={b.brandId}>{b.brandNameEn}</option>)}
+            </select>
+          )}>
         <nav className="ad-rail" aria-label="브랜드 관리자 메뉴">
           {menus.map((m) => <Link key={m[0]} to={m[0]} className={m === here ? 'on' : undefined} aria-current={m === here ? 'page' : undefined}>{m[2]}<span>{m[1]}</span></Link>)}
         </nav>
+        </DeskSide>
         <main className="p-main">{children}</main>
       </div>
     </div>

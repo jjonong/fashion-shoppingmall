@@ -5,7 +5,7 @@ import { at, useAdmin } from './AdminApp.jsx'
 import { LOG_TYPE } from './AdminLogs.jsx'
 import Board from '../../components/Board.jsx'
 import { chartBoxes } from '../../components/DeskCharts.jsx'
-import { goalBox } from '../../components/SalesGoal.jsx'
+import SalesGoal from '../../components/SalesGoal.jsx'
 import { Count } from '../../components/Motion.jsx'
 import Hello, { trendOf } from '../../components/Hello.jsx'
 import { useLive } from '../../components/useLive.jsx'
@@ -88,12 +88,10 @@ export default function AdminDashboard() {
   const waiting = [...data.todos.filter((t) => HOT.includes(t.code) && !['OLD_CANCEL', 'CLOSED_CLAIM'].includes(t.code)) /* 이 둘은 아래 취소·반품 요청에 이미 들어 있음 */, ...(data.cards.find((c) => c.code === 'FEEDBACK')?.items.filter((i) => i.code === 'UNANSWERED') || []), ...(data.cards.find((c) => c.code === 'CLAIM')?.items || [])]
   const stats = statBoxes(data.stats)
   const items = [
-    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} cards={stats.cards} /> },
-    ...(data.goal ? [goalBox({ goal: data.goal, path: '/admin/sales-goals', base: '매출은 결제 금액에서 환불 금액을 뺀 값입니다.' })] : []),
-    data.goal ? stats.main : { ...stats.main, w: 6 },
-    ...(data.goal ? [] : [stats.paid]),
+    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} cards={stats.cards} goal={data.goal && <SalesGoal goal={data.goal} path="/admin/sales-goals" base="매출은 결제 금액에서 환불 금액을 뺀 값입니다." />} /> },
+    stats.main,
+    stats.paid,
     ...deskBoxes(data.cards),
-    ...(data.goal ? [stats.paid] : []),
     ...chartBoxes({
       charts: data.charts, rankTo: '/admin/stats/ranking', stockTo: '/admin/stocks?state=LOW', link: (code) => (inspect ? '/admin/products/' + code : null),
       flow: data.cards.find((c) => c.code === 'ORDER')?.items.map((i) => ({ label: i.label, count: i.count, to: OPEN[i.code] })),

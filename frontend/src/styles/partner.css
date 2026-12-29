@@ -1,11 +1,7 @@
-/* 브랜드 관리자 센터 (/partner/...): 시안 style.css의 p-top·p-main·kpi를 쓰고 추가로 필요한 것만. 색·모서리·메뉴는 admin-theme.css */
+/* 브랜드 관리자 센터 (/partner/...): 시안 style.css의 p-main·kpi를 쓰고 추가로 필요한 것만. 색·모서리·메뉴는 admin-theme.css */
 .pt-app{background:var(--surface);min-height:100vh}
-.pt-app .p-top{position:sticky;top:0;z-index:20}
-.p-top .logo{display:flex;align-items:center;gap:8px}
-.p-top .logo img{height:22px;width:auto;display:block}
-.p-top .logo span,.p-login-h span{font-weight:var(--fw-r);font-size:var(--fs-12);letter-spacing:.12em;color:var(--body)}
+.p-login-h span{font-weight:var(--fw-r);font-size:var(--fs-12);letter-spacing:.12em;color:var(--body)}
 .p-brand{border:1px solid var(--line);padding:6px 8px;font-size:var(--fs-14);background:var(--white);font-family:inherit}
-.p-top .lnk{font-size:var(--fs-14)}
 .p-main{min-width:0}
 .pt-app .two-col>*{min-width:0}
 .pt-app button.lnk{background:none;border:0;padding:0;font-family:inherit;font-size:var(--fs-12);color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -46,8 +42,6 @@
   .p-main{padding:24px}
 }
 @media (max-width:1024px){
-  .pt-app .p-top{height:auto;flex-wrap:wrap;gap:8px 16px;padding:10px 16px}
-  .p-who{order:5;width:100%;margin-left:0;font-size:var(--fs-12)}
   .p-wrap{flex-direction:column;min-height:0}
   .p-main{padding:20px 16px}
   .kpis{grid-template-columns:repeat(2,1fr)}

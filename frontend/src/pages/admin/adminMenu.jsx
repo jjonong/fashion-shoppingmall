@@ -10,6 +10,7 @@ export const DESK_ICON = {
   salesAmount: icon('M4 6h16v12H4zM12 9.500a2.500 2.500 0 100 5 2.500 2.500 0 000-5zM7 12h.01M17 12h.01'),
   quantity: icon('M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8'),
   likes: icon('M12 20S4 15 4 9.500A4.500 4.500 0 0112 7a4.500 4.500 0 018 2.500C20 15 12 20 12 20z'),
+  rate: icon('M4 17l5-5 4 3 7-8M15 7h5v5'),
   ORDER: icon('M5 8h14l-1 12H6zM9 10V7a3 3 0 016 0v3'),
   CLAIM: icon('M8 5L4 9l4 4M4 9h11a5 5 0 010 10H8'),
   PRODUCT: icon('M4 9h16v11H4zM4 9l2-5h12l2 5M9 13h6'),

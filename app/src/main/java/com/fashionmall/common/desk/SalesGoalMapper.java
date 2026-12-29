@@ -14,6 +14,13 @@ public interface SalesGoalMapper {
 	/** 쇼핑몰 목표 (없으면 null) */
 	Long findMallGoal(@Param("ym") String ym);
 
+	/** 하루 매출 (돈이 오간 날만) */
+	record DaySales(LocalDate date, long amount) {
+	}
+
+	/** sumMallSales와 같은 기준을 날마다 */
+	java.util.List<DaySales> findMallDaySales(@Param("from") LocalDate from, @Param("to") LocalDate to);
+
 	/** from부터 to 전날까지의 결제 금액 − 환불 금액 */
 	long sumMallSales(@Param("from") LocalDate from, @Param("to") LocalDate to);
 

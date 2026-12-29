@@ -55,6 +55,14 @@ public class SalesGoalService {
 		return view(m, mapper.findMallGoal(m.format(YM)), mapper.sumMallSales(m.atDay(1), tomorrow()), 0, List.of(), me.can("ADMIN_MANAGE"));
 	}
 
+	/** 오늘까지 days일 동안의 하루 매출 (매출 목표와 같은 기준: 결제 − 환불, 없는 날은 0) */
+	@Transactional(readOnly = true)
+	public List<Long> mallDays(int days) {
+		LocalDate from = tomorrow().minusDays(days);
+		var sales = mapper.findMallDaySales(from, tomorrow());
+		return from.datesUntil(tomorrow()).map(d -> sales.stream().filter(s -> s.date().equals(d)).mapToLong(SalesGoalMapper.DaySales::amount).sum()).toList();
+	}
+
 	@Transactional(readOnly = true)
 	public SalesGoalView.Form mallForm() {
 		return new SalesGoalView.Form(months(), List.of(new SalesGoalView.Target(null, "쇼핑몰 전체")), mapper.findMallGoals(now().format(YM)));

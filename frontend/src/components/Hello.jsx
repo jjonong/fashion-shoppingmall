@@ -1,23 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { won } from '../api.js'
-import { Count, usePointer } from './Motion.jsx'
-
-/** 유리 상자 하나 (비스듬히 본 육면체): 윗면 가운데 (x, y), 반 폭 a, 높이 h */
-function Cube({ x, y, a, h, gold }) {
-  const b = a * 0.52
-  return (
-    <g>
-      <path d={`M${x - a},${y}L${x},${y + b}V${y + b + h}L${x - a},${y + h}z`} fill={gold ? 'url(#hl-g1)' : 'url(#hl-w1)'} />
-      <path d={`M${x + a},${y}L${x},${y + b}V${y + b + h}L${x + a},${y + h}z`} fill={gold ? 'url(#hl-g2)' : 'url(#hl-w2)'} />
-      <path d={`M${x},${y - b}L${x + a},${y}L${x},${y + b}L${x - a},${y}z`} fill={gold ? 'url(#hl-g0)' : 'url(#hl-w0)'} stroke="#fff" strokeOpacity=".9" strokeLinejoin="round" />
-    </g>
-  )
-}
-
-const Piece = ({ children }) => <svg viewBox="0 0 360 190">{children}</svg>
-
-const Fill = ({ id, from, to, o = 1, p = 1 }) => <linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop stopColor={from} stopOpacity={o} /><stop offset="1" stopColor={to} stopOpacity={p} /></linearGradient>
+import { Count } from './Motion.jsx'
 
 const RUN = { duration: 5500, delay: 900, iterations: Infinity, fill: 'backwards' }
 const LAND = 0.76 // 한 바퀴 중 빛이 어제 자리에 닿는 때. 나머지는 쉼
@@ -95,45 +79,21 @@ function Wave({ name, unit, days }) {
 
 /**
  * 대시보드 맨 위 인사 상자 (운영자 페이지·브랜드 관리자 센터). 할 일이 있으면 많은 순으로 3개까지 바로가기.
- * @param name 로그인한 사람  @param jobs [{ label, count, to }] 지금 처리할 일  @param trend { name, unit, days: [{ date, value }] } 아래에 깔 물결  @param cards 안에 넣는 오늘 숫자 카드들
+ * @param name 로그인한 사람  @param jobs [{ label, count, to }] 지금 처리할 일  @param trend { name, unit, days: [{ date, value }] } 아래에 깔 물결  @param cards 오늘 숫자들  @param goal 오른쪽에 놓는 매출 목표 (볼 수 있을 때만)
  */
-export default function Hello({ name, jobs, trend, cards }) {
+export default function Hello({ name, jobs, trend, cards, goal }) {
   const now = new Date()
   const left = jobs.filter((j) => j.count > 0).toSorted((a, b) => b.count - a.count)
   const total = left.reduce((a, j) => a + j.count, 0)
-  const art = useRef(null)
-  // 유리 상자 그림: 마우스 쪽으로 조각마다 다른 깊이만큼 움직임 (-1~1, 거리는 admin-theme.css의 --k)
-  // 움직임은 CSS가 이어 주므로(transition) 자리는 0.1초마다만 알려 줌
-  const told = useRef(0)
-  usePointer(useCallback((x, y) => {
-    if (performance.now() - told.current < 100) return
-    told.current = performance.now()
-    art.current.style.setProperty('--mx', ((x / window.innerWidth) * 2 - 1).toFixed(3))
-    art.current.style.setProperty('--my', ((y / window.innerHeight) * 2 - 1).toFixed(3))
-  }, []))
   return (
     <section className="box hl" aria-label="오늘 할 일">
       <div className="hl-t">
-        <p>{now.getMonth() + 1}월 {now.getDate()}일 {'일월화수목금토'[now.getDay()]}요일</p>
-        <h2>{name}님, 안녕하세요. <br />{total ? <>처리할 일이 <em><Count n={total} />건</em> 있습니다.</> : '밀린 일이 없습니다.'}</h2>
+        <h2>{name}님, 안녕하세요.</h2>
+        <p>{now.getMonth() + 1}월 {now.getDate()}일 {'일월화수목금토'[now.getDay()]}요일 · {total ? <>처리할 일이 <em><Count n={total} />건</em> 있습니다.</> : '밀린 일이 없습니다.'}</p>
         {left.length > 0 && <div className="hl-l">{left.slice(0, 3).map((j) => <Link key={j.label} to={j.to}>{j.label}<b>{won(j.count)}</b></Link>)}</div>}
       </div>
-      {/* 조각마다 따로 된 그림: 움직일 때 다시 그리지 않고 옮기기만 하게 */}
-      <div className="hl-art" ref={art} aria-hidden="true">
-        <Piece><defs>
-          <Fill id="hl-w0" from="#fff" to="#F3EDE1" /><Fill id="hl-w1" from="#EFE8DA" to="#FBF9F4" p={0.35} /><Fill id="hl-w2" from="#E2D8C5" to="#F5F0E6" p={0.4} />
-          <Fill id="hl-g0" from="#EBD6AA" to="#D1AE6C" o={0.95} /><Fill id="hl-g1" from="#C39F5D" to="#EBDCBC" o={0.85} p={0.35} /><Fill id="hl-g2" from="#AE8A48" to="#DDC799" o={0.85} p={0.35} />
-        </defs><Cube x={92} y={92} a={62} h={52} /></Piece>
-        <Piece><Cube x={268} y={98} a={58} h={46} /></Piece>
-        <Piece><Cube x={180} y={118} a={46} h={30} gold /></Piece>
-        <Piece>
-          <path d="M112,56L180,92V104L112,68z" fill="url(#hl-w1)" /><path d="M248,56L180,92V104L248,68z" fill="url(#hl-w2)" />
-          <path d="M180,20L248,56L180,92L112,56z" fill="url(#hl-w0)" stroke="#fff" strokeLinejoin="round" />
-          <path d="M158,62v-12M176,68v-26M194,64v-18" transform="translate(4 0)" stroke="url(#hl-g1)" strokeWidth="9" strokeLinecap="round" />
-        </Piece>
-        <Piece><Cube x={312} y={52} a={20} h={16} gold /></Piece>
-      </div>
       <div className="hl-n">{cards}</div>
+      {goal}
       {trend?.days.length > 1 && <Wave {...trend} />}
     </section>
   )

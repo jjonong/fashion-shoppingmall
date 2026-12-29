@@ -4,7 +4,7 @@ import { api, won } from '../../api.js'
 import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
 import Board from '../../components/Board.jsx'
 import { chartBoxes } from '../../components/DeskCharts.jsx'
-import { goalBox } from '../../components/SalesGoal.jsx'
+import SalesGoal from '../../components/SalesGoal.jsx'
 import { Count } from '../../components/Motion.jsx'
 import { useLive } from '../../components/useLive.jsx'
 import Hello, { trendOf } from '../../components/Hello.jsx'
@@ -41,8 +41,7 @@ export default function PartnerDashboard() {
   ]
   const stats = salesBoxes(data.stats)
   const items = [
-    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} cards={stats.cards} /> },
-    goalBox({ goal: data.goal, path: q('/partner/sales-goals'), base: '매출은 할인 전 판매 금액이고 취소·반품해도 그대로입니다.' }),
+    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} cards={stats.cards} goal={<SalesGoal goal={data.goal} path={q('/partner/sales-goals')} base="매출은 할인 전 판매 금액이고 취소·반품해도 그대로입니다." />} /> },
     stats.main,
     stats.paid,
     ...chartBoxes({ charts: data.charts, link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),

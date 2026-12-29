@@ -28,19 +28,25 @@
 .ad-app::before{right:-15vw;top:-26vh;width:56vw;height:56vw;background:radial-gradient(closest-side,rgb(238 217 174/.62),rgb(240 221 182/.5) 45%,rgb(243 228 196/.2) 75%,transparent)}
 .ad-app::after{left:3vw;bottom:-34vh;width:46vw;height:46vw;background:radial-gradient(closest-side,rgb(243 226 190/.6),rgb(244 229 198/.46) 45%,rgb(247 236 212/.18) 75%,transparent)}
 
-/* ===== 틀: 떠 있는 유리 머리말과 메뉴 ===== */
-.pt-app.ad-app .p-top{top:12px;height:60px;margin:0 20px;padding:0 12px 0 20px;gap:12px;border:0;border-radius:var(--r-box);background:var(--glass-top);box-shadow:var(--edge),var(--lift);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
-.pt-app.ad-app:not(.p-login){padding-top:12px}
-.ad-app .p-top .logo{flex:none;width:208px}
-.ad-crumb{font-size:var(--fs-14);color:var(--mute);white-space:nowrap}
-.ad-crumb b{color:var(--ink);font-weight:var(--fw-m)}
-.ad-crumb i{margin:0 4px;font-style:normal}
-.ad-app .p-top a.lnk,.ad-app .p-top button.lnk{padding:8px 14px;border:0;border-radius:var(--r-s);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);line-height:18px;text-decoration:none}
-.ad-app .p-top .lnk:hover{color:var(--point)}
-.ad-app .p-wrap{min-height:calc(100vh - 72px)}
-.ad-app .p-main{max-width:none;padding:28px 20px 60px 24px;background:none;border:0}
+/* ===== 틀: 위쪽 머리말 없이 왼쪽 한 줄(DeskSide)에 로고·메뉴·계정, 콘텐츠는 맨 위부터 오른쪽 끝까지 ===== */
+.ad-app .p-wrap{min-height:100vh}
+.ad-app .p-main{max-width:none;padding:24px 20px 60px 12px;background:none;border:0}
 /* 메뉴 한 줄: 묶음 아래에 그 묶음의 화면 */
-.ad-app .ad-rail{top:88px;width:228px;height:calc(100vh - 104px);margin:16px 0 0 20px;padding:14px 12px;gap:2px;border:0;border-radius:var(--r-box);background:var(--glass);box-shadow:var(--edge),var(--lift);scrollbar-width:thin}
+.ad-side-bar{position:sticky;top:0;z-index:20;flex:none;align-self:flex-start;display:flex;flex-direction:column;width:232px;height:100vh;padding:22px 12px 16px 16px}
+.ad-side-bar .logo{display:flex;align-items:center;gap:8px;padding:0 10px 18px}
+.ad-side-bar .logo img{display:block;height:22px;width:auto}
+.ad-side-bar .logo span{font-size:var(--fs-12);font-weight:var(--fw-r);letter-spacing:.12em;color:var(--body)}
+.ad-app .ad-side-bar .p-brand{flex:none;margin:0 0 10px;padding:9px 10px}
+.ad-app .ad-rail{position:static;flex:1;width:auto;height:auto;min-height:0;margin:0 -4px;padding:2px 4px;gap:2px;border:0;background:none;align-self:stretch;scrollbar-width:thin}
+.ad-me{margin-top:12px;padding:12px 10px 0;border-top:1px solid var(--line);font-size:var(--fs-12)}
+.ad-me p{margin:0}
+.ad-me>p b{display:block;font-size:var(--fs-14);font-weight:var(--fw-sb);color:var(--ink)}
+.ad-me>p span{color:var(--body);word-break:keep-all}
+.ad-me>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#desk-slot:not(:empty){justify-content:space-between;margin-bottom:10px}
+.ad-me>p+div{margin-top:10px}
+.ad-app .ad-me :is(a,button).lnk{white-space:nowrap;padding:6px 10px;border:0;border-radius:var(--r-s);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);line-height:18px;text-decoration:none}
+.ad-app .ad-me .lnk:hover{color:#80540F}
 .ad-app .ad-rail a{flex-direction:row;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:var(--r-s);font-size:var(--fs-14);color:var(--body)}
 .ad-app .ad-rail svg{width:18px;height:18px}
 .ad-app .ad-rail a:hover{background:var(--surface);color:var(--ink)}
@@ -93,9 +99,6 @@
 .ad-card .gl-ic{position:absolute;right:16px;top:14px}
 .ad-app .ad-desk h3{display:flex;align-items:center}
 .ad-app .ad-desk h3 .gl-ic{margin:0}
-.bk-mini{position:absolute;right:18px;bottom:-18px}
-.bk-mini line{stroke:var(--line);stroke-width:3;stroke-linecap:round}
-.bk-mini line.on{stroke:var(--point)}
 .ad-app .kpis{gap:16px}
 .ad-app .kpi{padding:14px 18px}
 .ad-app .kpi span{font-size:var(--fs-14);color:var(--body)}
@@ -228,33 +231,39 @@
 .ad-app .pc-sum{border-top-color:var(--line)}
 
 @media (max-width:1280px){
-  .ad-app .p-main{padding:24px 20px 48px}
-  .ad-app .ad-rail{width:196px}
-  .ad-app .p-top .logo{width:176px}
+  .ad-app .p-main{padding:20px 16px 48px 8px}
+  .ad-side-bar{width:204px}
   .ad-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 }
 @media (max-width:1024px){
-  .pt-app.ad-app .p-top{height:auto;margin:0 12px;padding:10px 14px}
-  .ad-app .p-top .logo{width:auto}
-  .ad-app .ad-rail,.ad-app .ad-sub{margin:10px 12px 0;border:0;border-radius:var(--r-box);background:var(--glass);box-shadow:var(--edge),var(--lift)}
-  .ad-app .ad-rail{width:auto;height:auto;padding:6px;gap:4px;scrollbar-width:none}
+  /* 위쪽에 두 줄: 로고 · 브랜드 · 계정 / 메뉴 */
+  .ad-side-bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 14px;width:auto;height:auto;align-self:stretch;padding:10px 12px 0;background:rgb(250 250 249/.86);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+  .ad-side-bar .logo{padding:0 4px}
+  .ad-app .ad-side-bar .p-brand{justify-self:start;margin:0;padding:6px 8px;max-width:100%}
+  .ad-me{grid-column:3;grid-row:1;display:flex;align-items:center;gap:12px;margin:0;padding:0;border:0}
+  .ad-me>p+div,#desk-slot:not(:empty){margin:0}
+  .ad-me>p b{display:inline;margin-right:6px}
+  .ad-me>div{flex-wrap:nowrap}
+  .ad-app .ad-sub{margin:4px 12px 0;border:0;border-radius:var(--r-box);background:var(--glass);box-shadow:var(--edge),var(--lift)}
+  .ad-app .ad-rail{grid-column:1/-1;margin:0;padding:4px 0 8px;gap:4px;scrollbar-width:none}
   .ad-app .ad-rail a{min-width:0;padding:7px 12px;white-space:nowrap}
   .ad-app .ad-rail a.foot{margin:0;padding:7px 12px}
   .ad-in-sub{display:none}
   .ad-app .ad-sub{padding:6px;gap:4px}
   .ad-app .ad-sub a{padding:7px 12px;border:0;border-radius:var(--r-s)}
   .ad-app .ad-sub a.on{background:var(--point-soft);color:var(--ink)}
-  .ad-app .p-main{padding:20px 12px 48px}
+  .ad-app .p-main{padding:16px 12px 48px}
+  .ad-app .p-main:has(>.bd){padding:4px 12px 48px}
 }
 @media (max-width:768px){
+  .ad-me>p,.ad-me .bd-live time{display:none}
+  .ad-me{gap:8px}
+  .ad-app .ad-side-bar .p-brand{grid-column:1/-1;justify-self:stretch}
+  .ad-side-bar:has(.p-brand) .logo span{display:none}
   .ad-cards{gap:12px}
   .ad-card>div{padding:14px 14px 0}
   .ad-card p{padding:2px 14px 12px}
   .ad-card .gl-ic{right:10px;top:10px;width:30px;height:30px}
-  .bk-mini{display:none}
-  .ad-crumb{display:none}
-  .ad-app .p-brand{order:4;flex:1}
-  .ad-app .p-top a.lnk{margin-left:auto}
   .ad-app .p-main .box{padding:16px}
   .ad-app .p-main .pc-tb{border-radius:0}
 }
@@ -266,17 +275,6 @@
 }
 
 /* ===== 대시보드 인사 상자 (components/Hello.jsx) ===== */
-.ad-app .p-main .hl{position:relative;display:flex;align-items:center;min-height:168px;padding:24px 32px;overflow:hidden}
-.hl-t{position:relative;z-index:1;max-width:60%}
-.hl-t p{margin:0;font-size:var(--fs-14);color:var(--body)}
-.hl-t h2{margin:6px 0 8px;font-size:var(--fs-26);font-weight:var(--fw-sb);line-height:1.35;color:var(--ink);word-break:keep-all}
-.hl-t h2 em{font-style:normal;color:var(--point-ink)}
-.hl-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.hl-l a{padding:6px 14px;border-radius:var(--r);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);font-size:var(--fs-14);color:var(--ink)}
-.hl-l a b{margin-left:4px;color:var(--point-ink);font-weight:var(--fw-sb)}
-.hl-l a:hover{color:var(--point-ink)}
-.ad-app .p-main .hl:has(.hl-w){flex-direction:column;align-items:flex-start;padding-bottom:0}
-.hl:has(.hl-w) .hl-t{padding-right:min(380px,42%);max-width:none}
 /* 아래에 깔리는 물결 */
 .hl-w{position:relative;z-index:1;display:flex;flex-direction:column;flex:1 0 116px;align-self:stretch;margin:18px -32px 0}
 .hl-w>p{margin:0;padding:0 32px;font-size:var(--fs-12);color:var(--body)}
@@ -307,14 +305,7 @@
 :is(.ds-bar i,.ds-dot)[data-t="1"]{background:var(--point)}
 :is(.ds-bar i,.ds-dot)[data-t="2"]{background:#7D6233}
 :is(.ds-bar i,.ds-dot)[data-t="3"]{background:#333}
-.hl-art{position:absolute;right:5%;top:50%;translate:0 -50%;width:min(360px,40%);aspect-ratio:360/190}
-.hl-art svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.hl:has(.hl-w) .hl-art{top:14px;translate:none}
-.bd-s .hl-art{display:none}
-.bd-s .hl:has(.hl-w) .hl-t,.bd-m .hl:has(.hl-w) .hl-t{padding-right:0}
-.bd-m .hl-art{opacity:.35}
-.bd-s .hl-t{max-width:none}
-@media (max-width:768px){.hl-art{opacity:.35;right:-20px;width:240px}.hl-t{max-width:none}.ad-app .p-main .hl{padding:20px}.hl:has(.hl-w) .hl-t{padding-right:0}.hl-w{margin:16px -20px 0}.hl-w>p{padding:0 20px}.hl-t h2{font-size:var(--fs-22)}}
+@media (max-width:768px){.hl-w{margin:16px -20px 0}.hl-w>p{padding:0 20px}.hl-t h2{font-size:var(--fs-22)}}
 @media (prefers-reduced-motion:no-preference){
   /* 물결은 왼쪽부터 그려짐 */
   .hl-draw{animation:hl-draw 1.3s cubic-bezier(.6,0,.2,1) .25s backwards}
@@ -324,20 +315,13 @@
   .ds-bar i{animation:ds-in .8s var(--soft) .2s backwards;transform-origin:0 0}
   @keyframes hl-draw{from{clip-path:inset(-10px 100% 0 0)}to{clip-path:inset(-10px 0 0 0)}}
   @keyframes ds-in{from{transform:scaleX(0)}}
-  .hl-art svg{animation:hl-float 6s steps(90) infinite alternate}
-  .hl-art svg:nth-child(2){animation-delay:-2s;animation-duration:7s}
-  .hl-art svg:nth-child(3){animation-delay:-4s;animation-duration:5s}
-  .hl-art svg:nth-child(4){animation-delay:-3s;animation-duration:8s}
   /* 마우스 쪽으로: 앞에 있는 조각일수록 많이 */
-  .hl-art svg{translate:calc(var(--mx,0)*var(--k)*1px) calc(var(--my,0)*var(--k)*.6px);transition:translate .9s var(--soft)}
-  .hl-art svg:nth-child(1){--k:-10}.hl-art svg:nth-child(2){--k:12}.hl-art svg:nth-child(3){--k:20}.hl-art svg:nth-child(4){--k:30}.hl-art svg:nth-child(5){--k:-26}
   /* 배경의 금빛 구슬이 천천히 떠다님 */
   .ad-app::before{animation:bg-a 19s steps(120) infinite alternate} /* 1초에 12번만 옮김: 크고 흐려서 차이가 안 보이고, 화면 전체를 매번 다시 그리지 않아 가벼움 */
   .ad-app::after{animation:bg-b 23s steps(145) infinite alternate}
   .ad-app.bg-rest::before,.ad-app.bg-rest::after{animation-play-state:paused}
   @keyframes bg-a{50%{transform:translate(-16vw,14vh)}to{transform:translate(-34vw,2vh)}}
   @keyframes bg-b{50%{transform:translate(18vw,-16vh)}to{transform:translate(38vw,-4vh)}}
-  @keyframes hl-float{from{transform:translateY(4px)}to{transform:translateY(-6px)}}
 }
 
 /* ===== 제목 옆 i 아이콘과 설명 창 (components/Info.jsx) ===== */

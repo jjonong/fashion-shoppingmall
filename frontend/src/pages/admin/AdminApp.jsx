@@ -1,7 +1,6 @@
 import { Fragment, createContext, useContext, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../api.js'
-import logo from '../../assets/logo.svg'
 import '../../styles/admin.css'
 import '../../styles/admin-theme.css'
 import '../../styles/board.css'
@@ -48,6 +47,7 @@ import AdminKeywords from './AdminKeywords.jsx'
 import AdminTerms from './AdminTerms.jsx'
 import { currentMenu, menusFor } from './adminMenu.jsx'
 import Info from '../../components/Info.jsx'
+import DeskSide from '../../components/DeskSide.jsx'
 
 const AdminContext = createContext(null)
 export const useAdmin = () => useContext(AdminContext)
@@ -136,7 +136,6 @@ function AdminLayout({ children }) {
   const menus = menusFor(user.permissions)
   const here = currentMenu(menus, location)
   const group = menus.find((g) => g.items.some(([to]) => to === here)) || menus[0]
-  const label = group.items.find(([to]) => to === here)?.[1]
   const subs = group.items.map(([to, name]) => <Link key={to} to={to} className={to === here ? 'on' : undefined} aria-current={to === here ? 'page' : undefined}>{name}</Link>)
   const logout = async () => {
     await api('/admin/logout', { method: 'POST' }).catch(() => {})
@@ -146,14 +145,9 @@ function AdminLayout({ children }) {
   }
   return (
     <div className="pt-app ad-app">
-      <div className="p-top">
-        <Link className="logo" to="/admin"><img src={logo} alt="H MALL" /><span>ADMIN</span></Link>
-        <span className="ad-crumb">{group.name}{label && label !== group.name && <> <i aria-hidden="true">›</i> <b>{label}</b></>}</span>
-        <span className="p-who"><b>{user.name}</b> ({user.roleName} · A:{user.adminId}) <Info>{info.autoLogin ? '이 기기에서 자동 로그인 중입니다.' : `${info.idleMinutes}분 동안 쓰지 않으면 로그아웃됩니다.`}</Info></span>
-        <a className="lnk" href="/" target="_blank" rel="noreferrer">쇼핑몰 보기</a>
-        <button type="button" className="lnk p-out" onClick={logout}>로그아웃</button>
-      </div>
       <div className="p-wrap">
+        <DeskSide home="/admin" tag="ADMIN" who={user.name} onLogout={logout}
+          sub={<>{user.roleName} · A:{user.adminId} <Info>{info.autoLogin ? '이 기기에서 자동 로그인 중입니다.' : `${info.idleMinutes}분 동안 쓰지 않으면 로그아웃됩니다.`}</Info></>}>
         <nav className="ad-rail" aria-label="운영자 메뉴">
           {menus.map((g) => (
             <Fragment key={g.name}>
@@ -163,6 +157,7 @@ function AdminLayout({ children }) {
             </Fragment>
           ))}
         </nav>
+        </DeskSide>
         {group.items.length > 1 && (
           <nav className="ad-sub" aria-label={group.name}>
             {subs}

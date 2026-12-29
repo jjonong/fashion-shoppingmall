@@ -11,6 +11,12 @@
     SELECT COALESCE(SUM(amount), 0) FROM payment WHERE status = 'COMPLETED' AND completed_at &gt;= #{from} AND completed_at &lt; #{to}
   </select>
 
+  <select id="findMallDaySales" resultType="com.fashionmall.common.desk.SalesGoalMapper$DaySales">
+    SELECT DATE(completed_at) AS date, SUM(amount) AS amount
+      FROM payment WHERE status = 'COMPLETED' AND completed_at &gt;= #{from} AND completed_at &lt; #{to}
+     GROUP BY DATE(completed_at)
+  </select>
+
   <!-- 브랜드 대시보드의 판매 금액(PartnerMapper.findDayStats)과 같은 기준: 결제한 날, 할인 전 상품 금액 -->
   <select id="findBrandGoals" resultType="com.fashionmall.common.desk.SalesGoalView$BrandGoal">
     SELECT b.brand_id, b.brand_name_en, g.goal_amount, COALESCE(s.sales_amount, 0) AS sales_amount

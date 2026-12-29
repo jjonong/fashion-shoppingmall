@@ -244,7 +244,16 @@ class AdminApiTest {
 				.andExpect(jsonPath("$.stats.days[29].joins").value(1))
 				.andExpect(jsonPath("$.stats.days[29].paidOrders").value(1))
 				.andExpect(jsonPath("$.stats.days[28].visitors").value(0))
-				.andExpect(jsonPath("$.stats.memberTotal").value(members));
+				.andExpect(jsonPath("$.stats.memberTotal").value(members))
+				.andExpect(jsonPath("$.stats.sales").value(org.hamcrest.Matchers.nullValue())); // 상품 담당은 매출을 볼 수 없음
+		// 오늘 매출 = 오늘 결제 − 오늘 환불
+		jdbc.update("UPDATE payment SET completed_at = ? WHERE status = 'COMPLETED' AND order_no = (SELECT order_no FROM (SELECT order_no FROM payment WHERE tx_type = 'CANCEL' AND status = 'COMPLETED' AND amount < 0 LIMIT 1) p)", today + " 23:59:59");
+		int sales = Integer.parseInt(one("SELECT SUM(amount) FROM payment WHERE status = 'COMPLETED' AND DATE(completed_at) = '" + today + "'"));
+		int past = Integer.parseInt(one("SELECT COALESCE(SUM(amount), 0) FROM payment WHERE status = 'COMPLETED' AND DATE(completed_at) = DATE('" + today + "') - INTERVAL 29 DAY"));
+		mvc.perform(get("/api/admin/dashboard").session(login("admin01"))).andExpect(status().isOk())
+				.andExpect(jsonPath("$.stats.sales.length()").value(30))
+				.andExpect(jsonPath("$.stats.sales[29]").value(sales))
+				.andExpect(jsonPath("$.stats.sales[0]").value(past));
 	}
 
 	@Test
