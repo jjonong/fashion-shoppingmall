@@ -77,7 +77,7 @@
 .dc-flow li.dc-top b{color:var(--point)}
 .dc-flow li.dc-top a>span{color:var(--ink);font-weight:var(--fw-sb)}
 /* 요일·시간대 */
-.dc-hours{--t0:rgb(92 124 196/.12);--t1:#BFD0FA;--t2:#8FAEF8;--t3:#5C87F4;--t4:var(--point)}
+.dc-hours{--t0:rgb(120 100 64/.1);--t1:#EFE3CB;--t2:#E1CDA3;--t3:#D2B67F;--t4:var(--point)}
 .dc-map{display:grid;gap:3px}
 .dc-row{display:grid;grid-template-columns:24px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
 .dc-row>span{font-size:var(--fs-12);color:var(--body)}
@@ -108,7 +108,7 @@
 .dc-bar{display:block;height:8px;margin:6px 0 4px;border-radius:8px;background:var(--surface);overflow:hidden}
 .dc-bar::after{content:'';display:block;height:100%;width:calc(var(--v)*100%);border-radius:8px;background:var(--point);transform-origin:0 0}
 .dc-low .dc-bar::after{background:var(--error)}
-.dc-slow .dc-bar::after{background:var(--t2,#94AEED)}
+.dc-slow .dc-bar::after{background:var(--t2,#DCC9A3)}
 /* 높이를 정한 상자에서는 칸과 줄이 늘어남 */
 .pt-app .bd-h :is(.dc-hours,.dc-goods){display:flex;flex-direction:column}
 .bd-h :is(.dc-hours>div,.dc-goods>ol){flex:1 0 auto}

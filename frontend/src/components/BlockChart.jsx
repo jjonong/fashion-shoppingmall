@@ -18,7 +18,7 @@ function cells(x0, base, cols, rows, cw, ch) {
 
 /**
  * 운영자 페이지·브랜드 관리자 센터 그래프 모양: 네모를 쌓은 그래프(기본) 또는 가는 막대(bar).
- * 회색은 7일 전 같은 요일의 실제 값(prev), 파란색은 그날 값. 네모 수는 눈금에 맞춘 어림이라 정확한 값은 올려서 보거나 표로.
+ * 회색은 7일 전 같은 요일의 실제 값(prev), 금색은 그날 값. 네모 수는 눈금에 맞춘 어림이라 정확한 값은 올려서 보거나 표로.
  */
 export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, name, dateText, tickText }) {
   const id = useId()
@@ -45,7 +45,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
   const labelX = bar ? x(last) + 4 : from(last) + ((before + used) / 2) * cw
   const gap = twin ? Math.min(rod / 2 + 2, band / 4) : 0
 
-  const atX = at === null ? 0 : bar ? x(at) + gap : from(at) + ((before + used) / 2) * cw // 그날 값(파란색)의 가운데
+  const atX = at === null ? 0 : bar ? x(at) + gap : from(at) + ((before + used) / 2) * cw // 그날 값(금색)의 가운데
 
   return (
     <>
@@ -93,7 +93,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
   )
 }
 
-/** 숫자 카드에 넣는 작은 막대: 최근 며칠, 마지막 날(오늘)만 파란색 */
+/** 숫자 카드에 넣는 작은 막대: 최근 며칠, 마지막 날(오늘)만 금색 */
 function MiniBars({ values }) {
   const max = Math.max(...values, 1)
   return (

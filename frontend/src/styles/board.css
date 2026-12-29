@@ -43,7 +43,7 @@
 .bd-on,.bd-on *{user-select:none}
 .bd-move,.bd-size,.bd-fly{z-index:5}
 .bd-move,.bd-size{z-index:10}
-.bd-c::after{content:'';position:absolute;inset:0;border-radius:var(--r-box);pointer-events:none;box-shadow:0 22px 48px rgb(40 66 130/.24);opacity:0;transition:opacity .25s}
+.bd-c::after{content:'';position:absolute;inset:0;border-radius:var(--r-box);pointer-events:none;box-shadow:0 22px 48px rgb(84 70 44/.24);opacity:0;transition:opacity .25s}
 :is(.bd-move,.bd-size)>.bd-c::after{opacity:1}
 .bd-on .bd-c>:not(.bd-k){pointer-events:none}
 .bd-on:has(.bd-move){cursor:grabbing}

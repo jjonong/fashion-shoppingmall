@@ -12,7 +12,7 @@ function Gauge({ rate, time }) {
   return (
     <div className="goal-g">
       <svg viewBox="0 0 220 122" aria-hidden="true">
-        <defs><linearGradient id="goal-fill" x1="0" x2="1"><stop stopColor="#8FB0FF" /><stop offset="1" stopColor="var(--point)" /></linearGradient></defs>
+        <defs><linearGradient id="goal-fill" x1="0" x2="1"><stop stopColor="#E6D3AA" /><stop offset="1" stopColor="var(--point)" /></linearGradient></defs>
         <path d={ARC} className="goal-track" />
         {rate > 0 && <path d={ARC} className="goal-bar" pathLength="100" style={{ '--v': Math.min(100, rate) }} />}
         <path d={`M${at(73)}L${at(65)}`} className="goal-now" />
