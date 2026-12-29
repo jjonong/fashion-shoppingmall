@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { api, won } from '../api.js'
-import { mix } from './BlockChart.jsx'
 import { Count } from './Motion.jsx'
 import Info from './Info.jsx'
 
@@ -20,7 +19,7 @@ function Gauge({ rate, time }) {
   return (
     <div className="goal-g">
       <svg viewBox="0 0 220 122" aria-hidden="true">
-        {BARS.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={{ '--d': `${Math.round(mix(i + 1) * 1100)}ms` }} />)}
+        {BARS.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={{ '--d': `${300 + i * 18}ms` }} />)}
         <path d={`M${at(71)}L${at(62)}`} className="goal-now" />
       </svg>
       <p><b><Count n={rate} /><small>%</small></b><span>{rate >= 100 ? '목표 달성' : '달성'}</span></p>

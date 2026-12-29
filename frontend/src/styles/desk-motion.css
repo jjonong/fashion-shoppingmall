@@ -53,7 +53,7 @@
   .ad-app .dc-goods li:hover img{scale:1.12}
 
   /* 그래프: 올라왔다가 살짝 눌림 */
-  .ad-app .st-play .st-rise{animation:st-rise .95s var(--spring) backwards}
+  .ad-app .st-play .st-rise:not(.bk-ton){animation:st-rise .95s var(--spring) backwards}
 }
 
 /* ===== 대시보드 그림 (components/DeskCharts.jsx) ===== */
@@ -157,8 +157,8 @@
 .goal-no{text-align:center;padding:20px 0}.goal-no b{font-size:var(--fs-18);color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){
   .dc-flow path{animation:mo-swell 1s var(--spring) .2s backwards}
-  .goal-on{animation:goal-lit .5s var(--d) ease-out backwards}
-  @keyframes goal-lit{from{opacity:0;stroke:#FFE08C}25%{opacity:1;stroke:#FFE08C}}
+  .goal-on{animation:goal-lit .4s var(--d) ease-out backwards}
+  @keyframes goal-lit{from{stroke:rgb(110 70 10/.16)}}
   .dc-run b{animation:dc-run 4.5s linear infinite}
   .dc-row>i{animation:mo-in .5s var(--spring) backwards;animation-delay:var(--d);transition:scale .3s var(--spring)}
   .dc-row>i.dc-at{scale:1.18}

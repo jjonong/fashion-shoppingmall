@@ -22,16 +22,15 @@
 /* 그래프가 바닥에서 올라옴: 보이기 전에는 접어 두고(st-wait), 보이면 한 번(st-play). 끝점·값은 다 올라온 뒤 */
 .st-rise{transform-origin:0 var(--base)}
 .st-wait .st-rise{transform:scaleY(0)}
-.st-wait rect{opacity:0}
-/* 네모가 한 칸씩 뿅 나옴: 제 크기를 아주 조금(1.12배)만 넘었다가 자리 잡음. 더 크게 부풀리면 과함 (흐려졌다 나타나는 효과는 쓰지 않음, 사용자 요청) */
-.st-play rect{transform-box:fill-box;transform-origin:center;animation:bk-pop .36s var(--d) ease-out backwards}
-@keyframes bk-pop{from{transform:scale(0)}60%{transform:scale(1.12)}}
+/* 네모 그래프: 하루치가 통째로 아래에서 통통 올라옴 (조금 넘쳤다가 눌렸다가 제자리) */
+.ad-app .st-play .bk-ton{animation:bk-ton .85s backwards}
+@keyframes bk-ton{0%{transform:scaleY(0);animation-timing-function:cubic-bezier(.3,.7,.4,1)}42%{transform:scaleY(1.1);animation-timing-function:ease-in-out}62%{transform:scaleY(.95);animation-timing-function:ease-in-out}80%{transform:scaleY(1.03);animation-timing-function:ease-in-out}to{transform:none}}
 .st-wait .st-late{opacity:0}
 .st-play .st-rise{animation:st-rise .9s cubic-bezier(.22,1,.36,1) backwards}
 .st-play .st-late{animation:st-late .3s .8s backwards}
 @keyframes st-rise{from{transform:scaleY(0)}}
 @keyframes st-late{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.st-play :is(.st-rise,.st-late,rect){animation:none}}
+@media (prefers-reduced-motion:reduce){.pt-app .st-play :is(.st-rise,.st-late,.bk-ton){animation:none}.st-play :is(.st-rise,.st-late,.bk-ton){animation:none}}
 .st-tip{position:absolute;transform:translateX(-50%);padding:8px 12px;background:var(--white);border:1px solid var(--ink);pointer-events:none;white-space:nowrap;text-align:center}
 .st-tip b,.st-tip span{display:block}
 .st-tip b{font-size:var(--fs-16);font-weight:var(--fw-sb)}
