@@ -115,7 +115,7 @@ export default function Hello({ name, jobs, trend }) {
     <section className="box hl" aria-label="오늘 할 일">
       <div className="hl-t">
         <p>{now.getMonth() + 1}월 {now.getDate()}일 {'일월화수목금토'[now.getDay()]}요일</p>
-        <h2>{name}님, 안녕하세요.<br />{total ? <>처리할 일이 <em><Count n={total} />건</em> 있습니다.</> : '밀린 일이 없습니다.'}</h2>
+        <h2>{name}님, 안녕하세요. <br />{total ? <>처리할 일이 <em><Count n={total} />건</em> 있습니다.</> : '밀린 일이 없습니다.'}</h2>
         {left.length > 0 && <div className="hl-l">{left.slice(0, 3).map((j) => <Link key={j.label} to={j.to}>{j.label}<b>{won(j.count)}</b></Link>)}</div>}
       </div>
       {/* 조각마다 따로 된 그림: 움직일 때 다시 그리지 않고 옮기기만 하게 */}

@@ -16,7 +16,7 @@ const TO = { INSPECT: '/admin/products', OLD_CANCEL: '/admin/cancels', CLOSED_CL
 const HOT = ['INSPECT', 'OLD_CANCEL', 'CLOSED_CLAIM', 'SETTLE_CONFIRMED', 'SETTLE_HELD', 'LOCKED']
 const ACTION = { REQUEST: '검수 요청', APPROVE: '승인', REJECT: '반려' }
 
-const CARD = { ORDER: '주문', CLAIM: '취소 · 반품 · 교환', PRODUCT: '상품' }
+const CARD = { ORDER: '주문', CLAIM: '취소 · 반품 · 교환', PRODUCT: '상품', FEEDBACK: '문의 · 후기' }
 const OPEN = {
   PAYMENT_WAITING: '/admin/orders?status=PAYMENT_WAITING', ORDERED: '/admin/shippings?status=ORDERED', PREPARING: '/admin/shippings?status=PREPARING', SHIPPING: '/admin/shippings?status=SHIPPING',
   CANCEL: '/admin/cancels', RETURN: '/admin/claims?type=RETURN&status=REQUESTED', EXCHANGE: '/admin/claims?type=EXCHANGE&status=REQUESTED',
@@ -30,19 +30,16 @@ function Share({ items }) {
   return <p className="ds-bar" aria-hidden="true">{parts.map((i, k) => i.count > 0 && <i key={i.code} data-t={k} style={{ flexGrow: i.count }} title={`${i.label} ${i.count}`} />)}</p>
 }
 
-/** 오늘의 현황 상자: 주문 / 취소·반품·교환 / 상품, 그리고 문의·후기 줄. 숫자를 누르면 그 목록 */
+/** 오늘의 현황 상자: 주문 / 취소·반품·교환 / 상품, 문의·후기를 한 줄에. 숫자를 누르면 그 목록 */
 function deskBoxes(cards) {
-  return cards.map((c) => (c.code === 'FEEDBACK' ? {
-    id: 'feedback', title: '문의와 후기', w: 12, min: 3,
-    el: <section className="box ad-fb" aria-label="문의와 후기">{c.items.map((i) => <Link key={i.code} to={OPEN[i.code]}><span>{i.label}</span><b><Count n={i.count} /><small>건</small></b></Link>)}</section>,
-  } : {
-    id: 'desk-' + c.code, title: CARD[c.code], w: 4, min: 3,
+  return cards.map((c) => ({
+    id: c.code === 'FEEDBACK' ? 'feedback' : 'desk-' + c.code, title: CARD[c.code], w: 12 / cards.length, min: 3,
     el: (
       <div className="ad-desk">
         <section className="box" style={{ '--n': c.items.length }}>
           <h3><i className="gl-ic" aria-hidden="true">{DESK_ICON[c.code]}</i>{CARD[c.code]}</h3>
-          <div>{c.items.map((i, k) => <Link key={i.code} to={OPEN[i.code]} className={i.count ? undefined : 'zero'}><b><Count n={i.count} /></b><span>{i.code !== 'RESTOCK' && <i className="ds-dot" data-t={k} />}{i.label}</span></Link>)}</div>
-          <Share items={c.items} />
+          <div>{c.items.map((i, k) => <Link key={i.code} to={OPEN[i.code]} className={i.count ? undefined : 'zero'}><b><Count n={i.count} /></b><span>{i.code !== 'RESTOCK' && c.code !== 'FEEDBACK' && <i className="ds-dot" data-t={k} />}{i.label}</span></Link>)}</div>
+          {c.code !== 'FEEDBACK' && <Share items={c.items} /> /* 문의와 후기는 더해서 나눌 수 있는 수가 아님 */}
         </section>
       </div>
     ),

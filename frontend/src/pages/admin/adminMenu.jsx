@@ -13,6 +13,7 @@ export const DESK_ICON = {
   ORDER: icon('M5 8h14l-1 12H6zM9 10V7a3 3 0 016 0v3'),
   CLAIM: icon('M8 5L4 9l4 4M4 9h11a5 5 0 010 10H8'),
   PRODUCT: icon('M4 9h16v11H4zM4 9l2-5h12l2 5M9 13h6'),
+  FEEDBACK: icon('M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5'),
 }
 
 /**

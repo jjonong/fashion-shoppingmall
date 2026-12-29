@@ -2,12 +2,12 @@ import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useStat
 import { usePointer } from './Motion.jsx'
 
 /** 상자 높이를 직접 정했으면 true: 그래프가 상자 높이에 맞춰 늘어남 (StatChart) */
-export const BoxFit = createContext(false)
+export const BoxFit = createContext(null)
 
 const COLS = 12
-const GAP = 20
+const GAP = 12 // board-dense.css의 상자 간격과 같게
 const MIN_H = 120
-const LIGHT = 280 // 마우스 빛의 반지름 (board.css .bd-glow b)
+const LIGHT = 180 // 마우스 빛의 반지름 (board.css .bd-glow b)
 const CORNERS = [['tl', -1, -1], ['tr', 1, -1], ['bl', -1, 1], ['br', 1, 1]] // 이름, 가로·세로로 커지는 방향
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n))
 const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches

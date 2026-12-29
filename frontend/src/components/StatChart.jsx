@@ -4,6 +4,7 @@ import { BLOCK_H, BLOCK_PAD, BlockChart } from './BlockChart.jsx'
 import { BoxFit } from './Board.jsx'
 import Info from './Info.jsx'
 
+const DESK_H = 190 // 대시보드에서는 첫 화면에 더 많이 보이게 낮게
 const WEEK = '일월화수목금토'
 const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`
 const full = (d) => `${Number(d.slice(5, 7))}월 ${Number(d.slice(8))}일 (${WEEK[new Date(d + 'T00:00:00').getDay()]})`
@@ -25,10 +26,10 @@ function ticksOf(max) {
  */
 export function StatChart({ name, rows, unit, bar, today, table }) {
   const box = useRef(null)
-  const fit = useContext(BoxFit) // 대시보드에서 상자 높이를 정했으면 그 높이에 맞춤
+  const fit = useContext(BoxFit) // null = 대시보드 밖, 참 = 대시보드에서 상자 높이를 정함(그 높이에 맞춤)
   const [w, setW] = useState(0)
   const [tall, setTall] = useState(BLOCK_H)
-  const h = fit ? Math.max(180, tall) : BLOCK_H
+  const h = fit ? Math.max(150, tall) : fit === null ? BLOCK_H : DESK_H
   const [at, setAt] = useState(null)
   useEffect(() => {
     const ob = new ResizeObserver(([e]) => { setW(Math.round(e.contentRect.width)); setTall(Math.floor(e.contentRect.height)) })
