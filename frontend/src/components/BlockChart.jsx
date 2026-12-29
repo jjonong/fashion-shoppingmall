@@ -13,11 +13,11 @@ export const BLOCK_H = 264
 /** 0~1 사이의 뒤섞인 수. 같은 칸은 늘 같은 값이라 다시 그려도 순서가 바뀌지 않음 */
 export const mix = (n) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
 
-/** 하루치 네모 칸. 화면에 나올 때 여기저기서 한 칸씩 색이 채워짐 (stat.css bk-fill, --d = 켜지는 때). seed = 묶음마다 다른 수 */
+/** 하루치 네모 칸. 화면에 나올 때 여기저기서 한 칸씩 뿅 튀어나옴 (stat.css bk-pop, --d = 나오는 때). seed = 묶음마다 다른 수 */
 const Cells = memo(function Cells({ x0, base, cols, rows, cw, ch, seed, className }) {
   return Array.from({ length: cols * rows }, (_, i) => {
     const c = i % cols, r = Math.floor(i / cols)
-    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} style={{ '--d': `${Math.round(mix(seed * 1000 + i + 1) * 1100)}ms` }} />
+    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} style={{ '--d': `${Math.round(mix(seed * 1000 + i + 1) * 850)}ms` }} />
   })
 })
 
