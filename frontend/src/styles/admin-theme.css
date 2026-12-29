@@ -1,37 +1,31 @@
 /* 운영자 페이지·브랜드 관리자 센터 디자인 (사용자 요청 2026-12-29): 쇼핑몰(각진 모서리·그림자 없음)과는 질감으로 구별되게 글라스모피즘.
-   옅은 아이보리 배경 위에 반투명한 흰 유리 상자. 색은 쇼핑몰과 같은 금색 포인트 + 검정 글자(처음의 푸른색을 사용자 요청으로 바꿈). 금색 위 흰 글자는 읽기 어려워 채운 버튼·고른 칸은 검정 (참고 docs/ref/admin_*.jpg). 배치는 admin.css, 색·모서리·유리는 여기.
+   거의 흰 배경 위에 반투명한 흰 유리 상자. 색은 쇼핑몰과 같은 금색 포인트 + 검정 글자(처음의 푸른색을 사용자 요청으로 바꿈). 금색 위 흰 글자는 읽기 어려워 채운 버튼·고른 칸은 검정 (참고 docs/ref/admin_*.jpg). 배치는 admin.css, 색·모서리·유리는 여기.
    모두 .ad-app 안에서만 바뀌고 쇼핑몰은 그대로. 색은 아래 변수만 고치면 됨.
    뒤를 흐리는 효과(backdrop-filter)는 뒤에 다른 것이 지나가는 곳(머리말·메뉴·끄는 상자·말풍선)에만: 상자마다 넣으면 느려지고 배경이 원래 흐려 차이가 없음 */
 .ad-app{
   --point:#C39F5D;--point-ink:#C39F5D;--point-soft:rgb(195 159 93/.18); /* 쇼핑몰 포인트 색 (tokens.css) */
-  --surface:rgb(120 100 64/.09);  /* 유리 위의 옅은 칸 */
-  --side:rgb(120 100 64/.06);
-  --line:rgb(110 98 76/.2);
+  --surface:rgb(17 17 17/.04);  /* 유리 위의 옅은 칸 */
+  --side:rgb(17 17 17/.025);
+  --line:rgb(17 17 17/.1);
   --mute:#666;
   --body:#3F3F3F;
   --ink-2:#333;
   --ink:#111;
-  --ghost:#C9C5BD;     /* 그래프의 7일 전 값 */
+  --ghost:#CFCFCC;     /* 그래프의 7일 전 값 */
   --wait:#C39F5D;
   --r-box:10px;--r:5px;--r-s:5px; /* 바깥 상자 10, 안의 버튼·칸 5 */
-  --glass:linear-gradient(135deg,rgb(255 255 255/.78),rgb(255 255 255/.46));
-  --glass-in:rgb(255 255 255/.6);   /* 유리 안의 칸·버튼 */
-  --glass-top:rgb(253 251 247/.66); /* 뒤를 흐리는 유리 */
-  --edge:inset 0 0 0 1px rgb(255 255 255/.75),inset 0 1px 0 #fff;
-  --lift:0 1px 2px rgb(84 70 44/.05),0 10px 28px rgb(84 70 44/.09);
-  --lift-s:0 1px 2px rgb(84 70 44/.08),0 3px 8px rgb(84 70 44/.07);
-  color:var(--ink);background:#F2EEE6;isolation:isolate;position:relative;
+  --glass:linear-gradient(135deg,rgb(255 255 255/.8),rgb(255 255 255/.5));
+  --glass-in:rgb(255 255 255/.62);   /* 유리 안의 칸·버튼 */
+  --glass-top:rgb(255 255 255/.5); /* 뒤를 흐리는 유리 */
+  --edge:inset 0 0 0 1px rgb(255 255 255/.9),0 0 0 1px rgb(120 96 48/.07);
+  --lift:0 8px 28px rgb(60 52 36/.06);
+  --lift-s:0 2px 6px rgb(60 52 36/.05);
+  color:var(--ink);background:#FAFAF9;isolation:isolate;position:relative;
 }
-/* 배경: 번지는 빛과 안개 낀 능선 */
-.ad-app::before,.ad-app::after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none}
-.ad-app::before{background:
-  radial-gradient(48vw 44vh at 88% 4%,rgb(255 255 255/.95),transparent 70%),
-  radial-gradient(44vw 50vh at 6% 30%,rgb(232 212 172/.55),transparent 72%),
-  radial-gradient(46vw 52vh at 78% 62%,rgb(222 214 204/.6),transparent 72%),
-  radial-gradient(50vw 44vh at 34% 100%,rgb(236 220 186/.5),transparent 72%),
-  linear-gradient(180deg,#F7F4EE,#ECE7DD)}
-.ad-app::after{inset:auto -40px -40px;height:calc(58vh + 40px);opacity:.36;filter:blur(14px);background:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 600' preserveAspectRatio='none'%3E%3Cpath fill='%23E0D9CC' d='M0 270L170 130 300 230 470 90 640 260 830 170 1010 290 1200 110 1390 250 1600 120V600H0z'/%3E%3Cpath fill='%23D3CABA' opacity='.7' d='M0 400L210 280 430 390 660 270 900 410 1130 300 1370 400 1600 290V600H0z'/%3E%3Cpath fill='%23CBC0AD' opacity='.55' d='M0 500L300 420 620 500 960 430 1280 510 1600 430V600H0z'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+/* 배경: 거의 흰 바탕에 금빛 구슬 두 개만 (유리 상자 너머로 비침). 무늬를 더 넣으면 지저분해 보임 */
+.ad-app::before,.ad-app::after{content:'';position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(38px)}
+.ad-app::before{right:-9vw;top:-16vh;width:44vw;height:44vw;background:radial-gradient(circle at 36% 62%,#FAEFD8,#EED9AE 58%,#E4C88F);opacity:.56}
+.ad-app::after{left:9vw;bottom:-24vh;width:34vw;height:34vw;background:radial-gradient(circle at 60% 30%,#FCF5E6,#EFDDB8 70%);opacity:.56}
 
 /* ===== 틀: 떠 있는 유리 머리말과 메뉴 ===== */
 .pt-app.ad-app .p-top{top:12px;height:60px;margin:0 20px;padding:0 12px 0 20px;gap:12px;border:0;border-radius:var(--r-box);background:var(--glass-top);box-shadow:var(--edge),var(--lift);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
@@ -206,7 +200,7 @@
 .ad-app .two-col{margin-top:20px}
 
 /* ===== 상태 표시: 옅은 색 알약 + 점 (끝남 = 회색 바탕 검정 글자, 기다림·할 일 = 금색, 거부·보류 = 빨강) ===== */
-.ad-app .st{padding:3px 11px 3px 9px;border:0;border-radius:var(--r);background:rgb(110 98 76/.13);color:var(--body);font-weight:var(--fw-m);white-space:nowrap}
+.ad-app .st{padding:3px 11px 3px 9px;border:0;border-radius:var(--r);background:rgb(17 17 17/.06);color:var(--body);font-weight:var(--fw-m);white-space:nowrap}
 .ad-app .st::before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:currentColor;opacity:.75;vertical-align:1px}
 .ad-app :is(.st-APPROVED,.st-DELIVERED,.st-COMPLETED,.st-PAID,.st-CONFIRMED,.st-ACTIVE,.st-ISSUING,.st-ON_SALE,.st-SHIPPING,.st-INVOICED){background:rgb(17 17 17/.08);color:var(--ink)}
 .ad-app :is(.st-PENDING,.st-READY,.st-CALCULATED,.st-REQUESTED,.st-WAITING,.st-PAYMENT_WAITING,.st-SCHEDULED,.st-INSPECT,.st-ORDERED,.st-PREPARING,.st-COLLECTING,.st-COLLECTED,.st-RESHIPPING,.st-DORMANT,.st-PAUSED){background:rgb(195 159 93/.26);color:var(--ink)}

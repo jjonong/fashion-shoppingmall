@@ -77,7 +77,7 @@
 .dc-flow li.dc-top b{color:var(--point)}
 .dc-flow li.dc-top a>span{color:var(--ink);font-weight:var(--fw-sb)}
 /* 요일·시간대 */
-.dc-hours{--t0:rgb(120 100 64/.1);--t1:#EFE3CB;--t2:#E1CDA3;--t3:#D2B67F;--t4:var(--point)}
+.dc-hours{--t0:rgb(17 17 17/.05);--t1:#EFE3CB;--t2:#E1CDA3;--t3:#D2B67F;--t4:var(--point)}
 .dc-map{display:grid;gap:3px}
 .dc-row{display:grid;grid-template-columns:24px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
 .dc-row>span{font-size:var(--fs-12);color:var(--body)}
