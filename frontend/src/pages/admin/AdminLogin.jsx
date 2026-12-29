@@ -60,7 +60,7 @@ export default function AdminLogin() {
   const problem = password ? passwordProblem(password, id.trim().toLowerCase()) : null
 
   return (
-    <div className="pt-app p-login">
+    <div className="pt-app ad-app p-login">
       <div className="p-login-box">
         <div className="p-login-h"><img src={logo} alt="H MALL" /><span>ADMIN</span></div>
         <h1>운영자 페이지</h1>

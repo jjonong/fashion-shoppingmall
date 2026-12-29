@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { Pager } from './AdminApp.jsx'
+import { State } from './AdminUi.jsx'
 
 export const SHEET_STATUS = { CALCULATED: '브랜드 확인 대기', CONFIRMED: '지급 대기', PAID: '지급 완료', HELD: '보류' }
 export const month = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(4))}월`
@@ -49,7 +50,7 @@ export default function AdminSettlements() {
                     <td className="r">{won(s.productAmount)}</td>
                     <td className="r">{won(s.commissionAmount)}</td>
                     <td className="r"><b>{won(s.settleAmount)}</b></td>
-                    <td>{s.status === 'HELD' ? <b className="pp-warn">보류</b> : SHEET_STATUS[s.status]}{s.holdReason && <><br /><small>{s.holdReason}</small></>}</td>
+                    <td><State code={s.status}>{s.status === 'HELD' ? '보류' : SHEET_STATUS[s.status]}</State>{s.holdReason && <><br /><small>{s.holdReason}</small></>}</td>
                     <td>{s.payoutAt ? <>{s.payoutAt.slice(0, 10)}<br /><small>지급함</small></> : <>{s.payDueDate}{s.payDueDate < data.today && <><br /><b className="pp-warn">지남</b></>}</>}</td>
                     <td>{s.taxInvoiceNo ? '발행' : '-'}</td>
                     <td><Link className="btn sm" to={`/admin/settlements/${s.sellerId}/${s.settleYm}`}>보기</Link></td>

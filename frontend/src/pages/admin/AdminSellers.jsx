@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
+import { State } from './AdminUi.jsx'
 
 export const SELLER_STATUS = { ACTIVE: '거래 중', SUSPENDED: '거래 정지', TERMINATED: '계약 해지' }
 const ACCOUNT = { NONE: '없음', UNVERIFIED: '예금주 확인 전', VERIFIED: '확인' }
@@ -44,7 +45,7 @@ export default function AdminSellers() {
                 {rows.map((s) => (
                   <tr key={s.sellerId}>
                     <td>{s.sellerName}<br /><small>{s.sellerId}</small></td>
-                    <td>{s.status === 'ACTIVE' ? SELLER_STATUS.ACTIVE : <b className="pp-warn">{SELLER_STATUS[s.status]}</b>}</td>
+                    <td><State code={s.status}>{SELLER_STATUS[s.status]}</State></td>
                     <td>{s.brandCount}개</td>
                     <td>{s.userCount}명</td>
                     <td>{s.commissionRate == null ? '-' : s.commissionRate.toFixed(2) + '%'}</td>

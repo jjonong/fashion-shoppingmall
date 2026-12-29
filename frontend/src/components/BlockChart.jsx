@@ -1,0 +1,103 @@
+import { useId } from 'react'
+import { won } from '../api.js'
+
+const PAD = { top: 28, right: 12, bottom: 32, left: 52 }
+const CELL = 10 // 네모 한 칸과 사이 간격
+
+/** 이 그래프가 날짜 칸을 찾을 때 쓰는 안쪽 여백 */
+export const BLOCK_PAD = PAD
+export const BLOCK_H = 264
+
+/** 네모를 한 칸씩 쌓은 모양 (한 하루 = path 하나) */
+function cells(x0, base, cols, rows, cw, ch) {
+  let d = ''
+  for (let c = 0; c < cols; c++) for (let r = 1; r <= rows; r++) d += `M${(x0 + c * cw + 0.75).toFixed(2)},${(base - r * ch + 0.75).toFixed(2)}h${(cw - 1.5).toFixed(2)}v${(ch - 1.5).toFixed(2)}h${(1.5 - cw).toFixed(2)}z`
+  return d
+}
+
+/**
+ * 운영자 페이지 그래프 모양: 네모를 쌓은 그래프(기본) 또는 가는 막대(bar).
+ * 회색은 7일 전 같은 요일의 실제 값(prev), 파란색은 그날 값. 네모 수는 눈금에 맞춘 어림이라 정확한 값은 올려서 보거나 표로.
+ */
+export function BlockChart({ w, rows, ticks, bar, today, at, seen, name, dateText, tickText }) {
+  const id = useId()
+  const top = ticks.at(-1)
+  const iw = w - PAD.left - PAD.right
+  const ih = BLOCK_H - PAD.top - PAD.bottom
+  const base = PAD.top + ih
+  const band = iw / rows.length
+  const x = (i) => PAD.left + band * (i + 0.5)
+  const y = (v) => base - (v / top) * ih
+  const last = rows.length - 1
+  const every = Math.ceil(rows.length / Math.max(1, Math.floor(iw / 48))) // 날짜 글자가 겹치지 않게
+  const twin = rows.some((r) => r.prev !== undefined)
+  const cols = Math.max(1, Math.round(band / CELL))
+  const cw = band / cols
+  const lines = Math.round(ih / CELL)
+  const ch = ih / lines
+  const count = (v) => (v ? Math.max(1, Math.round((v / top) * lines)) : 0)
+  const used = Math.min(14, cols > 3 ? cols - 1 : cols) // 하루가 쓰는 칸 수 (날짜 사이 한 칸 띄움)
+  const before = twin && used > 2 ? Math.floor(used / 3) : 0
+  const from = (i) => PAD.left + i * band + Math.floor((cols - used) / 2) * cw
+  const rod = Math.min(6, band * 0.4)
+  // 마지막 날 숫자는 회색 막대를 피해 그날 값 위에
+  const labelX = bar ? x(last) + 4 : from(last) + ((before + used) / 2) * cw
+  const gap = twin ? Math.min(rod / 2 + 2, band / 4) : 0
+
+  const atX = at === null ? 0 : bar ? x(at) + gap : from(at) + ((before + used) / 2) * cw // 그날 값(파란색)의 가운데
+
+  return (
+    <>
+      {ticks.map((t) => (
+        <g key={t}>
+          <text x={PAD.left - 18} y={y(t) + 4} textAnchor="end">{tickText(t)}</text>
+          <circle cx={PAD.left - 9} cy={y(t)} r="1.5" className="bk-dot" />
+          {bar && <line x1={PAD.left - 4} x2={w - PAD.right} y1={y(t)} y2={y(t)} className="bk-line" />}
+        </g>
+      ))}
+      {!bar && (
+        <>
+          <defs><pattern id={id} x={PAD.left} y={PAD.top} width={cw} height={ch} patternUnits="userSpaceOnUse"><rect x=".75" y=".75" width={cw - 1.5} height={ch - 1.5} className="bk-empty" /></pattern></defs>
+          <rect x={PAD.left} y={PAD.top} width={iw} height={ih} fill={`url(#${id})`} />
+        </>
+      )}
+      {rows.map((r, i) => (last - i) % every === 0 && <text key={r.date} x={x(i)} y={BLOCK_H - 8} textAnchor="middle" className={r.date === today || at === i ? 'st-now' : undefined}>{r.date === today ? '오늘' : dateText(r.date)}</text>)}
+      <g key={name + bar + rows.map((r) => r.date + r.value)} className={seen ? 'st-play' : 'st-wait'} style={{ '--base': `${base}px` }}>
+        {rows.map((r, i) => (
+          <g key={r.date} className="st-rise" style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }}>
+            <g opacity={at === null || at === i ? 1 : 0.4}>
+              {bar ? (
+                <>
+                  {r.prev > 0 && <line x1={x(i) - gap} x2={x(i) - gap} y1={base - rod / 2} y2={Math.min(base - rod / 2, y(r.prev) + rod / 2)} strokeWidth={rod} className="bk-rod bk-prev" />}
+                  {r.value > 0 && <line x1={x(i) + gap} x2={x(i) + gap} y1={base - rod / 2} y2={Math.min(base - rod / 2, y(r.value) + rod / 2)} strokeWidth={rod} className="bk-rod" />}
+                </>
+              ) : (
+                <>
+                  {before > 0 && r.prev > 0 && <path d={cells(from(i), base, before, count(r.prev), cw, ch)} className="bk-prev" />}
+                  {r.value > 0 && <path d={cells(from(i) + before * cw, base, used - before, count(r.value), cw, ch)} className="bk-cell" />}
+                </>
+              )}
+            </g>
+          </g>
+        ))}
+        {at !== null && (
+          <>
+            <line x1={atX} x2={atX} y1={PAD.top} y2={base} className="bk-cross" />
+            <circle cx={atX} cy={y(rows[at].value)} r="4.5" className="bk-at" />
+          </>
+        )}
+        {at === null && <text x={Math.min(labelX, w - 24)} y={y(rows[last].value) - 10} textAnchor={bar && twin ? 'start' : 'middle'} className="st-v st-late">{won(rows[last].value)}</text>}
+      </g>
+    </>
+  )
+}
+
+/** 숫자 카드에 넣는 작은 막대: 최근 며칠, 마지막 날(오늘)만 파란색 */
+export function MiniBars({ values }) {
+  const max = Math.max(...values, 1)
+  return (
+    <svg className="bk-mini" width={values.length * 8 - 4} height="36" aria-hidden="true">
+      {values.map((v, i) => <line key={i} x1={i * 8 + 2} x2={i * 8 + 2} y1="35" y2={33 - (v / max) * 32} className={i === values.length - 1 ? 'on' : undefined} />)}
+    </svg>
+  )
+}

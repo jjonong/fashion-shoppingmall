@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
-import { Tabs } from './AdminUi.jsx'
+import { State, Tabs } from './AdminUi.jsx'
 
 export const ORDER_STATUS = { PAYMENT_WAITING: '결제 대기', PAID: '결제 완료', CANCELLED: '취소' }
 
@@ -51,7 +51,7 @@ export default function AdminOrders() {
                     <td>{o.ordererName}<br /><small>{o.memberId || '비회원'}</small></td>
                     <td className="ad-l">{o.productName}{o.itemCount > 1 && ` 외 ${o.itemCount - 1}개`}</td>
                     <td>{won(o.payAmount)}원</td>
-                    <td>{ORDER_STATUS[o.status]}{o.openWork > 0 && <><br /><b className="pp-warn">처리 중인 신청 {o.openWork}</b></>}</td>
+                    <td><State code={o.status}>{ORDER_STATUS[o.status]}</State>{o.openWork > 0 && <><br /><b className="pp-warn">처리 중인 신청 {o.openWork}</b></>}</td>
                     <td><button type="button" className="btn sm" onClick={() => navigate('/admin/orders/' + o.orderNo)}>보기</button></td>
                   </tr>
                 ))}

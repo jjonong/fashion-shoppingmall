@@ -19,7 +19,7 @@ function weeks(days) {
   return out
 }
 
-/** 방문 통계: 일·주 단위, 막대·선, 접속 기기, 날짜별 표 */
+/** 방문 통계: 일·주 단위, 네모·막대 그래프, 접속 기기, 날짜별 표 */
 export default function AdminVisits() {
   const { data, error } = useList('/admin/stats/visits', ['ym'])
   const [unit, setUnit] = useState('day')
@@ -40,7 +40,7 @@ export default function AdminVisits() {
           <section className="box">
             <div className="st-h">
               <div className="st-tabs" role="tablist" aria-label="그래프 고르기">{METRIC.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={k === key} className={k === key ? 'on' : undefined} onClick={() => setKey(k)}>{l}</button>)}</div>
-              <div className="st-tools">{toggle(unit, setUnit, [['day', '일'], ['week', '주']], '단위')}{toggle(bar, setBar, [[true, '막대'], [false, '선']], '그래프 모양')}</div>
+              <div className="st-tools">{toggle(unit, setUnit, [['day', '일'], ['week', '주']], '단위')}{toggle(bar, setBar, [[false, '네모'], [true, '막대']], '그래프 모양')}</div>
             </div>
             <StatChart key={String(bar)} name={name} unit={u} bar={bar} rows={points} today={unit === 'day' ? data.today : undefined} />
           </section>

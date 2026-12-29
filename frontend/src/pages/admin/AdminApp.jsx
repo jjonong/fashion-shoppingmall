@@ -1,8 +1,10 @@
-import { createContext, useContext, useEffect, useState } from 'react'
+import { Fragment, createContext, useContext, useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../../api.js'
 import logo from '../../assets/logo.svg'
 import '../../styles/admin.css'
+import '../../styles/admin-theme.css'
+import { BlockLook } from '../../components/StatChart.jsx'
 import AdminLogin from './AdminLogin.jsx'
 import AdminDashboard from './AdminDashboard.jsx'
 import AdminAssistant from './AdminAssistant.jsx'
@@ -62,7 +64,7 @@ export default function AdminApp() {
 
   useEffect(() => { document.title = '운영자 페이지 · H MALL' }, [location.pathname])
 
-  if (user === undefined) return <div className="pt-app" />
+  if (user === undefined) return <div className="pt-app ad-app" />
   const ctx = { user, setUser, info, setInfo }
   if (location.pathname === '/admin/login') {
     return <AdminContext.Provider value={ctx}><AdminLogin /></AdminContext.Provider>
@@ -131,6 +133,8 @@ function AdminLayout({ children }) {
   const menus = menusFor(user.permissions)
   const here = currentMenu(menus, location)
   const group = menus.find((g) => g.items.some(([to]) => to === here)) || menus[0]
+  const label = group.items.find(([to]) => to === here)?.[1]
+  const subs = group.items.map(([to, name]) => <Link key={to} to={to} className={to === here ? 'on' : undefined} aria-current={to === here ? 'page' : undefined}>{name}</Link>)
   const logout = async () => {
     await api('/admin/logout', { method: 'POST' }).catch(() => {})
     setUser(null)
@@ -140,6 +144,7 @@ function AdminLayout({ children }) {
     <div className="pt-app ad-app">
       <div className="p-top">
         <Link className="logo" to="/admin"><img src={logo} alt="H MALL" /><span>ADMIN</span></Link>
+        <span className="ad-crumb">{group.name}{label && label !== group.name && <> <i aria-hidden="true">›</i> <b>{label}</b></>}</span>
         <span className="p-who"><b>{user.name}</b> ({user.roleName} · A:{user.adminId}) <small>{info.idleMinutes}분 동안 쓰지 않으면 로그아웃</small></span>
         <a className="lnk" href="/" target="_blank" rel="noreferrer">쇼핑몰 보기</a>
         <button type="button" className="lnk p-out" onClick={logout}>로그아웃</button>
@@ -147,18 +152,21 @@ function AdminLayout({ children }) {
       <div className="p-wrap">
         <nav className="ad-rail" aria-label="운영자 메뉴">
           {menus.map((g) => (
-            <Link key={g.name} to={g.items[0][0]} className={[g === group && 'on', g.foot && 'foot'].filter(Boolean).join(' ') || undefined} aria-current={g === group ? 'true' : undefined}>{g.icon}<span>{g.name}</span></Link>
+            <Fragment key={g.name}>
+            <Link to={g.items[0][0]} className={[g === group && 'on', g.foot && 'foot'].filter(Boolean).join(' ') || undefined} aria-current={g === group ? 'true' : undefined}>{g.icon}<span>{g.name}</span></Link>
+            {/* 넓은 화면은 고른 묶음 바로 아래에, 좁은 화면은 아래 줄(ad-sub)에 */}
+            {g === group && g.items.length > 1 && <div className="ad-in-sub">{subs}</div>}
+            </Fragment>
           ))}
         </nav>
         {group.items.length > 1 && (
           <nav className="ad-sub" aria-label={group.name}>
-            <b>{group.name}</b>
-            {group.items.map(([to, label]) => <Link key={to} to={to} className={to === here ? 'on' : undefined} aria-current={to === here ? 'page' : undefined}>{label}</Link>)}
+            {subs}
           </nav>
         )}
         <main className="p-main">
           {info.passwordOld && <div className="msg">비밀번호를 바꾼 지 90일이 지났습니다. <Link className="lnk" to="/admin/password">비밀번호 변경</Link></div>}
-          {children}
+          <BlockLook.Provider value>{children}</BlockLook.Provider>
         </main>
       </div>
     </div>

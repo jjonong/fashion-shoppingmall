@@ -71,3 +71,6 @@ export function Table({ head, rows, empty, className = '', children }) {
     </div>
   )
 }
+
+/** 목록의 상태 표시: 점 색은 상태 코드로 (admin-theme.css .st-코드) */
+export const State = ({ code, children }) => <span className={'st st-' + code}>{children}</span>

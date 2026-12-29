@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../api.js'
 import { at, useAdmin } from './AdminApp.jsx'
+import { State } from './AdminUi.jsx'
 
 const STATUS = { ACTIVE: '사용 중', SUSPENDED: '이용 정지', RETIRED: '퇴사' }
 const ACTION = { GRANT: '부여', CHANGE: '변경', REVOKE: '말소' }
@@ -99,7 +100,7 @@ export default function AdminAccounts() {
                     <td>{a.adminName}<br /><small>{a.adminId}</small></td>
                     <td>{a.email}</td>
                     <td>{a.roleName}</td>
-                    <td>{STATUS[a.status]}{a.lockedAt && a.status !== 'RETIRED' && <><br /><b className="pp-warn">잠김</b></>}</td>
+                    <td><State code={a.status}>{STATUS[a.status]}</State>{a.lockedAt && a.status !== 'RETIRED' && <><br /><b className="pp-warn">잠김</b></>}</td>
                     <td>{a.otpRegistered ? '등록' : '미등록'}</td>
                     <td>{at(a.lastLoginAt)}</td>
                     <td className="ad-l">

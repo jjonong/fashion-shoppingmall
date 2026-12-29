@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
-import { ListBar, Pick, Table, Tabs, Thumb, useList } from './AdminUi.jsx'
+import { State, ListBar, Pick, Table, Tabs, Thumb, useList } from './AdminUi.jsx'
 
 const STATE = { ON_SALE: '판매중', SOLD_OUT: '품절', PAUSED: '판매 중지', ENDED: '판매 종료', INSPECT: '검수 전' }
 
@@ -25,7 +25,7 @@ export default function AdminGoods() {
                 <td><Thumb src={imageUrl} /></td>
                 <td className="ad-l">{r.productName}<br /><small>{r.productCode} · {r.categoryName}</small></td>
                 <td>{r.brandNameEn}</td>
-                <td>{r.state === 'SOLD_OUT' ? <b className="pp-warn">{STATE[r.state]}</b> : STATE[r.state]}</td>
+                <td><State code={r.state}>{STATE[r.state]}</State></td>
                 <td>{r.visible ? '전시 중' : <span className="pp-off">안 보임</span>}</td>
                 <td>{won(r.stock)}</td>
                 <td>{won(r.listPrice)}</td>

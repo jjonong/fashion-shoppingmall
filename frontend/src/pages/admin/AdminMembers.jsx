@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
-import { Tabs } from './AdminUi.jsx'
+import { State, Tabs } from './AdminUi.jsx'
 
 export const MEMBER_STATUS = { ACTIVE: '이용 중', DORMANT: '휴면', SUSPENDED: '이용 정지', WITHDRAWN: '탈퇴' }
 
@@ -56,7 +56,7 @@ export default function AdminMembers() {
                     <td>{m.memberName}</td>
                     <td>{m.email || '-'}</td>
                     <td>{m.status === 'WITHDRAWN' ? '-' : m.gradeName}</td>
-                    <td>{m.status === 'SUSPENDED' ? <><b className="pp-warn">이용 정지</b><br /><small>{m.suspendedUntil ? at(m.suspendedUntil) + '까지' : '기한 없음'}</small></> : MEMBER_STATUS[m.status]}</td>
+                    <td>{m.status === 'SUSPENDED' ? <><State code="SUSPENDED">이용 정지</State><br /><small>{m.suspendedUntil ? at(m.suspendedUntil) + '까지' : '기한 없음'}</small></> : <State code={m.status}>{MEMBER_STATUS[m.status]}</State>}</td>
                     <td>{at(m.joinedAt)}</td>
                     <td>{at(m.lastLoginAt)}</td>
                     <td><button type="button" className="btn sm" onClick={() => navigate('/admin/members/' + m.memberId)}>보기</button></td>

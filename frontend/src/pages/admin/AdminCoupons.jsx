@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
+import { State } from './AdminUi.jsx'
 
 export const COUPON_STATE = { ISSUING: '발급 중', SCHEDULED: '시작 전', PAUSED: '발급 중지', SOLD_OUT: '수량 소진', ENDED: '발급 종료' }
 export const COUPON_TYPE = { CART: '장바구니', PRODUCT: '상품', SHIPPING: '배송비' }
@@ -60,7 +61,7 @@ export default function AdminCoupons() {
                     <td>{won(c.issuedCount)}{c.issueLimitCount && ` / ${won(c.issueLimitCount)}`}</td>
                     <td>{won(c.usedCount)}</td>
                     <td>{at(c.issueStartAt)}<br />~ {c.issueEndAt ? at(c.issueEndAt) : '계속'}</td>
-                    <td>{c.state === 'ISSUING' ? COUPON_STATE.ISSUING : <span className={c.state === 'PAUSED' ? 'pp-warn' : 'sub'}>{COUPON_STATE[c.state]}</span>}</td>
+                    <td><State code={c.state}>{COUPON_STATE[c.state]}</State></td>
                     <td><Link className="btn sm" to={`/admin/coupons/${c.couponCode}`}>보기</Link></td>
                   </tr>
                 ))}
