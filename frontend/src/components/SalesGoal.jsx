@@ -4,23 +4,25 @@ import { Count } from './Motion.jsx'
 import { mix } from './BlockChart.jsx'
 import Info from './Info.jsx'
 
-// 반원을 따라 나란히 세운 막대 (왼쪽 끝부터)
-const BARS = Array.from({ length: 40 }, (_, i) => {
-  const a = Math.PI * (1 - (i + 0.5) / 40)
-  const at = (r) => `${(110 + r * Math.cos(a)).toFixed(2)},${(110 - r * Math.sin(a)).toFixed(2)}`
-  return `M${at(80)}L${at(102)}`
+// 반원을 따라 놓은 사각 덩어리 (왼쪽 끝부터). 사이 간격은 안쪽과 바깥쪽이 같고, 모서리는 같은 색 선 두께(desk-motion.css)만큼 둥글어짐
+const BLOCKS = Array.from({ length: 16 }, (_, i) => {
+  const side = (r, k, dir) => {
+    const a = Math.PI * (1 - k / 16) - dir * Math.asin(3.2 / r)
+    return `${(110 + r * Math.cos(a)).toFixed(2)},${(110 - r * Math.sin(a)).toFixed(2)}`
+  }
+  return `M${side(78, i, 1)}L${side(103, i, 1)}L${side(103, i + 1, -1)}L${side(78, i + 1, -1)}Z`
 })
 const monthName = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`
 
-/** 막대를 이어 세운 반원 게이지. 켜진 막대 = 달성률(100%면 모두, 화면에 나올 때 무작위 순서로 켜짐), 작은 금 = 이번 달이 지나간 정도 */
+/** 사각 덩어리를 이어 놓은 반원 게이지. 켜진 덩어리 = 달성률(100%면 모두, 화면에 나올 때 무작위 순서로 켜짐), 작은 금 = 이번 달이 지나간 정도 */
 function Gauge({ rate, time }) {
   const a = Math.PI * (1 - Math.min(100, time) / 100)
-  const on = rate >= 100 ? BARS.length : Math.min(BARS.length - 1, Math.ceil((rate / 100) * BARS.length))
+  const on = rate >= 100 ? BLOCKS.length : Math.min(BLOCKS.length - 1, Math.ceil((rate / 100) * BLOCKS.length))
   const at = (r) => `${110 + r * Math.cos(a)},${110 - r * Math.sin(a)}`
   return (
     <div className="goal-g">
       <svg viewBox="0 0 220 122" aria-hidden="true">
-        {BARS.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={{ '--d': `${Math.round(mix(i + 1) * 900)}ms` }} />)}
+        {BLOCKS.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={{ '--d': `${Math.round(mix(i + 1) * 900)}ms` }} />)}
         <path d={`M${at(71)}L${at(62)}`} className="goal-now" />
       </svg>
       <p><b><Count n={rate} /><small>%</small></b><span>{rate >= 100 ? '목표 달성' : '달성'}</span></p>
