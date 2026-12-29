@@ -9,11 +9,14 @@ const CELL = 10 // 네모 한 칸과 사이 간격
 export const BLOCK_PAD = PAD
 export const BLOCK_H = 264
 
-/** 하루치 네모 칸. 화면에 나올 때 왼쪽 아래부터 한 칸씩 색이 채워짐 (stat.css bk-fill, --d = 차례). wait = 이 날이 시작하는 때, step = 다음 칸까지 (ms) */
-const Cells = memo(function Cells({ x0, base, cols, rows, cw, ch, wait, step, className }) {
+/** 0~1 사이의 뒤섞인 수. 같은 칸은 늘 같은 값이라 다시 그려도 순서가 바뀌지 않음 */
+const mix = (n) => { const v = Math.sin(n * 12.9898) * 43758.5453; return v - Math.floor(v) }
+
+/** 하루치 네모 칸. 화면에 나올 때 여기저기서 한 칸씩 색이 채워짐 (stat.css bk-fill, --d = 켜지는 때). seed = 묶음마다 다른 수 */
+const Cells = memo(function Cells({ x0, base, cols, rows, cw, ch, seed, className }) {
   return Array.from({ length: cols * rows }, (_, i) => {
     const c = i % cols, r = Math.floor(i / cols)
-    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} style={{ '--d': `${Math.round(wait + i * step)}ms` }} />
+    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} style={{ '--d': `${Math.round(mix(seed * 1000 + i + 1) * 1100)}ms` }} />
   })
 })
 
@@ -75,8 +78,8 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
                 </>
               ) : (
                 <>
-                  {before > 0 && r.prev > 0 && <Cells {...{ base, cw, ch }} x0={from(i)} cols={before} rows={count(r.prev)} wait={(i / rows.length) * 450} step={900 / (before * lines)} className="bk-prev" />}
-                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} wait={(i / rows.length) * 450} step={900 / ((used - before) * lines)} className="bk-cell" />}
+                  {before > 0 && r.prev > 0 && <Cells {...{ base, cw, ch }} x0={from(i)} cols={before} rows={count(r.prev)} seed={i * 2} className="bk-prev" />}
+                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} seed={i * 2 + 1} className="bk-cell" />}
                 </>
               )}
             </g>

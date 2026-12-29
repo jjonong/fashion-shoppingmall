@@ -46,7 +46,7 @@ const WEEK = ['월', '화', '수', '목', '금', '토', '일']
 
 /** 요일 × 시간 네모 칸: 진할수록 주문이 많음 (최근 4주, 어제까지) */
 export function HourMap({ hours }) {
-  const [at, setAt] = useState(null)
+  const [at, setAt] = useState(null) // 올린 칸 { k, x, y, left: 오른쪽 끝이면 말풍선을 왼쪽에 }
   const map = new Map(hours.map((h) => [h.week * 24 + h.hour, h.orders]))
   const max = Math.max(...hours.map((h) => h.orders), 1)
   const total = hours.reduce((a, h) => a + h.orders, 0)
@@ -61,12 +61,14 @@ export function HourMap({ hours }) {
           {WEEK.map((d, y) => (
             <div key={d} className="dc-row"><span>{d}</span>{Array.from({ length: 24 }, (_, x) => {
               const k = y * 24 + x
-              return <i key={x} data-t={tone(map.get(k))} style={{ '--d': `${(x + y) * 14}ms` }} className={at === k ? 'dc-at' : undefined} onPointerEnter={() => setAt(k)} />
+              return <i key={x} data-t={tone(map.get(k))} style={{ '--d': `${(x + y) * 14}ms` }} className={at?.k === k ? 'dc-at' : undefined}
+                onPointerEnter={({ currentTarget: c }) => setAt({ k, left: x > 16, x: c.offsetLeft + (x > 16 ? 0 : c.offsetWidth), y: c.offsetTop + c.offsetHeight / 2 })} />
             })}</div>
           ))}
           <div className="dc-row dc-x"><span />{Array.from({ length: 24 }, (_, x) => <em key={x}>{x % 6 === 0 ? `${x}시` : ''}</em>)}</div>
+          {at && <p className={'dc-tip' + (at.left ? ' dc-tip-l' : '')} style={{ left: at.x, top: at.y }}><b>{WEEK[Math.floor(at.k / 24)]}요일 {at.k % 24}시</b>{won(map.get(at.k) || 0)}건</p>}
         </div>
-        <p className="dc-foot"><span>{at !== null ? <b>{text(at)}</b> : best ? <>가장 많은 때 <b>{text(best.week * 24 + best.hour)}</b></> : '아직 결제한 주문이 없습니다.'}</span><span className="dc-key" aria-hidden="true">적음{[0, 1, 2, 3, 4].map((t) => <i key={t} data-t={t} />)}많음</span></p>
+        <p className="dc-foot"><span>{best ? <>가장 많은 때 <b>{text(best.week * 24 + best.hour)}</b></> : '아직 결제한 주문이 없습니다.'}</span><span className="dc-key" aria-hidden="true">적음{[0, 1, 2, 3, 4].map((t) => <i key={t} data-t={t} />)}많음</span></p>
       </div>
     </section>
   )

@@ -79,7 +79,13 @@
 .dc-flow li.dc-top a>span{color:var(--ink);font-weight:var(--fw-sb)}
 /* 요일·시간대 */
 .dc-hours{--t0:rgb(17 17 17/.05);--t1:#EFE3CB;--t2:#E1CDA3;--t3:#D2B67F;--t4:var(--point)}
-.dc-map{display:grid;gap:3px}
+.dc-map{position:relative;display:grid;gap:3px}
+/* 올린 칸 바로 옆 말풍선 */
+.pt-app .dc-tip{position:absolute;z-index:4;margin:0 0 0 10px;translate:0 -50%;padding:6px 12px;border-radius:var(--r);background:rgb(253 251 247/.97);box-shadow:var(--edge),0 8px 24px rgb(84 70 44/.2);font-size:var(--fs-14);line-height:20px;color:var(--point-ink);font-weight:var(--fw-sb);white-space:nowrap;pointer-events:none}
+.dc-tip b{margin-right:8px;color:var(--ink);font-weight:var(--fw-m)}
+.dc-tip::before{content:'';position:absolute;left:-4px;top:50%;width:8px;height:8px;margin-top:-4px;rotate:45deg;background:inherit}
+.pt-app .dc-tip-l{margin:0 0 0 -10px;translate:-100% -50%}
+.dc-tip-l::before{left:auto;right:-4px}
 .dc-row{display:grid;grid-template-columns:24px repeat(24,minmax(0,1fr));gap:3px;align-items:center}
 .dc-row>span{font-size:var(--fs-12);color:var(--body)}
 .dc-row>i{height:18px;border-radius:4px;background:var(--t0)}
