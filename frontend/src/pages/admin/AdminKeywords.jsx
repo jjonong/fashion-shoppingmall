@@ -1,5 +1,6 @@
 import { won } from '../../api.js'
 import { ListBar, Pick, Table, useList } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 const DAYS = [['7', '7일'], ['30', '30일'], ['90', '90일']].map(([code, name]) => ({ code, name: '최근 ' + name }))
 
@@ -16,7 +17,7 @@ export default function AdminKeywords() {
   )
   return (
     <>
-      <h1 className="pt">검색어</h1>
+      <h1 className="pt">검색어 <Info>두 사람 이상 찾은 말만 보입니다. 검색 기록은 90일 동안만 남습니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
@@ -25,7 +26,6 @@ export default function AdminKeywords() {
             {list('많이 찾은 검색어', data.popular, '이 기간의 검색 기록이 없습니다.')}
             {list('결과가 없던 검색어', data.noResult, '결과가 없던 검색어가 없습니다.')}
           </div>
-          <p className="sub ad-foot">두 사람 이상 찾은 말만 보입니다. 검색 기록은 90일 동안만 남습니다.</p>
         </>
       )}
     </>

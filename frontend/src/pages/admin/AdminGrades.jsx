@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, useAdmin } from './AdminApp.jsx'
+import Info from '../../components/Info.jsx'
 
 /** 회원 등급 기준: 최소 점수·적립률·소개 문구 (바꾸는 것은 회원 관리 권한) */
 export default function AdminGrades() {
@@ -21,8 +22,7 @@ export default function AdminGrades() {
   }
   return (
     <>
-      <h1 className="pt">회원 등급</h1>
-      <p className="sub">등급은 매월 1일 최근 6개월의 배송 완료 금액과 활동 포인트로 다시 정합니다. 최소 점수를 바꾸면 다음 달 산정부터, 적립률은 저장한 뒤의 주문부터 적용됩니다.</p>
+      <h1 className="pt">회원 등급 <Info>매월 1일에 최근 6개월의 배송 완료 금액과 활동 포인트로 다시 정합니다. 최소 점수를 바꾸면 다음 달 산정부터, 적립률은 저장한 뒤의 주문부터 적용됩니다.</Info></h1>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
       {data && <div className="ad-grades">{data.grades.map((g) => (
         <Grade key={g.gradeCode + g.updatedAt} g={g} benefits={data.benefits.filter((b) => b.gradeCode === g.gradeCode)} save={user.permissions.includes('MEMBER_MANAGE') ? save : null} />

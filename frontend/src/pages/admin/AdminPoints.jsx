@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { MEMBER_STATUS } from './AdminMembers.jsx'
 import { at, Pager, useAdmin } from './AdminApp.jsx'
+import Info from '../../components/Info.jsx'
 
 const MAX = 100000
 const digits = (s) => s.replace(/\D/g, '').slice(0, 9)
@@ -75,8 +76,7 @@ function Give({ member, send, busy }) {
   }
   return (
     <section className="box ad-new">
-      <h3>포인트 지급</h3>
-      <p className="sub">한 번에 100명, 한 사람에 {won(MAX)}P까지. 받은 날부터 1년 동안 쓸 수 있고 등급 점수에는 들어가지 않습니다.</p>
+      <h3>포인트 지급 <Info>한 번에 100명, 한 사람에 {won(MAX)}P까지 줄 수 있습니다. 받은 날부터 1년 동안 쓸 수 있고 등급 점수에는 들어가지 않습니다.</Info></h3>
       <form onSubmit={submit}>
         <textarea className="ta" rows="3" value={ids} onChange={(e) => setIds(e.target.value)} placeholder="회원 아이디 (줄바꿈이나 쉼표로 여러 명)" aria-label="지급할 회원 아이디" />
         <input className="in" value={amount && won(n)} onChange={(e) => setAmount(digits(e.target.value))} placeholder="한 사람에게 줄 포인트" aria-label="지급할 포인트" inputMode="numeric" />

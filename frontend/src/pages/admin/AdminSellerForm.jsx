@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { findAddress } from '../../postcode.js'
 import { TempPassword } from './TempPassword.jsx'
+import Info from '../../components/Info.jsx'
 
 const SELLER = { sellerId: '', sellerName: '', ceoName: '', bizRegNo: '', mailOrderNo: '', taxType: 'GENERAL', bizZipcode: '', bizAddress1: '', bizAddress2: '', csPhone: '', csEmail: '', contractStartDate: '' }
 const BRAND = { brandId: '', brandNameKo: '', brandNameEn: '', brandType: 'DESIGNER', description: '', asManagerName: '', asPhone: '', qualityWarranty: '소비자분쟁해결기준(공정거래위원회 고시)에 따름', baseShippingFee: 3000, freeShippingMinAmount: 50000, jejuExtraFee: 3000, remoteExtraFee: 5000, returnShippingFee: 3000, exchangeShippingFee: 6000, returnZipcode: '', returnAddress1: '', returnAddress2: '' }
@@ -78,7 +79,7 @@ export default function AdminSellerForm({ mode }) {
               {mode === 'register' ? <Text l="입점사 아이디" v={s} k="sellerId" set={setS} max={30} hint="영문 소문자·숫자·하이픈 4~30자, 등록한 뒤 바꿀 수 없음" must /> : <Row l="입점사 아이디">{s.sellerId}</Row>}
               <Text l="입점사 이름 (상호)" v={s} k="sellerName" set={setS} max={100} must />
               <Text l="대표자" v={s} k="ceoName" set={setS} max={50} must />
-              {mode === 'register' ? <Text l="사업자등록번호" v={s} k="bizRegNo" set={setS} max={12} hint="숫자 10자리, 등록한 뒤 바꿀 수 없음" must /> : <Row l="사업자등록번호">{s.bizRegNo} <small className="sub">사업자가 바뀌면 새로 입점 등록합니다.</small></Row>}
+              {mode === 'register' ? <Text l="사업자등록번호" v={s} k="bizRegNo" set={setS} max={12} hint="숫자 10자리, 등록한 뒤 바꿀 수 없음" must /> : <Row l="사업자등록번호" hint="사업자가 바뀌면 새로 입점 등록합니다.">{s.bizRegNo}</Row>}
               <Row l="과세 유형"><select value={s.taxType} onChange={(e) => setS({ ...s, taxType: e.target.value })} aria-label="과세 유형"><option value="GENERAL">일반 과세</option><option value="SIMPLE">간이 과세</option><option value="EXEMPT">면세</option></select></Row>
               <Text l="통신판매업 신고번호" v={s} k="mailOrderNo" set={setS} max={30} hint="신고 면제면 비움" />
               <Address l="사업장 주소" v={s} set={setS} keys={['bizZipcode', 'bizAddress1', 'bizAddress2']} onError={setMsg} />
@@ -87,7 +88,7 @@ export default function AdminSellerForm({ mode }) {
               {mode === 'register' && (
                 <>
                   <Row l="계약 시작일" must><input className="in" type="date" value={s.contractStartDate} onChange={(e) => setS({ ...s, contractStartDate: e.target.value })} aria-label="계약 시작일" /></Row>
-                  <Row l="수수료율 (%)" must><input className="in" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d.]/g, ''))} aria-label="수수료율" /><small className="sub">계약 시작일부터 적용, 부가세 별도</small></Row>
+                  <Row l="수수료율 (%)" must hint="계약 시작일부터 적용하고 부가세는 별도입니다."><input className="in" inputMode="decimal" value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d.]/g, ''))} aria-label="수수료율" /></Row>
                 </>
               )}
             </Section>
@@ -96,7 +97,7 @@ export default function AdminSellerForm({ mode }) {
             <>
               <Section title={mode === 'register' ? '첫 브랜드' : '브랜드'}>
                 {mode === 'brand' ? <Row l="브랜드 아이디">{b.brandId}</Row> : <Text l="브랜드 아이디" v={b} k="brandId" set={setB} max={30} hint="브랜드관 주소, 영문 소문자·숫자·하이픈 4~30자, 등록한 뒤 바꿀 수 없음" must />}
-                <Text l="브랜드 영문명" v={b} k="brandNameEn" set={setB} max={100} hint="쇼핑몰에 크게 보이는 이름" must />
+                <Text l="브랜드 영문명" v={b} k="brandNameEn" set={setB} max={100} must />
                 <Text l="브랜드 한글명" v={b} k="brandNameKo" set={setB} max={100} must />
                 {mode !== 'brand' && <Row l="브랜드 유형"><select value={b.brandType} onChange={(e) => setB({ ...b, brandType: e.target.value })} aria-label="브랜드 유형">{Object.entries(TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Row>}
                 <Row l="소개"><textarea className="in pf-wide" rows="3" maxLength={1000} value={b.description} onChange={(e) => setB({ ...b, description: e.target.value })} aria-label="소개" /></Row>
@@ -133,19 +134,19 @@ export default function AdminSellerForm({ mode }) {
 }
 
 export function Section({ title, note, children }) {
-  return <section className="box"><h3>{title}</h3>{note && <p className="sub">{note}</p>}<table className="tb kv"><tbody>{children}</tbody></table></section>
+  return <section className="box"><h3>{title} {note && <Info>{note}</Info>}</h3><table className="tb kv"><tbody>{children}</tbody></table></section>
 }
 
-export function Row({ l, must, children }) {
-  return <tr><th>{l}{must && <b className="pp-warn"> *</b>}</th><td>{children}</td></tr>
+export function Row({ l, must, hint, children }) {
+  return <tr><th>{l}{must && <b className="pp-warn"> *</b>}{hint && <> <Info>{hint}</Info></>}</th><td>{children}</td></tr>
 }
 
 export function Text({ l, v, k, set, max, hint, must }) {
-  return <Row l={l} must={must}><input className="in" value={v[k]} maxLength={max} onChange={(e) => set({ ...v, [k]: e.target.value })} aria-label={l} />{hint && <small className="sub">{hint}</small>}</Row>
+  return <Row l={l} must={must} hint={hint}><input className="in" value={v[k]} maxLength={max} onChange={(e) => set({ ...v, [k]: e.target.value })} aria-label={l} /></Row>
 }
 
 export function Money({ l, v, k, set, hint, must }) {
-  return <Row l={l + ' (원)'} must={must}><input className="in" inputMode="numeric" value={v[k] === '' ? '' : won(v[k])} onChange={(e) => { const n = e.target.value.replace(/\D/g, '').slice(0, 9); set({ ...v, [k]: n === '' ? '' : Number(n) }) }} aria-label={l} />{hint && <small className="sub">{hint}</small>}</Row>
+  return <Row l={l + ' (원)'} must={must} hint={hint}><input className="in" inputMode="numeric" value={v[k] === '' ? '' : won(v[k])} onChange={(e) => { const n = e.target.value.replace(/\D/g, '').slice(0, 9); set({ ...v, [k]: n === '' ? '' : Number(n) }) }} aria-label={l} /></Row>
 }
 
 function Address({ l, v, set, keys: [zip, a1, a2], onError }) {

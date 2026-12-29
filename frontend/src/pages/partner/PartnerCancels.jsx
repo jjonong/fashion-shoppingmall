@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { dt, useBrandQuery } from './PartnerApp.jsx'
+import Info from '../../components/Info.jsx'
 
 /**
  * 취소 신청 (시안 partner-claims.html의 취소 부분): 상품 준비중에 들어온 고객 취소 신청을 승인(환불·재고 복원) 또는 거부(사유는 고객에게 보임).
@@ -31,14 +32,13 @@ export default function PartnerCancels() {
 
   return (
     <>
-      <h1 className="pt">취소 · 반품 · 교환</h1>
+      <h1 className="pt">취소 · 반품 · 교환 <Info>상품 준비중 상품이 있는 취소만 여기로 옵니다. 주문 접수 상품만 고른 취소는 바로 끝납니다. 송장을 넣기 전까지만 승인할 수 있습니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           <button type="button" className={'chip' + (status === 'REQUESTED' ? ' on' : '')} onClick={() => setStatus('REQUESTED')}>취소 승인 대기</button>
           <button type="button" className={'chip' + (status === 'ALL' ? ' on' : '')} onClick={() => setStatus('ALL')}>취소 신청 전체</button>
           <Link className="chip" to="/partner/claims">반품 · 교환</Link>
         </div>
-        <span className="sub">주문 접수 상품만 고른 취소는 고객 화면에서 바로 끝나고, 상품 준비중 상품이 있으면 여기서 승인합니다 · 송장을 넣기 전까지만 승인할 수 있음</span>
       </div>
       {notice && <div className="msg">{notice}</div>}
       {error && <div className="msg err">{error}</div>}

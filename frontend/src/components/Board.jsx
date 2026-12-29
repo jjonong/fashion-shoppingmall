@@ -286,7 +286,7 @@ export default function Board({ title, name, items }) {
     <>
       <div className="bd-head">
         <h1 className="pt">{title}</h1>
-        {saved.length > 0 ? <button type="button" className="btn sm" onClick={reset}>기본 배치로</button> : <p className="bd-tip">상자 구석을 끌면 옮겨지고, 모서리 선을 끌면 크기가 바뀝니다</p>}
+        {saved.length > 0 && <button type="button" className="btn sm" onClick={reset}>기본 배치로</button>}
       </div>
       <p className="bd-said" role="status">{said}</p>
       <div className={'bd' + (act ? ' bd-on' : '')} ref={grid}>

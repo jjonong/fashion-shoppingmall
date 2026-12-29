@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { dt, useBrandQuery } from './PartnerApp.jsx'
+import Info from '../../components/Info.jsx'
 
 const CHIPS = [['', '전체'], ['APPROVED', '승인'], ['PENDING', '검수 대기'], ['REJECTED', '반려'], ['REJECTED_ONCE', '반려 이력 있음']]
 const STATUS = [['ACTIVE', '판매중'], ['PAUSED', '판매 중지'], ['ENDED', '판매 종료']]
@@ -49,7 +50,7 @@ export default function PartnerProducts() {
 
   return (
     <>
-      <h1 className="pt">상품 관리</h1>
+      <h1 className="pt">상품 관리 <Info>검수 승인, 판매중, 판매 시작일시가 지난 상품만 고객에게 보입니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           {CHIPS.map(([v, label]) => <button key={v} type="button" className={'chip' + (inspect === v ? ' on' : '')} onClick={() => go({ inspect: v, page: '' })}>{label}</button>)}
@@ -64,7 +65,7 @@ export default function PartnerProducts() {
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
-          <p className="p-count sub">{data.total}개 · 검수 승인 + 판매중 + 판매 시작일시가 지나야 고객에게 보입니다</p>
+          <p className="p-count sub">{data.total}개</p>
           <div className="tb-scroll">
             <table className="tb p-tb pp-tb">
               <thead><tr><th></th><th>상품 코드</th><th>상품</th><th>판매가</th><th>검수</th><th>판매 상태</th><th>재고</th><th>찜 · 리뷰</th><th></th></tr></thead>

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { ShipmentBox } from './ClaimDesk.jsx'
 import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
+import Info from '../../components/Info.jsx'
 
 const CHIPS = [['', '전체'], ['NEW', '신규 주문'], ['READY', '출고 준비'], ['INVOICED', '송장 입력'], ['SHIPPING', '배송중'], ['DELIVERED', '배송 완료']]
 
@@ -48,7 +49,7 @@ export default function PartnerOrders() {
 
   return (
     <>
-      <h1 className="pt">주문 · 출고</h1>
+      <h1 className="pt">주문 · 출고 <Info>출고 1건에 송장 1개입니다. 한 주문을 나눠 출고할 수 있지만 여러 주문을 한 상자로 묶을 수는 없습니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           {CHIPS.map(([v, label]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v, page: '' })}>{label}</button>)}
@@ -57,7 +58,6 @@ export default function PartnerOrders() {
           <input className="in sm" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="주문 번호" inputMode="numeric" />
           <button type="submit" className="btn sm">찾기</button>
         </form>
-        <span className="sub">출고 1건 = 송장 1개 · 한 주문을 나눠 출고할 수 있음(합포장 없음)</span>
       </div>
       {notice && <div className="msg">{notice}</div>}
       {error && <div className="msg err">{error}</div>}

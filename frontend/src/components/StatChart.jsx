@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { won } from '../api.js'
 import { BLOCK_H, BLOCK_PAD, BlockChart } from './BlockChart.jsx'
 import { BoxFit } from './Board.jsx'
+import Info from './Info.jsx'
 
 const WEEK = '일월화수목금토'
 const md = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`
@@ -144,7 +145,7 @@ export function TabChart({ days, metrics, note }) {
     <section className="box st-box">
       <div>
         <div className="st-h">
-          <div className="st-tabs" role="tablist" aria-label="그래프 고르기">{metrics.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : undefined} onClick={() => setTab(k)}>{label}</button>)}</div>
+          <div className="st-tt"><div className="st-tabs" role="tablist" aria-label="그래프 고르기">{metrics.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : undefined} onClick={() => setTab(k)}>{label}</button>)}</div>{note && <Info>{note}</Info>}</div>
           {tools}
         </div>
         <StatChart name={name} unit={unit} rows={rows} today={now.date} table={table} />
@@ -154,7 +155,6 @@ export function TabChart({ days, metrics, note }) {
         <dl>{metrics.map(([k, label, u, small]) => (
           <div key={k}><dt>{label}</dt><dd><b>{won(now[k])}{u}</b><span>어제 {won(days.at(-2)[k])}{u} · 7일 하루 평균 {small ? (sum(last7, k) / 7).toFixed(1) : won(Math.round(sum(last7, k) / 7))}{u}</span></dd></div>
         ))}</dl>
-        <p className="sub">{note}</p>
       </div>
     </section>
   )

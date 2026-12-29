@@ -111,7 +111,6 @@ function PartnerLayout({ children }) {
       <div className="p-wrap">
         <nav className="ad-rail" aria-label="브랜드 관리자 메뉴">
           {menus.map((m) => <Link key={m[0]} to={m[0]} className={m === here ? 'on' : undefined} aria-current={m === here ? 'page' : undefined}>{m[2]}<span>{m[1]}</span></Link>)}
-          <div className="ad-rail-f">고객 정보를 열면 접속 기록이 남습니다(2년 보관)</div>
         </nav>
         <main className="p-main">{children}</main>
       </div>

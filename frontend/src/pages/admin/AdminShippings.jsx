@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { at, Pager } from './AdminApp.jsx'
 import { ListBar, Table, Tabs, useList } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 const STATUS = { ORDERED: '신규 주문', PREPARING: '상품 준비중', SHIPPING: '배송중', DELIVERED: '배송 완료', CONFIRMED: '구매 확정' }
 const LATE = 3 // 결제하고 이만큼 지나도 보내지 않았으면 빨갛게
@@ -11,7 +12,7 @@ export default function AdminShippings() {
   const before = data && ['ORDERED', 'PREPARING'].includes(data.status)
   return (
     <>
-      <h1 className="pt">배송 관리</h1>
+      <h1 className="pt">배송 관리 <Info>한 주문에 브랜드가 여럿이면 브랜드마다 한 줄입니다. 결제하고 {LATE}일이 지나도 보내지 않은 주문은 빨갛게 표시합니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
@@ -31,7 +32,6 @@ export default function AdminShippings() {
             ))}
           </Table>
           <Pager page={data.page} pages={data.pages} go={(n) => go({ page: String(n) })} />
-          <p className="sub ad-foot">한 주문에 브랜드가 여럿이면 브랜드마다 한 줄입니다. 상품 준비와 송장 입력은 브랜드가 합니다. 결제하고 {LATE}일이 지나도 보내지 않은 주문은 빨갛게 표시합니다.</p>
         </>
       )}
     </>

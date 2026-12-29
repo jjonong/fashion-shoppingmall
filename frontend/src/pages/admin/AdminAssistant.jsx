@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../../api.js'
 import { useAdmin } from './AdminApp.jsx'
+import Info from '../../components/Info.jsx'
 
 /** [질문, 필요한 권한] */
 const EXAMPLES = [
@@ -47,8 +48,7 @@ export default function AdminAssistant() {
   if (!data) return <><h1 className="pt">운영 비서</h1>{error && <div className="msg err">{error}</div>}</>
   return (
     <>
-      <h1 className="pt">운영 비서</h1>
-      <p className="sub">판매·반품·재고·리뷰·검색어·정산을 물어보면 자료를 조회해 답합니다. 조회만 하고 처리는 하지 않습니다.{data.demo && ' (연습용 응답)'}</p>
+      <h1 className="pt">운영 비서 {data.demo && <small>연습용 응답</small>} <Info>자료를 조회해 답하고 처리는 하지 않습니다. AI의 풀이는 틀릴 수 있으니 숫자는 답 아래의 표로 확인하세요. 질문과 조회 결과는 외부 AI(Anthropic)로 보내지므로 고객 이름·연락처는 적지 마세요.</Info></h1>
       {!data.enabled ? <div className="msg">운영 비서가 꺼져 있습니다.</div> : (
         <section className="box as-box">
           <div className="as-log" aria-live="polite">
@@ -72,7 +72,6 @@ export default function AdminAssistant() {
             <button type="submit" className="btn sm blk" disabled={!text.trim() || !!waiting}>물어보기</button>
             {data.turns.length > 0 && <button type="button" className="btn sm" onClick={clear} disabled={!!waiting}>대화 지우기</button>}
           </form>
-          <p className="sub">AI의 풀이는 틀릴 수 있습니다. 숫자는 답 아래의 표로 확인하세요. 질문과 조회 결과는 외부 AI(Anthropic)로 보내지므로 고객 이름·연락처는 적지 마세요.</p>
         </section>
       )}
     </>

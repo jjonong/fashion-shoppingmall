@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at } from './AdminApp.jsx'
 import { Tabs } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 /** 취소 신청: 브랜드가 처리하지 않은 신청을 운영자가 대신 승인·거부 */
 export default function AdminCancels() {
@@ -20,9 +21,8 @@ export default function AdminCancels() {
   const go = (v) => { setMsg(null); setParams(v === 'REQUESTED' ? {} : { status: v }) }
   return (
     <>
-      <h1 className="pt">취소 관리</h1>
+      <h1 className="pt">취소 관리 <Info>브랜드가 먼저 처리합니다. 답이 늦은 신청은 대신 처리할 수 있고, 송장을 넣기 전까지만 승인할 수 있습니다.</Info></h1>
       <Tabs label="취소 신청 상태" value={status} onChange={go} items={[['REQUESTED', '승인 대기'], ['ALL', '전체 신청']]} />
-      <p className="sub">먼저 브랜드가 처리합니다. 답이 늦거나 고객 문의가 온 신청을 대신 처리해 주세요. 송장을 넣기 전까지만 승인할 수 있습니다.</p>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
       {data && <>{status === 'ALL' && <p className="p-count sub">최근 100건까지</p>}<CancelTable requests={data.requests} act={act} link /></>}
     </>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api.js'
+import Info from './Info.jsx'
 
 const time = (s) => s.slice(0, 16).replace('T', ' ')
 
@@ -43,7 +44,7 @@ export default function LoginDevices({ base, again }) {
   return (
     <>
       <section className="box">
-        <h3>로그인 기기 <small>자동 로그인을 켠 기기만 나옵니다</small></h3>
+        <h3>로그인 기기 <Info>자동 로그인을 켠 기기만 나옵니다.</Info></h3>
         {msg && <div className={'msg' + (msg.err ? ' err' : '')}>{msg.text}</div>}
         <DeviceTable rows={data.mine} busy={busy} onRevoke={(no) => send(`/devices/${no}/revoke`, '그 기기를 로그아웃했습니다.')} />
         {data.mine.some((d) => !d.current) && <div className="p-acts"><button type="button" className="btn sm" disabled={busy} onClick={() => send('/devices/revoke-others', '다른 기기를 모두 로그아웃했습니다.')}>다른 기기 모두 로그아웃</button></div>}

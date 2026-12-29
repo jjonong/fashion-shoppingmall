@@ -2,13 +2,14 @@ import { Link } from 'react-router-dom'
 import { won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
 import { ListBar, Table, Tabs, Thumb, useList } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 /** 재입고 알림 신청을 옵션마다 모아 봄 */
 export default function AdminRestocks() {
   const { data, error, f, go } = useList('/admin/restocks', ['state', 'q'])
   return (
     <>
-      <h1 className="pt">재입고 알림 신청</h1>
+      <h1 className="pt">재입고 알림 신청 <Info>재고가 다시 생기면 알림이 한 번 나갑니다. 보낸 기록은 90일 뒤 지워집니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
@@ -29,7 +30,6 @@ export default function AdminRestocks() {
             ))}
           </Table>
           <Pager page={data.page} pages={data.pages} go={(n) => go({ page: String(n) })} />
-          <p className="sub ad-foot">재고가 다시 생기면 기다리는 회원에게 알림이 한 번 나갑니다. 보낸 기록은 90일 뒤 지워집니다.</p>
         </>
       )}
     </>

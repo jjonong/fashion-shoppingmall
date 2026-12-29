@@ -64,8 +64,8 @@ export default function AdminCouponForm() {
   }
 
   const locked = !!old?.locked
-  const pick = (l, k, map) => <Row l={l}><select value={f[k]} onChange={set(k)} aria-label={l}>{Object.entries(map).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Row>
-  const when = (l, k, hint, must) => <Row l={l} must={must}><input className="in" type="datetime-local" value={f[k]} onChange={set(k)} aria-label={l} />{hint && <small className="sub">{hint}</small>}</Row>
+  const pick = (l, k, map, hint) => <Row l={l} hint={hint}><select value={f[k]} onChange={set(k)} aria-label={l}>{Object.entries(map).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Row>
+  const when = (l, k, hint, must) => <Row l={l} must={must} hint={hint}><input className="in" type="datetime-local" value={f[k]} onChange={set(k)} aria-label={l} /></Row>
   const setT = (i, n) => setTargets(targets.map((t, k) => (k === i ? { ...t, ...n } : t)))
   return (
     <>
@@ -76,10 +76,10 @@ export default function AdminCouponForm() {
       {refs && (!code || old) && (
         <form className="p-form ad-reg" onSubmit={submit}>
           <Section title="할인">
-            <Text l="쿠폰 이름" v={f} k="couponName" set={setF} max={100} hint="고객에게 보이는 이름" must />
+            <Text l="쿠폰 이름" v={f} k="couponName" set={setF} max={100} must />
             {locked ? <Row l="할인">{COUPON_TYPE[f.couponType]} 쿠폰 · {discount(old.coupon)}</Row> : (
               <>
-                <Row l="쿠폰 유형"><select value={f.couponType} onChange={set('couponType')} aria-label="쿠폰 유형">{Object.entries(COUPON_TYPE).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select><small className="sub">{{ CART: '주문 전체에 1장', PRODUCT: '상품 한 줄에 1장', SHIPPING: '배송비가 가장 큰 브랜드 하나' }[f.couponType]}</small></Row>
+                <Row l="쿠폰 유형" hint={{ CART: '주문 전체에 1장', PRODUCT: '상품 한 줄에 1장', SHIPPING: '배송비가 가장 큰 브랜드 하나' }[f.couponType]}><select value={f.couponType} onChange={set('couponType')} aria-label="쿠폰 유형">{Object.entries(COUPON_TYPE).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Row>
                 {pick('할인 방식', 'discountType', { AMOUNT: '금액 (원)', RATE: '비율 (%)' })}
                 {f.discountType === 'RATE'
                   ? <><Row l="할인율 (%)" must><input className="in" inputMode="numeric" value={f.discountValue} onChange={(e) => setF({ ...f, discountValue: e.target.value.replace(/\D/g, '').slice(0, 3) })} aria-label="할인율" /></Row><Money l="최대 할인 금액" v={f} k="maxDiscountAmount" set={setF} hint="비우면 상한 없음" /></>
@@ -104,8 +104,7 @@ export default function AdminCouponForm() {
                 <button type="button" className="btn sm" onClick={() => setTargets([...targets, { kind: 'category', code: '', excluded: false }])}>+ 카테고리</button>{' '}
                 <button type="button" className="btn sm" onClick={() => setTargets([...targets, { kind: 'product', code: '', excluded: false }])}>+ 상품</button>
               </Row>
-              {pick('비용 부담', 'burdenType', { PLATFORM: '플랫폼', BRAND: '브랜드', SHARED: '나눠 부담' })}
-              {f.burdenType !== 'PLATFORM' && <Row l=" "><small className="sub ad-note">브랜드 부담분은 그 브랜드의 정산 금액에서 뺍니다. 브랜드와 합의한 쿠폰만 만들어 주세요.</small></Row>}
+              {pick('비용 부담', 'burdenType', { PLATFORM: '플랫폼', BRAND: '브랜드', SHARED: '나눠 부담' }, '브랜드 부담분은 그 브랜드의 정산 금액에서 뺍니다. 브랜드와 합의한 쿠폰만 만들어 주세요.')}
               {f.burdenType === 'SHARED' && <Row l="브랜드 부담 비율 (%)" must><input className="in" inputMode="decimal" value={f.brandBurdenRate} onChange={(e) => setF({ ...f, brandBurdenRate: e.target.value.replace(/[^\d.]/g, '') })} aria-label="브랜드 부담 비율" /></Row>}
             </Section>
           )}
@@ -114,12 +113,12 @@ export default function AdminCouponForm() {
               <>
                 {pick('발급 방식', 'issueType', ISSUE_TYPE)}
                 {f.issueType === 'AUTO' && pick('자동 발급 조건', 'autoIssueType', AUTO_TYPE)}
-                {f.issueType === 'CODE' && <Row l="쿠폰 번호" must><input className="in" value={f.promoCode} maxLength={30} onChange={(e) => setF({ ...f, promoCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} aria-label="쿠폰 번호" /><small className="sub">영문·숫자 4~30자, 고객이 입력하는 번호</small></Row>}
+                {f.issueType === 'CODE' && <Row l="쿠폰 번호" must hint="고객이 입력하는 번호입니다. 영문·숫자 4~30자."><input className="in" value={f.promoCode} maxLength={30} onChange={(e) => setF({ ...f, promoCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} aria-label="쿠폰 번호" /></Row>}
                 {pick('회원 등급', 'gradeCode', Object.fromEntries([['', '제한 없음'], ...refs.grades.map((g) => [g.code, g.name + ' 회원만'])]))}
               </>
             )}
-            <Row l="총 발급 수량"><input className="in" inputMode="numeric" value={f.issueLimitCount} onChange={(e) => setF({ ...f, issueLimitCount: e.target.value.replace(/\D/g, '').slice(0, 7) })} aria-label="총 발급 수량" /><small className="sub">선착순, 비우면 제한 없음{locked && ` · 지금까지 ${old.coupon.issuedCount}장 발급`}</small></Row>
-            <Row l="회원당 발급 수" must><input className="in" inputMode="numeric" value={f.perMemberLimit} onChange={(e) => setF({ ...f, perMemberLimit: e.target.value.replace(/\D/g, '').slice(0, 2) })} aria-label="회원당 발급 수" />{f.issueType === 'AUTO' && ['GRADE', 'BIRTHDAY'].includes(f.autoIssueType) && <small className="sub">{f.autoIssueType === 'GRADE' ? '매달' : '해마다'} 이만큼</small>}</Row>
+            <Row l="총 발급 수량" hint="선착순이고 비우면 제한이 없습니다."><input className="in" inputMode="numeric" value={f.issueLimitCount} onChange={(e) => setF({ ...f, issueLimitCount: e.target.value.replace(/\D/g, '').slice(0, 7) })} aria-label="총 발급 수량" />{locked && <small className="sub">지금까지 {old.coupon.issuedCount}장 발급</small>}</Row>
+            <Row l="회원당 발급 수" must hint={f.issueType === 'AUTO' && { GRADE: '매달 이만큼 발급합니다.', BIRTHDAY: '해마다 이만큼 발급합니다.' }[f.autoIssueType]}><input className="in" inputMode="numeric" value={f.perMemberLimit} onChange={(e) => setF({ ...f, perMemberLimit: e.target.value.replace(/\D/g, '').slice(0, 2) })} aria-label="회원당 발급 수" /></Row>
             {!locked && when('발급 시작일시', 'issueStartAt', null, true)}
             {when('발급 종료일시', 'issueEndAt', '비우면 계속 발급')}
             {!locked && (

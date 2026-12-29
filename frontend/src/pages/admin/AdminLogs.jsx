@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
+import Info from '../../components/Info.jsx'
 
 export const LOG_TYPE = { LOGIN: '로그인', LOGIN_FAIL: '로그인 실패', VIEW: '개인정보 조회', UNMASK: '가림 해제', DOWNLOAD: '다운로드', UPDATE: '수정' }
 
@@ -24,7 +25,7 @@ export default function AdminLogs() {
   const go = (n) => setParams(Object.fromEntries(Object.entries({ type, adminId, ...n }).filter(([, v]) => v)))
   return (
     <>
-      <h1 className="pt">접속 기록</h1>
+      <h1 className="pt">접속 기록 <Info>2년 동안 보관하고 자동으로 지웁니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           {[['', '전체'], ...Object.entries(LOG_TYPE)].map(([v, l]) => <button key={v} type="button" className={'chip' + (type === v ? ' on' : '')} onClick={() => go({ type: v })}>{l}</button>)}
@@ -37,7 +38,7 @@ export default function AdminLogs() {
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
-          <p className="p-count sub">{won(data.total)}건 · 2년 보관 후 자동 삭제</p>
+          <p className="p-count sub">{won(data.total)}건</p>
           <div className="tb-scroll">
             <table className="tb p-tb">
               <thead><tr><th>일시</th><th>운영자</th><th>업무</th><th>대상</th><th>내용</th><th>접속 IP</th></tr></thead>

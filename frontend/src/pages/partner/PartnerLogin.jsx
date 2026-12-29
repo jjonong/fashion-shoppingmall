@@ -5,6 +5,7 @@ import { passwordProblem } from '../../rules.js'
 import KeepLogin from '../../components/KeepLogin.jsx'
 import logo from '../../assets/logo.svg'
 import { usePartner } from './PartnerApp.jsx'
+import Info from '../../components/Info.jsx'
 
 /** 브랜드 관리자 로그인: 아이디·비밀번호 → 휴대폰 인증번호(연습용은 화면에 보여 줌) */
 export default function PartnerLogin() {
@@ -82,8 +83,7 @@ export default function PartnerLogin() {
     <div className="pt-app ad-app p-login">
       <div className="p-login-box">
         <div className="p-login-h"><img src={logo} alt="H MALL" /><span>PARTNER</span></div>
-        <h1>브랜드 관리자 센터</h1>
-        <p className="sub">입점사·브랜드 관리자 전용입니다. 고객 계정과 따로 로그인합니다.</p>
+        <h1>브랜드 관리자 센터 <Info>비밀번호를 5번 연속 틀리면 30분 동안 잠깁니다. 로그인 기록은 2년 동안 보관합니다.</Info></h1>
         {error && <div className="msg err">{error}</div>}
         {!step ? (
           <form onSubmit={submitPassword}>
@@ -91,7 +91,6 @@ export default function PartnerLogin() {
             <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" autoComplete="current-password" autoFocus={!!saved.id} />
             <KeepLogin value={keep} onChange={setKeep} days={saved.days} />
             <button type="submit" className="btn blk full" disabled={busy || !id.trim() || !password}>다음</button>
-            <p className="sub">5회 연속 틀리면 30분 동안 잠깁니다. 로그인 성공·실패는 접속 기록에 2년 보관합니다.</p>
             {/* 내 PC(npm run dev)에서만: 빌드본(공개 서버)에는 계정·비밀번호 글자 자체가 들어가지 않음 */}
             {import.meta.env.DEV && demo && <p className="demo-note"><b>연습용 계정</b> an_admin(눈컴퍼니 대표) · ss_admin(소라 스튜디오 담당) · ms_admin(모노웍스 대표) · tl_admin(트레드 랩 담당) · hb_admin(하루트레이딩 대표) · mp_admin(메종 포리) / 비밀번호 partner1234!</p>}
           </form>
@@ -113,7 +112,6 @@ export default function PartnerLogin() {
               <button type="button" className="lnk" onClick={resend} disabled={busy}>인증번호 다시 받기</button>
               <button type="button" className="lnk r" onClick={() => { setStep(null); setError(null) }}>처음으로</button>
             </div>
-            <p className="sub">5번 틀리면 처음부터 다시 로그인합니다.</p>
           </form>
         )}
         <p className="p-login-f"><Link className="lnk" to="/">쇼핑몰로 돌아가기</Link></p>

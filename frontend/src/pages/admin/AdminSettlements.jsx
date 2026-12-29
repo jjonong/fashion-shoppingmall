@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { Pager } from './AdminApp.jsx'
 import { State } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 export const SHEET_STATUS = { CALCULATED: '브랜드 확인 대기', CONFIRMED: '지급 대기', PAID: '지급 완료', HELD: '보류' }
 export const month = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(4))}월`
@@ -25,7 +26,7 @@ export default function AdminSettlements() {
   const go = (n) => setParams(Object.fromEntries(Object.entries({ status, ym, ...n }).filter(([, v]) => v)))
   return (
     <>
-      <h1 className="pt">정산</h1>
+      <h1 className="pt">정산 <Info>매월 1일에 지난달 구매 확정분을 집계합니다. 브랜드 대표 관리자가 확정하면 지급할 수 있습니다.</Info></h1>
       <div className="flt">
         <div className="chips">{[['', '전체'], ...Object.entries(SHEET_STATUS)].map(([v, l]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v })}>{l}</button>)}</div>
         <select className="p-brand" value={ym} onChange={(e) => go({ ym: e.target.value })} aria-label="정산 월">
@@ -33,7 +34,6 @@ export default function AdminSettlements() {
           {data?.months.map((m) => <option key={m} value={m}>{month(m)}</option>)}
         </select>
       </div>
-      <p className="sub">매월 1일에 지난달 구매 확정분을 집계합니다. 브랜드 대표 관리자가 확정하면 지급할 수 있습니다.</p>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>

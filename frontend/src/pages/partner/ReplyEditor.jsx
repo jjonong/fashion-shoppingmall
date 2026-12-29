@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { api, won } from '../../api.js'
+import Info from '../../components/Info.jsx'
 
 const MAX = 1000
 const TODO = /\[확인 필요[^\]]*\]/
@@ -35,7 +36,7 @@ export default function ReplyEditor({ initial, label, placeholder, draftPath, su
         <div className="ai-bar">
           <button type="button" className="btn sm" onClick={draft} disabled={writing || busy}>{writing ? '초안을 쓰는 중…' : before === null ? 'AI 초안' : 'AI 초안 다시'}</button>
           {before !== null && !writing && <button type="button" className="btn sm" onClick={undo}>되돌리기</button>}
-          <small className="sub">상품 정보를 보고 초안을 씁니다. 글은 외부 AI(Anthropic)로 보내지고 전화번호·이메일은 가립니다.</small>
+          <Info>상품 정보를 보고 초안을 씁니다. 글은 외부 AI(Anthropic)로 보내지고 전화번호·이메일은 가립니다.</Info>
         </div>
       )}
       <textarea className="ta" rows={before === null ? 3 : 6} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={label} readOnly={writing} autoFocus />

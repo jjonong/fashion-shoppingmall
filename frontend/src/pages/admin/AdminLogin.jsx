@@ -6,6 +6,7 @@ import { passwordProblem } from '../../rules.js'
 import KeepLogin from '../../components/KeepLogin.jsx'
 import logo from '../../assets/logo.svg'
 import { useAdmin } from './AdminApp.jsx'
+import Info from '../../components/Info.jsx'
 
 /** OTP 등록 QR: 비밀키가 밖으로 나가지 않게 브라우저 안에서 그림 */
 function Qr({ text }) {
@@ -65,7 +66,7 @@ export default function AdminLogin() {
     <div className="pt-app ad-app p-login">
       <div className="p-login-box">
         <div className="p-login-h"><img src={logo} alt="H MALL" /><span>ADMIN</span></div>
-        <h1>운영자 페이지</h1>
+        <h1>운영자 페이지 <Info>비밀번호와 인증번호를 합쳐 5번 틀리면 잠깁니다. 잠겼거나 휴대폰을 바꿨으면 최고관리자에게 초기화를 요청해 주세요.</Info></h1>
         {error && <div className="msg err">{error}</div>}
         {!step && (
           <form onSubmit={send('/login', { adminId: id, password, ...keep })}>
@@ -73,7 +74,6 @@ export default function AdminLogin() {
             <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="비밀번호" aria-label="비밀번호" autoComplete="current-password" autoFocus={!!info.savedId} />
             <KeepLogin value={keep} onChange={setKeep} days={info.autoLoginDays} />
             <button type="submit" className="btn blk full" disabled={busy || !id.trim() || !password}>다음</button>
-            <p className="sub">비밀번호와 인증번호를 합쳐 5번 틀리면 잠깁니다. 잠긴 계정은 최고관리자가 풉니다.</p>
           </form>
         )}
         {(step?.step === 'OTP' || step?.step === 'ENROLL') && (
@@ -88,7 +88,6 @@ export default function AdminLogin() {
             <input className="in" value={code} onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="인증번호 6자리" aria-label="인증번호 6자리" inputMode="numeric" autoComplete="one-time-code" autoFocus />
             <button type="submit" className="btn blk full" disabled={busy || code.length !== 6}>{step.step === 'ENROLL' ? '등록하고 로그인' : '로그인'}</button>
             <div className="auth-row"><button type="button" className="lnk" onClick={() => { setStep(null); setError(null) }}>처음으로</button></div>
-            {step.step === 'OTP' && <p className="sub">휴대폰을 바꿨거나 잃어버렸으면 최고관리자에게 초기화를 요청해 주세요.</p>}
           </form>
         )}
         {step?.step === 'PASSWORD' && (

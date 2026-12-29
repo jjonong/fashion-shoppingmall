@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
 import { ListBar, Table, useList } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 /** 탈퇴 회원: 개인정보는 탈퇴할 때 파기해서 아이디·날짜·사유만 남음 */
 export default function AdminWithdrawals() {
@@ -9,7 +10,7 @@ export default function AdminWithdrawals() {
   const all = data?.reasons.reduce((a, r) => a + r.count, 0) || 0
   return (
     <>
-      <h1 className="pt">탈퇴 회원</h1>
+      <h1 className="pt">탈퇴 회원 <Info>탈퇴한 아이디는 다시 쓸 수 없습니다. 의견은 탈퇴하고 1년 뒤 지워집니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
@@ -36,7 +37,6 @@ export default function AdminWithdrawals() {
             ))}
           </Table>
           <Pager page={data.page} pages={data.pages} go={(n) => go({ page: String(n) })} />
-          <p className="sub ad-foot">탈퇴한 아이디는 다시 쓸 수 없습니다. 의견은 탈퇴하고 1년 뒤 지워집니다.</p>
         </>
       )}
     </>

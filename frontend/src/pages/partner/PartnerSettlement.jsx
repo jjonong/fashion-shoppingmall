@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { usePartner } from './PartnerApp.jsx'
+import Info from '../../components/Info.jsx'
 
 const month = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(4))}월`
 const at = (s) => s.slice(0, 16).replace('T', ' ')
@@ -56,11 +57,10 @@ export default function PartnerSettlement() {
           <section className="box">
             <table className="tb kv">
               <tbody>
-                <tr><th>상태</th><td>
+                <tr><th>상태{s.status === 'OPEN' && <> <Info>지금까지 구매 확정된 금액입니다. 다음 달 1일에 집계해 정산서를 만듭니다.</Info></>}</th><td>
                   <span className={'st st-' + s.status}>{s.statusName}</span>
                   {s.confirmedAt && ` · 확정 ${at(s.confirmedAt)}`}{s.payoutAt && ` · 지급 ${at(s.payoutAt)}`}
                   {s.holdReason && <p className="p-warn">보류 사유: {s.holdReason}. 해결되면 운영자가 보류를 풉니다.</p>}
-                  {s.status === 'OPEN' && <p className="sub">지금까지 구매 확정된 금액입니다. 다음 달 1일에 집계해 정산서를 만듭니다.</p>}
                   {s.status === 'CALCULATED' && <div className="p-acts"><button type="button" className="btn sm blk" onClick={() => act('/confirm')}>정산 확정</button><small className="sub">금액을 확인한 뒤 눌러 주세요. 확정하면 되돌릴 수 없습니다.</small></div>}
                   {s.settleAmount < 0 && <p className="p-warn">환불이 판매보다 많아 지급하지 않고 다음 정산에서 뺍니다.</p>}
                 </td></tr>
@@ -78,23 +78,21 @@ export default function PartnerSettlement() {
         <div className="two-col eq">
           {data.settled && (
             <section className="box">
-              <h3>정산 계좌</h3>
+              <h3>정산 계좌 <Info>예금주 확인 전이면 정산을 보류합니다. 계좌를 바꾸려면 운영자에게 요청해 주세요.</Info></h3>
               {data.account ? (
                 <table className="tb kv"><tbody>
                   <tr><th>계좌</th><td>{data.account.bankName} {data.account.accountNo} · {data.account.holder}</td></tr>
                   <tr><th>예금주 확인</th><td>{data.account.verifiedAt ? data.account.verifiedAt.slice(0, 10) : <span className="p-warn">확인 전</span>}</td></tr>
                 </tbody></table>
               ) : <p>등록된 정산 계좌가 없습니다.</p>}
-              <p className="sub">예금주 확인 전이면 정산을 보류합니다. 계좌를 바꾸려면 운영자에게 요청해 주세요.</p>
             </section>
           )}
           <section className="box">
-            <h3>수수료율</h3>
+            <h3>수수료율 <Info>주문한 날의 수수료율이 적용됩니다. 부가세는 별도입니다.</Info></h3>
             <table className="tb">
               <thead><tr><th>적용 시작일</th><th>수수료율</th><th>사유</th></tr></thead>
               <tbody>{data.commissions.map((c) => <tr key={c.appliedFrom}><td>{c.appliedFrom}</td><td>{c.commissionRate.toFixed(2)}%</td><td className="ps-l">{c.reason}</td></tr>)}</tbody>
             </table>
-            <p className="sub">주문한 날의 수수료율이 적용됩니다(부가세 별도).</p>
           </section>
         </div>
       )}

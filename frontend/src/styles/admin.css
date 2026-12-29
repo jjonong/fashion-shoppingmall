@@ -129,7 +129,6 @@
 .ad-lb p{margin:0;font-size:var(--fs-14);color:var(--body)}
 .ad-lb-r{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .ad-lb .p-search .btn.sm{margin-top:0}
-.ad-foot{margin-top:16px}
 .ad-acts{white-space:nowrap}
 .ad-app .ad-acts .btn.sm{margin:0 0 0 4px}
 .ad-app .ad-open>td{background:var(--surface);padding:12px 20px 20px}

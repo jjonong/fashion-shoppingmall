@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, won } from '../../api.js'
+import Info from '../../components/Info.jsx'
 
 const OPEN_LABEL = { REQUESTED: '승인 · 거부', COLLECTING: '회수 처리', COLLECTED: '검수하기', RESHIPPING: '재배송' }
 const dt = (s) => (s ? s.slice(5, 16).replace('T', ' ') : '')
@@ -140,11 +141,11 @@ function Requested({ c, post, why }) {
       {!rejecting && (
         <div className="p-acts">
           <button type="button" className="btn sm blk" disabled={c.feeWaiting || c.outOfStock || why === ''} onClick={() => post('/approve')}>{c.typeName} 승인</button>
+          {c.claimType === 'EXCHANGE' && <Info>승인하면 교환 옵션 재고를 바로 빼서 재배송할 상품을 확보합니다.</Info>}
           {c.outOfStock && <button type="button" className="btn sm" disabled={why === ''} onClick={() => post('/convert')}>반품으로 바꾸기</button>}
           <button type="button" className="btn sm" onClick={() => setRejecting(true)}>거부</button>
         </div>
       )}
-      {c.claimType === 'EXCHANGE' && !rejecting && <p className="sub">승인하면 교환 옵션 재고를 바로 빼서 재배송할 상품을 확보합니다.</p>}
       {rejecting && <Reject post={post} close={() => setRejecting(false)} hint={c.feeText.includes('결제 완료') ? '고객이 결제한 교환 배송비는 환불합니다.' : null} />}
     </>
   )
@@ -162,7 +163,6 @@ function Collecting({ c, carriers, post, why }) {
       </form>
       <div className="p-acts">
         <button type="button" className="btn sm blk" disabled={why === ''} onClick={() => post('/collected')}>입고 확인</button>
-        <small className="sub">상품이 물류센터에 도착하면 눌러 주세요. 다음은 검수입니다.</small>
       </div>
     </>
   )
@@ -215,7 +215,7 @@ function Inspect({ c, base, post, why }) {
         <div key={l.itemNo} className="pc-q">
           <label>승인 수량 <input className="in xs" value={qty[i].acceptedQuantity} onChange={(e) => change(i, 'acceptedQuantity', e.target.value)} inputMode="numeric" /> / 신청 {l.quantity}</label>
           <label>재입고 수량 <input className="in xs" value={qty[i].restockQty} onChange={(e) => change(i, 'restockQty', e.target.value)} inputMode="numeric" /></label>
-          <small className="sub">재입고 = 검수 후 다시 팔 수 있는 수량, 옵션 재고로 되돌림</small>
+          <Info>재입고 수량은 검수한 뒤 다시 팔 수 있는 수량입니다. 옵션 재고로 되돌립니다.</Info>
         </div>
       ))}
       <div className="pc-q">
@@ -224,7 +224,7 @@ function Inspect({ c, base, post, why }) {
           <button type="button" className={'chip' + (fault === 'CUSTOMER' ? ' on' : '')} aria-pressed={fault === 'CUSTOMER'} disabled={c.faultType === 'SELLER' && (!isReturn || c.lines.some((l) => l.confirmed))} onClick={() => setFault('CUSTOMER')}>고객</button>
           <button type="button" className={'chip' + (fault === 'SELLER' ? ' on' : '')} aria-pressed={fault === 'SELLER'} onClick={() => setFault('SELLER')}>판매자 (배송비 받지 않음)</button>
         </div>
-        {c.lines.some((l) => l.confirmed) && <small className="sub">구매 확정한 상품이라 판매자 사유만 받습니다. 상품에 문제가 없으면 거부해 주세요.</small>}
+        {c.lines.some((l) => l.confirmed) && <Info>구매 확정한 상품이라 판매자 사유만 받습니다. 상품에 문제가 없으면 거부해 주세요.</Info>}
       </div>
       {needReason && (
         <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} aria-label="검수 사유"
@@ -294,16 +294,16 @@ export function ShipmentBox({ orderNo, s, carriers, act, demo, base, why }) {
         <div className="p-acts">
           <button type="button" className="btn sm" onClick={() => setEditing(true)}>송장 고치기</button>
           {demo && <><button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-pickup', { method: 'POST', body: {} }), `${orderNo} 출고 ${s.shipmentNo}: 집하 처리했습니다(연습용).`)}>집하 처리</button>
-          <small className="sub">연습용: 택배사 집하 웹훅 대신</small></>}
+          <small className="sub">연습용</small></>}
         </div>
       )}
       {s.status === 'SHIPPING' && demo && (
         <div className="p-acts">
           <button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-deliver', { method: 'POST', body: {} }), `${orderNo} 출고 ${s.shipmentNo}: 배송 완료 처리했습니다(연습용).`)}>배송 완료</button>
-          <small className="sub">연습용: 택배사 배송 완료 웹훅 대신{s.shippedAt && ` · ${dt(s.shippedAt)} 집하`}</small>
+          <small className="sub">연습용{s.shippedAt && ` · ${dt(s.shippedAt)} 집하`}</small>
         </div>
       )}
-      {s.status === 'DELIVERED' && <small className="sub">{s.deliveredAt && dt(s.deliveredAt) + ' '}배송 완료 · 7일 뒤 자동 구매 확정</small>}
+      {s.status === 'DELIVERED' && <small className="sub">{s.deliveredAt && dt(s.deliveredAt) + ' '}배송 완료</small>}
     </div>
   )
 }

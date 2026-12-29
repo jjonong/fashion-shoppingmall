@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api.js'
 import { dt, usePartner } from './PartnerApp.jsx'
+import Info from '../../components/Info.jsx'
 
 // 상품 등록·수정 (시안 partner-product-new.html · partner-product-edit.html): 같은 폼.
 // 컬러·사이즈는 화면 안에서 key로 구분하고, 저장할 때 배열 위치로 바꿔 보냄(옵션·이미지·실측이 위치로 가리킴).
@@ -343,7 +344,7 @@ export default function PartnerProductForm() {
   const started = editing && meta.saleStarted
   return (
     <>
-      <h1 className="pt">{editing ? `상품 수정 · ${code}` : '상품 등록'}</h1>
+      <h1 className="pt">{editing ? `상품 수정 · ${code}` : '상품 등록'} {!editing && <Info>검수 요청한 뒤 운영자가 승인해야 고객에게 보입니다.</Info>}</h1>
       {editing && (
         <div className="p-ed-h">
           <div>
@@ -357,9 +358,9 @@ export default function PartnerProductForm() {
       )}
       {editing && (
         <p className="p-ed-n">
-          {meta.inspectStatus === 'APPROVED' && '검수 승인된 상품이라 저장하면 바로 고객 화면에 반영돼요(다시 검수하지 않음, 운영자가 사후 점검). 검수는 처음 등록할 때만.'}
-          {meta.inspectStatus === 'PENDING' && '검수 대기 중입니다. 운영자가 승인하기 전에는 고객에게 보이지 않아요.'}
-          {meta.inspectStatus === 'REJECTED' && '반려된 상품입니다. 반려 사유를 고쳐 저장하면 다시 검수를 요청해요.'}
+          {meta.inspectStatus === 'APPROVED' && '저장하면 바로 고객 화면에 반영됩니다.'}
+          {meta.inspectStatus === 'PENDING' && '검수 대기 중이라 아직 고객에게 보이지 않습니다.'}
+          {meta.inspectStatus === 'REJECTED' && '반려된 상품입니다. 고쳐서 저장하면 다시 검수를 요청합니다.'}
         </p>
       )}
       {msg && <div className="msg">{msg}</div>}
@@ -368,45 +369,43 @@ export default function PartnerProductForm() {
           <h3>기본 정보</h3>
           <table className="tb kv">
             <tbody>
-              <tr><th>상품 코드</th><td>{editing ? <><b>{code}</b> <small>변경 불가 · 상품 주소에 쓰임</small></> : <small>저장할 때 발급(숫자, 변경 불가)</small>}</td></tr>
-              <tr><th>브랜드</th><td>
-                {editing ? <><b>{brand?.brandNameEn || f.brandId}</b> <small>등록 뒤 변경 불가(주문·정산이 브랜드 단위)</small></> : (
+              <tr><th>상품 코드</th><td>{editing ? <b>{code}</b> : <small>저장할 때 발급</small>}</td></tr>
+              <tr><th>브랜드 <Info>등록한 뒤에는 바꿀 수 없습니다.</Info></th><td>
+                {editing ? <><b>{brand?.brandNameEn || f.brandId}</b></> : (
                   <select className="p-brand" value={f.brandId} onChange={(e) => { const b = refs.brands.find((x) => x.brandId === e.target.value); set({ brandId: e.target.value }); if (b) setNotice({ asManagerName: b.asManagerName || '', asPhone: b.asPhone || '', qualityWarranty: b.qualityWarranty || '' }) }}>
                     {refs.brands.map((b) => <option key={b.brandId} value={b.brandId}>{b.brandNameEn}</option>)}
                   </select>
                 )}
               </td></tr>
-              <tr><th>카테고리</th><td>
+              <tr><th>카테고리 <Info>고르면 고시 유형과 실측 항목이 따라옵니다.</Info></th><td>
                 <select className="p-brand" value={f.categoryCode} onChange={(e) => pickCategory(e.target.value)}>
                   <option value="">고르기</option>
                   {groups.map(([top, list]) => <optgroup key={top} label={top}>{list.map((c) => <option key={c.code} value={c.code}>{top} &gt; {c.label}</option>)}</optgroup>)}
-                </select> <small>말단 카테고리 1개 · 고시 유형 기본값과 실측 항목이 따라옴</small>
+                </select>
               </td></tr>
               <tr><th>상품 이름</th><td><input className="in pf-wide" maxLength={200} value={f.productName} onChange={(e) => set({ productName: e.target.value })} /></td></tr>
-              <tr><th>브랜드 품번</th><td><input className="in" maxLength={50} value={f.styleNo} onChange={(e) => set({ styleNo: e.target.value })} /> <small>선택 · 브랜드 안에서 중복 불가</small></td></tr>
+              <tr><th>브랜드 품번 <Info>선택 항목입니다. 같은 브랜드 안에서 겹칠 수 없습니다.</Info></th><td><input className="in" maxLength={50} value={f.styleNo} onChange={(e) => set({ styleNo: e.target.value })} /></td></tr>
               <tr><th>성별</th><td>{['WOMEN', 'MEN', 'UNISEX'].map((g) => <button key={g} type="button" className={'chip' + (f.gender === g ? ' on' : '')} onClick={() => set({ gender: g })}>{g}</button>)}</td></tr>
-              <tr><th>가격</th><td className="pf-price">
+              <tr><th>가격 <Info>판매가는 정가보다 높을 수 없습니다. 판매가를 내리면 찜한 고객에게 내린 금액이 보입니다.</Info></th><td className="pf-price">
                 정가 <input className="in" inputMode="numeric" value={f.listPrice} onChange={(e) => set({ listPrice: digits(e.target.value) })} />
                 판매가 <input className="in" inputMode="numeric" value={f.salePrice} onChange={(e) => set({ salePrice: digits(e.target.value) })} />
-                <small>판매가 ≤ 정가{rate > 0 && <> · 할인율 {rate}%는 계산</>}{editing && ' · 판매가를 내리면 찜 당시 가격보다 내린 금액이 찜 목록에 보임'}</small>
+                {rate > 0 && <small>할인율 {rate}%</small>}
               </td></tr>
-              <tr><th>판매 시작일시</th><td>
+              <tr><th>판매 시작일시 <Info>검수 승인 후 이 시각부터 보입니다. 비우면 지금입니다.</Info></th><td>
                 {started ? <small>{f.saleStartedAt.replace('T', ' ')} · 이미 판매를 시작한 상품</small> : <>
                   <input className="in" type="datetime-local" value={f.saleStartedAt} onChange={(e) => set({ saleStartedAt: e.target.value })} />
-                  <small>비우면 지금 · 검수 승인 후 이 시각부터 노출(예약 오픈)</small>
                 </>}
               </td></tr>
               <tr><th>단독</th><td><button type="button" className={'chip' + (f.exclusive ? ' on' : '')} onClick={() => set({ exclusive: !f.exclusive })}>H MALL 단독</button></td></tr>
-              {editing && <tr><th>판매 상태</th><td>
+              {editing && <tr><th>판매 상태 <Info>품절은 여기가 아니라 옵션 재고를 0으로 두면 됩니다.</Info></th><td>
                 {[['ACTIVE', '판매중'], ['PAUSED', '판매 중지'], ['ENDED', '판매 종료']].map(([v, l]) => <button key={v} type="button" className={'chip' + (f.status === v ? ' on' : '')} onClick={() => set({ status: v })}>{l}</button>)}
-                <small> 품절은 상태가 아니라 옵션 재고 0</small>
               </td></tr>}
             </tbody>
           </table>
         </section>
 
         <section className="box">
-          <h3>이미지 <small>상세페이지 맨 위 갤러리 · 첫 장이 대표 · 컬러를 지정하면 그 컬러를 고를 때 보임 · 최대 10장</small></h3>
+          <h3>이미지 <Info>최대 10장이고 첫 장이 대표입니다. 컬러를 지정하면 고객이 그 컬러를 고를 때 보입니다. 목록 이미지를 따로 올리지 않으면 대표 이미지를 씁니다.</Info></h3>
           <div className="ups pf-ups">
             {f.images.map((img, i) => (
               <div className="pf-up" key={img.url}>
@@ -428,19 +427,19 @@ export default function PartnerProductForm() {
           </div>
           <p className="sub pf-list">
             {f.listImageUrl ? <>목록 이미지: <span className="thumb sm"><span className="im"><img src={f.listPreview || f.listImageUrl} alt="" /></span></span> <button type="button" className="btn sm" onClick={() => set({ listImageUrl: null, listPreview: null })}>지정 안 함</button></>
-              : <>목록 이미지: 지정 안 함 → 대표 이미지를 상품 목록에 씀</>}
+              : <>목록 이미지: 대표 이미지</>}
             {' '}<label className="btn sm">목록 이미지 따로 올리기<input type="file" accept="image/*" hidden onChange={(e) => { if (e.target.files[0]) setListImage(e.target.files[0]); e.target.value = '' }} /></label>
             {uploading > 0 && <span> · 올리는 중 {uploading}장</span>}
           </p>
         </section>
 
         <section className="box">
-          <h3>상세 설명 <small>상세페이지 '상품 정보' 영역 · 브랜드가 만든 긴 상세 이미지와 글</small></h3>
+          <h3>상세 설명 <Info>제목·본문·굵게·구분선·이미지만 남고 나머지 태그는 저장할 때 지워집니다. 모델 키와 착용 사이즈도 여기에 적어 주세요.</Info></h3>
           <div className="ai-bar">
             <input className="in" value={ai.points} onChange={(e) => setAi({ ...ai, points: e.target.value })} maxLength={300} placeholder="강조할 점 (선택) 예: 출근과 주말에 모두 입는 코트" aria-label="AI 초안에 강조할 점" />
             <button type="button" className="btn sm" onClick={draftDetail} disabled={ai.busy}>{ai.busy ? '초안을 쓰는 중…' : 'AI 설명 초안'}</button>
             {ai.before !== null && !ai.busy && <button type="button" className="btn sm" onClick={undoDraft}>되돌리기</button>}
-            <small className="sub">이름·카테고리·컬러·소재·세탁·실측을 넣고 누르면 본문 맨 위에 초안을 넣습니다. 입력한 값은 외부 AI(Anthropic)로 보내집니다.</small>
+            <Info>위에 넣은 상품 정보로 초안을 써서 본문 맨 위에 넣습니다. 입력한 값은 외부 AI(Anthropic)로 보내집니다.</Info>
           </div>
           {ai.error && <p className="ai-err" role="alert">{ai.error}</p>}
           {ai.checks.length > 0 && <ul className="ai-chk" role="status">{ai.checks.map((c, i) => <li key={i}>{c}</li>)}</ul>}
@@ -455,18 +454,16 @@ export default function PartnerProductForm() {
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('formatBlock', 'p')}>본문</button>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('bold')}><b>B</b></button>
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => cmd('insertHorizontalRule')}>구분선</button>
-                <span className="sub">글은 이 칸에서 바로 고칠 수 있어요</span>
               </div>
               <div ref={editorRef} className="de-ed detail" contentEditable suppressContentEditableWarning onInput={syncFromEditor} onBlur={() => { saveRange(); syncFromEditor() }} onKeyUp={saveRange} onMouseUp={saveRange} />
             </div>
           )}
           {tab === 'src' && <div className="de-pane on"><textarea className="de-src" spellCheck={false} value={html} onChange={(e) => setHtml(e.target.value)} /></div>}
           {tab === 'pv' && <div className="de-pane on"><div className="de-pv detail" dangerouslySetInnerHTML={{ __html: cleanDetail(html) }} /></div>}
-          <p className="sub">저장하면 상품 상세의 상세 본문에 저장. 넣은 이미지는 서버에 올려 본문의 &lt;img&gt;로 들어감(갤러리와 별개). 모델 키·착용 사이즈도 본문에. 서버가 허용한 태그(제목·본문·굵게·줄바꿈·구분선·이미지)만 남기고 script·iframe·on으로 시작하는 속성은 지움.</p>
         </section>
 
         <section className="box">
-          <h3>컬러 · 사이즈 · 옵션 재고 <small>옵션 = 컬러 × 사이즈 · 등록된 컬러·사이즈·옵션은 지울 수 없어요(판매 중지로)</small></h3>
+          <h3>컬러 · 사이즈 · 옵션 재고 <Info>등록한 컬러·사이즈·옵션은 지울 수 없습니다. 팔지 않으려면 판매 중지로 바꿔 주세요.</Info></h3>
           <table className="tb kv">
             <tbody>
               <tr><th>컬러</th><td>
@@ -535,8 +532,7 @@ export default function PartnerProductForm() {
             </div>
           ) : <p className="sub">컬러와 사이즈를 넣으면 옵션 표가 생겨요.</p>}
           {stockChanged && (
-            <p className="pf-reason">재고 조정 사유 <input className="in pf-wide" maxLength={200} value={f.stockReason} onChange={(e) => set({ stockReason: e.target.value })} placeholder="예: 실사 결과 2개 부족, 추가 입고" />
-              <small> 바뀐 만큼만 더하고 빼요(그 사이 주문으로 줄어든 재고는 그대로) · 재고 이력에 남음</small></p>
+            <p className="pf-reason">재고 조정 사유 <Info>바꾼 만큼만 더하고 뺍니다. 그 사이 주문으로 줄어든 재고는 그대로입니다.</Info> <input className="in pf-wide" maxLength={200} value={f.stockReason} onChange={(e) => set({ stockReason: e.target.value })} placeholder="예: 실사 결과 2개 부족, 추가 입고" /></p>
           )}
         </section>
 
@@ -544,7 +540,7 @@ export default function PartnerProductForm() {
           <h3>소재 · 세탁 방법</h3>
           <table className="tb kv">
             <tbody>
-              <tr><th>소재</th><td>
+              <tr><th>소재 <Info>부위마다 합계가 100%여야 합니다. 신발·가방처럼 비율을 안 쓰면 비워 두세요.</Info></th><td>
                 {f.materials.map((m) => (
                   <div className="pf-row" key={m.key}>
                     <select value={m.part} onChange={(e) => setMaterial(m.key, { part: e.target.value })} aria-label="부위">{refs.parts.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}</select>
@@ -554,7 +550,7 @@ export default function PartnerProductForm() {
                   </div>
                 ))}
                 <button type="button" className="btn sm" onClick={() => set({ materials: [...f.materials, { key: uid('m'), part: f.materials.at(-1)?.part || 'OUTER', materialCode: '', ratio: '' }] })}>+ 소재</button>
-                <small> 부위별 합계 100% (신발·가방처럼 비율을 안 쓰면 비움){partsUsed.map((p) => { const sum = partSum(p); return sum ? <span key={p} className={sum === 100 ? '' : 'pp-warn'}> · {refs.parts.find((x) => x.code === p)?.name} {sum}%</span> : null })}</small>
+                <small>{partsUsed.map((p) => { const sum = partSum(p); return sum ? <span key={p} className={sum === 100 ? '' : 'pp-warn'}> · {refs.parts.find((x) => x.code === p)?.name} {sum}%</span> : null })}</small>
               </td></tr>
               <tr><th>세탁 기호</th><td>
                 {refs.cares.map((g) => (
@@ -592,11 +588,11 @@ export default function PartnerProductForm() {
         </section>
 
         <section className="box">
-          <h3>상품정보제공 고시</h3>
+          <h3>상품정보제공 고시 <Info>카테고리에 맞는 유형으로 시작하고, 다르면 바꿀 수 있습니다. 유형마다 필수 칸이 다릅니다.</Info></h3>
           <div className="chips">
             {refs.noticeTypes.map((t) => <button key={t.code} type="button" className={'chip' + (f.notice.noticeType === t.code ? ' on' : '')} onClick={() => setNotice({ noticeType: t.code })}>{t.name}</button>)}
           </div>
-          <p className="sub">카테고리의 고시 유형 기본값에서 시작, 예외 상품은 바꿈. 유형마다 필수 칸이 달라요. <button type="button" className="lnk" onClick={fillNotice}>소재·색상·치수·취급 주의를 위 입력으로 채우기</button></p>
+          <p className="sub"><button type="button" className="lnk" onClick={fillNotice}>소재·색상·치수·취급 주의를 위 입력으로 채우기</button></p>
           {f.notice.noticeType && (
             <table className="tb kv">
               <tbody>
@@ -624,7 +620,6 @@ export default function PartnerProductForm() {
             {busy ? '저장 중…' : editing ? (meta.inspectStatus === 'REJECTED' ? '저장하고 다시 검수 요청' : '저장') : '검수 요청'}
           </button>
         </div>
-        {!editing && <p className="sub pf-note">검수 요청하면 '검수 대기'가 되고 상품 검수 이력에 요청이 남아요. 운영자가 승인하기 전에는 고객에게 보이지 않습니다. (로그인: {user.brandUserId})</p>}
       </div>
     </>
   )

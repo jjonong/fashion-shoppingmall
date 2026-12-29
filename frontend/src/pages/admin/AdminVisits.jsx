@@ -3,6 +3,7 @@ import { won } from '../../api.js'
 import { StatChart } from '../../components/StatChart.jsx'
 import { MonthPick } from './AdminSales.jsx'
 import { Table, useList } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 const METRIC = [['visitors', '방문자', '명'], ['pageViews', '페이지뷰', '뷰'], ['joins', '가입자', '명']]
 const short = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`
@@ -32,7 +33,7 @@ export default function AdminVisits() {
   const toggle = (value, set, items, label) => <div className="chips" role="group" aria-label={label}>{items.map(([v, l]) => <button key={l} type="button" className={'chip' + (value === v ? ' on' : '')} aria-pressed={value === v} onClick={() => set(v)}>{l}</button>)}</div>
   return (
     <>
-      <h1 className="pt">방문 통계</h1>
+      <h1 className="pt">방문 통계 <Info>방문자는 하루에 한 번만 세고, 주 단위는 날마다 센 수를 더한 값입니다. 방문 기록은 90일 동안만 남습니다{data?.from && ` (지금은 ${data.from}부터)`}.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
@@ -55,7 +56,6 @@ export default function AdminVisits() {
             <Table head={['기간', '방문자', '페이지뷰', '가입자', '결제 완료']} rows={rows} empty="기록이 없습니다.">
               {rows.toReversed().map((r) => <tr key={r.date}><td>{r.label || r.date}</td><td>{won(r.visitors)}</td><td>{won(r.pageViews)}</td><td>{won(r.joins)}</td><td>{won(r.paidOrders)}</td></tr>)}
             </Table>
-            <p className="sub">방문자는 하루에 한 번만 셉니다. 주 단위 방문자는 날마다 센 수를 더한 값입니다. 방문 기록은 90일 동안만 남습니다{data.from && ` (지금은 ${data.from}부터)`}.</p>
           </section>
         </>
       )}

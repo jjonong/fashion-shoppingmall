@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
 import { State, ListBar, Pick, Table, Tabs, Thumb, useList } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 const STATE = { ON_SALE: '판매중', SOLD_OUT: '품절', PAUSED: '판매 중지', ENDED: '판매 종료', INSPECT: '검수 전' }
 
@@ -10,7 +11,7 @@ export default function AdminGoods() {
   const { data, error, f, go } = useList('/admin/goods', ['state', 'q', 'brand', 'category'])
   return (
     <>
-      <h1 className="pt">상품 목록</h1>
+      <h1 className="pt">상품 목록 <Info>상품 정보·가격·재고는 브랜드가 고칩니다. 상세에서 승인을 취소하면 고객 화면에서 바로 내려갑니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
@@ -39,7 +40,6 @@ export default function AdminGoods() {
             ))}
           </Table>
           <Pager page={data.page} pages={data.pages} go={(n) => go({ page: String(n) })} />
-          <p className="sub ad-foot">상품 정보·가격·재고는 브랜드가 브랜드 관리자 센터에서 고칩니다. 문제가 있는 상품은 상세에서 승인을 취소하면 바로 내려갑니다.</p>
         </>
       )}
     </>

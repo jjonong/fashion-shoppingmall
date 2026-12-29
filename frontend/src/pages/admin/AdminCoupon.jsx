@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at } from './AdminApp.jsx'
 import { AUTO_TYPE, COUPON_STATE, COUPON_TYPE, discount, ISSUE_TYPE } from './AdminCoupons.jsx'
+import Info from '../../components/Info.jsx'
 
 const HELD = { ACTIVE: '사용 가능', USED: '사용', EXPIRED: '만료', REVOKED: '회수' }
 const ACTION = {
@@ -109,8 +110,7 @@ function Give({ send, busy }) {
   }
   return (
     <section className="box ad-new">
-      <h3>회원에게 지급</h3>
-      <p className="sub">한 사람에 한 장씩, 한 번에 100명까지 줄 수 있습니다.</p>
+      <h3>회원에게 지급 <Info>한 사람에 한 장씩, 한 번에 100명까지 줄 수 있습니다.</Info></h3>
       <form onSubmit={submit}>
         <textarea className="ta" rows="4" value={ids} onChange={(e) => setIds(e.target.value)} placeholder="회원 아이디 (줄바꿈이나 쉼표로 여러 명)" aria-label="회원 아이디" />
         <input className="in" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder="지급 사유" aria-label="지급 사유" />

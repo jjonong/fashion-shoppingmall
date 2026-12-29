@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { won } from '../api.js'
 import { Count } from './Motion.jsx'
+import Info from './Info.jsx'
 
 /** 대시보드 그림 (운영자 페이지·브랜드 관리자 센터 공용): 주문 흐름 띠, 요일·시간대 지도, 많이 팔린 상품, 재고가 적은 상품 */
 
@@ -29,7 +30,7 @@ export function OrderFlow({ steps }) {
   const w = steps.length * 100
   return (
     <section className="box dc-flow" style={{ '--n': steps.length }}>
-      <h3>주문 흐름 <small>지금 각 단계에 있는 주문</small></h3>
+      <h3>주문 흐름</h3>
       <div className="dc-flow-in">
         <svg viewBox={`0 0 ${w} ${FLOW_H}`} preserveAspectRatio="none" aria-hidden="true">
           <path d={ribbon(steps.map((s) => s.count), w)} />
@@ -94,7 +95,7 @@ export function TopGoods({ tops, link, more }) {
 export function StockGauge({ stocks, link, more }) {
   return (
     <section className="box dc-goods">
-      <h3>재고가 적은 상품 <small>최근 30일 판매 기준</small>{more && <Link className="lnk" to={more}>더보기</Link>}</h3>
+      <h3>재고가 적은 상품 <Info>재고가 5개 이하이거나 30일 안에 다 팔릴 옵션입니다. 막대는 최근 30일처럼 팔릴 때 남은 날입니다.</Info>{more && <Link className="lnk" to={more}>더보기</Link>}</h3>
       {stocks.length === 0 && <p className="sub">곧 떨어질 재고가 없습니다.</p>}
       <ol>{stocks.map(({ row: r, daysLeft, imageUrl }, i) => (
         <li key={r.productCode + r.optionNo} className={daysLeft !== null && daysLeft <= 7 ? 'dc-low' : daysLeft === null ? 'dc-slow' : undefined} style={{ '--v': daysLeft === null ? 1 : Math.min(1, daysLeft / 30), '--d': `${i * 70}ms` }}>

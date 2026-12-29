@@ -10,7 +10,6 @@ export default function AdminTerms() {
   return (
     <>
       <h1 className="pt">약관</h1>
-      <p className="sub">회원가입과 주문에서 동의를 받는 약관입니다. 지난 버전도 어느 문구에 동의했는지 확인할 수 있게 남겨 둡니다.</p>
       {error && <div className="msg err">{error}</div>}
       {list && (
         <section className="box ad-terms">

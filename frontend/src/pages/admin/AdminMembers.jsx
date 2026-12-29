@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
 import { State, Tabs } from './AdminUi.jsx'
+import Info from '../../components/Info.jsx'
 
 export const MEMBER_STATUS = { ACTIVE: '이용 중', DORMANT: '휴면', SUSPENDED: '이용 정지', WITHDRAWN: '탈퇴' }
 
@@ -28,7 +29,7 @@ export default function AdminMembers() {
   const go = (n, nextQ = q) => setParams(Object.fromEntries(Object.entries({ status, grade, ...n }).filter(([, v]) => v)), { state: { q: nextQ } })
   return (
     <>
-      <h1 className="pt">회원 조회</h1>
+      <h1 className="pt">회원 조회 <Info>아이디와 닉네임은 앞부분만 넣어도 찾습니다. 이름·이메일·휴대폰 번호는 전체를 정확히 넣어 주세요.</Info></h1>
       <Tabs label="회원 상태" value={status} onChange={(v) => go({ status: v })} items={[['', '전체', data?.counts.ALL], ...Object.entries(MEMBER_STATUS).map(([v, l]) => [v, l, data?.counts[v]])]} />
       <div className="flt">
         <select className="p-brand" value={grade} onChange={(e) => go({ grade: e.target.value })} aria-label="등급">
@@ -40,7 +41,6 @@ export default function AdminMembers() {
           <button type="submit" className="btn sm">찾기</button>
         </form>
       </div>
-      <p className="sub">아이디와 닉네임은 앞부분만 넣어도 찾습니다. 이름·이메일·휴대폰 번호는 전체를 정확히 넣어 주세요.</p>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
