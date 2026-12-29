@@ -12,7 +12,7 @@
 | 파일 | 어디서 | 하는 일 |
 |---|---|---|
 | `server-setup.sh` | 서버, 처음 한 번 | Java 21·MySQL·Caddy 설치, DB와 비밀 값 파일, 서비스 등록 |
-| `deploy.sh` | 내 PC(Git Bash), 올릴 때마다 | 빌드해서 올리고 서버를 다시 켬 (`--reset-db`면 DB도 기초 데이터로) |
+| `deploy.sh` | 내 PC(Git Bash), 올릴 때마다 | 빌드해서 올리고 서버를 다시 켬 (`--reset-db`면 DB도 기초 데이터로, `--web`이면 화면만) |
 | `server-db-reset.sh` | 서버 (`deploy.sh`가 부름) | DB를 지우고 schema·seed로 다시 만듦, 운영자 임시 비밀번호 발급 |
 | `app/src/main/resources/application-prod.properties` | 서버 프로그램 | 공개 서버 설정 (프록시 뒤 IP·https, 업로드 폴더, 연습용 기능) |
 

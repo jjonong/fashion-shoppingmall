@@ -2,6 +2,7 @@
 # 내 PC(Git Bash)에서 서버로 쇼핑몰을 빌드해 올림. 저장소 루트에서:
 #   bash deploy/deploy.sh ubuntu@고정IP --reset-db      처음 올릴 때 (DB를 기초 데이터로 만들고 운영자 임시 비밀번호를 보여 줌)
 #   bash deploy/deploy.sh ubuntu@고정IP                 코드만 바꿨을 때 (DB·올린 사진은 그대로)
+#   bash deploy/deploy.sh ubuntu@고정IP --web           화면(frontend/)만 바꿨을 때 (95MB 서버 프로그램을 올리지 않고 다시 켜지도 않음)
 #   bash deploy/deploy.sh ubuntu@고정IP --chat-key      이 PC의 application-local.properties에 있는 AI 도우미 키를 서버에도 넣음
 # SSH 키: Lightsail에서 받은 .pem 파일 경로를 SSH_KEY에 (예: export SSH_KEY=~/LightsailDefaultKey-ap-northeast-2.pem)
 # 서버는 먼저 deploy/server-setup.sh로 준비되어 있어야 함 (deploy/README.md)
@@ -9,14 +10,16 @@ set -euo pipefail
 
 HOST="${1:?서버를 넣어 주세요. 예) bash deploy/deploy.sh ubuntu@3.34.12.1 --reset-db}"
 shift
-RESET=0; CHAT=0
+RESET=0; CHAT=0; WEB=0
 for a in "$@"; do
   case "$a" in
     --reset-db) RESET=1 ;;
     --chat-key) CHAT=1 ;;
+    --web) WEB=1 ;;
     *) echo "모르는 옵션: $a"; exit 1 ;;
   esac
 done
+if [ "$WEB" -eq 1 ] && [ $((RESET + CHAT)) -gt 0 ]; then echo "--web은 다른 옵션과 함께 쓸 수 없습니다."; exit 1; fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SSH_OPTS=(-o StrictHostKeyChecking=accept-new)
@@ -24,9 +27,11 @@ SSH_OPTS=(-o StrictHostKeyChecking=accept-new)
 remote() { ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
 upload() { scp "${SSH_OPTS[@]}" "$@"; }
 
-echo "== 1. 서버 프로그램 빌드 (테스트는 따로: cd app && ./mvnw test)"
-(cd "$ROOT/app" && ./mvnw -q -DskipTests package)
-JAR="$(ls "$ROOT"/app/target/fashion-mall-*.jar | head -1)"
+if [ "$WEB" -eq 0 ]; then
+  echo "== 1. 서버 프로그램 빌드 (테스트는 따로: cd app && ./mvnw test)"
+  (cd "$ROOT/app" && ./mvnw -q -DskipTests package)
+  JAR="$(ls "$ROOT"/app/target/fashion-mall-*.jar | head -1)"
+fi
 
 echo "== 2. 화면 빌드"
 # 링크 공유 미리보기 이미지는 전체 주소여야 해서 사이트 주소를 넘김 (frontend/vite.config.js)
@@ -34,8 +39,9 @@ SITE="$(remote "sudo sed -n 's#^site.origin=##p' /etc/hmall/secrets.properties")
 (cd "$ROOT/frontend" && SITE_ORIGIN="$SITE" npm run build >/dev/null)
 
 echo "== 3. 올리기"
-upload "$JAR" "$HOST:/tmp/fashion-mall.jar"
+[ "$WEB" -eq 1 ] || upload "$JAR" "$HOST:/tmp/fashion-mall.jar"
 tar -C "$ROOT/frontend/dist" -czf - . | remote 'find /srv/hmall/www -mindepth 1 -delete && tar -C /srv/hmall/www -xzf -'
+[ "$WEB" -eq 1 ] && { echo "올리기 끝: $SITE"; exit 0; }
 remote 'sudo install -o hmall -g hmall -m 644 /tmp/fashion-mall.jar /opt/hmall/fashion-mall.jar && rm -f /tmp/fashion-mall.jar'
 
 if [ "$CHAT" -eq 1 ]; then
