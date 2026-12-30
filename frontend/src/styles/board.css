@@ -30,12 +30,12 @@
 .bd-face:hover::after{opacity:.18;scale:1}
 .bd-edge{inset:0;clip-path:polygon(100% 0,100% 100%,0 100%,0 64%,64% 64%,64% 0);cursor:nwse-resize}
 :is(.bd-tr,.bd-bl) .bd-edge{cursor:nesw-resize}
-.bd-edge svg{position:absolute;right:2px;bottom:2px;overflow:visible;fill:none;stroke:var(--point);stroke-width:3;stroke-linecap:round;opacity:0;stroke-dasharray:40;stroke-dashoffset:11;transition:opacity .2s}
+.bd-edge svg{position:absolute;right:2px;bottom:2px;overflow:visible;fill:none;stroke:var(--point);stroke-width:var(--e-w,3);stroke-linecap:round;opacity:var(--e-on,0);stroke-dasharray:40;stroke-dashoffset:var(--e-gap,11);transition:var(--e-move,opacity .2s)}
 /* 상자에 올릴 때는 투명도만 바꿈: 선까지 움직이면 화면 전체를 다시 칠해 마우스가 끊김 */
-.bd-c:hover .bd-edge svg{opacity:.35}
-.bd-edge:hover svg{opacity:1!important;stroke-dashoffset:0;stroke-width:4;transition:opacity .2s,stroke-dashoffset .5s var(--spring),stroke-width .3s var(--spring)}
+.bd-c:hover .bd-edge{--e-on:.35}
+.bd-edge:hover{--e-on:1!important;--e-gap:0;--e-w:4;--e-move:opacity .2s,stroke-dashoffset .5s var(--spring),stroke-width .3s var(--spring)}
 .bd-c:focus-visible{outline:2px solid var(--point);outline-offset:3px}
-@media (hover:none){.bd-edge svg{opacity:.35}}
+@media (hover:none){.bd-edge{--e-on:.35}}
 /* 끄는 동안. data-live = 상자가 움직이는 동안 (Board.jsx): 늘 켜 두면 말풍선이 옆 상자에 가리므로 그때만 */
 .bd[data-live] .bd-i{will-change:transform}
 .bd-on,.bd-on *{user-select:none}
@@ -46,7 +46,7 @@
 .bd-on .bd-c>:not(.bd-k){pointer-events:none}
 .bd-on:has(.bd-move){cursor:grabbing}
 .bd-move .bd-face{cursor:grabbing}
-.bd-size .bd-edge svg{opacity:1}
+.bd-size .bd-edge{--e-on:1}
 @media (max-width:1024px){
   .bd-i{grid-column:1/-1}
   .bd-s{grid-column:span 6}
@@ -64,7 +64,7 @@
 @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   .bd-glow{display:block}
   .bd:hover:not(.bd-on) .bd-glow.on{opacity:1}
-  .bd:hover .bd-glow.on b{will-change:transform}
+  .bd-glow.on b{will-change:transform}
 }
 /* 인사 상자가 맨 위가 아니면 오른쪽 위 표시와 겹치지 않게 비켜 줌 */
 .bd.bd-gap{margin-top:38px}
@@ -102,8 +102,8 @@
 .bp-ew{position:absolute;right:-5px;top:16px;bottom:16px;width:12px;cursor:ew-resize;touch-action:none}
 .bp-ns{position:absolute;bottom:-5px;left:16px;right:16px;height:12px;cursor:ns-resize;touch-action:none}
 .bp-c{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:28px;height:28px;cursor:nwse-resize;touch-action:none}
-.bp-c svg{width:12px;height:12px;fill:none;stroke:#BDB4A1;stroke-width:1.75;stroke-linecap:round;transition:stroke .2s}
-:is(.bp-i:hover,.bp-i.on) .bp-c svg{stroke:var(--deep)}
+.bp-c svg{width:12px;height:12px;fill:none;stroke:var(--h-ink,#BDB4A1);stroke-width:1.75;stroke-linecap:round;transition:stroke .2s}
+:is(.bp-i:hover,.bp-i.on) .bp-c{--h-ink:var(--deep)}
 .ad-app .bp-re{padding:8px 0;border:0;background:none;color:var(--body);font-size:var(--fs-14);cursor:pointer}
 .ad-app .bp-re:hover{color:var(--point-ink)}
 @media (hover:none){.ad-app .bp-x{opacity:1}}

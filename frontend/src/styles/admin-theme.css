@@ -1,7 +1,9 @@
 /* 운영자 페이지·브랜드 관리자 센터 디자인 (사용자 요청 2026-12-29): 쇼핑몰(각진 모서리·그림자 없음)과는 질감으로 구별되게 글라스모피즘.
    거의 흰 배경 위에 반투명한 흰 유리 상자. 색은 쇼핑몰과 같은 금색 포인트 + 검정 글자(처음의 푸른색을 사용자 요청으로 바꿈). 금색 위 흰 글자는 읽기 어려워 채운 버튼은 짙은 갈색(--fill), 고른 칸은 옅은 베이지(--pick) (참고 docs/ref/admin_*.jpg). 배치는 admin.css, 색·모서리·유리는 여기.
    모두 .ad-app 안에서만 바뀌고 쇼핑몰은 그대로. 색은 아래 변수만 고치면 됨.
-   뒤를 흐리는 효과(backdrop-filter)는 뒤에 다른 것이 지나가는 곳(머리말·메뉴·끄는 상자·말풍선)에만: 상자마다 넣으면 느려지고 배경이 원래 흐려 차이가 없음 */
+   뒤를 흐리는 효과(backdrop-filter)는 뒤에 다른 것이 지나가는 곳(머리말·메뉴·끄는 상자·말풍선)에만: 상자마다 넣으면 느려지고 배경이 원래 흐려 차이가 없음
+   마우스를 올렸을 때(:hover) 안쪽 b·i·span·svg를 바꾸려면 'a:hover b'로 쓰지 말고 a:hover에서 --h-… 변수를 정하고 b가 그 값을 쓰게 함:
+   앞의 방식은 마우스가 지날 때마다 화면 전체 태그의 스타일을 다시 계산해 멈칫함 (2026-12-30, 1,400개 → 200개 아래) */
 .ad-app{
   --point:#C39F5D;--point-ink:#80540F;--point-soft:rgb(195 159 93/.18); /* 쇼핑몰 포인트 색 (tokens.css). 금색 글자는 모두 짙은 --point-ink (사용자 요청: 색 깔린 배경 위에서 흐려 보임) */
   --surface:rgb(17 17 17/.04);  /* 유리 위의 옅은 칸 */
@@ -124,7 +126,7 @@
 .ad-app .ad-desk .box>div{margin:0 -12px}
 .ad-app .ad-desk a{position:relative;align-items:flex-start;border:0;border-radius:var(--r-s)}
 .ad-app .ad-desk a:hover,.ad-app .ad-desk a:focus-visible{background:var(--point-soft)}
-.ad-app .ad-desk a.zero b{color:var(--mute)}
+.ad-app .ad-desk a.zero b{color:var(--h-ink,var(--mute))}
 
 /* ===== 그래프: 네모를 쌓은 그래프 · 가는 막대 ===== */
 .ad-app .bk-key{position:absolute;left:0;top:-4px;z-index:1;display:flex;gap:16px;margin:0;font-size:var(--fs-12);line-height:16px;color:var(--body)}
@@ -336,11 +338,10 @@
 /* ===== 제목 옆 i 아이콘과 설명 창 (components/Info.jsx) ===== */
 .ad-app .inf{display:inline-grid;place-items:center;flex:none;align-self:center;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);line-height:0;vertical-align:middle;cursor:default;position:relative;transition:color .2s}
 .inf svg{display:block}
-.inf circle{fill:transparent;stroke:rgb(17 17 17/.22);transition:fill .2s,stroke .2s}
+.inf circle{fill:var(--h-ic,transparent);stroke:var(--h-ic,rgb(17 17 17/.22));transition:fill .2s,stroke .2s}
 .inf path{fill:currentColor} /* 픽셀 칸에 맞춘 점 5~7, 막대 8~13: 원(0~18)의 한가운데 */
 .ad-app .inf::after{content:'';position:absolute;inset:-9px}
-.ad-app .inf:is(:hover,:focus-visible,[aria-describedby]){color:#fff}
-.ad-app .inf:is(:hover,:focus-visible,[aria-describedby]) circle{fill:var(--ink);stroke:var(--ink)}
+.ad-app .inf:is(:hover,:focus-visible,[aria-describedby]){color:#fff;--h-ic:var(--ink)}
 .inf-tip{position:fixed;z-index:60;padding:12px 14px;border-radius:var(--r);background:rgb(255 255 255/.9);box-shadow:var(--edge),0 10px 30px rgb(60 52 36/.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--body);font-size:var(--fs-12);font-weight:var(--fw-r);line-height:1.65;text-align:left;word-break:keep-all;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.inf-tip{animation:inf-in .28s var(--soft)}@keyframes inf-in{from{opacity:0;transform:translateY(4px)}}}
 .st-tt{display:flex;align-items:center;gap:8px;min-width:0}

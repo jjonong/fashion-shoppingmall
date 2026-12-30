@@ -27,8 +27,8 @@
   .ad-app :is(.btn,.chip,.kpi,.ad-rail a,.ad-sub a,.ad-tabs button,.pager button,.ad-me .lnk,.ad-desk a,.ps-tabs .at,.st-tabs button):active:not(:disabled){scale:.94;transition-duration:.1s}
   .ad-app a.kpi:hover{translate:0 -3px}
   .ad-app .ad-desk a:hover{translate:0 -2px}
-  .ad-app .ad-rail svg{transition:scale .5s var(--spring),rotate .5s var(--spring)}
-  .ad-app .ad-rail a:hover svg{scale:1.18;rotate:-6deg}
+  .ad-app .ad-rail svg{scale:var(--h-size,none);rotate:var(--h-turn,none);transition:scale .5s var(--spring),rotate .5s var(--spring)}
+  .ad-app .ad-rail a:hover{--h-size:1.18;--h-turn:-6deg}
   .ad-app .ad-in-sub a{animation:mo-slide .4s var(--soft) backwards}
   .ad-app .ad-in-sub a:nth-child(2){animation-delay:.03s}
   .ad-app .ad-in-sub a:nth-child(3){animation-delay:.06s}
@@ -69,9 +69,10 @@
 .dc-flow li a{display:block;color:var(--ink);text-align:center}
 .dc-flow li b{display:flex;align-items:center;justify-content:center;height:var(--h);font-size:var(--fs-26);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums}
 .ad-app .dc-flow li b small{margin-left:3px;color:var(--on-cream);font-size:var(--fs-12);font-weight:var(--fw-r)}
-.dc-flow li a>span{display:block;margin-top:6px;font-size:var(--fs-14);line-height:20px;color:var(--body);transition:color .2s}
-.dc-flow li.dc-top a>span{color:var(--ink);font-weight:var(--fw-sb)}
-.dc-flow li.dc-top b,.dc-flow li a:is(:hover,:focus-visible)>span{color:var(--point-ink)}
+.dc-flow li a>span{display:block;margin-top:6px;font-size:var(--fs-14);line-height:20px;color:var(--h-ink,var(--body));transition:color .2s}
+.dc-flow li.dc-top a>span{color:var(--h-ink,var(--ink));font-weight:var(--fw-sb)}
+.dc-flow li.dc-top b{color:var(--point-ink)}
+.dc-flow li a:is(:hover,:focus-visible){--h-ink:var(--point-ink)}
 /* 요일·시간대 */
 .dc-hours{--t0:rgb(17 17 17/.05);--t1:#EFE3CB;--t2:#E1CDA3;--t3:#D2B67F;--t4:var(--point)}
 .dc-map{position:relative;display:grid;gap:3px}
@@ -227,8 +228,8 @@
   .goal-on{animation:goal-lit .32s var(--d) ease-out backwards}
   .goal-g:not(.go) .goal-on{animation-play-state:paused}
   @keyframes goal-lit{from{fill:var(--off);stroke:var(--off)}}
-  .dc-flow li b{transition:scale .35s var(--spring)}
-  .dc-flow li a:is(:hover,:focus-visible) b{scale:1.1}
+  .dc-flow li b{scale:var(--h-size,none);transition:scale .35s var(--spring)}
+  .dc-flow li a:is(:hover,:focus-visible){--h-size:1.1}
   .dc-row>i{animation:mo-in .5s var(--spring) backwards;animation-delay:var(--d);transition:scale .3s var(--spring)}
   .dc-row>i.dc-at{scale:1.18}
   .dc-bar::after{animation:mo-grow .9s var(--spring) backwards;animation-delay:calc(.3s + var(--d))}
@@ -253,8 +254,8 @@
 .vf-gold{--l:#E8D8B8;--b:var(--point);--h:var(--deep)}
 .vf-grey{--l:#E6E2DA;--b:#CFC8BB;--h:#8D8371}
 .vf-red{--l:#EFCFC8;--b:#D07A6B;--h:#B3372A}
-.vf-line path{fill:none;stroke:var(--l);transition:stroke .2s}
-.vf-line:hover path{stroke:var(--b)}
+.vf-line path{fill:none;stroke:var(--h-ink,var(--l));transition:stroke .2s}
+.vf-line:hover{--h-ink:var(--b)}
 .vf-map .vf-line .vf-hit{stroke:transparent;stroke-width:16}
 .vf-spot{pointer-events:auto}
 .vf-spot circle{transform-box:fill-box;transform-origin:center}

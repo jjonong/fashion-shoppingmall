@@ -451,7 +451,8 @@ button.like.on-img{background:none;border:0;padding:6px;top:4px;right:4px;line-h
 .blist .flt{justify-content:space-between;margin-bottom:20px}
 .blist .chips a.chip{text-decoration:none}
 .brow-n small{font-size:var(--fs-14);color:var(--mute);line-height:1.5}
-.brow-n:hover b{text-decoration:underline}
+.brow-n b{text-decoration:var(--h-line,none)}
+.brow-n:hover{--h-line:underline}
 .b-logo:has(img){border:0}
 .brow .b-logo{transition:opacity .2s}
 .brow .b-logo:hover{opacity:.82}

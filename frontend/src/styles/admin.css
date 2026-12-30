@@ -72,11 +72,11 @@ html:has(.nsw[open]) .ad-app{padding-right:var(--sb,0px)}
 .nsw ol li{position:relative;z-index:1;text-align:center}
 .ad-app .nsw ol li button{display:inline-grid;justify-items:center;gap:6px;padding:0;border:0;background:none;color:var(--on-cream);font-size:var(--fs-12);line-height:16px;cursor:pointer}
 .ad-app .nsw ol li button:disabled{opacity:1;cursor:default}
-.nsw ol li i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1.5px #D9CDB5;font-style:normal;font-weight:var(--fw-sb);transition:background-color .3s,color .3s,box-shadow .3s}
-.nsw ol li.on i{background:var(--deep);box-shadow:0 0 0 5px rgb(165 104 15/.14);color:#fff}
+.nsw ol li i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--h-bg,#fff);box-shadow:inset 0 0 0 1.5px #D9CDB5;font-style:normal;font-weight:var(--fw-sb);transition:background-color .3s,color .3s,box-shadow .3s}
+.nsw ol li.on i{background:var(--h-bg,var(--deep));box-shadow:0 0 0 5px rgb(165 104 15/.14);color:#fff}
 .nsw ol li.on span{font-weight:var(--fw-sb);color:var(--point-ink)}
 .nsw ol li.past i{box-shadow:inset 0 0 0 1.5px var(--deep);color:var(--point-ink)}
-.nsw ol li button:not(:disabled):hover i{background:#F6EBD3}
+.nsw ol li button:not(:disabled):hover{--h-bg:#F6EBD3}
 .nsw ol li svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .nsw main{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 32px 26px}
 /* 칸: 이름을 위에 놓고 두 줄로. 주소·긴 글은 한 줄 전체 */
@@ -233,14 +233,14 @@ html:has(.nsw[open]) .ad-app{padding-right:var(--sb,0px)}
 .ad-desk .box>div{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:16px}
 .ad-desk a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;color:var(--ink)}
 .ad-desk a+a{border-left:1px solid var(--line)}
-.ad-desk a b{font-size:var(--fs-34);font-weight:var(--fw-sb);line-height:1.3;font-variant-numeric:tabular-nums}
+.ad-desk a b{color:var(--h-ink,inherit);font-size:var(--fs-34);font-weight:var(--fw-sb);line-height:1.3;font-variant-numeric:tabular-nums}
 .ad-desk a.zero b{color:var(--line)}
-.ad-desk a span,.ad-fb span{font-size:var(--fs-14);color:var(--body)}
-.ad-app :is(.ad-desk,.ad-fb) a:hover :is(b,span){color:var(--hover)}
+.ad-desk a span,.ad-fb span{font-size:var(--fs-14);color:var(--h-ink,var(--body))}
+.ad-app :is(.ad-desk,.ad-fb) a:hover{--h-ink:var(--hover)}
 .ad-fb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .ad-fb a{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 24px;color:var(--ink)}
 .ad-fb a:first-child{padding-left:0}.ad-fb a:last-child{padding-right:0;border-left:1px solid var(--line)}
-.ad-fb b{font-size:var(--fs-26);font-weight:var(--fw-sb)}
+.ad-fb b{color:var(--h-ink,inherit);font-size:var(--fs-26);font-weight:var(--fw-sb)}
 .ad-fb small{margin-left:4px;font-size:var(--fs-14);font-weight:var(--fw-r)}
 .ad-late{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:20px}
 .ad-late h3{justify-content:space-between}
@@ -248,7 +248,7 @@ html:has(.nsw[open]) .ad-app{padding-right:var(--sb,0px)}
 .ad-late ul{list-style:none;margin:0;padding:0}
 .ad-late li{display:flex;gap:12px;align-items:baseline;padding:10px 0;border-top:1px solid var(--line);font-size:var(--fs-14)}
 .ad-late li a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
-.ad-late li a:hover,.ad-late li a:hover *{color:var(--hover)}
+.ad-late li a:hover{color:var(--hover)}
 .ad-late li span{flex:none;color:var(--body)}
 .ad-late li time{flex:none;color:var(--mute);font-size:var(--fs-12)}
 /* 카테고리 */
@@ -271,8 +271,8 @@ html:has(.nsw[open]) .ad-app{padding-right:var(--sb,0px)}
 .ad-bars button{cursor:pointer}
 .ad-bars button:hover,.ad-bars button.on{background:var(--surface)}
 .ad-bars button.on span{font-weight:var(--fw-sb)}
-.ad-bars i{height:8px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(var(--w)*100%) 100% no-repeat var(--surface)}
-.ad-bars button:hover i,.ad-bars button.on i{background-color:var(--line)}
+.ad-bars i{height:8px;background:linear-gradient(var(--ink),var(--ink)) 0/calc(var(--w)*100%) 100% no-repeat var(--h-bg,var(--surface))}
+.ad-bars button:is(:hover,.on){--h-bg:var(--line)}
 .ad-bars button.on i{background-image:linear-gradient(var(--point),var(--point))}
 .ad-bars b{text-align:right;font-weight:var(--fw-m);font-variant-numeric:tabular-nums}
 .ad-bars small{color:var(--mute);font-weight:var(--fw-r)}
