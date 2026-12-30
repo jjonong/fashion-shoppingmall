@@ -68,6 +68,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/my/coupons/register", "coupon", true),
 			new Route("GET", "/api/search", "search", false),
 			new Route("POST", "/api/visits", "visit", false),
+			new Route("POST", "/api/visits/stay", "stay", false),
 			new Route("POST", "/api/cart/guest", "guest-cart", false),
 			new Route("POST", "/api/chat", "chat", true),
 			new Route("POST", "/api/recent", "recent", false),

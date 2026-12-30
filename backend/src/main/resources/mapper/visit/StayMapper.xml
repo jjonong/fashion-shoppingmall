@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.fashionmall.visit.StayMapper">
+
+  <insert id="addPage">
+    INSERT INTO visit_page_daily (visit_date, page_type, view_count, stay_seconds, created_by, updated_by)
+    VALUES (#{date}, #{pageType}, #{views}, #{seconds}, 'SYSTEM', 'SYSTEM')
+    ON DUPLICATE KEY UPDATE view_count = view_count + #{views}, stay_seconds = stay_seconds + #{seconds}
+  </insert>
+
+  <insert id="addProduct">
+    INSERT INTO visit_product_daily (visit_date, product_code, view_count, stay_seconds, created_by, updated_by)
+    SELECT #{date}, p.product_code, #{views}, #{seconds}, 'SYSTEM', 'SYSTEM'
+      FROM product p
+     WHERE p.product_code = #{productCode} AND p.inspect_status = 'APPROVED' AND p.status IN ('ACTIVE', 'ENDED') AND p.sale_started_at &lt;= NOW()
+    ON DUPLICATE KEY UPDATE view_count = visit_product_daily.view_count + #{views}, stay_seconds = visit_product_daily.stay_seconds + #{seconds}
+  </insert>
+
+  <select id="pages" resultType="com.fashionmall.visit.StayView$PageRow">
+    SELECT v.page_type, COALESCE(MAX(c.code_name), v.page_type) AS name, SUM(v.view_count) AS views, SUM(v.stay_seconds) AS seconds
+      FROM visit_page_daily v
+      LEFT JOIN common_code c ON c.group_code = 'VISIT_PAGE_TYPE' AND c.code = v.page_type
+     WHERE v.visit_date BETWEEN #{from} AND #{to}
+     GROUP BY v.page_type ORDER BY seconds DESC, v.page_type
+  </select>
+
+  <!-- 판매는 결제한 날 기준 (상품 순위와 같은 기준) -->
+  <select id="products" resultType="com.fashionmall.visit.StayView$Row">
+    SELECT p.product_code, p.product_name, b.brand_name_en, p.sale_price, v.views, v.seconds, COALESCE(o.orders, 0) AS orders, COALESCE(o.quantity, 0) AS quantity,
+           (SELECT COUNT(*) FROM product_option x WHERE x.product_code = p.product_code AND x.status = 'ACTIVE') AS options,
+           (SELECT COUNT(*) FROM product_option x JOIN product_option_stock s ON s.product_code = x.product_code AND s.option_no = x.option_no
+             WHERE x.product_code = p.product_code AND x.status = 'ACTIVE' AND s.stock_qty = 0) AS sold_out,
+           COALESCE(t.review_count, 0) AS reviews,
+           (SELECT COUNT(*) FROM product_image i WHERE i.product_code = p.product_code) AS images,
+           (SELECT COUNT(*) FROM product_size_measure m WHERE m.product_code = p.product_code) AS measures
+      FROM (SELECT product_code, SUM(view_count) AS views, SUM(stay_seconds) AS seconds
+              FROM visit_product_daily WHERE visit_date BETWEEN #{from} AND #{to} GROUP BY product_code) v
+      JOIN product p ON p.product_code = v.product_code
+      JOIN brand b ON b.brand_id = p.brand_id
+      LEFT JOIN product_stat t ON t.product_code = p.product_code
+      LEFT JOIN (SELECT i.product_code, COUNT(DISTINCT i.order_no) AS orders, SUM(i.quantity) AS quantity
+                   FROM orders o JOIN order_item i ON i.order_no = o.order_no
+                  WHERE o.paid_at &gt;= #{from} AND o.paid_at &lt; CAST(#{to} AS DATE) + INTERVAL 1 DAY
+                  GROUP BY i.product_code) o ON o.product_code = p.product_code
+     WHERE p.status = 'ACTIVE' AND p.inspect_status = 'APPROVED'
+    <if test="brands != null">
+       AND p.brand_id IN <foreach collection="brands" item="b" open="(" separator="," close=")">#{b}</foreach>
+    </if>
+  </select>
+
+</mapper>

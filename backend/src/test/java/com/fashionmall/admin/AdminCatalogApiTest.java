@@ -174,7 +174,10 @@ class AdminCatalogApiTest {
 		String one = jdbc.queryForObject("SELECT keyword FROM search_log GROUP BY keyword HAVING COUNT(DISTINCT visitor_key) = 1 LIMIT 1", String.class);
 		read(login("mk_admin"), "/stats/keywords?days=7").andExpect(status().isOk()).andExpect(jsonPath("$.popular[0].visitors").isNumber())
 				.andExpect(jsonPath("$.popular[?(@.keyword == '" + one + "')]").isEmpty()); // 한 사람만 검색한 말은 뺌
-		read(login("mk_admin"), "/stats/visits").andExpect(status().isOk()).andExpect(jsonPath("$.days.length()").value(LocalDate.now().getDayOfMonth()));
+		read(login("mk_admin"), "/stats/visits").andExpect(status().isOk()).andExpect(jsonPath("$.days.length()").value(LocalDate.now().getDayOfMonth()))
+				.andExpect(jsonPath("$.pages").isArray());
+		read(login("op_admin"), "/stats/stay?group=MISS&days=7").andExpect(status().isOk()).andExpect(jsonPath("$.group").value("MISS"));
+		read(login("mk_admin"), "/stats/stay").andExpect(status().isForbidden()); // 판매를 볼 수 없는 역할
 	}
 
 	@Test

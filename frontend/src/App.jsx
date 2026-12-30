@@ -5,6 +5,7 @@ import SubVisual, { subVisualOf } from './components/SubVisual.jsx'
 import Footer from './components/Footer.jsx'
 import ChatWidget from './components/ChatWidget.jsx'
 import TopButton from './components/TopButton.jsx'
+import StayMeter from './components/StayMeter.jsx'
 import { api } from './api.js'
 import { stopScroll } from './smoothScroll.js'
 import Main from './pages/Main.jsx'
@@ -95,6 +96,7 @@ export default function App() {
     <>
       <ScrollToTop />
       <CountVisit />
+      <StayMeter />
       <Header />
       <TopVisual />
       <main>

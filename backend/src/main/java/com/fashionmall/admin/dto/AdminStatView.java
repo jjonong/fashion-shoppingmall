@@ -3,6 +3,8 @@ package com.fashionmall.admin.dto;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.fashionmall.visit.StayView;
+
 /** 운영자 통계 (조회 행 겸 화면 응답). 회원을 알 수 있는 값은 넣지 않음 */
 public final class AdminStatView {
 
@@ -24,8 +26,9 @@ public final class AdminStatView {
 	public record Channel(String name, long visitors, long pageViews) {
 	}
 
-	/** @param from 방문 기록이 남아 있는 가장 오래된 날 (없으면 null) */
-	public record Visits(String ym, List<AdminView.DayStat> days, List<Channel> channels, LocalDate from, LocalDate today) {
+	/** @param pages 화면 유형마다 머문 시간
+	 *  @param from 방문 기록이 남아 있는 가장 오래된 날 (없으면 null) */
+	public record Visits(String ym, List<AdminView.DayStat> days, List<Channel> channels, List<StayView.PageRow> pages, LocalDate from, LocalDate today) {
 	}
 
 	/** 순위 한 줄. 브랜드·카테고리 순위면 코드·이름만 */

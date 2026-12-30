@@ -19,6 +19,8 @@ import com.fashionmall.admin.dto.AdminStatView;
 import com.fashionmall.admin.service.AdminCatalogService;
 import com.fashionmall.admin.service.AdminException;
 import com.fashionmall.admin.service.AdminStatService;
+import com.fashionmall.visit.StayService;
+import com.fashionmall.visit.StayView;
 import com.fashionmall.common.web.ApiError;
 
 /** 운영자 상품 관리(목록·카테고리·재고·재입고 신청)와 통계 API */
@@ -30,8 +32,10 @@ public class AdminCatalogApiController {
 
 	private final AdminCatalogService catalog;
 	private final AdminStatService stats;
+	private final StayService stays;
 
-	public AdminCatalogApiController(AdminCatalogService catalog, AdminStatService stats) {
+	public AdminCatalogApiController(AdminCatalogService catalog, AdminStatService stats, StayService stays) {
+		this.stays = stays;
 		this.catalog = catalog;
 		this.stats = stats;
 	}
@@ -98,6 +102,14 @@ public class AdminCatalogApiController {
 	public AdminStatView.Ranking ranking(@RequestParam(required = false) String group, @RequestParam(defaultValue = "30") int days,
 			@RequestParam(required = false) String sort) {
 		return stats.ranking(group, days, sort);
+	}
+
+	/** 오래 본 상품(STAY)·관심은 높지만 판매가 적은 상품(MISS) */
+	@AdminAllow("ORDER_MANAGE")
+	@GetMapping("/stats/stay")
+	public StayView.Products stay(@RequestParam(required = false) String group, @RequestParam(defaultValue = "30") int days,
+			@RequestParam(required = false) String sort) {
+		return stays.products(null, group, days, sort);
 	}
 
 	/** 사람을 알 수 없는 개수라 모든 운영자에게 (대시보드 그래프와 같음) */

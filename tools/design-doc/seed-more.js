@@ -354,6 +354,36 @@ for (const m of members) {
   }
 }
 
+// ---------- 머문 시간 (사용자 요청 2026-12-30) ----------
+// 일별 방문과 같은 30일, 날마다 조회 수의 합 = 그날 페이지뷰. 난수를 따로 써서 위에서 만든 데이터는 그대로. 판매 중지한 상품은 뺌
+{
+  let no = 20261230;
+  const r = () => (no = (no * 48271) % 2147483647) / 2147483647;
+  const pickBy = (list, sum) => { let x = r() * sum; return list.find((v) => (x -= v.w) < 0) || list.at(-1); };
+  // [화면 유형, 조회 비중, 평균 초]
+  const PAGES = [['MAIN', 15, 32], ['LIST', 23, 54], ['PRODUCT', 34, 0], ['SEARCH', 7, 38], ['BRAND', 6, 43], ['TASTE', 2, 66], ['CART', 5, 48], ['ORDER', 2.5, 118], ['MYPAGE', 3, 41], ['LOGIN', 2, 27], ['ETC', 0.5, 12]].map(([type, w, sec]) => ({ type, w, sec }));
+  const sold = {};
+  for (const i of out.order_item) sold[i.product_code] = (sold[i.product_code] || 0) + 1;
+  const shown = catalog.filter((c) => c.code < '1000831' || c.code > '1000842')
+    .map((c) => ({ c, w: 0.6 + r() + (sold[c.code] || 0) * 1.1, sec: 34 + r() * 46 }));
+  // 관심은 높은데 거의 안 팔린 상품: 팔린 적 없는 상품 가운데 9개마다 1개
+  shown.filter((v) => !sold[v.c.code] && v.c.start < T('2026-12-12 00:00:00')).forEach((v, i) => { if (i % 9 === 4) { v.w = 4.5 + r() * 2.5; v.sec = 96 + r() * 60; } });
+  const stay = (sec) => Math.max(1, Math.min(1800, Math.round(-Math.log(1 - r() * 0.98) * sec)));
+  for (const [date, list] of Object.entries(by(out.visit_daily, 'visit_date'))) {
+    const day = T(date + ' 00:00:00'), pages = {}, goods = {};
+    const now = shown.filter((v) => v.c.start < day), sum = now.reduce((a, v) => a + v.w, 0), all = PAGES.reduce((a, v) => a + v.w, 0);
+    for (let n = list.reduce((a, v) => a + v.page_view_count, 0); n > 0; n--) {
+      let p = pickBy(PAGES, all);
+      if (p.type === 'PRODUCT' && !now.length) p = PAGES[0];
+      const v = p.type === 'PRODUCT' ? pickBy(now, sum) : null, sec = stay(v ? v.sec : p.sec);
+      for (const [m, k] of v ? [[pages, p.type], [goods, v.c.code]] : [[pages, p.type]]) { m[k] ??= [0, 0]; m[k][0]++; m[k][1] += sec; }
+    }
+    const from = day + 8 * HOUR, to = Math.min(day + DAY, NOW) - MIN;
+    for (const p of PAGES) if (pages[p.type]) add('visit_page_daily', { visit_date: date, page_type: p.type, view_count: pages[p.type][0], stay_seconds: pages[p.type][1] }, 'SYSTEM', from, 'SYSTEM', to);
+    for (const c of Object.keys(goods).sort()) add('visit_product_daily', { visit_date: date, product_code: c, view_count: goods[c][0], stay_seconds: goods[c][1] }, 'SYSTEM', from, 'SYSTEM', to);
+  }
+}
+
 // ---------- 반품 · 교환 (사용자 요청 2026-12-28) ----------
 // 리뷰·적립까지 끝난 위의 주문은 그대로 두고 반품·교환용 주문을 새로 만듦. 이미 데이터를 넣은 DB에는 이 구간만 담은 docs/sql/changes/2026-12-28_claims.sql
 // 금액 규칙은 서버의 ReturnRefundService·PartnerClaimService와 같게. 쿠폰·포인트를 쓰지 않은 카드·간편결제 주문만
@@ -532,5 +562,29 @@ ${statements.slice(beforeStatements).join('\n')}
 
 COMMIT;
 `);
+// 이미 데이터가 있는 DB(개발·공개 서버)에 머문 시간 표를 더할 때. 표와 코드는 schema.sql·seed.sql에서 그대로 옮김
+{
+  const read = (f) => fs.readFileSync(path.join(ROOT, 'docs', 'sql', f), 'utf8').replace(/\r\n/g, '\n');
+  const schema = read('schema.sql'), seed = read('seed.sql');
+  const TABLES = ['visit_page_daily', 'visit_product_daily'];
+  const create = TABLES.map((t) => schema.match(new RegExp(`CREATE TABLE ${t} \\([\\s\\S]*?\\n\\) ENGINE[^;]*;`))[0]).join('\n\n');
+  const fk = schema.match(/ALTER TABLE visit_product_daily[\s\S]*?;/)[0];
+  const codeSql = ['common_code_group', 'common_code'].map((t) => {
+    const block = seed.match(new RegExp(`INSERT INTO ${t} \\([^)]*\\) VALUES\\n[\\s\\S]*?;\\n`))[0];
+    const lines = block.split('\n').filter((l) => l.includes("('VISIT_PAGE_TYPE'")).map((l) => l.replace(/[,;]$/, ''));
+    return `${block.split('\n')[0]}\n${lines.join(',\n')};`;
+  }).join('\n');
+  fs.writeFileSync(path.join(ROOT, 'docs', 'sql', 'changes', '2026-12-30_visit_stay.sql'), `-- 이미 데이터가 있는 DB에 일별 화면 체류·일별 상품 체류 표를 더하는 변경분. 한 번만 실행
+-- 자동 생성: tools/design-doc/seed-more.js. 새로 만드는 DB는 schema.sql·seed.sql·seed-more.sql에 들어 있어 필요 없음
+SET NAMES utf8mb4;
+${create}
+
+${fk}
+
+${codeSql}
+
+-- 예시 데이터 (추가 예시 데이터가 없는 DB에서는 없는 상품의 행을 건너뜀)
+${insertSql(Object.fromEntries(TABLES.map((t) => [t, out[t]]))).replaceAll('INSERT INTO', 'INSERT IGNORE INTO')}`);
+}
 const status = by(out.order_item, 'status');
 console.log(`seed-more.sql: 테이블 ${Object.keys(out).length}, ${rows}행 / 상품 ${products.length}, 회원 ${members.length}, 주문 ${out.orders.length}(상세 ${out.order_item.length}: ${Object.entries(status).map(([k, v]) => `${k} ${v.length}`).join(', ')}), 반품·교환 ${out.delivery_claim.length}, 리뷰 ${reviews.length}(상품 ${new Set(out.product_review.map((r) => r.product_code)).size}개), 기존 상품 ${touchedBase.size}개에도 추가`);

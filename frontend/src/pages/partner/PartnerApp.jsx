@@ -19,6 +19,7 @@ import PartnerSettlement from './PartnerSettlement.jsx'
 import PartnerProducts from './PartnerProducts.jsx'
 import PartnerProductForm from './PartnerProductForm.jsx'
 import PartnerPassword from './PartnerPassword.jsx'
+import PartnerInterest from './PartnerInterest.jsx'
 
 /** 브랜드 관리자 센터 공용 값: 로그인한 관리자, 고른 브랜드(빈 값 = 전체) */
 const PartnerContext = createContext(null)
@@ -32,6 +33,7 @@ const MENU = [
   ['/partner/cancels', '취소 · 반품 · 교환', icon('M8 5L4 9l4 4M4 9h11a5 5 0 010 10H8')],
   ['/partner/reviews', '리뷰 관리', icon('M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.700l5.600-.7z')],
   ['/partner/questions', '상품 문의', icon('M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5')],
+  ['/partner/interest', '상품 관심도', icon('M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 100 6 3 3 0 000-6z')],
   ['/partner/settlement', '정산', icon('M5 3h14v18l-3.500-2-3.500 2-3.500-2L5 21zM9 8h6M9 12h6')],
   ['/partner/password', '비밀번호 · 기기', icon('M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3M12 14.500v2')],
 ]
@@ -71,6 +73,7 @@ export default function PartnerApp() {
           <Route path="cancels" element={<PartnerCancels />} />
           <Route path="reviews" element={<PartnerReviews />} />
           <Route path="questions" element={<PartnerQuestions />} />
+          <Route path="interest" element={<PartnerInterest />} />
           <Route path="settlement" element={<PartnerSettlement />} />
           <Route path="claims" element={<PartnerClaims />} />
           <Route path="products" element={<PartnerProducts />} />

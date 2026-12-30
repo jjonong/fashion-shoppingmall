@@ -81,6 +81,7 @@
     { "code": "ADMIN_STATUS", "name": "운영자 상태" },
     { "code": "ADMIN_ROLE_ACTION_TYPE", "name": "운영자 권한 처리 유형" },
     { "code": "ADMIN_ACCESS_TYPE", "name": "운영자 수행 업무 유형" },
-    { "code": "ADMIN_PERMISSION_TYPE", "name": "운영자 권한 유형" }
+    { "code": "ADMIN_PERMISSION_TYPE", "name": "운영자 권한 유형" },
+    { "code": "VISIT_PAGE_TYPE", "name": "화면 유형" }
   ]
 }

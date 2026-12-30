@@ -23,6 +23,8 @@ import com.fashionmall.brand.service.SettlementService;
 import com.fashionmall.common.desk.SalesGoalService;
 import com.fashionmall.common.desk.SalesGoalView;
 import com.fashionmall.common.web.ApiError;
+import com.fashionmall.visit.StayService;
+import com.fashionmall.visit.StayView;
 
 /** 브랜드 관리자 센터 리뷰·문의 관리와 정산 API */
 @RestController
@@ -35,9 +37,11 @@ public class PartnerDeskApiController {
 	private final PartnerQuestionService questions;
 	private final SettlementService settlements;
 	private final SalesGoalService goals;
+	private final StayService stays;
 
 	public PartnerDeskApiController(PartnerReviewService reviews, PartnerQuestionService questions, SettlementService settlements,
-			SalesGoalService goals) {
+			SalesGoalService goals, StayService stays) {
+		this.stays = stays;
 		this.goals = goals;
 		this.reviews = reviews;
 		this.questions = questions;
@@ -61,6 +65,13 @@ public class PartnerDeskApiController {
 	public SalesGoalView saveGoals(@RequestAttribute(USER) PartnerUser user, @RequestParam(required = false) String brand, @RequestBody GoalBody body) {
 		goals.saveBrands(user, body.month(), body.goals());
 		return goals.brands(user, brand);
+	}
+
+	/** 상품 관심도: 맡은(고른) 브랜드 상품만, 평균도 그 안에서 */
+	@GetMapping("/stay")
+	public StayView.Products stay(@RequestAttribute(USER) PartnerUser user, @RequestParam(required = false) String brand,
+			@RequestParam(required = false) String group, @RequestParam(defaultValue = "30") int days, @RequestParam(required = false) String sort) {
+		return stays.products(user.scope(brand), group, days, sort);
 	}
 
 	@GetMapping("/reviews")

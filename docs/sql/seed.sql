@@ -4162,7 +4162,7 @@ INSERT INTO product_question_answer (product_code, question_no, answer_content, 
   ('1000123', 3, 'M을 권해 드립니다. 팔이 긴 편이시면 소매 기장이 살짝 짧게 느껴지실 수 있습니다.', 'B:an_admin', 'B:an_admin', '2026-11-19 09:40:00', '2026-11-19 09:40:00'),
   ('1000123', 4, '영업일 기준 1~2일 안에 출고합니다. 금요일 오후 주문은 보통 월요일에 출고되어 화~수요일에 받으실 수 있습니다.', 'B:an_admin', 'B:an_admin', '2026-11-19 11:05:00', '2026-11-19 11:05:00');
 
--- 공통 코드 그룹 (81행)
+-- 공통 코드 그룹 (82행)
 INSERT INTO common_code_group (group_code, group_name, description, is_active, created_by, updated_by) VALUES
   ('CHANNEL', '접속 경로', 'member_account.join_channel, member_login_history.login_channel, member_session.login_channel, search_log.search_channel, orders.order_channel, visit_daily.visit_channel', 'Y', 'A:admin01', 'A:admin01'),
   ('MEMBER_STATUS', '회원 상태', 'member_account.status, member_status_history.prev_status, member_status_history.status', 'Y', 'A:admin01', 'A:admin01'),
@@ -4244,9 +4244,10 @@ INSERT INTO common_code_group (group_code, group_name, description, is_active, c
   ('ADMIN_STATUS', '운영자 상태', 'admin_user.status', 'Y', 'A:admin01', 'A:admin01'),
   ('ADMIN_ROLE_ACTION_TYPE', '운영자 권한 처리 유형', 'admin_role_history.action_type', 'Y', 'A:admin01', 'A:admin01'),
   ('ADMIN_ACCESS_TYPE', '운영자 수행 업무 유형', 'admin_access_log.access_type', 'Y', 'A:admin01', 'A:admin01'),
-  ('ADMIN_PERMISSION_TYPE', '운영자 권한 유형', 'admin_role_permission.permission_type', 'Y', 'A:admin01', 'A:admin01');
+  ('ADMIN_PERMISSION_TYPE', '운영자 권한 유형', 'admin_role_permission.permission_type', 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', '화면 유형', 'visit_page_daily.page_type', 'Y', 'A:admin01', 'A:admin01');
 
--- 공통 코드 (323행)
+-- 공통 코드 (334행)
 INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, created_by, updated_by) VALUES
   ('CHANNEL', 'PC_WEB', 'PC 웹', 1, 'Y', 'A:admin01', 'A:admin01'),
   ('CHANNEL', 'MOBILE_WEB', '모바일 웹', 2, 'Y', 'A:admin01', 'A:admin01'),
@@ -4570,7 +4571,18 @@ INSERT INTO common_code (group_code, code, code_name, sort_order, is_active, cre
   ('ADMIN_PERMISSION_TYPE', 'SETTLEMENT_MANAGE', '정산 조정·지급', 8, 'Y', 'A:admin01', 'A:admin01'),
   ('ADMIN_PERMISSION_TYPE', 'REVIEW_HIDE', '리뷰·문의 숨김', 9, 'Y', 'A:admin01', 'A:admin01'),
   ('ADMIN_PERMISSION_TYPE', 'BENEFIT_MANAGE', '쿠폰·포인트 지급', 10, 'Y', 'A:admin01', 'A:admin01'),
-  ('ADMIN_PERMISSION_TYPE', 'ADMIN_MANAGE', '운영자 계정 관리', 11, 'Y', 'A:admin01', 'A:admin01');
+  ('ADMIN_PERMISSION_TYPE', 'ADMIN_MANAGE', '운영자 계정 관리', 11, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'MAIN', '메인', 1, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'LIST', '상품 목록', 2, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'PRODUCT', '상품 상세', 3, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'SEARCH', '검색 결과', 4, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'BRAND', '브랜드', 5, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'TASTE', '취향 추천', 6, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'CART', '장바구니', 7, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'ORDER', '주문·결제', 8, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'MYPAGE', '마이페이지', 9, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'LOGIN', '로그인·가입', 10, 'Y', 'A:admin01', 'A:admin01'),
+  ('VISIT_PAGE_TYPE', 'ETC', '기타', 11, 'Y', 'A:admin01', 'A:admin01');
 
 -- 운영자 역할 (6행)
 INSERT INTO admin_role (role_code, role_name, description, sort_order, is_active, created_by, updated_by, created_at, updated_at) VALUES

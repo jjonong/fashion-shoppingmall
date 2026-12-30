@@ -15,6 +15,7 @@ import com.fashionmall.admin.dto.AdminStatView;
 import com.fashionmall.admin.mapper.AdminMapper;
 import com.fashionmall.admin.mapper.AdminStatMapper;
 import com.fashionmall.common.photo.DemoPhotos;
+import com.fashionmall.visit.StayMapper;
 
 /** 운영자 통계: 매출 달력, 방문, 상품 순위, 검색어. 모두 조회만 하고 회원을 알 수 있는 값은 없음 */
 @Service
@@ -25,12 +26,14 @@ public class AdminStatService {
 
 	private final AdminStatMapper mapper;
 	private final AdminMapper adminMapper;
+	private final StayMapper stayMapper;
 	private final DemoPhotos photos;
 	private final Clock clock;
 
-	public AdminStatService(AdminStatMapper mapper, AdminMapper adminMapper, DemoPhotos photos, Clock clock) {
+	public AdminStatService(AdminStatMapper mapper, AdminMapper adminMapper, StayMapper stayMapper, DemoPhotos photos, Clock clock) {
 		this.mapper = mapper;
 		this.adminMapper = adminMapper;
+		this.stayMapper = stayMapper;
 		this.photos = photos;
 		this.clock = clock;
 	}
@@ -67,7 +70,7 @@ public class AdminStatService {
 	public AdminStatView.Visits visits(String ym) {
 		YearMonth m = month(ym);
 		LocalDate to = m.atEndOfMonth().isAfter(today()) ? today() : m.atEndOfMonth();
-		return new AdminStatView.Visits(m.toString(), adminMapper.findDayStats(m.atDay(1), to), mapper.channels(m.atDay(1), to), mapper.firstVisit(),
+		return new AdminStatView.Visits(m.toString(), adminMapper.findDayStats(m.atDay(1), to), mapper.channels(m.atDay(1), to), stayMapper.pages(m.atDay(1), to), mapper.firstVisit(),
 				today());
 	}
 

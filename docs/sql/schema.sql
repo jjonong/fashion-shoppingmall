@@ -4,6 +4,8 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 DROP TABLE IF EXISTS admin_sales_goal;
+DROP TABLE IF EXISTS visit_product_daily;
+DROP TABLE IF EXISTS visit_page_daily;
 DROP TABLE IF EXISTS visit_daily;
 DROP TABLE IF EXISTS admin_role_permission;
 DROP TABLE IF EXISTS admin_role;
@@ -2373,6 +2375,38 @@ CREATE TABLE visit_daily (
   CONSTRAINT ck_visit_daily_visit_channel_in CHECK (visit_channel IN ('PC_WEB', 'MOBILE_WEB', 'APP_IOS', 'APP_ANDROID'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='일별 방문';
 
+-- 일별 화면 체류
+CREATE TABLE visit_page_daily (
+  visit_date date NOT NULL COMMENT '방문일',
+  page_type varchar(20) NOT NULL COMMENT '화면 유형',
+  view_count int NOT NULL DEFAULT 0 COMMENT '조회 수',
+  stay_seconds bigint NOT NULL DEFAULT 0 COMMENT '머문 시간',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (visit_date, page_type),
+  CONSTRAINT ck_visit_page_daily_page_type_in CHECK (page_type IN ('MAIN', 'LIST', 'PRODUCT', 'SEARCH', 'BRAND', 'TASTE', 'CART', 'ORDER', 'MYPAGE', 'LOGIN', 'ETC')),
+  CONSTRAINT ck_visit_page_daily_view_count CHECK (view_count >= 0),
+  CONSTRAINT ck_visit_page_daily_stay_seconds CHECK (stay_seconds >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='일별 화면 체류';
+
+-- 일별 상품 체류
+CREATE TABLE visit_product_daily (
+  visit_date date NOT NULL COMMENT '방문일',
+  product_code varchar(20) NOT NULL COMMENT '상품 코드',
+  view_count int NOT NULL DEFAULT 0 COMMENT '조회 수',
+  stay_seconds bigint NOT NULL DEFAULT 0 COMMENT '머문 시간',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (visit_date, product_code),
+  KEY ix_visit_product_daily_product (product_code),
+  CONSTRAINT ck_visit_product_daily_view_count CHECK (view_count >= 0),
+  CONSTRAINT ck_visit_product_daily_stay_seconds CHECK (stay_seconds >= 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='일별 상품 체류';
+
 -- 쇼핑몰 매출 목표
 CREATE TABLE admin_sales_goal (
   goal_ym char(6) NOT NULL COMMENT '목표 월',
@@ -2543,3 +2577,4 @@ ALTER TABLE admin_access_log ADD CONSTRAINT fk_admin_access_log_admin_user FOREI
 ALTER TABLE admin_access_log ADD CONSTRAINT fk_admin_access_log_member_account FOREIGN KEY (member_id) REFERENCES member_account (member_id);
 ALTER TABLE admin_access_log ADD CONSTRAINT fk_admin_access_log_orders FOREIGN KEY (order_no) REFERENCES orders (order_no);
 ALTER TABLE admin_role_permission ADD CONSTRAINT fk_admin_role_permission_admin_role FOREIGN KEY (role_code) REFERENCES admin_role (role_code);
+ALTER TABLE visit_product_daily ADD CONSTRAINT fk_visit_product_daily_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;

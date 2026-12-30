@@ -4,6 +4,7 @@ import { StatChart } from '../../components/StatChart.jsx'
 import { MonthPick } from './AdminSales.jsx'
 import { Table, useList } from './AdminUi.jsx'
 import Info from '../../components/Info.jsx'
+import { stayText } from '../../components/StayProducts.jsx'
 
 const METRIC = [['visitors', '방문자', '명'], ['pageViews', '페이지뷰', '뷰'], ['joins', '가입자', '명']]
 const short = (d) => `${Number(d.slice(5, 7))}/${Number(d.slice(8))}`
@@ -30,6 +31,7 @@ export default function AdminVisits() {
   const [, name, u] = METRIC.find((m) => m[0] === key)
   const points = useMemo(() => rows.map((r) => ({ date: r.date, value: r[key], label: r.label })), [rows, key])
   const all = data?.channels.reduce((a, c) => a + c.visitors, 0)
+  const stay = data?.pages.reduce((a, p) => a + p.seconds, 0)
   const toggle = (value, set, items, label) => <div className="chips" role="group" aria-label={label}>{items.map(([v, l]) => <button key={l} type="button" className={'chip' + (value === v ? ' on' : '')} aria-pressed={value === v} onClick={() => set(v)}>{l}</button>)}</div>
   return (
     <>
@@ -50,6 +52,12 @@ export default function AdminVisits() {
             {data.channels.length === 0 ? <p className="sub">이 달의 방문 기록이 없습니다.</p> : (
               <ul className="ad-bars">{data.channels.map((c) => <li key={c.name}><div><span>{c.name}</span><i style={{ '--w': c.visitors / all }} /><b>{won(c.visitors)}명 <small>{Math.round((c.visitors / all) * 100)}%</small></b></div></li>)}</ul>
             )}
+          </section>
+          <section className="box">
+            <h3>화면별 머문 시간 <Info>화면을 보고 움직인 시간만 집계합니다. 다른 탭으로 옮기거나 1분간 움직임이 없으면 멈추고, 한 번에 최대 30분까지 셉니다. 조회는 사람 수가 아닌 횟수입니다.</Info></h3>
+            <Table className="ad-in" head={['화면', '평균 머문 시간', '조회', '전체 시간 중']} rows={data.pages} empty="이 달의 기록이 없습니다.">
+              {data.pages.map((p) => <tr key={p.pageType}><td>{p.name}</td><td><b>{p.views ? stayText(Math.round(p.seconds / p.views)) : '–'}</b></td><td>{won(p.views)}</td><td>{Math.round((p.seconds / stay) * 100)}%</td></tr>)}
+            </Table>
           </section>
           <section className="box">
             <h3>{unit === 'day' ? '날짜별' : '주별'}</h3>
