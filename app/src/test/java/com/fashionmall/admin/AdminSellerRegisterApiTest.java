@@ -2,12 +2,17 @@ package com.fashionmall.admin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.time.ZoneId;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -169,6 +175,32 @@ class AdminSellerRegisterApiTest {
 		send(s, "/admin/sellers/noon-company/brands", brand("noon-kids", "NOON KIDS")).andExpect(status().isOk());
 		assertThat(one("SELECT status FROM brand WHERE brand_id = 'noon-kids' AND seller_id = 'noon-company'")).isEqualTo("PAUSED");
 		send(s, "/admin/sellers/noon-company/brands/tread-lab", brand("tread-lab", "TREAD")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void 브랜드_로고를_올리고_목록에서_보고_지움() throws Exception {
+		MockHttpSession s = admin("md_admin");
+		String path = "/admin/sellers/noon-company/brands/atelier-noon";
+		String form = brand("atelier-noon", "ATELIER NOON");
+		mvc.perform(multipart("/api/admin/brand-logos").file(picture()).session(s)).andExpect(status().isForbidden()); // 다른 사이트의 폼 전송
+		mvc.perform(multipart("/api/admin/brand-logos").file(new MockMultipartFile("file", "a.png", "image/png", "글자".getBytes())).session(s)
+				.header("X-Requested-With", "fetch")).andExpect(status().isBadRequest());
+		String url = body(mvc.perform(multipart("/api/admin/brand-logos").file(picture()).session(s).header("X-Requested-With", "fetch"))).get("url").asString();
+		mvc.perform(get(url)).andExpect(status().isOk());
+
+		send(s, path, form.replace("}", ",'logoUrl':'https://example.com/a.png'}")).andExpect(status().isBadRequest());
+		send(s, path, form.replace("}", ",'logoUrl':'" + url + "'}")).andExpect(status().isOk());
+		mvc.perform(get("/api" + path).session(s)).andExpect(jsonPath("$.logoUrl").value(url));
+		mvc.perform(get("/api/admin/sellers").session(s))
+				.andExpect(jsonPath("$[?(@.sellerId == 'noon-company')].brands[?(@.brandId == 'atelier-noon')].logoUrl").value(url));
+		send(s, path, form.replace("}", ",'logoUrl':''}")).andExpect(status().isOk());
+		assertThat(one("SELECT logo_url IS NULL FROM brand WHERE brand_id = 'atelier-noon'")).isEqualTo("1");
+	}
+
+	private static MockMultipartFile picture() throws Exception {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		ImageIO.write(new BufferedImage(120, 120, BufferedImage.TYPE_INT_RGB), "png", out);
+		return new MockMultipartFile("file", "logo.png", "image/png", out.toByteArray());
 	}
 
 	@Test

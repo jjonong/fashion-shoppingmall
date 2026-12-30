@@ -20,6 +20,9 @@ public interface AdminSellerMapper {
 
 	List<AdminSellerView.SellerRow> findSellers(@Param("q") String q, @Param("status") String status, @Param("today") LocalDate today);
 
+	/** 모든 입점사의 브랜드 로고 (퇴점한 브랜드는 뒤로) */
+	List<AdminSellerView.BrandMark> findMarks();
+
 	AdminSellerView.Seller findSeller(String sellerId);
 
 	List<AdminSellerView.Brand> findBrands(String sellerId);

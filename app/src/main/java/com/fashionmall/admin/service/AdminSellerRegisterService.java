@@ -4,12 +4,16 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 import java.util.Set;
 
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.fashionmall.admin.dto.AdminSellerView;
 import com.fashionmall.admin.dto.AdminView;
@@ -26,6 +30,7 @@ import com.fashionmall.common.security.DeviceLogin;
 import com.fashionmall.common.security.DeviceLogin.Desk;
 import com.fashionmall.common.practice.PracticeAccount;
 import com.fashionmall.common.security.TempPassword;
+import com.fashionmall.common.upload.BrandLogoStore;
 
 /**
  * 신규 입점 등록과 입점사·브랜드 정보 수정, 대표 관리자 계정 발급.
@@ -46,10 +51,14 @@ public class AdminSellerRegisterService {
 			String bizZipcode, String bizAddress1, String bizAddress2, String csPhone, String csEmail, LocalDate contractStartDate) {
 	}
 
-	/** @param freeShippingMinAmount 비우면 무료 배송 기준 없음 */
+	/**
+	 * @param freeShippingMinAmount 비우면 무료 배송 기준 없음
+	 * @param logoUrl               {@link #uploadLogo}가 준 주소 또는 지금 값. 비우면 로고 없음(화면은 영문명 첫 글자로)
+	 */
 	public record BrandInput(String brandId, String brandNameKo, String brandNameEn, String brandType, String description, String asManagerName,
 			String asPhone, String qualityWarranty, Long baseShippingFee, Long freeShippingMinAmount, Long jejuExtraFee, Long remoteExtraFee,
-			Long returnShippingFee, Long exchangeShippingFee, String returnZipcode, String returnAddress1, String returnAddress2) {
+			Long returnShippingFee, Long exchangeShippingFee, String returnZipcode, String returnAddress1, String returnAddress2,
+			String logoUrl) {
 	}
 
 	public record UserInput(String brandUserId, String name, String email, String phone) {
@@ -66,10 +75,13 @@ public class AdminSellerRegisterService {
 	private final PracticeAccount practice;
 
 	private final DeviceLogin device;
+	private final BrandLogoStore logos;
 
 	public AdminSellerRegisterService(AdminSellerMapper mapper, SettlementMapper settlementMapper, PartnerMapper partnerMapper,
-			AdminLoginService loginService, PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, Clock clock, PracticeAccount practice, DeviceLogin device) {
+			AdminLoginService loginService, PasswordEncoder passwordEncoder, PersonalDataCrypto crypto, Clock clock, PracticeAccount practice, DeviceLogin device,
+			BrandLogoStore logos) {
 		this.device = device;
+		this.logos = logos;
 		this.practice = practice;
 		this.mapper = mapper;
 		this.settlementMapper = settlementMapper;
@@ -131,7 +143,12 @@ public class AdminSellerRegisterService {
 		return new BrandInput(b.getBrandId(), b.getBrandNameKo(), b.getBrandNameEn(), b.getBrandType(), b.getDescription(), b.getAsManagerName(),
 				b.getAsPhone(), b.getQualityWarranty(), p.getBaseShippingFee(), p.getFreeShippingMinAmount(), p.getJejuExtraFee(),
 				p.getRemoteExtraFee(), p.getReturnShippingFee(), p.getExchangeShippingFee(), p.getReturnZipcode(), p.getReturnAddress1(),
-				p.getReturnAddress2());
+				p.getReturnAddress2(), b.getLogoUrl());
+	}
+
+	/** 로고 파일을 저장하고 주소를 돌려줌. 브랜드에는 등록·수정할 때 함께 저장됨 */
+	public String uploadLogo(MultipartFile file) {
+		return logos.save(file, YearMonth.now(clock));
 	}
 
 	@Transactional
@@ -152,10 +169,15 @@ public class AdminSellerRegisterService {
 			throw new AdminException("퇴점한 브랜드는 고칠 수 없습니다.");
 		}
 		fill(b, in);
+		String old = b.getLogoUrl();
+		b.setLogoUrl(logo(in.logoUrl(), old));
 		b.setUpdatedBy(me.actor());
 		BrandShippingPolicy p = policy(b.getBrandId(), in, me.actor());
 		unique(() -> mapper.updateBrand(b));
 		mapper.savePolicy(p);
+		if (old != null && !old.equals(b.getLogoUrl())) {
+			afterCommit(() -> logos.delete(old));
+		}
 		loginService.logAccess(me, "UPDATE", null, null, "브랜드 정보 수정 " + b.getBrandId());
 	}
 
@@ -228,6 +250,7 @@ public class AdminSellerRegisterService {
 		}
 		b.setBrandType(in.brandType());
 		fill(b, in);
+		b.setLogoUrl(logo(in.logoUrl(), null));
 		b.setStatus("PAUSED");
 		b.setCreatedBy(me.actor());
 		b.setUpdatedBy(me.actor());
@@ -247,6 +270,27 @@ public class AdminSellerRegisterService {
 		b.setAsManagerName(AdminAccountService.text(in.asManagerName(), 100, "A/S 책임자 이름"));
 		b.setAsPhone(phone(in.asPhone(), "A/S 전화번호"));
 		b.setQualityWarranty(AdminAccountService.text(in.qualityWarranty(), 500, "품질보증기준"));
+	}
+
+	/** 올린 파일이거나 지금 쓰는 로고만 (다른 사이트 주소는 받지 않음) */
+	private String logo(String url, String old) {
+		if (url == null || url.isBlank()) {
+			return null;
+		}
+		if (!url.equals(old) && !logos.exists(url)) {
+			throw new AdminException("로고 이미지를 다시 등록해 주십시오.");
+		}
+		return url;
+	}
+
+	/** 이전 로고 파일은 저장이 확정된 뒤에 지움 (되돌려지면 그대로 써야 하므로) */
+	private static void afterCommit(Runnable r) {
+		TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+			@Override
+			public void afterCommit() {
+				r.run();
+			}
+		});
 	}
 
 	private static BrandShippingPolicy policy(String brandId, BrandInput in, String actor) {

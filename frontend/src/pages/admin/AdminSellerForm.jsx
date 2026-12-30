@@ -3,9 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { findAddress } from '../../postcode.js'
 import Info from '../../components/Info.jsx'
+import LogoField from './LogoField.jsx'
 
 export const SELLER = { sellerId: '', sellerName: '', ceoName: '', bizRegNo: '', mailOrderNo: '', taxType: 'GENERAL', bizZipcode: '', bizAddress1: '', bizAddress2: '', csPhone: '', csEmail: '', contractStartDate: '' }
-export const BRAND = { brandId: '', brandNameKo: '', brandNameEn: '', brandType: 'DESIGNER', description: '', asManagerName: '', asPhone: '', qualityWarranty: '소비자분쟁해결기준(공정거래위원회 고시)에 따름', baseShippingFee: 3000, freeShippingMinAmount: 50000, jejuExtraFee: 3000, remoteExtraFee: 5000, returnShippingFee: 3000, exchangeShippingFee: 6000, returnZipcode: '', returnAddress1: '', returnAddress2: '' }
+export const BRAND = { brandId: '', brandNameKo: '', brandNameEn: '', logoUrl: '', brandType: 'DESIGNER', description: '', asManagerName: '', asPhone: '', qualityWarranty: '소비자분쟁해결기준(공정거래위원회 고시)에 따름', baseShippingFee: 3000, freeShippingMinAmount: 50000, jejuExtraFee: 3000, remoteExtraFee: 5000, returnShippingFee: 3000, exchangeShippingFee: 6000, returnZipcode: '', returnAddress1: '', returnAddress2: '' }
 export const MASTER = { brandUserId: '', name: '', email: '', phone: '' }
 const TYPES = { DESIGNER: '디자이너', IMPORT: '수입' }
 /** 틀린 칸의 안내 { 칸 이름: 글 }: 등록 팝업(SellerWizard)이 채움 */
@@ -101,6 +102,7 @@ export function BrandFields({ b, setB, isNew }) {
       <Text l="브랜드 영문명" v={b} k="brandNameEn" set={setB} max={100} must />
       <Text l="브랜드 한글명" v={b} k="brandNameKo" set={setB} max={100} must />
       {isNew && <Row l="브랜드 유형"><select value={b.brandType} onChange={(e) => setB({ ...b, brandType: e.target.value })} aria-label="브랜드 유형">{Object.entries(TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Row>}
+      <Row l="로고" hint="쇼핑몰 브랜드관과 입점사 목록에 표시됩니다. JPG, PNG, SVG 파일을 사용할 수 있으며 투명한 배경은 흰색으로 저장됩니다. 등록하지 않으면 영문명 첫 글자를 표시합니다."><LogoField name={b.brandNameEn} logo={b.logoUrl} onChange={(logoUrl) => setB((x) => ({ ...x, logoUrl }))} /></Row>
       <Row l="소개"><textarea className="in pf-wide" rows="3" maxLength={1000} value={b.description} onChange={(e) => setB({ ...b, description: e.target.value })} aria-label="소개" /></Row>
       <Text l="A/S 책임자" v={b} k="asManagerName" set={setB} max={100} hint="상품 등록 시 정보 고시 기본값으로 적용" must />
       <Text l="A/S 전화번호" v={b} k="asPhone" set={setB} max={20} must />

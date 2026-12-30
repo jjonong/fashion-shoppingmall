@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import BrandMark from '../../components/BrandMark.jsx'
 import { api, won } from '../../api.js'
 import { at, useAdmin } from './AdminApp.jsx'
 import { SELLER_STATUS } from './AdminSellers.jsx'
@@ -135,7 +136,7 @@ export default function AdminSeller() {
         </tbody></table>
       </section>
       <Table title="브랜드" head={['브랜드', '유형', '상품', '끝나지 않은 주문', '상태', '처리']} rows={data.brands.map((b) => [
-        <>{b.brandNameEn}<br /><small>{b.brandNameKo} · {b.brandId}</small></>, BRAND_TYPE[b.brandType], won(b.productCount), won(b.unfinished),
+        <span className="bm-n"><BrandMark name={b.brandNameEn} logo={b.logoUrl} size={40} /><span>{b.brandNameEn}<br /><small>{b.brandNameKo} · {b.brandId}</small></span></span>, BRAND_TYPE[b.brandType], won(b.productCount), won(b.unfinished),
         b.status === 'ACTIVE' ? BRAND_STATUS.ACTIVE : <b className="pp-warn">{BRAND_STATUS[b.status]}</b>,
         b.status === 'CLOSED' ? '-' : (
           <div className="p-acts ad-mid">

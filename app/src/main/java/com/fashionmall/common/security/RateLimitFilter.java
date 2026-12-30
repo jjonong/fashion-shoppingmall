@@ -94,6 +94,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/products/*/questions", "question", true),
 			new Route("POST", "/api/my/questions/*/*", "question", true),
 			new Route("POST", "/api/partner/images", "partner-upload", Who.PARTNER),
+			new Route("POST", "/api/admin/brand-logos", "admin-upload", Who.ADMIN),
 			new Route("POST", "/api/admin/members/*/unmask", "admin-unmask", Who.ADMIN),
 			new Route("POST", "/api/admin/orders/*/unmask", "admin-unmask", Who.ADMIN),
 			new Route("POST", "/api/admin/claims/*/*/pickup", "admin-unmask", Who.ADMIN),

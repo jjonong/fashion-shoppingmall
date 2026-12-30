@@ -3,6 +3,7 @@ package com.fashionmall.admin.web;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,9 +13,12 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestAttribute;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.fashionmall.admin.dto.AdminSellerView;
 import com.fashionmall.admin.dto.AdminView;
@@ -22,6 +26,7 @@ import com.fashionmall.admin.service.AdminException;
 import com.fashionmall.admin.service.AdminSellerRegisterService;
 import com.fashionmall.admin.service.AdminSellerService;
 import com.fashionmall.brand.service.PartnerException;
+import com.fashionmall.common.upload.ImageFileStore;
 import com.fashionmall.common.web.ApiError;
 
 /** 운영자 입점사 관리(SELLER_MANAGE)와 정산(SETTLEMENT_MANAGE) API */
@@ -65,7 +70,7 @@ public class AdminSellerApiController {
 
 	@AdminAllow("SELLER_MANAGE")
 	@GetMapping("/sellers")
-	public List<AdminSellerView.SellerRow> sellers(@RequestParam(required = false) String q, @RequestParam(required = false) String status) {
+	public List<AdminSellerView.SellerItem> sellers(@RequestParam(required = false) String q, @RequestParam(required = false) String status) {
 		return service.sellers(q, status);
 	}
 
@@ -124,6 +129,21 @@ public class AdminSellerApiController {
 	@GetMapping("/sellers/{sellerId}/brands/{brandId}")
 	public AdminSellerRegisterService.BrandInput brand(@PathVariable String sellerId, @PathVariable String brandId) {
 		return registerService.brand(sellerId, brandId);
+	}
+
+	/** 로고 파일 올리기 (주소를 받아 브랜드 등록·수정에 넣음) */
+	@AdminAllow("SELLER_MANAGE")
+	@PostMapping("/brand-logos")
+	public ResponseEntity<?> uploadLogo(@RequestHeader(name = "X-Requested-With", required = false) String requestedWith,
+			@RequestPart(name = "file", required = false) MultipartFile file) {
+		if (!"fetch".equals(requestedWith)) {
+			return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("허용하지 않은 요청입니다."));
+		}
+		try {
+			return ResponseEntity.ok(Map.of("url", registerService.uploadLogo(file)));
+		} catch (ImageFileStore.PhotoException e) {
+			return ResponseEntity.badRequest().body(ApiError.of(e.getMessage()));
+		}
 	}
 
 	@AdminAllow("SELLER_MANAGE")

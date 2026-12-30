@@ -23,6 +23,10 @@
      ORDER BY s.contract_start_date DESC, s.seller_id
   </select>
 
+  <select id="findMarks" resultType="com.fashionmall.admin.dto.AdminSellerView$BrandMark">
+    SELECT seller_id, brand_id, brand_name_en, logo_url FROM brand ORDER BY seller_id, status = 'CLOSED', brand_name_en
+  </select>
+
   <select id="findSeller" resultType="com.fashionmall.admin.dto.AdminSellerView$Seller">
     SELECT seller_id, seller_name, ceo_name, biz_reg_no, mail_order_no, tax_type, biz_zipcode, biz_address1, biz_address2, cs_phone, cs_email,
            contract_start_date, status, terminated_at
@@ -37,7 +41,8 @@
 
   <select id="findBrands" resultType="com.fashionmall.admin.dto.AdminSellerView$Brand">
     SELECT b.brand_id, b.brand_name_en, b.brand_name_ko, b.brand_type, b.status,
-           (SELECT COUNT(*) FROM product p WHERE p.brand_id = b.brand_id) AS product_count, <include refid="unfinished"/> AS unfinished
+           (SELECT COUNT(*) FROM product p WHERE p.brand_id = b.brand_id) AS product_count, <include refid="unfinished"/> AS unfinished,
+           b.logo_url
       FROM brand b WHERE b.seller_id = #{sellerId} ORDER BY b.brand_name_en
   </select>
 
@@ -131,14 +136,14 @@
   </update>
 
   <insert id="insertBrand">
-    INSERT INTO brand (brand_id, seller_id, brand_name_ko, brand_name_en, brand_type, description, as_manager_name, as_phone, quality_warranty,
-                       status, created_by, updated_by)
-    VALUES (#{brandId}, #{sellerId}, #{brandNameKo}, #{brandNameEn}, #{brandType}, #{description}, #{asManagerName}, #{asPhone},
-            #{qualityWarranty}, #{status}, #{createdBy}, #{updatedBy})
+    INSERT INTO brand (brand_id, seller_id, brand_name_ko, brand_name_en, brand_type, logo_url, description, as_manager_name, as_phone,
+                       quality_warranty, status, created_by, updated_by)
+    VALUES (#{brandId}, #{sellerId}, #{brandNameKo}, #{brandNameEn}, #{brandType}, #{logoUrl}, #{description}, #{asManagerName},
+            #{asPhone}, #{qualityWarranty}, #{status}, #{createdBy}, #{updatedBy})
   </insert>
 
   <update id="updateBrand">
-    UPDATE brand SET brand_name_ko = #{brandNameKo}, brand_name_en = #{brandNameEn}, description = #{description},
+    UPDATE brand SET brand_name_ko = #{brandNameKo}, brand_name_en = #{brandNameEn}, logo_url = #{logoUrl}, description = #{description},
            as_manager_name = #{asManagerName}, as_phone = #{asPhone}, quality_warranty = #{qualityWarranty}, updated_by = #{updatedBy}
      WHERE brand_id = #{brandId}
   </update>

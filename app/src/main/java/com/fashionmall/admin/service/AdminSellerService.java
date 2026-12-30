@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,9 +61,11 @@ public class AdminSellerService {
 	// ---------------------------------------------------------------- 입점사
 
 	@Transactional(readOnly = true)
-	public List<AdminSellerView.SellerRow> sellers(String q, String status) {
+	public List<AdminSellerView.SellerItem> sellers(String q, String status) {
+		Map<String, List<AdminSellerView.BrandMark>> marks = mapper.findMarks().stream()
+				.collect(Collectors.groupingBy(AdminSellerView.BrandMark::sellerId));
 		return mapper.findSellers(q == null || q.isBlank() ? null : q.strip(), status != null && SELLER_STATUS.contains(status) ? status : null,
-				LocalDate.now(clock));
+				LocalDate.now(clock)).stream().map(s -> new AdminSellerView.SellerItem(s, marks.getOrDefault(s.sellerId(), List.of()))).toList();
 	}
 
 	@Transactional(readOnly = true)

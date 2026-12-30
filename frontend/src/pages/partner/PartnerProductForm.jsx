@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { shrink } from '../../photo.js'
 import { api, won } from '../../api.js'
 import { dt, usePartner } from './PartnerApp.jsx'
 import CategoryPick from '../../components/CategoryPick.jsx'
@@ -29,24 +30,9 @@ const NOTICE_ROWS = {
 const has = (field, type) => !NOTICE_ROWS[field] || NOTICE_ROWS[field].includes(type)
 const EMPTY_NOTICE = { noticeType: '', itemKind: '', materialText: '', colorText: '', sizeText: '', weightText: '', manufacturerName: '', importerName: '', madeIn: '', careText: '', manufacturedYm: '', specText: '', warrantyCard: false, qualityWarranty: '', asManagerName: '', asPhone: '' }
 
-/** 사진 파일 → 회전을 맞춘 JPEG Blob (폭 1600px, 높이 12000px 이하) */
-async function shrink(file) {
-  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' })
-  const scale = Math.min(1, 1600 / bmp.width, 12000 / bmp.height)
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.round(bmp.width * scale)
-  canvas.height = Math.round(bmp.height * scale)
-  const g = canvas.getContext('2d')
-  g.fillStyle = '#fff'
-  g.fillRect(0, 0, canvas.width, canvas.height)
-  g.drawImage(bmp, 0, 0, canvas.width, canvas.height)
-  bmp.close?.()
-  return new Promise((ok, fail) => canvas.toBlob((b) => (b ? ok(b) : fail(new Error('사진을 읽지 못했습니다.'))), 'image/jpeg', 0.9))
-}
-
 async function upload(file) {
   const form = new FormData()
-  form.append('file', await shrink(file), 'photo.jpg')
+  form.append('file', await shrink(file, 1600, 12000), 'photo.jpg')
   const res = await fetch('/api/partner/images', { method: 'POST', headers: { 'X-Requested-With': 'fetch' }, body: form })
   const data = await res.json().catch(() => null)
   if (!res.ok) throw new Error(data?.message || '사진을 업로드하지 못했습니다.')

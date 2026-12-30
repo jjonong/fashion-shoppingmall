@@ -60,6 +60,7 @@ public class RateLimiter {
 			Map.entry("review-upload", "20/10"), // 리뷰 쓰기·고치기(사진), 회원
 			Map.entry("question", "20/10"), // 상품 문의 쓰기·고치기, 회원
 			Map.entry("partner-upload", "200/10"), // 상품 사진 올리기, 브랜드 관리자
+			Map.entry("admin-upload", "60/10"), // 브랜드 로고 올리기, 운영자
 			Map.entry("admin-unmask", "30/10"), // 회원 개인정보 가림 해제, 운영자
 			Map.entry("password", "10/10")); // 비밀번호 변경·탈퇴 때 지금 비밀번호 확인, 회원
 
