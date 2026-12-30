@@ -32,7 +32,10 @@ export default function Info({ children }) {
   return (
     <>
       <button ref={el} type="button" className="inf" aria-label="설명" aria-describedby={on ? id : undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && open()} onPointerLeave={(e) => e.pointerType === 'mouse' && shut()}
-        onFocus={(e) => e.target.matches(':focus-visible') && open()} onBlur={shut} onClick={open}>i</button>
+        onFocus={(e) => e.target.matches(':focus-visible') && open()} onBlur={shut} onClick={open}>
+        {/* 원과 i를 한 그림으로: 글꼴 글자로 넣으면 원 안에서 위로 쏠리고, 자리에 따라 원과 따로 반올림됨 */}
+        <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="8.5" /><path d="M8 5h2v2H8zM8 8h2v5H8z" /></svg>
+      </button>
       {on && createPortal(<span className="inf-tip" role="tooltip" id={id} style={at.style}>{children}</span>, at.host)}
     </>
   )

@@ -63,6 +63,27 @@
      LIMIT #{limit}
   </select>
 
+  <!-- 순위와 같은 기준. 한 주문에 여러 카테고리가 있어 주문 수는 더할 수 없으므로 단계마다 따로 셈 (ROLLUP) -->
+  <select id="cats" resultType="com.fashionmall.admin.dto.AdminStatView$Cat">
+    SELECT g.category_name AS group_name, m.category_name AS name, l.category_name AS leaf_name, x.orders, x.quantity, x.amount, x.prev_amount
+      FROM (SELECT s.g, s.m, s.c, COUNT(DISTINCT IF(s.cur, s.order_no, NULL)) AS orders, SUM(IF(s.cur, s.quantity, 0)) AS quantity,
+                   SUM(IF(s.cur, s.amount, 0)) AS amount, SUM(IF(s.cur, 0, s.amount)) AS prev_amount
+              FROM (SELECT COALESCE(c2.parent_code, c2.category_code) AS g, c2.category_code AS m, c.category_code AS c, o.order_no, i.quantity,
+                           (i.sale_price + i.extra_price) * i.quantity AS amount, o.paid_at &gt;= #{from} AS cur
+                      FROM orders o
+                      JOIN order_item i ON i.order_no = o.order_no
+                      JOIN product p ON p.product_code = i.product_code
+                      JOIN product_category c ON c.category_code = p.category_code
+                      JOIN product_category c2 ON c2.category_code = IF(c.depth = 3, c.parent_code, c.category_code)
+                     WHERE o.paid_at &gt;= #{prev} AND o.paid_at &lt; <include refid="end"/>) s
+             GROUP BY s.g, s.m, s.c WITH ROLLUP) x
+      JOIN product_category g ON g.category_code = x.g
+      JOIN product_category m ON m.category_code = x.m
+      LEFT JOIN product_category l ON l.category_code = x.c
+     WHERE x.amount &gt; 0
+     ORDER BY x.amount DESC, x.m, x.c
+  </select>
+
   <sql id="stock">
     COALESCE((SELECT SUM(s.stock_qty) FROM product_option o JOIN product_option_stock s ON s.product_code = o.product_code AND s.option_no = o.option_no
       WHERE o.product_code = p.product_code AND o.status = 'ACTIVE'), 0) AS stock

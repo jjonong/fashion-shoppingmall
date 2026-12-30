@@ -51,6 +51,14 @@
 .ad-me>p+div{margin-top:10px}
 .ad-app :is(.ad-me,#desk-slot) .lnk{white-space:nowrap;padding:6px 10px;border:0;border-radius:var(--r-s);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);line-height:18px;text-decoration:none}
 .ad-app .ad-me .lnk:hover{color:#80540F}
+/* 자동 로그아웃까지 남은 시간 (IdleTimer.jsx). 5분 남으면 붉게 */
+.ad-app .ad-me .idle{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:12px;padding-bottom:9px;color:var(--body);white-space:nowrap}
+.idle b{font-size:var(--fs-14);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums;color:var(--ink)}
+.ad-app .idle .lnk{margin-left:auto;padding:3px 9px}
+.idle i{position:absolute;inset:auto 0 0;height:3px;border-radius:3px;background:rgb(17 17 17/.07);overflow:hidden}
+.idle u{display:block;height:100%;border-radius:inherit;background:var(--point);transform-origin:0 50%}
+.idle-soon b{color:var(--error)}
+.idle-soon u{background:var(--error)}
 .ad-app .ad-rail a{flex-direction:row;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:var(--r-s);font-size:var(--fs-14);color:var(--body)}
 .ad-app .ad-rail svg{width:18px;height:18px}
 .ad-app .ad-rail a:hover{background:var(--surface);color:var(--ink)}
@@ -123,8 +131,10 @@
 .bk-key .prev::before,.st-tip .prev::before{background:var(--ghost)}
 .ad-app .st-chart svg{margin-top:0}
 .ad-app .st-chart:has(>.bk-key){padding-top:16px}
+.ad-app .bk-key~.bk-pass{margin-top:16px}
 .bk-empty{fill:var(--surface)}
-.bk-cell{fill:var(--point)}
+.bk-cell{fill:var(--point);transition:fill .25s}
+.bk-most{fill:var(--deep)}
 .bk-prev{fill:var(--ghost)}
 .bk-rod{stroke:var(--point);stroke-linecap:round}
 .bk-rod.bk-prev{stroke:var(--ghost)}
@@ -251,6 +261,7 @@
   #desk-slot:not(:empty){grid-column:3;grid-row:1;flex-wrap:nowrap;padding:0}
   .ad-me>p b{display:inline;margin-right:6px}
   .ad-me>div{flex-wrap:nowrap}
+  .ad-app .ad-me .idle{margin:0;padding-bottom:5px}
   .ad-app .ad-sub{margin:4px 12px 0;border:0;border-radius:var(--r-box);background:var(--glass);box-shadow:var(--edge),var(--lift)}
   .ad-app .ad-rail{grid-column:1/-1;margin:0;padding:4px 0 8px;gap:4px;scrollbar-width:none}
   .ad-app .ad-rail a{min-width:0;padding:7px 12px;white-space:nowrap}
@@ -265,8 +276,9 @@
 @media (max-width:768px){
   .ad-me>p{display:none}
   .ad-me{gap:8px}
+  .idle>span:first-child{display:none}
   .ad-app .ad-side-bar .p-brand{grid-column:1/-1;justify-self:stretch}
-  .ad-side-bar:has(.p-brand) .logo span{display:none}
+  .ad-side-bar:has(.p-brand,.idle) .logo span{display:none}
   .ad-cards{gap:12px}
   .ad-card>div{padding:14px 14px 0}
   .ad-card p{padding:2px 14px 12px}
@@ -322,9 +334,13 @@
 }
 
 /* ===== 제목 옆 i 아이콘과 설명 창 (components/Info.jsx) ===== */
-.ad-app .inf{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:1px solid rgb(17 17 17/.22);border-radius:50%;background:none;color:var(--mute);font:600 11px/1 Georgia,serif;font-style:italic;vertical-align:middle;cursor:default;position:relative;transition:color .2s,border-color .2s,background-color .2s}
+.ad-app .inf{display:inline-grid;place-items:center;flex:none;align-self:center;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);line-height:0;vertical-align:middle;cursor:default;position:relative;transition:color .2s}
+.inf svg{display:block}
+.inf circle{fill:transparent;stroke:rgb(17 17 17/.22);transition:fill .2s,stroke .2s}
+.inf path{fill:currentColor} /* 픽셀 칸에 맞춘 점 5~7, 막대 8~13: 원(0~18)의 한가운데 */
 .ad-app .inf::after{content:'';position:absolute;inset:-9px}
-.ad-app .inf:is(:hover,:focus-visible,[aria-describedby]){border-color:var(--ink);background:var(--ink);color:#fff}
+.ad-app .inf:is(:hover,:focus-visible,[aria-describedby]){color:#fff}
+.ad-app .inf:is(:hover,:focus-visible,[aria-describedby]) circle{fill:var(--ink);stroke:var(--ink)}
 .inf-tip{position:fixed;z-index:60;padding:12px 14px;border-radius:var(--r);background:rgb(255 255 255/.9);box-shadow:var(--edge),0 10px 30px rgb(60 52 36/.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--body);font-size:var(--fs-12);font-weight:var(--fw-r);line-height:1.65;text-align:left;word-break:keep-all;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.inf-tip{animation:inf-in .28s var(--soft)}@keyframes inf-in{from{opacity:0;transform:translateY(4px)}}}
 .st-tt{display:flex;align-items:center;gap:8px;min-width:0}

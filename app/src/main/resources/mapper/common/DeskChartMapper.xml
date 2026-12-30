@@ -28,6 +28,22 @@
      LIMIT #{limit}
   </select>
 
+  <!-- 위와 같은 기준. 3단계 카테고리의 상품은 그 위 2단계로 모음 -->
+  <select id="findCats" resultType="com.fashionmall.common.desk.DeskCharts$Cat">
+    SELECT g.category_name AS group_name, m.category_name AS name, SUM(i.quantity) AS quantity, SUM((i.sale_price + i.extra_price) * i.quantity) AS amount
+      FROM orders o
+      JOIN order_item i ON i.order_no = o.order_no
+      JOIN product p ON p.product_code = i.product_code
+      JOIN product_category c ON c.category_code = p.category_code
+      JOIN product_category m ON m.category_code = IF(c.depth = 3, c.parent_code, c.category_code)
+      JOIN product_category g ON g.category_code = COALESCE(m.parent_code, m.category_code)
+     WHERE o.paid_at &gt;= #{from}
+    <if test="brands != null">AND p.brand_id IN <include refid="inBrands"/></if>
+     GROUP BY m.category_code, m.category_name, g.category_name
+    HAVING amount &gt; 0
+     ORDER BY amount DESC, m.category_code
+  </select>
+
   <select id="findStocks" resultType="com.fashionmall.common.desk.DeskCharts$StockRow">
     SELECT x.product_code, x.option_no, x.product_name, x.option_name, x.stock_qty, x.sold_qty
       FROM (SELECT o.product_code, o.option_no, p.product_name, CONCAT(c.brand_color_name, ' / ', z.size_label) AS option_name, s.stock_qty,

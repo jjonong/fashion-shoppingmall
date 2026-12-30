@@ -25,6 +25,9 @@ public interface AdminStatMapper {
 	List<AdminStatView.Rank> ranks(@Param("group") String group, @Param("from") LocalDate from, @Param("to") LocalDate to,
 			@Param("byAmount") boolean byAmount, @Param("limit") int limit);
 
+	/** 2단계·3단계 카테고리별 판매, 금액이 큰 순. prev = 견줄 기간의 첫날 (from 전날까지) */
+	List<AdminStatView.Cat> cats(@Param("prev") LocalDate prev, @Param("from") LocalDate from, @Param("to") LocalDate to);
+
 	List<AdminStatView.Interest> carts(@Param("limit") int limit);
 
 	List<AdminStatView.Interest> likes(@Param("limit") int limit);

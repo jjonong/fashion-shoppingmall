@@ -40,7 +40,17 @@ public final class AdminStatView {
 	public record Item(Rank rank, Interest interest, String imageUrl) {
 	}
 
-	public record Ranking(String group, LocalDate from, LocalDate to, List<Item> items) {
+	/**
+	 * 카테고리별 판매를 더 자세히
+	 *
+	 * @param groupName 1단계  @param name 2단계 (없으면 1단계)  @param leafName 3단계 (null이면 2단계를 모두 더한 줄, 2단계에 바로 든 상품은 2단계 이름)
+	 * @param prevAmount 바로 앞 같은 길이의 기간에 팔린 금액
+	 */
+	public record Cat(String groupName, String name, String leafName, int orders, long quantity, long amount, long prevAmount) {
+	}
+
+	/** @param cats 카테고리 순위일 때만, 나머지는 null */
+	public record Ranking(String group, LocalDate from, LocalDate to, List<Item> items, List<Cat> cats) {
 	}
 
 	/** @param results 가장 최근에 찾은 상품 수 */

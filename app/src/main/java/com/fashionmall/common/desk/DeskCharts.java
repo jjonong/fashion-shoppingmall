@@ -7,9 +7,10 @@ import java.util.List;
  *
  * @param hours 최근 4주 결제한 주문의 요일·시간대별 건수 (0인 칸은 없음)
  * @param tops 최근 30일 많이 팔린 상품 (볼 수 없는 사람에게는 null)
+ * @param cats 최근 30일 카테고리별 판매 (볼 수 없는 사람에게는 null)
  * @param stocks 곧 품절될 옵션 (볼 수 없는 사람에게는 null)
  */
-public record DeskCharts(List<Hour> hours, List<Top> tops, List<Stock> stocks) {
+public record DeskCharts(List<Hour> hours, List<Top> tops, List<Cat> cats, List<Stock> stocks) {
 
 	/** @param week 0 = 월요일 … 6 = 일요일 */
 	public record Hour(int week, int hour, int orders) {
@@ -19,6 +20,10 @@ public record DeskCharts(List<Hour> hours, List<Top> tops, List<Stock> stocks) {
 	}
 
 	public record Top(TopRow row, String imageUrl) {
+	}
+
+	/** @param groupName 1단계 카테고리  @param name 2단계 카테고리 (없으면 1단계) */
+	public record Cat(String groupName, String name, long quantity, long amount) {
 	}
 
 	/** @param soldQty 최근 30일 팔린 수량 */

@@ -36,6 +36,7 @@ public class DeskChartService {
 		LocalDate sold = today.minusDays(SOLD_DAYS - 1);
 		return new DeskCharts(mapper.findHours(brands, today.minusDays(HOUR_DAYS), today),
 				!tops ? null : mapper.findTops(brands, sold, TOP).stream().map(r -> new DeskCharts.Top(r, photo(r.productCode()))).toList(),
+				!tops ? null : mapper.findCats(brands, sold),
 				!stocks ? null : mapper.findStocks(brands, sold, LOW_STOCK, TOP).stream().map(r -> new DeskCharts.Stock(r,
 						r.soldQty() == 0 ? null : (int) Math.ceil((double) r.stockQty() * SOLD_DAYS / r.soldQty()), photo(r.productCode()))).toList());
 	}

@@ -48,6 +48,7 @@ import AdminTerms from './AdminTerms.jsx'
 import { currentMenu, menusFor } from './adminMenu.jsx'
 import Info from '../../components/Info.jsx'
 import DeskSide from '../../components/DeskSide.jsx'
+import IdleTimer from '../../components/IdleTimer.jsx'
 
 const AdminContext = createContext(null)
 export const useAdmin = () => useContext(AdminContext)
@@ -147,7 +148,8 @@ function AdminLayout({ children }) {
     <div className="pt-app ad-app">
       <div className="p-wrap">
         <DeskSide home="/admin" tag="ADMIN" who={user.name} onLogout={logout}
-          sub={<>{user.roleName} · A:{user.adminId} <Info>{info.autoLogin ? '이 기기에서 자동 로그인 중입니다.' : `${info.idleMinutes}분 동안 쓰지 않으면 로그아웃됩니다.`}</Info></>}>
+          sub={<>{user.roleName} · A:{user.adminId} <Info>{info.autoLogin ? '이 기기에서 자동 로그인 중입니다.' : `${info.idleMinutes}분 동안 쓰지 않으면 로그아웃됩니다. 화면을 옮기거나 조회·저장하면 다시 ${info.idleMinutes}분부터 셉니다.`}</Info></>}
+          timer={info.autoLogin ? null : <IdleTimer minutes={info.idleMinutes} />}>
         <nav className="ad-rail" aria-label="운영자 메뉴">
           {menus.map((g) => (
             <Fragment key={g.name}>

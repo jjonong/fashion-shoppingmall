@@ -3,6 +3,7 @@ import { won } from '../../api.js'
 import { useAdmin } from './AdminApp.jsx'
 import { ListBar, Pick, Table, Tabs, Thumb, useList } from './AdminUi.jsx'
 import Info from '../../components/Info.jsx'
+import CategoryRank from './CategoryRank.jsx'
 
 const GROUPS = [['', '많이 팔린 상품'], ['BRAND', '브랜드별 판매'], ['CATEGORY', '카테고리별 판매'], ['CART', '장바구니에 많이 담긴 상품'], ['LIKE', '찜이 많은 상품']]
 const DAYS = [['7', '7일'], ['30', '30일'], ['90', '90일']].map(([code, name]) => ({ code, name: '최근 ' + name }))
@@ -33,8 +34,10 @@ export default function AdminRanking() {
                 <tr key={r.productCode}><td>{i + 1}</td><td><Thumb src={imageUrl} /></td><td className="ad-l">{product(r.productCode, r.productName, r.brandNameEn)}</td><td><b>{won(r.members)}명</b></td>{data.group === 'CART' && <td>{won(r.quantity)}</td>}<td>{won(r.salePrice)}</td><td>{r.stock ? won(r.stock) : <b className="pp-warn">품절</b>}</td></tr>
               ))}
             </Table>
+          ) : data.group === 'CATEGORY' ? (
+            <CategoryRank cats={data.cats} days={Number(f.days) || 30} byAmount={f.sort === 'AMOUNT'} />
           ) : (
-            <Table head={['순위', ...(data.group === 'PRODUCT' ? ['', '상품'] : [data.group === 'BRAND' ? '브랜드' : '카테고리']), '주문', '판매 수량', '판매 금액']} rows={data.items} empty="이 기간에 팔린 상품이 없습니다.">
+            <Table head={['순위', ...(data.group === 'PRODUCT' ? ['', '상품'] : ['브랜드']), '주문', '판매 수량', '판매 금액']} rows={data.items} empty="이 기간에 팔린 상품이 없습니다.">
               {data.items.map(({ rank: r, imageUrl }, i) => (
                 <tr key={r.code}><td>{i + 1}</td>{data.group === 'PRODUCT' ? <><td><Thumb src={imageUrl} /></td><td className="ad-l">{product(r.code, r.name, r.brandNameEn)}</td></> : <td>{r.name}</td>}<td>{won(r.orders)}건</td><td>{won(r.quantity)}</td><td>{won(r.amount)}원</td></tr>
               ))}
