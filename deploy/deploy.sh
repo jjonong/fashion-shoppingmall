@@ -28,9 +28,9 @@ remote() { ssh "${SSH_OPTS[@]}" "$HOST" "$@"; }
 upload() { scp "${SSH_OPTS[@]}" "$@"; }
 
 if [ "$WEB" -eq 0 ]; then
-  echo "== 1. 서버 프로그램 빌드 (테스트는 따로: cd app && ./mvnw test)"
-  (cd "$ROOT/app" && ./mvnw -q -DskipTests package)
-  JAR="$(ls "$ROOT"/app/target/fashion-mall-*.jar | head -1)"
+  echo "== 1. 서버 프로그램 빌드 (테스트는 따로: cd backend && ./mvnw test)"
+  (cd "$ROOT/backend" && ./mvnw -q -DskipTests package)
+  JAR="$(ls "$ROOT"/backend/target/fashion-mall-*.jar | head -1)"
 fi
 
 echo "== 2. 화면 빌드"
@@ -46,7 +46,7 @@ remote 'sudo install -o hmall -g hmall -m 644 /tmp/fashion-mall.jar /opt/hmall/f
 
 if [ "$CHAT" -eq 1 ]; then
   echo "== AI 도우미 키를 서버 비밀 값 파일에 (명령줄·로그에 남지 않게 표준 입력으로 보냄)"
-  KEYLINE="$(grep -E '^anthropic\.api-key=.+' "$ROOT/app/src/main/resources/application-local.properties" || true)"
+  KEYLINE="$(grep -E '^anthropic\.api-key=.+' "$ROOT/backend/src/main/resources/application-local.properties" || true)"
   [ -n "$KEYLINE" ] || { echo "application-local.properties에 anthropic.api-key가 없습니다."; exit 1; }
   printf '%s\n' "$KEYLINE" | remote 'sudo bash -c '"'"'read -r line; f=/etc/hmall/secrets.properties; sed -i -e "/^#\?anthropic\.api-key=/d" -e "s/^fashionmall\.chat\.model=.*/fashionmall.chat.model=claude-haiku-5-5/" "$f"; printf "%s\n" "$line" >> "$f"'"'"''
 fi

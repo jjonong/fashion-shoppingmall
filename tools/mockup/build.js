@@ -19,7 +19,7 @@ const cat = (code) => one('product_category', (c) => c.category_code === code) |
 const TODAY = '2026-12-03', TODAY30 = '2027-01-02'; // 시안 기준일(소멸 예정 포인트 계산)
 const visible = T.product.filter((p) => p.inspect_status === 'APPROVED' && p.status === 'ACTIVE');
 
-// ---------- 사진 (Unsplash, 작가 표기): docs/demo-photos.json (쇼핑몰 app과 같이 씀) ----------
+// ---------- 사진 (Unsplash, 작가 표기): docs/demo-photos.json (쇼핑몰 서버와 같이 씀) ----------
 const PH = JSON.parse(fs.readFileSync(ROOT + 'docs/demo-photos.json', 'utf8'));
 const PHOTO = PH.product, HERO = PH.hero, BANNER = PH.banner, REVIEW = PH.review;
 const src = (u, w, h) => `https://images.unsplash.com/photo-${u.id}?${u.rect ? `rect=${u.rect}&` : ''}auto=format&fit=crop&q=75&w=${w}${h ? `&h=${h}` : ''}`;

@@ -1,4 +1,4 @@
-# 쇼핑몰 (app)
+# 쇼핑몰 서버 (backend)
 
 서버: Spring Boot 4.2 + MyBatis, MySQL 8.0, Java 17 이상, Maven(래퍼 `mvnw` 포함, 따로 설치하지 않아도 됨). JSON API(`/api/...`)만 만든다.
 화면: React (저장소의 `frontend` 폴더, Vite·React Router, JavaScript, Node 필요).
@@ -33,7 +33,7 @@
 ## 실행·테스트
 
 - 저장소 루트의 `쇼핑몰.bat` 더블클릭: 서버(새 창, 8080)와 화면(5173)을 함께 띄우고 http://localhost:5173 을 엶
-- 따로 띄우려면: `app` 폴더에서 `mvnw spring-boot:run`(API 8080) + `frontend` 폴더에서 `npm install`(처음 한 번) → `npm run dev`(화면 5173, `/api`는 8080으로 넘김)
+- 따로 띄우려면: `backend` 폴더에서 `mvnw spring-boot:run`(API 8080) + `frontend` 폴더에서 `npm install`(처음 한 번) → `npm run dev`(화면 5173, `/api`는 8080으로 넘김)
 - `mvnw test`: 테스트 DB `fashion_mall_test`로 실행(`@ActiveProfiles("test")`, `src/test/resources/application-test.properties`)
 
 ## 지금 있는 기능 (백엔드)

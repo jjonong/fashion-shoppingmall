@@ -14,7 +14,7 @@
 | `server-setup.sh` | 서버, 처음 한 번 | Java 21·MySQL·Caddy 설치, DB와 비밀 값 파일, 서비스 등록 |
 | `deploy.sh` | 내 PC(Git Bash), 올릴 때마다 | 빌드해서 올리고 서버를 다시 켬 (`--reset-db`면 DB도 기초 데이터로, `--web`이면 화면만) |
 | `server-db-reset.sh` | 서버 (`deploy.sh`가 부름) | DB를 지우고 schema·seed로 다시 만듦, 운영자 임시 비밀번호 발급 |
-| `app/src/main/resources/application-prod.properties` | 서버 프로그램 | 공개 서버 설정 (프록시 뒤 IP·https, 업로드 폴더, 연습용 기능) |
+| `backend/src/main/resources/application-prod.properties` | 서버 프로그램 | 공개 서버 설정 (프록시 뒤 IP·https, 업로드 폴더, 연습용 기능) |
 
 비밀 값(DB 비밀번호·개인정보 암호키·AI 키)은 git에도 jar에도 넣지 않고 서버의 `/etc/hmall/secrets.properties`에만 둔다.
 이 PC의 `application-local.properties`는 jar에서 빠진다(`pom.xml`의 maven-jar-plugin).
@@ -66,7 +66,7 @@ bash deploy/deploy.sh ubuntu@3.34.12.1                         # 그다음부터
 - `--chat-key`는 이 PC의 `application-local.properties`에 있는 `anthropic.api-key`를 서버에 넣고 도우미를 실제 AI(Claude Haiku 5.5)로 켠다.
   공개 서버라 누구나 질문할 수 있으니 [Claude 콘솔](https://platform.claude.com)의 **Limits에서 월 사용 한도**를 꼭 걸어 둔다
   (쇼핑몰 안 제한: 방문자마다 10분 20번·하루 50번, 전체 하루 500번). 빼면 요금 없는 연습용 응답.
-- 테스트는 올리기 전에 따로: `cd app && ./mvnw test`
+- 테스트는 올리기 전에 따로: `cd backend && ./mvnw test`
 
 ## 5. 확인할 것
 

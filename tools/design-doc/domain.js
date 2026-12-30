@@ -1,4 +1,4 @@
-// docs/erd.dbml의 테이블을 쇼핑몰 도메인 클래스(app/src/main/java/com/fashionmall/{영역}/domain/*.java)로 만든다.
+// docs/erd.dbml의 테이블을 쇼핑몰 도메인 클래스(backend/src/main/java/com/fashionmall/{영역}/domain/*.java)로 만든다.
 // 테이블 = 클래스(PascalCase), 컬럼 = 필드(camelCase, 주석에 논리명), DB 기본값 = 필드 초기값.
 // 사용: node domain.js <영역 패키지> <테이블> [테이블 ...]   예: node domain.js member member_login member_status_history
 //       node domain.js --all   (이미 있는 도메인 클래스를 dbml 기준으로 모두 다시 만듦: 컬럼을 바꾼 뒤)
@@ -7,7 +7,7 @@ const path = require('path');
 const { ROOT, load, logicalOf } = require('./lib');
 
 const { tableMap } = load(path.join(ROOT, 'docs', 'erd.dbml'));
-const JAVA = path.join(ROOT, 'app', 'src', 'main', 'java', 'com', 'fashionmall');
+const JAVA = path.join(ROOT, 'backend', 'src', 'main', 'java', 'com', 'fashionmall');
 
 const pascal = (s) => s.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join('');
 const camel = (s) => { const p = pascal(s); return p[0].toLowerCase() + p.slice(1); };
