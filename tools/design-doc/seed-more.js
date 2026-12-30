@@ -366,8 +366,8 @@ for (const m of members) {
   for (const i of out.order_item) sold[i.product_code] = (sold[i.product_code] || 0) + 1;
   const shown = catalog.filter((c) => c.code < '1000831' || c.code > '1000842')
     .map((c) => ({ c, w: 0.6 + r() + (sold[c.code] || 0) * 1.1, sec: 34 + r() * 46 }));
-  // 관심은 높은데 거의 안 팔린 상품: 팔린 적 없는 상품 가운데 9개마다 1개
-  shown.filter((v) => !sold[v.c.code] && v.c.start < T('2026-12-12 00:00:00')).forEach((v, i) => { if (i % 9 === 4) { v.w = 4.5 + r() * 2.5; v.sec = 96 + r() * 60; } });
+  // 관심은 높은데 거의 안 팔린 상품: 한 번 이하로 팔린 상품 가운데 6개마다 1개
+  shown.filter((v) => (sold[v.c.code] || 0) <= 1 && v.c.start < T('2026-12-12 00:00:00')).forEach((v, i) => { if (i % 6 === 2) { v.w = 4.5 + r() * 2.5; v.sec = 96 + r() * 60; } });
   const stay = (sec) => Math.max(1, Math.min(1800, Math.round(-Math.log(1 - r() * 0.98) * sec)));
   for (const [date, list] of Object.entries(by(out.visit_daily, 'visit_date'))) {
     const day = T(date + ' 00:00:00'), pages = {}, goods = {};
