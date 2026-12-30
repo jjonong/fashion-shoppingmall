@@ -512,6 +512,9 @@ SET s.like_count = COALESCE(l.n, 0), s.review_count = COALESCE(v.n, 0), s.rating
 WHERE s.product_code IN (${inList(codes)});
 UPDATE brand b SET b.like_count = (SELECT COUNT(*) FROM brand_like l WHERE l.brand_id = b.brand_id), b.updated_at = b.updated_at WHERE b.brand_id IN (${inList([...likedBrand])});
 
+-- 판매 중지한 상품 (주문·리뷰 기록이 있어 행은 남김)
+UPDATE product SET status = 'PAUSED', updated_by = 'A:admin01' WHERE product_code BETWEEN '1000831' AND '1000842' AND status = 'ACTIVE';
+
 COMMIT;
 `;
 fs.writeFileSync(path.join(ROOT, 'docs', 'sql', 'seed-more.sql'), sql);
