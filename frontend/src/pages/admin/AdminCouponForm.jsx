@@ -69,34 +69,34 @@ export default function AdminCouponForm() {
   const setT = (i, n) => setTargets(targets.map((t, k) => (k === i ? { ...t, ...n } : t)))
   return (
     <>
-      <h1 className="pt">{code ? '쿠폰 고치기' : '쿠폰 만들기'}</h1>
+      <h1 className="pt">{code ? '쿠폰 수정' : '쿠폰 만들기'}</h1>
       <p><Link className="lnk" to={back}>{code ? '쿠폰으로 돌아가기' : '쿠폰 목록'}</Link></p>
       {msg && <div className="msg err" role="alert">{msg}</div>}
-      {locked && <div className="msg">이미 발급한 쿠폰이라 이름, 수량, 발급 종료일시만 고칠 수 있습니다. 할인 조건을 바꾸려면 이 쿠폰을 끝내고 새로 만들어 주세요.</div>}
+      {locked && <div className="msg">발급 이력이 있는 쿠폰은 이름, 발급 수량, 발급 종료일시만 수정할 수 있습니다.<br />할인 조건을 변경하려면 기존 쿠폰 발급을 종료하고 새 쿠폰을 등록해 주세요.</div>}
       {refs && (!code || old) && (
         <form className="p-form ad-reg" onSubmit={submit}>
           <Section title="할인">
             <Text l="쿠폰 이름" v={f} k="couponName" set={setF} max={100} must />
             {locked ? <Row l="할인">{COUPON_TYPE[f.couponType]} 쿠폰 · {discount(old.coupon)}</Row> : (
               <>
-                <Row l="쿠폰 유형" hint={{ CART: '주문 전체에 1장', PRODUCT: '상품 한 줄에 1장', SHIPPING: '배송비가 가장 큰 브랜드 하나' }[f.couponType]}><select value={f.couponType} onChange={set('couponType')} aria-label="쿠폰 유형">{Object.entries(COUPON_TYPE).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Row>
+                <Row l="쿠폰 유형" hint={{ CART: '주문 전체에 1장', PRODUCT: '주문 상품별 1장', SHIPPING: '배송비가 가장 높은 브랜드 1곳' }[f.couponType]}><select value={f.couponType} onChange={set('couponType')} aria-label="쿠폰 유형">{Object.entries(COUPON_TYPE).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Row>
                 {pick('할인 방식', 'discountType', { AMOUNT: '금액 (원)', RATE: '비율 (%)' })}
                 {f.discountType === 'RATE'
                   ? <><Row l="할인율 (%)" must><input className="in" inputMode="numeric" value={f.discountValue} onChange={(e) => setF({ ...f, discountValue: e.target.value.replace(/\D/g, '').slice(0, 3) })} aria-label="할인율" /></Row><Money l="최대 할인 금액" v={f} k="maxDiscountAmount" set={setF} hint="비우면 상한 없음" /></>
                   : <Money l="할인 금액" v={f} k="discountValue" set={setF} must />}
-                <Money l="최소 주문 금액" v={f} k="minOrderAmount" set={setF} hint="비우면 조건 없음, 적용 대상 상품 금액 기준" />
+                <Money l="최소 주문 금액" v={f} k="minOrderAmount" set={setF} hint="적용 대상 상품의 합계 금액 기준이며, 미입력 시 최소 금액 제한이 없습니다." />
               </>
             )}
           </Section>
           {!locked && (
-            <Section title="적용 대상과 비용" note="적용 대상을 넣지 않으면 전체 상품(브랜드를 고르면 그 브랜드 전체)에 쓸 수 있습니다. 카테고리는 하위까지 포함하고, 제외가 먼저입니다.">
+            <Section title="적용 대상과 비용" note="적용 대상을 지정하지 않으면 전체 상품에 적용됩니다.&#10;브랜드를 선택한 경우 해당 브랜드 상품으로 한정됩니다.&#10;하위 카테고리도 포함되며 제외 조건이 우선 적용됩니다.">
               {pick('브랜드', 'brandId', Object.fromEntries([['', '전체 브랜드'], ...refs.brands.map((b) => [b.code, b.name])]))}
               <Row l="적용 대상">
                 {targets.map((t, i) => (
                   <div className="ad-tg" key={i}>
                     <select value={t.excluded ? 'Y' : 'N'} onChange={(e) => setT(i, { excluded: e.target.value === 'Y' })} aria-label={`대상 ${i + 1} 포함 여부`}><option value="N">포함</option><option value="Y">제외</option></select>
                     {t.kind === 'category'
-                      ? <select value={t.code} onChange={(e) => setT(i, { code: e.target.value })} aria-label={`대상 ${i + 1} 카테고리`}><option value="">카테고리 고르기</option>{refs.categories.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select>
+                      ? <select value={t.code} onChange={(e) => setT(i, { code: e.target.value })} aria-label={`대상 ${i + 1} 카테고리`}><option value="">카테고리 선택</option>{refs.categories.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select>
                       : <input className="in" value={t.code} maxLength={20} onChange={(e) => setT(i, { code: e.target.value.trim() })} placeholder="상품 코드" aria-label={`대상 ${i + 1} 상품 코드`} />}
                     <button type="button" className="btn sm" onClick={() => setTargets(targets.filter((_, k) => k !== i))} aria-label={`대상 ${i + 1} 빼기`}>빼기</button>
                   </div>
@@ -104,7 +104,7 @@ export default function AdminCouponForm() {
                 <button type="button" className="btn sm" onClick={() => setTargets([...targets, { kind: 'category', code: '', excluded: false }])}>+ 카테고리</button>{' '}
                 <button type="button" className="btn sm" onClick={() => setTargets([...targets, { kind: 'product', code: '', excluded: false }])}>+ 상품</button>
               </Row>
-              {pick('비용 부담', 'burdenType', { PLATFORM: '플랫폼', BRAND: '브랜드', SHARED: '나눠 부담' }, '브랜드 부담분은 그 브랜드의 정산 금액에서 뺍니다. 브랜드와 합의한 쿠폰만 만들어 주세요.')}
+              {pick('비용 부담', 'burdenType', { PLATFORM: '플랫폼', BRAND: '브랜드', SHARED: '나눠 부담' }, '브랜드 부담액은 정산금에서 차감됩니다.\n브랜드와 사전 협의한 경우에만 등록해 주세요.')}
               {f.burdenType === 'SHARED' && <Row l="브랜드 부담 비율 (%)" must><input className="in" inputMode="decimal" value={f.brandBurdenRate} onChange={(e) => setF({ ...f, brandBurdenRate: e.target.value.replace(/[^\d.]/g, '') })} aria-label="브랜드 부담 비율" /></Row>}
             </Section>
           )}
@@ -113,12 +113,12 @@ export default function AdminCouponForm() {
               <>
                 {pick('발급 방식', 'issueType', ISSUE_TYPE)}
                 {f.issueType === 'AUTO' && pick('자동 발급 조건', 'autoIssueType', AUTO_TYPE)}
-                {f.issueType === 'CODE' && <Row l="쿠폰 번호" must hint="고객이 입력하는 번호입니다. 영문·숫자 4~30자."><input className="in" value={f.promoCode} maxLength={30} onChange={(e) => setF({ ...f, promoCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} aria-label="쿠폰 번호" /></Row>}
+                {f.issueType === 'CODE' && <Row l="쿠폰 번호" must hint="고객이 입력할 쿠폰 번호를 영문과 숫자 4~30자로 설정해 주세요."><input className="in" value={f.promoCode} maxLength={30} onChange={(e) => setF({ ...f, promoCode: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '') })} aria-label="쿠폰 번호" /></Row>}
                 {pick('회원 등급', 'gradeCode', Object.fromEntries([['', '제한 없음'], ...refs.grades.map((g) => [g.code, g.name + ' 회원만'])]))}
               </>
             )}
-            <Row l="총 발급 수량" hint="선착순이고 비우면 제한이 없습니다."><input className="in" inputMode="numeric" value={f.issueLimitCount} onChange={(e) => setF({ ...f, issueLimitCount: e.target.value.replace(/\D/g, '').slice(0, 7) })} aria-label="총 발급 수량" />{locked && <small className="sub">지금까지 {old.coupon.issuedCount}장 발급</small>}</Row>
-            <Row l="회원당 발급 수" must hint={f.issueType === 'AUTO' && { GRADE: '매달 이만큼 발급합니다.', BIRTHDAY: '해마다 이만큼 발급합니다.' }[f.autoIssueType]}><input className="in" inputMode="numeric" value={f.perMemberLimit} onChange={(e) => setF({ ...f, perMemberLimit: e.target.value.replace(/\D/g, '').slice(0, 2) })} aria-label="회원당 발급 수" /></Row>
+            <Row l="총 발급 수량" hint="선착순으로 발급되며, 미입력 시 수량 제한이 없습니다."><input className="in" inputMode="numeric" value={f.issueLimitCount} onChange={(e) => setF({ ...f, issueLimitCount: e.target.value.replace(/\D/g, '').slice(0, 7) })} aria-label="총 발급 수량" />{locked && <small className="sub">지금까지 {old.coupon.issuedCount}장 발급</small>}</Row>
+            <Row l="회원당 발급 수" must hint={f.issueType === 'AUTO' && { GRADE: '매월 회원당 발급할 수량을 입력해 주세요.', BIRTHDAY: '매년 회원당 발급할 수량을 입력해 주세요.' }[f.autoIssueType]}><input className="in" inputMode="numeric" value={f.perMemberLimit} onChange={(e) => setF({ ...f, perMemberLimit: e.target.value.replace(/\D/g, '').slice(0, 2) })} aria-label="회원당 발급 수" /></Row>
             {!locked && when('발급 시작일시', 'issueStartAt', null, true)}
             {when('발급 종료일시', 'issueEndAt', '비우면 계속 발급')}
             {!locked && (

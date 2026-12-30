@@ -76,9 +76,9 @@ function Give({ member, send, busy }) {
   }
   return (
     <section className="box ad-new">
-      <h3>포인트 지급 <Info>한 번에 100명, 한 사람에 {won(MAX)}P까지 줄 수 있습니다. 받은 날부터 1년 동안 쓸 수 있고 등급 점수에는 들어가지 않습니다.</Info></h3>
+      <h3>포인트 지급 <Info>한 번에 최대 100명에게 회원당 {won(MAX)}P까지 지급할 수 있습니다.<br />유효기간은 지급일로부터 1년이며 등급 산정에는 반영되지 않습니다.</Info></h3>
       <form onSubmit={submit}>
-        <textarea className="ta" rows="3" value={ids} onChange={(e) => setIds(e.target.value)} placeholder="회원 아이디 (줄바꿈이나 쉼표로 여러 명)" aria-label="지급할 회원 아이디" />
+        <textarea className="ta" rows="3" value={ids} onChange={(e) => setIds(e.target.value)} placeholder="회원 아이디 (여러 명은 줄바꿈 또는 쉼표로 구분)" aria-label="지급할 회원 아이디" />
         <input className="in" value={amount && won(n)} onChange={(e) => setAmount(digits(e.target.value))} placeholder="한 사람에게 줄 포인트" aria-label="지급할 포인트" inputMode="numeric" />
         <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="지급 사유 (고객에게 보입니다)" aria-label="지급 사유" />
         {n > MAX && <p className="pp-warn">한 사람에 {won(MAX)}P까지 줄 수 있습니다.</p>}

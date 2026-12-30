@@ -52,29 +52,29 @@ export default function AdminSeller() {
   const form = () => {
     const { kind, status, brand } = open
     if (kind === 'commission') {
-      return ['수수료율 변경', '적용 시작일부터 들어온 주문에 적용됩니다. 이미 들어온 주문은 그대로입니다. 시작 전이면 같은 날짜로 다시 저장해 고칠 수 있습니다.', f.appliedFrom && f.commissionRate.trim() && f.reason.trim(),
+      return ['수수료율 변경', '적용 시작일에 접수된 주문부터 새 수수료율이 적용됩니다.\n기존 주문에는 영향을 주지 않습니다.\n적용 전에는 같은 시작일로 다시 저장해 수정할 수 있습니다.', f.appliedFrom && f.commissionRate.trim() && f.reason.trim(),
         () => send('/commission', { appliedFrom: f.appliedFrom, commissionRate: f.commissionRate.trim(), reason: f.reason })]
     }
     if (kind === 'account') {
-      return [data.account ? '정산 계좌 변경' : '정산 계좌 등록', '저장하면 예금주를 다시 확인하기 전까지 지급할 수 없습니다.', f.bankCode && f.accountNo.trim() && f.holder.trim(),
+      return [data.account ? '정산 계좌 변경' : '정산 계좌 등록', '계좌 정보를 저장하면 예금주 확인이 완료될 때까지 지급이 보류됩니다.', f.bankCode && f.accountNo.trim() && f.holder.trim(),
         () => send('/account', { bankCode: f.bankCode, accountNo: f.accountNo, holder: f.holder })]
     }
     if (kind === 'master') {
-      return ['대표 관리자 발급', '브랜드 관리자 센터에 로그인할 계정입니다. 담당이 바뀌면 새 계정을 만든 뒤 이전 계정을 퇴사 처리해 주세요.', f.brandUserId.trim() && f.name.trim() && f.email.trim() && f.phone.trim(),
+      return ['대표 관리자 발급', '브랜드 관리자 센터 로그인에 사용할 계정입니다.\n담당자 변경 시 새 계정을 등록한 후 기존 계정을 퇴사 처리해 주세요.', f.brandUserId.trim() && f.name.trim() && f.email.trim() && f.phone.trim(),
         () => send('/users', { brandUserId: f.brandUserId, name: f.name, email: f.email, phone: f.phone })]
     }
     if (kind === 'reset') {
-      return [`${open.user} 비밀번호 초기화`, '새 임시 비밀번호를 발급하고 잠금을 풉니다. 로그인해 있으면 끊깁니다.', true, () => send(`/users/${open.user}/reset`, {})]
+      return [`${open.user} 비밀번호 초기화`, '임시 비밀번호를 새로 발급하고 계정 잠금을 해제합니다.\n로그인 중인 계정은 즉시 로그아웃됩니다.', true, () => send(`/users/${open.user}/reset`, {})]
     }
     if (kind === 'retire') {
-      return [`${open.user} 퇴사`, '되돌릴 수 없고, 아이디도 다시 쓸 수 없습니다. 비밀번호와 휴대폰 번호는 바로 지웁니다.', f.reason.trim(), () => send(`/users/${open.user}/retire`, { reason: f.reason })]
+      return [`${open.user} 퇴사`, '퇴사 처리는 취소할 수 없으며 해당 아이디는 재사용할 수 없습니다.\n비밀번호와 휴대폰 번호는 즉시 삭제됩니다.', f.reason.trim(), () => send(`/users/${open.user}/retire`, { reason: f.reason })]
     }
     if (brand) {
       const label = { ACTIVE: '운영 재개', PAUSED: '일시 중지', CLOSED: '퇴점' }[status]
-      return [`${brand.brandNameEn} ${label}`, { ACTIVE: '쇼핑몰에 다시 보입니다.', PAUSED: '브랜드와 상품이 쇼핑몰에서 내려가고 새 주문을 받지 않습니다. 이미 들어온 주문은 계속 처리합니다.', CLOSED: '되돌릴 수 없습니다. 끝나지 않은 주문이 없어야 합니다.' }[status], f.reason.trim(),
+      return [`${brand.brandNameEn} ${label}`, { ACTIVE: '쇼핑몰에 다시 보입니다.', PAUSED: '브랜드와 상품이 비공개로 전환되어 신규 주문이 중단됩니다.\n기존 주문은 정상 처리됩니다.', CLOSED: '진행 중인 주문이 없어야 하며, 처리 후에는 취소할 수 없습니다.' }[status], f.reason.trim(),
         () => send(`/brands/${brand.brandId}/status`, { status, reason: f.reason })]
     }
-    return [{ ACTIVE: '거래 재개', SUSPENDED: '거래 정지', TERMINATED: '계약 해지' }[status], { ACTIVE: '거래 정지 때 함께 멈춘 브랜드를 다시 운영합니다. 따로 멈춘 브랜드는 그대로 둡니다.', SUSPENDED: '모든 브랜드가 쇼핑몰에서 내려가고 새 주문을 받지 않습니다. 이미 들어온 주문은 계속 처리하고, 다음 집계부터 정산이 보류됩니다. 이미 만든 정산서는 정산 화면에서 따로 보류해 주세요.', TERMINATED: '되돌릴 수 없습니다. 모든 브랜드가 퇴점하고 브랜드 관리자 계정을 쓸 수 없게 됩니다. 끝나지 않은 주문이 없어야 합니다.' }[status], f.reason.trim(),
+    return [{ ACTIVE: '거래 재개', SUSPENDED: '거래 정지', TERMINATED: '계약 해지' }[status], { ACTIVE: '거래 정지로 운영이 중단된 브랜드만 운영을 재개합니다.\n개별적으로 중지한 브랜드는 제외됩니다.', SUSPENDED: '모든 브랜드가 비공개로 전환되고 신규 주문이 중단됩니다.\n기존 주문은 정상 처리되며 다음 정산부터 지급이 보류됩니다.\n이미 발행된 정산서는 정산 관리에서 별도로 보류해 주세요.', TERMINATED: '진행 중인 주문이 없어야 합니다.\n처리 시 모든 브랜드가 퇴점하고 브랜드 관리자 계정이 비활성화됩니다.\n이 작업은 취소할 수 없습니다.' }[status], f.reason.trim(),
       () => send('/status', { status, reason: f.reason })]
   }
   const [title, guide, ok, submit] = open ? form() : []
@@ -110,7 +110,7 @@ export default function AdminSeller() {
           {open.kind === 'master' && [['brandUserId', '아이디', 20], ['name', '이름', 50], ['email', '이메일', 100], ['phone', '휴대폰 번호 (인증번호를 받을 번호)', 13]].map(([k, l, n]) => <input key={k} className="in" value={f[k]} maxLength={n} onChange={set(k)} placeholder={l} aria-label={l} />)}
           {open.kind === 'account' ? (
             <>
-              <select className="p-brand" value={f.bankCode} onChange={set('bankCode')} aria-label="은행"><option value="">은행 고르기</option>{Object.entries(data.banks).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
+              <select className="p-brand" value={f.bankCode} onChange={set('bankCode')} aria-label="은행"><option value="">은행 선택</option>{Object.entries(data.banks).map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>
               <input className="in" inputMode="numeric" value={f.accountNo} maxLength={20} onChange={set('accountNo')} placeholder="계좌번호" aria-label="계좌번호" autoComplete="off" />
               <input className="in" value={f.holder} maxLength={50} onChange={set('holder')} placeholder="예금주" aria-label="예금주" />
             </>

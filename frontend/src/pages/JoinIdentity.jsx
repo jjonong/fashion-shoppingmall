@@ -49,7 +49,7 @@ export default function JoinIdentity() {
       setInfo({ ...info, sms })
       setLeft(sms.leftSeconds)
       setError(null)
-      setNotice('인증번호를 보냈습니다. 3분 안에 입력해 주세요.')
+      setNotice('인증번호를 발송했습니다. 3분 이내에 입력해 주세요.')
       setF({ ...f, smsCode: '' })
       setTimeout(() => codeRef.current?.focus())
     } catch (e) {
@@ -84,9 +84,9 @@ export default function JoinIdentity() {
       <div className="jsteps"><span className="js on"><b>01</b>본인인증</span><span className="js"><b>02</b>약관 동의</span><span className="js"><b>03</b>정보 입력</span><span className="js"><b>04</b>취향 선택</span></div>
       <section>
         <h3>휴대폰 본인인증</h3>
-        <p className="sub">가입은 본인인증이 필수입니다. 이름·휴대폰·생년월일·성별은 인증 결과로 채워지고 뒤 단계에서 고칠 수 없습니다. 만 14세 미만은 가입할 수 없습니다.</p>
-        <p className="sub">이름·생년월일·성별·통신사·휴대폰 번호를 입력하고 인증번호를 받아 주세요. 인증번호를 받은 뒤 정보를 바꾸면 다시 받아야 합니다.</p>
-        <p className="demo-note"><b>연습용 본인인증</b> · 실제 서비스는 PASS 같은 본인확인기관 화면에서 인증하지만, 계약이 필요해서 지금은 직접 입력합니다. 인증번호도 문자 대신 이 화면에 보여 줍니다. 같은 이름·생년월일·휴대폰으로는 한 번만 가입할 수 있습니다.</p>
+        <p className="sub">만 14세 이상만 가입할 수 있습니다.<br />본인인증으로 확인한 이름, 휴대폰 번호, 생년월일, 성별은 이후 가입 단계에서 수정할 수 없습니다.</p>
+        <p className="sub">본인 명의의 휴대폰 정보와 인적 사항을 입력한 후 인증번호를 요청해 주세요.<br />입력 정보를 변경하면 인증번호를 다시 받아야 합니다.</p>
+        <p className="demo-note"><b>테스트용 본인인증</b> · 인증번호는 문자 대신 화면에 표시됩니다.<br />이름, 생년월일, 휴대폰 번호가 모두 같으면 한 번만 가입할 수 있습니다.</p>
         {error && <div className="msg err">{error}</div>}
         {notice && !error && <div className="msg">{notice}</div>}
         <form className="idt-in" onSubmit={verify}>
@@ -119,7 +119,7 @@ export default function JoinIdentity() {
                 <input ref={codeRef} className="in num code" value={f.smsCode} onChange={setDigits('smsCode', 6)} inputMode="numeric" placeholder="6자리" autoComplete="one-time-code" />
                 <span className={'timer' + (left <= 0 ? ' over' : '')}>{left <= 0 ? '시간 초과' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`}</span>
               </div>
-              <small className="demo-code">연습용 인증번호 <b>{sms.demoCode}</b> (실제 서비스는 문자로 받습니다)</small>
+              <small className="demo-code">테스트용 인증번호 <b>{sms.demoCode}</b> (실제 서비스는 문자로 받습니다)</small>
             </div>
           )}
           <button type="submit" className="btn blk full" disabled={busy}>본인인증 하고 다음</button>

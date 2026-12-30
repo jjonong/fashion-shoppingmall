@@ -79,7 +79,7 @@ function ClaimPanel({ c, carriers, act, demo, base: root, admin }) {
             {c.rejectReason && <tr><th>거부 사유</th><td>{c.rejectReason}</td></tr>}
           </tbody>
         </table>
-        {admin && working && <input className="in ad-pw" value={text} maxLength={150} onChange={(e) => setText(e.target.value)} placeholder="처리 사유 (필수, 고객 화면의 처리 기록에도 보입니다)" aria-label="처리 사유" />}
+        {admin && working && <input className="in ad-pw" value={text} maxLength={150} onChange={(e) => setText(e.target.value)} placeholder="처리 사유 (필수, 고객도 처리 내역에서 확인할 수 있습니다)" aria-label="처리 사유" />}
         {c.status === 'REQUESTED' && <Requested c={c} post={post} why={why} />}
         {c.status === 'COLLECTING' && <Collecting c={c} carriers={carriers} post={post} why={why} />}
         {c.status === 'COLLECTED' && <Inspect c={c} base={base} post={post} why={why} />}
@@ -96,7 +96,7 @@ function ClaimPanel({ c, carriers, act, demo, base: root, admin }) {
   )
 }
 
-/** 회수 방법·송장·회수지 (연락처·주소는 눌러야 보이고 접속 기록이 남음) */
+/** 회수 방법·송장·회수지 (연락처와 주소 조회 시 접속 기록이 남습니다) */
 function Pickup({ c, base, admin }) {
   const [asking, setAsking] = useState(null) // 운영자: 가림 해제 사유
   const [contact, setContact] = useState(null)
@@ -136,13 +136,13 @@ function Requested({ c, post, why }) {
   const [rejecting, setRejecting] = useState(false)
   return (
     <>
-      {c.feeWaiting && <p className="p-warn">고객이 교환 배송비를 결제하기 전입니다. 결제하면 승인할 수 있습니다(30분 안에 결제하지 않으면 자동 철회).</p>}
-      {c.outOfStock && <p className="p-warn">교환 옵션 재고가 부족합니다(남은 재고 {c.lines.map((l) => l.exchangeStock ?? 0).join(', ')}개). 반품으로 바꾸거나 거부해 주세요.</p>}
+      {c.feeWaiting && <p className="p-warn">교환 배송비 결제 대기 중입니다.<br />결제 후 승인할 수 있으며, 30분 이내에 결제하지 않으면 신청이 자동으로 철회됩니다.</p>}
+      {c.outOfStock && <p className="p-warn">교환 옵션 재고가 부족합니다(남은 재고 {c.lines.map((l) => l.exchangeStock ?? 0).join(', ')}개).<br />반품으로 바꾸거나 거부해 주세요.</p>}
       {!rejecting && (
         <div className="p-acts">
           <button type="button" className="btn sm blk" disabled={c.feeWaiting || c.outOfStock || why === ''} onClick={() => post('/approve')}>{c.typeName} 승인</button>
-          {c.claimType === 'EXCHANGE' && <Info>승인하면 교환 옵션 재고를 바로 빼서 재배송할 상품을 확보합니다.</Info>}
-          {c.outOfStock && <button type="button" className="btn sm" disabled={why === ''} onClick={() => post('/convert')}>반품으로 바꾸기</button>}
+          {c.claimType === 'EXCHANGE' && <Info>승인 시 교환 상품의 재고가 차감되어 재배송 수량이 확보됩니다.</Info>}
+          {c.outOfStock && <button type="button" className="btn sm" disabled={why === ''} onClick={() => post('/convert')}>반품으로 변경</button>}
           <button type="button" className="btn sm" onClick={() => setRejecting(true)}>거부</button>
         </div>
       )}
@@ -207,7 +207,7 @@ function Inspect({ c, base, post, why }) {
 
   if (rejecting) {
     return <Reject post={post} close={() => setRejecting(false)}
-      hint={isReturn ? '환불하지 않고 상품을 고객에게 돌려보냅니다.' : '확보한 교환 옵션 재고를 되돌립니다. 결제한 교환 배송비는 왕복 배송에 써서 환불하지 않습니다.'} />
+      hint={isReturn ? '환불하지 않고 상품을 고객에게 돌려보냅니다.' : '교환을 위해 확보한 수량은 재고에 다시 반영됩니다.\n결제한 교환 배송비는 왕복 배송에 사용되어 환불되지 않습니다.'} />
   }
   return (
     <>
@@ -215,7 +215,7 @@ function Inspect({ c, base, post, why }) {
         <div key={l.itemNo} className="pc-q">
           <label>승인 수량 <input className="in xs" value={qty[i].acceptedQuantity} onChange={(e) => change(i, 'acceptedQuantity', e.target.value)} inputMode="numeric" /> / 신청 {l.quantity}</label>
           <label>재입고 수량 <input className="in xs" value={qty[i].restockQty} onChange={(e) => change(i, 'restockQty', e.target.value)} inputMode="numeric" /></label>
-          <Info>재입고 수량은 검수한 뒤 다시 팔 수 있는 수량입니다. 옵션 재고로 되돌립니다.</Info>
+          <Info>검수 후 다시 판매할 수 있는 수량을 입력해 주세요.<br />해당 옵션의 재고에 반영됩니다.</Info>
         </div>
       ))}
       <div className="pc-q">
@@ -224,7 +224,7 @@ function Inspect({ c, base, post, why }) {
           <button type="button" className={'chip' + (fault === 'CUSTOMER' ? ' on' : '')} aria-pressed={fault === 'CUSTOMER'} disabled={c.faultType === 'SELLER' && (!isReturn || c.lines.some((l) => l.confirmed))} onClick={() => setFault('CUSTOMER')}>고객</button>
           <button type="button" className={'chip' + (fault === 'SELLER' ? ' on' : '')} aria-pressed={fault === 'SELLER'} onClick={() => setFault('SELLER')}>판매자 (배송비 받지 않음)</button>
         </div>
-        {c.lines.some((l) => l.confirmed) && <Info>구매 확정한 상품이라 판매자 사유만 받습니다. 상품에 문제가 없으면 거부해 주세요.</Info>}
+        {c.lines.some((l) => l.confirmed) && <Info>구매 확정 후에는 판매자 귀책 사유에 한해 신청할 수 있습니다.<br />상품에 문제가 없다면 신청을 거부해 주세요.</Info>}
       </div>
       {needReason && (
         <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} aria-label="검수 사유"
@@ -281,7 +281,7 @@ export function ShipmentBox({ orderNo, s, carriers, act, demo, base, why }) {
         {s.invoiceNo && <small> {s.carrierName} {s.invoiceNo}</small>}
         {s.items && <small className="sub"> · {s.items.map((i) => `${i.productName}(${i.option}) ${i.quantity}`).join(', ')}</small>}
       </div>
-      {s.cancelPending && <p className="p-warn">처리 전 취소 신청이 있어 송장을 넣을 수 없습니다. <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}
+      {s.cancelPending && <p className="p-warn">처리 대기 중인 취소 신청이 있습니다.<br />취소 여부를 먼저 결정한 후 송장을 등록해 주세요. <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}
       {canInvoice && !s.cancelPending && (
         <form className="p-inv" onSubmit={(e) => { e.preventDefault(); act(() => api(base + '/invoice', { method: 'POST', body: { carrierCode: carrier, invoiceNo: invoice, why } }), `${orderNo} 출고 ${s.shipmentNo} 송장을 입력했습니다.`).then(() => setEditing(false)) }}>
           <select value={carrier} onChange={(e) => setCarrier(e.target.value)} aria-label="택배사">{carriers.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select>
@@ -292,7 +292,7 @@ export function ShipmentBox({ orderNo, s, carriers, act, demo, base, why }) {
       )}
       {s.status === 'INVOICED' && !editing && (
         <div className="p-acts">
-          <button type="button" className="btn sm" onClick={() => setEditing(true)}>송장 고치기</button>
+          <button type="button" className="btn sm" onClick={() => setEditing(true)}>송장 수정</button>
           {demo && <><button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/demo-pickup', { method: 'POST', body: {} }), `${orderNo} 출고 ${s.shipmentNo}: 집하 처리했습니다(연습용).`)}>집하 처리</button>
           <small className="sub">연습용</small></>}
         </div>

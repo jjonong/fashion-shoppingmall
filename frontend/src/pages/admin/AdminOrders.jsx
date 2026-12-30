@@ -28,7 +28,7 @@ export default function AdminOrders() {
   const go = (n, nextQ = q) => setParams(Object.fromEntries(Object.entries({ status, ...n }).filter(([, v]) => v)), { state: { q: nextQ } })
   return (
     <>
-      <h1 className="pt">{status === 'PAYMENT_WAITING' ? '결제 대기' : '전체 주문'} <Info>주문 번호는 앞부분만 넣어도 찾습니다. 회원 아이디, 주문자 휴대폰 번호, 카드 승인번호, 송장 번호는 전체를 정확히 넣어 주세요.</Info></h1>
+      <h1 className="pt">{status === 'PAYMENT_WAITING' ? '결제 대기' : '전체 주문'} <Info>주문 번호는 앞자리만 입력해도 검색할 수 있습니다.<br />회원 아이디, 주문자 휴대폰 번호, 카드 승인번호, 송장 번호는 전체를 입력해 주세요.</Info></h1>
       <Tabs label="주문 상태" value={status} onChange={(v) => go({ status: v })} items={[['', '전체', data?.counts.ALL], ...Object.entries(ORDER_STATUS).map(([v, l]) => [v, l, data?.counts[v]])]} />
       <div className="flt">
         <form className="p-search ad-find" onSubmit={(e) => { e.preventDefault(); go({}, search.trim()) }}>

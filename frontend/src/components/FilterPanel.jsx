@@ -104,7 +104,7 @@ export default function FilterPanel({ page, count, resetUrl, categories, onApply
   return (
     <>
       {open && <div className="pl-dim" onClick={() => setOpen(false)} />}
-      <aside className={'pl-side' + (open ? ' open' : '')} aria-label="상품 거르기" {...(open && { role: 'dialog', 'aria-modal': true })}>
+      <aside className={'pl-side' + (open ? ' open' : '')} aria-label="상품 필터" {...(open && { role: 'dialog', 'aria-modal': true })}>
         <div className="pl-box">
         <div className="pl-side-h"><b>필터</b>{count > 0 && <i>{count}</i>}{resetUrl && <Link className="pl-reset" to={resetUrl} state={IN_LIST}>초기화</Link>}<button ref={closeRef} type="button" className="lnk-btn" onClick={() => setOpen(false)}>닫기 ✕</button></div>
         <div className="pl-side-in">

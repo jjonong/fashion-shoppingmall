@@ -38,7 +38,7 @@ export default function MyQuestions() {
     await load()
   }
   const remove = async (q) => {
-    if (busy || !window.confirm('문의를 지울까요? 답변도 함께 보이지 않게 됩니다.')) return
+    if (busy || !window.confirm('문의를 삭제하시겠어요? 삭제하면 답변도 확인할 수 없습니다.')) return
     setBusy(true)
     try {
       await post(q, '/delete', {})
@@ -54,7 +54,7 @@ export default function MyQuestions() {
     <MyLayout summary={v?.summary}>
       <h1 className="pt">상품 문의</h1>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
-      {v && v.items.length === 0 && <div className="my-empty">아직 문의한 상품이 없습니다. 상품 상세의 상품 Q&amp;A에서 물어보실 수 있습니다.</div>}
+      {v && v.items.length === 0 && <div className="my-empty">아직 문의한 상품이 없습니다.<br />상품 상세의 상품 Q&amp;A에서 물어보실 수 있습니다.</div>}
       {v?.items.map((q) => (
         <div className="bgrp rv-mine" key={keyOf(q)}>
           <div className="row">
@@ -73,8 +73,8 @@ export default function MyQuestions() {
             {editing !== keyOf(q) && (
               <div className="mr-foot"><span />
                 <span className="acts">
-                  {q.editable && <button type="button" className="btn sm" onClick={() => setEditing(keyOf(q))}>고치기</button>}
-                  <button type="button" className="btn sm" disabled={busy} onClick={() => remove(q)}>지우기</button>
+                  {q.editable && <button type="button" className="btn sm" onClick={() => setEditing(keyOf(q))}>수정</button>}
+                  <button type="button" className="btn sm" disabled={busy} onClick={() => remove(q)}>삭제</button>
                 </span>
               </div>
             )}

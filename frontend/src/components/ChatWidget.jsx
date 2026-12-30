@@ -88,12 +88,12 @@ export default function ChatWidget() {
   return (
     <section ref={panel} className="chat" role="dialog" aria-label="쇼핑 도우미" onKeyDown={(e) => e.key === 'Escape' && close()}>
       <header className="chat-h">
-        <b>쇼핑 도우미</b>{chat.demo && <span className="chat-demo">연습용 응답</span>}
-        {chat.turns.length > 0 && <button type="button" onClick={clear} disabled={!!waiting}>대화 지우기</button>}
+        <b>쇼핑 도우미</b>{chat.demo && <span className="chat-demo">예시 답변</span>}
+        {chat.turns.length > 0 && <button type="button" onClick={clear} disabled={!!waiting}>대화 삭제</button>}
         <button type="button" className="chat-x" onClick={close} aria-label="닫기">×</button>
       </header>
       <div className="chat-log" ref={log} aria-live="polite">
-        <p className="chat-a">찾는 상품이나 궁금한 점을 적어 주세요. 상품을 골라 드리고 사이즈와 이용 방법을 안내합니다.</p>
+        <p className="chat-a">찾으시는 상품이나 궁금한 점을 남겨 주세요.<br />상품 추천부터 사이즈 선택, 쇼핑몰 이용까지 도와드릴게요.</p>
         {chat.turns.length === 0 && !waiting && (
           <div className="chat-ex">
             {(productCode ? ['이 상품 사이즈 어때요?', ...EXAMPLES.slice(1)] : EXAMPLES).map((x) => <button type="button" key={x} onClick={() => ask(x)}>{x}</button>)}
@@ -121,7 +121,7 @@ export default function ChatWidget() {
         <input ref={input} value={text} onChange={(e) => setText(e.target.value)} maxLength={chat.maxLength} placeholder="무엇을 찾으세요?" aria-label="질문" />
         <button type="submit" disabled={!text.trim() || !!waiting}>보내기</button>
       </form>
-      <p className="chat-n">AI의 답은 틀릴 수 있습니다. {chat.demo ? '' : '질문은 외부 AI 서비스(Anthropic)로 보내집니다. '}전화번호·주소 같은 개인정보는 적지 마세요.</p>
+      <p className="chat-n">AI의 답은 틀릴 수 있습니다. {chat.demo ? '' : '질문은 외부 AI 서비스(Anthropic)로 보내집니다. '}전화번호, 주소 등 개인정보는 입력하지 마세요.</p>
     </section>
   )
 }

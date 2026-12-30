@@ -10,7 +10,7 @@ export default function MyOrderRow({ orderNo, i, onConfirm, busy, pick, guest })
     <div className="row">
       {pick && (
         <label className="cl-ck">
-          {i.canCancel && <input type="checkbox" checked={pick.checked} onChange={pick.onChange} aria-label={i.productName + ' 취소할 상품으로 고르기'} />}
+          {i.canCancel && <input type="checkbox" checked={pick.checked} onChange={pick.onChange} aria-label={i.productName + ' 취소할 상품으로 선택'} />}
         </label>
       )}
       <Link to={'/products/' + i.productCode} className="thumb"><div className="im"><img src={i.imageUrl} alt={i.productName} loading="lazy" /></div></Link>
@@ -36,7 +36,7 @@ export default function MyOrderRow({ orderNo, i, onConfirm, busy, pick, guest })
 
 /** 구매 확정 묻고 보내기 → 적립 안내 문장 (실패면 서버 문장을 던짐) */
 export async function confirmPurchase(api, orderNo, i) {
-  if (!window.confirm(`${i.productName}을(를) 구매 확정할까요?\n확정하면 단순 변심 반품·교환은 신청할 수 없습니다(불량·파손·오배송은 배송 완료 후 90일까지).`)) return null
+  if (!window.confirm(`${i.productName}을(를) 구매 확정할까요?\n구매 확정 후에는 단순 변심으로 반품·교환할 수 없습니다.\n불량·파손·오배송은 배송 완료일로부터 90일 이내에 신청할 수 있습니다.`)) return null
   const r = await api(`/my/orders/${orderNo}/items/${i.itemNo}/confirm`, { method: 'POST', body: {} })
   return r.earnPoint > 0 ? `구매 확정했습니다. ${won(r.earnPoint)}P를 적립했습니다.` : '구매 확정했습니다.'
 }

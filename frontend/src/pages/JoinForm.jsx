@@ -261,7 +261,7 @@ export default function JoinForm() {
             ))}
           </div>
           {err('marketing')}
-          <p className="sub">마케팅 정보 수신에 동의하면 받을 채널을 하나 이상 골라 주세요. 야간 푸시는 앱 푸시를 켜야 고를 수 있습니다.</p>
+          <p className="sub">마케팅 정보 수신에 동의하시면 수신 방법을 한 가지 이상 선택해 주세요.<br />야간 푸시 알림은 앱 푸시 수신에 동의한 경우에만 선택할 수 있습니다.</p>
           {termsMsg && pwMsg(termsMsg, false)}
           <button type="button" className="btn blk full" onClick={() => go(3)}>다음</button>
         </section>
@@ -271,13 +271,13 @@ export default function JoinForm() {
           <div className="fl">아이디
             <div className="dup"><input className={'in' + (errors.memberId ? ' bad' : '')} value={f.memberId} onChange={input('memberId')} autoComplete="username" /><button type="button" className="btn sm" onClick={() => check('memberId')}>중복 확인</button>{dupMsg('memberId')}</div>
             {err('memberId')}
-            <small>영문 소문자로 시작, 영문 소문자·숫자 4~20자. 바꿀 수 없고 탈퇴 후에도 다시 쓸 수 없습니다.</small>
+            <small>영문 소문자로 시작하는 4~20자의 영문 소문자와 숫자를 사용해 주세요.<br />가입 후에는 변경할 수 없으며 탈퇴 후에도 재사용할 수 없습니다.</small>
           </div>
           <label className="fl">비밀번호
             <input ref={refs.password} className={'in' + (errors.password || pwRule ? ' bad' : '')} type="password" value={f.password} onChange={input('password')} autoComplete="new-password" />
             {f.password && (pwRule ? pwMsg(pwRule, false) : pwMsg('사용할 수 있는 비밀번호입니다.', true))}
             {err('password')}
-            <small>8~20자, 영문·숫자·특수문자 중 2종류 이상, 아이디는 넣을 수 없습니다.</small>
+            <small>8~20자, 영문·숫자·특수문자 중 두 가지 이상 조합 (아이디 포함 불가)</small>
           </label>
           <label className="fl">비밀번호 확인
             <input ref={refs.passwordConfirm} className={'in' + (errors.passwordConfirm || pwSame === false ? ' bad' : '')} type="password" value={f.passwordConfirm} onChange={input('passwordConfirm')} autoComplete="new-password" />
@@ -290,7 +290,7 @@ export default function JoinForm() {
               <input ref={refs.emailLocal} className={'in' + (errors.email ? ' bad' : '')} value={f.emailLocal} onChange={emailLocalChanged} maxLength={64} aria-label="이메일 아이디" />
               <span className="at">@</span>
               <input ref={refs.emailDomain} className={'in' + (errors.email ? ' bad' : '')} value={f.emailDomain} onChange={input('emailDomain', 'email')} readOnly={emailPick !== ''} maxLength={100} aria-label="이메일 도메인" />
-              <select className="in pick" value={emailPick} onChange={pickChanged} aria-label="이메일 도메인 고르기">
+              <select className="in pick" value={emailPick} onChange={pickChanged} aria-label="이메일 도메인 선택">
                 <option value="">직접 입력</option>
                 {info.emailDomains.map((d) => <option key={d}>{d}</option>)}
               </select>
@@ -310,10 +310,10 @@ export default function JoinForm() {
                   <button type="button" className="btn sm" onClick={verifyEmailCode} disabled={busy || emailInput.length !== 6 || emailLeft <= 0}>확인</button>
                 </div>
                 {err('emailCode')}
-                <small className="em-demo">연습용 인증번호 <b>{emailCode.demoCode}</b> (실제 서비스는 {emailCode.email}로 메일을 보냅니다)</small>
+                <small className="em-demo">테스트용 인증번호 <b>{emailCode.demoCode}</b> (실제 서비스는 {emailCode.email}로 메일을 보냅니다)</small>
               </>
             )}
-            <small>가입할 때 이메일 인증이 필요합니다. 인증번호는 10분 동안 쓸 수 있고, 대소문자는 구분하지 않습니다.</small>
+            <small>가입하려면 이메일 인증이 필요합니다.<br />인증번호는 10분간 유효하며 대소문자를 구분하지 않습니다.</small>
           </div>
           <div className="fl">닉네임
             <div className="dup"><input className={'in' + (errors.nickname ? ' bad' : '')} value={f.nickname} onChange={input('nickname')} /><button type="button" className="btn sm" onClick={() => check('nickname')}>중복 확인</button>{dupMsg('nickname')}</div>
@@ -329,7 +329,7 @@ export default function JoinForm() {
         <section className={'t-pane' + (step === 4 ? ' on' : '')}><h3>어떤 스타일을 좋아하세요? <small>최대 {maxStyles}개 · 건너뛰어도 됩니다</small></h3>
           {errors.style && <div className="msg err">{errors.style}</div>}
           <p className={'sty-count' + (styleOver ? ' over' : '')}>
-            {styleOver ? `스타일은 최대 ${maxStyles}개까지 고를 수 있습니다. 바꾸려면 고른 것을 먼저 풀어 주세요.` : `${f.styles.length} / ${maxStyles}개 선택`}
+            {styleOver ? `스타일은 최대 ${maxStyles}개까지 선택할 수 있습니다. 다른 스타일을 선택하려면 기존 선택을 해제해 주세요.` : `${f.styles.length} / ${maxStyles}개 선택`}
           </p>
           <div className="styles">
             {info.styles.map((s, i) => {
@@ -344,7 +344,7 @@ export default function JoinForm() {
           </div>
           <button type="submit" className="btn blk full" disabled={busy}>가입 완료</button>
           <button type="button" className="btn full" onClick={() => setStep(3)}>이전</button>
-          <p className="sub">가입 완료를 누르면 약관·정보·취향을 한 번에 확인하고, 맞지 않는 칸이 있으면 그 단계로 돌아가 알려 줍니다.</p>
+          <p className="sub">가입 정보를 확인한 후 「가입 완료」를 눌러 주세요.<br />수정이 필요한 경우 해당 단계로 이동합니다.</p>
         </section>
       </form>
     </div>

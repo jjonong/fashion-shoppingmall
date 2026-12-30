@@ -320,7 +320,7 @@ export default function PartnerProductForm() {
   const save = async () => {
     setError(null)
     setMsg(null)
-    if (uploading > 0) { setError('사진을 올리는 중입니다. 잠시 뒤 다시 눌러 주세요.'); return }
+    if (uploading > 0) { setError('이미지를 업로드하고 있습니다. 업로드가 끝나면 다시 시도해 주세요.'); return }
     setBusy(true)
     try {
       const r = await api(editing ? `/partner/products/${code}` : '/partner/products', { method: 'POST', body: toBody() })
@@ -344,7 +344,7 @@ export default function PartnerProductForm() {
   const started = editing && meta.saleStarted
   return (
     <>
-      <h1 className="pt">{editing ? `상품 수정 · ${code}` : '상품 등록'} {!editing && <Info>검수 요청한 뒤 운영자가 승인해야 고객에게 보입니다.</Info>}</h1>
+      <h1 className="pt">{editing ? `상품 수정 · ${code}` : '상품 등록'} {!editing && <Info>상품 등록 후 검수를 요청해 주세요.<br />승인된 상품만 쇼핑몰에 표시됩니다.</Info>}</h1>
       {editing && (
         <div className="p-ed-h">
           <div>
@@ -359,8 +359,8 @@ export default function PartnerProductForm() {
       {editing && (
         <p className="p-ed-n">
           {meta.inspectStatus === 'APPROVED' && '저장하면 바로 고객 화면에 반영됩니다.'}
-          {meta.inspectStatus === 'PENDING' && '검수 대기 중이라 아직 고객에게 보이지 않습니다.'}
-          {meta.inspectStatus === 'REJECTED' && '반려된 상품입니다. 고쳐서 저장하면 다시 검수를 요청합니다.'}
+          {meta.inspectStatus === 'PENDING' && '검수 대기 중인 상품은 쇼핑몰에 표시되지 않습니다.'}
+          {meta.inspectStatus === 'REJECTED' && '검수가 반려되었습니다. 반려 사유를 확인하고 상품 정보를 수정해 저장하면 재검수가 요청됩니다.'}
         </p>
       )}
       {msg && <div className="msg">{msg}</div>}
@@ -370,34 +370,34 @@ export default function PartnerProductForm() {
           <table className="tb kv">
             <tbody>
               <tr><th>상품 코드</th><td>{editing ? <b>{code}</b> : <small>저장할 때 발급</small>}</td></tr>
-              <tr><th>브랜드 <Info>등록한 뒤에는 바꿀 수 없습니다.</Info></th><td>
+              <tr><th>브랜드 <Info>등록 후에는 변경할 수 없습니다.</Info></th><td>
                 {editing ? <><b>{brand?.brandNameEn || f.brandId}</b></> : (
                   <select className="p-brand" value={f.brandId} onChange={(e) => { const b = refs.brands.find((x) => x.brandId === e.target.value); set({ brandId: e.target.value }); if (b) setNotice({ asManagerName: b.asManagerName || '', asPhone: b.asPhone || '', qualityWarranty: b.qualityWarranty || '' }) }}>
                     {refs.brands.map((b) => <option key={b.brandId} value={b.brandId}>{b.brandNameEn}</option>)}
                   </select>
                 )}
               </td></tr>
-              <tr><th>카테고리 <Info>고르면 고시 유형과 실측 항목이 따라옵니다.</Info></th><td>
+              <tr><th>카테고리 <Info>카테고리에 따라 상품정보제공고시 유형과 실측 항목이 자동으로 설정됩니다.</Info></th><td>
                 <select className="p-brand" value={f.categoryCode} onChange={(e) => pickCategory(e.target.value)}>
-                  <option value="">고르기</option>
+                  <option value="">선택</option>
                   {groups.map(([top, list]) => <optgroup key={top} label={top}>{list.map((c) => <option key={c.code} value={c.code}>{top} &gt; {c.label}</option>)}</optgroup>)}
                 </select>
               </td></tr>
               <tr><th>상품 이름</th><td><input className="in pf-wide" maxLength={200} value={f.productName} onChange={(e) => set({ productName: e.target.value })} /></td></tr>
-              <tr><th>브랜드 품번 <Info>선택 항목입니다. 같은 브랜드 안에서 겹칠 수 없습니다.</Info></th><td><input className="in" maxLength={50} value={f.styleNo} onChange={(e) => set({ styleNo: e.target.value })} /></td></tr>
+              <tr><th>브랜드 품번 <Info>선택 사항이며, 같은 브랜드 내에서 중복 사용할 수 없습니다.</Info></th><td><input className="in" maxLength={50} value={f.styleNo} onChange={(e) => set({ styleNo: e.target.value })} /></td></tr>
               <tr><th>성별</th><td>{['WOMEN', 'MEN', 'UNISEX'].map((g) => <button key={g} type="button" className={'chip' + (f.gender === g ? ' on' : '')} onClick={() => set({ gender: g })}>{g}</button>)}</td></tr>
-              <tr><th>가격 <Info>판매가는 정가보다 높을 수 없습니다. 판매가를 내리면 찜한 고객에게 내린 금액이 보입니다.</Info></th><td className="pf-price">
+              <tr><th>가격 <Info>판매가는 정가 이하로 입력해 주세요.<br />가격을 인하하면 해당 상품을 찜한 고객에게 인하 금액이 표시됩니다.</Info></th><td className="pf-price">
                 정가 <input className="in" inputMode="numeric" value={f.listPrice} onChange={(e) => set({ listPrice: digits(e.target.value) })} />
                 판매가 <input className="in" inputMode="numeric" value={f.salePrice} onChange={(e) => set({ salePrice: digits(e.target.value) })} />
                 {rate > 0 && <small>할인율 {rate}%</small>}
               </td></tr>
-              <tr><th>판매 시작일시 <Info>검수 승인 후 이 시각부터 보입니다. 비우면 지금입니다.</Info></th><td>
+              <tr><th>판매 시작일시 <Info>검수 승인 후 지정한 일시부터 상품이 공개됩니다.<br />미입력 시 현재 시각으로 설정됩니다.</Info></th><td>
                 {started ? <small>{f.saleStartedAt.replace('T', ' ')} · 이미 판매를 시작한 상품</small> : <>
                   <input className="in" type="datetime-local" value={f.saleStartedAt} onChange={(e) => set({ saleStartedAt: e.target.value })} />
                 </>}
               </td></tr>
               <tr><th>단독</th><td><button type="button" className={'chip' + (f.exclusive ? ' on' : '')} onClick={() => set({ exclusive: !f.exclusive })}>H MALL 단독</button></td></tr>
-              {editing && <tr><th>판매 상태 <Info>품절은 여기가 아니라 옵션 재고를 0으로 두면 됩니다.</Info></th><td>
+              {editing && <tr><th>판매 상태 <Info>품절 처리하려면 해당 옵션의 재고를 0으로 설정해 주세요.</Info></th><td>
                 {[['ACTIVE', '판매중'], ['PAUSED', '판매 중지'], ['ENDED', '판매 종료']].map(([v, l]) => <button key={v} type="button" className={'chip' + (f.status === v ? ' on' : '')} onClick={() => set({ status: v })}>{l}</button>)}
               </td></tr>}
             </tbody>
@@ -405,7 +405,7 @@ export default function PartnerProductForm() {
         </section>
 
         <section className="box">
-          <h3>이미지 <Info>최대 10장이고 첫 장이 대표입니다. 컬러를 지정하면 고객이 그 컬러를 고를 때 보입니다. 목록 이미지를 따로 올리지 않으면 대표 이미지를 씁니다.</Info></h3>
+          <h3>이미지 <Info>이미지는 최대 10장까지 등록할 수 있습니다.<br />첫 번째 이미지는 대표 이미지로 사용되며, 목록 이미지를 따로 등록하지 않으면 상품 목록에도 표시됩니다.<br />컬러를 지정한 이미지는 해당 컬러를 선택할 때 표시됩니다.</Info></h3>
           <div className="ups pf-ups">
             {f.images.map((img, i) => (
               <div className="pf-up" key={img.url}>
@@ -434,12 +434,12 @@ export default function PartnerProductForm() {
         </section>
 
         <section className="box">
-          <h3>상세 설명 <Info>제목·본문·굵게·구분선·이미지만 남고 나머지 태그는 저장할 때 지워집니다. 모델 키와 착용 사이즈도 여기에 적어 주세요.</Info></h3>
+          <h3>상세 설명 <Info>모델의 키와 착용 사이즈를 함께 입력해 주세요.<br />저장 시 제목, 본문, 굵게, 구분선, 이미지 외의 서식은 삭제됩니다.</Info></h3>
           <div className="ai-bar">
             <input className="in" value={ai.points} onChange={(e) => setAi({ ...ai, points: e.target.value })} maxLength={300} placeholder="강조할 점 (선택) 예: 출근과 주말에 모두 입는 코트" aria-label="AI 초안에 강조할 점" />
             <button type="button" className="btn sm" onClick={draftDetail} disabled={ai.busy}>{ai.busy ? '초안을 쓰는 중…' : 'AI 설명 초안'}</button>
             {ai.before !== null && !ai.busy && <button type="button" className="btn sm" onClick={undoDraft}>되돌리기</button>}
-            <Info>위에 넣은 상품 정보로 초안을 써서 본문 맨 위에 넣습니다. 입력한 값은 외부 AI(Anthropic)로 보내집니다.</Info>
+            <Info>입력한 상품 정보를 외부 AI 서비스(Anthropic)에 전달해 상품 설명 초안을 작성합니다.<br />초안은 본문 상단에 추가됩니다.</Info>
           </div>
           {ai.error && <p className="ai-err" role="alert">{ai.error}</p>}
           {ai.checks.length > 0 && <ul className="ai-chk" role="status">{ai.checks.map((c, i) => <li key={i}>{c}</li>)}</ul>}
@@ -463,7 +463,7 @@ export default function PartnerProductForm() {
         </section>
 
         <section className="box">
-          <h3>컬러 · 사이즈 · 옵션 재고 <Info>등록한 컬러·사이즈·옵션은 지울 수 없습니다. 팔지 않으려면 판매 중지로 바꿔 주세요.</Info></h3>
+          <h3>컬러 · 사이즈 · 옵션 재고 <Info>등록한 컬러, 사이즈, 옵션은 삭제할 수 없습니다.<br />판매하지 않는 옵션은 판매 중지로 설정해 주세요.</Info></h3>
           <table className="tb kv">
             <tbody>
               <tr><th>컬러</th><td>
@@ -530,9 +530,9 @@ export default function PartnerProductForm() {
                 </tbody>
               </table>
             </div>
-          ) : <p className="sub">컬러와 사이즈를 넣으면 옵션 표가 생겨요.</p>}
+          ) : <p className="sub">컬러와 사이즈를 입력하면 옵션이 자동으로 생성됩니다.</p>}
           {stockChanged && (
-            <p className="pf-reason">재고 조정 사유 <Info>바꾼 만큼만 더하고 뺍니다. 그 사이 주문으로 줄어든 재고는 그대로입니다.</Info> <input className="in pf-wide" maxLength={200} value={f.stockReason} onChange={(e) => set({ stockReason: e.target.value })} placeholder="예: 실사 결과 2개 부족, 추가 입고" /></p>
+            <p className="pf-reason">재고 조정 사유 <Info>입력한 수량과 기존 수량의 차이만 반영합니다.<br />수정 중 접수된 주문의 재고 차감 내역은 유지됩니다.</Info> <input className="in pf-wide" maxLength={200} value={f.stockReason} onChange={(e) => set({ stockReason: e.target.value })} placeholder="예: 실사 결과 2개 부족, 추가 입고" /></p>
           )}
         </section>
 
@@ -540,7 +540,7 @@ export default function PartnerProductForm() {
           <h3>소재 · 세탁 방법</h3>
           <table className="tb kv">
             <tbody>
-              <tr><th>소재 <Info>부위마다 합계가 100%여야 합니다. 신발·가방처럼 비율을 안 쓰면 비워 두세요.</Info></th><td>
+              <tr><th>소재 <Info>부위별 혼용률의 합계는 100%로 입력해 주세요.<br />신발, 가방 등 혼용률을 표시하지 않는 상품은 비워 두세요.</Info></th><td>
                 {f.materials.map((m) => (
                   <div className="pf-row" key={m.key}>
                     <select value={m.part} onChange={(e) => setMaterial(m.key, { part: e.target.value })} aria-label="부위">{refs.parts.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}</select>
@@ -588,11 +588,11 @@ export default function PartnerProductForm() {
         </section>
 
         <section className="box">
-          <h3>상품정보제공 고시 <Info>카테고리에 맞는 유형으로 시작하고, 다르면 바꿀 수 있습니다. 유형마다 필수 칸이 다릅니다.</Info></h3>
+          <h3>상품정보제공 고시 <Info>카테고리에 따라 기본 유형이 설정됩니다.<br />상품에 맞게 유형을 변경한 후 필수 항목을 확인해 주세요.</Info></h3>
           <div className="chips">
             {refs.noticeTypes.map((t) => <button key={t.code} type="button" className={'chip' + (f.notice.noticeType === t.code ? ' on' : '')} onClick={() => setNotice({ noticeType: t.code })}>{t.name}</button>)}
           </div>
-          <p className="sub"><button type="button" className="lnk" onClick={fillNotice}>소재·색상·치수·취급 주의를 위 입력으로 채우기</button></p>
+          <p className="sub"><button type="button" className="lnk" onClick={fillNotice}>입력한 소재·색상·치수·취급 주의사항 불러오기</button></p>
           {f.notice.noticeType && (
             <table className="tb kv">
               <tbody>

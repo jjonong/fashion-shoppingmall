@@ -4,7 +4,7 @@ export default function KeepLogin({ value, onChange, days }) {
   return (
     <>
       <div className="ad-keep">{box('saveId', '아이디 저장')}{days > 0 && box('autoLogin', '자동 로그인')}</div>
-      {value.autoLogin && <p className="sub ad-keep-n">이 기기에서 {days}일 동안 비밀번호와 인증번호 없이 들어갑니다. 여러 사람이 쓰는 PC에서는 켜지 마세요.</p>}
+      {value.autoLogin && <p className="sub ad-keep-n">이 기기에서 {days}일간 비밀번호와 인증번호 입력 없이 로그인할 수 있습니다.<br />공용 PC에서는 사용하지 마세요.</p>}
     </>
   )
 }

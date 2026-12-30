@@ -33,7 +33,7 @@ export default function AdminSales() {
   const net = data && sum('paid') - sum('refund')
   return (
     <>
-      <h1 className="pt">매출 통계 <Info>결제한 날과 환불한 날 기준입니다. 배송비와 교환 배송비는 들어 있고 쿠폰·포인트로 낸 금액은 빠져 있습니다.</Info></h1>
+      <h1 className="pt">매출 통계 <Info>결제액은 결제일, 환불액은 환불일 기준으로 집계합니다.<br />배송비와 교환 배송비는 포함하며 쿠폰 할인액과 포인트 사용액은 제외합니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>

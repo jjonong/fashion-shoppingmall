@@ -10,7 +10,7 @@ export default function AdminWithdrawals() {
   const all = data?.reasons.reduce((a, r) => a + r.count, 0) || 0
   return (
     <>
-      <h1 className="pt">탈퇴 회원 <Info>탈퇴한 아이디는 다시 쓸 수 없습니다. 의견은 탈퇴하고 1년 뒤 지워집니다.</Info></h1>
+      <h1 className="pt">탈퇴 회원 <Info>탈퇴한 아이디는 재사용할 수 없습니다.<br />탈퇴 시 남긴 의견은 1년 후 삭제됩니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>

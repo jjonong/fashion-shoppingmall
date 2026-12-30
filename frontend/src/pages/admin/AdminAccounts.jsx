@@ -40,7 +40,7 @@ export default function AdminAccounts() {
   }
   const roleSelect = data && (
     <select className="p-brand" value={f.roleCode} onChange={set('roleCode')} aria-label="역할">
-      <option value="">역할 고르기</option>
+      <option value="">역할 선택</option>
       {data.roles.map((r) => <option key={r.roleCode} value={r.roleCode}>{r.roleName}</option>)}
     </select>
   )
@@ -56,12 +56,12 @@ export default function AdminAccounts() {
     )
     switch (open.kind) {
       case 'edit': return <><input className="in sm" value={f.name} onChange={set('name')} aria-label="이름" /><input className="in sm" value={f.email} onChange={set('email')} aria-label="이메일" />{buttons('저장', f.name.trim() && f.email.trim(), () => send(base, { name: f.name, email: f.email }, '저장했습니다.'))}</>
-      case 'role': return <>{roleSelect}{reason}{buttons('역할 변경', f.roleCode && f.roleCode !== a.roleCode && f.reason.trim(), () => send(base + '/role', { roleCode: f.roleCode, reason: f.reason }, '역할을 바꿨습니다. 로그인해 있으면 바로 적용됩니다.'))}</>
+      case 'role': return <>{roleSelect}{reason}{buttons('역할 변경', f.roleCode && f.roleCode !== a.roleCode && f.reason.trim(), () => send(base + '/role', { roleCode: f.roleCode, reason: f.reason }, '역할이 변경되었습니다. 로그인 중인 계정에도 즉시 적용됩니다.'))}</>
       case 'devices': return <><Devices id={a.adminId} /><div className="p-acts"><button type="button" className="btn sm" onClick={() => setOpen(null)}>닫기</button></div></>
-      case 'reset': return <><p className="sub">새 임시 비밀번호를 발급하고 OTP 등록을 지웁니다. 로그인해 있으면 끊깁니다.</p>{buttons('초기화', true, () => send(base + '/reset'))}</>
+      case 'reset': return <><p className="sub">임시 비밀번호를 새로 발급하고 OTP 등록을 초기화합니다.<br />로그인 중인 계정은 즉시 로그아웃됩니다.</p>{buttons('초기화', true, () => send(base + '/reset'))}</>
       default: {
         const label = { ACTIVE: '정지 해제', SUSPENDED: '이용 정지', RETIRED: '퇴사 처리' }[open.kind]
-        return <>{open.kind === 'RETIRED' && <p className="p-warn">퇴사는 되돌릴 수 없고, 아이디도 다시 쓸 수 없습니다.</p>}{reason}{buttons(label, f.reason.trim(), () => send(base + '/status', { status: open.kind, reason: f.reason }, label + '했습니다.'))}</>
+        return <>{open.kind === 'RETIRED' && <p className="p-warn">퇴사 처리 후에는 복구할 수 없으며, 해당 아이디는 다시 사용할 수 없습니다.</p>}{reason}{buttons(label, f.reason.trim(), () => send(base + '/status', { status: open.kind, reason: f.reason }, label + '했습니다.'))}</>
       }
     }
   }
@@ -73,7 +73,7 @@ export default function AdminAccounts() {
       {issued && (
         <div className="msg ad-temp">
           <b>{issued.adminId}</b> 임시 비밀번호 <code>{issued.tempPassword}</code>
-          <br />지금만 볼 수 있습니다. 본인에게 직접 전달해 주세요. 처음 로그인할 때 OTP 등록과 새 비밀번호를 정합니다. <button type="button" className="lnk" onClick={() => setIssued(null)}>지우기</button>
+          <br />임시 비밀번호는 이 화면에서만 확인할 수 있습니다. 담당자에게 직접 전달해 주세요.<br />최초 로그인 시 OTP 등록과 비밀번호 변경이 필요합니다. <button type="button" className="lnk" onClick={() => setIssued(null)}>삭제</button>
         </div>
       )}
       <div className="flt"><button type="button" className="btn blk pp-new" onClick={() => start('new')}>+ 계정 발급</button></div>

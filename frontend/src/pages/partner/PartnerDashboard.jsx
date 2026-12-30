@@ -41,7 +41,7 @@ export default function PartnerDashboard() {
   ]
   const stats = salesBoxes(data.stats)
   const items = [
-    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} cards={stats.cards} goal={<SalesGoal goal={data.goal} path={q('/partner/sales-goals')} base="매출은 할인 전 판매 금액이고 취소·반품해도 그대로입니다." />} /> },
+    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} cards={stats.cards} goal={<SalesGoal goal={data.goal} path={q('/partner/sales-goals')} base="매출은 할인 전 판매 금액 기준이며, 이후 취소·반품 내역은 반영하지 않습니다." />} /> },
     stats.main,
     stats.paid,
     ...chartBoxes({ charts: data.charts, link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),

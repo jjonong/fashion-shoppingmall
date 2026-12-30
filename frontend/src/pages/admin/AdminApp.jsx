@@ -147,7 +147,7 @@ function AdminLayout({ children }) {
     <div className="pt-app ad-app">
       <div className="p-wrap">
         <DeskSide home="/admin" tag="ADMIN" who={user.name} onLogout={logout}
-          sub={<>{user.roleName} · A:{user.adminId} <Info>{info.autoLogin ? '이 기기에서 자동 로그인 중입니다.' : `${info.idleMinutes}분 동안 쓰지 않으면 로그아웃됩니다.`}</Info></>}>
+          sub={<>{user.roleName} · A:{user.adminId} <Info>{info.autoLogin ? '이 기기에서 자동 로그인 중입니다.' : `${info.idleMinutes}분간 활동이 없으면 자동으로 로그아웃됩니다.`}</Info></>}>
         <nav className="ad-rail" aria-label="운영자 메뉴">
           {menus.map((g) => (
             <Fragment key={g.name}>

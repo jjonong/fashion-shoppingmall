@@ -95,7 +95,7 @@ export default function MyClaims({ guest = false }) {
     <Wrap summary={v.summary}>
       <h1 className="pt">취소 · 반품 · 교환 <small>{v.claims.length + v.cancels.length}건</small></h1>
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role="status">{msg.text}</div>}
-      <p className="sub cl-guide">주문 취소는 출고 전 상품, 반품·교환은 배송 완료 상품에서 주문 상세의 버튼으로 신청합니다. 브랜드가 승인하기 전까지 철회할 수 있습니다.</p>
+      <p className="sub cl-guide">주문 상세에서 출고 전에는 취소를, 배송 완료 후에는 반품·교환을 신청할 수 있습니다.<br />신청 철회는 브랜드 승인 전까지 가능합니다.</p>
       {v.claims.length + v.cancels.length === 0 && <div className="my-empty">취소·반품·교환 내역이 없습니다.</div>}
 
       {v.claims.map((c) => {
@@ -148,7 +148,7 @@ export default function MyClaims({ guest = false }) {
               <div className="acts cl-acts">
                 {c.canPay && paying !== key && <button type="button" className="btn sm blk" onClick={() => setPaying(key)}>배송비 결제</button>}
                 {c.canInvoice && invoiceFor !== key && (
-                  <button type="button" className="btn sm" onClick={() => { setInvoiceFor(key); setInv({ carrierCode: '', invoiceNo: '' }) }}>{c.invoiceNo ? '송장 고치기' : '회수 송장 입력'}</button>
+                  <button type="button" className="btn sm" onClick={() => { setInvoiceFor(key); setInv({ carrierCode: '', invoiceNo: '' }) }}>{c.invoiceNo ? '송장 수정' : '회수 송장 입력'}</button>
                 )}
                 {c.canWithdraw && <button type="button" className="btn sm" disabled={busy} onClick={() => withdraw(c)}>신청 철회</button>}
               </div>

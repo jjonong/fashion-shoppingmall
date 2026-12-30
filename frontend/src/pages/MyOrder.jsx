@@ -80,7 +80,7 @@ export default function MyOrder({ guest = false }) {
       <h1 className="pt">주문 상세 <small>{v.orderNo} · {at(v.orderedAt)}</small></h1>
       {v.statusText && (
         <div className="msg" role="status">
-          {v.statusText === '주문 취소' ? (v.cancels.length > 0 ? '모든 상품을 취소한 주문입니다. 환불 내역은 아래 취소 상세에 있습니다.' : '결제 전에 취소된 주문입니다.') : <>{v.statusText} 중인 주문입니다. <Link className="lnk" to={'/order/complete/' + v.orderNo}>{v.vaccount ? '입금 안내 보기' : '결제하기'}</Link></>}
+          {v.statusText === '주문 취소' ? (v.cancels.length > 0 ? '전체 취소된 주문입니다. 환불 내역은 아래 취소 상세에서 확인해 주세요.' : '결제 전에 취소된 주문입니다.') : <>{v.statusText} 중인 주문입니다. <Link className="lnk" to={'/order/complete/' + v.orderNo}>{v.vaccount ? '입금 안내 보기' : '결제하기'}</Link></>}
         </div>
       )}
       {msg && <div className={'msg' + (msg.ok ? '' : ' err')} role="status">{msg.text}</div>}
@@ -89,7 +89,7 @@ export default function MyOrder({ guest = false }) {
         <div className="od-cancel">
           <label className="cl-ck"><input type="checkbox" checked={sel.length === cancellable.length}
             onChange={() => setSel(sel.length === cancellable.length ? [] : cancellable)} /> 취소할 수 있는 상품 전체 선택</label>
-          <span className="sub">출고 전(주문 접수·상품 준비중) 상품만 고를 수 있습니다</span>
+          <span className="sub">출고 전인 상품만 선택할 수 있습니다. (주문 접수·상품 준비 중)</span>
           <button type="button" className="btn sm" disabled={sel.length === 0}
             onClick={() => navigate(orderPaths(guest).cancelNew(v.orderNo, sel.join(',')))}>선택 상품 취소{sel.length > 0 && ` (${sel.length})`}</button>
         </div>

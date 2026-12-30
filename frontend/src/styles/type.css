@@ -10,3 +10,25 @@
 
 /* 글자로 그린 하트 아이콘도 아이콘 선 색으로 (찜한 상태는 금색 그대로) */
 .btn-like:not(.on) i{color:var(--icon)}
+
+/* 한글은 어절 단위로 줄을 나누고, 한 줄보다 긴 문자열만 중간에서 나눈다. */
+:where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,th,td,label,button,summary,small,
+  .sub,.demo-note,.msg,.err-t,.err-tx,.empty,.inf-tip,.detail,.qa-tx,.pr-tx,.mr-text){
+  word-break:keep-all;
+  overflow-wrap:break-word;
+}
+:where(h1,h2,h3,h4,h5,h6,.empty,.pk-none){text-wrap-style:balance}
+:where(p,li,dd,small,.sub,.demo-note,.msg,.err-t,.err-tx,.inf-tip,.detail,.qa-tx,.pr-tx,.mr-text){
+  text-wrap-style:pretty;
+  overflow-wrap:anywhere;
+}
+/* 표의 한 줄 표시가 셀 안의 안내 문구까지 이어지지 않도록 한다. */
+.tb td :is(.sub,.demo-note,.msg,.err-t,.err-tx){white-space:normal}
+/* 처리 조건과 주의사항 사이에 지정한 개행은 좁은 화면에서도 유지한다. */
+p.sub,small.sub,.tb td .sub,.inf-tip{white-space:pre-line}
+.inf-tip{box-sizing:border-box;max-height:calc(100dvh - 24px);overflow-y:auto}
+@media (max-width:600px){
+  .measure-note{flex-wrap:wrap;gap:4px}
+  .measure-note p{flex-basis:100%}
+  .measure-note span{white-space:normal}
+}

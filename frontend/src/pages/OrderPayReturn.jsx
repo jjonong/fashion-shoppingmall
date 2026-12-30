@@ -87,7 +87,7 @@ export function ClaimPaySuccess() {
     sent.current = true
     const body = { orderId: params.get('orderId'), paymentKey: params.get('paymentKey'), amount: Number(params.get('amount')) }
     api('/payments/confirm', { method: 'POST', body })
-      .then(() => navigate(back, { replace: true, state: { message: '교환 배송비를 결제하고 교환을 신청했습니다. 브랜드가 확인한 뒤 회수를 시작합니다.' } }))
+      .then(() => navigate(back, { replace: true, state: { message: '교환 배송비 결제와 교환 신청이 완료되었습니다. 브랜드에서 신청 내용을 확인한 후 상품을 수거합니다.' } }))
       .catch((e) => navigate(back, { replace: true, state: { message: e.message, error: true } }))
   }, [params, navigate, back])
 

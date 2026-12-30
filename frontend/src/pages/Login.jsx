@@ -111,7 +111,7 @@ export default function Login() {
           <input className="in" value={guest.orderNo} onChange={(e) => setGuest({ ...guest, orderNo: e.target.value.replace(/[^0-9]/g, '').slice(0, 14) })} placeholder="주문 번호 14자리 (예: 20261128000001)" inputMode="numeric" autoFocus />
           <input className="in" type="password" value={guest.password} onChange={(e) => setGuest({ ...guest, password: e.target.value })} placeholder="주문 비밀번호" autoComplete="off" />
           <button type="submit" className="btn blk full" disabled={busy || guest.orderNo.length !== 14 || !guest.password}>주문 조회</button>
-          <p className="sub">비회원 주문은 주문 번호와 주문할 때 정한 비밀번호로 조회합니다. 5번 틀리면 10분 동안 조회할 수 없습니다.<br />주문 번호는 주문 완료 문자·메일에 있습니다.</p>
+          <p className="sub">주문 번호와 주문 시 설정한 비밀번호를 입력해 주세요.<br />비밀번호를 5회 잘못 입력하면 10분간 조회가 제한됩니다.<br />주문 번호는 주문 완료 문자나 이메일에서 확인해 주세요.</p>
         </form>
       </>}
       {!guestTab && <>
@@ -120,14 +120,14 @@ export default function Login() {
       {dormant && (
         <div className="find-ok dormant-box" role="status">
           {!dormant.message && <>
-            <p><b>휴면 상태인 계정입니다.</b><br />1년 이상 로그인하지 않아 계정을 쉬게 해 두었습니다. 가입한 이메일로 받은 링크를 열면 바로 다시 쓸 수 있습니다. 포인트와 쿠폰은 유효기간이 남은 만큼 그대로입니다.</p>
+            <p><b>휴면 상태인 계정입니다.</b><br />1년 이상 로그인하지 않아 휴면 계정으로 전환되었습니다.<br />가입한 이메일로 보내드린 링크에서 휴면을 해제해 주세요.<br />유효기간이 남은 포인트와 쿠폰은 그대로 사용할 수 있습니다.</p>
             <button type="button" className="btn blk full" disabled={busy} onClick={requestRelease}>휴면 해제 링크 받기</button>
           </>}
           {dormant.message && <p>{dormant.message}</p>}
           {dormant.demoLink && (
             <div className="demo-mail">
-              <p className="demo-note"><b>연습용 메일함</b> · 메일 서버가 없어서 보낸 메일을 여기에 보여 줍니다. 실서비스에서는 메일로만 보내고 화면에는 나오지 않습니다.</p>
-              <p>H MALL 휴면 해제 안내<br />아래 링크에서 휴면을 해제해 주세요. 요청하지 않았다면 이 메일을 무시하세요.</p>
+              <p className="demo-note"><b>테스트용 메일함</b> · 테스트 환경에서는 이메일을 발송하지 않습니다.<br />아래에서 메일 내용을 확인해 주세요.</p>
+              <p>H MALL 휴면 해제 안내<br />아래 링크에서 휴면을 해제해 주세요.<br />본인이 요청하지 않았다면 이 메일을 무시해 주세요.</p>
               <Link className="btn blk full" to={dormant.demoLink}>휴면 해제하기</Link>
             </div>
           )}
@@ -141,18 +141,18 @@ export default function Login() {
           <input type="checkbox" className="tg ckb" id="auto" checked={autoLogin} onChange={(e) => setAutoLogin(e.target.checked)} /><label htmlFor="auto" className="ck"></label><label htmlFor="auto">자동 로그인</label>
           <span className="r"><Link className="lnk" to="/find/id">아이디 찾기</Link> · <Link className="lnk" to="/password/reset">비밀번호 재설정</Link></span>
         </div>
-        {autoLogin && <p className="sub auth-warn">30일 동안 로그인 상태를 유지합니다. 여러 사람이 쓰는 PC에서는 사용하지 마세요.</p>}
+        {autoLogin && <p className="sub auth-warn">30일간 로그인 상태가 유지됩니다.<br />공용 PC에서는 사용하지 마세요.</p>}
         <button type="submit" className="btn blk full" disabled={busy}>로그인</button>
         <Link className="btn full" to="/join">회원가입</Link>
         {providers.length > 0 && <div className="soc-h">소셜 계정으로 로그인 <small>가입 후 회원 정보에서 연동한 계정만</small></div>}
         <div className="soc">{providers.map((p) => (
           <button key={p.code} type="button" className={'chip' + (social?.code === p.code ? ' on' : '')} onClick={() => { setSocial(social?.code === p.code ? null : p); setSocialAccount(''); setError(null) }}>{p.name}</button>
         ))}</div>
-        <p className="sub">5회 연속 틀리면 30분 동안 잠깁니다. 로그인 시도는 성공·실패 모두 로그인 기록에 3개월 보관합니다.</p>
+        <p className="sub">비밀번호를 5회 연속 잘못 입력하면 계정이 30분간 잠깁니다.<br />로그인 성공 및 실패 기록은 3개월간 보관됩니다.</p>
       </form>
       {social && (
         <form className="soc-practice" onSubmit={socialLogin}>
-          <p className="demo-note"><b>연습용 {social.name} 로그인 창</b> · 실제 소셜 로그인은 {social.name} 개발자 등록과 키가 필요해서, 회원 정보에서 연동할 때 적은 계정을 그대로 적으면 로그인한 것으로 처리합니다. 실제 {social.name} 비밀번호는 넣지 마세요.</p>
+          <p className="demo-note"><b>{social.name} 로그인 테스트</b> · 회원 정보에서 연동한 테스트 계정을 입력해 주세요.<br />실제 {social.name} 비밀번호는 입력하지 마세요.</p>
           <div className="my-row"><input className="in" type="email" placeholder={`${social.name} 계정 (이메일)`} value={socialAccount} onChange={(e) => setSocialAccount(e.target.value)} autoFocus />
             <button type="submit" className="btn sm blk" disabled={busy || !socialAccount.trim()}>{social.name}로 로그인</button></div>
         </form>

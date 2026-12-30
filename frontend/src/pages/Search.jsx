@@ -97,7 +97,7 @@ export default function Search() {
       {page && (
         <>
           <h2 className="pt">{page.title} <small>상품 {page.total.toLocaleString()}개 · 상품 이름·브랜드·카테고리·소재·색상에서 찾음</small></h2>
-          {!found && <p className="empty">‘{res.keyword}’에 맞는 상품이 없습니다. 낱말을 줄이거나 다른 말로 찾아 보세요.</p>}
+          {!found && <p className="empty">‘{res.keyword}’에 대한 검색 결과가 없습니다.<br />검색어를 줄이거나 다른 키워드로 검색해 보세요.</p>}
           {found && <>
             <div className="pl-bar" ref={barRef}>
               <Applied list={applied} />
@@ -107,7 +107,7 @@ export default function Search() {
               <FilterPanel page={page} count={applied.length} resetUrl={resetUrl} categories={res.categories} onApply={(url) => navigate(url, { state: IN_LIST })} />
               <section className={loading ? 'loading' : undefined} aria-label="상품">
                 {page.total === 0
-                  ? <p className="empty">고른 조건에 맞는 상품이 없습니다. <Link to={resetUrl} state={IN_LIST}><u>필터 초기화</u></Link></p>
+                  ? <p className="empty">선택한 조건에 맞는 상품이 없습니다. <Link to={resetUrl} state={IN_LIST}><u>필터 초기화</u></Link></p>
                   : <div className="pl-grid">{page.items.map((p) => <ProductCard key={p.productCode} p={p} list />)}</div>}
                 {page.pageLinks.length > 0 && (
                   <nav className="pager" aria-label="쪽">{page.pageLinks.map((l) => <Link key={l.url + l.label} to={l.url} state={IN_LIST} className={l.on ? 'on' : undefined}>{l.label}</Link>)}</nav>

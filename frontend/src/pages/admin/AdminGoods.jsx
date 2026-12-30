@@ -11,7 +11,7 @@ export default function AdminGoods() {
   const { data, error, f, go } = useList('/admin/goods', ['state', 'q', 'brand', 'category'])
   return (
     <>
-      <h1 className="pt">상품 목록 <Info>상품 정보·가격·재고는 브랜드가 고칩니다. 상세에서 승인을 취소하면 고객 화면에서 바로 내려갑니다.</Info></h1>
+      <h1 className="pt">상품 목록 <Info>상품 정보, 가격, 재고는 브랜드에서 수정합니다.<br />상품 상세에서 승인을 취소하면 해당 상품이 즉시 비공개로 전환됩니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>

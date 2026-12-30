@@ -40,7 +40,7 @@ export default function Dormant() {
     <div className="wrap auth"><h1 className="pt c">휴면 해제</h1>
       {error && <div className="msg err" role="alert">{error}</div>}
       {done && (
-        <div className="find-ok"><p>휴면을 해제했습니다. 다시 만나 반가워요. 로그인해 주세요.</p>
+        <div className="find-ok"><p>휴면이 해제되었습니다. 로그인 후 이용해 주세요.</p>
           <Link className="btn blk full" to="/login" state={{ memberId }}>로그인</Link></div>
       )}
       {!done && memberId && (

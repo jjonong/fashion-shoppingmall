@@ -12,7 +12,7 @@ export default function AdminShippings() {
   const before = data && ['ORDERED', 'PREPARING'].includes(data.status)
   return (
     <>
-      <h1 className="pt">배송 관리 <Info>한 주문에 브랜드가 여럿이면 브랜드마다 한 줄입니다. 결제하고 {LATE}일이 지나도 보내지 않은 주문은 빨갛게 표시합니다.</Info></h1>
+      <h1 className="pt">배송 관리 <Info>주문 내역은 브랜드별로 구분됩니다.<br />결제 후 {LATE}일이 지난 미출고 주문은 빨간색으로 표시됩니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>

@@ -83,10 +83,10 @@ function Form({ cat, adding, data, save, cancel }) {
       <table className="tb kv">
         <tbody>
           <tr><th>{adding ? '상위 카테고리' : '위치'}</th><td>{path.join(' > ')}</td></tr>
-          <tr><th>카테고리 코드{adding && <> <Info>한 번 정하면 바꿀 수 없습니다.</Info></>}</th><td>{adding ? <><input className="in" value={f.categoryCode} maxLength={30} onChange={(e) => setF({ ...f, categoryCode: e.target.value.toUpperCase() })} placeholder="예: TOP_KNIT" aria-label="카테고리 코드" /></> : cat.categoryCode}</td></tr>
+          <tr><th>카테고리 코드{adding && <> <Info>설정 후에는 변경할 수 없습니다.</Info></>}</th><td>{adding ? <><input className="in" value={f.categoryCode} maxLength={30} onChange={(e) => setF({ ...f, categoryCode: e.target.value.toUpperCase() })} placeholder="예: TOP_KNIT" aria-label="카테고리 코드" /></> : cat.categoryCode}</td></tr>
           <tr><th>이름</th><td><input className="in" value={f.categoryName} maxLength={50} onChange={set('categoryName')} aria-label="카테고리 이름" /></td></tr>
           <tr><th>정렬 순서</th><td><input className="in" value={f.sortOrder} inputMode="numeric" onChange={(e) => setF({ ...f, sortOrder: e.target.value.replace(/\D/g, '').slice(0, 3) })} placeholder={adding ? '비우면 맨 뒤' : ''} aria-label="정렬 순서" /></td></tr>
-          <tr><th>품목 유형 <Info>대분류에서 정해집니다.</Info></th><td>{data.itemTypes.find((x) => x.code === cat.itemType)?.name}</td></tr>
+          <tr><th>품목 유형 <Info>선택한 대분류에 따라 자동으로 설정됩니다.</Info></th><td>{data.itemTypes.find((x) => x.code === cat.itemType)?.name}</td></tr>
           <tr><th>고시 유형 기본값</th><td><select className="p-brand" value={f.noticeType} onChange={set('noticeType')} aria-label="고시 유형 기본값">{data.noticeTypes.map((n) => <option key={n.code} value={n.code}>{n.name}</option>)}</select></td></tr>
           {!adding && <tr><th>사용</th><td><div className="chips">{[[true, '사용'], [false, '숨김']].map(([v, l]) => <button key={l} type="button" className={'chip' + (f.active === v ? ' on' : '')} aria-pressed={f.active === v} onClick={() => setF({ ...f, active: v })}>{l}</button>)}</div></td></tr>}
           {!adding && <tr><th>바로 등록된 상품</th><td>{won(cat.products)}개{cat.products > 0 && <small>판매 중 {won(cat.onSale)}개 · <Link className="lnk" to={'/admin/goods?category=' + cat.categoryCode}>상품 보기</Link></small>}</td></tr>}

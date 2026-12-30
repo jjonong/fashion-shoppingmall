@@ -45,7 +45,7 @@ export default function ReviewWrite() {
   const [bodyPublic, setBodyPublic] = useState(true)
   const fileRef = useRef(null)
   const editing = !!v?.current
-  useTitle(editing ? '리뷰 고치기' : '리뷰 쓰기')
+  useTitle(editing ? '리뷰 수정' : '리뷰 쓰기')
 
   useEffect(() => {
     if (member === undefined) return
@@ -102,7 +102,7 @@ export default function ReviewWrite() {
         const blob = await shrink(f)
         next.push({ blob, url: URL.createObjectURL(blob) })
       } catch {
-        setMsg('사진을 읽지 못했습니다. JPG·PNG 사진을 올려 주세요.')
+        setMsg('이미지를 불러올 수 없습니다. JPG 또는 PNG 파일을 등록해 주세요.')
       }
     }
     setAdds((a) => [...a, ...next])
@@ -140,7 +140,7 @@ export default function ReviewWrite() {
   const shown = hover || rating
   return (
     <MyLayout summary={v.summary}>
-      <h1 className="pt">{editing ? '리뷰 고치기' : '리뷰 쓰기'} <small>{i.orderNo} · 배송 완료 후 90일까지{v.deadline && ` (${day(v.deadline)})`}</small></h1>
+      <h1 className="pt">{editing ? '리뷰 수정' : '리뷰 쓰기'} <small>{i.orderNo} · 배송 완료 후 90일까지{v.deadline && ` (${day(v.deadline)})`}</small></h1>
       <div className="bgrp">
         <div className="bgrp-h"><b>{i.brandNameEn}</b></div>
         <div className="row">
@@ -150,7 +150,7 @@ export default function ReviewWrite() {
           </div>
           <div className="row-pr">{i.listAmount > i.amount && <s>{won(i.listAmount)}</s>}<b>{won(i.amount)}원</b></div>
         </div>
-        <div className="bgrp-f">구매한 상품 한 줄에 리뷰 1개 · 지운 리뷰는 다시 쓸 수 없습니다</div>
+        <div className="bgrp-f">주문 상품별로 리뷰를 1회 작성할 수 있으며, 삭제 후에는 다시 작성할 수 없습니다</div>
       </div>
 
       <section className="box"><h3>별점</h3>
@@ -173,7 +173,7 @@ export default function ReviewWrite() {
               {v.widthFits.map((c) => <button key={c.code} type="button" className={'chip' + (widthFit === c.code ? ' on' : '')} onClick={() => setWidthFit(c.code)}>{c.name}</button>)}
             </div>
           )}
-          <p className="sub">상품 상세의 사이즈 평가(작아요·정사이즈·커요)에 더해집니다.</p>
+          <p className="sub">선택한 내용은 상품 상세 페이지의 사이즈 평가에 반영됩니다.</p>
         </section>
       )}
 
@@ -197,7 +197,7 @@ export default function ReviewWrite() {
             <label className="up add">+<input ref={fileRef} type="file" accept="image/jpeg,image/png" multiple hidden onChange={pick} /></label>
           )}
         </div>
-        <p className="sub">JPG·PNG, 한 장 10MB까지. 올린 사진은 크기를 줄이고 촬영 위치 같은 정보를 지워 저장합니다.</p>
+        <p className="sub">JPG·PNG, 사진은 장당 최대 10MB까지 등록할 수 있습니다.<br />저장 시 이미지 크기를 줄이고 촬영 위치 등의 정보를 삭제합니다.</p>
       </section>
 
       <section className="box"><h3>체형 정보</h3>
@@ -205,18 +205,18 @@ export default function ReviewWrite() {
           <>
             <table className="tb kv"><tbody><tr><th>내 체형</th><td>{v.body}</td></tr></tbody></table>
             <label className="agree rv-agree"><input type="checkbox" checked={bodyPublic} onChange={(e) => setBodyPublic(e.target.checked)} />
-              리뷰에 체형 공개 <small className="sub">(지금 체형을 리뷰에 복사해 저장, 공개하면 "나와 비슷한 체형" 거르기에 나옵니다)</small></label>
+              리뷰에 체형 공개 <small className="sub">(작성 시점의 체형이 저장되며, 공개하면 「나와 비슷한 체형」 리뷰에 표시됩니다)</small></label>
           </>
         ) : (
-          <p className="sub">회원 체형 정보가 없습니다. 회원 정보에서 키·몸무게를 넣으면 다음 리뷰부터 함께 저장됩니다.</p>
+          <p className="sub">등록된 체형 정보가 없습니다.<br />회원 정보에서 키와 몸무게를 등록하면 다음 리뷰부터 반영됩니다.</p>
         )}
       </section>
 
-      {!editing && v.photoPoint > 0 && <p className="sub">등록하면 {photoCount > 0 ? `포토 리뷰 ${won(v.photoPoint)}P` : `${won(v.textPoint)}P (사진을 함께 올리면 ${won(v.photoPoint)}P)`}를 적립합니다. 리뷰를 지우면 적립한 포인트는 회수합니다.</p>}
+      {!editing && v.photoPoint > 0 && <p className="sub">등록하면 {photoCount > 0 ? `포토 리뷰 ${won(v.photoPoint)}P` : `${won(v.textPoint)}P (사진을 함께 올리면 ${won(v.photoPoint)}P)`}를 적립해 드립니다.<br />리뷰 삭제 시 적립된 포인트는 회수됩니다.</p>}
       {msg && <div className="msg err" role="alert">{msg}</div>}
       <div className="btns">
         <Link className="btn" to="/mypage/reviews">취소</Link>
-        <button type="button" className="btn blk" disabled={busy} onClick={submit}>{busy ? '저장하는 중…' : editing ? '고치기' : '등록하기'}</button>
+        <button type="button" className="btn blk" disabled={busy} onClick={submit}>{busy ? '저장하는 중…' : editing ? '수정' : '등록하기'}</button>
       </div>
     </MyLayout>
   )

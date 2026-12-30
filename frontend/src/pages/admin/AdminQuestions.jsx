@@ -40,7 +40,7 @@ export default function AdminQuestions() {
       <h1 className="pt">상품 문의</h1>
       <Tabs label="문의 상태" value={status} onChange={(v) => go({ status: v })} items={STATUS} />
       <div className="flt">
-        <select className="p-brand" value={type} onChange={(e) => go({ type: e.target.value })} aria-label="문의 유형 고르기">
+        <select className="p-brand" value={type} onChange={(e) => go({ type: e.target.value })} aria-label="문의 유형 선택">
           <option value="">유형 전체</option>
           {data?.types.map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}
         </select>

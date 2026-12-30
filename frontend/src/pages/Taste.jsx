@@ -54,7 +54,7 @@ export default function Taste() {
   const toggle = (code) => {
     setMsg(null)
     if (styles.includes(code)) setStyles(styles.filter((s) => s !== code))
-    else if (styles.length >= form.max) setMsg({ ok: false, text: `스타일은 최대 ${form.max}개까지 고를 수 있습니다. 바꾸려면 고른 것을 먼저 풀어 주세요.` })
+    else if (styles.length >= form.max) setMsg({ ok: false, text: `스타일은 최대 ${form.max}개까지 선택할 수 있습니다. 다른 스타일을 선택하려면 기존 선택을 해제해 주세요.` })
     else setStyles([...styles, code])
   }
   const save = async () => {
@@ -70,39 +70,39 @@ export default function Taste() {
   return (
     <div className="wrap ts">
       <h2 className="pt">취향 추천</h2>
-      <p className="ts-lead">좋아하는 스타일을 고르면 취향이 비슷한 고객들이 많이 찜하고 산 상품을 찾아 드립니다.</p>
+      <p className="ts-lead">좋아하는 스타일을 선택해 주세요.<br />취향이 비슷한 고객이 많이 찜하거나 구매한 상품을 추천해 드려요.</p>
       {form && (
         <form className="ts-form" onSubmit={(e) => { e.preventDefault(); if (styles.length > 0 && !waiting) find(styles, gender, wish.trim() || null) }}>
           <div className="ts-l"><b>스타일 <small>{styles.length} / {form.max}</small></b>
             <div className="ts-chips">{form.styles.map((s) => <button key={s.code} type="button" className={'chip' + (styles.includes(s.code) ? ' on' : '')} aria-pressed={styles.includes(s.code)} onClick={() => toggle(s.code)}>{s.name}</button>)}
-              {member && !same(styles, form.mine) && <button type="button" className="ts-save" onClick={save}>{styles.length > 0 ? '내 취향으로 저장' : '저장한 취향 지우기'}</button>}
+              {member && !same(styles, form.mine) && <button type="button" className="ts-save" onClick={save}>{styles.length > 0 ? '내 취향으로 저장' : '저장한 취향 삭제'}</button>}
             </div>
           </div>
           <div className="ts-l"><b>성별</b>
             <div className="ts-chips">{GENDERS.map(([code, name]) => <button key={name} type="button" className={'chip' + (gender === code ? ' on' : '')} aria-pressed={gender === code} onClick={() => setGender(code)}>{name}</button>)}</div>
           </div>
-          {form.ai && <div className="ts-l"><b>바라는 점</b>
+          {form.ai && <div className="ts-l"><b>추천 조건</b>
             <div className="ts-wish">
-              <input className="in" value={wish} maxLength={form.maxRequest} onChange={(e) => setWish(e.target.value)} placeholder="선택 · 예: 겨울 출근룩, 30만 원 이하" aria-label="바라는 점" />
+              <input className="in" value={wish} maxLength={form.maxRequest} onChange={(e) => setWish(e.target.value)} placeholder="선택 · 예: 겨울 출근룩, 30만 원 이하" aria-label="추천 조건" />
               <div className="ts-chips">{WISHES.map((w) => <button key={w} type="button" className="ts-ex" onClick={() => setWish(w)}>{w}</button>)}</div>
             </div>
           </div>}
           <div className="ts-go"><button type="submit" className="btn blk" disabled={styles.length === 0 || waiting}>{waiting ? '찾는 중…' : '추천받기'}</button>
-            {form.ai && <small>고른 스타일과 바라는 점은 외부 AI(Anthropic)로 보내집니다. 개인정보는 적지 마세요.</small>}</div>
+            {form.ai && <small>선택한 스타일과 추천 조건은 외부 AI 서비스(Anthropic)에 전달됩니다.<br />개인정보는 입력하지 마세요.</small>}</div>
         </form>
       )}
       {msg && <p className={'ts-msg' + (msg.ok ? '' : ' err')} role="status">{msg.text}</p>}
-      {form && !member && <p className="ts-note"><Link to="/login?redirect=/taste">로그인</Link>하면 고른 취향을 저장해 두고 바로 볼 수 있습니다.</p>}
+      {form && !member && <p className="ts-note"><Link to="/login?redirect=/taste">로그인</Link>하면 선택한 스타일을 저장하고 다음에도 바로 확인할 수 있습니다.</p>}
 
       {(waiting || result) && (
         <section className="ts-res" aria-live="polite">
           {!waiting && <div className="ts-hd">
-            <h3>{result.names.join(' · ')} 취향 고객이 많이 찾는 상품{result.ai && <small>AI가 고른 추천</small>}</h3>
+            <h3>{result.names.join(' · ')} 취향 고객이 많이 찾는 상품{result.ai && <small>AI 추천 상품</small>}</h3>
             {result.message && <p>{result.message}</p>}
           </div>}
-          {waiting && <div className="ts-hd"><h3>취향이 비슷한 고객들이 찾은 상품을 살펴보고 있습니다</h3></div>}
+          {waiting && <div className="ts-hd"><h3>취향에 맞는 상품을 찾고 있어요</h3></div>}
           {!waiting && result.items.length === 0
-            ? <p className="pk-none">조건에 맞는 상품을 찾지 못했습니다. 스타일이나 바라는 점을 바꿔 보세요.</p>
+            ? <p className="pk-none">조건에 맞는 상품이 없습니다.<br />스타일이나 추천 조건을 변경해 보세요.</p>
             : <PickGrid items={waiting ? null : result.items} wait={8} />}
         </section>
       )}

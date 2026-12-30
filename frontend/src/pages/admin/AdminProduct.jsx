@@ -91,9 +91,9 @@ export default function AdminProduct() {
           <section className="box">
             <h3>검수 <span className={'st st-' + st}>{p.inspectText}</span></h3>
             {error && <div className="msg err">{error}</div>}
-            {st === 'REJECTED' ? <p className="sub">반려한 상품입니다. 브랜드가 고쳐서 다시 저장하면 검수 대기로 돌아옵니다.</p> : (
+            {st === 'REJECTED' ? <p className="sub">반려된 상품입니다.<br />브랜드에서 상품 정보를 수정해 저장하면 검수 대기 상태로 변경됩니다.</p> : (
               <>
-                <p className="sub">{st === 'PENDING' ? '승인하면 판매 시작일시부터 고객에게 보입니다.' : '승인을 취소하면 고객 화면에서 바로 내려가고, 브랜드가 고치면 다시 검수합니다.'}</p>
+                <p className="sub">{st === 'PENDING' ? '승인 시 판매 시작일시부터 쇼핑몰에 공개됩니다.' : '승인을 취소하면 상품이 즉시 비공개로 전환됩니다.\n브랜드에서 상품을 수정하면 재검수가 진행됩니다.'}</p>
                 {st === 'PENDING' && <button type="button" className="btn blk full" disabled={busy} onClick={() => decide(true)}>승인</button>}
                 <textarea className="in ta" rows="3" maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="반려 사유 (브랜드 화면에 보임)" aria-label="반려 사유" />
                 <button type="button" className="btn full" disabled={busy || !reason.trim()} onClick={() => decide(false)}>{st === 'PENDING' ? '반려' : '승인 취소'}</button>

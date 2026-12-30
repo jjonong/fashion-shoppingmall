@@ -129,7 +129,7 @@ function MeTab({ d, page, act, busy, onNickname, onWithdrawn }) {
             <button type="button" className="btn sm blk" onClick={saveNickname} disabled={busy || !!a.nicknameChangeableOn || !dup?.available}>변경</button>
             {dup && <small className={'dupmsg on' + (dup.available ? '' : ' cl-warn')}>{dup.message}</small>}
           </div>
-          <small>{a.nicknameChangeableOn ? `${a.nicknameChangeableOn}부터 다시 바꿀 수 있습니다 (바꾼 뒤 30일)` : '바꾼 뒤 30일 동안 다시 바꿀 수 없습니다'}</small>
+          <small>{a.nicknameChangeableOn ? `${a.nicknameChangeableOn}부터 변경할 수 있습니다. (30일마다 1회 변경 가능)` : '변경 후 30일간 다시 변경할 수 없습니다'}</small>
         </div></td></tr>
         <tr><th>비밀번호</th><td><button type="button" className="btn sm" onClick={() => toggle('password')}>비밀번호 변경</button> <small>지금 비밀번호와 직전 3개는 다시 쓸 수 없음 · 바꾸면 다른 기기 자동 로그인 해제</small>
           {open === 'password' && <PasswordForm memberId={a.memberId} act={act} done={() => setOpen(null)} />}</td></tr>
@@ -193,7 +193,7 @@ function EmailForm({ page, act, done }) {
         <>
           <div className="my-row em-code"><input className="in num" inputMode="numeric" placeholder="인증번호 6자리" value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
             <span className="timer">{n > 0 ? left(n) : '시간 초과'}</span></div>
-          <small className="demo-code">연습용 인증번호 <b>{sent.demoCode}</b> (메일 서버가 없어 화면에 보여 줍니다)</small>
+          <small className="demo-code">테스트용 인증번호 <b>{sent.demoCode}</b> (이메일 미발송)</small>
         </>
       )}
       <div className="my-sub-b"><button type="button" className="btn sm" onClick={done}>취소</button>
@@ -231,7 +231,7 @@ function PhoneForm({ page, act, done }) {
   }
   return (
     <form className="my-sub idt-in" onSubmit={submit}>
-      <p className="demo-note"><b>연습용 본인인증</b> · 가입한 본인(이름·생년월일·성별)의 새 휴대폰으로 인증해 주세요. 인증번호는 문자 대신 화면에 보여 줍니다.</p>
+      <p className="demo-note"><b>테스트용 본인인증</b> · 회원님 명의의 새 휴대폰 번호로 인증해 주세요.<br />인증번호는 문자 대신 화면에 표시됩니다.</p>
       <label className="fl">이름<input className="in" value={f.name} onChange={set('name')} maxLength={20} autoComplete="name" /></label>
       <label className="fl">생년월일<input className="in" type="date" value={f.birthDate} onChange={set('birthDate')} min={info.birthMin} max={info.today} /></label>
       <div className="fl">성별<div className="gender">
@@ -250,7 +250,7 @@ function PhoneForm({ page, act, done }) {
         <div className="fl">인증번호<div className="ph">
           <input className="in num code" value={f.smsCode} onChange={digits('smsCode', 6)} inputMode="numeric" placeholder="6자리" autoComplete="one-time-code" />
           <span className="timer">{n > 0 ? left(n) : '시간 초과'}</span></div>
-          <small className="demo-code">연습용 인증번호 <b>{sms.demoCode}</b></small></div>
+          <small className="demo-code">테스트용 인증번호 <b>{sms.demoCode}</b></small></div>
       )}
       <div className="my-sub-b"><button type="button" className="btn sm" onClick={done}>취소</button>
         <button type="submit" className="btn sm blk" disabled={!sms || f.smsCode.length !== 6}>휴대폰 번호 변경</button></div>
@@ -262,7 +262,7 @@ function Devices({ d, act, busy }) {
   const others = d.devices.filter((x) => !x.current).length
   return (
     <section className="my-sec">
-      <h3>자동 로그인 기기 <small>로그인할 때 자동 로그인을 고른 기기 · 30일 동안 쓰지 않으면 끝남</small></h3>
+      <h3>자동 로그인 기기 <small>자동 로그인을 설정한 기기입니다. 30일간 이용하지 않으면 자동 로그인이 해제됩니다.</small></h3>
       {d.devices.length === 0 ? <p className="sub">자동 로그인 중인 기기가 없습니다.</p> : (
         <table className="tb my-dev"><thead><tr><th>기기</th><th>접속 IP</th><th>마지막 사용</th><th>시작</th><th></th></tr></thead><tbody>
           {d.devices.map((x) => (
@@ -272,7 +272,7 @@ function Devices({ d, act, busy }) {
           ))}
         </tbody></table>
       )}
-      {others > 0 && <button type="button" className="btn sm" disabled={busy} onClick={() => act('/my/info/devices/revoke-others', {}, '다른 기기의 자동 로그인을 모두 끊었습니다.')}>다른 기기 모두 로그아웃</button>}
+      {others > 0 && <button type="button" className="btn sm" disabled={busy} onClick={() => act('/my/info/devices/revoke-others', {}, '다른 기기의 자동 로그인을 모두 해제했습니다.')}>다른 기기 모두 로그아웃</button>}
     </section>
   )
 }
@@ -283,14 +283,14 @@ function Withdraw({ d, busy, act, onWithdrawn }) {
   const blocked = d.openOrders > 0
   const submit = async (e) => {
     e.preventDefault()
-    if (!window.confirm('정말 탈퇴할까요?\n개인정보는 바로 파기되고 되돌릴 수 없습니다.')) return
+    if (!window.confirm('정말 탈퇴할까요?\n탈퇴 즉시 개인정보가 삭제되며 복구할 수 없습니다.')) return
     const r = await act('/my/info/withdraw', f, null, (x) => null)
     if (r) onWithdrawn()
   }
   return (
     <details className="acc my-wd"><summary>회원 탈퇴</summary>
-      <p>탈퇴하면 개인정보는 바로 파기되고 주문·결제 기록만 법정 기간(5년) 보관됩니다. 남은 포인트 <b>{won(d.pointBalance)}P</b>와 쿠폰은 사라지고, 쓴 리뷰는 "탈퇴회원"으로 남습니다. 같은 본인인증으로는 30일 동안 다시 가입할 수 없습니다.</p>
-      {blocked ? <p className="cl-warn">진행 중인 주문·취소·반품이 {d.openOrders}건 있어 지금은 탈퇴할 수 없습니다. 구매 확정하거나 처리가 끝난 뒤 탈퇴해 주세요.</p> : (
+      <p>탈퇴하면 개인정보는 바로 파기되고 주문·결제 기록만 법정 기간(5년) 보관됩니다.<br />남은 포인트 <b>{won(d.pointBalance)}P</b>와 쿠폰은 사라지고, 쓴 리뷰는 "탈퇴회원"으로 남습니다.<br />탈퇴 후 30일간은 동일한 본인인증 정보로 재가입할 수 없습니다.</p>
+      {blocked ? <p className="cl-warn">진행 중인 주문·취소·반품이 {d.openOrders}건 있어 탈퇴할 수 없습니다.<br />구매를 확정하거나 진행 중인 처리가 완료된 후 다시 시도해 주세요.</p> : (
         <form className="my-sub" onSubmit={submit}>
           <select className="in" value={f.reasonType} onChange={(e) => setF({ ...f, reasonType: e.target.value })} aria-label="탈퇴 사유">
             <option value="">탈퇴 사유를 골라 주세요</option>
@@ -324,7 +324,7 @@ function AddressTab({ d, act, busy }) {
     if (r) setEdit(null)
   }
   const remove = (a) => {
-    if (window.confirm(`${a.addressName || a.recipientName} 배송지를 지울까요?`)) act(`/my/info/addresses/${a.addressNo}/delete`, {}, '배송지를 지웠습니다.')
+    if (window.confirm(`${a.addressName || a.recipientName} 배송지를 삭제하시겠어요?`)) act(`/my/info/addresses/${a.addressNo}/delete`, {}, '배송지를 지웠습니다.')
   }
   const find = async () => {
     const r = await findAddress().catch(() => null)
@@ -376,8 +376,8 @@ function RefundTab({ d, act, busy }) {
       {ra ? (
         <table className="tb kv"><tbody><tr><th>환불 계좌</th><td>{ra.bankName} {ra.accountNo} · {ra.holder} <small>예금주 확인 {ra.verifiedOn}</small>
           {' '}<button type="button" className="btn sm" onClick={() => setEdit(!edit)}>변경</button>{' '}
-          <button type="button" className="btn sm" disabled={busy} onClick={() => window.confirm('환불 계좌를 지울까요?') && act('/my/info/refund-account/delete', {}, '환불 계좌를 지웠습니다.')}>삭제</button></td></tr></tbody></table>
-      ) : <p className="sub">등록된 환불 계좌가 없습니다. 가상계좌 결제 취소·반품 환불 때 씁니다(계좌번호는 암호화해 저장).</p>}
+          <button type="button" className="btn sm" disabled={busy} onClick={() => window.confirm('환불 계좌를 삭제하시겠어요?') && act('/my/info/refund-account/delete', {}, '환불 계좌를 지웠습니다.')}>삭제</button></td></tr></tbody></table>
+      ) : <p className="sub">등록된 환불 계좌가 없습니다.<br />가상계좌로 결제한 주문의 취소·반품 시 사용되며, 계좌번호는 암호화해 저장합니다.</p>}
       {edit && (
         <form className="cp-in my-acc" onSubmit={save}>
           <select className="in" value={f.bankCode} onChange={(e) => setF({ ...f, bankCode: e.target.value })} aria-label="은행"><option value="">은행 선택</option>
@@ -387,7 +387,7 @@ function RefundTab({ d, act, busy }) {
           <button type="submit" className="btn" disabled={busy || !f.bankCode || !f.accountNo || !f.holder}>예금주 확인 후 저장</button>
         </form>
       )}
-      {edit && <p className="sub">예금주 확인은 연습용으로 입력하는 순간 확인된 것으로 처리합니다.</p>}
+      {edit && <p className="sub">테스트 환경에서는 실제 예금주 조회 없이 인증이 완료됩니다.</p>}
     </div>
   )
 }
@@ -414,7 +414,7 @@ function BodyTab({ d, act, busy }) {
       <datalist id="top-sizes">{['XS', 'S', 'M', 'L', 'XL', 'XXL'].map((s) => <option key={s} value={s} />)}</datalist>
       <datalist id="bottom-sizes">{['24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '36', 'S', 'M', 'L', 'XL'].map((s) => <option key={s} value={s} />)}</datalist>
       <Switch id="rvp" checked={f.reviewPublic} onChange={(v) => setF({ ...f, reviewPublic: v })}>리뷰 쓸 때 체형 공개를 기본으로</Switch>
-      <p className="sub">리뷰를 쓸 때 이 체형이 리뷰에 복사되고, 상품 상세의 "나와 비슷한 체형"(키·몸무게 ±3) 거르기에 씁니다. 모든 칸을 비우고 저장하면 지웁니다.</p>
+      <p className="sub">등록한 체형 정보는 리뷰 작성 시 함께 저장되며, 키와 몸무게가 각각 ±3cm, ±3kg 이내인 리뷰를 찾을 때 사용됩니다.<br />체형 정보를 삭제하려면 모든 항목을 비우고 저장해 주세요.</p>
       <div className="btns"><button type="submit" className="btn blk" disabled={busy}>저장</button></div>
     </form>
   )
@@ -435,7 +435,7 @@ function NoticeTab({ d, act, busy }) {
       <Switch id="n4" checked={n.nightPush} disabled={busy || !n.push} onChange={(v) => save({ nightPush: v })}>야간(21~8시) 광고 푸시 <small>앱 푸시 광고 수신을 켜야 고를 수 있음</small></Switch>
       <Switch id="n5" checked={n.likeAlert} disabled={busy} onChange={(v) => save({ likeAlert: v })}>찜 알림 <small>가격 인하·재입고, 정보성</small></Switch>
       <p className="sub">{n.marketingAgreedOn ? `광고 수신 동의일 ${n.marketingAgreedOn} · 2년마다 재확인 안내. ` : '광고 수신에 동의하지 않았습니다. '}
-        광고 수신을 켜면 마케팅 정보 수신에 동의한 것으로, 모두 끄면 동의를 철회한 것으로 기록합니다. 주문·배송 알림은 동의와 상관없이 보냅니다.</p>
+        광고 수신 채널을 하나 이상 선택하면 마케팅 정보 수신에 동의한 것으로 처리됩니다.<br />모든 채널을 해제하면 동의가 철회됩니다.<br />주문·배송 알림은 수신 동의 여부와 관계없이 발송됩니다.</p>
     </div>
   )
 }
@@ -445,7 +445,7 @@ function SocialTab({ d, act, busy }) {
   const [account, setAccount] = useState('')
   const link = async (e) => {
     e.preventDefault()
-    if (await act(`/my/info/social/${open}`, { account }, '연동했습니다. 이제 그 계정으로 로그인할 수 있습니다.')) { setOpen(null); setAccount('') }
+    if (await act(`/my/info/social/${open}`, { account }, '연동이 완료되었습니다. 이제 해당 계정으로 로그인할 수 있습니다.')) { setOpen(null); setAccount('') }
   }
   return (
     <div className="t-pane on">
@@ -459,14 +459,14 @@ function SocialTab({ d, act, busy }) {
           </div>
           {open === s.provider && (
             <form className="soc-practice" onSubmit={link}>
-              <p className="demo-note"><b>연습용 {s.name} 로그인 창</b> · 실제 연동은 {s.name} 개발자 등록과 키가 필요해서, 적은 계정으로 연동한 것처럼 처리합니다. 실제 {s.name} 계정·비밀번호를 넣지 마세요.</p>
+              <p className="demo-note"><b>{s.name} 계정 연동 테스트</b> · 테스트용 계정만 입력해 주세요.<br />실제 {s.name} 계정이나 비밀번호는 입력하지 마세요.</p>
               <div className="my-row"><input className="in" type="email" placeholder={`${s.name} 계정 (이메일)`} value={account} onChange={(e) => setAccount(e.target.value)} autoFocus />
                 <button type="submit" className="btn sm blk" disabled={busy || !account.trim()}>동의하고 연동</button></div>
             </form>
           )}
         </div>
       ))}
-      <p className="sub">가입은 아이디·비밀번호로, 소셜은 가입 후 연동만 합니다(연동한 계정으로 로그인). 비밀번호가 있어 언제든 해제할 수 있습니다.</p>
+      <p className="sub">회원가입 후 소셜 계정을 연동하면 해당 계정으로 로그인할 수 있습니다.<br />연동은 언제든지 해제할 수 있습니다.</p>
     </div>
   )
 }

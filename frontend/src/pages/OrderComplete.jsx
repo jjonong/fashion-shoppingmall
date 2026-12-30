@@ -50,7 +50,7 @@ export default function OrderComplete() {
     }
   }
   const cancel = async () => {
-    if (busy || !window.confirm('주문을 취소할까요? ' + (o.guest ? '' : '담아 둔 재고·쿠폰·포인트는 돌려드립니다.'))) return
+    if (busy || !window.confirm('주문을 취소할까요? ' + (o.guest ? '' : '주문에 사용한 쿠폰과 포인트는 복원되며, 확보한 재고는 해제됩니다.'))) return
     setBusy(true)
     try {
       setO(await api(`/orders/${orderNo}/cancel`, { method: 'POST', body: {} }))
@@ -74,7 +74,7 @@ export default function OrderComplete() {
       <div className="done">
         <h1>{head}</h1>
         <p>주문 번호 <b>{o.orderNo}</b></p>
-        {o.guest && <p className="sub">비회원 주문은 이 주문 번호와 주문 비밀번호로 조회합니다. 주문 번호를 적어 두세요.</p>}
+        {o.guest && <p className="sub">비회원 주문 조회 시 주문 번호와 주문 비밀번호가 필요합니다.<br />주문 번호를 따로 보관해 주세요.</p>}
         {vaccount && <p className="va">아래 계좌로 <b>{dt(vaccount.depositDueAt)}</b>까지 <b>{won(o.payAmount)}원</b>을 입금해 주세요.</p>}
         {waiting && !vaccount && <p className="sub">30분 안에 결제하지 않으면 주문이 자동으로 취소됩니다.</p>}
       </div>

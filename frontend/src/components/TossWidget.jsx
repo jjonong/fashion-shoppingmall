@@ -103,7 +103,7 @@ const TossWidget = forwardRef(function TossWidget({ clientKey, customerKey, amou
     },
     async pay(start, urls) {
       const w = widgetsRef.current
-      if (!w) throw new Error('결제창을 아직 불러오는 중입니다. 잠시 후 다시 눌러 주세요.')
+      if (!w) throw new Error('결제창을 불러오고 있습니다. 잠시 후 다시 시도해 주세요.')
       await w.setAmount({ currency: 'KRW', value: start.amount })
       const origin = window.location.origin
       await w.requestPayment({

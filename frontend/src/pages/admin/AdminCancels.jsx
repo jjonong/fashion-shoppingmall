@@ -21,7 +21,7 @@ export default function AdminCancels() {
   const go = (v) => { setMsg(null); setParams(v === 'REQUESTED' ? {} : { status: v }) }
   return (
     <>
-      <h1 className="pt">취소 관리 <Info>브랜드가 먼저 처리합니다. 답이 늦은 신청은 대신 처리할 수 있고, 송장을 넣기 전까지만 승인할 수 있습니다.</Info></h1>
+      <h1 className="pt">취소 관리 <Info>취소 신청은 브랜드에서 우선 처리합니다.<br />처리가 지연되면 운영자가 대신 처리할 수 있습니다.<br />취소 승인은 송장 등록 전까지만 가능합니다.</Info></h1>
       <Tabs label="취소 신청 상태" value={status} onChange={go} items={[['REQUESTED', '승인 대기'], ['ALL', '전체 신청']]} />
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
       {data && <>{status === 'ALL' && <p className="p-count sub">최근 100건까지</p>}<CancelTable requests={data.requests} act={act} link /></>}
@@ -68,7 +68,7 @@ function Decide({ c, act }) {
   const send = (action) => act(() => api(`/admin/cancels/${c.orderNo}/${c.cancelRequestNo}/${action}`, { method: 'POST', body: { reason } }))
   return (
     <>
-      <input className="in sm ad-pw" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="사유 (필수, 고객에게 보임)" aria-label={`취소 신청 ${c.cancelRequestNo}번 사유`} />
+      <input className="in sm ad-pw" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="사유 (필수, 고객에게 공개)" aria-label={`취소 신청 ${c.cancelRequestNo}번 사유`} />
       <div className="p-acts">
         <button type="button" className="btn sm blk" disabled={!reason.trim()} onClick={() => send('approve')}>승인 (환불)</button>
         <button type="button" className="btn sm" disabled={!reason.trim()} onClick={() => send('reject')}>거부</button>

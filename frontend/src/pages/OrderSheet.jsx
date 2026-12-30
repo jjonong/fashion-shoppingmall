@@ -182,7 +182,7 @@ export default function OrderSheet() {
         <section className="box"><h3>주문자 {v.guest && <small>비회원 주문</small>}</h3>
           {v.guest ? (
             <>
-              <p className="gst-login"><span>회원이면 로그인하고 쿠폰·포인트를 쓸 수 있습니다.</span> <Link className="btn sm" to={'/login?redirect=' + encodeURIComponent('/order/' + sheetKey)}>로그인하고 주문하기</Link></p>
+              <p className="gst-login"><span>로그인하면 쿠폰과 포인트를 사용할 수 있습니다.</span> <Link className="btn sm" to={'/login?redirect=' + encodeURIComponent('/order/' + sheetKey)}>로그인하고 주문하기</Link></p>
               <GuestOrdererForm verified={verified} guest={guest} setGuest={setGuest} onVerified={(o) => {
                 setVerified(o)
                 if (o) setNa((n) => ({ ...n, recipientName: n.recipientName || o.name, phone: n.phone || o.digits || '' }))
@@ -288,16 +288,16 @@ export default function OrderSheet() {
           <table className="tb kv"><tbody>
             <tr><th>장바구니 쿠폰</th><td>
               <select className="wide" value={coupons.cart ?? ''} onChange={(e) => setCoupons({ ...coupons, cart: e.target.value ? Number(e.target.value) : null })}>
-                <option value="">사용 안 함{v.cartCoupons.length === 0 ? ' (쓸 수 있는 쿠폰 없음)' : ''}</option>
+                <option value="">사용 안 함{v.cartCoupons.length === 0 ? ' (사용 가능한 쿠폰 없음)' : ''}</option>
                 {v.cartCoupons.map((c) => (
                   <option key={c.memberCouponNo} value={c.memberCouponNo} disabled={!!c.reason}>{c.couponName} (−{won(c.expectDiscount)}원){c.reason ? ' · ' + c.reason : ''}</option>
                 ))}
               </select>
-              <br /><small className="sub">한 주문에 1장 · 할인은 상품 줄마다 금액 비율로 나눕니다</small>
+              <br /><small className="sub">주문당 1장 사용 가능 · 할인액은 상품 금액에 비례해 적용됩니다</small>
             </td></tr>
             <tr><th>배송비 쿠폰</th><td>
               <select className="wide" value={coupons.shipping ?? ''} onChange={(e) => setCoupons({ ...coupons, shipping: e.target.value ? Number(e.target.value) : null })}>
-                <option value="">사용 안 함{v.shippingCoupons.length === 0 ? ' (쓸 수 있는 쿠폰 없음)' : ''}</option>
+                <option value="">사용 안 함{v.shippingCoupons.length === 0 ? ' (사용 가능한 쿠폰 없음)' : ''}</option>
                 {v.shippingCoupons.map((c) => (
                   <option key={c.memberCouponNo} value={c.memberCouponNo} disabled={!!c.reason}>{c.couponName} (−{won(c.expectDiscount)}원){c.reason ? ' · ' + c.reason : ''}</option>
                 ))}
@@ -315,7 +315,7 @@ export default function OrderSheet() {
 
         <section className="box"><h3>결제 수단</h3>
           <TossWidget ref={widget} clientKey={v.toss.clientKey} customerKey={v.toss.customerKey} amount={calc.payAmount} />
-          <p className="sub">토스페이먼츠 테스트 결제입니다. 실제로 돈이 나가지 않습니다.</p>
+          <p className="sub">토스페이먼츠 테스트 결제입니다. 실제 결제 금액은 청구되지 않습니다.</p>
         </section>
 
         <section className="box"><h3>주문 약관</h3>
@@ -346,7 +346,7 @@ export default function OrderSheet() {
         {!v.guest && <p className="sub">적립 예정 {won(calc.earnPoint)}P ({v.gradeName} {Number(v.pointRate)}%, 구매 확정 때 지급)</p>}
         {msg && <div className="msg err" role="alert">{msg}</div>}
         <button type="button" className="btn blk full" onClick={pay} disabled={busy}>{won(calc.payAmount)}원 결제하기</button>
-        <p className="sub">결제하기를 누르면 주문 번호를 발급하고 {v.guest ? '재고를' : '재고·쿠폰·포인트를'} 먼저 잡아 둡니다. 30분 안에 결제하지 않으면 자동으로 취소됩니다.</p>
+        <p className="sub">결제하기를 누르면 주문 번호를 발급하고 {v.guest ? '재고를' : '재고·쿠폰·포인트를'} 임시로 확보합니다.<br />30분 이내에 결제하지 않으면 주문이 자동 취소됩니다.</p>
       </aside></div>
     </div>
   )

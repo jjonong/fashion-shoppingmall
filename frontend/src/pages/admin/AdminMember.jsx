@@ -52,10 +52,10 @@ export default function AdminMember() {
     }
   }
   const FORMS = {
-    unmask: ['가림 해제', '이름·이메일·휴대폰·생년월일·배송지를 봅니다. 사유와 함께 접속 기록에 남습니다.', () => send('unmask', {})],
-    suspend: [m.status === 'SUSPENDED' ? '정지 기간 변경' : '이용 정지', '바로 로그아웃되고, 정지 동안 로그인할 수 없습니다. 이미 한 주문은 그대로 진행됩니다. 기간은 지금부터 셉니다.', () => send('suspend', { days: f.days ? Number(f.days) : null }, '이용을 정지했습니다.')],
+    unmask: ['가림 해제', '회원의 이름, 이메일, 휴대폰 번호, 생년월일, 배송지를 조회합니다.\n조회 사유와 내역은 접속 기록에 남습니다.', () => send('unmask', {})],
+    suspend: [m.status === 'SUSPENDED' ? '정지 기간 변경' : '이용 정지', '회원은 즉시 로그아웃되며 정지 기간에는 로그인할 수 없습니다.\n정지 기간은 처리 시점부터 시작되며 기존 주문은 정상 처리됩니다.', () => send('suspend', { days: f.days ? Number(f.days) : null }, '이용을 정지했습니다.')],
     lift: ['정지 해제', '바로 다시 로그인할 수 있습니다.', () => send('lift', {}, '정지를 풀었습니다.')],
-    grade: ['등급 조정', '다음 달 1일 등급 산정 전까지 유지됩니다. 등급을 올리면 그 등급의 이번 달 쿠폰도 지급합니다.', () => send('grade', { gradeCode: f.gradeCode }, '등급을 바꿨습니다.')],
+    grade: ['등급 조정', '변경한 등급은 다음 달 1일 등급 산정 전까지 유지됩니다.\n등급 상향 시 해당 등급의 이번 달 쿠폰도 지급됩니다.', () => send('grade', { gradeCode: f.gradeCode }, '등급을 바꿨습니다.')],
   }
 
   return (
@@ -85,7 +85,7 @@ export default function AdminMember() {
         </form>
       )}
       <div className="kpis ad-sum">
-        {[['결제한 주문', s.orderCount], ['결제 금액 (환불 뺌)', s.paidAmount], ['포인트', s.point], ['쓸 수 있는 쿠폰', s.coupons], ['리뷰', s.reviews], ['자동 로그인 기기', s.sessions]].map(([l, v]) => <div key={l} className="kpi"><span>{l}</span><b>{won(v)}</b></div>)}
+        {[['결제한 주문', s.orderCount], ['결제 금액 (환불 뺌)', s.paidAmount], ['포인트', s.point], ['사용 가능한 쿠폰', s.coupons], ['리뷰', s.reviews], ['자동 로그인 기기', s.sessions]].map(([l, v]) => <div key={l} className="kpi"><span>{l}</span><b>{won(v)}</b></div>)}
       </div>
       <section className="box">
         <h3>회원 정보</h3>

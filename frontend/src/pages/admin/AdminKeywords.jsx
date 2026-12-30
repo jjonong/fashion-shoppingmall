@@ -17,7 +17,7 @@ export default function AdminKeywords() {
   )
   return (
     <>
-      <h1 className="pt">검색어 <Info>두 사람 이상 찾은 말만 보입니다. 검색 기록은 90일 동안만 남습니다.</Info></h1>
+      <h1 className="pt">검색어 <Info>2명 이상이 검색한 키워드만 표시합니다.<br />검색 기록은 90일간 보관됩니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>

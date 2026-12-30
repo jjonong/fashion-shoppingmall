@@ -74,7 +74,7 @@ export default function AdminOrder() {
       {(open === 'unmask' || open === 'unpaid') && (
         <form className="box ad-new ad-form" onSubmit={submit}>
           <h3>{open === 'unmask' ? '가림 해제' : '결제 전 주문 취소'}</h3>
-          <p className="sub">{open === 'unmask' ? '주문자와 받는 분의 이름·연락처·주소를 봅니다. 사유와 함께 접속 기록에 남습니다.' : '재고·쿠폰·포인트를 되돌립니다. 되돌릴 수 없습니다.'}</p>
+          <p className="sub">{open === 'unmask' ? '주문자와 수령인의 이름, 연락처, 주소를 조회합니다.\n조회 사유와 내역은 접속 기록에 남습니다.' : '취소 시 재고, 쿠폰, 포인트가 복원됩니다.\n취소 후에는 주문을 복구할 수 없습니다.'}</p>
           <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="사유 (필수)" aria-label="사유" />
           <div className="p-acts">
             <button type="submit" className="btn sm blk" disabled={busy || !reason.trim()}>{open === 'unmask' ? '가림 해제' : '주문 취소'}</button>
@@ -97,7 +97,7 @@ export default function AdminOrder() {
           <tr><th>주문일시</th><td>{at(o.orderedAt)} · {CHANNEL[data.channel]}</td></tr>
           <tr><th>주문자</th><td className="ad-key">{d.ordererName ?? data.ordererName} · {data.guest ? '비회원' : user.permissions.includes('MEMBER_VIEW') ? <Link className="lnk" to={'/admin/members/' + data.memberId}>{data.memberId}</Link> : data.memberId}<br />{(plain ? d.ordererPhone : data.ordererPhone) || '연락처 없음'} · {(plain ? d.ordererEmail : data.ordererEmail) || '이메일 없음'}</td></tr>
           {o.delivery && <tr><th>받는 분</th><td className="ad-key">{d.recipientName ?? o.delivery.recipientName} · {(plain ? d.recipientPhone : o.delivery.phone) || '연락처 없음'}<br />({o.delivery.zipcode}) {plain ? `${d.address1} ${d.address2 || ''}` : o.delivery.address1}{d.deliveryRequest && <><br /><small>{d.deliveryRequest}</small></>}{o.delivery.changedAt && <><br /><small>{at(o.delivery.changedAt)} 변경</small></>}</td></tr>}
-          {d.previous?.map((p, i) => <tr key={i}><th>바꾸기 전 배송지</th><td className="ad-key">{p.recipientName} · {p.phone || '연락처 없음'}<br />({p.zipcode}) {p.address1} {p.address2}{p.deliveryRequest && <><br /><small>{p.deliveryRequest}</small></>}<br /><small>{at(p.changedAt)}까지</small></td></tr>)}
+          {d.previous?.map((p, i) => <tr key={i}><th>변경 전 배송지</th><td className="ad-key">{p.recipientName} · {p.phone || '연락처 없음'}<br />({p.zipcode}) {p.address1} {p.address2}{p.deliveryRequest && <><br /><small>{p.deliveryRequest}</small></>}<br /><small>{at(p.changedAt)}까지</small></td></tr>)}
           {o.vaccount && <tr><th>입금 계좌</th><td>{o.vaccount.bankName} {o.vaccount.accountNo} · {at(o.vaccount.depositDueAt)}까지</td></tr>}
         </tbody></table>
       </section>
@@ -171,7 +171,7 @@ function CancelForm({ path, group, can, data, busy, act, close }) {
   return (
     <form className="ad-cancel" onSubmit={submit}>
       <h4>상품 취소</h4>
-      <p className="sub">브랜드 승인 없이 바로 취소하고 환불합니다. 되돌릴 수 없습니다. 이미 포장했을 수 있으니 브랜드에 먼저 확인해 주세요.</p>
+      <p className="sub">브랜드 승인 없이 즉시 취소 및 환불되며, 취소 후에는 복구할 수 없습니다.<br />포장 여부를 브랜드에 먼저 확인해 주세요.</p>
       {can.map((c) => {
         const i = group.items.find((x) => x.itemNo === c.itemNo)
         return (

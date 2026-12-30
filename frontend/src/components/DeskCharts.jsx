@@ -82,7 +82,7 @@ export function TopGoods({ tops, link, more }) {
   return (
     <section className="box dc-goods">
       <h3>많이 팔린 상품 <small>최근 30일</small>{more && <Link className="lnk" to={more}>더보기</Link>}</h3>
-      {tops.length === 0 && <p className="sub">최근 30일 동안 팔린 상품이 없습니다.</p>}
+      {tops.length === 0 && <p className="sub">최근 30일간 판매된 상품이 없습니다.</p>}
       <ol>{tops.map(({ row: r, imageUrl }, i) => (
         <li key={r.productCode} style={{ '--v': r.quantity / max, '--d': `${i * 70}ms` }}>
           <em>{i + 1}</em><img src={imageUrl} alt="" loading="lazy" />
@@ -97,7 +97,7 @@ export function TopGoods({ tops, link, more }) {
 export function StockGauge({ stocks, link, more }) {
   return (
     <section className="box dc-goods">
-      <h3>재고가 적은 상품 <Info>재고가 5개 이하이거나 30일 안에 다 팔릴 옵션입니다. 막대는 최근 30일처럼 팔릴 때 남은 날입니다.</Info>{more && <Link className="lnk" to={more}>더보기</Link>}</h3>
+      <h3>재고가 적은 상품 <Info>재고가 5개 이하이거나 30일 이내에 품절이 예상되는 옵션입니다.<br />막대는 최근 30일간의 판매량을 기준으로 예상한 품절까지의 기간입니다.</Info>{more && <Link className="lnk" to={more}>더보기</Link>}</h3>
       {stocks.length === 0 && <p className="sub">곧 떨어질 재고가 없습니다.</p>}
       <ol>{stocks.map(({ row: r, daysLeft, imageUrl }, i) => (
         <li key={r.productCode + r.optionNo} className={daysLeft !== null && daysLeft <= 7 ? 'dc-low' : daysLeft === null ? 'dc-slow' : undefined} style={{ '--v': daysLeft === null ? 1 : Math.min(1, daysLeft / 30), '--d': `${i * 70}ms` }}>

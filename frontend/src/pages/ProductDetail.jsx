@@ -96,7 +96,7 @@ export default function ProductDetail() {
     setSoldPick(null)
     setCartMsg(null)
     if (pick.lines.some((l) => l.optionNo === c.optionNo)) {
-      setCartMsg({ ok: false, text: '이미 고른 옵션입니다. 아래에서 수량을 바꿔 주세요.' })
+      setCartMsg({ ok: false, text: '이미 선택한 옵션입니다. 아래에서 수량을 변경해 주세요.' })
       return
     }
     set({ lines: [...pick.lines, { optionNo: c.optionNo, qty: 1 }] })
@@ -224,7 +224,7 @@ export default function ProductDetail() {
           {v.coupons.length > 0 && p.status !== 'ENDED' && (
             <div className="pd-cp">
               <button type="button" className="pd-cp-h" onClick={() => setCouponOpen(!couponOpen)} aria-expanded={couponOpen}>
-                <span>이 상품에 쓸 수 있는 쿠폰 <b>{v.coupons.length}</b>장</span><span className="lnk">{couponOpen ? '닫기' : '쿠폰 받기'}</span></button>
+                <span>이 상품에 사용 가능한 쿠폰 <b>{v.coupons.length}</b>장</span><span className="lnk">{couponOpen ? '닫기' : '쿠폰 받기'}</span></button>
               {couponOpen && <ul>{v.coupons.map((c) => (
                 <li key={c.couponCode}>
                   <div><b>{c.discountText}</b> {c.couponName}
@@ -254,7 +254,7 @@ export default function ProductDetail() {
                 return (
                   <div className="restock" role="status">
                     <span><b>{colorName(c.colorNo)} / {sizeLabel(c.sizeNo)}</b> {c.stockQty > 0 ? '판매를 멈춘 옵션입니다.' : '품절입니다.'}
-                      {alerted && <small> 재입고 알림을 신청했습니다. 다시 들어오면 한 번 알려 드려요.</small>}</span>
+                      {alerted && <small> 재입고 알림 신청이 완료되었습니다. 해당 옵션이 입고되면 한 번 알려드려요.</small>}</span>
                     {c.stockQty === 0 && (alerted
                       ? <button type="button" className="btn sm" disabled={pressing === 'alert'} onClick={() => setAlert(soldPick, false)}>알림 취소</button>
                       : <button type="button" className="btn sm blk" disabled={pressing === 'alert'} onClick={() => setAlert(soldPick, true)}>재입고 알림 신청</button>)}
@@ -271,7 +271,7 @@ export default function ProductDetail() {
                     {c.extraPrice > 0 && <small className="stk"> · +{won(c.extraPrice)}원</small>}</span>
                   <QtyBox value={l.qty} max={maxQtyOf(c)} onChange={(n) => setLineQty(l.optionNo, n)} />
                   <b>{won(unitOf(c) * l.qty)}원</b>
-                  {v.cells.length > 1 && <button type="button" className="x" onClick={() => removeLine(l.optionNo)} aria-label="고른 옵션 빼기">×</button>}
+                  {v.cells.length > 1 && <button type="button" className="x" onClick={() => removeLine(l.optionNo)} aria-label="선택한 옵션 삭제">×</button>}
                 </div>
               )
             })}</div>}
@@ -346,8 +346,8 @@ export default function ProductDetail() {
             {rs.me
               ? <a href={reviewLink(rs.photo, !rs.similar)} onClick={(e) => { e.preventDefault(); goReview(reviewLink(rs.photo, !rs.similar)) }} className={'chip' + (rs.similar ? ' on' : '')}>나와 비슷한 체형 {rs.similarCount}</a>
               : member
-                ? <Link to="/mypage" className="chip" title="회원 정보에 키·몸무게를 넣으면 거를 수 있어요">나와 비슷한 체형 · 체형 입력</Link>
-                : <Link to={`/login?redirect=/products/${p.productCode}`} className="chip" title="로그인하면 회원 정보의 체형으로 거를 수 있어요">나와 비슷한 체형 · 로그인</Link>}
+                ? <Link to="/mypage" className="chip" title="회원 정보에 키와 몸무게를 등록하면 비슷한 체형의 리뷰를 볼 수 있어요">나와 비슷한 체형 · 체형 입력</Link>
+                : <Link to={`/login?redirect=/products/${p.productCode}`} className="chip" title="로그인하면 비슷한 체형의 리뷰만 모아 볼 수 있어요">나와 비슷한 체형 · 로그인</Link>}
           </div>
         </div>
         <ReviewSummary productCode={p.productCode} reviewCount={s.reviewCount} />

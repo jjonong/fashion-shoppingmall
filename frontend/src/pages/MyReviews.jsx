@@ -4,7 +4,7 @@ import { api, won } from '../api.js'
 import { useApp, useTitle } from '../AppContext.jsx'
 import MyLayout from '../components/MyLayout.jsx'
 
-// 내 리뷰 (/mypage/reviews?tab=written): 쓸 수 있는 리뷰(구매 확정 + 배송 완료 후 90일 안) / 내가 쓴 리뷰(고치기·지우기)
+// 내 리뷰 (/mypage/reviews?tab=written): 작성 가능한 리뷰(구매 확정 + 배송 완료 후 90일 안) / 내가 쓴 리뷰(고치기·지우기)
 const day = (s) => (s ? s.slice(0, 10) : '')
 const stars = (n) => '★'.repeat(n) + '☆'.repeat(5 - n)
 
@@ -47,7 +47,7 @@ export default function MyReviews() {
   if (!v) return <MyLayout />
 
   const remove = async (w) => {
-    if (busy || !window.confirm('리뷰를 지울까요?\n지운 리뷰는 다시 쓸 수 없고, 이 리뷰로 적립한 포인트는 회수합니다.')) return
+    if (busy || !window.confirm('리뷰를 삭제하시겠어요?\n삭제한 리뷰는 다시 작성할 수 없으며, 리뷰 작성으로 적립된 포인트는 회수됩니다.')) return
     setBusy(true)
     try {
       await api(`/my/reviews/${w.item.orderNo}/${w.item.itemNo}/delete`, { method: 'POST', body: {} })
@@ -64,7 +64,7 @@ export default function MyReviews() {
     <MyLayout summary={v.summary}>
       <h1 className="pt">내 리뷰</h1>
       <div className="chips rv-tabs">
-        <Link className={'chip' + (tab === 'writable' ? ' on' : '')} to="/mypage/reviews">쓸 수 있는 리뷰 {v.writable.length}</Link>
+        <Link className={'chip' + (tab === 'writable' ? ' on' : '')} to="/mypage/reviews">작성 가능한 리뷰 {v.writable.length}</Link>
         <Link className={'chip' + (tab === 'written' ? ' on' : '')} to="/mypage/reviews?tab=written">내가 쓴 리뷰 {v.written.length}</Link>
       </div>
       {msg && (
@@ -75,7 +75,7 @@ export default function MyReviews() {
 
       {tab === 'writable' ? (
         <>
-          {v.writable.length === 0 && <div className="my-empty">쓸 수 있는 리뷰가 없습니다. 구매 확정한 상품은 배송 완료 후 90일까지 리뷰를 쓸 수 있습니다.</div>}
+          {v.writable.length === 0 && <div className="my-empty">작성 가능한 리뷰가 없습니다.<br />구매 확정한 상품은 배송 완료일로부터 90일 이내에 리뷰를 작성할 수 있습니다.</div>}
           {v.writable.length > 0 && (
             <div className="bgrp">
               {v.writable.map((w) => (
@@ -108,8 +108,8 @@ export default function MyReviews() {
                 {w.status === 'HIDDEN' && w.hideReason && <p className="cl-warn">숨김 사유: {w.hideReason}</p>}
                 <div className="mr-foot"><span className="sub">도움돼요 {won(w.helpfulCount)}</span>
                   <span className="acts">
-                    {w.status === 'ACTIVE' && <Link className="btn sm" to={`/mypage/reviews/write?order=${w.item.orderNo}&item=${w.item.itemNo}`}>고치기</Link>}
-                    <button type="button" className="btn sm" disabled={busy} onClick={() => remove(w)}>지우기</button>
+                    {w.status === 'ACTIVE' && <Link className="btn sm" to={`/mypage/reviews/write?order=${w.item.orderNo}&item=${w.item.itemNo}`}>수정</Link>}
+                    <button type="button" className="btn sm" disabled={busy} onClick={() => remove(w)}>삭제</button>
                   </span>
                 </div>
               </div>

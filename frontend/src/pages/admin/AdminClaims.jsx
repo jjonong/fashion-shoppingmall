@@ -31,7 +31,7 @@ export default function AdminClaims() {
   }
   return (
     <>
-      <h1 className="pt">{{ RETURN: '반품 관리', EXCHANGE: '교환 관리' }[type] || '반품 · 교환'} <Info>브랜드가 먼저 처리합니다. 퇴점한 브랜드의 신청은 처리할 브랜드 관리자가 없어 여기서 끝까지 처리합니다.</Info></h1>
+      <h1 className="pt">{{ RETURN: '반품 관리', EXCHANGE: '교환 관리' }[type] || '반품 · 교환'} <Info>반품·교환은 브랜드에서 우선 처리합니다.<br />퇴점한 브랜드의 신청 건은 운영자가 최종 처리해 주세요.</Info></h1>
       <Tabs label="진행 단계" value={status} onChange={(v) => go({ status: v })} items={STATUSES.filter(([v]) => type !== 'RETURN' || v !== 'RESHIPPING')} />
       <div className="flt">
         {!type && <div className="chips">{TYPES.map(([v, l]) => <button key={v} type="button" className={'chip' + (type === v ? ' on' : '')} onClick={() => go({ type: v })}>{l}</button>)}</div>}

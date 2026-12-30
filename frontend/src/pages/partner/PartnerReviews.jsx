@@ -51,7 +51,7 @@ export default function PartnerReviews() {
         <div className="chips">
           {REPLY.map(([v, label]) => <button key={v} type="button" className={'chip' + (reply === v ? ' on' : '')} onClick={() => go({ reply: v })}>{label}{v === 'N' && data ? ` ${won(data.summary.unanswered)}` : ''}</button>)}
         </div>
-        <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 고르기">
+        <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 선택">
           <option value="">별점 전체</option>
           {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)} {n}점</option>)}
         </select>
@@ -102,8 +102,8 @@ function ReviewItem({ r, act }) {
           <b>답글</b> <small className="sub">{r.reply.writer} · {r.reply.createdAt.slice(0, 10)}{r.reply.edited && ' · 고침'}</small>
           <p className="pr-tx">{r.reply.content}</p>
           <div className="p-acts">
-            <button type="button" className="btn sm" onClick={open}>고치기</button>
-            <button type="button" className="btn sm" disabled={busy} onClick={() => run(base + '/delete')}>지우기</button>
+            <button type="button" className="btn sm" onClick={open}>수정</button>
+            <button type="button" className="btn sm" disabled={busy} onClick={() => run(base + '/delete')}>삭제</button>
           </div>
         </div>
       )}

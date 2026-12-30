@@ -32,7 +32,7 @@ export default function PartnerCancels() {
 
   return (
     <>
-      <h1 className="pt">취소 · 반품 · 교환 <Info>상품 준비중 상품이 있는 취소만 여기로 옵니다. 주문 접수 상품만 고른 취소는 바로 끝납니다. 송장을 넣기 전까지만 승인할 수 있습니다.</Info></h1>
+      <h1 className="pt">취소 · 반품 · 교환 <Info>상품 준비 중인 주문은 송장 등록 전까지 취소를 승인할 수 있습니다.<br />주문 접수 상태의 상품만 취소하는 경우에는 즉시 처리됩니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           <button type="button" className={'chip' + (status === 'REQUESTED' ? ' on' : '')} onClick={() => setStatus('REQUESTED')}>취소 승인 대기</button>
@@ -67,7 +67,7 @@ function CancelRow({ c, act }) {
       <td style={{ textAlign: 'left' }}>
         <b className="p-bn">{c.brandNameEn}</b>
         {c.items.map((i) => <div key={i.itemNo} className="p-item">{i.productName} ({i.option}) × {i.quantity} <small>· {i.itemStatusName}</small></div>)}
-        <small className="sub">상품 금액 {won(c.amount)}원 (쿠폰·포인트·배송비는 승인할 때 계산)</small>
+        <small className="sub">상품 금액 {won(c.amount)}원 (쿠폰·포인트·배송비는 승인 시 반영)</small>
       </td>
       <td style={{ textAlign: 'left' }}>{c.reasonName}{c.reason && <><br /><small>{c.reason}</small></>}</td>
       <td>
@@ -85,7 +85,7 @@ function CancelRow({ c, act }) {
         )}
         {rejecting && (
           <form className="p-reject" onSubmit={(e) => { e.preventDefault(); act(() => api(base + '/reject', { method: 'POST', body: { reason } }), () => `${c.orderNo} 취소 신청을 거부했습니다.`) }}>
-            <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="거부 사유 (고객에게 그대로 보입니다. 예: 이미 출고되었습니다. 받으신 뒤 반품 신청해 주세요.)" autoFocus />
+            <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="거부 사유 (고객에게 그대로 표시됩니다. 예: 이미 출고된 상품입니다. 수령 후 반품을 신청해 주세요.)" autoFocus />
             <button type="submit" className="btn sm blk" disabled={!reason.trim()}>거부하기</button>
             <button type="button" className="btn sm" onClick={() => setRejecting(false)}>닫기</button>
           </form>

@@ -6,6 +6,8 @@ import { useApp } from '../AppContext.jsx'
 /** 상품 카드 (메인·상품 목록). list = 상품 목록 모양: 하트를 조금 크게, 단독 표시는 사진 위, 업체명 줄에 색상 점. 사진 오른쪽 위 하트로 찜(로그인 회원만, 로그인 전이면 로그인 → 이 화면으로) */
 export default function ProductCard({ p, list = false }) {
   const to = `/products/${p.productCode}`
+  const studio = p.productCode >= 1000831 && p.productCode <= 1000842
+  const photo = `/studio/${p.productCode}`
   const { member } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
@@ -32,7 +34,13 @@ export default function ProductCard({ p, list = false }) {
   return (
     <div className="card" data-c1={p.rootCategory}>
       <div className="c-pic">
-      <Link to={to}><div className="im" style={{ background: p.bgColor }}><img src={p.imageUrl} alt={p.productName} loading="lazy" /></div></Link>
+      <Link to={to}>
+        <div className={studio ? 'im studio' : 'im'} style={{ background: p.bgColor }}>
+          <img src={studio ? `${photo}-model.jpg` : p.imageUrl} alt={p.productName} loading="lazy"
+            style={studio && p.productCode <= 1000832 ? { objectPosition: 'center bottom' } : undefined} />
+          {studio && <img className="studio-front" src={`${photo}-front.jpg`} alt="" loading="lazy" />}
+        </div>
+      </Link>
       <button type="button" className={'like on-img' + (like.liked ? ' on' : '')} onClick={toggle} disabled={busy}
         aria-pressed={like.liked} aria-label={like.liked ? '찜 해제' : '찜하기'} title={member ? (like.liked ? '찜 해제' : '찜하기') : '로그인하고 찜하기'}><i></i></button>
       {list && p.exclusive && <span className="c-flag">단독</span>}

@@ -70,7 +70,7 @@ export default function IdentityForm({ base, submitLabel, onSubmit, busy, note }
         <div className="fl">인증번호<div className="ph">
           <input className="in num code" value={f.smsCode} onChange={digits('smsCode', 6)} inputMode="numeric" placeholder="6자리" autoComplete="one-time-code" />
           <span className="timer">{n > 0 ? left(n) : '시간 초과'}</span></div>
-          <small className="demo-code">연습용 인증번호 <b>{sms.demoCode}</b></small></div>
+          <small className="demo-code">테스트용 인증번호 <b>{sms.demoCode}</b></small></div>
       )}
       <button type="submit" className="btn blk full" disabled={busy || !sms || f.smsCode.length !== 6}>{submitLabel}</button>
     </form>

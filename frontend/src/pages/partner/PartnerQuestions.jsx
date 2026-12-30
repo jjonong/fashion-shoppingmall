@@ -42,7 +42,7 @@ export default function PartnerQuestions() {
         <div className="chips">
           {REPLY.map(([v, label]) => <button key={v} type="button" className={'chip' + (reply === v ? ' on' : '')} onClick={() => go({ reply: v })}>{label}{v === 'N' && data ? ` ${won(data.summary.unanswered)}` : ''}</button>)}
         </div>
-        <select className="p-brand" value={type} onChange={(e) => go({ type: e.target.value })} aria-label="문의 유형 고르기">
+        <select className="p-brand" value={type} onChange={(e) => go({ type: e.target.value })} aria-label="문의 유형 선택">
           <option value="">유형 전체</option>
           {data?.types.map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}
         </select>
@@ -87,8 +87,8 @@ function Question({ x, act }) {
           <b>답변</b> <small className="sub">{x.answer.writer} · {x.answer.createdAt.slice(0, 10)}{x.answer.edited && ' · 고침'}</small>
           <p className="pr-tx">{x.answer.content}</p>
           <div className="p-acts">
-            <button type="button" className="btn sm" onClick={open}>고치기</button>
-            <button type="button" className="btn sm" disabled={busy} onClick={() => run(base + '/delete')}>지우기</button>
+            <button type="button" className="btn sm" onClick={open}>수정</button>
+            <button type="button" className="btn sm" disabled={busy} onClick={() => run(base + '/delete')}>삭제</button>
           </div>
         </div>
       )}

@@ -101,7 +101,7 @@ function PartnerLayout({ children }) {
       <div className="p-wrap">
         <DeskSide home="/partner" tag="PARTNER" who={user.name} sub={<>{user.sellerName} · {user.roleType === 'MASTER' ? '대표 관리자' : '담당자'} · B:{user.brandUserId}</>} onLogout={logout}
           extra={(
-            <select className="p-brand" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="브랜드 고르기">
+            <select className="p-brand" value={brand} onChange={(e) => setBrand(e.target.value)} aria-label="브랜드 선택">
               <option value="">{user.brands.length > 1 ? '전체 브랜드' : '맡은 브랜드'}</option>
               {user.brands.map((b) => <option key={b.brandId} value={b.brandId}>{b.brandNameEn}</option>)}
             </select>

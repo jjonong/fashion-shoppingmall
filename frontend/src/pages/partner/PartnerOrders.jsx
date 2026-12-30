@@ -49,7 +49,7 @@ export default function PartnerOrders() {
 
   return (
     <>
-      <h1 className="pt">주문 · 출고 <Info>출고 1건에 송장 1개입니다. 한 주문을 나눠 출고할 수 있지만 여러 주문을 한 상자로 묶을 수는 없습니다.</Info></h1>
+      <h1 className="pt">주문 · 출고 <Info>출고 건별로 송장 번호를 등록해 주세요.<br />한 주문을 나누어 출고할 수 있으며, 서로 다른 주문은 합배송할 수 없습니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           {CHIPS.map(([v, label]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v, page: '' })}>{label}</button>)}
@@ -133,7 +133,7 @@ function OrderRow({ r, carriers, act, demo }) {
         {r.canPrepare && (
           <div className="p-ship">
             <span className="st st-ORDERED">신규 주문</span>
-            <button type="button" className="btn sm blk" onClick={() => act(() => api(`/partner/orders/${r.orderNo}/brands/${r.brandId}/prepare`, { method: 'POST' }), `${r.orderNo} 상품 준비중으로 바꾸고 출고 준비를 만들었습니다.`)}>상품 준비중 처리</button>
+            <button type="button" className="btn sm blk" onClick={() => act(() => api(`/partner/orders/${r.orderNo}/brands/${r.brandId}/prepare`, { method: 'POST' }), `${r.orderNo} 상품 준비 중으로 변경했습니다. 출고 정보를 등록해 주세요.`)}>상품 준비중 처리</button>
           </div>
         )}
         {r.prepareBlock && <p className="p-warn">{r.prepareBlock} <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}

@@ -9,7 +9,7 @@ export default function AdminRestocks() {
   const { data, error, f, go } = useList('/admin/restocks', ['state', 'q'])
   return (
     <>
-      <h1 className="pt">재입고 알림 신청 <Info>재고가 다시 생기면 알림이 한 번 나갑니다. 보낸 기록은 90일 뒤 지워집니다.</Info></h1>
+      <h1 className="pt">재입고 알림 신청 <Info>재입고 알림은 상품 입고 시 한 번만 발송됩니다.<br />발송 내역은 90일간 보관됩니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>

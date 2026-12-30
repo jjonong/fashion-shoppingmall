@@ -50,7 +50,7 @@ export default function PartnerProducts() {
 
   return (
     <>
-      <h1 className="pt">상품 관리 <Info>검수 승인, 판매중, 판매 시작일시가 지난 상품만 고객에게 보입니다.</Info></h1>
+      <h1 className="pt">상품 관리 <Info>검수 승인을 받은 상품은 판매 시작일시부터 쇼핑몰에 표시됩니다.<br />판매 상태는 판매 중으로 설정해 주세요.</Info></h1>
       <div className="flt">
         <div className="chips">
           {CHIPS.map(([v, label]) => <button key={v} type="button" className={'chip' + (inspect === v ? ' on' : '')} onClick={() => go({ inspect: v, page: '' })}>{label}</button>)}

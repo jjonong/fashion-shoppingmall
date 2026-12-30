@@ -75,7 +75,7 @@ export default function MyBenefit() {
 // ================================================================ 찜한 상품
 
 function LikeTab({ d }) {
-  if (d.likes.length === 0) return <div className="t-pane on"><p className="sub">찜한 상품이 없습니다. 상품 사진의 하트를 눌러 찜해 보세요.</p><Link className="btn" to="/products">상품 보러 가기</Link></div>
+  if (d.likes.length === 0) return <div className="t-pane on"><p className="sub">찜한 상품이 없습니다.<br />마음에 드는 상품의 하트를 눌러 보세요.</p><Link className="btn" to="/products">상품 보러 가기</Link></div>
   return (
     <div className="t-pane on">
       <div className="grid g4 my-likes">{d.likes.map((p) => (
@@ -87,7 +87,7 @@ function LikeTab({ d }) {
             {p.saleState === 'ON_SALE' && p.soldOut && <b className="cl-warn"> · 품절</b>}</div>
         </div>
       ))}</div>
-      <p className="sub">찜 당시 판매가를 저장해 두고 가격이 내리면 표시합니다. 하트를 다시 누르면 찜이 풀리고, 목록은 다음에 열 때 정리됩니다.</p>
+      <p className="sub">찜한 상품의 가격이 내려가면 인하 금액이 표시됩니다.<br />하트를 다시 누르면 찜이 해제되며 다음 방문부터 목록에서 제외됩니다.</p>
     </div>
   )
 }
@@ -144,7 +144,7 @@ function BrandTab({ d, setD }) {
           </div>
         )
       })}</div>
-      <p className="sub">찜한 브랜드의 새 상품 소식을 받을 수 있습니다(찜 알림 설정).</p>
+      <p className="sub">찜 알림을 설정하면 관심 브랜드의 신상품 소식을 받아볼 수 있습니다.</p>
     </div>
   )
 }
@@ -152,7 +152,7 @@ function BrandTab({ d, setD }) {
 // ================================================================ 재입고 알림
 
 function RestockTab({ d, act }) {
-  if (d.alerts.length === 0) return <div className="t-pane on"><p className="sub">신청한 재입고 알림이 없습니다. 상품 상세에서 품절 사이즈를 누르면 신청할 수 있습니다.</p></div>
+  if (d.alerts.length === 0) return <div className="t-pane on"><p className="sub">신청한 재입고 알림이 없습니다.<br />상품 상세 페이지에서 품절된 사이즈를 선택해 신청해 보세요.</p></div>
   const set = (r, on) => act(() => api(`/products/${r.productCode}/restock-alert`, { method: 'POST', body: { optionNo: r.optionNo, on } }),
     on ? '재입고 알림을 다시 신청했습니다.' : '재입고 알림을 취소했습니다.')
   return (
@@ -170,7 +170,7 @@ function RestockTab({ d, act }) {
               {r.notifiedAt ? <>
                 <b>알림 보냄</b><br /><small>{time(r.notifiedAt)} 재입고{r.stockQty > 0 ? ` · 지금 재고 ${r.stockQty}개` : ' · 다시 품절'}</small><br />
                 {r.stockQty === 0 && r.saleState === 'ON_SALE' && r.optionStatus === 'ACTIVE' && <button type="button" className="btn sm" onClick={() => set(r, true)}>다시 신청</button>}
-                {' '}<button type="button" className="lnk" onClick={() => set(r, false)}>지우기</button>
+                {' '}<button type="button" className="lnk" onClick={() => set(r, false)}>삭제</button>
               </> : <>
                 <b>대기 중</b><br /><small>{r.saleState === 'ENDED' ? '판매가 끝난 상품입니다' : r.saleState === 'HIDDEN' ? '지금 판매하지 않는 상품입니다' : '다시 들어오면 한 번 알려 드려요'}</small><br />
                 <button type="button" className="btn sm" onClick={() => set(r, false)}>알림 취소</button>
@@ -179,7 +179,7 @@ function RestockTab({ d, act }) {
           </div>
         )
       })}
-      <p className="sub">품절 옵션에만 신청할 수 있고, 재고가 0에서 다시 생기면 한 번 알려 드립니다(연습용: 문자·푸시 대신 발송 시각만 기록). 보낸 알림은 90일 뒤 지워집니다.</p>
+      <p className="sub">품절된 옵션이 재입고되면 한 번만 알려드립니다.<br />테스트 환경에서는 문자나 푸시 알림을 발송하지 않고 발송 시각만 기록합니다.<br />발송 내역은 90일간 보관됩니다.</p>
     </div>
   )
 }
@@ -205,7 +205,7 @@ function CouponTab({ d, act }) {
 
       {d.offers.length > 0 && (
         <section className="my-sec">
-          <h3>받을 수 있는 쿠폰 <small>받은 날부터 쓸 수 있고, 주문서에서 고릅니다</small></h3>
+          <h3>받을 수 있는 쿠폰 <small>발급일부터 사용 가능하며 주문서에서 선택할 수 있습니다</small></h3>
           <div className="cps">{d.offers.map((o) => (
             <div key={o.couponCode} className={'cpn' + (o.state === 'AVAILABLE' ? '' : ' off')}>
               <b>{o.discountText}</b><span>{o.couponName}{o.brandNameEn && <small> · {o.brandNameEn}</small>}</span>
@@ -220,10 +220,10 @@ function CouponTab({ d, act }) {
 
       <section className="my-sec">
         <div className="chips my-cp-tabs">
-          <button type="button" className={'chip' + (view === 'mine' ? ' on' : '')} onClick={() => setView('mine')}>쓸 수 있는 쿠폰 {usable.length}</button>
+          <button type="button" className={'chip' + (view === 'mine' ? ' on' : '')} onClick={() => setView('mine')}>사용 가능한 쿠폰 {usable.length}</button>
           <button type="button" className={'chip' + (view === 'ended' ? ' on' : '')} onClick={() => setView('ended')}>지난 쿠폰 {ended.length}</button>
         </div>
-        {list.length === 0 ? <p className="sub">{view === 'mine' ? '쓸 수 있는 쿠폰이 없습니다.' : '지난 쿠폰이 없습니다.'}</p> : (
+        {list.length === 0 ? <p className="sub">{view === 'mine' ? '사용 가능한 쿠폰이 없습니다.' : '사용 기간이 지난 쿠폰이 없습니다.'}</p> : (
           <div className="cps">{list.map((c) => (
             <div key={c.memberCouponNo} className={'cpn' + (c.state === 'USABLE' ? '' : ' off')}>
               <b>{c.discountText}</b><span>{c.couponName}{c.brandNameEn && <small> · {c.brandNameEn}</small>}</span>
@@ -274,7 +274,7 @@ function PointTab({ d, setD }) {
           ))}
         </div>
       )}
-      <p className="sub">적립 후 1년이 지나면 소멸하고, 만료가 빠른 적립분부터 씁니다. 주문서에서 100원 이상 남기고 쓸 수 있습니다.</p>
+      <p className="sub">포인트는 적립일로부터 1년간 유효하며, 소멸 예정일이 빠른 순서로 사용됩니다.<br />포인트 사용 후 결제 금액은 100원 이상이어야 합니다.</p>
     </div>
   )
 }

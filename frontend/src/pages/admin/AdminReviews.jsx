@@ -43,7 +43,7 @@ export default function AdminReviews() {
         <div className="chips">
           <button type="button" className={'chip' + (photo ? ' on' : '')} aria-pressed={!!photo} onClick={() => go({ photo: photo ? '' : 'true' })}>포토 리뷰만</button>
         </div>
-        <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 고르기">
+        <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 선택">
           <option value="">별점 전체</option>
           {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}점</option>)}
         </select>

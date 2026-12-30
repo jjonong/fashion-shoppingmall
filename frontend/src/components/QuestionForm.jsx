@@ -30,7 +30,7 @@ export default function QuestionForm({ types, value, submit, close }) {
         {types.map((t) => <button key={t.code} type="button" className={'chip' + (type === t.code ? ' on' : '')} aria-pressed={type === t.code} onClick={() => { setType(t.code); setError(null) }}>{t.label}</button>)}
       </div>
       <textarea className="ta" rows={4} maxLength={MAX} value={content} onChange={(e) => setContent(e.target.value)} aria-label="문의 내용"
-        placeholder="상품에 대해 궁금한 점을 적어 주세요. 전화번호·주소 같은 개인정보는 적지 마세요." />
+        placeholder="상품에 대해 궁금한 내용을 남겨 주세요. 전화번호, 주소 등 개인정보는 입력하지 마세요." />
       <div className="qa-foot">
         <label className="qa-secret"><input type="checkbox" checked={secret} onChange={(e) => setSecret(e.target.checked)} /> 비밀글로 문의 (나와 브랜드만 볼 수 있음)</label>
         <small className="sub">{won(content.length)} / {won(MAX)}자</small>

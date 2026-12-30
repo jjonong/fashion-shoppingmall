@@ -59,7 +59,7 @@ export default function GuestOrdererForm({ verified, onVerified, guest, setGuest
                 <div className="gst-row"><input className="in" value={f.smsCode} inputMode="numeric" maxLength={6} autoComplete="one-time-code" onChange={(e) => setF({ ...f, smsCode: e.target.value.replace(/\D/g, '') })} onKeyDown={onEnter(verify)} placeholder="인증번호 6자리" aria-label="인증번호" />
                   <button type="button" className="btn sm blk" disabled={busy || n <= 0 || f.smsCode.length !== 6} onClick={verify}>확인</button>
                   <span className="gst-time">{n > 0 ? left(n) : '시간 지남'}</span></div>
-                <small className="sub">연습용이라 문자를 보내지 않고 여기에 보여 줍니다: <b>{sms.demoCode}</b></small>
+                <small className="sub">테스트용 인증번호 (문자 미발송): <b>{sms.demoCode}</b></small>
               </>}
               {error && <p className="err-tx" role="alert">{error}</p>}
             </td></tr>
@@ -69,7 +69,7 @@ export default function GuestOrdererForm({ verified, onVerified, guest, setGuest
         <tr><th>주문 비밀번호</th><td>
           <input className="in" type="password" value={guest.password} maxLength={20} autoComplete="new-password" onChange={setG('password')} placeholder="8~20자, 영문·숫자·특수문자 중 2종류" aria-label="주문 비밀번호" />
           <input className="in" type="password" value={guest.passwordConfirm} maxLength={20} autoComplete="new-password" onChange={setG('passwordConfirm')} placeholder="한 번 더 입력" aria-label="주문 비밀번호 확인" />
-          {pwDiff ? <p className="err-tx">비밀번호가 서로 다릅니다.</p> : <small className="sub">주문 번호와 이 비밀번호로 주문을 조회합니다. 잊으면 다시 확인할 수 없으니 기억해 주세요.</small>}
+          {pwDiff ? <p className="err-tx">비밀번호가 서로 다릅니다.</p> : <small className="sub">비회원 주문 조회 시 주문 번호와 비밀번호가 필요합니다.<br />비밀번호는 분실 시 확인할 수 없으니 꼭 기억해 주세요.</small>}
         </td></tr>
       </tbody></table>
     </>

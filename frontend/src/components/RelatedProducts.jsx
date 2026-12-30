@@ -21,10 +21,10 @@ export default function RelatedProducts({ productCode, memberId }) {
   const rows = [['함께 코디하기 좋은 상품', data?.match], ['비슷한 상품', data?.similar]]
   return (
     <section className="pk-sec" id="related">
-      {none ? <p className="pk-none">지금은 보여 드릴 연관 상품이 없습니다. <Link to="/products?sort=popular">인기 상품 보기</Link></p>
+      {none ? <p className="pk-none">현재 관련 상품이 없습니다. <Link to="/products?sort=popular">인기 상품 보기</Link></p>
         : rows.map(([title, items]) => (!data || items.length > 0) && (
           <div key={title} className="pk-row">
-            <h3>{title}{data?.ai && <small>AI가 고른 추천</small>}</h3>
+            <h3>{title}{data?.ai && <small>AI 추천 상품</small>}</h3>
             <PickGrid items={data ? items : null} />
           </div>
         ))}

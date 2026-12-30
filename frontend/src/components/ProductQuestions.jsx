@@ -19,7 +19,7 @@ export default function ProductQuestions({ productCode, member, onCount }) {
   const submit = async (body) => {
     await api(`/products/${productCode}/questions`, { method: 'POST', body })
     setWriting(false)
-    setMsg({ text: '문의를 등록했습니다. 답변은 마이페이지의 상품 문의에서도 볼 수 있습니다.' })
+    setMsg({ text: '문의가 등록되었습니다. 답변은 마이페이지의 상품 문의에서도 확인할 수 있습니다.' })
     if (page === 1 && !type) load()
     else { setPage(1); setType('') }
   }

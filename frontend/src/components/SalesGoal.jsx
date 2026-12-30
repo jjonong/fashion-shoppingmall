@@ -77,7 +77,7 @@ export default function SalesGoal({ goal, path, base }) {
   const open = () => { put({ note: null }); api(path).then((f) => put({ form: { ...f, path } })).catch((e) => put({ note: e.message })) }
   return (
     <section className="goal-box">
-      <h3>{Number(g.ym.slice(5))}월 매출 목표 {form ? <Info>비워 두고 저장하면 그 달의 목표가 없어집니다. 지난달 목표는 바꿀 수 없습니다.</Info> : has && <Info>작은 금은 이번 달이 지나간 정도({g.timeRate}%)입니다. {base}{g.noGoalBrands.length > 0 && ` 목표가 없는 ${g.noGoalBrands.join(', ')}은(는) 빼고 더했습니다.`}</Info>}{g.brandCount > 1 && <small>브랜드 {g.brandCount}개 합계</small>}{g.editable && !form && has && <button type="button" className="lnk" onClick={open}>목표 바꾸기</button>}</h3>
+      <h3>{Number(g.ym.slice(5))}월 매출 목표 {form ? <Info>금액을 비워 두고 저장하면 해당 월의 목표가 삭제됩니다.<br />지난달 목표는 수정할 수 없습니다.</Info> : has && <Info>눈금은 이번 달의 경과율({g.timeRate}%)을 나타냅니다.<br />{base}{g.noGoalBrands.length > 0 && `\n목표 미설정 브랜드는 집계에서 제외됩니다. (${g.noGoalBrands.join(', ')})`}</Info>}{g.brandCount > 1 && <small>브랜드 {g.brandCount}개 합계</small>}{g.editable && !form && has && <button type="button" className="lnk" onClick={open}>목표 변경</button>}</h3>
       {form ? <GoalForm form={form} path={form.path} close={() => put({ form: null })} done={(v, m) => put({ now: v, form: null, note: m === v.ym ? null : `${monthName(m)} 목표를 저장했습니다.` })} />
         : has ? (
           <>

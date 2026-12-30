@@ -16,8 +16,8 @@ export default function AdminRanking() {
   const product = (code, name, brand) => <>{user.permissions.includes('PRODUCT_INSPECT') ? <Link to={'/admin/products/' + code}>{name}</Link> : name}<br /><small>{brand} · {code}</small></>
   return (
     <>
-      <h1 className="pt">상품 순위 {data && <Info>{now ? '지금 담겨 있는 것만 셉니다. 비회원의 장바구니는 브라우저에만 있어 들어가지 않습니다.' : `${data.from} ~ ${data.to}, 결제한 날 기준이고 할인 전 상품 금액입니다. 나중에 취소·반품해도 줄지 않습니다.`}</Info>}</h1>
-      <Tabs label="순위 고르기" value={f.group} onChange={(group) => go({ group })} items={GROUPS} />
+      <h1 className="pt">상품 순위 {data && <Info>{now ? '현재 회원의 장바구니와 찜 내역을 기준으로 집계합니다.\n비회원 장바구니는 제외됩니다.' : `${data.from} ~ ${data.to}, 결제일 기준 할인 전 상품 금액으로 집계하며, 이후 취소·반품 내역은 반영하지 않습니다.`}</Info>}</h1>
+      <Tabs label="순위 선택" value={f.group} onChange={(group) => go({ group })} items={GROUPS} />
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>

@@ -42,7 +42,7 @@ export default function AddressForm({ now, saved = false, admin = false, busy, o
   }
   return (
     <form className="adr-chg" onSubmit={submit}>
-      <p className="sub">송장이 입력되기 전까지 바꿀 수 있습니다. 배송비가 달라지는 제주 · 도서산간으로는(또는 그 반대로는) 바꿀 수 없습니다.</p>
+      <p className="sub">송장 등록 전까지 배송지를 변경할 수 있습니다.<br />제주 및 도서산간 지역 등 배송비가 달라지는 주소로는 변경할 수 없습니다.</p>
       {list.length > 0 && (
         <div className="chips">
           {list.map((a) => <button type="button" key={a.addressNo} className={'chip' + (pick === a.addressNo ? ' on' : '')} aria-pressed={pick === a.addressNo} onClick={() => setPick(a.addressNo)}>{a.addressName || a.recipientName}</button>)}

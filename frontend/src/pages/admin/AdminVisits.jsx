@@ -33,14 +33,14 @@ export default function AdminVisits() {
   const toggle = (value, set, items, label) => <div className="chips" role="group" aria-label={label}>{items.map(([v, l]) => <button key={l} type="button" className={'chip' + (value === v ? ' on' : '')} aria-pressed={value === v} onClick={() => set(v)}>{l}</button>)}</div>
   return (
     <>
-      <h1 className="pt">방문 통계 <Info>방문자는 하루에 한 번만 세고, 주 단위는 날마다 센 수를 더한 값입니다. 방문 기록은 90일 동안만 남습니다{data?.from && ` (지금은 ${data.from}부터)`}.</Info></h1>
+      <h1 className="pt">방문 통계 <Info>일별 방문자 수는 중복을 제외하고 집계합니다.<br />주간 방문자 수는 일별 방문자 수의 합계입니다.<br />방문 기록은 90일간 보관됩니다{data?.from && ` (조회 가능 시작일 ${data.from})`}.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
           <MonthPick ym={data.ym} today={data.today} />
           <section className="box">
             <div className="st-h">
-              <div className="st-tabs" role="tablist" aria-label="그래프 고르기">{METRIC.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={k === key} className={k === key ? 'on' : undefined} onClick={() => setKey(k)}>{l}</button>)}</div>
+              <div className="st-tabs" role="tablist" aria-label="그래프 선택">{METRIC.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={k === key} className={k === key ? 'on' : undefined} onClick={() => setKey(k)}>{l}</button>)}</div>
               <div className="st-tools">{toggle(unit, setUnit, [['day', '일'], ['week', '주']], '단위')}{toggle(bar, setBar, [[false, '네모'], [true, '막대']], '그래프 모양')}</div>
             </div>
             <StatChart key={String(bar)} name={name} unit={u} bar={bar} rows={points} today={unit === 'day' ? data.today : undefined} />

@@ -116,7 +116,7 @@ export default function ClaimNew({ guest = false }) {
         await widget.current.pay(r.payment, { success: '/claim/success' + (guest ? '?guest=' + v.orderNo : ''), fail: '/claim/fail' + (guest ? '?guest=' + v.orderNo : '') })
         return // 결제창으로 이동
       }
-      navigate(paths.claims(v.orderNo), { replace: true, state: { message: `${type === 'RETURN' ? '반품' : '교환'}을 신청했습니다. 브랜드가 확인한 뒤 회수를 시작합니다.` } })
+      navigate(paths.claims(v.orderNo), { replace: true, state: { message: `${type === 'RETURN' ? '반품' : '교환'}을 신청했습니다. 브랜드에서 신청 내용을 확인한 후 상품을 수거합니다.` } })
     } catch (e) {
       setMsg(e.message)
       setBusy(false)
@@ -138,10 +138,10 @@ export default function ClaimNew({ guest = false }) {
         </div>
         <div className="bgrp-f">
           {v.confirmed
-            ? `구매 확정한 상품은 불량·파손·오배송·배송 지연만 신청할 수 있습니다(${v.sellerDeadline}까지)`
+            ? `구매 확정 후에는 상품 불량, 파손, 오배송, 배송 지연에 한해 신청할 수 있습니다(${v.sellerDeadline}까지)`
             : v.customerReasonOpen
             ? `단순 변심·사이즈·색상은 ${v.customerDeadline}까지, 상품 불량·파손·오배송은 ${v.sellerDeadline}까지 신청할 수 있습니다`
-            : `단순 변심 신청 기한(${v.customerDeadline})이 지나 상품 불량·파손·오배송·배송 지연만 신청할 수 있습니다(${v.sellerDeadline}까지)`}
+            : `단순 변심 신청 기한(${v.customerDeadline})이 지나 상품 불량, 파손, 오배송, 배송 지연에 한해 신청할 수 있습니다(${v.sellerDeadline}까지)`}
         </div>
       </div>
 
@@ -154,12 +154,12 @@ export default function ClaimNew({ guest = false }) {
             </div>
             {type === 'EXCHANGE' && (
               <div className="cl-ex">
-                <p className="sub">교환은 같은 상품의 가격이 같은 다른 옵션만 가능합니다(다른 상품은 반품 후 다시 주문).</p>
+                <p className="sub">같은 상품에서 가격이 동일한 옵션으로만 교환할 수 있습니다.<br />다른 상품을 원하시면 반품 후 다시 주문해 주세요.</p>
                 <select value={option} onChange={(e) => setOption(e.target.value)} disabled={v.exchangeOptions.length === 0}>
                   {v.exchangeOptions.length === 0 && <option value="">바꿀 수 있는 다른 옵션이 없습니다</option>}
                   {v.exchangeOptions.map((o) => <option key={o.optionNo} value={o.optionNo} disabled={o.soldOut}>{o.colorName} / {o.sizeLabel}{o.soldOut ? ' (품절)' : ''}</option>)}
                 </select>
-                <span className="sub">재고가 있는 옵션만 · 브랜드가 승인할 때 교환 옵션 재고를 확보합니다</span>
+                <span className="sub">재고가 있는 옵션만 선택할 수 있으며, 교환 승인 시 재고가 확보됩니다</span>
               </div>
             )}
             {i.claimable > 1 && (
@@ -184,7 +184,7 @@ export default function ClaimNew({ guest = false }) {
               placeholder={reasonType === 'ETC' ? '사유를 적어 주세요 (필수)' : '자세한 사유 (선택, 500자까지)'} />
             {seller
               ? <p className="fee">판매자 사유: 반품·교환 배송비를 받지 않습니다({v.confirmed ? '검수에서 상품에 문제가 없으면 거부될 수 있음' : '브랜드가 검수 후 귀책을 바꿀 수 있음'}).</p>
-              : <p className="fee">고객 사유: 반품 배송비 <b>{won(v.returnFee)}원</b>(편도)을 환불 금액에서 차감합니다. 교환이면 왕복 <b>{won(v.exchangeFee)}원</b>을 신청할 때 결제합니다.</p>}
+              : <p className="fee">고객 사유: 반품 배송비 <b>{won(v.returnFee)}원</b>(편도)을 환불 금액에서 차감합니다.<br />교환이면 왕복 <b>{won(v.exchangeFee)}원</b>을 신청할 때 결제합니다.</p>}
           </section>
 
           <section className="box"><h3>회수 방법</h3>
@@ -211,7 +211,7 @@ export default function ClaimNew({ guest = false }) {
                     </div>
                   )}
                 </td></tr>
-                <tr><th>회수 택배</th><td>브랜드가 승인하면 지정 택배사 기사가 방문해 회수합니다</td></tr>
+                <tr><th>회수 택배</th><td>승인 후 지정 택배사에서 방문 수거합니다</td></tr>
               </tbody></table>
             ) : (
               <table className="tb kv"><tbody>
@@ -222,7 +222,7 @@ export default function ClaimNew({ guest = false }) {
                     {v.carriers.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
                   </select>
                   <input className="in sm" value={inv.invoiceNo} inputMode="numeric" maxLength={30} onChange={(e) => setInv({ ...inv, invoiceNo: e.target.value.replace(/[^\d-]/g, '') })} placeholder="송장 번호" />
-                  <small className="sub">보낸 뒤 취소·반품·교환 내역에서 넣어도 됩니다</small>
+                  <small className="sub">상품 발송 후 「취소·반품·교환 내역」에서도 등록할 수 있습니다</small>
                 </td></tr>
               </tbody></table>
             )}
@@ -244,7 +244,7 @@ export default function ClaimNew({ guest = false }) {
                   </select>
                   <input className="in" value={acc.accountNo} inputMode="numeric" maxLength={20} onChange={(e) => setAcc({ ...acc, accountNo: e.target.value.replace(/[^\d-]/g, '') })} placeholder="계좌번호 (숫자만)" />
                   <input className="in" value={acc.holder} maxLength={50} onChange={(e) => setAcc({ ...acc, holder: e.target.value })} placeholder="예금주" />
-                  <p className="sub">{guest ? '환불이 끝날 때까지만 신청에 암호화해 두고, 보낸 계좌는 환불 기록에 법정 기간 동안 보관합니다.' : '회원 환불 계좌로 저장합니다(계좌번호는 암호화).'} 연습용이라 예금주 확인은 바로 끝납니다.</p>
+                  <p className="sub">{guest ? '계좌번호는 환불 완료 시까지 암호화해 보관합니다.\n환불에 사용한 계좌 정보는 법정 보관 기간 동안 환불 내역에 보관됩니다.' : '계좌번호는 암호화하여 회원님의 환불 계좌로 저장합니다.'}<br />테스트 환경에서는 실제 예금주 조회 없이 인증이 완료됩니다.</p>
                   {v.refundAccount && <button type="button" className="lnk" onClick={() => setNewAccount(false)}>등록된 계좌 쓰기</button>}
                 </div>
               )}
@@ -254,7 +254,7 @@ export default function ClaimNew({ guest = false }) {
           {payFee && (
             <section className="box"><h3>교환 배송비 결제 <small>왕복 {won(fee)}원</small></h3>
               <TossWidget ref={widget} clientKey={v.toss.clientKey} customerKey={v.toss.customerKey} amount={fee} />
-              <p className="sub">가상계좌는 쓸 수 없습니다. 결제하지 않고 30분이 지나면 신청이 자동으로 철회됩니다.</p>
+              <p className="sub">가상계좌로는 결제할 수 없습니다.<br />30분 이내에 결제하지 않으면 신청이 자동 철회됩니다.</p>
             </section>
           )}
         </div>
@@ -274,8 +274,8 @@ export default function ClaimNew({ guest = false }) {
               </dl>
               <div className="sum-tot"><span>환불 예정</span><b>{won(refund.cash)}원</b></div>
               {est.pointAmount > 0 && <p className="sub">사용한 포인트 {won(est.pointAmount)}P는 포인트로 돌려드립니다.</p>}
-              {est.earnCancel > 0 && <p className="sub">구매 확정 때 적립한 포인트 {won(est.earnCancel)}P는 반품이 끝나면 회수합니다(이미 썼으면 남은 포인트까지만).</p>}
-              <p className="sub">브랜드 검수 후 승인 수량만큼 환불합니다.{!v.confirmed && ' 귀책이 바뀌면 배송비가 달라질 수 있습니다.'}</p>
+              {est.earnCancel > 0 && <p className="sub">구매 확정 때 적립한 포인트 {won(est.earnCancel)}P는 반품 완료 시 차감됩니다.<br />이미 사용한 경우 잔여 포인트 한도 내에서 차감됩니다.</p>}
+              <p className="sub">상품 검수 후 반품이 승인된 수량만큼 환불됩니다.{!v.confirmed && ' 검수 결과에 따라 배송비 부담 주체와 금액이 달라질 수 있습니다.'}</p>
             </>
           ) : (
             <>
@@ -285,7 +285,7 @@ export default function ClaimNew({ guest = false }) {
                 <dt>받을 옵션</dt><dd>{v.exchangeOptions.find((o) => String(o.optionNo) === option) ? `${v.exchangeOptions.find((o) => String(o.optionNo) === option).colorName} / ${v.exchangeOptions.find((o) => String(o.optionNo) === option).sizeLabel}` : '-'}</dd>
               </dl>
               <div className="sum-tot"><span>결제할 배송비</span><b>{won(fee)}원</b></div>
-              <p className="sub">브랜드가 회수한 상품을 확인한 뒤 새 옵션을 보내 드립니다.</p>
+              <p className="sub">회수한 상품을 검수한 후 선택하신 옵션으로 교환해 드립니다.</p>
             </>
           )}
           {msg && <div className="msg err" role="alert">{msg}</div>}

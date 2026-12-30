@@ -289,7 +289,7 @@ export default function Main() {
         <div className="wrap mn-intro">
           <p className="mn-eye">CATEGORY</p>
           <h2 className="mn-h">옷부터 잡화까지 한곳에서</h2>
-          <p>디자이너, 수입, 자체 브랜드의 의류와 신발, 가방, 잡화를 모았습니다. 찾는 종류부터 골라 보세요.</p>
+          <p>의류부터 신발, 가방, 잡화까지 카테고리별로 만나보세요.</p>
         </div>
         {/* 참고: seowooin.com BUSINESS. 화면 폭 4칸, 평소에는 어둡게 덮였다가 마우스를 올리면 걷히고 이름 아래 화살표 동그라미 */}
         <div className="mn-cate-l">{CATEGORY.map((c) => (

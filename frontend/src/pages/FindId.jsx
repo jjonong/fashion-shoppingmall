@@ -5,7 +5,7 @@ import { useTitle } from '../AppContext.jsx'
 import IdentityForm from '../components/IdentityForm.jsx'
 
 const PROVIDER = { KAKAO: '카카오', NAVER: '네이버', GOOGLE: 'Google', APPLE: 'Apple', FACEBOOK: 'Facebook', INSTAGRAM: 'Instagram' }
-const STATUS = { DORMANT: '휴면 계정입니다. 로그인하면 휴면 해제 안내가 나옵니다.', SUSPENDED: '이용이 정지된 계정입니다.' }
+const STATUS = { DORMANT: '휴면 계정입니다. 로그인 후 휴면을 해제해 주세요.', SUSPENDED: '이용이 정지된 계정입니다.' }
 
 /** 아이디 찾기: 가입할 때처럼 휴대폰 본인인증 → 가입한 아이디 */
 export default function FindId() {
@@ -34,7 +34,7 @@ export default function FindId() {
         </div>
       ) : (
         <IdentityForm base="/find" submitLabel="아이디 찾기" onSubmit={find} busy={busy}
-          note={<><b>연습용 본인인증</b> · 가입할 때 인증한 이름·생년월일·성별·휴대폰으로 인증해 주세요. 인증번호는 문자 대신 화면에 보여 줍니다.</>} />
+          note={<><b>테스트용 본인인증</b> · 가입 시 인증한 이름, 생년월일, 성별, 휴대폰 번호를 입력해 주세요.<br />인증번호는 문자 대신 화면에 표시됩니다.</>} />
       )}
     </div>
   )

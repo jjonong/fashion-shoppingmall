@@ -118,7 +118,7 @@ export default function Cart() {
               </div>
             </div>
           ))}
-          <p className="sub cart-note">가격·재고는 지금 기준이며, 주문할 때 다시 확인합니다. 제주·도서산간 추가 배송비는 주문서에서 배송지를 고르면 더해집니다.</p>
+          <p className="sub cart-note">상품 가격과 재고는 주문 시점에 따라 달라질 수 있습니다.<br />제주 및 도서산간 지역의 추가 배송비는 주문서에서 배송지를 선택하면 확인할 수 있습니다.</p>
         </div>
         <aside className="sum-box"><h3>결제 예정 금액</h3>
           <dl>
@@ -129,7 +129,7 @@ export default function Cart() {
           <div className="sum-tot"><span>합계</span><b>{won(cart.payAmount)}원</b></div>
           <button type="button" className="btn blk full" disabled={cart.selectedCount === 0 || busy} onClick={order}>선택 상품 주문하기 ({cart.selectedCount})</button>
           <Link className="btn full" to="/products">쇼핑 계속하기</Link>
-          {!member && <p className="sub">로그인하지 않아도 주문할 수 있습니다. <Link className="lnk" to="/login?redirect=%2Fcart">로그인</Link>하면 쿠폰·포인트를 쓰고, 담은 상품은 회원 장바구니로 옮겨집니다.</p>}
+          {!member && <p className="sub">로그인하지 않아도 주문할 수 있습니다. <Link className="lnk" to="/login?redirect=%2Fcart">로그인</Link>하면 담아둔 상품이 회원 장바구니로 옮겨지며 쿠폰과 포인트를 사용할 수 있습니다.</p>}
         </aside></div>
       )}
     </div>
@@ -143,7 +143,7 @@ function CartRow({ l, busy, toggle, change, remove }) {
   return (
     <div className={'row' + (l.orderable || l.status === 'OVER_STOCK' ? '' : ' off')}>
       <input type="checkbox" className="tg ckb" id={'ck-' + l.key} checked={l.selected} onChange={() => toggle(l.key)} disabled={!l.orderable} />
-      <label htmlFor={'ck-' + l.key} className="ck" aria-label="주문할 상품으로 고르기"></label>
+      <label htmlFor={'ck-' + l.key} className="ck" aria-label="주문할 상품으로 선택"></label>
       <Link to={to} className="thumb"><div className="im"><img src={l.imageUrl} alt={l.productName} loading="lazy" /></div></Link>
       <div className="row-tx">
         <div className="c-brand">{l.brandNameEn}</div>

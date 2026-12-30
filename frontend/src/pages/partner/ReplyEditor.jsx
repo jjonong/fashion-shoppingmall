@@ -36,7 +36,7 @@ export default function ReplyEditor({ initial, label, placeholder, draftPath, su
         <div className="ai-bar">
           <button type="button" className="btn sm" onClick={draft} disabled={writing || busy}>{writing ? '초안을 쓰는 중…' : before === null ? 'AI 초안' : 'AI 초안 다시'}</button>
           {before !== null && !writing && <button type="button" className="btn sm" onClick={undo}>되돌리기</button>}
-          <Info>상품 정보를 보고 초안을 씁니다. 글은 외부 AI(Anthropic)로 보내지고 전화번호·이메일은 가립니다.</Info>
+          <Info>상품 정보를 바탕으로 답변 초안을 작성합니다.<br />게시글은 전화번호와 이메일을 가린 후 외부 AI 서비스(Anthropic)에 전달합니다.</Info>
         </div>
       )}
       <textarea className="ta" rows={before === null ? 3 : 6} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={label} readOnly={writing} autoFocus />

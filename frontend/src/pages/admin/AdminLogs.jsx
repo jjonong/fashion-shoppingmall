@@ -25,7 +25,7 @@ export default function AdminLogs() {
   const go = (n) => setParams(Object.fromEntries(Object.entries({ type, adminId, ...n }).filter(([, v]) => v)))
   return (
     <>
-      <h1 className="pt">접속 기록 <Info>2년 동안 보관하고 자동으로 지웁니다.</Info></h1>
+      <h1 className="pt">접속 기록 <Info>2년간 보관 후 자동 삭제됩니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           {[['', '전체'], ...Object.entries(LOG_TYPE)].map(([v, l]) => <button key={v} type="button" className={'chip' + (type === v ? ' on' : '')} onClick={() => go({ type: v })}>{l}</button>)}
