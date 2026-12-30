@@ -17,6 +17,10 @@ public final class PartnerProductRows {
 			Long extraPrice, String status, Integer stockQty) {
 	}
 
+	/** 브랜드가 전에 올린 상품 (새 상품의 값을 제안할 때) */
+	public record PastRow(String productCode, String categoryCode, Long listPrice, Long salePrice) {
+	}
+
 	public record MeasureRef(String categoryCode, String measureItemCode, String measureItemName, Integer sortOrder) {
 	}
 }

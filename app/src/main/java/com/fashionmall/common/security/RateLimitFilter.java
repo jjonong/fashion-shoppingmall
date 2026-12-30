@@ -77,6 +77,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/taste", "taste", true),
 			new Route("POST", "/api/partner/ai/**", "partner-ai", Who.PARTNER),
 			new Route("POST", "/api/admin/assistant", "admin-ai", Who.ADMIN),
+			new Route("POST", "/api/admin/products/*/ai-check", "inspect-ai", Who.ADMIN),
 			// 재고를 잡거나 결제사를 부르는 요청
 			new Route("POST", "/api/orders", "order", true),
 			new Route("POST", "/api/orders/*/payments", "payment", true),
@@ -93,6 +94,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 			new Route("POST", "/api/products/*/questions", "question", true),
 			new Route("POST", "/api/my/questions/*/*", "question", true),
 			new Route("POST", "/api/partner/images", "partner-upload", Who.PARTNER),
+			new Route("POST", "/api/admin/brand-logos", "admin-upload", Who.ADMIN),
 			new Route("POST", "/api/admin/members/*/unmask", "admin-unmask", Who.ADMIN),
 			new Route("POST", "/api/admin/orders/*/unmask", "admin-unmask", Who.ADMIN),
 			new Route("POST", "/api/admin/claims/*/*/pickup", "admin-unmask", Who.ADMIN),

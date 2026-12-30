@@ -18,7 +18,7 @@ export function salesBoxes({ days, likeTotal }) {
   ]
   return {
     cards,
-    main: { id: 'sales', title: '판매 그래프', w: 6, min: 4, el: <TabChart days={days} metrics={SALES} note="판매 금액은 결제일 기준 상품 금액으로, 쿠폰과 포인트 사용 전 금액입니다.&#10;배송비는 제외하며 이후 취소·반품 내역은 반영하지 않습니다." /> },
+    main: { id: 'sales', title: '판매 그래프', w: 6, min: 4, el: <TabChart days={days} metrics={SALES} note="판매 금액은 쿠폰 할인과 포인트 사용 전 상품 금액으로 집계하며 배송비는 제외합니다. 결제일 기준 집계에는 이후 취소 및 반품이 반영되지 않습니다." /> },
     paid: { id: 'paid', title: '결제완료건수', w: 6, min: 4, el: <PaidOrders days={days} /> },
   }
 }

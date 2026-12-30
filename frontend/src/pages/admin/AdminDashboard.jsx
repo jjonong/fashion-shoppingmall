@@ -54,10 +54,10 @@ const recentBoxes = (recents) => LATEST.filter(([k]) => recents[k]).map(([k, tit
 }))
 
 const todoBox = (todos) => ({
-  id: 'todos', title: '처리할 일', w: 12, min: 3,
+  id: 'todos', title: '처리 대기 업무', w: 12, min: 3,
   el: (
     <section className="box">
-      <h3>처리할 일</h3>
+      <h3>처리 대기 업무</h3>
       <div className="kpis" style={{ '--n': Math.ceil(todos.length / 2) }}>
         {todos.map((t) => {
           const cls = 'kpi' + (t.count > 0 && HOT.includes(t.code) ? ' hot' : '')
@@ -69,7 +69,7 @@ const todoBox = (todos) => ({
   ),
 })
 
-/** 대시보드: 오늘의 현황 → 방문·가입·결제 그래프 → 최근 목록 → 내 권한으로 할 일 (기본 배치, 옮기고 크기를 바꿀 수 있음) */
+/** 대시보드: 오늘의 현황 → 방문·가입·결제 그래프 → 최근 목록 → 내 권한으로 할 일 (기본 배치, 옮기고 크기를 변경할 수 있음) */
 export default function AdminDashboard() {
   const { user } = useAdmin()
   const [data, setData] = useState(null)
@@ -81,7 +81,7 @@ export default function AdminDashboard() {
   const waiting = [...data.todos.filter((t) => HOT.includes(t.code) && !['OLD_CANCEL', 'CLOSED_CLAIM'].includes(t.code)) /* 이 둘은 아래 취소·반품 요청에 이미 들어 있음 */, ...(data.cards.find((c) => c.code === 'FEEDBACK')?.items.filter((i) => i.code === 'UNANSWERED') || []), ...(data.cards.find((c) => c.code === 'CLAIM')?.items || [])]
   const stats = statBoxes(data.stats)
   const items = [
-    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} cards={stats.cards} goal={data.goal && <SalesGoal goal={data.goal} path="/admin/sales-goals" base="매출은 결제액에서 환불액을 차감한 금액입니다." />} /> },
+    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={waiting.map((t) => ({ label: t.label, count: t.count, to: TO[t.code] || OPEN[t.code] }))} trend={trendOf(data.stats.days, 'paidOrders', '결제 완료', '건')} cards={stats.cards} goal={data.goal && <SalesGoal goal={data.goal} path="/admin/sales-goals" base="매출은 결제 금액에서 환불 금액을 차감한 금액입니다." />} /> },
     stats.main,
     stats.paid,
     ...deskBoxes(data.cards),
@@ -96,7 +96,7 @@ export default function AdminDashboard() {
         <h3>최근 검수</h3>
         <div className="tb-scroll">
           <table className="tb">
-            <thead><tr><th>일시</th><th>상품</th><th>처리</th><th>처리한 사람</th><th>사유</th></tr></thead>
+            <thead><tr><th>일시</th><th>상품</th><th>처리</th><th>처리자</th><th>사유</th></tr></thead>
             <tbody>
               {data.inspects.map((h, i) => (
                 <tr key={i}><td>{at(h.at)}</td><td className="ad-l"><Link className="lnk" to={`/admin/products/${h.productCode}`}>{h.productCode}</Link> {h.brandNameEn} {h.productName}</td><td>{ACTION[h.actionType]}</td><td>{h.actor}</td><td className="ad-l">{h.reason || '-'}</td></tr>
@@ -121,7 +121,7 @@ export default function AdminDashboard() {
   return (
     <>
       <Board title="대시보드" name={'admin-' + user.adminId} items={items} live={live} />
-      {data.todos.length === 0 && <p className="sub">{user.roleName} 역할로 처리할 일은 아직 이 페이지에 없습니다.</p>}
+      {data.todos.length === 0 && <p className="sub">{user.roleName} 역할로 담당 업무가 없습니다.</p>}
     </>
   )
 }

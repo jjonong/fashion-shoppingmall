@@ -1,0 +1,80 @@
+/* 상품 등록·수정 (PartnerProductForm.jsx, 사용자 요청 2026-12-30): 왼쪽 사진(PhotoBox, 스크롤해도 따라옴) + 오른쪽 기본 정보부터 차례로 */
+.pf-top{display:grid;grid-template-columns:clamp(320px,26vw,440px) minmax(0,1fr);gap:16px;align-items:start;margin-top:20px}
+.pf-r{min-width:0}
+.ad-app .pf-top>.box,.ad-app .pf-r>.box:first-child{margin:0}
+.ad-app .pf-r>.box{margin-top:16px}
+.pf-top>.ph{position:sticky;top:16px;box-sizing:border-box;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#DCCBA3 transparent}
+.ad-app .pf-top .tb.kv th{width:150px}
+.pf-top .tb.kv td{white-space:normal}
+.ad-app .pf-top .tb.kv :is(.pf-wide,.p-brand){box-sizing:border-box;width:100%;max-width:560px}
+.ad-app .ph h3 small{flex-basis:auto;font-weight:var(--fw-r);color:var(--body)}
+.ph-file{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.ph-v{position:relative;display:block;overflow:hidden;height:min(380px,40vh);border-radius:var(--r);background:#F4F0E8}
+.ph-v>img{display:block;width:100%;height:100%;object-fit:contain}
+.ph-0{display:grid;place-content:center;justify-items:center;gap:6px;box-shadow:inset 0 0 0 1.5px #DCCBA3;color:var(--body);text-align:center;transition:background-color .2s,box-shadow .2s}
+.ph-0 svg{width:40px;height:40px;margin-bottom:6px;fill:none;stroke:var(--deep);stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round}
+.ph-0 b{font-size:var(--fs-14);font-weight:var(--fw-m);color:var(--ink)}
+.ph-0 small{font-size:var(--fs-12)}
+.ph-0:hover,.ph.over .ph-v{background:#FBF4E4;box-shadow:inset 0 0 0 1.5px var(--deep)}
+.ph.over .ph-v::before{content:'';position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 0 2px var(--deep);border-radius:inherit;pointer-events:none}
+.ph :is(label,button):has(:focus-visible){outline:2px solid var(--point);outline-offset:2px}
+.ph-tag{position:absolute;left:10px;top:10px;padding:3px 9px;border-radius:999px;background:var(--fill);color:#fff;font-size:var(--fs-12);line-height:16px}
+/* 대표: 구석만 살짝 어둡게 하고 얇은 선 왕관 (사용자 선택 2026-12-30) */
+.ph-l button:has(.ph-top)::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgb(40 29 10/.62),transparent 50%);pointer-events:none}
+.ph-top{position:absolute;left:6px;top:6px;z-index:1;width:15px;height:15px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linejoin:round;pointer-events:none}
+.ph-c{position:absolute;left:10px;right:10px;bottom:10px;display:flex;gap:4px;justify-content:flex-end}
+.ad-app .ph-c select{flex:0 1 150px;min-width:0;height:34px;margin:0 auto 0 0;padding:0 8px;border:0;background-color:#fff;font-size:var(--fs-12);box-shadow:0 1px 6px rgb(60 52 36/.16)}
+.ad-app .ph-c button{display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:var(--r-s);background:#fff;box-shadow:0 1px 6px rgb(60 52 36/.16);cursor:pointer;transition:background-color .2s}
+.ad-app .ph-c button:hover:enabled{background:#F6EBD3}
+.ad-app .ph-c button:disabled{opacity:.45;cursor:default}
+.ph-c svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.ph-l{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:8px}
+.ad-app .ph-l>*{position:relative;display:grid;place-items:center;aspect-ratio:1;padding:0;border:0;border-radius:6px;overflow:hidden;background:#F4F0E8;cursor:pointer}
+.ad-app .ph-l button{touch-action:none;user-select:none;cursor:grab}
+.ph-l.drag button:not(.ph-up){transition:translate .22s cubic-bezier(.2,.8,.3,1)}
+.ad-app .ph-l .ph-up{z-index:2;box-shadow:0 8px 20px rgb(60 52 36/.32);cursor:grabbing}
+.ph-l.drag .ph-up img{opacity:1}
+.ph-l img{pointer-events:none;width:100%;height:100%;object-fit:cover;opacity:.72;transition:opacity .2s}
+.ph-l button:hover img,.ph-l .on img{opacity:1}
+.ph-l .on::after{content:'';z-index:1;position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--deep)}
+.ph-a svg{width:18px;height:18px;fill:none;stroke:var(--deep);stroke-width:1.5;stroke-linecap:round}
+.ph-a:hover{background:#FBF4E4}
+.ph-n{margin:8px 0 0;font-size:var(--fs-12);color:var(--body)}
+.ph .pf-list{margin:14px 0 0;font-size:var(--fs-12)}
+/* AI가 사진으로 채우기 (PhotoFill.jsx) */
+.ai-f{margin-top:14px;padding:14px;border-radius:var(--r);background:linear-gradient(150deg,#FFFDF8,#FBF3E1);box-shadow:inset 0 0 0 1px #EBDDBD}
+.ai-f-h{display:flex;align-items:center;gap:8px}
+.ad-app .ai-f-h .btn{margin:0;padding:11px 16px}
+.ad-app .ai-f-h .blk{display:flex;flex:1;align-items:center;justify-content:center;gap:8px}
+.ai-f-h .blk svg{width:18px;height:18px;fill:none;stroke:#E9C98A;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.ai-f .ai-err{margin:10px 0 0}
+.ai-f-l{margin:12px 0 0;padding:0;list-style:none}
+.ad-app .ai-f-l button{display:flex;align-items:center;gap:8px;width:100%;padding:3px 6px;border:0;border-radius:var(--r-s);background:none;font-size:var(--fs-12);line-height:18px;text-align:left;cursor:pointer}
+.ad-app .ai-f-l button:hover{background:rgb(195 159 93/.18)}
+.ai-f-l svg{flex:none;width:14px;height:14px;fill:none;stroke:var(--deep);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ai-f-l span{flex:none;width:72px;color:var(--body)}
+.ai-f-l b{min-width:0;font-weight:var(--fw-m);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ai-f-l em{flex:none;margin-left:auto;padding:0 7px;border-radius:999px;background:#F3E4C2;color:var(--point-ink);font-size:11px;font-style:normal;line-height:18px}
+.ai-f-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px}
+.ad-app .ai-f-s .in{width:64px;margin:0 2px}
+.ad-app .ai-f-s .btn{margin:0}
+.pf-sure{margin:16px 0 12px;padding:14px 16px;border-radius:var(--r);background:#FBF3E1;box-shadow:inset 0 0 0 1px #EBDDBD}
+.pf-sure label{display:flex;align-items:center;gap:8px;font-weight:var(--fw-sb);color:var(--ink);cursor:pointer}
+.pf-sure input{flex:none;width:18px;height:18px;margin:0;accent-color:var(--fill)}
+.pf-sure p{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.ad-app .pf-sure p button{padding:3px 10px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #DCCBA3;color:var(--point-ink);font-size:var(--fs-12);cursor:pointer}
+.ai-f-n{margin-top:10px;padding:2px 6px 8px;border-bottom:1px solid #EBDDBD;font-size:var(--fs-12);line-height:18px;color:var(--body)}
+.ai-f-n p{margin:0 0 4px}
+.ai-f-n p>b{font-weight:var(--fw-sb);color:var(--ink)}
+.ai-f-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ai-f-t span{margin-right:2px}
+.ad-app .ai-f-t button{padding:3px 10px;border:0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #DCCBA3;color:var(--point-ink);font-size:var(--fs-12);cursor:pointer}
+.ad-app .ai-f-t button:hover{background:#F6EBD3}
+@media (max-width:1100px){.pf-top{grid-template-columns:minmax(0,1fr)}.ph-v{height:min(420px,96vw)}.pf-top>.ph{position:static;max-height:none}}
+@media (max-width:768px){.pf-top .pf-chip{max-width:100%;box-sizing:border-box}.pf-top .pf-chip .in.sm{flex:1 1 60px;width:60px}.ad-app .pf-top .tb.kv .in:not(.pf-wide){min-width:0}.ph-l{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (prefers-reduced-motion:no-preference){
+  .ph-v.scan::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 38%,rgb(255 226 160/.55) 50%,transparent 62%) 0 0/100% 250% no-repeat;animation:ph-scan 2.2s ease-in-out infinite alternate}
+  @keyframes ph-scan{from{background-position:0 100%}to{background-position:0 0}}
+  .ai-f-l li{animation:ai-in .3s ease-out}
+  @keyframes ai-in{from{opacity:0;translate:0 5px}}
+}

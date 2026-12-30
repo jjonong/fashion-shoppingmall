@@ -68,6 +68,7 @@ DROP TABLE IF EXISTS product_std_color;
 DROP TABLE IF EXISTS product_category;
 DROP TABLE IF EXISTS product_care;
 DROP TABLE IF EXISTS product_material;
+DROP TABLE IF EXISTS product_label_image;
 DROP TABLE IF EXISTS product_image;
 DROP TABLE IF EXISTS product_option;
 DROP TABLE IF EXISTS product_size;
@@ -1012,6 +1013,19 @@ CREATE TABLE product_image (
   KEY ix_product_image_color (product_code, color_no),
   CONSTRAINT ck_product_image_image_type_in CHECK (image_type IN ('MAIN', 'SUB'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 갤러리 이미지';
+
+-- 상품 라벨 이미지
+CREATE TABLE product_label_image (
+  product_code varchar(20) NOT NULL COMMENT '상품 코드',
+  image_no smallint NOT NULL COMMENT '이미지 번호',
+  image_url varchar(500) NOT NULL COMMENT '이미지 주소',
+  sort_order smallint NOT NULL DEFAULT 0 COMMENT '정렬 순서',
+  created_by varchar(30) NOT NULL COMMENT '등록자',
+  updated_by varchar(30) NOT NULL COMMENT '수정자',
+  created_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '등록일시',
+  updated_at datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '수정일시',
+  PRIMARY KEY (product_code, image_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='상품 라벨 이미지';
 
 -- 상품 소재
 CREATE TABLE product_material (
@@ -2423,6 +2437,7 @@ ALTER TABLE product_option ADD CONSTRAINT fk_product_option_product FOREIGN KEY 
 ALTER TABLE product_option ADD CONSTRAINT fk_product_option_product_color FOREIGN KEY (product_code, color_no) REFERENCES product_color (product_code, color_no);
 ALTER TABLE product_image ADD CONSTRAINT fk_product_image_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_image ADD CONSTRAINT fk_product_image_product_color FOREIGN KEY (product_code, color_no) REFERENCES product_color (product_code, color_no);
+ALTER TABLE product_label_image ADD CONSTRAINT fk_product_label_image_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_material ADD CONSTRAINT fk_product_material_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;
 ALTER TABLE product_material ADD CONSTRAINT fk_product_material_product_std_material FOREIGN KEY (material_code) REFERENCES product_std_material (material_code);
 ALTER TABLE product_care ADD CONSTRAINT fk_product_care_product FOREIGN KEY (product_code) REFERENCES product (product_code) ON DELETE CASCADE;

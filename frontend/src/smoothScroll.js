@@ -7,6 +7,8 @@ gsap.registerPlugin(ScrollToPlugin)
 
 const root = document.documentElement
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+/** 뒤를 막는 팝업(<dialog> showModal)이 열려 있는지: 코드로 옮기는 스크롤은 overflow:hidden으로 막히지 않음 */
+const popup = () => !!document.querySelector('dialog:modal')
 let tween = null
 let wheelTarget = null // 휠로 가는 중일 때만 목표 자리
 
@@ -143,7 +145,7 @@ function pageWheel(e, dy) {
 
 /** Page Down·Page Up·스페이스도 구역 단위로 */
 function pageKey(e) {
-  if (!pagesOf || calm() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
+  if (!pagesOf || popup() || calm() || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return
   const dir = e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey) ? 1 : e.key === 'PageUp' || (e.key === ' ' && e.shiftKey) ? -1 : 0
   if (!dir || document.body.style.overflow === 'hidden') return
   if (e.target instanceof Element && e.target.closest('input, textarea, select, button, [contenteditable]:not([contenteditable="false"])')) return
@@ -168,6 +170,7 @@ function insideScroller(el, dy) {
 /** 휠에 부드러운 스크롤을 붙임. 돌려주는 함수를 부르면 뗌 */
 export function startSmoothWheel() {
   const onWheel = (e) => {
+    if (popup()) return // 팝업 안만 구르고 뒤 화면은 멈춤
     if (e.defaultPrevented || calm() || e.ctrlKey || e.metaKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return
     const dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? window.innerHeight : 1)
     if (document.body.style.overflow === 'hidden' || insideScroller(e.target, dy)) return

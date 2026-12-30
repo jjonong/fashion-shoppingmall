@@ -19,7 +19,7 @@ html:has(.hd-taste:hover) .cursor-dot.show.big{background:var(--ink);opacity:.14
 .cursor-tag{position:fixed;left:-36px;top:-36px;width:72px;height:72px;display:flex;align-items:center;justify-content:center;border-radius:50%;z-index:9999;pointer-events:none;transform:scale(0);
   background:var(--white);color:var(--ink);font-size:var(--fs-14);font-weight:var(--fw-sb);letter-spacing:.04em}
 .cursor-tag[data-logo]{left:-48px;top:-48px;width:96px;height:96px;box-shadow:0 3px 16px #0002}
-.cursor-tag img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%}
+.cursor-tag img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:contain}
 .cursor-tag.dark{background:var(--ink);color:var(--white)}
 /* 좌우로 끄는 곳: 글자 양옆 작은 꺾쇠, 누르고 있으면 바깥으로 벌어짐 */
 .cursor-tag.arrows{left:-44px;top:-44px;width:88px;height:88px;gap:8px}

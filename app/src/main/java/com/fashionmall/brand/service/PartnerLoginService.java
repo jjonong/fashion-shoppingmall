@@ -139,7 +139,7 @@ public class PartnerLoginService {
 		}
 		mapper.lockLogin(me.brandUserId());
 		if (current == null || !passwordEncoder.matches(current, mapper.findUser(me.brandUserId()).getPasswordHash())) {
-			throw new PartnerException("지금 비밀번호가 맞지 않습니다.");
+			throw new PartnerException("현재 비밀번호가 일치하지 않습니다.");
 		}
 		setPassword(me.brandUserId(), password, confirm, keepNo);
 		return current(me.brandUserId());
@@ -147,12 +147,12 @@ public class PartnerLoginService {
 
 	/** 새 비밀번호 저장 + 다른 자동 로그인 기기 끊기 */
 	private void setPassword(String brandUserId, String password, String confirm, Integer keepNo) {
-		String problem = password == null || !password.equals(confirm) ? "새 비밀번호가 서로 다릅니다." : MemberRules.passwordProblem(password, brandUserId);
+		String problem = password == null || !password.equals(confirm) ? "새 비밀번호와 확인 입력값이 일치하지 않습니다." : MemberRules.passwordProblem(password, brandUserId);
 		if (problem == null && TempPassword.isTemp(password)) {
 			problem = "비밀번호는 " + TempPassword.PREFIX + "로 시작할 수 없습니다.";
 		}
 		if (problem == null && passwordEncoder.matches(password, mapper.findUser(brandUserId).getPasswordHash())) {
-			problem = "지금 비밀번호와 다르게 정해 주세요.";
+			problem = "현재 비밀번호와 다르게 설정해 주십시오.";
 		}
 		if (problem != null) {
 			throw new PartnerException(problem);

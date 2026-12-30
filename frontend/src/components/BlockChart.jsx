@@ -17,7 +17,7 @@ export const mix = (n) => { const v = Math.sin(n * 12.9898) * 43758.5453; return
 const Cells = memo(function Cells({ x0, base, cols, rows, cw, ch, seed, className }) {
   return Array.from({ length: cols * rows }, (_, i) => {
     const c = i % cols, r = Math.floor(i / cols)
-    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} style={{ '--d': `${Math.round(mix(seed * 1000 + i + 1) * 400)}ms` }} />
+    return <rect key={i} x={x0 + c * cw + 0.75} y={base - (r + 1) * ch + 0.75} width={cw - 1.5} height={ch - 1.5} className={className} style={{ '--d': `${Math.round(mix(seed * 1000 + i + 1) * 800)}ms` }} />
   })
 })
 
@@ -48,6 +48,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
   const rod = Math.min(6, band * 0.4)
   // 마지막 날 숫자는 회색 막대를 피해 그날 값 위에
   const labelX = bar ? x(last) + 4 : from(last) + ((before + used) / 2) * cw
+  const most = Math.max(...rows.map((r) => r.value)) // 가장 많은 날은 진하게
   const gap = twin ? Math.min(rod / 2 + 2, band / 4) : 0
 
   const atX = at === null ? 0 : bar ? x(at) + gap : from(at) + ((before + used) / 2) * cw // 그날 값(금색)의 가운데
@@ -71,7 +72,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
       <g key={name + bar + rows.map((r) => r.date + r.value)} className={seen ? 'st-play' : 'st-wait'} style={{ '--base': `${base}px` }}>
         {rows.map((r, i) => (
           <g key={r.date} className={bar ? 'st-rise' : undefined} style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }}>
-            <g opacity={at === null || at === i ? 1 : 0.4}>
+            <g className={at === i ? 'bk-hot' : undefined} opacity={at === null || at === i ? 1 : 0.4}>{/* 올린 날의 색은 묶음에만 표시: 네모마다 바꾸면 100여 개를 다시 만들어 끊김 */}
               {bar ? (
                 <>
                   {r.prev > 0 && <line x1={x(i) - gap} x2={x(i) - gap} y1={base - rod / 2} y2={Math.min(base - rod / 2, y(r.prev) + rod / 2)} strokeWidth={rod} className="bk-rod bk-prev" />}
@@ -80,7 +81,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
               ) : (
                 <>
                   {before > 0 && r.prev > 0 && <Cells {...{ base, cw, ch }} x0={from(i)} cols={before} rows={count(r.prev)} seed={i * 2} className="bk-prev" />}
-                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} seed={i * 2 + 1} className="bk-cell" />}
+                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} seed={i * 2 + 1} className={r.value === most ? 'bk-cell bk-most' : 'bk-cell'} />}
                 </>
               )}
             </g>

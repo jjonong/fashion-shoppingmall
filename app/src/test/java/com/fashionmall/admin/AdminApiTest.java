@@ -156,14 +156,14 @@ class AdminApiTest {
 		MockHttpSession s = new MockHttpSession();
 		for (int i = 0; i < 2; i++) {
 			password(s, "cs_admin", "wrong").andExpect(status().isBadRequest())
-					.andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 맞지 않습니다."));
+					.andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 일치하지 않습니다."));
 		}
 		for (int i = 0; i < 2; i++) { // 비밀번호를 맞혀도 횟수는 그대로
 			password(s, "cs_admin", PW).andExpect(status().isOk());
 			code(s, "000000x").andExpect(status().isBadRequest());
 		}
 		password(s, "cs_admin", PW).andExpect(status().isOk());
-		code(s, "abc").andExpect(jsonPath("$.message").value("5번 틀려 잠긴 계정입니다. 최고관리자에게 잠금 해제를 요청해 주세요."));
+		code(s, "abc").andExpect(jsonPath("$.message").value("5회 인증 실패로 잠긴 계정입니다. 최고관리자에게 잠금 해제를 요청해 주십시오."));
 		forward(86400 * 30);
 		password(s, "cs_admin", PW).andExpect(status().isBadRequest()); // 시간이 지나도 안 풀림
 
@@ -177,7 +177,7 @@ class AdminApiTest {
 	@Test
 	void 없는_아이디는_틀린_비밀번호와_같은_문장() throws Exception {
 		password(new MockHttpSession(), "nobody", "x").andExpect(status().isBadRequest())
-				.andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 맞지 않습니다."));
+				.andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 일치하지 않습니다."));
 	}
 
 	@Test
@@ -489,7 +489,7 @@ class AdminApiTest {
 		goal(su, now.toString(), "40000000").andExpect(jsonPath("$.goalAmount").value(40000000)); // 다시 정하면 고침 (1행 그대로)
 		assertThat(one("SELECT CONCAT(COUNT(*), '|', MAX(updated_by)) FROM admin_sales_goal WHERE goal_ym = ?", ym)).isEqualTo("1|A:admin01");
 
-		goal(su, now.minusMonths(1).toString(), "30000000").andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("지난달 목표는 바꿀 수 없습니다."));
+		goal(su, now.minusMonths(1).toString(), "30000000").andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("지난달 목표는 변경할 수 없습니다."));
 		goal(su, now.plusMonths(12).toString(), "30000000").andExpect(status().isBadRequest());
 		goal(su, "2026-13", "30000000").andExpect(status().isBadRequest());
 		goal(su, now.toString(), "9999").andExpect(status().isBadRequest());

@@ -18,7 +18,7 @@ export default function AdminStocks() {
           <ListBar total={data.total} q={f.q} onSearch={(q) => go({ q })} placeholder="상품 이름·코드·품번·브랜드">
             <Pick label="브랜드" all="모든 브랜드" value={f.brand} onChange={(brand) => go({ brand })} items={data.brands} />
           </ListBar>
-          <Table head={['', '상품', '옵션', '재고', '30일 판매', '재입고 대기', '마지막 변경', '']} rows={data.rows} empty="조건에 맞는 옵션이 없습니다.">
+          <Table cols={['pic', 0, 160, 70, 90, 100, 150, 84]} head={['', '상품', '옵션', '재고', '30일 판매', '재입고 대기', '마지막 변경', '']} rows={data.rows} empty="조건에 맞는 옵션이 없습니다.">
             {data.rows.map(({ row: r, imageUrl }) => {
               const key = r.productCode + '-' + r.optionNo
               return (

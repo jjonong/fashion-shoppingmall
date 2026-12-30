@@ -83,7 +83,7 @@ export default function PartnerLogin() {
     <div className="pt-app ad-app p-login">
       <div className="p-login-box">
         <div className="p-login-h"><img src={logo} alt="H MALL" /><span>PARTNER</span></div>
-        <h1>브랜드 관리자 센터 <Info>비밀번호를 연속 5회 잘못 입력하면 계정이 30분간 잠깁니다.<br />로그인 기록은 2년간 보관됩니다.</Info></h1>
+        <h1>브랜드 관리자 센터 <Info>비밀번호 입력 오류가 5회 연속 발생하면 계정이 30분간 잠깁니다. 로그인 기록은 2년 동안 보관합니다.</Info></h1>
         {error && <div className="msg err">{error}</div>}
         {!step ? (
           <form onSubmit={submitPassword}>
@@ -96,20 +96,20 @@ export default function PartnerLogin() {
           </form>
         ) : step.password ? (
           <form onSubmit={submitNew}>
-            <p className="p-login-step"><b>새 비밀번호</b> 임시 비밀번호로 로그인하셨습니다. 새 비밀번호를 설정해 주세요.</p>
+            <p className="p-login-step"><b>새 비밀번호</b> 임시 비밀번호로 로그인했습니다. 새 비밀번호를 설정해 주십시오.</p>
             <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="새 비밀번호 (8~20자, 2종류 이상)" aria-label="새 비밀번호" autoComplete="new-password" autoFocus />
             <input className="in" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" autoComplete="new-password" />
-            {(problem || (confirm && confirm !== password)) && <p className="p-warn">{problem || '새 비밀번호가 서로 다릅니다.'}</p>}
+            {(problem || (confirm && confirm !== password)) && <p className="p-warn">{problem || '새 비밀번호와 확인 입력값이 일치하지 않습니다.'}</p>}
             <button type="submit" className="btn blk full" disabled={busy || !password || !!problem || confirm !== password}>저장하고 로그인</button>
           </form>
         ) : (
           <form onSubmit={submitCode}>
-            <p className="p-login-step"><b>2단계 · 휴대폰 인증</b> 등록된 휴대폰으로 보낸 인증번호 6자리를 {step.validMinutes}분 안에 입력해 주세요.</p>
-            {step.demoCode && <p className="demo-note">테스트용 인증번호 (문자 미발송) · <b>{step.demoCode}</b></p>}
+            <p className="p-login-step"><b>2단계 · 휴대폰 인증</b> 등록된 휴대폰으로 보낸 인증번호 6자리를 {step.validMinutes}분 이내에 입력해 주십시오.</p>
+            {step.demoCode && <p className="demo-note">연습 환경에서는 문자 발송 대신 인증번호를 화면에 표시합니다. <b>{step.demoCode}</b></p>}
             <input className="in" value={code} onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="인증번호 6자리" inputMode="numeric" autoComplete="one-time-code" autoFocus />
             <button type="submit" className="btn blk full" disabled={busy || code.length !== 6}>로그인</button>
             <div className="auth-row">
-              <button type="button" className="lnk" onClick={resend} disabled={busy}>인증번호 다시 받기</button>
+              <button type="button" className="lnk" onClick={resend} disabled={busy}>인증번호 재발급</button>
               <button type="button" className="lnk r" onClick={() => { setStep(null); setError(null) }}>처음으로</button>
             </div>
           </form>

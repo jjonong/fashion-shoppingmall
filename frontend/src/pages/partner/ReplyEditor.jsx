@@ -34,16 +34,16 @@ export default function ReplyEditor({ initial, label, placeholder, draftPath, su
     <form onSubmit={(e) => { e.preventDefault(); onSubmit(text) }}>
       {draftPath && (
         <div className="ai-bar">
-          <button type="button" className="btn sm" onClick={draft} disabled={writing || busy}>{writing ? '초안을 쓰는 중…' : before === null ? 'AI 초안' : 'AI 초안 다시'}</button>
+          <button type="button" className="btn sm" onClick={draft} disabled={writing || busy}>{writing ? '초안 작성 중…' : before === null ? 'AI 초안' : 'AI 초안 재작성'}</button>
           {before !== null && !writing && <button type="button" className="btn sm" onClick={undo}>되돌리기</button>}
-          <Info>상품 정보를 바탕으로 답변 초안을 작성합니다.<br />게시글은 전화번호와 이메일을 가린 후 외부 AI 서비스(Anthropic)에 전달합니다.</Info>
+          <Info>상품 정보를 바탕으로 답변 초안을 작성합니다. 본문은 전화번호와 이메일을 마스킹한 후 외부 AI 서비스(Anthropic)에 전송됩니다.</Info>
         </div>
       )}
       <textarea className="ta" rows={before === null ? 3 : 6} maxLength={MAX} value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder} aria-label={label} readOnly={writing} autoFocus />
       {error && <p className="ai-err" role="alert">{error}</p>}
       {(todo || checks.length > 0) && (
         <ul className="ai-chk" role="status">
-          {todo && <li><b>[확인 필요] 부분을 실제 내용으로 바꿔야 등록할 수 있습니다.</b></li>}
+          {todo && <li><b>[확인 필요]로 표시된 부분을 실제 내용으로 수정한 후 등록해 주십시오.</b></li>}
           {checks.map((c, i) => <li key={i}>{c}</li>)}
         </ul>
       )}

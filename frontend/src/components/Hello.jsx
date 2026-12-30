@@ -77,20 +77,23 @@ function Wave({ name, unit, days }) {
   )
 }
 
+/** 할 일 버튼에 적을 말 */
+const act = (label) => (/미답변/.test(label) ? '답변하기' : /지급/.test(label) ? '지급하기' : /검수/.test(label) ? '검수하기' : /주문|출고/.test(label) ? '준비하기' : /요청/.test(label) ? '처리하기' : '확인하기')
+
 /**
- * 대시보드 맨 위 인사 상자 (운영자 페이지·브랜드 관리자 센터). 할 일이 있으면 많은 순으로 3개까지 바로가기.
- * @param name 로그인한 사람  @param jobs [{ label, count, to }] 지금 처리할 일  @param trend { name, unit, days: [{ date, value }] } 아래에 깔 물결  @param cards 오늘 숫자들  @param goal 오른쪽에 놓는 매출 목표 (볼 수 있을 때만)
+ * 대시보드 맨 위 인사 상자 (운영자 페이지·브랜드 관리자 센터). 할 일이 있으면 많은 순으로 3개까지 버튼으로, 가장 많이 밀린 것은 붉게 채움.
+ * @param name 로그인한 사람  @param jobs [{ label, count, to }] 지금 처리 대기 업무  @param trend { name, unit, days: [{ date, value }] } 아래에 깔 물결  @param cards 오늘 숫자들  @param goal 오른쪽에 놓는 매출 목표 (볼 수 있을 때만)
  */
 export default function Hello({ name, jobs, trend, cards, goal }) {
   const now = new Date()
   const left = jobs.filter((j) => j.count > 0).toSorted((a, b) => b.count - a.count)
   const total = left.reduce((a, j) => a + j.count, 0)
   return (
-    <section className="box hl" aria-label="오늘 할 일">
+    <section className="box hl" aria-label="오늘의 업무">
       <div className="hl-t">
-        <h2><b>{name}</b>님, 안녕하세요.</h2>
-        <p>{now.getMonth() + 1}월 {now.getDate()}일 {'일월화수목금토'[now.getDay()]}요일 · {total ? <>처리할 일이 <em><Count n={total} />건</em> 있습니다.</> : '밀린 일이 없습니다.'}</p>
-        {left.length > 0 && <div className="hl-l">{left.slice(0, 3).map((j) => <Link key={j.label} to={j.to}>{j.label}<b>{won(j.count)}</b></Link>)}</div>}
+        <h2><b>{name}</b>님, 안녕하십니까.</h2>
+        <p>{now.getMonth() + 1}월 {now.getDate()}일 {'일월화수목금토'[now.getDay()]}요일 · {total ? <>처리 대기 업무가 <em><Count n={total} />건</em> 있습니다.</> : '처리 대기 중인 업무가 없습니다.'}</p>
+        {left.length > 0 && <div className="hl-l">{left.slice(0, 3).map((j) => <Link key={j.label} to={j.to}><b>{won(j.count)}<small>건</small></b><span>{j.label}<em>{act(j.label)}</em></span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg></i></Link>)}</div>}
       </div>
       <div className="hl-n">{cards}</div>
       {goal}

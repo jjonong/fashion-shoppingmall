@@ -64,6 +64,8 @@ class SearchApiTest {
 		mvc.perform(get("/api/search").param("q", "코트").param("sort", "low"))
 				.andExpect(status().isOk()).andExpect(header().doesNotExist("Set-Cookie"))
 				.andExpect(jsonPath("$.data.page.cond.sort").value("low"));
+		// 인기 검색어는 최근 30일만 세므로, 예시 검색 기록의 날짜에 기대지 않게 오늘 한 번 검색해 둠
+		mvc.perform(get("/api/search").param("q", "코트").param("in", "TYPED")).andExpect(status().isOk());
 		mvc.perform(get("/api/search")).andExpect(jsonPath("$.data.page").doesNotExist())
 				.andExpect(jsonPath("$.data.popular[0]").exists());
 	}

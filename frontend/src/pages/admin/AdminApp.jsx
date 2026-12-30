@@ -48,6 +48,7 @@ import AdminTerms from './AdminTerms.jsx'
 import { currentMenu, menusFor } from './adminMenu.jsx'
 import Info from '../../components/Info.jsx'
 import DeskSide from '../../components/DeskSide.jsx'
+import IdleTimer from '../../components/IdleTimer.jsx'
 
 const AdminContext = createContext(null)
 export const useAdmin = () => useContext(AdminContext)
@@ -91,7 +92,7 @@ export default function AdminApp() {
           <Route path="members" element={allow('MEMBER_VIEW', <AdminMembers />)} />
           <Route path="members/:id" element={allow('MEMBER_VIEW', <AdminMember />)} />
           <Route path="sellers" element={allow('SELLER_MANAGE', <AdminSellers />)} />
-          <Route path="sellers/new" element={allow('SELLER_MANAGE', <AdminSellerForm key="register" mode="register" />)} />
+          <Route path="sellers/new" element={allow('SELLER_MANAGE', <AdminSellers adding />)} />
           <Route path="sellers/:id/edit" element={allow('SELLER_MANAGE', <AdminSellerForm key="seller" mode="seller" />)} />
           <Route path="sellers/:id/brands/new" element={allow('SELLER_MANAGE', <AdminSellerForm key="brandNew" mode="brandNew" />)} />
           <Route path="sellers/:id/brands/:brandId" element={allow('SELLER_MANAGE', <AdminSellerForm key="brand" mode="brand" />)} />
@@ -147,7 +148,8 @@ function AdminLayout({ children }) {
     <div className="pt-app ad-app">
       <div className="p-wrap">
         <DeskSide home="/admin" tag="ADMIN" who={user.name} onLogout={logout}
-          sub={<>{user.roleName} · A:{user.adminId} <Info>{info.autoLogin ? '이 기기에서 자동 로그인 중입니다.' : `${info.idleMinutes}분간 활동이 없으면 자동으로 로그아웃됩니다.`}</Info></>}>
+          sub={<>{user.roleName} · A:{user.adminId} <Info>{info.autoLogin ? '이 기기에서 자동 로그인 중입니다.' : `${info.idleMinutes}분 동안 조회·저장 등 사용자 요청이 없으면 자동으로 로그아웃됩니다. 요청 시 남은 시간이 ${info.idleMinutes}분으로 초기화됩니다.`}</Info></>}
+          timer={info.autoLogin ? null : <IdleTimer minutes={info.idleMinutes} />}>
         <nav className="ad-rail" aria-label="운영자 메뉴">
           {menus.map((g) => (
             <Fragment key={g.name}>
@@ -164,7 +166,7 @@ function AdminLayout({ children }) {
           </nav>
         )}
         <main className="p-main">
-          {info.passwordOld && <div className="msg">비밀번호를 바꾼 지 90일이 지났습니다. <Link className="lnk" to="/admin/password">비밀번호 변경</Link></div>}
+          {info.passwordOld && <div className="msg">마지막 비밀번호 변경일로부터 90일이 경과했습니다. <Link className="lnk" to="/admin/password">비밀번호 변경</Link></div>}
           {children}
         </main>
       </div>

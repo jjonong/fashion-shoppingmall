@@ -40,7 +40,6 @@ const MENU = [
   ] },
   { name: '입점사', icon: icon('M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3'), items: [
     ['/admin/sellers', '입점사 조회', 'SELLER_MANAGE'],
-    ['/admin/sellers/new', '신규 입점 등록', 'SELLER_MANAGE'],
     ['/admin/settlements', '정산', 'SETTLEMENT_MANAGE'],
   ] },
   { name: '문의·후기', icon: icon('M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5'), items: [

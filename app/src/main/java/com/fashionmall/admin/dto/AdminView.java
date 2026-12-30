@@ -73,14 +73,15 @@ public final class AdminView {
 			int rejectCount, String brandStatus) {
 	}
 
-	public record InspectItem(InspectRow row, String inspectText, String imageUrl) {
+	/** @param checks 확인할 점의 개수 (검수 대기만, 아니면 null) @param aiSeen AI가 본 결과도 센 것인지 */
+	public record InspectItem(InspectRow row, String inspectText, String imageUrl, Integer checks, boolean aiSeen) {
 	}
 
 	public record InspectPage(List<InspectItem> rows, int total, int page, int pages, String status) {
 	}
 
-	/** @param names 코드 → 이름 ("MATERIAL:WOOL" → 울) */
-	public record InspectDetail(InspectRow row, String categoryPath, PartnerProductView.Edit product, Map<String, String> names) {
+	/** @param names 코드 → 이름 ("MATERIAL:WOOL" → 울) @param ai 사진을 AI로 확인할 수 있는지 */
+	public record InspectDetail(InspectRow row, String categoryPath, PartnerProductView.Edit product, Map<String, String> names, boolean ai) {
 	}
 
 	// ===== 운영자 계정 =====

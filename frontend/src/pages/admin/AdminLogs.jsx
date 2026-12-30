@@ -3,8 +3,9 @@ import { useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
 import Info from '../../components/Info.jsx'
+import Cols from '../../components/Cols.jsx'
 
-export const LOG_TYPE = { LOGIN: '로그인', LOGIN_FAIL: '로그인 실패', VIEW: '개인정보 조회', UNMASK: '가림 해제', DOWNLOAD: '다운로드', UPDATE: '수정' }
+export const LOG_TYPE = { LOGIN: '로그인', LOGIN_FAIL: '로그인 실패', VIEW: '개인정보 조회', UNMASK: '마스킹 해제', DOWNLOAD: '다운로드', UPDATE: '수정' }
 
 /** 운영자 접속 기록 (2년 보관) */
 export default function AdminLogs() {
@@ -41,6 +42,7 @@ export default function AdminLogs() {
           <p className="p-count sub">{won(data.total)}건</p>
           <div className="tb-scroll">
             <table className="tb p-tb">
+              <Cols w={[150, 130, 130, 180, 0, 130]} />
               <thead><tr><th>일시</th><th>운영자</th><th>업무</th><th>대상</th><th>내용</th><th>접속 IP</th></tr></thead>
               <tbody>
                 {data.rows.length === 0 && <tr><td colSpan="6" className="sub">기록이 없습니다.</td></tr>}

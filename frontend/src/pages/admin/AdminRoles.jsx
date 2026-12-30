@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../../api.js'
 
-/** 역할마다 할 수 있는 일. 최고관리자의 권한과 '운영자 계정 관리'는 바꿀 수 없음 */
+/** 역할마다 할 수 있는 일. 최고관리자의 권한과 '운영자 계정 관리'는 변경 불가 */
 export default function AdminRoles() {
   const [data, setData] = useState(null)
   const [edit, setEdit] = useState(null) // { roleCode, permissions: Set }
@@ -16,7 +16,7 @@ export default function AdminRoles() {
     try {
       await api(`/admin/roles/${edit.roleCode}/permissions`, { method: 'POST', body: { permissions: [...edit.permissions], reason } })
       setEdit(null)
-      setMsg({ text: '권한 변경 사항이 해당 역할의 모든 운영자에게 즉시 적용되고 변경 이력에 기록되었습니다.' })
+      setMsg({ text: '권한을 변경했습니다. 해당 역할의 운영자에게 즉시 적용되며 변경 내역은 권한 이력에 기록됩니다.' })
       await load()
     } catch (e) {
       setMsg({ err: true, text: e.message })
@@ -54,7 +54,7 @@ export default function AdminRoles() {
           {editing && (
             <div className="box ad-narrow">
               <h3>{editing.roleName} 권한 변경</h3>
-              <p className="sub">변경할 권한을 선택하고 사유를 입력한 후 저장해 주세요.</p>
+              <p className="sub">표에서 권한을 변경한 후 변경 사유를 입력하고 저장해 주십시오.</p>
               <input className="in" value={reason} maxLength={60} onChange={(e) => setReason(e.target.value)} placeholder="변경 사유 (필수)" aria-label="변경 사유" />
               <div className="p-acts">
                 <button type="button" className="btn sm blk" disabled={!reason.trim()} onClick={save}>저장</button>

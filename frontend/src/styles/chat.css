@@ -30,7 +30,8 @@ body:has(.pl-top,.pl-open) .chat-fab{bottom:104px}
 .chat-im img{display:block;width:100%;height:100%;object-fit:cover}
 .chat-pi{display:flex;flex-direction:column;gap:4px;min-width:0;line-height:1.4}
 .chat-pi small{color:var(--mute);font-size:var(--fs-12)}
-.chat-ps a:hover .chat-pi > span{text-decoration:underline}
+.chat-pi > span{text-decoration:var(--h-line,none)}
+.chat-ps a:hover{--h-line:underline}
 .chat-pi i{font-style:normal;color:var(--point);margin-right:6px}
 .chat-err{color:var(--error)}
 .chat-f{display:flex;flex:none;border-top:1px solid var(--line)}

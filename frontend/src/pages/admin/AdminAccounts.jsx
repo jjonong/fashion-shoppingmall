@@ -3,6 +3,7 @@ import { api } from '../../api.js'
 import { DeviceTable } from '../../components/LoginDevices.jsx'
 import { at, useAdmin } from './AdminApp.jsx'
 import { State } from './AdminUi.jsx'
+import Cols from '../../components/Cols.jsx'
 
 const STATUS = { ACTIVE: '사용 중', SUSPENDED: '이용 정지', RETIRED: '퇴사' }
 const ACTION = { GRANT: '부여', CHANGE: '변경', REVOKE: '말소' }
@@ -56,12 +57,12 @@ export default function AdminAccounts() {
     )
     switch (open.kind) {
       case 'edit': return <><input className="in sm" value={f.name} onChange={set('name')} aria-label="이름" /><input className="in sm" value={f.email} onChange={set('email')} aria-label="이메일" />{buttons('저장', f.name.trim() && f.email.trim(), () => send(base, { name: f.name, email: f.email }, '저장했습니다.'))}</>
-      case 'role': return <>{roleSelect}{reason}{buttons('역할 변경', f.roleCode && f.roleCode !== a.roleCode && f.reason.trim(), () => send(base + '/role', { roleCode: f.roleCode, reason: f.reason }, '역할이 변경되었습니다. 로그인 중인 계정에도 즉시 적용됩니다.'))}</>
+      case 'role': return <>{roleSelect}{reason}{buttons('역할 변경', f.roleCode && f.roleCode !== a.roleCode && f.reason.trim(), () => send(base + '/role', { roleCode: f.roleCode, reason: f.reason }, '역할을 변경했습니다. 로그인 중인 계정에도 즉시 적용됩니다.'))}</>
       case 'devices': return <><Devices id={a.adminId} /><div className="p-acts"><button type="button" className="btn sm" onClick={() => setOpen(null)}>닫기</button></div></>
-      case 'reset': return <><p className="sub">임시 비밀번호를 새로 발급하고 OTP 등록을 초기화합니다.<br />로그인 중인 계정은 즉시 로그아웃됩니다.</p>{buttons('초기화', true, () => send(base + '/reset'))}</>
+      case 'reset': return <><p className="sub">임시 비밀번호를 재발급하고 OTP 등록을 초기화합니다. 기존 로그인 세션은 종료됩니다.</p>{buttons('초기화', true, () => send(base + '/reset'))}</>
       default: {
         const label = { ACTIVE: '정지 해제', SUSPENDED: '이용 정지', RETIRED: '퇴사 처리' }[open.kind]
-        return <>{open.kind === 'RETIRED' && <p className="p-warn">퇴사 처리 후에는 복구할 수 없으며, 해당 아이디는 다시 사용할 수 없습니다.</p>}{reason}{buttons(label, f.reason.trim(), () => send(base + '/status', { status: open.kind, reason: f.reason }, label + '했습니다.'))}</>
+        return <>{open.kind === 'RETIRED' && <p className="p-warn">퇴사 처리는 취소할 수 없으며 해당 아이디는 재사용할 수 없습니다.</p>}{reason}{buttons(label, f.reason.trim(), () => send(base + '/status', { status: open.kind, reason: f.reason }, label + '했습니다.'))}</>
       }
     }
   }
@@ -73,14 +74,14 @@ export default function AdminAccounts() {
       {issued && (
         <div className="msg ad-temp">
           <b>{issued.adminId}</b> 임시 비밀번호 <code>{issued.tempPassword}</code>
-          <br />임시 비밀번호는 이 화면에서만 확인할 수 있습니다. 담당자에게 직접 전달해 주세요.<br />최초 로그인 시 OTP 등록과 비밀번호 변경이 필요합니다. <button type="button" className="lnk" onClick={() => setIssued(null)}>삭제</button>
+          <br />임시 비밀번호는 이 화면에서만 확인할 수 있습니다. 계정 소유자에게 직접 전달해 주십시오. 최초 로그인 시 OTP를 등록하고 비밀번호를 변경해야 합니다. <button type="button" className="lnk" onClick={() => setIssued(null)}>닫기</button>
         </div>
       )}
       <div className="flt"><button type="button" className="btn blk pp-new" onClick={() => start('new')}>+ 계정 발급</button></div>
       {open === 'new' && data && (
         <form className="box ad-new" onSubmit={(e) => { e.preventDefault(); send('', f) }}>
           <h3>계정 발급</h3>
-          <input className="in" value={f.adminId} onChange={set('adminId')} placeholder="아이디 (바꿀 수 없음)" aria-label="아이디" />
+          <input className="in" value={f.adminId} onChange={set('adminId')} placeholder="아이디 (변경 불가)" aria-label="아이디" />
           <input className="in" value={f.name} onChange={set('name')} placeholder="이름" aria-label="이름" />
           <input className="in" value={f.email} onChange={set('email')} placeholder="이메일" aria-label="이메일" />
           {roleSelect}
@@ -95,6 +96,7 @@ export default function AdminAccounts() {
         <>
           <div className="tb-scroll">
             <table className="tb p-tb ad-acc">
+              <Cols w={[110, 190, 110, 90, 70, 150, 0]} />
               <thead><tr><th>운영자</th><th>이메일</th><th>역할</th><th>상태</th><th>OTP</th><th>마지막 로그인</th><th>처리</th></tr></thead>
               <tbody>
                 {data.accounts.map((a) => (
@@ -111,7 +113,7 @@ export default function AdminAccounts() {
                           <button type="button" className="btn sm" onClick={() => start({ id: a.adminId, kind: 'edit' }, { name: a.adminName, email: a.email })}>정보</button>
                           {a.adminId !== user.adminId && (
                             <>
-                              {a.lockedAt && <button type="button" className="btn sm blk" disabled={busy} onClick={() => send(`/${a.adminId}/unlock`, undefined, '잠금을 풀었습니다.')}>잠금 해제</button>}
+                              {a.lockedAt && <button type="button" className="btn sm blk" disabled={busy} onClick={() => send(`/${a.adminId}/unlock`, undefined, '잠금을 해제했습니다.')}>잠금 해제</button>}
                               <button type="button" className="btn sm" onClick={() => start({ id: a.adminId, kind: 'devices' })}>기기</button>
                               {a.status === 'ACTIVE' && <button type="button" className="btn sm" onClick={() => start({ id: a.adminId, kind: 'role' }, { roleCode: a.roleCode })}>역할</button>}
                               <button type="button" className="btn sm" onClick={() => start({ id: a.adminId, kind: a.status === 'ACTIVE' ? 'SUSPENDED' : 'ACTIVE' })}>{a.status === 'ACTIVE' ? '정지' : '정지 해제'}</button>
@@ -131,7 +133,7 @@ export default function AdminAccounts() {
           <section className="box">
             <h3>권한 이력 <small>최근 50건 · 3년 보관</small></h3>
             <div className="tb-scroll"><table className="tb">
-              <thead><tr><th>일시</th><th>운영자</th><th>처리</th><th>역할</th><th>사유</th><th>처리한 사람</th></tr></thead>
+              <thead><tr><th>일시</th><th>운영자</th><th>처리</th><th>역할</th><th>사유</th><th>처리자</th></tr></thead>
               <tbody>{data.histories.map((h) => <tr key={h.adminId + h.historyNo}><td>{at(h.createdAt)}</td><td>{h.adminId}</td><td>{ACTION[h.actionType]}</td><td>{h.prevRoleName && h.roleName && h.prevRoleName !== h.roleName ? `${h.prevRoleName} → ${h.roleName}` : h.roleName || h.prevRoleName}</td><td className="ad-l">{h.reason}</td><td>{h.createdBy}</td></tr>)}</tbody>
             </table></div>
           </section>

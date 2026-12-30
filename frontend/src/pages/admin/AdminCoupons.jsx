@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
 import { State } from './AdminUi.jsx'
+import Cols from '../../components/Cols.jsx'
 
 export const COUPON_STATE = { ISSUING: '발급 중', SCHEDULED: '시작 전', PAUSED: '발급 중지', SOLD_OUT: '수량 소진', ENDED: '발급 종료' }
 export const COUPON_TYPE = { CART: '장바구니', PRODUCT: '상품', SHIPPING: '배송비' }
@@ -50,6 +51,7 @@ export default function AdminCoupons() {
           <p className="p-count sub">{won(data.total)}종</p>
           <div className="tb-scroll">
             <table className="tb p-tb">
+              <Cols w={[0, 130, 124, 88, 60, 166, 112, 84]} />
               <thead><tr><th>쿠폰</th><th>할인</th><th>발급 방식</th><th>발급</th><th>사용</th><th>발급 기간</th><th>상태</th><th></th></tr></thead>
               <tbody>
                 {data.coupons.length === 0 && <tr><td colSpan="8" className="sub">쿠폰이 없습니다.</td></tr>}

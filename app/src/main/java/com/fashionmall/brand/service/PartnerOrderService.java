@@ -99,7 +99,7 @@ public class PartnerOrderService {
 		java.time.LocalDate today = java.time.LocalDate.now(clock);
 		return new PartnerView.Dashboard(mapper.counts(scope),
 				new PartnerView.Stats(mapper.findDayStats(scope, today.minusDays(STAT_DAYS - 1), today), mapper.countLikes(scope)),
-				charts.charts(scope, true, true), goals.brands(user, brandId),
+				charts.charts(scope, true, false, true), goals.brands(user, brandId),
 				s == null ? null : new PartnerView.Settle(s.settleYm(), SETTLE_STATUS.getOrDefault(s.status(), s.status()), s.settleAmount(),
 						s.payDueDate()),
 				recent);
@@ -167,7 +167,7 @@ public class PartnerOrderService {
 
 	private static String prepareBlock(List<PartnerRows.ItemLine> items) {
 		if (items.stream().anyMatch(i -> "ORDERED".equals(i.status()) && i.requestedQty() > 0)) {
-			return "처리 전 취소 신청이 있습니다. 취소 신청을 먼저 처리해 주세요.";
+			return "처리 전 취소 신청이 있습니다. 취소 신청을 먼저 처리해 주십시오.";
 		}
 		return null;
 	}
@@ -218,7 +218,7 @@ public class PartnerOrderService {
 		int shipmentNo = 0;
 		for (PartnerRows.ItemLine i : ordered) {
 			if (mapper.updateItemStatus(orderNo, i.itemNo(), "ORDERED", "PREPARING", actor) == 0) {
-				throw new PartnerException("주문 상태가 바뀌었습니다. 새로 고침해 주세요.");
+				throw new PartnerException("주문 상태가 변경되었습니다. 페이지를 새로고침해 주십시오.");
 			}
 			orderMapper.insertItemHistory(orderNo, i.itemNo(), "ORDERED", "PREPARING", "BRAND", "상품 준비 시작", actor);
 			int qty = i.remain() - i.shippedQty();
@@ -241,15 +241,15 @@ public class PartnerOrderService {
 	public void invoice(OrderHandler user, String orderNo, int shipmentNo, String carrierCode, String invoiceNo) {
 		String no = invoiceNo == null ? "" : invoiceNo.replaceAll("[\\s-]", "");
 		if (carrierCode == null || !mapper.carrierActive(carrierCode)) {
-			throw new PartnerException("택배사를 골라 주세요.");
+			throw new PartnerException("택배사를 선택해 주십시오.");
 		}
 		if (!INVOICE.matcher(no).matches()) {
-			throw new PartnerException("송장 번호는 숫자 8~20자리로 적어 주세요.");
+			throw new PartnerException("송장 번호는 숫자 8~20자리로 입력해 주십시오.");
 		}
 		Orders o = lockOrder(orderNo);
 		PartnerRows.ShipmentRow s = lockShipment(user, orderNo, shipmentNo);
 		if (!"READY".equals(s.status()) && !"INVOICED".equals(s.status())) {
-			throw new PartnerException("이미 배송이 시작된 출고는 송장을 바꿀 수 없습니다.");
+			throw new PartnerException("이미 배송이 시작된 출고는 송장을 변경할 수 없습니다.");
 		}
 		if (!"PAID".equals(o.getStatus())) {
 			throw new PartnerException("결제 완료 상태가 아닌 주문입니다.");
@@ -259,17 +259,17 @@ public class PartnerOrderService {
 		mapper.findShipmentItems(List.of(orderNo), Set.of(s.brandId())).stream().filter(si -> si.shipmentNo() == shipmentNo)
 				.forEach(si -> inShipment.add(si.itemNo()));
 		if (inShipment.isEmpty()) {
-			throw new PartnerException("출고에 담긴 상품이 없습니다.");
+			throw new PartnerException("출고 대상 상품이 없습니다.");
 		}
 		if (items.stream().anyMatch(i -> inShipment.contains(i.itemNo()) && i.requestedQty() > 0)) {
-			throw new PartnerException("처리 전 취소 신청이 있는 상품입니다. 취소 신청을 먼저 처리해 주세요.");
+			throw new PartnerException("처리 전 취소 신청이 있는 상품입니다. 취소 신청을 먼저 처리해 주십시오.");
 		}
 		if (mapper.invoiceInUse(orderNo, shipmentNo, carrierCode, no)) {
 			throw new PartnerException("같은 택배사·송장 번호로 배송 중인 다른 출고가 있습니다.");
 		}
 		// 배송지가 바뀐 뒤 이 입점사에서 아직 새 주소를 열어 보지 않았으면, 예전 주소로 뽑은 송장일 수 있어 막음
 		if (user instanceof PartnerUser p && s.claimNo() == null && "READY".equals(s.status()) && mapper.addressUnseen(orderNo, p.sellerId())) {
-			throw new PartnerException("고객이 배송지를 바꿨습니다. [연락처 · 주소 보기]로 새 배송지를 확인한 뒤 송장을 입력해 주세요.");
+			throw new PartnerException("고객이 배송지를 변경했습니다. [연락처 · 주소 보기]로 새 배송지를 확인한 뒤 송장을 입력해 주십시오.");
 		}
 		mapper.updateInvoice(orderNo, shipmentNo, carrierCode, no, now(), user.actor());
 		loginService.logUpdate(user, orderNo, "출고 " + shipmentNo + "번 송장 " + ("READY".equals(s.status()) ? "입력" : "고치기"));

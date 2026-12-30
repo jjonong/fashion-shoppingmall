@@ -26,7 +26,7 @@ export function statBoxes({ days, memberTotal, sales }) {
   ]
   return {
     cards,
-    main: { id: 'traffic', title: '방문 그래프', w: 6, min: 4, el: <TabChart days={days} metrics={TRAFFIC} note="방문자 수는 하루에 한 번만 집계하며, 페이지뷰는 페이지를 이동할 때마다 집계합니다." /> },
+    main: { id: 'traffic', title: '방문 그래프', w: 6, min: 4, el: <TabChart days={days} metrics={TRAFFIC} note="방문자 수는 1인당 하루 1회, 페이지뷰는 페이지 이동 시마다 집계합니다." /> },
     paid: { id: 'paid', title: '결제완료건수', w: 6, min: 4, el: <PaidOrders days={days} /> },
   }
 }

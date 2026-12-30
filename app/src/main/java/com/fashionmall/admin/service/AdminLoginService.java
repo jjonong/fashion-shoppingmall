@@ -102,7 +102,7 @@ public class AdminLoginService {
 			return new Checked(Result.LOCKED, false);
 		}
 		if (password == null || !passwordEncoder.matches(password, user.getPasswordHash())) {
-			return new Checked(fail(login, "비밀번호 틀림", ip, userAgent), false);
+			return new Checked(fail(login, "비밀번호 불일치", ip, userAgent), false);
 		}
 		if (!"ACTIVE".equals(user.getStatus())) {
 			log(id, "LOGIN_FAIL", null, null, "이용 정지 계정", ip, userAgent);
@@ -210,7 +210,7 @@ public class AdminLoginService {
 			problem = "비밀번호는 " + TEMP_PREFIX + "로 시작할 수 없습니다.";
 		}
 		if (problem == null && passwordEncoder.matches(password, user.getPasswordHash())) {
-			problem = "지금 비밀번호와 다르게 정해 주세요.";
+			problem = "현재 비밀번호와 다르게 설정해 주십시오.";
 		}
 		if (problem != null) {
 			throw new AdminException(problem);
@@ -228,10 +228,10 @@ public class AdminLoginService {
 		mapper.lockLogin(me.adminId());
 		AdminUser user = mapper.findUser(me.adminId());
 		if (current == null || user.getPasswordHash() == null || !passwordEncoder.matches(current, user.getPasswordHash())) {
-			throw new AdminException("지금 비밀번호가 맞지 않습니다.");
+			throw new AdminException("현재 비밀번호가 일치하지 않습니다.");
 		}
 		if (password == null || !password.equals(confirm)) {
-			throw new AdminException("새 비밀번호가 서로 다릅니다.");
+			throw new AdminException("새 비밀번호와 확인 입력값이 일치하지 않습니다.");
 		}
 		setPassword(user, password);
 		user.setUpdatedBy(me.actor());

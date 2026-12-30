@@ -10,7 +10,7 @@ export default function AdminWithdrawals() {
   const all = data?.reasons.reduce((a, r) => a + r.count, 0) || 0
   return (
     <>
-      <h1 className="pt">탈퇴 회원 <Info>탈퇴한 아이디는 재사용할 수 없습니다.<br />탈퇴 시 남긴 의견은 1년 후 삭제됩니다.</Info></h1>
+      <h1 className="pt">탈퇴 회원 <Info>탈퇴한 회원의 아이디는 재사용할 수 없습니다. 탈퇴 의견은 탈퇴일로부터 1년 후 삭제됩니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
@@ -25,7 +25,7 @@ export default function AdminWithdrawals() {
             </ul>
           </section>
           <ListBar total={data.total} unit="명" />
-          <Table head={['아이디', '탈퇴일시', '가입일', '사유', '의견']} rows={data.rows} empty="탈퇴한 회원이 없습니다.">
+          <Table cols={[120, 150, 120, 200, 0]} head={['아이디', '탈퇴일시', '가입일', '사유', '의견']} rows={data.rows} empty="탈퇴한 회원이 없습니다.">
             {data.rows.map((m) => (
               <tr key={m.memberId}>
                 <td><Link className="lnk" to={'/admin/members/' + m.memberId}>{m.memberId}</Link></td>

@@ -52,7 +52,7 @@ export default function AdminQuestions() {
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
       {data && (
         <section className="box pr-list">
-          <p className="sub p-count">{won(data.total)}개 · {status === 'HIDDEN' ? '최근에 숨긴 순' : '최신순'}</p>
+          <p className="sub p-count">{won(data.total)}개 · {status === 'HIDDEN' ? '숨김 처리 최신순' : '최신순'}</p>
           {data.questions.length === 0 && <p>조건에 맞는 문의가 없습니다.</p>}
           {data.questions.map((x) => <Question key={x.productCode + '-' + x.questionNo + x.status} x={x} act={act} />)}
         </section>
@@ -79,13 +79,13 @@ function Question({ x, act }) {
       <p className="pr-tx">{x.content}</p>
       {x.answer && <div className="reply"><b>브랜드 답변</b><p className="pr-tx">{x.answer}</p></div>}
       {hidden && <p className="pp-warn">숨김 사유: {x.hideReason} <small className="sub">{at(x.hiddenAt)} · {x.hiddenBy}</small></p>}
-      {!open && <div className="p-acts"><button type="button" className="btn sm" onClick={() => setOpen(true)}>{hidden ? '다시 게시' : '숨기기'}</button></div>}
+      {!open && <div className="p-acts"><button type="button" className="btn sm" onClick={() => setOpen(true)}>{hidden ? '재게시' : '숨기기'}</button></div>}
       {open && (
         <form className="ad-why" onSubmit={submit}>
           {!hidden && <div className="chips">{REASONS.map((r) => <button key={r} type="button" className={'chip' + (reason === r ? ' on' : '')} onClick={() => setReason(r)}>{r}</button>)}</div>}
-          <input className="in" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder={hidden ? '다시 게시하는 사유 (접속 기록에 남음)' : '숨김 사유 (작성자에게 보임)'} aria-label="사유" autoFocus />
+          <input className="in" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder={hidden ? '재게시 사유 (접속 기록에 저장)' : '숨김 사유 (작성자에게 공개)'} aria-label="사유" autoFocus />
           <div className="p-acts">
-            <button type="submit" className="btn sm blk" disabled={busy || !reason.trim()}>{hidden ? '다시 게시' : '숨기기'}</button>
+            <button type="submit" className="btn sm blk" disabled={busy || !reason.trim()}>{hidden ? '재게시' : '숨기기'}</button>
             <button type="button" className="btn sm" onClick={() => setOpen(false)}>닫기</button>
           </div>
         </form>

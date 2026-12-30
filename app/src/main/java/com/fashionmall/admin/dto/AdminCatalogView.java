@@ -27,7 +27,7 @@ public final class AdminCatalogView {
 	public record GoodsItem(Goods row, String imageUrl) {
 	}
 
-	/** @param counts 상태마다 개수 (검색 조건은 그대로, ALL = 전체) */
+	/** @param counts 상태마다 개수 (검색 조건은 그대로, ALL = 전체)  @param categories 이름은 1단부터의 경로 */
 	public record GoodsPage(List<GoodsItem> rows, Map<String, Integer> counts, int total, int page, int pages, List<Code> brands,
 			List<Code> categories) {
 	}

@@ -191,7 +191,7 @@ public class AdminOrderService {
 		addressService.changeByAdmin(orderNo, new AddressChange(null, b.recipientName(), b.phone(), b.zipcode(), b.address1(), b.address2(),
 				b.deliveryRequest()), why, me.actor());
 		log(me, o, "배송지 변경", why);
-		return new AdminOrderView.Done("배송지를 바꿨습니다.");
+		return new AdminOrderView.Done("배송지를 변경했습니다.");
 	}
 
 	// ---------------------------------------------------------------- 취소
@@ -342,7 +342,7 @@ public class AdminOrderService {
 		Map<Integer, Integer> m = new LinkedHashMap<>();
 		for (CancelOrderRequest.Pick p : b.lines() == null ? List.<CancelOrderRequest.Pick>of() : b.lines()) {
 			if (p == null || p.itemNo() == null || p.quantity() == null || m.put(p.itemNo(), p.quantity()) != null) {
-				throw new AdminException("취소할 상품과 수량을 다시 골라 주세요.");
+				throw new AdminException("취소할 상품과 수량을 다시 선택해 주십시오.");
 			}
 		}
 		return m;

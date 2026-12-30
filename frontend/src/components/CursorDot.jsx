@@ -7,7 +7,8 @@ const SMALL = 10 / 24 // 요소는 24px, 평소에는 10px로 줄여서 보여 �
 const BIG = 1
 
 /**
- * 점 모양 마우스 포인터: 누를 수 있는 곳에서 탄력 있게 커지고, 누르면 살짝 줄고, 빨리 움직이면 조금 늘어남.
+ * 점 모양 마우스 포인터: 누를 수 있는 곳에서 탄력 있게 커지고, 누르면 살짝 줄어듦.
+ * 자리는 마우스에 바로 붙임: 뒤따라오게 하면 마우스가 느린 것처럼 느껴짐 (사용자 요청 2026-12-30)
  * data-cursor가 붙은 곳에서는 점 대신 원형 커서를 표시한다. 브랜드 로고가 없으면 이니셜을 보여 준다.
  * data-cursor-tone="dark"면 검은 동그라미(흰 바탕 위에서도 보이게), data-cursor-arrows가 있으면 글자 양옆에 좌우 꺾쇠(누르면 벌어짐). 그 안의 버튼(찜 하트 등) 위에서는 원래 점.
  * 마우스가 있는 기기에서만. '동작 줄이기'를 켠 사람과 관리자 화면(업무용)은 원래 포인터 그대로.
@@ -28,31 +29,26 @@ export default function CursorDot() {
     let activeHost = null
     let ts = 0, tv = 0, tagGoal = 0 // 글자 동그라미 크기(0~1)
     const root = document.documentElement
-    let tx = 0, ty = 0, x = 0, y = 0 // 마우스 자리, 점 자리
+    let x = 0, y = 0 // 마우스 자리
     let s = SMALL, vs = 0, goal = SMALL, down = false
-    let shown = false, raf = 0, last = 0
+    let raf = 0, last = 0
 
     const draw = (now) => {
       const dt = Math.min((now - last) / 1000, 0.032)
       last = now
-      const k = 1 - Math.exp(-dt * 32)
-      x += (tx - x) * k
-      y += (ty - y) * k
       const to = goal * (down ? 0.75 : 1)
       vs += ((to - s) * 320 - vs * 18) * dt
       s += vs * dt
-      const dx = tx - x, dy = ty - y, dist = Math.hypot(dx, dy)
-      const st = Math.min(dist / 140, 0.3)
-      el.style.transform = `translate(${x}px,${y}px) rotate(${Math.atan2(dy, dx)}rad) scale(${s * (1 + st)},${s * (1 - st * 0.6)})`
+      el.style.transform = `translate(${x}px,${y}px) scale(${s})`
       tv += ((tagGoal * (down ? 0.88 : 1) - ts) * 260 - tv * 17) * dt
       ts = Math.max(0, ts + tv * dt)
       tag.style.transform = `translate(${x}px,${y}px) scale(${ts})`
       const tagRest = Math.abs(tagGoal * (down ? 0.88 : 1) - ts) < 0.002 && Math.abs(tv) < 0.01
-      const rest = tagRest && dist < 0.1 && Math.abs(to - s) < 0.002 && Math.abs(vs) < 0.01
+      const rest = tagRest && Math.abs(to - s) < 0.002 && Math.abs(vs) < 0.01
       raf = rest ? 0 : requestAnimationFrame(draw)
     }
     const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(draw) } }
-    const hide = () => { shown = false; el.classList.remove('show'); if (tagGoal) { tagGoal = 0; wake() } }
+    const hide = () => { el.classList.remove('show'); if (tagGoal) { tagGoal = 0; wake() } }
 
     const look = (t) => {
       if (!(t instanceof Element)) return
@@ -65,7 +61,6 @@ export default function CursorDot() {
       // 입력 칸은 입력 커서, 결제창 같은 iframe은 안쪽 포인터가 보이므로 점을 숨김
       if (t.closest(TEXT) || t.tagName === 'IFRAME') hide()
       else {
-        shown = true
         const host = t.closest('[data-cursor]')
         const word = host && !(hit && hit !== host && hit.tagName === 'BUTTON' && host.contains(hit)) ? host.dataset.cursor : null
         if (word && (host !== activeHost || host.dataset.cursorLogo !== tag.dataset.logo)) {
@@ -88,10 +83,9 @@ export default function CursorDot() {
     }
     const move = (e) => {
       if (e.pointerType !== 'mouse') { hide(); root.classList.remove('dot-on'); return }
-      tx = e.clientX
-      ty = e.clientY
+      x = e.clientX
+      y = e.clientY
       root.classList.add('dot-on')
-      if (!shown) { x = tx; y = ty }
       look(e.target)
       wake()
     }

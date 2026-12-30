@@ -7,7 +7,7 @@ import Info from '../../components/Info.jsx'
 const WEEK = ['일', '월', '화', '수', '목', '금', '토']
 const pad = (n) => String(n).padStart(2, '0')
 
-/** 연도 + 달 고르기 (매출·방문 통계가 같이 씀). nets가 있으면 달마다 그 값 */
+/** 연도 + 달 선택 (매출·방문 통계가 같이 씀). nets가 있으면 달마다 그 값 */
 export function MonthPick({ ym, today }) {
   const [, setParams] = useSearchParams()
   const [y, m] = ym.split('-').map(Number)
@@ -25,7 +25,7 @@ export function MonthPick({ ym, today }) {
   )
 }
 
-/** 매출 통계: 달 합계 → 날마다 결제 그래프 → 달력 */
+/** 매출 통계: 월 합계 → 날마다 결제 그래프 → 달력 */
 export default function AdminSales() {
   const { data, error } = useList('/admin/stats/sales', ['ym'])
   const sum = (k) => data.days.reduce((a, d) => a + d[k], 0)
@@ -33,19 +33,19 @@ export default function AdminSales() {
   const net = data && sum('paid') - sum('refund')
   return (
     <>
-      <h1 className="pt">매출 통계 <Info>결제액은 결제일, 환불액은 환불일 기준으로 집계합니다.<br />배송비와 교환 배송비는 포함하며 쿠폰 할인액과 포인트 사용액은 제외합니다.</Info></h1>
+      <h1 className="pt">매출 통계 <Info>결제일과 환불일을 기준으로 집계합니다. 배송비와 교환 배송비는 포함하며 쿠폰 할인액과 포인트 사용액은 제외합니다.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
           <MonthPick ym={data.ym} today={data.today} />
-          <section className="box ad-sales" aria-label="달 합계">
+          <section className="box ad-sales" aria-label="월 합계">
             <div><span>결제 금액</span><b>{won(sum('paid'))}원</b><small>{won(sum('orders'))}건</small></div>
             <div className="ad-minus"><span>환불 금액</span><b>{won(sum('refund'))}원</b></div>
             <div className="ad-net"><span>매출액</span><b>{won(net)}원</b><small>지난달 {won(data.prevNet)}원</small></div>
             <div><span>{data.ym.slice(0, 4)}년 매출액</span><b>{won(data.months.reduce((a, m) => a + m.net, 0))}원</b></div>
           </section>
           <section className="box">
-            <h3>날마다 결제 금액</h3>
+            <h3>일별 결제 금액</h3>
             <StatChart name="결제 금액" unit="원" bar rows={past.map((d) => ({ date: d.date, value: d.paid }))} today={data.today} />
           </section>
           <section className="box">

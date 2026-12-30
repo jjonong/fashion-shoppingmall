@@ -6,6 +6,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.annotation.JsonUnwrapped;
+
 import com.fashionmall.brand.dto.SettlementRows;
 import com.fashionmall.brand.dto.SettlementView;
 
@@ -18,6 +20,14 @@ public final class AdminSellerView {
 	/** @param accountState NONE(계좌 없음)·UNVERIFIED(예금주 확인 전)·VERIFIED */
 	public record SellerRow(String sellerId, String sellerName, String status, int brandCount, int userCount, BigDecimal commissionRate,
 			String accountState, LocalDate contractStartDate) {
+	}
+
+	/** 목록에 보여 줄 브랜드 로고 하나 */
+	public record BrandMark(String sellerId, String brandId, String brandNameEn, String logoUrl) {
+	}
+
+	/** 입점사 목록 한 줄: {@link SellerRow}의 칸들 + 브랜드 로고 */
+	public record SellerItem(@JsonUnwrapped SellerRow row, List<BrandMark> brands) {
 	}
 
 	public record Seller(String sellerId, String sellerName, String ceoName, String bizRegNo, String mailOrderNo, String taxType, String bizZipcode,
@@ -34,7 +44,8 @@ public final class AdminSellerView {
 			SettlementView.Account account, List<History> histories, List<SheetRow> sheets, Map<String, String> banks, int unfinished) {
 	}
 
-	public record Brand(String brandId, String brandNameEn, String brandNameKo, String brandType, String status, int productCount, int unfinished) {
+	public record Brand(String brandId, String brandNameEn, String brandNameKo, String brandType, String status, int productCount, int unfinished,
+			String logoUrl) {
 	}
 
 	/** 브랜드 관리자 (이메일은 가림) */

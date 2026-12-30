@@ -146,7 +146,7 @@ public class SalesGoalService {
 		try {
 			YearMonth m = YearMonth.parse(month == null ? "" : month);
 			if (m.isBefore(now())) {
-				throw error.apply("지난달 목표는 바꿀 수 없습니다.");
+				throw error.apply("지난달 목표는 변경할 수 없습니다.");
 			}
 			if (m.isBefore(now().plusMonths(MONTHS))) {
 				return m.format(YM);

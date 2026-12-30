@@ -136,14 +136,14 @@ public class AdminCouponService {
 			done = "다시 발급";
 		} else if ("END".equals(action)) {
 			if (!c.getIssueStartAt().isBefore(now())) {
-				throw new AdminException("아직 발급을 시작하지 않은 쿠폰입니다. 발급 중지를 쓰거나 기간을 고쳐 주세요.");
+				throw new AdminException("아직 발급을 시작하지 않은 쿠폰입니다. 발급을 중지하거나 발급 기간을 수정해 주십시오.");
 			}
 			c.setIssueEndAt(now());
 			c.setUpdatedBy(me.actor());
 			mapper.update(c);
 			done = "발급 종료";
 		} else {
-			throw new AdminException("지금 상태에서는 할 수 없는 처리입니다. 화면을 새로 고쳐 주세요.");
+			throw new AdminException("현재 상태에서는 처리할 수 없습니다. 페이지를 새로고침해 주십시오.");
 		}
 		loginService.logAccess(me, "UPDATE", null, null, "쿠폰 " + done + " " + code + " " + c.getCouponName());
 		return done + " 처리했습니다.";
@@ -154,7 +154,7 @@ public class AdminCouponService {
 		c.setCouponType(one(in.couponType(), Set.of("PRODUCT", "CART", "SHIPPING"), "쿠폰 유형"));
 		String brand = blank(in.brandId());
 		if (brand != null && mapper.findBrands().stream().noneMatch(b -> b.code().equals(brand))) {
-			throw new AdminException("브랜드를 골라 주세요.");
+			throw new AdminException("브랜드를 선택해 주십시오.");
 		}
 		c.setBrandId(brand);
 
@@ -162,22 +162,22 @@ public class AdminCouponService {
 		boolean rate = "RATE".equals(c.getDiscountType());
 		int value = in.discountValue() == null ? 0 : in.discountValue();
 		if (rate ? value < 1 || value > 100 : value < 100 || value > MAX_AMOUNT) {
-			throw new AdminException(rate ? "할인율은 1~100%로 적어 주세요." : String.format("할인 금액은 100원~%,d원으로 적어 주세요.", MAX_AMOUNT));
+			throw new AdminException(rate ? "할인율은 1~100%로 입력해 주십시오." : String.format("할인 금액은 100원~%,d원으로 입력해 주십시오.", MAX_AMOUNT));
 		}
 		c.setDiscountValue(value);
 		c.setMaxDiscountAmount(rate ? in.maxDiscountAmount() : null);
 		if (c.getMaxDiscountAmount() != null && (c.getMaxDiscountAmount() < 100 || c.getMaxDiscountAmount() > MAX_AMOUNT)) {
-			throw new AdminException(String.format("최대 할인 금액은 100원~%,d원으로 적거나 비워 주세요.", MAX_AMOUNT));
+			throw new AdminException(String.format("최대 할인 금액은 100원~%,d원으로 입력하거나 공란으로 두십시오.", MAX_AMOUNT));
 		}
 		long min = in.minOrderAmount() == null ? 0 : in.minOrderAmount();
 		if (min < 0 || min > 10_000_000) {
-			throw new AdminException("최소 주문 금액은 0원~10,000,000원으로 적어 주세요.");
+			throw new AdminException("최소 주문 금액은 0원~10,000,000원으로 입력해 주십시오.");
 		}
 		c.setMinOrderAmount(min);
 
 		c.setBurdenType(one(in.burdenType(), Set.of("PLATFORM", "BRAND", "SHARED"), "비용 부담"));
 		if (!"PLATFORM".equals(c.getBurdenType()) && brand == null) {
-			throw new AdminException("브랜드가 할인을 부담하는 쿠폰은 브랜드를 골라야 합니다.");
+			throw new AdminException("브랜드가 할인을 부담하는 쿠폰은 브랜드를 선택해야 합니다.");
 		}
 		BigDecimal burden = switch (c.getBurdenType()) {
 			case "PLATFORM" -> BigDecimal.ZERO;
@@ -186,7 +186,7 @@ public class AdminCouponService {
 		};
 		if (burden == null || burden.scale() > 2 || ("SHARED".equals(c.getBurdenType())
 				&& (burden.signum() <= 0 || burden.compareTo(BigDecimal.valueOf(100)) >= 0))) {
-			throw new AdminException("브랜드 부담 비율은 0보다 크고 100보다 작게, 소수점 둘째 자리까지 적어 주세요.");
+			throw new AdminException("브랜드 부담 비율은 0보다 크고 100보다 작게, 소수점 둘째 자리까지 입력해 주십시오.");
 		}
 		c.setBrandBurdenRate(burden);
 
@@ -195,32 +195,32 @@ public class AdminCouponService {
 		c.setAutoIssueType(auto ? one(in.autoIssueType(), Set.of("JOIN", "BIRTHDAY", "GRADE", "REVIEW"), "자동 발급 조건") : null);
 		String grade = blank(in.gradeCode());
 		if (grade == null ? "GRADE".equals(c.getAutoIssueType()) : mapper.findGrades().stream().noneMatch(g -> g.code().equals(grade))) {
-			throw new AdminException("회원 등급을 골라 주세요.");
+			throw new AdminException("회원 등급을 선택해 주십시오.");
 		}
 		c.setGradeCode(grade);
 		String promo = "CODE".equals(c.getIssueType()) ? Objects.toString(in.promoCode(), "").strip().toUpperCase() : null;
 		if (promo != null && !promo.matches("[A-Z0-9]{4,30}")) {
-			throw new AdminException("쿠폰 번호는 영문·숫자 4~30자로 적어 주세요.");
+			throw new AdminException("쿠폰 번호는 영문·숫자 4~30자로 입력해 주십시오.");
 		}
 		c.setPromoCode(promo);
 		c.setIssueLimitCount(limit(in.issueLimitCount()));
 		c.setPerMemberLimit(perMember(in.perMemberLimit()));
 
 		if (in.issueStartAt() == null) {
-			throw new AdminException("발급 시작일시를 골라 주세요.");
+			throw new AdminException("발급 시작일시를 선택해 주십시오.");
 		}
 		c.setIssueStartAt(in.issueStartAt());
 		c.setIssueEndAt(in.issueEndAt());
 		if ((in.validDays() == null) == (in.validEndAt() == null)) {
-			throw new AdminException("사용 기한은 받은 날부터 며칠 또는 정한 날짜 중 하나로 정해 주세요.");
+			throw new AdminException("사용 기한은 받은 날부터 며칠 또는 정한 날짜 중 하나로 설정해 주십시오.");
 		}
 		if (in.validDays() != null && (in.validDays() < 1 || in.validDays() > 365)) {
-			throw new AdminException("사용 가능 일수는 1~365일로 적어 주세요.");
+			throw new AdminException("사용 가능 일수는 1~365일로 입력해 주십시오.");
 		}
 		c.setValidDays(in.validDays());
 		c.setValidEndAt(in.validEndAt());
 		if (c.getValidEndAt() != null && !c.getValidEndAt().isAfter(now())) {
-			throw new AdminException("사용 종료일시는 지금보다 뒤여야 합니다.");
+			throw new AdminException("사용 종료일시는 현재 시각 이후로 지정해야 합니다.");
 		}
 		period(c, oldEnd);
 	}
@@ -238,7 +238,7 @@ public class AdminCouponService {
 			throw new AdminException("발급 종료일시는 시작일시보다 뒤여야 합니다.");
 		}
 		if (!end.equals(oldEnd) && !end.isAfter(now())) {
-			throw new AdminException("발급 종료일시는 지금보다 뒤여야 합니다. 바로 끝내려면 발급 종료를 눌러 주세요.");
+			throw new AdminException("발급 종료일시는 현재 시각 이후로 지정해야 합니다. 즉시 종료하려면 발급 종료를 선택해 주십시오.");
 		}
 		if (c.getValidEndAt() != null && end.isAfter(c.getValidEndAt())) {
 			throw new AdminException("발급 종료일시가 사용 종료일시보다 늦을 수 없습니다.");
@@ -258,10 +258,10 @@ public class AdminCouponService {
 			String category = t == null ? null : blank(t.categoryCode());
 			String product = t == null ? null : blank(t.productCode());
 			if ((category == null) == (product == null)) {
-				throw new AdminException("적용 대상마다 카테고리나 상품 하나를 골라 주세요.");
+				throw new AdminException("적용 대상마다 카테고리나 상품 하나를 선택해 주십시오.");
 			}
 			if (category != null && !categories.contains(category)) {
-				throw new AdminException("적용 대상 카테고리를 다시 골라 주세요.");
+				throw new AdminException("적용 대상 카테고리를 다시 선택해 주십시오.");
 			}
 			if (product != null) {
 				String brand = mapper.findProductBrand(product);
@@ -300,7 +300,7 @@ public class AdminCouponService {
 			}
 		}
 		if (ids.isEmpty() || ids.size() > MAX_MEMBERS) {
-			throw new AdminException("회원 아이디를 1~" + MAX_MEMBERS + "명까지 적어 주세요.");
+			throw new AdminException("회원 아이디를 1~" + MAX_MEMBERS + "명까지 입력해 주십시오.");
 		}
 		Coupon c = found(mapper.findCoupon(code));
 		if (!"ADMIN".equals(c.getIssueType())) {
@@ -332,7 +332,7 @@ public class AdminCouponService {
 		String why = AdminAccountService.text(reason, 200, "회수 사유");
 		String id = AdminAccountService.text(memberId, 20, "회원 아이디").toLowerCase();
 		if (no == null || mapper.revoke(id, no, code, now(), me.actor()) == 0) {
-			throw new AdminException("아직 쓰지 않은 쿠폰만 회수할 수 있습니다.");
+			throw new AdminException("미사용 쿠폰만 회수할 수 있습니다.");
 		}
 		loginService.logAccess(me, "UPDATE", id, null, "쿠폰 회수 " + code + ". 사유: " + why);
 		return "쿠폰을 회수했습니다.";
@@ -353,7 +353,7 @@ public class AdminCouponService {
 
 	private static void need(CouponInput in) {
 		if (in == null) {
-			throw new AdminException("쿠폰 정보를 적어 주세요.");
+			throw new AdminException("쿠폰 정보를 입력해 주십시오.");
 		}
 	}
 
@@ -361,8 +361,8 @@ public class AdminCouponService {
 		try {
 			r.run();
 		} catch (DuplicateKeyException e) {
-			throw new AdminException(String.valueOf(e.getMessage()).contains("uk_coupon_promo_code") ? "이미 쓰고 있는 쿠폰 번호입니다."
-					: "다른 운영자가 동시에 쿠폰을 만들었습니다. 다시 저장해 주세요.");
+			throw new AdminException(String.valueOf(e.getMessage()).contains("uk_coupon_promo_code") ? "이미 사용 중인 쿠폰 번호입니다."
+					: "다른 운영자가 동시에 쿠폰을 만들었습니다. 다시 저장해 주십시오.");
 		}
 	}
 
@@ -372,21 +372,21 @@ public class AdminCouponService {
 
 	private static String one(String v, Set<String> allowed, String label) {
 		if (v == null || !allowed.contains(v)) {
-			throw new AdminException(label + "을(를) 골라 주세요.");
+			throw new AdminException(label + "을(를) 선택해 주십시오.");
 		}
 		return v;
 	}
 
 	private static Integer limit(Integer v) {
 		if (v != null && (v < 1 || v > 1_000_000)) {
-			throw new AdminException("총 발급 수량은 1~1,000,000장으로 적거나 비워 주세요.");
+			throw new AdminException("총 발급 수량은 1~1,000,000장으로 입력하거나 공란으로 두십시오.");
 		}
 		return v;
 	}
 
 	private static Integer perMember(Integer v) {
 		if (v == null || v < 1 || v > 10) {
-			throw new AdminException("회원당 발급 수는 1~10장으로 적어 주세요.");
+			throw new AdminException("회원당 발급 수는 1~10장으로 입력해 주십시오.");
 		}
 		return v;
 	}

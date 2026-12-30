@@ -3,6 +3,7 @@ package com.fashionmall.common.upload;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -66,13 +67,13 @@ public class ImageFileStore {
 		} catch (IOException e) {
 			throw new PhotoException("사진을 읽지 못했습니다. JPG·PNG 사진을 올려 주세요.");
 		}
-		BufferedImage out = shrink(img);
+		BufferedImage out = shrink(img, maxWidth, maxHeight);
 		String folder = String.format("%04d%02d", ym.getYear(), ym.getMonthValue());
 		String name = UUID.randomUUID().toString().replace("-", "") + ".jpg";
 		Path dir = root.resolve(folder);
 		try {
 			Files.createDirectories(dir);
-			writeJpeg(out, dir.resolve(name));
+			writeJpeg(out, dir.resolve(name).toFile());
 		} catch (IOException e) {
 			throw new UncheckedIOException("사진 저장 실패", e);
 		}
@@ -99,6 +100,18 @@ public class ImageFileStore {
 		}
 		String[] parts = url.substring(urlPrefix.length()).split("/");
 		return parts.length == 2 ? find(parts[0], parts[1]) : Optional.empty();
+	}
+
+	/** 저장한 사진을 긴 변 maxSide 이하의 JPEG로 (AI에 보낼 때). 이 저장소의 사진이 아니면 빈 값 */
+	public Optional<byte[]> small(String url, int maxSide) {
+		return file(url).map(p -> {
+			try (InputStream in = Files.newInputStream(p); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+				writeJpeg(shrink(read(in), maxSide, maxSide), out);
+				return out.toByteArray();
+			} catch (IOException e) {
+				throw new UncheckedIOException("사진 읽기 실패", e);
+			}
+		});
 	}
 
 	/** 저장한 사진 지우기 (저장이 롤백됐거나 고칠 때 뺀 사진) */
@@ -136,7 +149,7 @@ public class ImageFileStore {
 	}
 
 	/** 폭·높이를 정해 둔 크기 이하로, 투명한 부분은 흰 바탕 (JPEG에는 투명이 없음) */
-	private BufferedImage shrink(BufferedImage img) {
+	private static BufferedImage shrink(BufferedImage img, int maxWidth, int maxHeight) {
 		int w = img.getWidth();
 		int h = img.getHeight();
 		double scale = Math.min(1.0, Math.min((double) maxWidth / w, (double) maxHeight / h));
@@ -156,9 +169,10 @@ public class ImageFileStore {
 		return out;
 	}
 
-	private static void writeJpeg(BufferedImage img, Path file) throws IOException {
+	/** @param to 파일 또는 OutputStream */
+	private static void writeJpeg(BufferedImage img, Object to) throws IOException {
 		ImageWriter writer = ImageIO.getImageWritersByFormatName("jpg").next();
-		try (ImageOutputStream out = ImageIO.createImageOutputStream(file.toFile())) {
+		try (ImageOutputStream out = ImageIO.createImageOutputStream(to)) {
 			writer.setOutput(out);
 			ImageWriteParam param = writer.getDefaultWriteParam();
 			param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);

@@ -5,7 +5,7 @@ import { ClaimTable } from './ClaimDesk.jsx'
 import { useBrandQuery, usePartner } from './PartnerApp.jsx'
 
 const TYPES = [['', '전체'], ['RETURN', '반품'], ['EXCHANGE', '교환']]
-const STATUSES = [['TODO', '처리할 일'], ['REQUESTED', '신청'], ['COLLECTING', '회수중'], ['COLLECTED', '검수'], ['RESHIPPING', '재배송중'], ['CLOSED', '끝난 신청'], ['ALL', '전체']]
+const STATUSES = [['TODO', '처리 대기'], ['REQUESTED', '신청'], ['COLLECTING', '회수중'], ['COLLECTED', '검수'], ['RESHIPPING', '재배송중'], ['CLOSED', '처리 완료'], ['ALL', '전체']]
 
 /**
  * 반품·교환 처리 (시안 partner-claims.html): 승인 → 입고 확인 → 검수 → 반품은 환불, 교환은 재배송.
@@ -63,7 +63,7 @@ export default function PartnerClaims() {
       {data && (
         <>
           <p className="sub p-count">{won(data.total)}건</p>
-          <ClaimTable claims={data.claims} carriers={data.carriers} act={act} demo={demo} base="/partner" empty={status === 'TODO' ? '지금 처리할 반품 · 교환이 없습니다.' : '조건에 맞는 신청이 없습니다.'} />
+          <ClaimTable claims={data.claims} carriers={data.carriers} act={act} demo={demo} base="/partner" empty={status === 'TODO' ? '처리 대기 중인 반품·교환 신청이 없습니다.' : '조건에 맞는 신청이 없습니다.'} />
           {data.totalPages > 1 && (
             <div className="pager">
               {Array.from({ length: data.totalPages }, (_, i) => i + 1).map((n) => (

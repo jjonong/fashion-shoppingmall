@@ -66,18 +66,18 @@ export default function AdminOrder() {
       <p><Link className="lnk" to="/admin/orders">주문 목록</Link></p>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
       <div className="p-acts ad-bar">
-        {unmask && !plain && <button type="button" className="btn sm" onClick={() => start('unmask')}>가림 해제</button>}
-        {plain && <button type="button" className="btn sm" onClick={() => setPlain(null)}>다시 가리기</button>}
+        {unmask && !plain && <button type="button" className="btn sm" onClick={() => start('unmask')}>마스킹 해제</button>}
+        {plain && <button type="button" className="btn sm" onClick={() => setPlain(null)}>마스킹 적용</button>}
         {o.delivery?.changeable && <button type="button" className="btn sm" onClick={() => start('address')}>배송지 변경</button>}
         {o.status === 'PAYMENT_WAITING' && <button type="button" className="btn sm" onClick={() => start('unpaid')}>결제 전 주문 취소</button>}
       </div>
       {(open === 'unmask' || open === 'unpaid') && (
         <form className="box ad-new ad-form" onSubmit={submit}>
-          <h3>{open === 'unmask' ? '가림 해제' : '결제 전 주문 취소'}</h3>
-          <p className="sub">{open === 'unmask' ? '주문자와 수령인의 이름, 연락처, 주소를 조회합니다.\n조회 사유와 내역은 접속 기록에 남습니다.' : '취소 시 재고, 쿠폰, 포인트가 복원됩니다.\n취소 후에는 주문을 복구할 수 없습니다.'}</p>
+          <h3>{open === 'unmask' ? '마스킹 해제' : '결제 전 주문 취소'}</h3>
+          <p className="sub">{open === 'unmask' ? '주문자와 수령인의 이름, 연락처 및 주소를 열람합니다. 열람 내역과 사유는 접속 기록에 저장됩니다.' : '재고, 쿠폰 및 포인트가 복원됩니다. 취소 후에는 주문을 복구할 수 없습니다.'}</p>
           <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="사유 (필수)" aria-label="사유" />
           <div className="p-acts">
-            <button type="submit" className="btn sm blk" disabled={busy || !reason.trim()}>{open === 'unmask' ? '가림 해제' : '주문 취소'}</button>
+            <button type="submit" className="btn sm blk" disabled={busy || !reason.trim()}>{open === 'unmask' ? '마스킹 해제' : '주문 취소'}</button>
             <button type="button" className="btn sm" onClick={() => setOpen(null)}>닫기</button>
           </div>
         </form>
@@ -131,7 +131,7 @@ export default function AdminOrder() {
       <section className="box">
         <h3>처리 이력</h3>
         <div className="tb-scroll"><table className="tb">
-          <thead><tr><th>일시</th><th>대상</th><th>처리</th><th>사유</th><th>처리한 사람</th></tr></thead>
+          <thead><tr><th>일시</th><th>대상</th><th>처리</th><th>사유</th><th>처리자</th></tr></thead>
           <tbody>
             {data.histories.length === 0 && <tr><td colSpan="5" className="sub">없습니다.</td></tr>}
             {data.histories.map((h, i) => <tr key={i}><td>{at(h.at)}</td><td className="ad-l">{h.target}</td><td>{h.kind === 'ITEM' ? (h.prevStatus ? ITEM[h.prevStatus] + ' → ' : '') + ITEM[h.status] : h.kind === 'ADDRESS' ? '배송지 변경' : ACTION[h.kind]}</td><td className="ad-l">{h.reason || '-'}</td><td>{h.createdBy}</td></tr>)}
@@ -156,7 +156,7 @@ function CancelForm({ path, group, can, data, busy, act, close }) {
   useEffect(() => {
     let alive = true
     setEst(null)
-    if (lines === '[]') { setError('취소할 수량을 골라 주세요.'); return undefined }
+    if (lines === '[]') { setError('취소할 수량을 선택해 주십시오.'); return undefined }
     api(path + '/cancel/estimate', { method: 'POST', body: { brandId: group.brandId, lines: JSON.parse(lines), reasonType: type } })
       .then((r) => { if (alive) { setEst(r); setError(null) } }).catch((e) => alive && setError(e.message))
     return () => { alive = false }
@@ -171,7 +171,7 @@ function CancelForm({ path, group, can, data, busy, act, close }) {
   return (
     <form className="ad-cancel" onSubmit={submit}>
       <h4>상품 취소</h4>
-      <p className="sub">브랜드 승인 없이 즉시 취소 및 환불되며, 취소 후에는 복구할 수 없습니다.<br />포장 여부를 브랜드에 먼저 확인해 주세요.</p>
+      <p className="sub">브랜드 승인 없이 즉시 주문을 취소하고 환불합니다. 취소 후에는 주문을 복구할 수 없습니다. 처리 전에 브랜드에 포장 여부를 확인해 주십시오.</p>
       {can.map((c) => {
         const i = group.items.find((x) => x.itemNo === c.itemNo)
         return (
@@ -183,7 +183,7 @@ function CancelForm({ path, group, can, data, busy, act, close }) {
         )
       })}
       <div className="chips ad-days">{data.cancelReasons.map((r) => <button key={r.code} type="button" className={'chip' + (type === r.code ? ' on' : '')} aria-pressed={type === r.code} onClick={() => setType(r.code)}>{r.name}</button>)}</div>
-      <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="사유 (필수, 고객의 주문 상세에도 보입니다)" aria-label="취소 사유" />
+      <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="사유 (필수, 고객 주문 상세 화면에 공개)" aria-label="취소 사유" />
       {data.accountReason && data.refundAccount && <p className="sub">환불 계좌: {data.refundAccount.bankName} {data.refundAccount.accountNo} · {data.refundAccount.holder}</p>}
       {needAccount && (
         <div className="ad-tg">

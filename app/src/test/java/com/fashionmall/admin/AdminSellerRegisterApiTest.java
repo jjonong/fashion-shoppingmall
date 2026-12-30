@@ -2,12 +2,17 @@ package com.fashionmall.admin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.time.LocalDate;
 import java.time.ZoneId;
+
+import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -128,12 +134,12 @@ class AdminSellerRegisterApiTest {
 	void 겹치는_값이나_틀린_값이면_아무것도_만들지_않음() throws Exception {
 		MockHttpSession s = admin("admin01");
 		String ok = register(TODAY);
-		String[][] bad = { { "123-45-67890", "2148812345", "이미 등록된 사업자등록번호입니다." }, { "'LUMEN'", "'ATELIER NOON'", "이미 쓰고 있는 브랜드 영문명입니다." },
-				{ "'brandId':'lumen'", "'brandId':'sora-studio'", "이미 있거나 예전에 쓴 브랜드 아이디입니다." },
-				{ "'lm_admin'", "'an_admin'", "대표 관리자 아이디가 이미 있거나 예전에 쓴 아이디입니다." },
-				{ "'lumen-lab'", "'noon-company'", "이미 있거나 예전에 쓴 입점사 아이디입니다." }, { "'lumen-lab'", "'new'", "입점사 아이디는 영문 소문자·숫자·하이픈 4~30자로 적어 주세요." },
-				{ "'DESIGNER'", "'OWN'", "브랜드 유형을 골라 주세요." }, { "'baseShippingFee':3000", "'baseShippingFee':-1", "기본 배송비는 0원~100,000원으로 적어 주세요." },
-				{ "010-5555-0101", "02-555-0101", "대표 관리자 휴대폰 번호를 확인해 주세요. 로그인 인증번호를 받을 번호입니다." } };
+		String[][] bad = { { "123-45-67890", "2148812345", "이미 등록된 사업자등록번호입니다." }, { "'LUMEN'", "'ATELIER NOON'", "이미 사용 중인 브랜드 영문명입니다." },
+				{ "'brandId':'lumen'", "'brandId':'sora-studio'", "현재 사용 중이거나 이전에 사용한 브랜드 아이디입니다." },
+				{ "'lm_admin'", "'an_admin'", "대표 관리자 아이디가 현재 사용 중이거나 이전에 사용한 아이디입니다." },
+				{ "'lumen-lab'", "'noon-company'", "현재 사용 중이거나 이전에 사용한 입점사 아이디입니다." }, { "'lumen-lab'", "'new'", "입점사 아이디는 영문 소문자·숫자·하이픈 4~30자로 입력해 주십시오." },
+				{ "'DESIGNER'", "'OWN'", "브랜드 유형을 선택해 주십시오." }, { "'baseShippingFee':3000", "'baseShippingFee':-1", "기본 배송비는 0원~100,000원으로 입력해 주십시오." },
+				{ "010-5555-0101", "02-555-0101", "대표 관리자 휴대폰 번호를 확인해 주십시오. 로그인 인증번호가 해당 번호로 발송됩니다." } };
 		for (String[] b : bad) {
 			send(s, "/admin/sellers", ok.replace(b[0], b[1])).andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(b[2]));
 			if (one("SELECT COUNT(*) FROM seller WHERE seller_id = 'lumen-lab'").equals("1")) { // 테스트 트랜잭션에 합쳐져 남은 행을 치움
@@ -169,6 +175,32 @@ class AdminSellerRegisterApiTest {
 		send(s, "/admin/sellers/noon-company/brands", brand("noon-kids", "NOON KIDS")).andExpect(status().isOk());
 		assertThat(one("SELECT status FROM brand WHERE brand_id = 'noon-kids' AND seller_id = 'noon-company'")).isEqualTo("PAUSED");
 		send(s, "/admin/sellers/noon-company/brands/tread-lab", brand("tread-lab", "TREAD")).andExpect(status().isNotFound());
+	}
+
+	@Test
+	void 브랜드_로고를_올리고_목록에서_보고_지움() throws Exception {
+		MockHttpSession s = admin("md_admin");
+		String path = "/admin/sellers/noon-company/brands/atelier-noon";
+		String form = brand("atelier-noon", "ATELIER NOON");
+		mvc.perform(multipart("/api/admin/brand-logos").file(picture()).session(s)).andExpect(status().isForbidden()); // 다른 사이트의 폼 전송
+		mvc.perform(multipart("/api/admin/brand-logos").file(new MockMultipartFile("file", "a.png", "image/png", "글자".getBytes())).session(s)
+				.header("X-Requested-With", "fetch")).andExpect(status().isBadRequest());
+		String url = body(mvc.perform(multipart("/api/admin/brand-logos").file(picture()).session(s).header("X-Requested-With", "fetch"))).get("url").asString();
+		mvc.perform(get(url)).andExpect(status().isOk());
+
+		send(s, path, form.replace("}", ",'logoUrl':'https://example.com/a.png'}")).andExpect(status().isBadRequest());
+		send(s, path, form.replace("}", ",'logoUrl':'" + url + "'}")).andExpect(status().isOk());
+		mvc.perform(get("/api" + path).session(s)).andExpect(jsonPath("$.logoUrl").value(url));
+		mvc.perform(get("/api/admin/sellers").session(s))
+				.andExpect(jsonPath("$[?(@.sellerId == 'noon-company')].brands[?(@.brandId == 'atelier-noon')].logoUrl").value(url));
+		send(s, path, form.replace("}", ",'logoUrl':''}")).andExpect(status().isOk());
+		assertThat(one("SELECT logo_url IS NULL FROM brand WHERE brand_id = 'atelier-noon'")).isEqualTo("1");
+	}
+
+	private static MockMultipartFile picture() throws Exception {
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		ImageIO.write(new BufferedImage(120, 120, BufferedImage.TYPE_INT_RGB), "png", out);
+		return new MockMultipartFile("file", "logo.png", "image/png", out.toByteArray());
 	}
 
 	@Test

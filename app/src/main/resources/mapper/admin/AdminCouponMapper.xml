@@ -64,16 +64,7 @@
     SELECT brand_id AS code, brand_name_en AS name FROM brand WHERE status &lt;&gt; 'CLOSED' ORDER BY brand_name_en
   </select>
 
-  <select id="findCategories" resultType="com.fashionmall.admin.dto.AdminCouponView$Named">
-    SELECT c.category_code AS code, CONCAT_WS(' &gt; ', g.category_name, p.category_name, c.category_name) AS name
-      FROM product_category c
-      LEFT JOIN product_category p ON p.category_code = c.parent_code
-      LEFT JOIN product_category g ON g.category_code = p.parent_code
-     WHERE c.is_active = 'Y'
-     ORDER BY COALESCE(g.sort_order, p.sort_order, c.sort_order), COALESCE(g.category_code, p.category_code, c.category_code),
-              CASE c.depth WHEN 1 THEN -1 WHEN 2 THEN c.sort_order ELSE p.sort_order END,
-              CASE c.depth WHEN 1 THEN '' WHEN 2 THEN c.category_code ELSE p.category_code END, c.depth, c.sort_order, c.category_code
-  </select>
+  <select id="findCategories" resultType="com.fashionmall.admin.dto.AdminCouponView$Named"><include refid="com.fashionmall.admin.mapper.AdminCatalogMapper.paths"/></select>
 
   <select id="findGrades" resultType="com.fashionmall.admin.dto.AdminCouponView$Named">
     SELECT grade_code AS code, grade_name AS name FROM member_grade ORDER BY min_score

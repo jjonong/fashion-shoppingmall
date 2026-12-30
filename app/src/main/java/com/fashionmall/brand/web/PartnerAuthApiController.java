@@ -105,10 +105,10 @@ public class PartnerAuthApiController {
 				request.getHeader("User-Agent"));
 		session.setAttribute(KEEP_KEY, new Keep(Boolean.TRUE.equals(body.saveId()), Boolean.TRUE.equals(body.autoLogin())));
 		return switch (r.result()) {
-		case NOT_FOUND, WRONG_PASSWORD -> fail(HttpStatus.BAD_REQUEST, "아이디 또는 비밀번호가 맞지 않습니다.");
-		case LOCKED -> fail(HttpStatus.BAD_REQUEST, "비밀번호를 " + PartnerLoginService.FAIL_LIMIT + "번 틀려 잠겼습니다. "
-				+ TIME.format(r.lockedUntil()) + " 이후 다시 시도해 주세요.");
-		case SUSPENDED -> fail(HttpStatus.FORBIDDEN, "이용 정지된 계정입니다. 입점사 대표 관리자 또는 운영자에게 문의해 주세요.");
+		case NOT_FOUND, WRONG_PASSWORD -> fail(HttpStatus.BAD_REQUEST, "아이디 또는 비밀번호가 일치하지 않습니다.");
+		case LOCKED -> fail(HttpStatus.BAD_REQUEST, "비밀번호 입력 오류가 " + PartnerLoginService.FAIL_LIMIT + "회 누적되어 계정이 잠겼습니다. "
+				+ TIME.format(r.lockedUntil()) + " 이후 다시 시도해 주십시오.");
+		case SUSPENDED -> fail(HttpStatus.FORBIDDEN, "이용 정지된 계정입니다. 입점사 대표 관리자 또는 운영자에게 문의해 주십시오.");
 		case PASSWORD_OK -> ResponseEntity.ok(sendCode(session, body.brandUserId().strip().toLowerCase(), TempPassword.isTemp(body.password())));
 		};
 	}
@@ -117,7 +117,7 @@ public class PartnerAuthApiController {
 	@PostMapping("/api/partner/login/resend")
 	public ResponseEntity<?> resend(HttpSession session) {
 		if (!(session.getAttribute(CODE_KEY) instanceof PendingCode p)) {
-			return fail(HttpStatus.BAD_REQUEST, "아이디·비밀번호부터 다시 입력해 주세요.");
+			return fail(HttpStatus.BAD_REQUEST, "아이디와 비밀번호부터 다시 입력해 주십시오.");
 		}
 		return ResponseEntity.ok(sendCode(session, p.brandUserId(), p.temp()));
 	}
@@ -125,10 +125,10 @@ public class PartnerAuthApiController {
 	@PostMapping("/api/partner/login/verify")
 	public ResponseEntity<?> verify(@RequestBody CodeBody body, HttpServletRequest request, HttpServletResponse response, HttpSession session) {
 		if (!(session.getAttribute(CODE_KEY) instanceof PendingCode p)) {
-			return fail(HttpStatus.BAD_REQUEST, "아이디·비밀번호부터 다시 입력해 주세요.");
+			return fail(HttpStatus.BAD_REQUEST, "아이디와 비밀번호부터 다시 입력해 주십시오.");
 		}
 		if (p.expiresAt().isBefore(LocalDateTime.now(clock))) {
-			return fail(HttpStatus.BAD_REQUEST, "인증번호 유효 시간이 지났습니다. 인증번호를 다시 받아 주세요.");
+			return fail(HttpStatus.BAD_REQUEST, "인증번호가 만료되었습니다. 인증번호를 재발급받아 주십시오.");
 		}
 		String code = body.code() == null ? "" : body.code().strip();
 		if (!p.code().equals(code)) {
@@ -136,10 +136,10 @@ public class PartnerAuthApiController {
 			if (fails >= CODE_MAX_FAIL) {
 				session.removeAttribute(CODE_KEY);
 				loginService.codeFailed(p.brandUserId(), request.getRemoteAddr(), request.getHeader("User-Agent"));
-				return fail(HttpStatus.BAD_REQUEST, "인증번호를 " + CODE_MAX_FAIL + "번 틀렸습니다. 처음부터 다시 로그인해 주세요.");
+				return fail(HttpStatus.BAD_REQUEST, "인증번호 입력 오류가 " + CODE_MAX_FAIL + "회 누적되었습니다. 처음부터 다시 로그인해 주십시오.");
 			}
 			session.setAttribute(CODE_KEY, new PendingCode(p.brandUserId(), p.code(), p.expiresAt(), fails, p.temp()));
-			return fail(HttpStatus.BAD_REQUEST, "인증번호가 맞지 않습니다. (" + fails + "/" + CODE_MAX_FAIL + ")");
+			return fail(HttpStatus.BAD_REQUEST, "인증번호가 일치하지 않습니다. (" + fails + "/" + CODE_MAX_FAIL + ")");
 		}
 		if (p.temp()) {
 			session.removeAttribute(CODE_KEY);
@@ -164,13 +164,13 @@ public class PartnerAuthApiController {
 	public ResponseEntity<?> newPassword(@RequestBody PasswordBody body, HttpServletRequest request, HttpServletResponse response, HttpSession session) {
 		if (!(session.getAttribute(PASSWORD_KEY) instanceof PendingPassword p) || p.expiresAt().isBefore(LocalDateTime.now(clock))) {
 			session.removeAttribute(PASSWORD_KEY);
-			return fail(HttpStatus.BAD_REQUEST, "시간이 지났습니다. 처음부터 다시 로그인해 주세요.");
+			return fail(HttpStatus.BAD_REQUEST, "인증 시간이 만료되었습니다. 처음부터 다시 로그인해 주십시오.");
 		}
 		PartnerLoginService.Current user = loginService.completeWithPassword(p.brandUserId(), p.stamp(), body.password(), body.passwordConfirm(),
 				request.getRemoteAddr(), request.getHeader("User-Agent"));
 		session.removeAttribute(PASSWORD_KEY);
 		if (user == null) {
-			return fail(HttpStatus.BAD_REQUEST, "계정 정보가 바뀌었습니다. 처음부터 다시 로그인해 주세요.");
+			return fail(HttpStatus.BAD_REQUEST, "계정 정보가 변경되었습니다. 처음부터 다시 로그인해 주십시오.");
 		}
 		enter(user, p.brandUserId(), request, response);
 		return ResponseEntity.ok(Map.of("user", user.user()));

@@ -189,11 +189,11 @@ class AdminContentApiTest {
 		String ok = coupon("");
 		String n = one("SELECT COUNT(*) FROM coupon");
 		bad(send(s, "/coupons", ok.replace("'AMOUNT','discountValue':5000", "'RATE','discountValue':101")), "1~100%");
-		bad(send(s, "/coupons", ok.replace("'PLATFORM'", "'BRAND'")), "브랜드를 골라야");
+		bad(send(s, "/coupons", ok.replace("'PLATFORM'", "'BRAND'")), "브랜드를 선택해야");
 		bad(send(s, "/coupons", ok.replace("'PLATFORM'", "'SHARED','brandId':'atelier-noon','brandBurdenRate':100")), "부담 비율");
 		bad(send(s, "/coupons", ok.replace("'DOWNLOAD'", "'AUTO'")), "자동 발급 조건");
 		bad(send(s, "/coupons", ok.replace("'DOWNLOAD'", "'AUTO','autoIssueType':'GRADE'")), "회원 등급");
-		bad(send(s, "/coupons", ok.replace("'DOWNLOAD'", "'CODE','promoCode':'hmallwinter'")), "이미 쓰고 있는 쿠폰 번호");
+		bad(send(s, "/coupons", ok.replace("'DOWNLOAD'", "'CODE','promoCode':'hmallwinter'")), "이미 사용 중인 쿠폰 번호");
 		bad(send(s, "/coupons", coupon(",'validEndAt':'" + NOW.plusDays(20) + "'")), "중 하나로");
 		bad(send(s, "/coupons", ok.replace("'validDays':7", "'validEndAt':'" + NOW.plusDays(5) + "'")), "늦을 수 없습니다");
 		bad(send(s, "/coupons", ok.replace(NOW.plusDays(10).toString(), NOW.minusDays(2).toString())), "시작일시보다 뒤");
@@ -220,11 +220,11 @@ class AdminContentApiTest {
 		String no = one("SELECT member_coupon_no FROM member_coupon WHERE member_id = 'jiwoo01' AND coupon_code = '" + code + "'");
 		send(s, "/coupons/" + code + "/held", "{'memberId':'jiwoo01'}").andExpect(jsonPath("$.coupons[0].status").value("ACTIVE"));
 		String body = "{'memberId':'jiwoo01','memberCouponNo':" + no + ",'reason':'잘못 지급'}";
-		bad(send(s, "/coupons/CP2026120005/revoke", body), "쓰지 않은 쿠폰만"); // 다른 쿠폰의 번호
+		bad(send(s, "/coupons/CP2026120005/revoke", body), "미사용 쿠폰만"); // 다른 쿠폰의 번호
 		send(s, "/coupons/" + code + "/revoke", body).andExpect(status().isOk());
 		assertThat(one("SELECT CONCAT_WS('|', status, revoked_at IS NOT NULL) FROM member_coupon WHERE member_id = 'jiwoo01' AND member_coupon_no = " + no))
 				.isEqualTo("REVOKED|1");
-		bad(send(s, "/coupons/" + code + "/revoke", body), "쓰지 않은 쿠폰만");
+		bad(send(s, "/coupons/" + code + "/revoke", body), "미사용 쿠폰만");
 	}
 
 	// ---------------------------------------------------------------- 포인트
@@ -272,9 +272,9 @@ class AdminContentApiTest {
 		send(s, "/points/give", "{'memberIds':['jiwoo01'],'amount':50000,'reason':'잘못 지급'}").andExpect(jsonPath("$.count").value(1));
 		bad(send(s, "/points/take", "{'memberId':'jiwoo01','amount':0,'reason':'x'}"), "1P 이상");
 		bad(send(s, "/points/take", "{'memberId':'jiwoo01','amount':5000}"), "사유");
-		bad(send(s, "/points/take", "{'memberId':'nobody99','amount':5000,'reason':'x'}"), "없는 회원");
+		bad(send(s, "/points/take", "{'memberId':'nobody99','amount':5000,'reason':'x'}"), "등록되지 않은 회원");
 		send(s, "/points/take", "{'memberId':'jiwoo01','amount':45000,'reason':'0을 하나 더 넣음'}").andExpect(status().isOk());
-		bad(send(s, "/points/take", "{'memberId':'jiwoo01','amount':45000,'reason':'0을 하나 더 넣음'}"), "방금");
+		bad(send(s, "/points/take", "{'memberId':'jiwoo01','amount':45000,'reason':'0을 하나 더 넣음'}"), "이미 회수했습니다");
 		assertThat(lastPoint("jiwoo01")).isEqualTo("ADMIN|-45000|" + (before + 5000) + "|-|0을 하나 더 넣음|A:mk_admin");
 		assertThat(one("SELECT remaining_point FROM member_point_history WHERE member_id = 'jiwoo01' AND change_type = 'ADMIN' AND change_point = 50000")).isEqualTo("5000");
 		assertThat(Integer.parseInt(one(others))).isEqualTo(earned); // 구매로 모은 포인트는 그대로

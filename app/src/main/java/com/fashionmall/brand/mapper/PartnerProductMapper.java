@@ -10,12 +10,14 @@ import org.apache.ibatis.annotations.Param;
 import com.fashionmall.brand.domain.Brand;
 import com.fashionmall.brand.dto.PartnerProductRows.MeasureRef;
 import com.fashionmall.brand.dto.PartnerProductRows.OptionRow;
+import com.fashionmall.brand.dto.PartnerProductRows.PastRow;
 import com.fashionmall.brand.dto.PartnerProductRows.ProductRow;
 import com.fashionmall.product.domain.Product;
 import com.fashionmall.product.domain.ProductCare;
 import com.fashionmall.product.domain.ProductCategory;
 import com.fashionmall.product.domain.ProductColor;
 import com.fashionmall.product.domain.ProductImage;
+import com.fashionmall.product.domain.ProductLabelImage;
 import com.fashionmall.product.domain.ProductInspectHistory;
 import com.fashionmall.product.domain.ProductMaterial;
 import com.fashionmall.product.domain.ProductNotice;
@@ -36,6 +38,9 @@ public interface PartnerProductMapper {
 
 	List<ProductRow> findProducts(@Param("brandIds") Collection<String> brandIds, @Param("inspect") String inspect, @Param("q") String q,
 			@Param("limit") int limit, @Param("offset") int offset);
+
+	/** 검수 승인된 이 브랜드 상품, 최근 것부터 100개 */
+	List<PastRow> findPast(String brandId);
 
 	List<OptionRow> findOptions(@Param("codes") Collection<String> codes);
 
@@ -118,6 +123,12 @@ public interface PartnerProductMapper {
 	void deleteImages(String productCode);
 
 	void insertImage(ProductImage image);
+
+	List<String> findLabels(String productCode);
+
+	void deleteLabels(String productCode);
+
+	void insertLabel(ProductLabelImage image);
 
 	void deleteMaterials(String productCode);
 

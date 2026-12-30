@@ -66,7 +66,7 @@ export default function PartnerReviews() {
       {data && (
         <section className="box pr-list">
           <p className="sub p-count">{won(data.total)}개 · 최신순</p>
-          {data.reviews.length === 0 && <p>{reply === 'N' && !rating && !word ? '답글을 기다리는 리뷰가 없습니다.' : '조건에 맞는 리뷰가 없습니다.'}</p>}
+          {data.reviews.length === 0 && <p>{reply === 'N' && !rating && !word ? '답글 대기 중인 리뷰가 없습니다.' : '조건에 맞는 리뷰가 없습니다.'}</p>}
           {data.reviews.map((r) => <ReviewItem key={r.orderNo + '-' + r.itemNo} r={r} act={act} />)}
         </section>
       )}
@@ -107,9 +107,9 @@ function ReviewItem({ r, act }) {
           </div>
         </div>
       )}
-      {!r.reply && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답글 쓰기</button></div>}
+      {!r.reply && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답글 작성</button></div>}
       {editing && (
-        <ReplyEditor initial={r.reply?.content ?? ''} label="답글" placeholder="고객에게 보이는 답글" draftPath={`/partner/ai/reviews/${r.orderNo}/${r.itemNo}`}
+        <ReplyEditor initial={r.reply?.content ?? ''} label="답글" placeholder="고객 공개 답글" draftPath={`/partner/ai/reviews/${r.orderNo}/${r.itemNo}`}
           submitText={r.reply ? '저장' : '등록'} busy={busy} onSubmit={(content) => run(base, { content })} onClose={() => setEditing(false)} />
       )}
     </article>

@@ -149,7 +149,7 @@ class QuestionApiTest {
 		send(partner("hb_admin"), path, "{'content':'남의 상품'}").andExpect(status().isNotFound());
 		send(s, path, "{'content':' '}").andExpect(status().isBadRequest());
 		send(s, path, "{'content':'처음 답변'}").andExpect(status().isOk());
-		send(s, path, "{'content':'고친 답변'}").andExpect(status().isOk()).andExpect(jsonPath("$.message").value("답변을 고쳤습니다."));
+		send(s, path, "{'content':'고친 답변'}").andExpect(status().isOk()).andExpect(jsonPath("$.message").value("답변을 수정했습니다."));
 		assertThat(jdbc.queryForObject("SELECT CONCAT_WS('|', answer_content, created_by) FROM product_question_answer WHERE product_code = '1000123' AND question_no = ?",
 				String.class, no)).isEqualTo("고친 답변|B:an_admin");
 		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(jsonPath("$.counts.unansweredQuestions").value(before));

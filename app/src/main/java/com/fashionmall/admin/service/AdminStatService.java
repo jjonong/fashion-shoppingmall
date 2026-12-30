@@ -2,6 +2,7 @@ package com.fashionmall.admin.service;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -81,7 +82,8 @@ public class AdminStatService {
 			default -> mapper.ranks(g, from, today(), "AMOUNT".equals(sort), TOP).stream()
 					.map(r -> new AdminStatView.Item(r, null, "PRODUCT".equals(g) ? photos.product(r.code(), 0, 120, 160) : null)).toList();
 		};
-		return new AdminStatView.Ranking(g, from, today(), items);
+		LocalDate prev = from.minusDays(ChronoUnit.DAYS.between(from, today()) + 1);
+		return new AdminStatView.Ranking(g, from, today(), items, "CATEGORY".equals(g) ? mapper.cats(prev, from, today()) : null);
 	}
 
 	private AdminStatView.Item item(AdminStatView.Interest i) {

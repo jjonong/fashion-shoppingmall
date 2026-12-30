@@ -50,6 +50,9 @@ public class RateLimiter {
 			Map.entry("admin-ai", "20/10"), // 운영 비서 질문, 운영자
 			Map.entry("admin-ai-day", "100/1440"), // 운영 비서 하루, 운영자
 			Map.entry("admin-ai-total", "300/1440"), // 운영 비서 하루, 전체 (AI 요금 상한)
+			Map.entry("inspect-ai", "60/10"), // 상품 검수의 AI 확인, 운영자
+			Map.entry("inspect-ai-day", "200/1440"), // AI 확인 하루, 운영자 (이미 본 상품은 세지 않음)
+			Map.entry("inspect-ai-total", "300/1440"), // AI 확인 하루, 전체 (AI 요금 상한)
 			Map.entry("summary-total", "200/1440"), // AI가 새로 만드는 리뷰 요약 하루, 쇼핑몰 전체 (AI 요금 상한)
 			Map.entry("order", "10/10"), // 결제하기(주문 생성, 재고 차감), 회원
 			Map.entry("payment", "30/10"), // 다시 결제·결제 승인, 회원
@@ -57,6 +60,7 @@ public class RateLimiter {
 			Map.entry("review-upload", "20/10"), // 리뷰 쓰기·고치기(사진), 회원
 			Map.entry("question", "20/10"), // 상품 문의 쓰기·고치기, 회원
 			Map.entry("partner-upload", "200/10"), // 상품 사진 올리기, 브랜드 관리자
+			Map.entry("admin-upload", "60/10"), // 브랜드 로고 올리기, 운영자
 			Map.entry("admin-unmask", "30/10"), // 회원 개인정보 가림 해제, 운영자
 			Map.entry("password", "10/10")); // 비밀번호 변경·탈퇴 때 지금 비밀번호 확인, 회원
 

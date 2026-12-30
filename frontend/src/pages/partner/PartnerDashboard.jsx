@@ -10,7 +10,7 @@ import { useLive } from '../../components/useLive.jsx'
 import Hello, { trendOf } from '../../components/Hello.jsx'
 import { salesBoxes } from './PartnerStats.jsx'
 
-/** 대시보드: 판매 그래프 + 처리할 일 숫자 + 최근 주문 (시안 partner-index.html) */
+/** 대시보드: 판매 그래프 + 처리 대기 숫자 + 최근 주문 (시안 partner-index.html) */
 export default function PartnerDashboard() {
   const { user } = usePartner()
   const q = useBrandQuery()
@@ -41,13 +41,13 @@ export default function PartnerDashboard() {
   ]
   const stats = salesBoxes(data.stats)
   const items = [
-    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} cards={stats.cards} goal={<SalesGoal goal={data.goal} path={q('/partner/sales-goals')} base="매출은 할인 전 판매 금액 기준이며, 이후 취소·반품 내역은 반영하지 않습니다." />} /> },
+    { id: 'hello', title: '인사', w: 12, min: 12, el: <Hello name={user.name} jobs={tiles.filter((_, i) => [0, 1, 5, 6, 7, 8].includes(i)).map(([label, count, to]) => ({ label, count, to }))} trend={trendOf(data.stats.days, 'salesAmount', '판매 금액', '원')} cards={stats.cards} goal={<SalesGoal goal={data.goal} path={q('/partner/sales-goals')} base="매출은 할인 전 판매 금액을 기준으로 집계하며 취소 및 반품은 반영하지 않습니다." />} /> },
     stats.main,
     stats.paid,
     ...chartBoxes({ charts: data.charts, link: (code) => '/partner/products/' + code, flow: tiles.slice(0, 5).map(([label, count, to]) => ({ label, count, to })) }),
-    { id: 'todos', title: '처리할 일', w: 12, min: 3, el: (
+    { id: 'todos', title: '처리 대기', w: 12, min: 3, el: (
       <section className="box">
-        <h3>처리할 일</h3>
+        <h3>처리 대기</h3>
         <div className="kpis" style={{ '--n': Math.ceil(tiles.length / 2) }}>
           {tiles.map(([label, n, to]) => (
             <Link key={label} className={'kpi' + (n > 0 && (to.includes('NEW') || to.includes('cancels') || to.includes('claims')) ? ' hot' : '')} to={to}><span>{label}</span><b><Count n={n} /></b></Link>

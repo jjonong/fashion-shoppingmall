@@ -57,6 +57,19 @@
 /* 상품 관리·등록·수정 */
 .pp-new{margin-left:auto}
 .pp-tb td{vertical-align:top}
+.ad-app .pp-tb select{width:116px}
+.pp-name{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 옵션 재고 · 검수 이력: 상품 줄 아래에 따로 펼침. contain = 내용이 길어도 위 칸 너비가 바뀌지 않게 */
+.pp-more{display:flex;width:fit-content;align-items:center;gap:4px;margin:4px 0 0;padding:2px 0;border:0;background:none;color:var(--mute);font-size:var(--fs-12);line-height:18px;cursor:pointer}
+.pp-more:hover,.pp-more[aria-expanded=true]{color:var(--ink)}
+.pp-more svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:rotate .2s}
+.pp-more[aria-expanded=true] svg{rotate:180deg}
+.ad-app .pp-tb .pp-on-r>td{border-bottom-color:transparent}
+.ad-app .pp-tb .pp-open>td{padding:14px 20px 18px;background:#FBF7EE;white-space:normal;text-align:left}
+.pp-d{contain:inline-size;position:sticky;left:16px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px 40px;width:min(100%,100vw - 72px)}
+.pp-d .tb.mini{margin:0}
+.pp-d .ih{padding:0;list-style:none;line-height:22px;flex:1 1 260px;min-width:0;margin:4px 0 0;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.ad-app .ad-open.pp-open>td>*{animation:pp-in .2s ease-out}@keyframes pp-in{from{opacity:0}}}
 .pp-on{color:var(--point-ink)}
 .pp-off{color:var(--mute)}
 .pp-off input{background:var(--surface)}

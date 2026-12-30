@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import BrandMark from '../../components/BrandMark.jsx'
 import { api, won } from '../../api.js'
 import { at, useAdmin } from './AdminApp.jsx'
 import { SELLER_STATUS } from './AdminSellers.jsx'
@@ -52,7 +53,7 @@ export default function AdminSeller() {
   const form = () => {
     const { kind, status, brand } = open
     if (kind === 'commission') {
-      return ['수수료율 변경', '적용 시작일에 접수된 주문부터 새 수수료율이 적용됩니다.\n기존 주문에는 영향을 주지 않습니다.\n적용 전에는 같은 시작일로 다시 저장해 수정할 수 있습니다.', f.appliedFrom && f.commissionRate.trim() && f.reason.trim(),
+      return ['수수료율 변경', '적용 시작일에 접수된 주문부터 적용되며 기존 주문에는 영향을 주지 않습니다. 적용 전에는 동일한 시작일로 다시 저장하여 수정할 수 있습니다.', f.appliedFrom && f.commissionRate.trim() && f.reason.trim(),
         () => send('/commission', { appliedFrom: f.appliedFrom, commissionRate: f.commissionRate.trim(), reason: f.reason })]
     }
     if (kind === 'account') {
@@ -60,21 +61,21 @@ export default function AdminSeller() {
         () => send('/account', { bankCode: f.bankCode, accountNo: f.accountNo, holder: f.holder })]
     }
     if (kind === 'master') {
-      return ['대표 관리자 발급', '브랜드 관리자 센터 로그인에 사용할 계정입니다.\n담당자 변경 시 새 계정을 등록한 후 기존 계정을 퇴사 처리해 주세요.', f.brandUserId.trim() && f.name.trim() && f.email.trim() && f.phone.trim(),
+      return ['대표 관리자 발급', '브랜드 관리자 센터 로그인 계정입니다. 담당자 변경 시 새 계정을 생성한 후 기존 계정을 퇴사 처리해 주십시오.', f.brandUserId.trim() && f.name.trim() && f.email.trim() && f.phone.trim(),
         () => send('/users', { brandUserId: f.brandUserId, name: f.name, email: f.email, phone: f.phone })]
     }
     if (kind === 'reset') {
-      return [`${open.user} 비밀번호 초기화`, '임시 비밀번호를 새로 발급하고 계정 잠금을 해제합니다.\n로그인 중인 계정은 즉시 로그아웃됩니다.', true, () => send(`/users/${open.user}/reset`, {})]
+      return [`${open.user} 비밀번호 초기화`, '임시 비밀번호를 재발급하고 계정 잠금을 해제합니다. 기존 로그인 세션은 종료됩니다.', true, () => send(`/users/${open.user}/reset`, {})]
     }
     if (kind === 'retire') {
-      return [`${open.user} 퇴사`, '퇴사 처리는 취소할 수 없으며 해당 아이디는 재사용할 수 없습니다.\n비밀번호와 휴대폰 번호는 즉시 삭제됩니다.', f.reason.trim(), () => send(`/users/${open.user}/retire`, { reason: f.reason })]
+      return [`${open.user} 퇴사`, '처리 후에는 취소하거나 아이디를 재사용할 수 없습니다. 비밀번호와 휴대폰 번호는 즉시 삭제됩니다.', f.reason.trim(), () => send(`/users/${open.user}/retire`, { reason: f.reason })]
     }
     if (brand) {
       const label = { ACTIVE: '운영 재개', PAUSED: '일시 중지', CLOSED: '퇴점' }[status]
-      return [`${brand.brandNameEn} ${label}`, { ACTIVE: '쇼핑몰에 다시 보입니다.', PAUSED: '브랜드와 상품이 비공개로 전환되어 신규 주문이 중단됩니다.\n기존 주문은 정상 처리됩니다.', CLOSED: '진행 중인 주문이 없어야 하며, 처리 후에는 취소할 수 없습니다.' }[status], f.reason.trim(),
+      return [`${brand.brandNameEn} ${label}`, { ACTIVE: '쇼핑몰에 다시 노출됩니다.', PAUSED: '브랜드와 상품이 비공개로 전환되며 신규 주문 접수가 중단됩니다. 기존 주문은 계속 처리합니다.', CLOSED: '되돌릴 수 없습니다. 모든 주문이 완료된 후 처리할 수 있습니다.' }[status], f.reason.trim(),
         () => send(`/brands/${brand.brandId}/status`, { status, reason: f.reason })]
     }
-    return [{ ACTIVE: '거래 재개', SUSPENDED: '거래 정지', TERMINATED: '계약 해지' }[status], { ACTIVE: '거래 정지로 운영이 중단된 브랜드만 운영을 재개합니다.\n개별적으로 중지한 브랜드는 제외됩니다.', SUSPENDED: '모든 브랜드가 비공개로 전환되고 신규 주문이 중단됩니다.\n기존 주문은 정상 처리되며 다음 정산부터 지급이 보류됩니다.\n이미 발행된 정산서는 정산 관리에서 별도로 보류해 주세요.', TERMINATED: '진행 중인 주문이 없어야 합니다.\n처리 시 모든 브랜드가 퇴점하고 브랜드 관리자 계정이 비활성화됩니다.\n이 작업은 취소할 수 없습니다.' }[status], f.reason.trim(),
+    return [{ ACTIVE: '거래 재개', SUSPENDED: '거래 정지', TERMINATED: '계약 해지' }[status], { ACTIVE: '거래 정지로 중단된 브랜드의 운영을 재개합니다. 개별 중지된 브랜드는 중지 상태를 유지합니다.', SUSPENDED: '모든 브랜드가 비공개로 전환되며 신규 주문 접수가 중단됩니다. 기존 주문은 계속 처리하며 다음 집계부터 정산이 보류됩니다. 기존 정산서는 정산 화면에서 별도로 보류해 주십시오.', TERMINATED: '되돌릴 수 없습니다. 모든 브랜드가 퇴점 처리되며 브랜드 관리자 계정 사용이 중지됩니다. 모든 주문이 완료된 후 처리할 수 있습니다.' }[status], f.reason.trim(),
       () => send('/status', { status, reason: f.reason })]
   }
   const [title, guide, ok, submit] = open ? form() : []
@@ -135,7 +136,7 @@ export default function AdminSeller() {
         </tbody></table>
       </section>
       <Table title="브랜드" head={['브랜드', '유형', '상품', '끝나지 않은 주문', '상태', '처리']} rows={data.brands.map((b) => [
-        <>{b.brandNameEn}<br /><small>{b.brandNameKo} · {b.brandId}</small></>, BRAND_TYPE[b.brandType], won(b.productCount), won(b.unfinished),
+        <span className="bm-n"><BrandMark name={b.brandNameEn} logo={b.logoUrl} size={40} /><span>{b.brandNameEn}<br /><small>{b.brandNameKo} · {b.brandId}</small></span></span>, BRAND_TYPE[b.brandType], won(b.productCount), won(b.unfinished),
         b.status === 'ACTIVE' ? BRAND_STATUS.ACTIVE : <b className="pp-warn">{BRAND_STATUS[b.status]}</b>,
         b.status === 'CLOSED' ? '-' : (
           <div className="p-acts ad-mid">
@@ -155,7 +156,7 @@ export default function AdminSeller() {
             <button type="button" className="btn sm" onClick={() => start({ kind: 'retire', user: u.brandUserId })}>퇴사</button>
           </div>
         )])} />
-      <Table title="상태 이력" note="최근 50건" head={['일시', '대상', '상태', '사유', '처리한 사람']} rows={data.histories.map((h) => {
+      <Table title="상태 이력" note="최근 50건" head={['일시', '대상', '상태', '사유', '처리자']} rows={data.histories.map((h) => {
         const names = h.brandName ? BRAND_STATUS : SELLER_STATUS
         return [at(h.createdAt), h.brandName || '입점사', (h.prevStatus ? names[h.prevStatus] + ' → ' : '') + names[h.status], h.reason || '-', h.createdBy]
       })} left={3} />

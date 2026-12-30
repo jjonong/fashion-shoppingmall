@@ -29,7 +29,7 @@
   <select id="sales" resultType="java.util.LinkedHashMap">
     SELECT
     <choose>
-      <when test='group == "CATEGORY"'>COALESCE(c1.category_name, c2.category_name, c3.category_name) AS `카테고리`,</when>
+      <when test='group == "CATEGORY"'>COALESCE(c1.category_name, c2.category_name, c3.category_name, c4.category_name) AS `카테고리`,</when>
       <when test='group == "PRODUCT"'>MAX(b.brand_name_en) AS `브랜드`, MAX(p.product_name) AS `상품`, p.product_code AS `상품 코드`,</when>
       <when test='group == "DAY"'>DATE_FORMAT(o.paid_at, '%Y-%m-%d') AS `날짜`,</when>
       <otherwise>b.brand_name_en AS `브랜드`,</otherwise>
@@ -39,12 +39,13 @@
       JOIN order_item i ON i.order_no = o.order_no
       JOIN product p ON p.product_code = i.product_code
       JOIN brand b ON b.brand_id = i.brand_id
-      LEFT JOIN product_category c3 ON c3.category_code = p.category_code
+      LEFT JOIN product_category c4 ON c4.category_code = p.category_code
+      LEFT JOIN product_category c3 ON c3.category_code = c4.parent_code
       LEFT JOIN product_category c2 ON c2.category_code = c3.parent_code
       LEFT JOIN product_category c1 ON c1.category_code = c2.parent_code
      WHERE o.paid_at &gt;= #{from} AND o.paid_at &lt; <include refid="end"/> <include refid="brandIs"/>
     <choose>
-      <when test='group == "CATEGORY"'>GROUP BY COALESCE(c1.category_name, c2.category_name, c3.category_name)</when>
+      <when test='group == "CATEGORY"'>GROUP BY COALESCE(c1.category_name, c2.category_name, c3.category_name, c4.category_name)</when>
       <when test='group == "PRODUCT"'>GROUP BY p.product_code</when>
       <when test='group == "DAY"'>GROUP BY DATE_FORMAT(o.paid_at, '%Y-%m-%d')</when>
       <otherwise>GROUP BY b.brand_id, b.brand_name_en</otherwise>

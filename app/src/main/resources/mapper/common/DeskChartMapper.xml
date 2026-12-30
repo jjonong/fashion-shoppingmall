@@ -28,6 +28,37 @@
      LIMIT #{limit}
   </select>
 
+  <!-- 위와 같은 기준. 3·4단계 카테고리의 상품은 그 위 2단계로 모음 -->
+  <select id="findCats" resultType="com.fashionmall.common.desk.DeskCharts$Cat">
+    SELECT g.category_name AS group_name, m.category_name AS name, SUM(i.quantity) AS quantity, SUM((i.sale_price + i.extra_price) * i.quantity) AS amount
+      FROM orders o
+      JOIN order_item i ON i.order_no = o.order_no
+      JOIN product p ON p.product_code = i.product_code
+      JOIN product_category c ON c.category_code = p.category_code
+      JOIN product_category c3 ON c3.category_code = IF(c.depth = 4, c.parent_code, c.category_code)
+      JOIN product_category m ON m.category_code = IF(c3.depth = 3, c3.parent_code, c3.category_code)
+      JOIN product_category g ON g.category_code = COALESCE(m.parent_code, m.category_code)
+     WHERE o.paid_at &gt;= #{from}
+    <if test="brands != null">AND p.brand_id IN <include refid="inBrands"/></if>
+     GROUP BY m.category_code, m.category_name, g.category_name
+    HAVING amount &gt; 0
+     ORDER BY amount DESC, m.category_code
+  </select>
+
+  <!-- 위와 같은 기준. 수수료는 주문 때 수수료율로 계산한 예상 금액 (쿠폰 부담·부가세·배송비 빼고) -->
+  <select id="findFlows" resultType="com.fashionmall.common.desk.DeskCharts$Flow">
+    SELECT s.seller_name, b.brand_type = 'OWN' AS own, i.status, SUM((i.sale_price + i.extra_price) * i.quantity) AS amount,
+           CAST(SUM(ROUND((i.sale_price + i.extra_price) * i.quantity * i.commission_rate / 100)) AS SIGNED) AS fee
+      FROM orders o
+      JOIN order_item i ON i.order_no = o.order_no
+      JOIN brand b ON b.brand_id = i.brand_id
+      JOIN seller s ON s.seller_id = b.seller_id
+     WHERE o.paid_at &gt;= #{from}
+     GROUP BY s.seller_id, s.seller_name, own, i.status
+    HAVING amount &gt; 0
+     ORDER BY s.seller_id, own, i.status
+  </select>
+
   <select id="findStocks" resultType="com.fashionmall.common.desk.DeskCharts$StockRow">
     SELECT x.product_code, x.option_no, x.product_name, x.option_name, x.stock_qty, x.sold_qty
       FROM (SELECT o.product_code, o.option_no, p.product_name, CONCAT(c.brand_color_name, ' / ', z.size_label) AS option_name, s.stock_qty,

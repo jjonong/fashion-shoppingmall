@@ -77,6 +77,7 @@ export function StatChart({ name, rows, unit, bar, today, table }) {
             onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)} onKeyDown={key} onBlur={() => setAt(null)}>
             <BlockChart {...{ w, h, rows, ticks, bar, today, at, seen, name, tickText }} dateText={md} />
           </svg>
+          {!bar && seen && at === null && <div className="bk-pass" key={rows[0].date + rows.length} aria-hidden="true" style={{ left, right: BLOCK_PAD.right, top: BLOCK_PAD.top, height: h - BLOCK_PAD.top - BLOCK_PAD.bottom }}>{rows.map((r, i) => <i key={r.date} style={{ '--d': `${1.6 + (i / rows.length) * 2.4}s` }} />)}</div>}
           {at !== null && <div className="st-tip" role="status" style={{ left: tipLeft, top: 4 }}><b>{won(rows[at].value)}{unit}</b><span>{rows[at].label || full(rows[at].date)}</span>{twin && <span className="prev">7일 전 {won(rows[at].prev)}{unit}</span>}</div>}
         </>
       )}

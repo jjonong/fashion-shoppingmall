@@ -4,6 +4,7 @@ import { api, won } from '../../api.js'
 import { at } from './AdminApp.jsx'
 import { Tabs } from './AdminUi.jsx'
 import Info from '../../components/Info.jsx'
+import Cols from '../../components/Cols.jsx'
 
 /** 취소 신청: 브랜드가 처리하지 않은 신청을 운영자가 대신 승인·거부 */
 export default function AdminCancels() {
@@ -21,10 +22,10 @@ export default function AdminCancels() {
   const go = (v) => { setMsg(null); setParams(v === 'REQUESTED' ? {} : { status: v }) }
   return (
     <>
-      <h1 className="pt">취소 관리 <Info>취소 신청은 브랜드에서 우선 처리합니다.<br />처리가 지연되면 운영자가 대신 처리할 수 있습니다.<br />취소 승인은 송장 등록 전까지만 가능합니다.</Info></h1>
+      <h1 className="pt">취소 관리 <Info>브랜드가 우선 처리하며, 처리가 지연되면 운영자가 대신 처리할 수 있습니다. 승인은 송장 등록 전까지만 가능합니다.</Info></h1>
       <Tabs label="취소 신청 상태" value={status} onChange={go} items={[['REQUESTED', '승인 대기'], ['ALL', '전체 신청']]} />
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
-      {data && <>{status === 'ALL' && <p className="p-count sub">최근 100건까지</p>}<CancelTable requests={data.requests} act={act} link /></>}
+      {data && <><p className="p-count sub">{won(data.requests.length)}건{status === 'ALL' && ' (최근 100건까지)'}</p><CancelTable requests={data.requests} act={act} link /></>}
     </>
   )
 }
@@ -34,6 +35,7 @@ export function CancelTable({ requests, act, link }) {
   return (
     <div className="tb-scroll">
       <table className="tb p-tb">
+        <Cols w={[162, 0, 190, 130, 272]} />
         <thead><tr><th>신청</th><th>상품</th><th>사유</th><th>상태</th><th>처리</th></tr></thead>
         <tbody>
           {requests.length === 0 && <tr><td colSpan="5" className="sub">취소 신청이 없습니다.</td></tr>}

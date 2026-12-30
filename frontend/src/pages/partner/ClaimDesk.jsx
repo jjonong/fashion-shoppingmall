@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import Info from '../../components/Info.jsx'
+import Cols from '../../components/Cols.jsx'
 
 const OPEN_LABEL = { REQUESTED: '승인 · 거부', COLLECTING: '회수 처리', COLLECTED: '검수하기', RESHIPPING: '재배송' }
 const dt = (s) => (s ? s.slice(5, 16).replace('T', ' ') : '')
@@ -16,6 +17,7 @@ export function ClaimTable({ claims, carriers, act, demo, base, empty, admin }) 
   return (
     <div className="tb-scroll">
       <table className="tb p-tb pc-tb">
+        <Cols w={[162, 0, 200, 180, 200]} />
         <thead><tr><th>신청</th><th>상품</th><th>유형 · 사유</th><th>귀책 · 배송비</th><th>상태</th></tr></thead>
         <tbody>
           {claims.length === 0 && <tr><td colSpan={5}>{empty}</td></tr>}
@@ -79,7 +81,7 @@ function ClaimPanel({ c, carriers, act, demo, base: root, admin }) {
             {c.rejectReason && <tr><th>거부 사유</th><td>{c.rejectReason}</td></tr>}
           </tbody>
         </table>
-        {admin && working && <input className="in ad-pw" value={text} maxLength={150} onChange={(e) => setText(e.target.value)} placeholder="처리 사유 (필수, 고객도 처리 내역에서 확인할 수 있습니다)" aria-label="처리 사유" />}
+        {admin && working && <input className="in ad-pw" value={text} maxLength={150} onChange={(e) => setText(e.target.value)} placeholder="처리 사유 (필수, 고객 처리 내역에 공개)" aria-label="처리 사유" />}
         {c.status === 'REQUESTED' && <Requested c={c} post={post} why={why} />}
         {c.status === 'COLLECTING' && <Collecting c={c} carriers={carriers} post={post} why={why} />}
         {c.status === 'COLLECTED' && <Inspect c={c} base={base} post={post} why={why} />}
@@ -125,7 +127,7 @@ function Pickup({ c, base, admin }) {
       {contact && (
         <p className="p-recv">
           {admin && contact.name}{admin && ' '}{contact.phone || '연락처 없음(예시 데이터)'}<br />({contact.zipcode}) {contact.address1} {contact.address2}
-          <br /><small className="sub">열람 기록이 남았습니다</small>
+          <br /><small className="sub">열람 내역이 기록되었습니다</small>
         </p>
       )}
     </>
@@ -136,13 +138,13 @@ function Requested({ c, post, why }) {
   const [rejecting, setRejecting] = useState(false)
   return (
     <>
-      {c.feeWaiting && <p className="p-warn">교환 배송비 결제 대기 중입니다.<br />결제 후 승인할 수 있으며, 30분 이내에 결제하지 않으면 신청이 자동으로 철회됩니다.</p>}
-      {c.outOfStock && <p className="p-warn">교환 옵션 재고가 부족합니다(남은 재고 {c.lines.map((l) => l.exchangeStock ?? 0).join(', ')}개).<br />반품으로 바꾸거나 거부해 주세요.</p>}
+      {c.feeWaiting && <p className="p-warn">교환 배송비 결제 후 승인할 수 있습니다. 30분 이내에 결제하지 않으면 신청이 자동 철회됩니다.</p>}
+      {c.outOfStock && <p className="p-warn">교환 옵션 재고가 부족합니다(잔여 재고 {c.lines.map((l) => l.exchangeStock ?? 0).join(', ')}개). 반품으로 전환하거나 신청을 거부해 주십시오.</p>}
       {!rejecting && (
         <div className="p-acts">
           <button type="button" className="btn sm blk" disabled={c.feeWaiting || c.outOfStock || why === ''} onClick={() => post('/approve')}>{c.typeName} 승인</button>
-          {c.claimType === 'EXCHANGE' && <Info>승인 시 교환 상품의 재고가 차감되어 재배송 수량이 확보됩니다.</Info>}
-          {c.outOfStock && <button type="button" className="btn sm" disabled={why === ''} onClick={() => post('/convert')}>반품으로 변경</button>}
+          {c.claimType === 'EXCHANGE' && <Info>승인 즉시 해당 옵션의 재고를 차감하여 재배송 수량을 확보합니다.</Info>}
+          {c.outOfStock && <button type="button" className="btn sm" disabled={why === ''} onClick={() => post('/convert')}>반품으로 전환</button>}
           <button type="button" className="btn sm" onClick={() => setRejecting(true)}>거부</button>
         </div>
       )}
@@ -207,7 +209,7 @@ function Inspect({ c, base, post, why }) {
 
   if (rejecting) {
     return <Reject post={post} close={() => setRejecting(false)}
-      hint={isReturn ? '환불하지 않고 상품을 고객에게 돌려보냅니다.' : '교환을 위해 확보한 수량은 재고에 다시 반영됩니다.\n결제한 교환 배송비는 왕복 배송에 사용되어 환불되지 않습니다.'} />
+      hint={isReturn ? '환불 없이 상품을 고객에게 반송합니다.' : '확보한 교환 옵션 재고를 복원합니다. 결제된 교환 배송비는 왕복 배송에 사용되므로 환불되지 않습니다.'} />
   }
   return (
     <>
@@ -215,7 +217,7 @@ function Inspect({ c, base, post, why }) {
         <div key={l.itemNo} className="pc-q">
           <label>승인 수량 <input className="in xs" value={qty[i].acceptedQuantity} onChange={(e) => change(i, 'acceptedQuantity', e.target.value)} inputMode="numeric" /> / 신청 {l.quantity}</label>
           <label>재입고 수량 <input className="in xs" value={qty[i].restockQty} onChange={(e) => change(i, 'restockQty', e.target.value)} inputMode="numeric" /></label>
-          <Info>검수 후 다시 판매할 수 있는 수량을 입력해 주세요.<br />해당 옵션의 재고에 반영됩니다.</Info>
+          <Info>검수 후 재판매가 가능한 수량을 입력하면 해당 옵션의 재고에 반영됩니다.</Info>
         </div>
       ))}
       <div className="pc-q">
@@ -224,11 +226,11 @@ function Inspect({ c, base, post, why }) {
           <button type="button" className={'chip' + (fault === 'CUSTOMER' ? ' on' : '')} aria-pressed={fault === 'CUSTOMER'} disabled={c.faultType === 'SELLER' && (!isReturn || c.lines.some((l) => l.confirmed))} onClick={() => setFault('CUSTOMER')}>고객</button>
           <button type="button" className={'chip' + (fault === 'SELLER' ? ' on' : '')} aria-pressed={fault === 'SELLER'} onClick={() => setFault('SELLER')}>판매자 (배송비 받지 않음)</button>
         </div>
-        {c.lines.some((l) => l.confirmed) && <Info>구매 확정 후에는 판매자 귀책 사유에 한해 신청할 수 있습니다.<br />상품에 문제가 없다면 신청을 거부해 주세요.</Info>}
+        {c.lines.some((l) => l.confirmed) && <Info>구매 확정 상품은 판매자 귀책 사유만 인정됩니다. 상품에 문제가 없으면 거부해 주십시오.</Info>}
       </div>
       {needReason && (
         <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} aria-label="검수 사유"
-          placeholder={(partial ? '일부만 승인하는' : '귀책을 바꾸는') + ' 사유 (고객에게 그대로 보입니다)'} />
+          placeholder={(partial ? '부분 승인' : '귀책 변경') + ' 사유 (고객에게 공개됩니다)'} />
       )}
       {error && <p className="p-warn">{error}</p>}
       {refund && (
@@ -258,7 +260,7 @@ function Reject({ post, close, hint }) {
   const [reason, setReason] = useState('')
   return (
     <form className="p-reject" onSubmit={(e) => { e.preventDefault(); post('/reject', { reason }) }}>
-      <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} aria-label="거부 사유" placeholder="거부 사유 (고객에게 그대로 보입니다)" autoFocus />
+      <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} aria-label="거부 사유" placeholder="거부 사유 (고객에게 공개됩니다)" autoFocus />
       {hint && <small className="sub">{hint}</small>}
       <div className="p-acts">
         <button type="submit" className="btn sm blk" disabled={!reason.trim()}>거부하기</button>
@@ -281,7 +283,7 @@ export function ShipmentBox({ orderNo, s, carriers, act, demo, base, why }) {
         {s.invoiceNo && <small> {s.carrierName} {s.invoiceNo}</small>}
         {s.items && <small className="sub"> · {s.items.map((i) => `${i.productName}(${i.option}) ${i.quantity}`).join(', ')}</small>}
       </div>
-      {s.cancelPending && <p className="p-warn">처리 대기 중인 취소 신청이 있습니다.<br />취소 여부를 먼저 결정한 후 송장을 등록해 주세요. <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}
+      {s.cancelPending && <p className="p-warn">미처리 취소 신청이 있어 송장을 등록할 수 없습니다. <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}
       {canInvoice && !s.cancelPending && (
         <form className="p-inv" onSubmit={(e) => { e.preventDefault(); act(() => api(base + '/invoice', { method: 'POST', body: { carrierCode: carrier, invoiceNo: invoice, why } }), `${orderNo} 출고 ${s.shipmentNo} 송장을 입력했습니다.`).then(() => setEditing(false)) }}>
           <select value={carrier} onChange={(e) => setCarrier(e.target.value)} aria-label="택배사">{carriers.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select>

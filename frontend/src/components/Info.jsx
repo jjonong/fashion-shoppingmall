@@ -16,7 +16,7 @@ export default function Info({ children }) {
     const r = el.current.getBoundingClientRect()
     const w = Math.min(W, innerWidth - 24)
     const x = Math.min(innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2))
-    setAt({ host: el.current.closest('.ad-app') || document.body, style: { left: x, width: w } })
+    setAt({ host: el.current.closest('dialog,.ad-app') || document.body, style: { left: x, width: w } })
   }
   // 문장 길이와 화면 폭에 따라 달라지는 실제 높이로 위·아래 위치를 정한다.
   useLayoutEffect(() => {
@@ -45,7 +45,10 @@ export default function Info({ children }) {
   return (
     <>
       <button ref={el} type="button" className="inf" aria-label="설명" aria-describedby={on ? id : undefined} onPointerEnter={(e) => e.pointerType === 'mouse' && open()} onPointerLeave={(e) => e.pointerType === 'mouse' && tip.current?.style.pointerEvents !== 'auto' && shut()}
-        onFocus={(e) => e.target.matches(':focus-visible') && open()} onBlur={shut} onClick={open}>i</button>
+        onFocus={(e) => e.target.matches(':focus-visible') && open()} onBlur={shut} onClick={open}>
+        {/* 원과 i를 한 그림으로: 글꼴 글자로 넣으면 원 안에서 위로 쏠리고, 자리에 따라 원과 따로 반올림됨 */}
+        <svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><circle cx="9" cy="9" r="8.5" /><path d="M8 5h2v2H8zM8 8h2v5H8z" /></svg>
+      </button>
       {on && createPortal(<span ref={tip} className="inf-tip" role="tooltip" id={id} style={at.style} onPointerLeave={(e) => e.pointerType === 'mouse' && shut()}>{children}</span>, at.host)}
     </>
   )

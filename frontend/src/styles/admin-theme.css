@@ -1,9 +1,11 @@
 /* 운영자 페이지·브랜드 관리자 센터 디자인 (사용자 요청 2026-12-29): 쇼핑몰(각진 모서리·그림자 없음)과는 질감으로 구별되게 글라스모피즘.
-   거의 흰 배경 위에 반투명한 흰 유리 상자. 색은 쇼핑몰과 같은 금색 포인트 + 검정 글자(처음의 푸른색을 사용자 요청으로 바꿈). 금색 위 흰 글자는 읽기 어려워 채운 버튼·고른 칸은 검정 (참고 docs/ref/admin_*.jpg). 배치는 admin.css, 색·모서리·유리는 여기.
+   거의 흰 배경 위에 반투명한 흰 유리 상자. 색은 쇼핑몰과 같은 금색 포인트 + 검정 글자(처음의 푸른색을 사용자 요청으로 바꿈). 금색 위 흰 글자는 읽기 어려워 채운 버튼은 짙은 갈색(--fill), 고른 칸은 옅은 베이지(--pick) (참고 docs/ref/admin_*.jpg). 배치는 admin.css, 색·모서리·유리는 여기.
    모두 .ad-app 안에서만 바뀌고 쇼핑몰은 그대로. 색은 아래 변수만 고치면 됨.
-   뒤를 흐리는 효과(backdrop-filter)는 뒤에 다른 것이 지나가는 곳(머리말·메뉴·끄는 상자·말풍선)에만: 상자마다 넣으면 느려지고 배경이 원래 흐려 차이가 없음 */
+   뒤를 흐리는 효과(backdrop-filter)는 뒤에 다른 것이 지나가는 곳(머리말·메뉴·끄는 상자·말풍선)에만: 상자마다 넣으면 느려지고 배경이 원래 흐려 차이가 없음
+   마우스를 올렸을 때(:hover) 안쪽 b·i·span·svg를 바꾸려면 'a:hover b'로 쓰지 말고 a:hover에서 --h-… 변수를 정하고 b가 그 값을 쓰게 함:
+   앞의 방식은 마우스가 지날 때마다 화면 전체 태그의 스타일을 다시 계산해 멈칫함 (2026-12-30, 1,400개 → 200개 아래) */
 .ad-app{
-  --point:#C39F5D;--point-ink:#C39F5D;--point-soft:rgb(195 159 93/.18); /* 쇼핑몰 포인트 색 (tokens.css) */
+  --point:#C39F5D;--point-ink:#80540F;--point-soft:rgb(195 159 93/.18); /* 쇼핑몰 포인트 색 (tokens.css). 금색 글자는 모두 짙은 --point-ink (사용자 요청: 색 깔린 배경 위에서 흐려 보임) */
   --surface:rgb(17 17 17/.04);  /* 유리 위의 옅은 칸 */
   --side:rgb(17 17 17/.025);
   --line:rgb(17 17 17/.1);
@@ -14,8 +16,9 @@
   --ghost:#CFCFCC;     /* 그래프의 7일 전 값 */
   --deep:#A5680F;      /* 짙은 금색: 아이콘·매출 목표·닉네임·할 일 숫자. 그래프·선의 금색(--point)과 구분 (사용자 요청) */
   --on-cream:#3A2C14;  /* 금빛·미색 바탕 위의 작은 글자: 회색이나 중간 갈색은 묻혀서 안 보임 (사용자 요청) */
-  --hover:var(--deep);     /* 누를 수 있는 글자에 올렸을 때 (밑줄 대신 색만, 사용자 요청) */
+  --hover:var(--point-ink);     /* 누를 수 있는 글자에 올렸을 때 (밑줄 대신 색만, 사용자 요청) */
   --wait:#C39F5D;
+  --fill:#3A2C14;--fill-2:#55421F;--pick:#EFE8DA; /* 채운 버튼(짙은 갈색)·올렸을 때·고른 칸. 검정은 촌스러워 보여 바꿈, 번들거리는 그라데이션·그림자도 넣지 않음 (사용자가 고름 2026-12-30) */
   --r-box:10px;--r:5px;--r-s:5px; /* 바깥 상자 10, 안의 버튼·칸 5 */
   --glass:linear-gradient(135deg,rgb(255 255 255/.8),rgb(255 255 255/.5));
   --glass-in:rgb(255 255 255/.62);   /* 유리 안의 칸·버튼 */
@@ -47,10 +50,17 @@
 .ad-me>p b{display:block;font-size:var(--fs-14);font-weight:var(--fw-sb);color:var(--ink)}
 .ad-me>p span{color:var(--body);word-break:keep-all}
 .ad-me>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-#desk-slot:not(:empty){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:12px 10px 0}
 .ad-me>p+div{margin-top:10px}
-.ad-app :is(.ad-me,#desk-slot) .lnk{white-space:nowrap;padding:6px 10px;border:0;border-radius:var(--r-s);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);line-height:18px;text-decoration:none}
-.ad-app .ad-me .lnk:hover{color:#80540F}
+.ad-app .ad-me .lnk:not(#_){white-space:nowrap;padding:6px 10px;border:0;border-radius:var(--r-s);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);line-height:18px;text-decoration:none}
+.ad-app .ad-me .lnk:hover{color:var(--point-ink)}
+/* 자동 로그아웃까지 남은 시간 (IdleTimer.jsx). 5분 남으면 붉게 */
+.ad-app .ad-me .idle{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:12px;padding-bottom:9px;color:var(--body);white-space:nowrap}
+.idle b{font-size:var(--fs-14);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums;color:var(--ink)}
+.ad-app .idle .lnk{margin-left:auto;padding:3px 9px}
+.idle i{position:absolute;inset:auto 0 0;height:3px;border-radius:3px;background:rgb(17 17 17/.07);overflow:hidden}
+.idle u{display:block;height:100%;border-radius:inherit;background:var(--point);transform-origin:0 50%}
+.idle-soon b{color:var(--error)}
+.idle-soon u{background:var(--error)}
 .ad-app .ad-rail a{flex-direction:row;gap:10px;padding:9px 10px;border:1px solid transparent;border-radius:var(--r-s);font-size:var(--fs-14);color:var(--body)}
 .ad-app .ad-rail svg{width:18px;height:18px}
 .ad-app .ad-rail a:hover{background:var(--surface);color:var(--ink)}
@@ -66,8 +76,9 @@
 
 /* ===== 상자: 반투명 유리 한 장 ===== */
 .ad-app .p-main .box,.ad-card,.ad-app .p-main>.tb-scroll,.ad-app .p-ed-h{border:0;border-radius:var(--r-box);background:var(--glass);box-shadow:var(--edge),var(--lift)}
-/* 상자 안 여백: 위아래 20 · 좌우 30 (사용자 요청 2026-12-29: 좁으면 답답함). 좁은 화면은 좌우만 줄임 */
-.ad-app .p-main .box{padding:20px var(--box-x)}
+/* 상자 안 여백: 위 20 · 좌우와 아래 30 (사용자 요청 2026-12-29 · 30: 좁으면 답답함). 좁은 화면은 좌우와 아래를 함께 줄임 */
+.ad-app .p-main .box{padding:20px var(--box-x) var(--box-x)}
+.ad-app .p-main .box>:last-child:last-child{margin-bottom:0}
 .ad-app{--box-x:30px}
 @media (max-width:1440px){.ad-app{--box-x:22px}}
 .ad-app .p-main .box>h3:first-child,.ad-app .box>.st-h:first-child,.ad-app .st-box>div:first-child>.st-h{margin:0 0 16px;font-size:var(--fs-16);min-height:30px}
@@ -115,7 +126,7 @@
 .ad-app .ad-desk .box>div{margin:0 -12px}
 .ad-app .ad-desk a{position:relative;align-items:flex-start;border:0;border-radius:var(--r-s)}
 .ad-app .ad-desk a:hover,.ad-app .ad-desk a:focus-visible{background:var(--point-soft)}
-.ad-app .ad-desk a.zero b{color:var(--mute)}
+.ad-app .ad-desk a.zero b{color:var(--h-ink,var(--mute))}
 
 /* ===== 그래프: 네모를 쌓은 그래프 · 가는 막대 ===== */
 .ad-app .bk-key{position:absolute;left:0;top:-4px;z-index:1;display:flex;gap:16px;margin:0;font-size:var(--fs-12);line-height:16px;color:var(--body)}
@@ -123,8 +134,10 @@
 .bk-key .prev::before,.st-tip .prev::before{background:var(--ghost)}
 .ad-app .st-chart svg{margin-top:0}
 .ad-app .st-chart:has(>.bk-key){padding-top:16px}
+.ad-app .bk-key~.bk-pass{margin-top:16px}
 .bk-empty{fill:var(--surface)}
-.bk-cell{fill:var(--point)}
+.bk-cell{fill:var(--point);transition:fill .25s}
+.bk-most,.bk-hot .bk-cell{fill:var(--deep)}
 .bk-prev{fill:var(--ghost)}
 .bk-rod{stroke:var(--point);stroke-linecap:round}
 .bk-rod.bk-prev{stroke:var(--ghost)}
@@ -150,25 +163,25 @@
 .ad-app button.chip:hover:enabled{color:var(--ink)}
 .ad-app button.chip.on,.ad-app button.chip.on:hover{background:#fff;border-color:var(--point);color:var(--ink);font-weight:var(--fw-sb)}
 .ad-app .chips:has(>button.chip+button.chip)>.chip.on{background:rgb(255 255 255/.9);box-shadow:var(--lift-s)}
-.ad-app .tg:checked+.chip{background:var(--ink);border-color:var(--ink)}
+.ad-app .tg:checked+.chip{background:var(--pick);border-color:var(--pick);color:var(--fill);font-weight:var(--fw-sb)}
 .ad-app .ad-tabs{gap:4px;padding-bottom:0}
 .ad-app .ad-tabs button{padding:8px 12px 12px;font-size:var(--fs-14)}
 .ad-app .pager button{border-radius:var(--r-s)}
 .ad-app .pager button:hover{border-color:var(--point)}
-.ad-app .pager button.on,.ad-app .ad-tree button.on{background:var(--ink);border-color:var(--ink);color:var(--white)}
+.ad-app .pager button.on,.ad-app .ad-tree button.on{background:var(--pick);border-color:var(--pick);color:var(--fill);font-weight:var(--fw-sb)}
 .ad-app .ad-tree button{border-radius:var(--r-s)}
-.ad-app .ad-tree button.on small{color:var(--white)}
+.ad-app .ad-tree button.on small{color:var(--fill)}
 .ad-app .ad-months{gap:4px}
 .ad-app .ad-months button{margin:0;border-radius:var(--r-s)}
-.ad-app .ad-months button.on,.ad-app .ad-months button.on:hover{background:var(--ink);border-color:var(--ink)}
+.ad-app .ad-months button.on,.ad-app .ad-months button.on:hover{background:var(--pick);border-color:var(--pick);color:var(--fill);font-weight:var(--fw-sb)}
 
 /* ===== 버튼 · 입력 칸 ===== */
 .ad-app .btn{border-color:var(--line);border-radius:var(--r);font-weight:var(--fw-m)}
 .ad-app .btn:not(.blk),.ad-app .pager button:not(.on),.ad-app .ad-months button:not(.on),.ad-app :is(.de-bar,.pf-up-c,.pf-chip) button{border-color:transparent;background:var(--glass-in);box-shadow:var(--edge),var(--lift-s)}
 .ad-app .btn.sm{padding:6px 12px;border-radius:var(--r-s)}
 .ad-app .btn:not(.blk):hover:enabled,.ad-app a.btn:not(.blk):hover{background:#fff;border-color:var(--point);color:var(--ink)}
-.ad-app .btn.blk{background:linear-gradient(180deg,#333,#111);border-color:transparent;box-shadow:inset 0 1px 0 rgb(255 255 255/.18),0 6px 16px rgb(17 17 17/.2);color:var(--white)}
-.ad-app .btn.blk:hover:enabled,.ad-app a.btn.blk:hover{background:linear-gradient(180deg,#4a4a4a,#2a2a2a);border-color:transparent;color:var(--white)}
+.ad-app .btn.blk{background:var(--fill);border-color:transparent;box-shadow:none;color:var(--white)}
+.ad-app .btn.blk:hover:enabled,.ad-app a.btn.blk:hover{background:var(--fill-2);border-color:transparent;color:var(--white)}
 .ad-app .in,.ad-app .p-brand,.ad-app select,.ad-app textarea{border:1px solid var(--line);border-radius:var(--r-s);background-color:rgb(255 255 255/.72);color:var(--ink)}
 .ad-app .in.sm,.ad-app .p-brand{padding:7px 10px}
 .ad-app .in:focus,.ad-app .p-brand:focus,.ad-app select:focus,.ad-app textarea:focus{border-color:var(--point);outline:2px solid var(--point-soft)}
@@ -180,21 +193,21 @@
 /* ===== 브랜드 관리자 센터 화면 ===== */
 .ad-app .ps-tabs{gap:4px;border-bottom:0}
 .ad-app .ps-tabs .at{padding:8px 14px;border:1px solid var(--line);border-radius:var(--r-s);background:var(--glass-in);font-size:var(--fs-14);font-weight:var(--fw-m);color:var(--body)}
-.ad-app .ps-tabs .at.on{background:var(--ink);border-color:var(--ink);color:var(--white)}
-.ad-app .ps-tabs .at.on small{color:var(--white)}
+.ad-app .ps-tabs .at.on{background:var(--pick);border-color:var(--pick);color:var(--fill);font-weight:var(--fw-sb)}
+.ad-app .ps-tabs .at.on small{color:var(--fill)}
 .ad-app .ps-kpis .kpi.tot{background:var(--point-soft);border-color:var(--point-soft)}
 .ad-app .ps-kpis .kpi.tot b{color:var(--ink)}
 .ad-app .de-tab{border-radius:var(--r-s)}
 .ad-app .de-tab.on{background:var(--white);border-color:var(--point);color:var(--ink);font-weight:var(--fw-sb)}
 .ad-app .de-bar button:not(.btn),.ad-app :is(.pf-up-c,.pf-chip) button{border-radius:var(--r);color:var(--ink)}
-.ad-app .de-bar button:hover:enabled,.ad-app :is(.pf-up-c,.pf-chip) button:hover:enabled{border-color:var(--point);color:var(--point)}
+.ad-app .de-bar button:hover:enabled,.ad-app :is(.pf-up-c,.pf-chip) button:hover:enabled{border-color:var(--point);color:var(--point-ink)}
 .ad-app .pf-chip{border-radius:var(--r-s)}
 .ad-app .pr-list .rv-ph .im{border-radius:var(--r);overflow:hidden}
 .ad-app .pr-list .rv-body{border-radius:var(--r)}
 .ad-app .pr-list .reply{border-radius:var(--r)}
 .ad-app .up{border-radius:var(--r);overflow:hidden}
-.ad-app .up.add:hover{border-color:var(--point);color:var(--point)}
-.ad-app .up-t{background:var(--ink);border-radius:0 var(--r) 0 0}
+.ad-app .up.add:hover{border-color:var(--point);color:var(--point-ink)}
+.ad-app .up-t{background:var(--fill);border-radius:0 var(--r) 0 0}
 .ad-app .tl{margin-top:0;padding-top:0;border-top:0}
 .ad-app .tl div{border-left-color:var(--point)}
 .ad-app .p-ship .st{margin-right:6px}
@@ -220,7 +233,7 @@
 .ad-app .msg{border-color:var(--point);border-radius:var(--r);background:var(--point-soft)}
 .ad-app .msg.err{border-color:var(--error);background:var(--glass-in)}
 .ad-app :is(.p-recv,.ai-chk,.ad-terms p,.ad-temp code,.as-q){border-radius:var(--r)}
-.ad-app .as-q{background:var(--ink)}
+.ad-app .as-q{background:var(--fill)}
 .ad-app .p-login-box{border:0;border-radius:var(--r-box);background:var(--glass);box-shadow:var(--edge),0 24px 60px rgb(84 70 44/.16)}
 .ad-app .as-f{margin:0 -4px;padding:12px;border:0;border-radius:var(--r);background:var(--glass-top);box-shadow:var(--edge),var(--lift);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .ad-app .bd-move .bd-c>:not(.bd-k){-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:var(--r-box)}
@@ -248,9 +261,9 @@
   .ad-app .ad-side-bar .p-brand{justify-self:start;margin:0;padding:6px 8px;max-width:100%}
   .ad-me{grid-column:4;grid-row:1;display:flex;align-items:center;gap:12px;margin:0;padding:0;border:0}
   .ad-me>p+div{margin:0}
-  #desk-slot:not(:empty){grid-column:3;grid-row:1;flex-wrap:nowrap;padding:0}
   .ad-me>p b{display:inline;margin-right:6px}
   .ad-me>div{flex-wrap:nowrap}
+  .ad-app .ad-me .idle{margin:0;padding-bottom:5px}
   .ad-app .ad-sub{margin:4px 12px 0;border:0;border-radius:var(--r-box);background:var(--glass);box-shadow:var(--edge),var(--lift)}
   .ad-app .ad-rail{grid-column:1/-1;margin:0;padding:4px 0 8px;gap:4px;scrollbar-width:none}
   .ad-app .ad-rail a{min-width:0;padding:7px 12px;white-space:nowrap}
@@ -265,8 +278,9 @@
 @media (max-width:768px){
   .ad-me>p{display:none}
   .ad-me{gap:8px}
+  .idle>span:first-child{display:none}
   .ad-app .ad-side-bar .p-brand{grid-column:1/-1;justify-self:stretch}
-  .ad-side-bar:has(.p-brand) .logo span{display:none}
+  .ad-side-bar:has(.p-brand,.idle) .logo span{display:none}
   .ad-cards{gap:12px}
   .ad-card>div{padding:14px 14px 0}
   .ad-card p{padding:2px 14px 12px}
@@ -322,9 +336,13 @@
 }
 
 /* ===== 제목 옆 i 아이콘과 설명 창 (components/Info.jsx) ===== */
-.ad-app .inf{display:inline-grid;place-items:center;flex:none;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:1px solid rgb(17 17 17/.22);border-radius:50%;background:none;color:var(--mute);font:600 11px/1 Georgia,serif;font-style:italic;vertical-align:middle;cursor:default;position:relative;transition:color .2s,border-color .2s,background-color .2s}
+.ad-app .inf{display:inline-grid;place-items:center;flex:none;align-self:center;width:18px;height:18px;margin:0 0 0 4px;padding:0;border:0;border-radius:50%;background:none;color:var(--mute);line-height:0;vertical-align:middle;cursor:default;position:relative;transition:color .2s}
+.inf svg{display:block}
+.inf circle{fill:var(--h-ic,transparent);stroke:var(--h-ic,rgb(17 17 17/.22));transition:fill .2s,stroke .2s}
+.inf path{fill:currentColor} /* 픽셀 칸에 맞춘 점 5~7, 막대 8~13: 원(0~18)의 한가운데 */
 .ad-app .inf::after{content:'';position:absolute;inset:-9px}
-.ad-app .inf:is(:hover,:focus-visible,[aria-describedby]){border-color:var(--ink);background:var(--ink);color:#fff}
+.ad-app .inf:is(:hover,:focus-visible,[aria-describedby]){color:#fff;--h-ic:var(--ink)}
 .inf-tip{position:fixed;z-index:60;padding:12px 14px;border-radius:var(--r);background:rgb(255 255 255/.9);box-shadow:var(--edge),0 10px 30px rgb(60 52 36/.16);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--body);font-size:var(--fs-12);font-weight:var(--fw-r);line-height:1.65;text-align:left;word-break:keep-all;pointer-events:none}
 @media (prefers-reduced-motion:no-preference){.inf-tip{animation:inf-in .28s var(--soft)}@keyframes inf-in{from{opacity:0;transform:translateY(4px)}}}
 .st-tt{display:flex;align-items:center;gap:8px;min-width:0}
+.ad-app .rv-h b:is(.qa-type,.pp-warn){color:var(--point-ink)}

@@ -12,7 +12,7 @@ export function DeviceTable({ rows, onRevoke, busy }) {
       <thead><tr><th>기기</th><th>접속 IP</th><th>처음 로그인</th><th>마지막 사용</th><th>자동 로그인 기한</th><th></th></tr></thead>
       <tbody>{rows.map((d) => (
         <tr key={d.sessionNo}>
-          <td>{d.deviceName || '알 수 없는 기기'}{d.current && <> <b className="pp-on">지금 이 기기</b></>}</td><td>{d.ipAddress}</td><td>{time(d.createdAt)}</td><td>{time(d.lastUsedAt)}</td><td>{time(d.expiresAt)}</td>
+          <td>{d.deviceName || '알 수 없는 기기'}{d.current && <> <b className="pp-on">현재 기기</b></>}</td><td>{d.ipAddress}</td><td>{time(d.createdAt)}</td><td>{time(d.lastUsedAt)}</td><td>{time(d.expiresAt)}</td>
           <td>{!d.current && onRevoke && <button type="button" className="btn sm" disabled={busy} onClick={() => onRevoke(d.sessionNo)}>로그아웃</button>}</td>
         </tr>
       ))}</tbody>
@@ -44,7 +44,7 @@ export default function LoginDevices({ base, again }) {
   return (
     <>
       <section className="box">
-        <h3>로그인 기기 <Info>자동 로그인이 설정된 기기만 표시됩니다.</Info></h3>
+        <h3>로그인 기기 <Info>자동 로그인 설정이 활성화된 기기만 표시됩니다.</Info></h3>
         {msg && <div className={'msg' + (msg.err ? ' err' : '')}>{msg.text}</div>}
         <DeviceTable rows={data.mine} busy={busy} onRevoke={(no) => send(`/devices/${no}/revoke`, '그 기기를 로그아웃했습니다.')} />
         {data.mine.some((d) => !d.current) && <div className="p-acts"><button type="button" className="btn sm" disabled={busy} onClick={() => send('/devices/revoke-others', '다른 기기를 모두 로그아웃했습니다.')}>다른 기기 모두 로그아웃</button></div>}

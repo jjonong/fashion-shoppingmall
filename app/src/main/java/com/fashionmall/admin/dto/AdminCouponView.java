@@ -28,7 +28,7 @@ public final class AdminCouponView {
 	public record Target(String categoryCode, String productCode, String name, boolean excluded) {
 	}
 
-	/** @param locked 한 장이라도 발급해서 할인·조건을 바꿀 수 없음 */
+	/** @param locked 한 장이라도 발급해서 할인·조건을 변경할 수 없음 */
 	public record Detail(Coupon coupon, String brandNameEn, String state, boolean locked, Stats stats, List<Target> targets) {
 	}
 

@@ -359,7 +359,7 @@ class AdminOrderApiTest {
 		bad(send(s, "/orders/" + DELIVERED + "/address", body), "송장");
 		bad(send(s, "/orders/" + GUEST + "/address", body.replace("06236", "63002")), "도서산간");
 		send(s, "/orders/20990101000001/address", body).andExpect(status().isNotFound());
-		ok(send(s, "/orders/" + GUEST + "/address", body), "바꿨습니다");
+		ok(send(s, "/orders/" + GUEST + "/address", body), "변경했습니다");
 		assertThat(one("SELECT CONCAT(recipient_name, recipient_phone_enc) FROM order_delivery WHERE order_no = ?", GUEST)).isEqualTo(who);
 		assertThat(one("SELECT CONCAT_WS('|', actor_type, reason, created_by) FROM order_delivery_history WHERE order_no = ?", GUEST)).isEqualTo("ADMIN|전화 요청|A:cs_admin");
 		assertThat(one("SELECT access_detail FROM admin_access_log WHERE admin_id = 'cs_admin' ORDER BY log_no DESC LIMIT 1")).isEqualTo("배송지 변경. 사유: 전화 요청");

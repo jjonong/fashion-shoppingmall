@@ -46,7 +46,7 @@ public class AdminAuthApiController {
 	static final String ENROLL_KEY = "adminEnroll";
 	private static final int ENROLL_MINUTES = 60;
 	private static final String KEEP_KEY = "adminKeep";
-	private static final String RESTART = "아이디·비밀번호부터 다시 입력해 주세요.";
+	private static final String RESTART = "아이디와 비밀번호부터 다시 입력해 주십시오.";
 
 	/** @param secret 등록 중인 OTP 비밀키 (이미 등록했으면 null) */
 	record Pending(String adminId, String secret, boolean temp, boolean otpOk, LocalDateTime expiresAt) implements Serializable {
@@ -108,7 +108,7 @@ public class AdminAuthApiController {
 		AdminLoginService.Checked r = loginService.checkPassword(body.adminId(), body.password(), request.getRemoteAddr(),
 				request.getHeader("User-Agent"));
 		if (r.result() != AdminLoginService.Result.OK) {
-			return fail(r.result(), "아이디 또는 비밀번호가 맞지 않습니다.");
+			return fail(r.result(), "아이디 또는 비밀번호가 일치하지 않습니다.");
 		}
 		String id = AdminLoginService.normalize(body.adminId());
 		session.setAttribute(KEEP_KEY, new Keep(Boolean.TRUE.equals(body.saveId()), Boolean.TRUE.equals(body.autoLogin())));
@@ -139,7 +139,7 @@ public class AdminAuthApiController {
 			if (r != AdminLoginService.Result.WRONG) {
 				session.removeAttribute(PENDING_KEY);
 			}
-			return fail(r, "인증번호가 맞지 않습니다. OTP 앱에 새로 나온 번호를 입력해 주세요.");
+			return fail(r, "인증번호가 일치하지 않습니다. OTP 앱에 표시된 최신 인증번호를 입력해 주십시오.");
 		}
 		if (p.temp()) {
 			session.setAttribute(PENDING_KEY, new Pending(p.adminId(), p.secret(), true, true, p.expiresAt()));
@@ -157,7 +157,7 @@ public class AdminAuthApiController {
 			return restart(session);
 		}
 		if (body.password() == null || !body.password().equals(body.passwordConfirm())) {
-			throw new AdminException("새 비밀번호가 서로 다릅니다.");
+			throw new AdminException("새 비밀번호와 확인 입력값이 일치하지 않습니다.");
 		}
 		return complete(p, body.password(), request, response, session);
 	}
@@ -261,8 +261,8 @@ public class AdminAuthApiController {
 	private static ResponseEntity<ApiError> fail(AdminLoginService.Result r, String wrong) {
 		return switch (r) {
 		case LOCKED -> ResponseEntity.badRequest().body(ApiError.of(AdminLoginService.FAIL_LIMIT
-				+ "번 틀려 잠긴 계정입니다. 최고관리자에게 잠금 해제를 요청해 주세요."));
-		case SUSPENDED -> ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("이용 정지된 계정입니다. 최고관리자에게 문의해 주세요."));
+				+ "회 인증 실패로 잠긴 계정입니다. 최고관리자에게 잠금 해제를 요청해 주십시오."));
+		case SUSPENDED -> ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiError.of("이용 정지된 계정입니다. 최고관리자에게 문의해 주십시오."));
 		default -> ResponseEntity.badRequest().body(ApiError.of(wrong));
 		};
 	}

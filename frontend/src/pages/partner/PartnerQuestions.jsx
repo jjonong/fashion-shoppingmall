@@ -55,7 +55,7 @@ export default function PartnerQuestions() {
       {data && (
         <section className="box pr-list">
           <p className="sub p-count">{won(data.total)}개 · {reply ? '최신순' : '미답변 먼저'}</p>
-          {data.questions.length === 0 && <p>{reply === 'N' && !type && !q ? '답변을 기다리는 문의가 없습니다.' : '조건에 맞는 문의가 없습니다.'}</p>}
+          {data.questions.length === 0 && <p>{reply === 'N' && !type && !q ? '미답변 문의가 없습니다.' : '조건에 맞는 문의가 없습니다.'}</p>}
           {data.questions.map((x) => <Question key={x.productCode + '-' + x.questionNo} x={x} act={act} />)}
         </section>
       )}
@@ -92,9 +92,9 @@ function Question({ x, act }) {
           </div>
         </div>
       )}
-      {!x.answer && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답변 쓰기</button></div>}
+      {!x.answer && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답변 작성</button></div>}
       {editing && (
-        <ReplyEditor initial={x.answer?.content ?? ''} label="답변" placeholder={x.secret ? '문의한 고객에게만 보이는 답변' : '모든 고객에게 보이는 답변'}
+        <ReplyEditor initial={x.answer?.content ?? ''} label="답변" placeholder={x.secret ? '문의 작성자에게만 공개되는 답변' : '전체 공개 답변'}
           draftPath={x.secret ? null : `/partner/ai/questions/${x.productCode}/${x.questionNo}`} submitText={x.answer ? '저장' : '등록'} busy={busy}
           onSubmit={(content) => run(base, { content })} onClose={() => setEditing(false)} />
       )}

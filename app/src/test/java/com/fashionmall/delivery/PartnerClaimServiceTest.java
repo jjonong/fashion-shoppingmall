@@ -395,7 +395,7 @@ class PartnerClaimServiceTest {
 
 		int no = request("RETURN", "DEFECT", 1, null);
 		collect(no);
-		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(1, 0, "CUSTOMER", "착용 흔적"))).hasMessageContaining("고객 귀책으로 바꿀 수 없습니다");
+		assertThatThrownBy(() -> partner.inspect(noon, ORDER, no, inspect(1, 0, "CUSTOMER", "착용 흔적"))).hasMessageContaining("고객 귀책으로 변경할 수 없습니다");
 		partner.inspect(noon, ORDER, no, inspect(1, 0, null, null));
 		assertThat(itemStatus()).isEqualTo("RETURNED");
 		assertThat(balance()).isEqualTo(before);

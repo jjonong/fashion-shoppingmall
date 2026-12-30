@@ -29,7 +29,7 @@ import com.fashionmall.common.security.TempPassword;
 /**
  * 운영자 계정·역할 권한 관리 (최고관리자). 권한이 바뀔 때마다 운영자 권한 이력 1행.
  * <ul>
- * <li>자기 계정의 역할·상태·초기화는 바꿀 수 없음 → 처리하는 최고관리자가 남아 활동 중인 최고관리자가 늘 1명 이상</li>
+ * <li>자기 계정의 역할·상태·초기화는 변경할 수 없음 → 처리하는 최고관리자가 남아 활동 중인 최고관리자가 늘 1명 이상</li>
  * <li>운영자 계정 관리 권한은 최고관리자만 (다른 역할에 주면 스스로 최고관리자가 될 수 있음), 최고관리자의 권한은 뺄 수 없음</li>
  * </ul>
  */
@@ -92,7 +92,7 @@ public class AdminAccountService {
 		lock(me);
 		String id = AdminLoginService.normalize(adminId);
 		if (!id.matches("[a-z][a-z0-9_]{3,19}")) {
-			throw new AdminException("아이디는 영문 소문자로 시작하는 영문 소문자·숫자·밑줄 4~20자로 적어 주세요.");
+			throw new AdminException("아이디는 영문 소문자로 시작하는 영문 소문자·숫자·밑줄 4~20자로 입력해 주십시오.");
 		}
 		String temp = TempPassword.create();
 		AdminUser u = new AdminUser();
@@ -109,8 +109,8 @@ public class AdminAccountService {
 		try {
 			mapper.insertUser(u);
 		} catch (DuplicateKeyException e) {
-			throw new AdminException(String.valueOf(e.getMessage()).contains("uk_admin_user_email") ? "이미 쓰고 있는 이메일입니다."
-					: "이미 있거나 예전에 쓴 아이디입니다.");
+			throw new AdminException(String.valueOf(e.getMessage()).contains("uk_admin_user_email") ? "이미 사용 중인 이메일입니다."
+					: "현재 사용 중이거나 이전에 사용한 아이디입니다.");
 		}
 		mapper.insertLogin(id, me.actor());
 		history(me, id, "GRANT", null, u.getRoleCode(), why);
@@ -127,7 +127,7 @@ public class AdminAccountService {
 		try {
 			mapper.updateUser(u);
 		} catch (DuplicateKeyException e) {
-			throw new AdminException("이미 쓰고 있는 이메일입니다.");
+			throw new AdminException("이미 사용 중인 이메일입니다.");
 		}
 	}
 
@@ -136,12 +136,12 @@ public class AdminAccountService {
 		lock(me);
 		AdminUser u = other(me, adminId);
 		if (!"ACTIVE".equals(u.getStatus())) {
-			throw new AdminException("사용 중인 계정만 역할을 바꿀 수 있습니다.");
+			throw new AdminException("사용 중인 계정만 역할을 변경할 수 있습니다.");
 		}
 		String next = role(roleCode).getRoleCode();
 		String prev = u.getRoleCode();
 		if (next.equals(prev)) {
-			throw new AdminException("지금 역할과 같습니다.");
+			throw new AdminException("현재 역할과 동일합니다.");
 		}
 		String why = text(reason, 200, "변경 사유");
 		u.setRoleCode(next);
@@ -157,7 +157,7 @@ public class AdminAccountService {
 		AdminUser u = other(me, adminId);
 		String prev = u.getStatus();
 		if (status == null || !Set.of("ACTIVE", "SUSPENDED", "RETIRED").contains(status) || status.equals(prev)) {
-			throw new AdminException("바꿀 상태를 골라 주세요.");
+			throw new AdminException("변경할 상태를 선택해 주십시오.");
 		}
 		String why = text(reason, 200, "변경 사유");
 		u.setStatus(status);
@@ -222,7 +222,7 @@ public class AdminAccountService {
 		lock(me);
 		AdminRole role = role(roleCode);
 		if (SUPER.equals(role.getRoleCode())) {
-			throw new AdminException("최고관리자의 권한은 바꿀 수 없습니다.");
+			throw new AdminException("최고관리자의 권한은 변경할 수 없습니다.");
 		}
 		Set<String> next = new LinkedHashSet<>(permissions == null ? List.of() : permissions);
 		if (!PERMISSIONS.keySet().containsAll(next)) {
@@ -272,7 +272,7 @@ public class AdminAccountService {
 			throw new AdminException.NotFound();
 		}
 		if ("RETIRED".equals(u.getStatus())) {
-			throw new AdminException("퇴사한 계정은 바꿀 수 없습니다.");
+			throw new AdminException("퇴사한 계정은 변경할 수 없습니다.");
 		}
 		return u;
 	}
@@ -288,7 +288,7 @@ public class AdminAccountService {
 	private AdminRole role(String roleCode) {
 		AdminRole r = roleCode == null ? null : mapper.findRole(roleCode);
 		if (r == null || !"Y".equals(r.getIsActive())) {
-			throw new AdminException("역할을 골라 주세요.");
+			throw new AdminException("역할을 선택해 주십시오.");
 		}
 		return r;
 	}
@@ -311,7 +311,7 @@ public class AdminAccountService {
 	static String email(String s) {
 		String e = text(s, 100, "이메일");
 		if (!e.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")) {
-			throw new AdminException("이메일을 확인해 주세요.");
+			throw new AdminException("이메일을 확인해 주십시오.");
 		}
 		return e;
 	}
@@ -319,7 +319,7 @@ public class AdminAccountService {
 	static String text(String s, int max, String label) {
 		String t = s == null ? "" : s.strip();
 		if (t.isEmpty()) {
-			throw new AdminException(label + "을(를) 적어 주세요.");
+			throw new AdminException(label + "을(를) 입력해 주십시오.");
 		}
 		if (t.length() > max) {
 			throw new AdminException(label + "은(는) " + max + "자까지 적을 수 있습니다.");
