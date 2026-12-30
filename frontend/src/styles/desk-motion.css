@@ -241,3 +241,61 @@
   .dc-row{grid-template-columns:16px repeat(24,minmax(0,1fr))}
   .dc-row>i{height:14px;border-radius:2px}
 }
+
+/* 입점사별 흐름 (VendorFlow.jsx): 점과 선, 선을 따라 흐르는 빛은 캔버스 */
+.vf>h3{display:flex;align-items:center}
+.vf-map{position:relative;height:max(370px,calc(var(--rows,0)*41px + 20px))}
+.vf-map :is(svg,canvas){position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vf-map :is(canvas,.vf-spots,ul){pointer-events:none}
+.vf-gold{--l:#E8D8B8;--b:var(--point);--h:var(--deep)}
+.vf-grey{--l:#E6E2DA;--b:#CFC8BB;--h:#8D8371}
+.vf-red{--l:#EFCFC8;--b:#D07A6B;--h:#B3372A}
+.vf-line path{fill:none;stroke:var(--l);transition:stroke .2s}
+.vf-line:hover path{stroke:var(--b)}
+.vf-map .vf-line .vf-hit{stroke:transparent;stroke-width:16}
+.vf-spot{pointer-events:auto}
+.vf-spot circle{transform-box:fill-box;transform-origin:center}
+.vf-ring{fill:none;stroke:var(--b);stroke-width:1.5}
+.vf-core{fill:var(--b)}
+.vf-wave{fill:var(--b);opacity:0}
+.vf-spot .vf-hit{fill:transparent}
+.vf-spot:hover .vf-ring{stroke:var(--h)}
+.vf-spot:hover .vf-core{fill:var(--h)}
+.vf-map ul{margin:0;padding:0;list-style:none}
+.vf-map li{position:absolute;display:flex;align-items:baseline;gap:10px;padding:0;border:0;white-space:nowrap;line-height:1.25}
+.vf-map li span{font-size:var(--fs-12);color:#5F5A51}
+.vf-map li b{font-size:var(--fs-16);font-weight:var(--fw-sb);color:var(--ink);font-variant-numeric:tabular-nums}
+.vf-map :is(.vf-mid,.vf-all){display:grid;justify-items:center;gap:1px}
+.vf-map .vf-all b{font-size:var(--fs-26);letter-spacing:-.02em}
+.vf-map li.vf-red b{color:#B3372A}
+.pt-app .bd-h .vf{display:flex;flex-direction:column}
+.bd-h .vf-map{flex:1 0 300px;height:auto}
+.vf-map .vf-two{display:grid;gap:0;max-width:92px;line-height:17px}
+.vf-map .vf-two[style*="right"]{justify-items:end;text-align:right}
+.vf-map .vf-two span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.vf-map .vf-two b{font-size:var(--fs-14)}
+.vf-map .vf-in span{color:#2A1E08;font-weight:var(--fw-sb)}
+.vf-map .vf-in b{display:none}
+/* 보일 입점사 고르기 */
+.vf-pick{position:relative;z-index:6;margin-left:auto;font-size:var(--fs-12);font-weight:var(--fw-r)}
+.ad-app .vf-pick>button{display:flex;align-items:center;gap:5px;height:32px;padding:0 9px 0 12px;border:1px solid var(--line,#E5E0D6);border-radius:8px;background:#fff;color:var(--body);font-size:var(--fs-12);cursor:pointer;transition:background-color .2s}
+.ad-app .vf-pick>button:is(:hover,[aria-expanded=true]){background:#F6F1E6}
+.vf-pick>button b{color:var(--ink);font-weight:var(--fw-sb)}
+.vf-pick svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.vf-pick>div{position:absolute;top:38px;right:0;width:232px;max-height:404px;overflow:auto;padding:6px;border-radius:12px;background:#fff;box-shadow:0 2px 6px rgb(80 50 20/.08),0 14px 34px rgb(80 50 20/.16)}
+.vf-pick label{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;color:var(--ink);cursor:pointer;line-height:18px}
+.vf-pick label:hover{background:#F6F1E6}
+.vf-pick input{width:15px;height:15px;margin:0;flex:none;accent-color:var(--deep);cursor:pointer}
+.vf-pick label span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vf-pick label small{color:#726C62;font-variant-numeric:tabular-nums}
+.vf-pick .vf-every{margin-bottom:4px;font-weight:var(--fw-sb)}
+@media (max-width:768px){.vf>h3{flex-wrap:wrap}.vf-map{height:max(400px,calc(var(--rows,0)*42px + 20px))}}
+@media (prefers-reduced-motion:no-preference){
+  .vf-map{clip-path:inset(-40px 100% -40px 0)}
+  .vf-seen{clip-path:none;animation:vf-in 1.5s var(--soft)}
+  @keyframes vf-in{from{clip-path:inset(-40px 100% -40px 0)}to{clip-path:inset(-40px -10px -40px 0)}}
+  .vf-spot :is(.vf-ring,.vf-core){transition:transform .4s var(--spring),fill .2s,stroke .2s}
+  .vf-spot:hover .vf-ring{transform:scale(1.16)}
+  .vf-spot:hover .vf-wave{animation:vf-wave 1.3s ease-out infinite}
+  @keyframes vf-wave{from{opacity:.3;transform:scale(1)}to{opacity:0;transform:scale(1.65)}}
+}

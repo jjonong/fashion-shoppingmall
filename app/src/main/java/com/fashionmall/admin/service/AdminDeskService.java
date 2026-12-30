@@ -80,7 +80,7 @@ public class AdminDeskService {
 				mapper.countJoinedMembers(), me.can("ORDER_MANAGE") ? goals.mallDays(STAT_DAYS) : null);
 		return new AdminView.Dashboard(cards(me, now), new AdminView.Recents(me.can("ORDER_MANAGE") ? mapper.recentOrders(5) : null,
 				me.can("REVIEW_HIDE") ? mapper.recentQuestions(5) : null, me.can("REVIEW_HIDE") ? mapper.recentReviews(5) : null), todos, stats,
-				charts.charts(null, me.can("ORDER_MANAGE"), me.can("PRODUCT_INSPECT")), me.can("ORDER_MANAGE") ? goals.mall(me) : null,
+				charts.charts(null, me.can("ORDER_MANAGE"), me.can("ORDER_MANAGE") && me.can("SETTLEMENT_MANAGE"), me.can("PRODUCT_INSPECT")), me.can("ORDER_MANAGE") ? goals.mall(me) : null,
 				me.can("PRODUCT_INSPECT") ? mapper.findInspectLogs(8) : List.of(),
 				mapper.findLogs(me.adminId(), null, 5, 0));
 	}

@@ -99,7 +99,7 @@ public class PartnerOrderService {
 		java.time.LocalDate today = java.time.LocalDate.now(clock);
 		return new PartnerView.Dashboard(mapper.counts(scope),
 				new PartnerView.Stats(mapper.findDayStats(scope, today.minusDays(STAT_DAYS - 1), today), mapper.countLikes(scope)),
-				charts.charts(scope, true, true), goals.brands(user, brandId),
+				charts.charts(scope, true, false, true), goals.brands(user, brandId),
 				s == null ? null : new PartnerView.Settle(s.settleYm(), SETTLE_STATUS.getOrDefault(s.status(), s.status()), s.settleAmount(),
 						s.payDueDate()),
 				recent);

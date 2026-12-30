@@ -29,14 +29,15 @@ public class DeskChartService {
 		this.clock = clock;
 	}
 
-	/** @param brands null이면 모든 브랜드 */
+	/** @param brands null이면 모든 브랜드  @param flows 모든 입점사의 수수료가 드러나므로 쇼핑몰 운영자에게만 */
 	@Transactional(readOnly = true)
-	public DeskCharts charts(Collection<String> brands, boolean tops, boolean stocks) {
+	public DeskCharts charts(Collection<String> brands, boolean tops, boolean flows, boolean stocks) {
 		LocalDate today = LocalDate.now(clock);
 		LocalDate sold = today.minusDays(SOLD_DAYS - 1);
 		return new DeskCharts(mapper.findHours(brands, today.minusDays(HOUR_DAYS), today),
 				!tops ? null : mapper.findTops(brands, sold, TOP).stream().map(r -> new DeskCharts.Top(r, photo(r.productCode()))).toList(),
 				!tops ? null : mapper.findCats(brands, sold),
+				!flows ? null : mapper.findFlows(sold),
 				!stocks ? null : mapper.findStocks(brands, sold, LOW_STOCK, TOP).stream().map(r -> new DeskCharts.Stock(r,
 						r.soldQty() == 0 ? null : (int) Math.ceil((double) r.stockQty() * SOLD_DAYS / r.soldQty()), photo(r.productCode()))).toList());
 	}

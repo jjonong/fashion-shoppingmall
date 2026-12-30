@@ -19,6 +19,9 @@ public interface DeskChartMapper {
 	/** 2단계 카테고리별 판매, 많이 팔린 금액 순 */
 	List<DeskCharts.Cat> findCats(@Param("brands") Collection<String> brands, @Param("from") LocalDate from);
 
+	/** 입점사·주문 상품 상태별 판매 금액과 예상 수수료 (모든 브랜드) */
+	List<DeskCharts.Flow> findFlows(@Param("from") LocalDate from);
+
 	/** 재고가 low개 이하이거나 30일 안에 다 팔릴 옵션, 먼저 떨어질 순 */
 	List<DeskCharts.StockRow> findStocks(@Param("brands") Collection<String> brands, @Param("from") LocalDate from, @Param("low") int low,
 			@Param("limit") int limit);

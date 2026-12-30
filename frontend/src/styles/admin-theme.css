@@ -47,9 +47,8 @@
 .ad-me>p b{display:block;font-size:var(--fs-14);font-weight:var(--fw-sb);color:var(--ink)}
 .ad-me>p span{color:var(--body);word-break:keep-all}
 .ad-me>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-#desk-slot:not(:empty){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:12px 10px 0}
 .ad-me>p+div{margin-top:10px}
-.ad-app :is(.ad-me,#desk-slot) .lnk{white-space:nowrap;padding:6px 10px;border:0;border-radius:var(--r-s);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);line-height:18px;text-decoration:none}
+.ad-app .ad-me .lnk:not(#_){white-space:nowrap;padding:6px 10px;border:0;border-radius:var(--r-s);background:var(--glass-in);box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);line-height:18px;text-decoration:none}
 .ad-app .ad-me .lnk:hover{color:#80540F}
 /* 자동 로그아웃까지 남은 시간 (IdleTimer.jsx). 5분 남으면 붉게 */
 .ad-app .ad-me .idle{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin-top:12px;padding-bottom:9px;color:var(--body);white-space:nowrap}
@@ -258,7 +257,6 @@
   .ad-app .ad-side-bar .p-brand{justify-self:start;margin:0;padding:6px 8px;max-width:100%}
   .ad-me{grid-column:4;grid-row:1;display:flex;align-items:center;gap:12px;margin:0;padding:0;border:0}
   .ad-me>p+div{margin:0}
-  #desk-slot:not(:empty){grid-column:3;grid-row:1;flex-wrap:nowrap;padding:0}
   .ad-me>p b{display:inline;margin-right:6px}
   .ad-me>div{flex-wrap:nowrap}
   .ad-app .ad-me .idle{margin:0;padding-bottom:5px}

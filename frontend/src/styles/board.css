@@ -68,7 +68,11 @@
 /* 실시간 (useLive.jsx): 제목 옆 표시, 값이 바뀐 상자는 한 번 빛남 */
 /* 실시간 표시: 화면 오른쪽 위 (사용자 요청). 첫 상자의 위쪽 여백 안에 들어가고, 구석의 옮기기 손잡이는 피함 */
 .ad-app .p-main:has(>.bd){position:relative}
-.bd-now{position:absolute;z-index:4;top:12px;right:calc(12px + var(--box-x));line-height:20px}
+.bd-now{position:absolute;z-index:4;top:12px;right:calc(12px + var(--box-x));display:flex;align-items:center;gap:12px;height:20px;line-height:20px}
+.ad-app .bd-reset{display:flex;align-items:center;gap:5px;height:28px;margin:0;padding:0 11px 0 9px;border:0;border-radius:var(--r-s);background:#fff;box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);white-space:nowrap;cursor:pointer;transition:background-color .2s}
+.ad-app .bd-reset:hover{background:#F6F1E6}
+.bd-reset svg{width:14px;height:14px;fill:none;stroke:var(--deep);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:768px){.bd-now{gap:8px}.ad-app .bd-reset{padding:0 7px}.bd-reset span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bd-now:has(.bd-reset)~.bd .hl-t h2{padding-right:92px}}
 .bd-live{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-12);color:var(--body);white-space:nowrap}
 .bd-live i{position:relative;width:8px;height:8px;border-radius:50%;background:#22A35A}
 .bd-live time{color:var(--mute);font-variant-numeric:tabular-nums}

@@ -44,6 +44,20 @@
      ORDER BY amount DESC, m.category_code
   </select>
 
+  <!-- 위와 같은 기준. 수수료는 주문 때 수수료율로 계산한 예상 금액 (쿠폰 부담·부가세·배송비 빼고) -->
+  <select id="findFlows" resultType="com.fashionmall.common.desk.DeskCharts$Flow">
+    SELECT s.seller_name, b.brand_type = 'OWN' AS own, i.status, SUM((i.sale_price + i.extra_price) * i.quantity) AS amount,
+           CAST(SUM(ROUND((i.sale_price + i.extra_price) * i.quantity * i.commission_rate / 100)) AS SIGNED) AS fee
+      FROM orders o
+      JOIN order_item i ON i.order_no = o.order_no
+      JOIN brand b ON b.brand_id = i.brand_id
+      JOIN seller s ON s.seller_id = b.seller_id
+     WHERE o.paid_at &gt;= #{from}
+     GROUP BY s.seller_id, s.seller_name, own, i.status
+    HAVING amount &gt; 0
+     ORDER BY s.seller_id, own, i.status
+  </select>
+
   <select id="findStocks" resultType="com.fashionmall.common.desk.DeskCharts$StockRow">
     SELECT x.product_code, x.option_no, x.product_name, x.option_name, x.stock_qty, x.sold_qty
       FROM (SELECT o.product_code, o.option_no, p.product_name, CONCAT(c.brand_color_name, ' / ', z.size_label) AS option_name, s.stock_qty,

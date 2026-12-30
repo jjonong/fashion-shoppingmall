@@ -4,6 +4,7 @@ import { won } from '../api.js'
 import { Count } from './Motion.jsx'
 import Info from './Info.jsx'
 import SalesTreemap from './SalesTreemap.jsx'
+import VendorFlow from './VendorFlow.jsx'
 
 /** 대시보드 그림 (운영자 페이지·브랜드 관리자 센터 공용): 주문 흐름, 요일·시간대 지도, 많이 팔린 상품, 재고가 적은 상품 */
 
@@ -178,6 +179,7 @@ export const chartBoxes = ({ charts, flow, link, rankTo, stockTo }) => [
   { id: 'hours', title: '요일 · 시간대 주문', w: flow ? 6 : 12, min: 5, el: <HourMap hours={charts.hours} /> },
   ...(flow ? [{ id: 'flow', title: '주문 흐름', w: 6, min: 5, el: <OrderFlow steps={flow} /> }] : []),
   ...(charts.cats ? [{ id: 'cats', title: '카테고리별 판매', w: 12, min: 5, el: <SalesTreemap cats={charts.cats} more={rankTo && rankTo + '?group=CATEGORY'} /> }] : []),
+  ...(charts.flows ? [{ id: 'vendors', title: '입점사별 흐름', w: 12, min: 5, el: <VendorFlow rows={charts.flows} /> }] : []),
   ...(charts.tops ? [{ id: 'tops', title: '많이 팔린 상품', w: 6, min: 4, el: <TopGoods tops={charts.tops} link={link} more={rankTo} /> }] : []),
   ...(charts.stocks ? [{ id: 'stocks', title: '재고가 적은 상품', w: 6, min: 4, el: <StockGauge stocks={charts.stocks} link={link} more={stockTo} /> }] : []),
 ]
