@@ -2,6 +2,7 @@ package com.fashionmall.chat.service;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
@@ -19,9 +20,11 @@ import com.anthropic.errors.AnthropicServiceException;
 import com.anthropic.errors.RateLimitException;
 import com.anthropic.errors.UnauthorizedException;
 import com.anthropic.models.messages.AssistantMessageParam;
+import com.anthropic.models.messages.Base64ImageSource;
 import com.anthropic.models.messages.CacheControlEphemeral;
 import com.anthropic.models.messages.ContentBlock;
 import com.anthropic.models.messages.ContentBlockParam;
+import com.anthropic.models.messages.ImageBlockParam;
 import com.anthropic.models.messages.JsonOutputFormat;
 import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.MessageCreateParams;
@@ -50,6 +53,9 @@ public class ClaudeChatAi implements ChatAi {
 
 	static final int MAX_TOOL_ROUNDS = 4;
 	private static final long MAX_TOKENS = 4000; // 생각하는 토큰도 여기 들어감
+
+	private static final long PHOTO_MAX_TOKENS = 8000; // 상품 설명까지 한 번에 씀
+	private static final Duration PHOTO_TIMEOUT = Duration.ofSeconds(60);
 
 	private final String model;
 	private final String apiKey;
@@ -108,16 +114,44 @@ public class ClaudeChatAi implements ChatAi {
 		messages.add(MessageParam.ofUser(UserMessageParam.builder().content(input).build()));
 		return call(() -> {
 			Message m = loop(job.name(), job.quick(), job.system(), messages, skills.stream().map(ClaudeChatAi::tool).toList(), format(job.fields()), run);
-			try {
-				T t = json.readValue(text(m), type);
-				if (t == null) {
-					throw new ChatAiException("빈 답");
-				}
-				return t;
-			} catch (JacksonException e) {
-				throw new ChatAiException("답의 모양이 다름");
-			}
+			return read(m, type);
 		});
+	}
+
+	@Override
+	public <T> T see(Job job, List<byte[]> photos, String input, Class<T> type) {
+		List<ContentBlockParam> content = new ArrayList<>();
+		for (int i = 0; i < photos.size(); i++) {
+			content.add(ContentBlockParam.ofText(TextBlockParam.builder().text("사진 " + (i + 1)).build()));
+			content.add(ContentBlockParam.ofImage(ImageBlockParam.builder().source(Base64ImageSource.builder()
+					.mediaType(Base64ImageSource.MediaType.IMAGE_JPEG).data(Base64.getEncoder().encodeToString(photos.get(i))).build()).build()));
+		}
+		content.add(ContentBlockParam.ofText(TextBlockParam.builder().text(input).build()));
+		return call(() -> {
+			Message m = client().messages().create(MessageCreateParams.builder().model(model).maxTokens(PHOTO_MAX_TOKENS)
+					.systemOfTextBlockParams(List.of(TextBlockParam.builder().text(job.system()).cacheControl(CacheControlEphemeral.builder().build()).build()))
+					.messages(List.of(MessageParam.ofUserOfContentBlockParams(content)))
+					.outputConfig(OutputConfig.builder().effort(OutputConfig.Effort.MEDIUM).format(format(job.fields())).build()).build(),
+					RequestOptions.builder().timeout(PHOTO_TIMEOUT).build());
+			log.info("{} 사용량: 사진 {}장, 입력 {} · 출력 {} 토큰", job.name(), photos.size(), m.usage().inputTokens(), m.usage().outputTokens());
+			StopReason stop = m.stopReason().orElse(null);
+			if (!StopReason.END_TURN.equals(stop)) {
+				throw new ChatAiException("답이 끝나지 않음: " + (stop == null ? "" : stop.asString()));
+			}
+			return read(m, type);
+		});
+	}
+
+	private <T> T read(Message m, Class<T> type) {
+		try {
+			T t = json.readValue(text(m), type);
+			if (t == null) {
+				throw new ChatAiException("빈 답");
+			}
+			return t;
+		} catch (JacksonException e) {
+			throw new ChatAiException("답의 모양이 다름");
+		}
 	}
 
 	private static Tool tool(Skill s) {

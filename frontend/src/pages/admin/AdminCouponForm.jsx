@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api } from '../../api.js'
+import CategoryPick from '../../components/CategoryPick.jsx'
 import { Money, Row, Section, Text } from './AdminSellerForm.jsx'
 import { AUTO_TYPE, COUPON_TYPE, discount, ISSUE_TYPE } from './AdminCoupons.jsx'
 
@@ -11,7 +12,7 @@ const EMPTY = {
   issueType: 'DOWNLOAD', autoIssueType: 'JOIN', gradeCode: '', promoCode: '', issueLimitCount: '', perMemberLimit: 1, issueStartAt: '', issueEndAt: '', validDays: 30, validEndAt: '',
 }
 
-/** 쿠폰 만들기 · 고치기. 한 장이라도 발급한 쿠폰은 이름·수량·발급 종료일시만 */
+/** 쿠폰 등록 · 수정. 한 장이라도 발급한 쿠폰은 이름·수량·발급 종료일시만 */
 export default function AdminCouponForm() {
   const { code } = useParams()
   const navigate = useNavigate()
@@ -69,10 +70,10 @@ export default function AdminCouponForm() {
   const setT = (i, n) => setTargets(targets.map((t, k) => (k === i ? { ...t, ...n } : t)))
   return (
     <>
-      <h1 className="pt">{code ? '쿠폰 고치기' : '쿠폰 만들기'}</h1>
+      <h1 className="pt">{code ? '쿠폰 수정' : '쿠폰 등록'}</h1>
       <p><Link className="lnk" to={back}>{code ? '쿠폰으로 돌아가기' : '쿠폰 목록'}</Link></p>
       {msg && <div className="msg err" role="alert">{msg}</div>}
-      {locked && <div className="msg">이미 발급한 쿠폰이라 이름, 수량, 발급 종료일시만 고칠 수 있습니다. 할인 조건을 바꾸려면 이 쿠폰을 끝내고 새로 만들어 주세요.</div>}
+      {locked && <div className="msg">발급 이력이 있는 쿠폰은 이름, 수량, 발급 종료일시만 수정할 수 있습니다. 할인 조건을 변경하려면 발급을 종료한 후 새 쿠폰을 등록해 주십시오.</div>}
       {refs && (!code || old) && (
         <form className="p-form ad-reg" onSubmit={submit}>
           <Section title="할인">
@@ -82,21 +83,21 @@ export default function AdminCouponForm() {
                 <Row l="쿠폰 유형" hint={{ CART: '주문 전체에 1장', PRODUCT: '상품 한 줄에 1장', SHIPPING: '배송비가 가장 큰 브랜드 하나' }[f.couponType]}><select value={f.couponType} onChange={set('couponType')} aria-label="쿠폰 유형">{Object.entries(COUPON_TYPE).map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></Row>
                 {pick('할인 방식', 'discountType', { AMOUNT: '금액 (원)', RATE: '비율 (%)' })}
                 {f.discountType === 'RATE'
-                  ? <><Row l="할인율 (%)" must><input className="in" inputMode="numeric" value={f.discountValue} onChange={(e) => setF({ ...f, discountValue: e.target.value.replace(/\D/g, '').slice(0, 3) })} aria-label="할인율" /></Row><Money l="최대 할인 금액" v={f} k="maxDiscountAmount" set={setF} hint="비우면 상한 없음" /></>
+                  ? <><Row l="할인율 (%)" must><input className="in" inputMode="numeric" value={f.discountValue} onChange={(e) => setF({ ...f, discountValue: e.target.value.replace(/\D/g, '').slice(0, 3) })} aria-label="할인율" /></Row><Money l="최대 할인 금액" v={f} k="maxDiscountAmount" set={setF} hint="미입력 시 상한 없음" /></>
                   : <Money l="할인 금액" v={f} k="discountValue" set={setF} must />}
-                <Money l="최소 주문 금액" v={f} k="minOrderAmount" set={setF} hint="비우면 조건 없음, 적용 대상 상품 금액 기준" />
+                <Money l="최소 주문 금액" v={f} k="minOrderAmount" set={setF} hint="미입력 시 조건 없음, 적용 대상 상품 금액 기준" />
               </>
             )}
           </Section>
           {!locked && (
-            <Section title="적용 대상과 비용" note="적용 대상을 넣지 않으면 전체 상품(브랜드를 고르면 그 브랜드 전체)에 쓸 수 있습니다. 카테고리는 하위까지 포함하고, 제외가 먼저입니다.">
+            <Section title="적용 대상과 비용" note="적용 대상을 지정하지 않으면 전체 상품에 적용됩니다. 브랜드를 선택한 경우 해당 브랜드의 상품으로 한정됩니다. 하위 카테고리도 포함되며 제외 조건이 우선 적용됩니다.">
               {pick('브랜드', 'brandId', Object.fromEntries([['', '전체 브랜드'], ...refs.brands.map((b) => [b.code, b.name])]))}
               <Row l="적용 대상">
                 {targets.map((t, i) => (
                   <div className="ad-tg" key={i}>
                     <select value={t.excluded ? 'Y' : 'N'} onChange={(e) => setT(i, { excluded: e.target.value === 'Y' })} aria-label={`대상 ${i + 1} 포함 여부`}><option value="N">포함</option><option value="Y">제외</option></select>
                     {t.kind === 'category'
-                      ? <select value={t.code} onChange={(e) => setT(i, { code: e.target.value })} aria-label={`대상 ${i + 1} 카테고리`}><option value="">카테고리 고르기</option>{refs.categories.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}</select>
+                      ? <CategoryPick className="cat-line" first="카테고리 고르기" items={refs.categories} value={t.code} onChange={(code) => setT(i, { code })} label={`대상 ${i + 1} 카테고리`} />
                       : <input className="in" value={t.code} maxLength={20} onChange={(e) => setT(i, { code: e.target.value.trim() })} placeholder="상품 코드" aria-label={`대상 ${i + 1} 상품 코드`} />}
                     <button type="button" className="btn sm" onClick={() => setTargets(targets.filter((_, k) => k !== i))} aria-label={`대상 ${i + 1} 빼기`}>빼기</button>
                   </div>
@@ -104,7 +105,7 @@ export default function AdminCouponForm() {
                 <button type="button" className="btn sm" onClick={() => setTargets([...targets, { kind: 'category', code: '', excluded: false }])}>+ 카테고리</button>{' '}
                 <button type="button" className="btn sm" onClick={() => setTargets([...targets, { kind: 'product', code: '', excluded: false }])}>+ 상품</button>
               </Row>
-              {pick('비용 부담', 'burdenType', { PLATFORM: '플랫폼', BRAND: '브랜드', SHARED: '나눠 부담' }, '브랜드 부담분은 그 브랜드의 정산 금액에서 뺍니다. 브랜드와 합의한 쿠폰만 만들어 주세요.')}
+              {pick('비용 부담', 'burdenType', { PLATFORM: '플랫폼', BRAND: '브랜드', SHARED: '공동 부담' }, '브랜드 부담금은 해당 브랜드의 정산 금액에서 차감됩니다. 브랜드와 사전 합의한 쿠폰만 등록해 주십시오.')}
               {f.burdenType === 'SHARED' && <Row l="브랜드 부담 비율 (%)" must><input className="in" inputMode="decimal" value={f.brandBurdenRate} onChange={(e) => setF({ ...f, brandBurdenRate: e.target.value.replace(/[^\d.]/g, '') })} aria-label="브랜드 부담 비율" /></Row>}
             </Section>
           )}
@@ -117,10 +118,10 @@ export default function AdminCouponForm() {
                 {pick('회원 등급', 'gradeCode', Object.fromEntries([['', '제한 없음'], ...refs.grades.map((g) => [g.code, g.name + ' 회원만'])]))}
               </>
             )}
-            <Row l="총 발급 수량" hint="선착순이고 비우면 제한이 없습니다."><input className="in" inputMode="numeric" value={f.issueLimitCount} onChange={(e) => setF({ ...f, issueLimitCount: e.target.value.replace(/\D/g, '').slice(0, 7) })} aria-label="총 발급 수량" />{locked && <small className="sub">지금까지 {old.coupon.issuedCount}장 발급</small>}</Row>
-            <Row l="회원당 발급 수" must hint={f.issueType === 'AUTO' && { GRADE: '매달 이만큼 발급합니다.', BIRTHDAY: '해마다 이만큼 발급합니다.' }[f.autoIssueType]}><input className="in" inputMode="numeric" value={f.perMemberLimit} onChange={(e) => setF({ ...f, perMemberLimit: e.target.value.replace(/\D/g, '').slice(0, 2) })} aria-label="회원당 발급 수" /></Row>
+            <Row l="총 발급 수량" hint="선착순으로 발급되며 수량 미입력 시 제한이 없습니다."><input className="in" inputMode="numeric" value={f.issueLimitCount} onChange={(e) => setF({ ...f, issueLimitCount: e.target.value.replace(/\D/g, '').slice(0, 7) })} aria-label="총 발급 수량" />{locked && <small className="sub">지금까지 {old.coupon.issuedCount}장 발급</small>}</Row>
+            <Row l="회원당 발급 수" must hint={f.issueType === 'AUTO' && { GRADE: '매월 발급할 수량입니다.', BIRTHDAY: '매년 발급할 수량입니다.' }[f.autoIssueType]}><input className="in" inputMode="numeric" value={f.perMemberLimit} onChange={(e) => setF({ ...f, perMemberLimit: e.target.value.replace(/\D/g, '').slice(0, 2) })} aria-label="회원당 발급 수" /></Row>
             {!locked && when('발급 시작일시', 'issueStartAt', null, true)}
-            {when('발급 종료일시', 'issueEndAt', '비우면 계속 발급')}
+            {when('발급 종료일시', 'issueEndAt', '미입력 시 계속 발급')}
             {!locked && (
               <Row l="사용 기한" must>
                 <div className="chips ad-by">{[[true, '받은 날부터'], [false, '정한 날짜까지']].map(([v, l]) => <button key={l} type="button" className={'chip' + (byDays === v ? ' on' : '')} onClick={() => setByDays(v)}>{l}</button>)}</div>
@@ -129,7 +130,7 @@ export default function AdminCouponForm() {
               </Row>
             )}
           </Section>
-          <div className="p-acts"><button type="submit" className="btn blk" disabled={busy}>{code ? '저장' : '쿠폰 만들기'}</button></div>
+          <div className="p-acts"><button type="submit" className="btn blk" disabled={busy}>{code ? '저장' : '쿠폰 등록'}</button></div>
         </form>
       )}
     </>

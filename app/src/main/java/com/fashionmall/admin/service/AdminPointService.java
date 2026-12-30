@@ -61,7 +61,7 @@ public class AdminPointService {
 	public AdminCouponView.Given give(AdminPrincipal me, List<String> memberIds, Integer amount, String reason) {
 		String why = AdminAccountService.text(reason, 150, "지급 사유");
 		if (amount == null || amount < 1 || amount > MAX_GIVE) {
-			throw new AdminException("지급할 포인트는 1~" + won(MAX_GIVE) + "P로 적어 주세요.");
+			throw new AdminException("지급할 포인트는 1~" + won(MAX_GIVE) + "P로 입력해 주십시오.");
 		}
 		Set<String> ids = new TreeSet<>(); // 늘 같은 순서로 잠금
 		for (String id : memberIds == null ? List.<String>of() : memberIds) {
@@ -70,16 +70,16 @@ public class AdminPointService {
 			}
 		}
 		if (ids.isEmpty() || ids.size() > MAX_MEMBERS) {
-			throw new AdminException("회원 아이디를 1~" + MAX_MEMBERS + "명까지 적어 주세요.");
+			throw new AdminException("회원 아이디를 1~" + MAX_MEMBERS + "명까지 입력해 주십시오.");
 		}
 		Map<String, MemberAccount> members = new LinkedHashMap<>();
 		ids.forEach(id -> members.put(id, memberMapper.lockAccount(id)));
 		LocalDateTime now = now();
 		List<AdminCouponView.Failed> failed = new ArrayList<>();
 		members.forEach((id, m) -> {
-			String problem = m == null || "WITHDRAWN".equals(m.getStatus()) ? "없는 회원입니다."
+			String problem = m == null || "WITHDRAWN".equals(m.getStatus()) ? "등록되지 않은 회원입니다."
 					: !"ACTIVE".equals(m.getStatus()) ? "이용 중인 회원이 아닙니다."
-					: pointService.justAdjusted(m.getMemberId(), amount, why, me.actor()) ? "방금 같은 내용으로 지급했습니다. 한 번 더 주려면 1분 뒤에 다시 해 주세요." : null;
+					: pointService.justAdjusted(m.getMemberId(), amount, why, me.actor()) ? "동일한 내용으로 이미 지급했습니다. 추가 지급은 1분 후에 가능합니다." : null;
 			if (problem != null) {
 				failed.add(new AdminCouponView.Failed(id, problem));
 				return;
@@ -97,11 +97,11 @@ public class AdminPointService {
 	public String take(AdminPrincipal me, String memberId, Integer amount, String reason) {
 		String why = AdminAccountService.text(reason, 150, "회수 사유");
 		if (amount == null || amount < 1) {
-			throw new AdminException("회수할 포인트를 1P 이상 적어 주세요.");
+			throw new AdminException("회수할 포인트를 1P 이상 입력해 주십시오.");
 		}
 		String id = member(memberId).getMemberId();
 		if (pointService.justAdjusted(id, -amount, why, me.actor())) {
-			throw new AdminException("방금 같은 내용으로 회수했습니다. 한 번 더 회수하려면 1분 뒤에 다시 해 주세요.");
+			throw new AdminException("동일한 내용으로 이미 회수했습니다. 추가 회수는 1분 후에 가능합니다.");
 		}
 		try {
 			pointService.takeByAdmin(id, amount, why, me.actor(), now());
@@ -116,7 +116,7 @@ public class AdminPointService {
 	private MemberAccount member(String memberId) {
 		MemberAccount m = memberMapper.lockAccount(AdminAccountService.text(memberId, 20, "회원 아이디").toLowerCase());
 		if (m == null || "WITHDRAWN".equals(m.getStatus())) {
-			throw new AdminException("없는 회원입니다. 아이디 전체를 정확히 적어 주세요.");
+			throw new AdminException("등록되지 않은 회원입니다. 아이디 전체를 정확히 입력해 주십시오.");
 		}
 		return m;
 	}

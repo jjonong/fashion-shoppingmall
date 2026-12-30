@@ -18,6 +18,7 @@ import com.fashionmall.brand.web.PartnerInterceptor;
 import com.fashionmall.brand.web.PartnerUser;
 import com.fashionmall.chat.service.ChatAiException;
 import com.fashionmall.chat.service.DraftService;
+import com.fashionmall.chat.service.PhotoFillService;
 import com.fashionmall.common.security.RateLimiter;
 import com.fashionmall.common.web.ApiError;
 
@@ -29,10 +30,12 @@ public class PartnerDraftApiController {
 	private static final String USER = PartnerInterceptor.USER_ATTR;
 
 	private final DraftService drafts;
+	private final PhotoFillService photos;
 	private final RateLimiter limiter;
 
-	public PartnerDraftApiController(DraftService drafts, RateLimiter limiter) {
+	public PartnerDraftApiController(DraftService drafts, PhotoFillService photos, RateLimiter limiter) {
 		this.drafts = drafts;
+		this.photos = photos;
 		this.limiter = limiter;
 	}
 
@@ -54,7 +57,13 @@ public class PartnerDraftApiController {
 		return limited(user, () -> drafts.description(user, body.form(), body.points()));
 	}
 
-	private ResponseEntity<Object> limited(PartnerUser user, Supplier<DraftService.Draft> work) {
+	/** 올린 사진으로 상품 등록 칸 채우기 */
+	@PostMapping("/photos")
+	public ResponseEntity<Object> photos(@RequestAttribute(USER) PartnerUser user, @RequestBody PhotoFillService.Ask body) {
+		return limited(user, () -> photos.fill(user, body));
+	}
+
+	private ResponseEntity<Object> limited(PartnerUser user, Supplier<?> work) {
 		if (limiter.acquire("partner-ai-day", "b:" + user.brandUserId()) > 0 || limiter.acquire("partner-ai-total", "all") > 0) {
 			return error(HttpStatus.TOO_MANY_REQUESTS, "오늘 쓸 수 있는 AI 초안 횟수를 모두 썼습니다. 직접 작성해 주세요.");
 		}

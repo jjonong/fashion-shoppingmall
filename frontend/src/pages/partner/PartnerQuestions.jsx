@@ -42,7 +42,7 @@ export default function PartnerQuestions() {
         <div className="chips">
           {REPLY.map(([v, label]) => <button key={v} type="button" className={'chip' + (reply === v ? ' on' : '')} onClick={() => go({ reply: v })}>{label}{v === 'N' && data ? ` ${won(data.summary.unanswered)}` : ''}</button>)}
         </div>
-        <select className="p-brand" value={type} onChange={(e) => go({ type: e.target.value })} aria-label="문의 유형 고르기">
+        <select className="p-brand" value={type} onChange={(e) => go({ type: e.target.value })} aria-label="문의 유형 선택">
           <option value="">유형 전체</option>
           {data?.types.map((t) => <option key={t.code} value={t.code}>{t.label}</option>)}
         </select>
@@ -55,7 +55,7 @@ export default function PartnerQuestions() {
       {data && (
         <section className="box pr-list">
           <p className="sub p-count">{won(data.total)}개 · {reply ? '최신순' : '미답변 먼저'}</p>
-          {data.questions.length === 0 && <p>{reply === 'N' && !type && !q ? '답변을 기다리는 문의가 없습니다.' : '조건에 맞는 문의가 없습니다.'}</p>}
+          {data.questions.length === 0 && <p>{reply === 'N' && !type && !q ? '미답변 문의가 없습니다.' : '조건에 맞는 문의가 없습니다.'}</p>}
           {data.questions.map((x) => <Question key={x.productCode + '-' + x.questionNo} x={x} act={act} />)}
         </section>
       )}
@@ -87,14 +87,14 @@ function Question({ x, act }) {
           <b>답변</b> <small className="sub">{x.answer.writer} · {x.answer.createdAt.slice(0, 10)}{x.answer.edited && ' · 고침'}</small>
           <p className="pr-tx">{x.answer.content}</p>
           <div className="p-acts">
-            <button type="button" className="btn sm" onClick={open}>고치기</button>
-            <button type="button" className="btn sm" disabled={busy} onClick={() => run(base + '/delete')}>지우기</button>
+            <button type="button" className="btn sm" onClick={open}>수정</button>
+            <button type="button" className="btn sm" disabled={busy} onClick={() => run(base + '/delete')}>삭제</button>
           </div>
         </div>
       )}
-      {!x.answer && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답변 쓰기</button></div>}
+      {!x.answer && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답변 작성</button></div>}
       {editing && (
-        <ReplyEditor initial={x.answer?.content ?? ''} label="답변" placeholder={x.secret ? '문의한 고객에게만 보이는 답변' : '모든 고객에게 보이는 답변'}
+        <ReplyEditor initial={x.answer?.content ?? ''} label="답변" placeholder={x.secret ? '문의 작성자에게만 공개되는 답변' : '전체 공개 답변'}
           draftPath={x.secret ? null : `/partner/ai/questions/${x.productCode}/${x.questionNo}`} submitText={x.answer ? '저장' : '등록'} busy={busy}
           onSubmit={(content) => run(base, { content })} onClose={() => setEditing(false)} />
       )}

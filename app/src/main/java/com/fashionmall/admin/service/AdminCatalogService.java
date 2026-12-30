@@ -69,8 +69,7 @@ public class AdminCatalogService {
 		Paging p = paging(counts, state, page);
 		return new AdminCatalogView.GoodsPage(mapper.findGoods(text(q), text(brand), text(category), p.state(), PAGE_SIZE, p.offset()).stream()
 				.map(g -> new AdminCatalogView.GoodsItem(g, photo(g.productCode()))).toList(), counts, p.total(), p.page(), p.pages(),
-				mapper.findBrands(), mapper.findCategories().stream().filter(c -> c.depth() == 1)
-						.map(c -> new AdminCatalogView.Code(c.categoryCode(), c.categoryName())).toList());
+				mapper.findBrands(), mapper.findCategoryPaths());
 	}
 
 	@Transactional(readOnly = true)
@@ -109,13 +108,13 @@ public class AdminCatalogService {
 	public String addCategory(AdminPrincipal me, AdminCatalogView.CategoryBody b) {
 		String code = b.categoryCode() == null ? "" : b.categoryCode().strip().toUpperCase();
 		if (!code.matches("[A-Z][A-Z0-9_]{1,29}")) {
-			throw new AdminException("카테고리 코드는 영문 대문자로 시작해 영문·숫자·밑줄 2~30자로 적어 주세요.");
+			throw new AdminException("카테고리 코드는 영문 대문자로 시작해 영문·숫자·밑줄 2~30자로 입력해 주십시오.");
 		}
 		mapper.lockCategories();
 		List<Category> all = mapper.findCategories();
 		Category parent = one(all, b.parentCode());
-		if (parent.depth() >= 3) {
-			throw new AdminException("카테고리는 3단계까지 만들 수 있습니다.");
+		if (parent.depth() >= 4) {
+			throw new AdminException("카테고리는 4단계까지 만들 수 있습니다.");
 		}
 		if (!parent.active()) {
 			throw new AdminException("숨긴 카테고리에는 하위 카테고리를 만들 수 없습니다.");
@@ -124,7 +123,7 @@ public class AdminCatalogService {
 			throw new AdminException("상품이 바로 등록된 카테고리에는 하위 카테고리를 만들 수 없습니다.");
 		}
 		if (all.stream().anyMatch(c -> c.categoryCode().equals(code))) {
-			throw new AdminException("이미 있는 카테고리 코드입니다.");
+			throw new AdminException("이미 등록된 카테고리 코드입니다.");
 		}
 		int next = all.stream().filter(child(parent)).mapToInt(Category::sortOrder).max().orElse(0) + 1;
 		Category c = new Category(code, parent.categoryCode(), name(b), parent.depth() + 1, b.sortOrder() == null ? next : order(b), parent.itemType(),
@@ -147,14 +146,14 @@ public class AdminCatalogService {
 		if (c.active() && !active) {
 			// 숨긴 카테고리의 상품은 고객 메뉴와 상품 등록 폼에서 갈 곳이 없어짐
 			if (all.stream().filter(child(c)).anyMatch(Category::active)) {
-				throw new AdminException("사용 중인 하위 카테고리를 먼저 숨겨 주세요.");
+				throw new AdminException("사용 중인 하위 카테고리를 먼저 숨겨 주십시오.");
 			}
 			if (c.products() > 0) {
 				throw new AdminException("상품 " + c.products() + "개가 등록된 카테고리는 숨길 수 없습니다.");
 			}
 		}
 		if (!c.active() && active && c.parentCode() != null && !one(all, c.parentCode()).active()) {
-			throw new AdminException("상위 카테고리를 먼저 사용으로 바꿔 주세요.");
+			throw new AdminException("상위 카테고리의 상태를 먼저 사용으로 변경해 주십시오.");
 		}
 		try {
 			mapper.updateCategory(new Category(c.categoryCode(), c.parentCode(), name(b), c.depth(), order(b), c.itemType(), notice(b), active, 0, 0,
@@ -179,14 +178,14 @@ public class AdminCatalogService {
 
 	private static int order(AdminCatalogView.CategoryBody b) {
 		if (b.sortOrder() == null || b.sortOrder() < 0 || b.sortOrder() > 999) {
-			throw new AdminException("정렬 순서는 0~999로 적어 주세요.");
+			throw new AdminException("정렬 순서는 0~999로 입력해 주십시오.");
 		}
 		return b.sortOrder();
 	}
 
 	private String notice(AdminCatalogView.CategoryBody b) {
 		if (mapper.findCodes("NOTICE_TYPE").stream().noneMatch(n -> n.code().equals(b.noticeType()))) {
-			throw new AdminException("고시 유형을 골라 주세요.");
+			throw new AdminException("고시 유형을 선택해 주십시오.");
 		}
 		return b.noticeType();
 	}

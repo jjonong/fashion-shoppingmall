@@ -179,7 +179,7 @@ public class DraftService {
 		return m;
 	}
 
-	private static String html(DescriptionJson d) {
+	static String html(DescriptionJson d) {
 		StringBuilder sb = new StringBuilder("<h3>").append(esc(d.title(), 60)).append("</h3><p>").append(esc(d.intro(), 500)).append("</p>");
 		if (d.sections() != null) {
 			d.sections().stream().filter(s -> s != null && !blank(s.heading()) && !blank(s.body())).limit(3)

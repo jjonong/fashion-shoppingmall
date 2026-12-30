@@ -25,16 +25,16 @@ export default function CategoryRank({ cats, days, byAmount }) {
   const rows = root ? cats.filter((c) => c.leafName !== null && c.groupName === root) : [...mids]
   if (!byAmount) rows.sort((a, b) => b.quantity - a.quantity || b.amount - a.amount)
   const total = sum(rows)
-  if (!cats.length) return <Table head={['순위', '카테고리', '주문', '판매 수량', '판매 금액']} rows={[]} empty="이 기간에 팔린 상품이 없습니다." />
+  if (!cats.length) return <Table cols={[60, 0, 110, 110, 140]} head={['순위', '카테고리', '주문', '판매 수량', '판매 금액']} rows={[]} empty="이 기간에 팔린 상품이 없습니다." />
   return (
     <>
       <section className="box tm tm-big">
         <h3>{root || '전체'} <small>최근 {days}일 {won(total)}원</small><Info>칸이 넓을수록 판매 금액이 크고, 금색 칸은 그 묶음에서 1위입니다. 비율은 지금 보고 있는 묶음 안에서의 비율이고, ▲▼는 바로 앞 {days}일의 판매 금액과 견준 것입니다.</Info>
-          <span className="chips" role="group" aria-label="묶음 고르기">{['', ...roots.map((r) => r.name)].map((name) => <button key={name} type="button" className={'chip' + (root === name ? ' on' : '')} aria-pressed={root === name} onClick={() => setPick(name)}>{name || '전체'}</button>)}</span>
+          <span className="chips" role="group" aria-label="묶음 선택">{['', ...roots.map((r) => r.name)].map((name) => <button key={name} type="button" className={'chip' + (root === name ? ' on' : '')} aria-pressed={root === name} onClick={() => setPick(name)}>{name || '전체'}</button>)}</span>
         </h3>
         <Treemap key={root + days} groups={groups} onPick={root ? undefined : setPick} />
       </section>
-      <Table head={['순위', '묶음', '카테고리', '주문', '판매 수량', '판매 금액', '비율', `이전 ${days}일보다`]} rows={rows} empty="">
+      <Table cols={[60, 80, 0, 110, 110, 140, 90, 130]} head={['순위', '묶음', '카테고리', '주문', '판매 수량', '판매 금액', '비율', `이전 ${days}일보다`]} rows={rows} empty="">
         {rows.map((r, i) => (
           <tr key={r.groupName + r.name + r.leafName}><td>{i + 1}</td><td>{root ? r.name : r.groupName}</td><td><b>{r.leafName ?? r.name}</b></td><td>{won(r.orders)}건</td><td>{won(r.quantity)}개</td><td>{won(r.amount)}원</td><td>{((r.amount / total) * 100).toFixed(1)}%</td><td>{change(r) || '-'}</td></tr>
         ))}

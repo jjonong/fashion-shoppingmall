@@ -51,7 +51,7 @@ public final class PartnerView {
 	}
 
 	/**
-	 * @param cancelPending 담은 상품에 처리 전 취소 신청이 있어 송장을 넣을 수 없음
+	 * @param cancelPending 담은 상품에 처리 전 취소 신청이 있어 송장을 등록할 수 없음
 	 */
 	public record Shipment(int shipmentNo, Integer claimNo, String status, String statusName, String carrierCode, String carrierName,
 			String invoiceNo, LocalDateTime invoicedAt, LocalDateTime shippedAt, LocalDateTime deliveredAt, List<ShipItem> items,

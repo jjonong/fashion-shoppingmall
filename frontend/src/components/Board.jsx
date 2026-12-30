@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { usePointer } from './Motion.jsx'
+import BoardPlan from './BoardPlan.jsx'
 
 /** 상자 높이를 직접 정했으면 true: 그래프가 상자 높이에 맞춰 늘어남 (StatChart) */
 export const BoxFit = createContext(null)
@@ -45,6 +46,7 @@ function pull(b, k, v, to, [stiff, damp], dt) {
  * 움직임은 용수철(라이브러리 없음)이라 옮기는 동안 다른 상자가 비켜나고, 놓으면 살짝 지나쳤다가 자리를 잡음.
  * 배치는 이 브라우저에 계정마다 저장(localStorage). 폭은 12칸 중 몇 칸, 높이는 정하지 않으면 내용만큼.
  * 1024 이하에서는 폭을 한 줄에 한두 개로 정리해 보여 주고 순서·높이만 바꿈.
+ * [화면 구성](BoardPlan.jsx): 무엇을 볼지 고르고 도트 위의 타일을 옮기고 크기를 바꿔 한꺼번에 배치하는 팝업. 안 보는 상자는 배치에 off로 남아 자리를 기억함
  * @param live 오른쪽 위에 놓는 실시간 표시 (useLive.jsx). 배치를 바꿨으면 그 옆에 [기본 배치로]
  * @param name 저장 이름 (화면 + 계정)  @param items [{ id, title, w: 기본 칸 수, min: 가장 좁은 칸 수, el }]
  */
@@ -53,6 +55,7 @@ export default function Board({ title, name, items, live }) {
   const [saved, setSaved] = useState(() => load(key))
   const [act, setAct] = useState(null) // 지금 끄는 상자 { id, kind: 'move' | 'size' }
   const [said, setSaid] = useState('')
+  const [plan, setPlan] = useState(null) // 화면 구성 팝업을 열 때 잰 상자마다 원래 높이
   const grid = useRef(null)
   const bodies = useRef(new Map()) // 상자마다 제자리에서 벗어난 거리·속도
   const spots = useRef(new Map()) // 상자마다 마지막으로 놓인 자리 (움직임 제외)
@@ -60,18 +63,34 @@ export default function Board({ title, name, items, live }) {
   const frame = useRef(0)
   // 마우스를 따라 변하는 테두리 색의 자리 (board.css). 상자를 끄는 동안은 쉼
   const rest = useRef(0)
-  usePointer(useCallback((x, y) => {
+  const rims = useRef(null) // 빛이 쓰는 상자 자리(문서 기준). 움직일 때마다 재면 끊겨서, 배치나 크기가 바뀔 때만 다시 잼
+  usePointer(useCallback((x, y, scrolling) => {
     // 마우스·스크롤이 움직이는 동안 배경 금빛은 잠깐 멈춤 (화면 전체를 함께 다시 그려 끊기지 않게, admin-theme.css)
     const app = grid.current.closest('.ad-app')
-    app.classList.add('bg-rest')
+    if (x === null) {
+      clearTimeout(rest.current)
+      app.classList.toggle('bg-rest', scrolling)
+      for (const r of rims.current || []) {
+        if (r.on) { r.on = false; r.el.classList.remove('on') }
+      }
+      return
+    }
+    const px = x + scrollX, py = y + scrollY // 변경 전에 한 번만 읽음 (바꾸고 읽기를 되풀이하면 그때마다 화면을 다시 계산함)
+    if (!app.classList.contains('bg-rest')) app.classList.add('bg-rest')
     clearTimeout(rest.current)
     rest.current = setTimeout(() => app.classList.remove('bg-rest'), 500)
     if (!grid.current.matches(':hover') || grid.current.matches('.bd-on,[data-live]')) return
-    const all = [...grid.current.querySelectorAll('.bd-glow')].map((el) => [el, el.getBoundingClientRect()])
-    for (const [el, r] of all) {
-      const near = x > r.left - LIGHT && x < r.right + LIGHT && y > r.top - LIGHT && y < r.bottom + LIGHT
-      el.classList.toggle('on', near)
-      if (near) el.firstChild.style.transform = `translate(${x - r.left}px,${y - r.top}px)`
+    if (!rims.current) {
+      const g = grid.current.getBoundingClientRect()
+      rims.current = [...grid.current.children].map((c) => ({ el: c.querySelector('.bd-glow'), x: g.left + scrollX + c.offsetLeft, y: g.top + scrollY + c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }))
+    }
+    for (const r of rims.current) {
+      const dx = px - r.x, dy = py - r.y
+      // 테두리에서 가장 가까운 거리 (밖이면 음수). 상자 한가운데면 빛이 테두리에 닿지 않으니 끔
+      const deep = Math.min(dx, r.w - dx, dy, r.h - dy)
+      const near = deep > -LIGHT && deep < LIGHT
+      if (near !== r.on) { r.on = near; r.el.classList.toggle('on', near) }
+      if (near) r.el.firstChild.style.transform = `translate(${dx + 1}px,${dy + 1}px)`
     }
   }, []))
   const list = arrange(items, saved)
@@ -144,6 +163,7 @@ export default function Board({ title, name, items, live }) {
   // 배치가 바뀌면 예전 자리에서 출발해 새 자리로
   useLayoutEffect(() => {
     let moved = false
+    rims.current = null
     for (const el of grid.current.children) {
       const was = spots.current.get(el.dataset.id)
       const spot = place(el)
@@ -161,9 +181,10 @@ export default function Board({ title, name, items, live }) {
 
   // 창 크기나 내용이 바뀌어 자리가 달라진 것은 움직임 없이 새 자리로 기억
   useEffect(() => {
-    const ob = new ResizeObserver(() => { if (!hand.current && grid.current) for (const el of grid.current.children) spots.current.set(el.dataset.id, place(el)) })
+    const ob = new ResizeObserver(() => { rims.current = null; if (!hand.current && grid.current) for (const el of grid.current.children) spots.current.set(el.dataset.id, place(el)) })
     ob.observe(grid.current)
-    return () => { ob.disconnect(); cancelAnimationFrame(frame.current); frame.current = 0 }
+    const app = grid.current.closest('.ad-app')
+    return () => { ob.disconnect(); cancelAnimationFrame(frame.current); frame.current = 0; clearTimeout(rest.current); app?.classList.remove('bg-rest') }
   }, [])
 
   const keep = (next) => { try { localStorage.setItem(key, JSON.stringify(next)) } catch { /* 저장소를 못 쓰면 이번 화면에서만 */ } }
@@ -267,7 +288,7 @@ export default function Board({ title, name, items, live }) {
       const done = now.current.map((x) => (x.id === id && x.h ? { ...x, h: Math.round(x.h / 10) * 10 } : x))
       const changed = done.some((x, i) => x.id !== list[i]?.id || x.w !== list[i]?.w || x.h !== list[i]?.h)
       if (cancel) show(before)
-      else if (changed) { show(done); keep(done); setSaid(`${of(id).title} 상자를 ${kind === 'move' ? '옮겼습니다' : '크기를 바꿨습니다'}.`) }
+      else if (changed) { show(done); keep(done); setSaid(`${of(id).title} 상자를 ${kind === 'move' ? '옮겼습니다' : '크기를 변경했습니다'}.`) }
       run()
     })
   }
@@ -279,8 +300,11 @@ export default function Board({ title, name, items, live }) {
     e.preventDefault()
     const l = list.find((x) => x.id === id)
     let next = null
-    if (!e.shiftKey) next = reorder(id, list.indexOf(l) + d[0] + d[1])
-    else if (d[1]) next = patch(id, { h: Math.max(MIN_H, Math.round(box(id).offsetHeight / 10) * 10 + d[1] * 20) })
+    if (!e.shiftKey) {
+      const seen = list.filter((x) => !x.off)
+      const to = seen[seen.indexOf(l) + d[0] + d[1]] // 숨긴 상자는 건너뜀
+      if (to) next = reorder(id, list.filter((x) => x !== l).indexOf(to) + (d[0] + d[1] > 0 ? 1 : 0))
+    } else if (d[1]) next = patch(id, { h: Math.max(MIN_H, Math.round(box(id).offsetHeight / 10) * 10 + d[1] * 20) })
     else if (wide()) next = patch(id, { w: clamp(l.w + d[0], of(id).min, COLS) })
     if (!next) return
     show(next)
@@ -294,18 +318,37 @@ export default function Board({ title, name, items, live }) {
     setSaid('기본 배치로 되돌렸습니다.')
   }
 
+  const seen = list.filter((l) => !l.off)
+  const changed = list.some((l, i) => l.id !== items[i].id || l.w !== items[i].w || l.h || l.off)
+  // 높이를 정해 둔 상자는 잠깐 풀어서 원래 높이를 잼 (팝업에서 원래 높이 = 3칸)
+  const open = () => setPlan(Object.fromEntries([...grid.current.children].map((el) => {
+    const { height } = el.style
+    el.style.height = ''
+    el.classList.remove('bd-h')
+    const tall = el.offsetHeight
+    el.style.height = height
+    if (height) el.classList.add('bd-h')
+    return [el.dataset.id, tall]
+  })))
+  const done = (next) => {
+    setPlan(null)
+    if (next.every((l, i) => l.id === items[i].id && l.w === items[i].w && !l.h && !l.off)) return reset()
+    show(next)
+    keep(next)
+    return setSaid('화면 구성을 저장했습니다.')
+  }
+
   return (
     <>
       <h1 className="mo-sr">{title}</h1>
-      {(live || saved.length > 0) && (
-        <div className="bd-now">
-          {saved.length > 0 && <button type="button" className="bd-reset" onClick={reset} title="상자 자리와 크기를 처음대로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1112 20a8 8 0 01-7.4-5" /></svg><span>기본 배치로</span></button>}
-          {live}
-        </div>
-      )}
+      <div className="bd-now">
+        <button type="button" className="bd-reset" onClick={open} title="대시보드 표시 항목 및 배치 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v9H4zM15 4h5v5h-5zM15 13h5v7h-5zM4 17h7v3H4z" /></svg><span>화면 구성</span></button>
+        {changed && <button type="button" className="bd-reset" onClick={reset} title="상자 자리와 크기를 처음대로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10A8 8 0 1112 20a8 8 0 01-7.4-5" /></svg><span>기본 배치로</span></button>}
+        {live}
+      </div>
       <p className="bd-said" role="status">{said}</p>
-      <div className={'bd' + (act ? ' bd-on' : '')} ref={grid}>
-        {list.map((l, i) => ({ ...l, i })).sort((a, b) => nth(a.id) - nth(b.id)).map(({ id, w, h, i }) => (
+      <div className={'bd' + (act ? ' bd-on' : '') + (seen[0] && seen[0].id !== items[0].id ? ' bd-gap' : '')} ref={grid}>
+        {list.map((l, i) => ({ ...l, i })).filter((l) => !l.off).sort((a, b) => nth(a.id) - nth(b.id)).map(({ id, w, h, i }) => (
           <div key={id} data-id={id} className={['bd-i', w <= 3 ? 'bd-s' : w <= 6 ? 'bd-m' : '', h && 'bd-h', act?.id === id && 'bd-' + act.kind].filter(Boolean).join(' ')} style={{ '--w': w, '--i': Math.min(nth(id), 12), order: i, height: h }}>
             <div className="bd-c" tabIndex={0} role="group" aria-label={`${of(id).title} 상자. Alt와 방향키로 옮기고 Alt, Shift와 방향키로 크기를 바꿉니다.`} onKeyDown={keys(id)}>
               <i className="bd-glow" aria-hidden="true"><b /></i><i className="bd-ping" aria-hidden="true" />
@@ -313,13 +356,15 @@ export default function Board({ title, name, items, live }) {
               {CORNERS.map(([c, sx, sy]) => (
                 <span key={c} className={'bd-k bd-' + c} aria-hidden="true">
                   <i className="bd-face" title="끌어서 옮기기" onPointerDown={begin(id, 'move')} />
-                  <i className="bd-edge" title="끌어서 크기 바꾸기 · 두 번 눌러 원래 크기로" onPointerDown={begin(id, 'size', sx, sy)} onDoubleClick={() => back(id)}><svg width="26" height="26" viewBox="0 0 26 26"><path d="M24 2V14A10 10 0 0114 24H2" /></svg></i>
+                  <i className="bd-edge" title="끌어서 크기 변경 · 두 번 눌러 원래 크기로" onPointerDown={begin(id, 'size', sx, sy)} onDoubleClick={() => back(id)}><svg width="26" height="26" viewBox="0 0 26 26"><path d="M24 2V14A10 10 0 0114 24H2" /></svg></i>
                 </span>
               ))}
             </div>
           </div>
         ))}
       </div>
+      {seen.length === 0 && <p className="bd-none">표시할 콘텐츠가 없습니다. 오른쪽 위 [화면 구성]에서 선택해 주십시오.</p>}
+      {plan && <BoardPlan items={items} list={list} tall={plan} minH={MIN_H} onDone={done} onClose={() => setPlan(null)} />}
     </>
   )
 }

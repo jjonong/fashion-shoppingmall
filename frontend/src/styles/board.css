@@ -30,9 +30,10 @@
 .bd-face:hover::after{opacity:.18;scale:1}
 .bd-edge{inset:0;clip-path:polygon(100% 0,100% 100%,0 100%,0 64%,64% 64%,64% 0);cursor:nwse-resize}
 :is(.bd-tr,.bd-bl) .bd-edge{cursor:nesw-resize}
-.bd-edge svg{position:absolute;right:2px;bottom:2px;overflow:visible;fill:none;stroke:var(--point);stroke-width:3;stroke-linecap:round;opacity:0;stroke-dasharray:40;stroke-dashoffset:20;transition:opacity .2s,stroke-dashoffset .5s var(--spring),stroke-width .3s var(--spring)}
-.bd-c:hover .bd-edge svg{opacity:.35;stroke-dashoffset:11}
-.bd-edge:hover svg{opacity:1!important;stroke-dashoffset:0!important;stroke-width:4}
+.bd-edge svg{position:absolute;right:2px;bottom:2px;overflow:visible;fill:none;stroke:var(--point);stroke-width:3;stroke-linecap:round;opacity:0;stroke-dasharray:40;stroke-dashoffset:11;transition:opacity .2s}
+/* 상자에 올릴 때는 투명도만 바꿈: 선까지 움직이면 화면 전체를 다시 칠해 마우스가 끊김 */
+.bd-c:hover .bd-edge svg{opacity:.35}
+.bd-edge:hover svg{opacity:1!important;stroke-dashoffset:0;stroke-width:4;transition:opacity .2s,stroke-dashoffset .5s var(--spring),stroke-width .3s var(--spring)}
 .bd-c:focus-visible{outline:2px solid var(--point);outline-offset:3px}
 @media (hover:none){.bd-edge svg{opacity:.35}}
 /* 끄는 동안. data-live = 상자가 움직이는 동안 (Board.jsx): 늘 켜 두면 말풍선이 옆 상자에 가리므로 그때만 */
@@ -65,6 +66,58 @@
   .bd:hover:not(.bd-on) .bd-glow.on{opacity:1}
   .bd:hover .bd-glow.on b{will-change:transform}
 }
+/* 인사 상자가 맨 위가 아니면 오른쪽 위 표시와 겹치지 않게 비켜 줌 */
+.bd.bd-gap{margin-top:38px}
+.bd-none{margin:0;padding:72px 20px;text-align:center;font-size:var(--fs-14);color:var(--body)}
+/* 화면 구성 팝업 (BoardPlan.jsx, 사용자가 시안 A "위젯"을 고름 2026-12-30): 위에 빼 둔 콘텐츠, 아래 도트 바탕 위의 타일. 틀은 신규 입점 팝업(.nsw, admin.css) */
+.bp{width:min(720px,100vw - 32px);border-radius:16px;background:#fff}
+.bp:focus{outline:0}
+.bp header{padding:20px 28px 14px;border:0;background:none}
+.ad-app .bp .nsw-x{top:14px}
+.bp-t{display:flex;flex:none;flex-wrap:wrap;align-items:center;gap:6px;min-height:58px;max-height:112px;padding:12px 28px;border-block:1px solid #EEEBE4;overflow-y:auto;transition:background-color .2s}
+.bp-t span,.bp-t small{font-size:var(--fs-12);color:var(--body)}
+.bp-t span{margin-right:6px}
+.bp-t.over{background:#F6EAD2}
+.ad-app .bp-t button{display:inline-flex;align-items:center;gap:5px;padding:7px 13px 7px 10px;border:0;border-radius:99px;background:#F3F0EA;color:var(--ink);font-size:var(--fs-12);line-height:18px;cursor:pointer;transition:background-color .2s}
+.ad-app .bp-t button:hover{background:#EAE4D8}
+.bp-t svg{width:12px;height:12px;fill:none;stroke:var(--deep);stroke-width:1.75;stroke-linecap:round}
+.bp-v{flex:0 1 620px;min-height:0;background:#FBFAF7;padding:20px 28px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#D9D2C3 transparent}
+.bp-m{position:relative;--px:28px;--py:20px;--d:calc(var(--c)/4)}
+.bp-m::before{content:'';position:absolute;inset:calc(var(--py)*-1) calc(var(--px)*-1);background:radial-gradient(circle,#CDC4B1 .75px,transparent 1.25px) calc(var(--px) - var(--d)/2) calc(var(--py) - var(--d)/2)/var(--d) var(--d);pointer-events:none}
+.bp-m>p{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:var(--fs-14);color:var(--body)}
+.bp-i{position:absolute;left:0;top:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;padding:20px 24px;border-radius:12px;background:#fff;box-shadow:0 0 0 1px rgb(80 64 32/.07),0 2px 6px rgb(80 64 32/.05);cursor:grab;user-select:none}
+.bp-i:hover{z-index:1;box-shadow:0 0 0 1px rgb(195 159 93/.55),0 6px 16px rgb(80 64 32/.1)}
+.bp-i.on{z-index:3;box-shadow:0 14px 34px rgb(50 40 20/.2)}
+.bp-i:focus-visible{outline:2px solid var(--point);outline-offset:1px}
+.bp-m[data-on=move],.bp-m[data-on=move] .bp-i{cursor:grabbing}
+.bp-g{flex:none;width:28px;height:28px;margin:-2px 0 0 -3px;fill:none;stroke:var(--deep);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.bp-i.low{flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;padding-block:0}
+.bp-i.low .bp-g{margin-block:0}
+.bp-i b{font-size:var(--fs-14);font-weight:var(--fw-m);line-height:18px;color:var(--ink);word-break:keep-all;touch-action:none}
+.bp-slot{position:absolute;left:0;top:0;border-radius:12px;background:rgb(195 159 93/.2)}
+.ad-app .bp-x{position:absolute;right:8px;top:8px;z-index:1;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0;border-radius:50%;background:#F3F0EA;cursor:pointer;opacity:0;transition:opacity .15s}
+:is(.bp-i:hover,.bp-i:focus-within) .bp-x{opacity:1}
+.bp-m[data-on] .bp-x{opacity:0}
+.bp-x svg{width:12px;height:12px;fill:none;stroke:var(--ink);stroke-width:2.25;stroke-linecap:round}
+.bp-ew{position:absolute;right:-5px;top:16px;bottom:16px;width:12px;cursor:ew-resize;touch-action:none}
+.bp-ns{position:absolute;bottom:-5px;left:16px;right:16px;height:12px;cursor:ns-resize;touch-action:none}
+.bp-c{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:28px;height:28px;cursor:nwse-resize;touch-action:none}
+.bp-c svg{width:12px;height:12px;fill:none;stroke:#BDB4A1;stroke-width:1.75;stroke-linecap:round;transition:stroke .2s}
+:is(.bp-i:hover,.bp-i.on) .bp-c svg{stroke:var(--deep)}
+.ad-app .bp-re{padding:8px 0;border:0;background:none;color:var(--body);font-size:var(--fs-14);cursor:pointer}
+.ad-app .bp-re:hover{color:var(--point-ink)}
+@media (hover:none){.ad-app .bp-x{opacity:1}}
+@media (max-width:768px){
+  .bp{width:100vw;border-radius:0}
+  .bp header{padding:16px 16px 12px}.bp-t{padding:10px 16px}
+  .bp-v{flex:1;padding:14px 16px}.bp-m{--px:16px;--py:14px;--d:calc(var(--c)/2)}
+  .bp-i{padding:14px 16px}.bp-i b{font-size:var(--fs-12)}.bp-g{width:24px;height:24px}
+  .bp .nsw-f:has(>p)>p{flex-basis:auto;flex:none}.bp .nsw-f>p:empty{display:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  .bp-i:not(.held){transition:transform .38s var(--soft),width .3s var(--soft),height .3s var(--soft),background-color .2s,box-shadow .2s}
+  .bp-slot{transition:transform .2s var(--soft),width .2s,height .2s}
+}
 /* 실시간 (useLive.jsx): 제목 옆 표시, 값이 바뀐 상자는 한 번 빛남 */
 /* 실시간 표시: 화면 오른쪽 위 (사용자 요청). 첫 상자의 위쪽 여백 안에 들어가고, 구석의 옮기기 손잡이는 피함 */
 .ad-app .p-main:has(>.bd){position:relative}
@@ -72,7 +125,7 @@
 .ad-app .bd-reset{display:flex;align-items:center;gap:5px;height:28px;margin:0;padding:0 11px 0 9px;border:0;border-radius:var(--r-s);background:#fff;box-shadow:var(--edge),var(--lift-s);color:var(--ink);font-size:var(--fs-12);white-space:nowrap;cursor:pointer;transition:background-color .2s}
 .ad-app .bd-reset:hover{background:#F6F1E6}
 .bd-reset svg{width:14px;height:14px;fill:none;stroke:var(--deep);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-@media (max-width:768px){.bd-now{gap:8px}.ad-app .bd-reset{padding:0 7px}.bd-reset span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bd-now:has(.bd-reset)~.bd .hl-t h2{padding-right:92px}}
+@media (max-width:768px){.bd-now{gap:8px}.ad-app .bd-reset{padding:0 7px}.bd-reset span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.bd-now~.bd .hl-t h2{padding-right:92px}.bd-now:has(.bd-reset+.bd-reset)~.bd .hl-t h2{padding-right:130px}}
 .bd-live{display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-12);color:var(--body);white-space:nowrap}
 .bd-live i{position:relative;width:8px;height:8px;border-radius:50%;background:#22A35A}
 .bd-live time{color:var(--mute);font-variant-numeric:tabular-nums}

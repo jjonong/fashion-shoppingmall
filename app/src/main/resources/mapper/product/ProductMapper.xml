@@ -39,8 +39,10 @@
       AND (p.product_name LIKE CONCAT('%', #{t}, '%') OR b.brand_name_en LIKE CONCAT('%', #{t}, '%') OR b.brand_name_ko LIKE CONCAT('%', #{t}, '%')
         OR EXISTS (SELECT 1 FROM product_category k1 LEFT JOIN product_category k2 ON k2.category_code = k1.parent_code
                      LEFT JOIN product_category k3 ON k3.category_code = k2.parent_code
+                     LEFT JOIN product_category k4 ON k4.category_code = k3.parent_code
                     WHERE k1.category_code = p.category_code
-                      AND (k1.category_name LIKE CONCAT('%', #{t}, '%') OR k2.category_name LIKE CONCAT('%', #{t}, '%') OR k3.category_name LIKE CONCAT('%', #{t}, '%')))
+                      AND (k1.category_name LIKE CONCAT('%', #{t}, '%') OR k2.category_name LIKE CONCAT('%', #{t}, '%')
+                        OR k3.category_name LIKE CONCAT('%', #{t}, '%') OR k4.category_name LIKE CONCAT('%', #{t}, '%')))
         OR EXISTS (SELECT 1 FROM product_material pm JOIN product_std_material sm ON sm.material_code = pm.material_code
                     WHERE pm.product_code = p.product_code AND sm.material_name LIKE CONCAT('%', #{t}, '%'))
         OR EXISTS (SELECT 1 FROM product_color pc JOIN product_std_color sc ON sc.color_code = pc.color_code
@@ -118,12 +120,13 @@
            (SELECT GROUP_CONCAT(sc.hex_code ORDER BY pc.sort_order, pc.color_no) FROM product_color pc JOIN product_std_color sc ON sc.color_code = pc.color_code
              WHERE pc.product_code = p.product_code) AS color_csv,
            s.rating_avg, s.review_count, s.like_count,
-           COALESCE(c1.category_code, c2.category_code, c.category_code) AS root_category
+           COALESCE(c1.category_code, c2.category_code, c3.category_code, c.category_code) AS root_category
       FROM product p
       JOIN brand b ON b.brand_id = p.brand_id
       JOIN product_stat s ON s.product_code = p.product_code
       JOIN product_category c ON c.category_code = p.category_code
-      LEFT JOIN product_category c2 ON c2.category_code = c.parent_code
+      LEFT JOIN product_category c3 ON c3.category_code = c.parent_code
+      LEFT JOIN product_category c2 ON c2.category_code = c3.parent_code
       LEFT JOIN product_category c1 ON c1.category_code = c2.parent_code
     <include refid="listWhere"/>
      ORDER BY

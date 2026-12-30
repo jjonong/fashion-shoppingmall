@@ -51,7 +51,7 @@ export default function PartnerReviews() {
         <div className="chips">
           {REPLY.map(([v, label]) => <button key={v} type="button" className={'chip' + (reply === v ? ' on' : '')} onClick={() => go({ reply: v })}>{label}{v === 'N' && data ? ` ${won(data.summary.unanswered)}` : ''}</button>)}
         </div>
-        <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 고르기">
+        <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 선택">
           <option value="">별점 전체</option>
           {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{'★'.repeat(n)} {n}점</option>)}
         </select>
@@ -66,7 +66,7 @@ export default function PartnerReviews() {
       {data && (
         <section className="box pr-list">
           <p className="sub p-count">{won(data.total)}개 · 최신순</p>
-          {data.reviews.length === 0 && <p>{reply === 'N' && !rating && !word ? '답글을 기다리는 리뷰가 없습니다.' : '조건에 맞는 리뷰가 없습니다.'}</p>}
+          {data.reviews.length === 0 && <p>{reply === 'N' && !rating && !word ? '답글 대기 중인 리뷰가 없습니다.' : '조건에 맞는 리뷰가 없습니다.'}</p>}
           {data.reviews.map((r) => <ReviewItem key={r.orderNo + '-' + r.itemNo} r={r} act={act} />)}
         </section>
       )}
@@ -102,14 +102,14 @@ function ReviewItem({ r, act }) {
           <b>답글</b> <small className="sub">{r.reply.writer} · {r.reply.createdAt.slice(0, 10)}{r.reply.edited && ' · 고침'}</small>
           <p className="pr-tx">{r.reply.content}</p>
           <div className="p-acts">
-            <button type="button" className="btn sm" onClick={open}>고치기</button>
-            <button type="button" className="btn sm" disabled={busy} onClick={() => run(base + '/delete')}>지우기</button>
+            <button type="button" className="btn sm" onClick={open}>수정</button>
+            <button type="button" className="btn sm" disabled={busy} onClick={() => run(base + '/delete')}>삭제</button>
           </div>
         </div>
       )}
-      {!r.reply && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답글 쓰기</button></div>}
+      {!r.reply && !editing && <div className="p-acts"><button type="button" className="btn sm blk" onClick={open}>답글 작성</button></div>}
       {editing && (
-        <ReplyEditor initial={r.reply?.content ?? ''} label="답글" placeholder="고객에게 보이는 답글" draftPath={`/partner/ai/reviews/${r.orderNo}/${r.itemNo}`}
+        <ReplyEditor initial={r.reply?.content ?? ''} label="답글" placeholder="고객 공개 답글" draftPath={`/partner/ai/reviews/${r.orderNo}/${r.itemNo}`}
           submitText={r.reply ? '저장' : '등록'} busy={busy} onSubmit={(content) => run(base, { content })} onClose={() => setEditing(false)} />
       )}
     </article>

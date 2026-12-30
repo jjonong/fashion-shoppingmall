@@ -10,7 +10,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
@@ -214,7 +213,12 @@ public class RelatedService {
 				.collect(Collectors.toMap(ProductCategory::getCategoryCode, c -> c, (a, b) -> a, LinkedHashMap::new));
 		Map<String, String> paths = paths();
 		String gender = "UNISEX".equals(product.getGender()) ? null : product.getGender();
-		String leaf = product.getCategoryCode(), middle = Objects.requireNonNullElse(tree.get(leaf).getParentCode(), leaf);
+		String leaf = product.getCategoryCode();
+		ProductCategory at = tree.get(leaf);
+		while (at.getDepth() > 2) {
+			at = tree.get(at.getParentCode());
+		}
+		String middle = at.getCategoryCode();
 		Set<String> used = new HashSet<>(Set.of(product.getProductCode()));
 
 		// 비슷한 상품: 같은 말단 카테고리 먼저, 모자라면 같은 중분류

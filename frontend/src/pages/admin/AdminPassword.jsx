@@ -18,7 +18,7 @@ export default function AdminPassword() {
       await api('/admin/password', { method: 'POST', body: f })
       setF(EMPTY)
       setInfo({ ...info, passwordOld: false })
-      setMsg({ text: '비밀번호를 바꿨습니다. 다른 브라우저의 로그인은 끊었습니다.' })
+      setMsg({ text: '비밀번호를 변경했습니다. 다른 브라우저의 로그인 세션이 종료되었습니다.' })
     } catch (err) {
       setMsg({ err: true, text: err.message })
     }
@@ -29,11 +29,11 @@ export default function AdminPassword() {
       {msg && <div className={'msg' + (msg.err ? ' err' : '')}>{msg.text}</div>}
       <form className="box ad-narrow" onSubmit={submit}>
         <h3>비밀번호 변경</h3>
-        <input className="in" type="password" value={f.current} onChange={set('current')} placeholder="지금 비밀번호" aria-label="지금 비밀번호" autoComplete="current-password" />
+        <input className="in" type="password" value={f.current} onChange={set('current')} placeholder="현재 비밀번호" aria-label="현재 비밀번호" autoComplete="current-password" />
         <input className="in" type="password" value={f.password} onChange={set('password')} placeholder="새 비밀번호 (8~20자, 2종류 이상)" aria-label="새 비밀번호" autoComplete="new-password" />
         <input className="in" type="password" value={f.passwordConfirm} onChange={set('passwordConfirm')} placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" autoComplete="new-password" />
-        {(problem || (f.passwordConfirm && f.passwordConfirm !== f.password)) && <p className="p-warn">{problem || '새 비밀번호가 서로 다릅니다.'}</p>}
-        <button type="submit" className="btn blk full" disabled={!f.current || !f.password || !!problem || f.password !== f.passwordConfirm}>바꾸기</button>
+        {(problem || (f.passwordConfirm && f.passwordConfirm !== f.password)) && <p className="p-warn">{problem || '새 비밀번호와 확인 입력값이 일치하지 않습니다.'}</p>}
+        <button type="submit" className="btn blk full" disabled={!f.current || !f.password || !!problem || f.password !== f.passwordConfirm}>변경</button>
       </form>
       <LoginDevices base="/admin" again={msg} />
     </>

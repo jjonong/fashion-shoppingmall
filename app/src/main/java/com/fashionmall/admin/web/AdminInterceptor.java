@@ -41,7 +41,7 @@ public class AdminInterceptor implements HandlerInterceptor {
 		}
 		AdminLoginService.Current c = adminSession.current(request, response);
 		if (c == null) {
-			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "운영자로 로그인해 주세요.");
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "운영자로 로그인해 주십시오.");
 		}
 		if (allow == null || !AdminAllow.ANY.equals(allow.value()) && !c.user().can(allow.value())) {
 			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "이 업무를 할 수 있는 권한이 없습니다.");

@@ -80,7 +80,7 @@ class PartnerProductServiceTest {
 				List.of(new PartnerProductForm.Size(null, "S"), new PartnerProductForm.Size(null, "M")), ops, materials,
 				Map.of("WASH", "WASH_NO", "DRYCLEAN", "DRYCLEAN_P"),
 				List.of(new PartnerProductForm.Measure(0, "TOTAL_LENGTH", new BigDecimal("108")), new PartnerProductForm.Measure(1, "CHEST", new BigDecimal("55.5"))),
-				notice, null);
+				notice, null, null);
 	}
 
 	private static List<PartnerProductForm.Material> wool() {
@@ -136,19 +136,19 @@ class PartnerProductServiceTest {
 		assertThatThrownBy(() -> service.create(an, coat(img, img, 500000L, coatNotice(), wool())))
 				.isInstanceOf(PartnerException.class).hasMessage("판매가는 정가보다 클 수 없습니다.");
 		assertThatThrownBy(() -> service.create(an, coat("/api/files/products/202612/" + "0".repeat(32) + ".jpg", img, 389000L, coatNotice(), wool())))
-				.isInstanceOf(PartnerException.class).hasMessage("이미지를 다시 올려 주세요.");
+				.isInstanceOf(PartnerException.class).hasMessage("이미지를 다시 등록해 주십시오.");
 		assertThatThrownBy(() -> service.create(an, coat(img, img, 389000L, coatNotice(),
 				List.of(new PartnerProductForm.Material("OUTER", "WOOL", new BigDecimal("70"))))))
 				.isInstanceOf(PartnerException.class).hasMessageContaining("겉감 혼용률 합계가 100%");
 		PartnerProductForm.Notice noYm = new PartnerProductForm.Notice("CLOTHING", null, "울", "카멜", "S", null, "눈", null, "대한민국", "드라이",
 				null, null, null, "기준", "센터", "02");
 		assertThatThrownBy(() -> service.create(an, coat(img, img, 389000L, noYm, wool())))
-				.isInstanceOf(PartnerException.class).hasMessage("제조연월을(를) 입력해 주세요.");
+				.isInstanceOf(PartnerException.class).hasMessage("제조연월을(를) 입력해 주십시오.");
 		PartnerProductForm other = coat(img, img, 389000L, coatNotice(), wool());
 		PartnerProductForm notMine = new PartnerProductForm("mono-shoes", other.categoryCode(), other.productName(), null, other.gender(),
 				other.listPrice(), other.salePrice(), null, false, null, other.images(), null, other.detailHtml(), other.colors(), other.sizes(),
-				other.options(), other.materials(), other.cares(), other.measures(), other.notice(), null);
-		assertThatThrownBy(() -> service.create(an, notMine)).isInstanceOf(PartnerException.class).hasMessage("맡은 브랜드만 고를 수 있습니다.");
+				other.options(), other.materials(), other.cares(), other.measures(), other.notice(), null, null);
+		assertThatThrownBy(() -> service.create(an, notMine)).isInstanceOf(PartnerException.class).hasMessage("담당 브랜드만 선택할 수 있습니다.");
 	}
 
 	@Test
@@ -219,6 +219,35 @@ class PartnerProductServiceTest {
 			String reason) {
 		return new PartnerProductForm(f.brandId(), f.categoryCode(), f.productName(), f.styleNo(), f.gender(), f.listPrice(), f.salePrice(),
 				f.saleStartedAt(), f.exclusive(), f.status(), f.images(), f.listImageUrl(), f.detailHtml(), colors, f.sizes(), options, f.materials(),
-				f.cares(), f.measures(), f.notice(), reason);
+				f.cares(), f.measures(), f.notice(), reason, f.labels());
+	}
+
+	@Test
+	void 라벨_사진은_따로_저장하고_고객에게_보이지_않음() throws Exception {
+		PartnerUser an = login("an_admin");
+		String img = upload(800, 1000), label = upload(400, 300), label2 = upload(400, 300);
+		PartnerProductForm f = coat(img, upload(1100, 3000), 389000L, coatNotice(), wool());
+		String code = service.create(an, labels(f, List.of(label, label2))).productCode();
+		PartnerProductView.Edit e = service.edit(an, code);
+		assertThat(e.form().labels()).containsExactly(label, label2);
+		assertThat(e.form().images()).extracting(PartnerProductForm.Image::url).containsExactly(img);
+		assertThat(e.checks()).extracting(c -> c.area()).doesNotContain("labels");
+		service.inspectByAdmin(code, true, null, "A:admin01");
+		assertThat(photos.gallery(code, 1, 400, 400)).isNotEqualTo(label);
+
+		// 고칠 때 순서를 바꾸고 하나를 뺌
+		service.update(an, code, labels(service.edit(an, code).form(), List.of(label2)));
+		assertThat(service.edit(an, code).form().labels()).containsExactly(label2);
+
+		assertThatThrownBy(() -> service.update(an, code, labels(service.edit(an, code).form(), List.of("https://evil.example/a.jpg"))))
+				.isInstanceOf(PartnerException.class).hasMessage("라벨 사진을 다시 등록해 주십시오.");
+		assertThatThrownBy(() -> service.update(an, code, labels(service.edit(an, code).form(), List.of(label2, label2))))
+				.isInstanceOf(PartnerException.class);
+	}
+
+	private static PartnerProductForm labels(PartnerProductForm f, List<String> labels) {
+		return new PartnerProductForm(f.brandId(), f.categoryCode(), f.productName(), f.styleNo(), f.gender(), f.listPrice(), f.salePrice(),
+				f.saleStartedAt(), f.exclusive(), f.status(), f.images(), f.listImageUrl(), f.detailHtml(), f.colors(), f.sizes(), f.options(),
+				f.materials(), f.cares(), f.measures(), f.notice(), null, labels);
 	}
 }

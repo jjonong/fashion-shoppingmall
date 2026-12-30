@@ -86,18 +86,18 @@ public class PartnerReviewService {
 	public PartnerClaimView.Done saveReply(PartnerUser user, String orderNo, int itemNo, String content) {
 		String text = content == null ? "" : content.strip();
 		if (text.isEmpty()) {
-			throw new PartnerException("답글을 적어 주세요.");
+			throw new PartnerException("답글을 입력해 주십시오.");
 		}
 		if (text.length() > MAX_REPLY) {
-			throw new PartnerException("답글은 " + String.format("%,d", MAX_REPLY) + "자까지 쓸 수 있습니다.");
+			throw new PartnerException("답글은 " + String.format("%,d", MAX_REPLY) + "자까지 입력할 수 있습니다.");
 		}
 		lock(user, orderNo, itemNo);
 		loginService.logUpdate(user, orderNo, "리뷰 답글 저장");
 		if (mapper.updateReply(orderNo, itemNo, text, user.actor()) > 0) {
-			return new PartnerClaimView.Done("답글을 고쳤습니다.");
+			return new PartnerClaimView.Done("답글을 수정했습니다.");
 		}
 		mapper.insertReply(orderNo, itemNo, text, user.actor());
-		return new PartnerClaimView.Done("답글을 등록했습니다. 상품 상세의 리뷰 아래에 보입니다.");
+		return new PartnerClaimView.Done("답글을 등록했습니다. 상품 상세 페이지의 해당 리뷰 하단에 표시됩니다.");
 	}
 
 	@Transactional
@@ -105,9 +105,9 @@ public class PartnerReviewService {
 		lock(user, orderNo, itemNo);
 		loginService.logUpdate(user, orderNo, "리뷰 답글 지우기");
 		if (mapper.deleteReply(orderNo, itemNo) == 0) {
-			throw new PartnerException("이미 지운 답글입니다.");
+			throw new PartnerException("이미 삭제된 답글입니다.");
 		}
-		return new PartnerClaimView.Done("답글을 지웠습니다.");
+		return new PartnerClaimView.Done("답글을 삭제했습니다.");
 	}
 
 	private void lock(PartnerUser user, String orderNo, int itemNo) {

@@ -22,7 +22,7 @@ export default function AdminGrades() {
   }
   return (
     <>
-      <h1 className="pt">회원 등급 <Info>매월 1일에 최근 6개월의 배송 완료 금액과 활동 포인트로 다시 정합니다. 최소 점수를 바꾸면 다음 달 산정부터, 적립률은 저장한 뒤의 주문부터 적용됩니다.</Info></h1>
+      <h1 className="pt">회원 등급 <Info>매월 1일에 최근 6개월간의 배송 완료 금액과 활동 포인트를 기준으로 등급을 산정합니다. 변경된 최소 점수는 다음 달 등급 산정부터, 적립률은 저장 이후 주문부터 적용됩니다.</Info></h1>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
       {data && <div className="ad-grades">{data.grades.map((g) => (
         <Grade key={g.gradeCode + g.updatedAt} g={g} benefits={data.benefits.filter((b) => b.gradeCode === g.gradeCode)} save={user.permissions.includes('MEMBER_MANAGE') ? save : null} />

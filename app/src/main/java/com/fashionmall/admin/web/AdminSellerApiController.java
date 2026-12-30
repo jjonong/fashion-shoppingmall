@@ -107,7 +107,7 @@ public class AdminSellerApiController {
 	@PostMapping("/sellers")
 	public AdminView.Issued register(@RequestAttribute(USER) AdminPrincipal me, @RequestBody RegisterBody b) {
 		if (b.seller() == null) {
-			throw new AdminException("입점사 정보를 적어 주세요.");
+			throw new AdminException("입점사 정보를 입력해 주십시오.");
 		}
 		return registerService.register(me, b.seller(), b.commissionRate(), b.brand(), b.master());
 	}
@@ -131,7 +131,7 @@ public class AdminSellerApiController {
 	public Done addBrand(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId,
 			@RequestBody AdminSellerRegisterService.BrandInput b) {
 		registerService.addBrand(me, sellerId, b);
-		return new Done("브랜드를 등록했습니다. 상품을 준비한 뒤 운영을 시작해 주세요.");
+		return new Done("브랜드를 등록했습니다. 상품을 준비한 뒤 운영을 시작해 주십시오.");
 	}
 
 	@AdminAllow("SELLER_MANAGE")
@@ -139,7 +139,7 @@ public class AdminSellerApiController {
 	public Done editBrand(@RequestAttribute(USER) AdminPrincipal me, @PathVariable String sellerId, @PathVariable String brandId,
 			@RequestBody AdminSellerRegisterService.BrandInput b) {
 		registerService.editBrand(me, sellerId, brandId, b);
-		return new Done("브랜드 정보를 저장했습니다. 배송비는 지금부터 들어온 주문에 적용됩니다.");
+		return new Done("브랜드 정보를 저장했습니다. 변경된 배송비는 이후 접수되는 주문부터 적용됩니다.");
 	}
 
 	@AdminAllow("SELLER_MANAGE")

@@ -89,7 +89,7 @@ public class AdminSellerService {
 		default -> false;
 		};
 		if (!allowed) {
-			throw new AdminException("지금 상태에서는 할 수 없는 처리입니다.");
+			throw new AdminException("현재 상태에서는 처리할 수 없습니다.");
 		}
 		boolean end = "TERMINATED".equals(status);
 		if (end) {
@@ -135,7 +135,7 @@ public class AdminSellerService {
 			throw new AdminException.NotFound();
 		}
 		if (status == null || !BRAND_TEXT.containsKey(status) || status.equals(prev) || "CLOSED".equals(prev)) {
-			throw new AdminException("지금 상태에서는 할 수 없는 처리입니다.");
+			throw new AdminException("현재 상태에서는 처리할 수 없습니다.");
 		}
 		if ("ACTIVE".equals(status) && !"ACTIVE".equals(sellerStatus)) {
 			throw new AdminException("입점사가 거래 정지 중이라 브랜드를 운영할 수 없습니다.");
@@ -159,7 +159,7 @@ public class AdminSellerService {
 	private void checkFinished(String sellerId, String brandId, String what) {
 		int n = mapper.countUnfinished(sellerId, brandId);
 		if (n > 0) {
-			throw new AdminException("끝나지 않은 주문 상품과 반품·교환이 " + n + "건 있어 " + what + " 수 없습니다. 먼저 새 주문을 막고(정지·일시 중지) 모두 끝난 뒤 처리해 주세요.");
+			throw new AdminException("끝나지 않은 주문 상품과 반품·교환이 " + n + "건 있어 " + what + " 수 없습니다. 신규 주문을 차단하고(정지·일시 중지) 기존 주문이 모두 완료된 후 처리해 주십시오.");
 		}
 	}
 
@@ -170,7 +170,7 @@ public class AdminSellerService {
 		String why = AdminAccountService.text(reason, 200, "사유");
 		LocalDate today = LocalDate.now(clock);
 		if (from == null || !from.isAfter(today) || from.isAfter(today.plusYears(1))) {
-			throw new AdminException("적용 시작일은 내일부터 1년 안으로 정해 주세요.");
+			throw new AdminException("적용 시작일은 내일부터 1년 안으로 설정해 주십시오.");
 		}
 		checkRate(rate);
 		if ("TERMINATED".equals(settlementMapper.lockSeller(id))) {
@@ -182,7 +182,7 @@ public class AdminSellerService {
 
 	static void checkRate(BigDecimal rate) {
 		if (rate == null || rate.signum() < 0 || rate.compareTo(BigDecimal.valueOf(100)) > 0 || rate.stripTrailingZeros().scale() > 2) {
-			throw new AdminException("수수료율은 0~100%, 소수 둘째 자리까지 입력해 주세요.");
+			throw new AdminException("수수료율은 0~100%, 소수 둘째 자리까지 입력해 주십시오.");
 		}
 	}
 

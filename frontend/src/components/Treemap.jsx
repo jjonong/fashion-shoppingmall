@@ -60,7 +60,7 @@ export default function Treemap({ groups: given, onPick }) {
   const [seen, setSeen] = useState(false) // 한 번이라도 보였는지
   const [here, setHere] = useState(false) // 지금 보이는지: 화면 밖에서는 빛을 쉼
   useEffect(() => {
-    const ro = new ResizeObserver(() => setSize({ w: el.current.clientWidth, h: el.current.clientHeight }))
+    const ro = new ResizeObserver(() => el.current && setSize({ w: el.current.clientWidth, h: el.current.clientHeight }))
     ro.observe(el.current)
     const io = new IntersectionObserver(([e]) => { setHere(e.isIntersecting); if (e.isIntersecting) setSeen(true) }, { threshold: 0.25 })
     io.observe(el.current)

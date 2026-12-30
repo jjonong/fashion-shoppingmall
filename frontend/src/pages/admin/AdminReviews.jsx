@@ -43,7 +43,7 @@ export default function AdminReviews() {
         <div className="chips">
           <button type="button" className={'chip' + (photo ? ' on' : '')} aria-pressed={!!photo} onClick={() => go({ photo: photo ? '' : 'true' })}>포토 리뷰만</button>
         </div>
-        <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 고르기">
+        <select className="p-brand" value={rating} onChange={(e) => go({ rating: e.target.value })} aria-label="별점 선택">
           <option value="">별점 전체</option>
           {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{n}점</option>)}
         </select>
@@ -55,7 +55,7 @@ export default function AdminReviews() {
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}
       {data && (
         <section className="box pr-list">
-          <p className="sub p-count">{won(data.total)}개 · {status === 'HIDDEN' ? '최근에 숨긴 순' : '최신순'}</p>
+          <p className="sub p-count">{won(data.total)}개 · {status === 'HIDDEN' ? '숨김 처리 최신순' : '최신순'}</p>
           {data.reviews.length === 0 && <p>조건에 맞는 리뷰가 없습니다.</p>}
           {data.reviews.map((r) => <Review key={r.orderNo + '-' + r.itemNo + r.status} r={r} act={act} />)}
         </section>
@@ -78,18 +78,18 @@ function Review({ r, act }) {
   return (
     <article className="rv">
       <div className="rv-h">{hidden && <b className="pp-warn">숨김 </b>}<b className="star" aria-label={`별점 ${r.rating}점`}>{'★'.repeat(r.rating)}</b> {r.brandNameEn} · <a className="lnk" href={`/products/${r.productCode}#review`} target="_blank" rel="noreferrer">{r.productName}</a> ({r.option})</div>
-      <div className="rv-body">{r.memberId ? <Link className="lnk" to={`/admin/members/${r.memberId}`}>{r.writer}</Link> : r.writer} · {at(r.createdAt)} · 주문 {r.orderNo}{r.helpfulCount > 0 && ` · 도움돼요 ${won(r.helpfulCount)}`}</div>
+      <div className="rv-body">{r.memberId ? <Link className="lnk" to={`/admin/members/${r.memberId}`}>{r.writer}</Link> : r.writer} · {at(r.createdAt)} · 주문 {r.orderNo}{r.helpfulCount > 0 && ` · 도움이 됨 ${won(r.helpfulCount)}`}</div>
       {r.imageUrls.length > 0 && <div className="rv-ph">{r.imageUrls.map((u, i) => <a key={i} className="im" href={u} target="_blank" rel="noreferrer"><img src={u} alt={`리뷰 사진 ${i + 1}`} loading="lazy" /></a>)}</div>}
       <p className="pr-tx">{r.content}</p>
       {r.reply && <div className="reply"><b>브랜드 답글</b><p className="pr-tx">{r.reply}</p></div>}
       {hidden && <p className="pp-warn">숨김 사유: {r.hideReason} <small className="sub">{at(r.hiddenAt)} · {r.hiddenBy}</small></p>}
-      {!open && <div className="p-acts"><button type="button" className="btn sm" onClick={() => setOpen(true)}>{hidden ? '다시 게시' : '숨기기'}</button></div>}
+      {!open && <div className="p-acts"><button type="button" className="btn sm" onClick={() => setOpen(true)}>{hidden ? '재게시' : '숨기기'}</button></div>}
       {open && (
         <form className="ad-why" onSubmit={submit}>
           {!hidden && <div className="chips">{REASONS.map((x) => <button key={x} type="button" className={'chip' + (reason === x ? ' on' : '')} onClick={() => setReason(x)}>{x}</button>)}</div>}
-          <input className="in" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder={hidden ? '다시 게시하는 사유 (접속 기록에 남음)' : '숨김 사유 (작성자에게 보임)'} aria-label="사유" autoFocus />
+          <input className="in" value={reason} maxLength={200} onChange={(e) => setReason(e.target.value)} placeholder={hidden ? '재게시 사유 (접속 기록에 저장)' : '숨김 사유 (작성자에게 공개)'} aria-label="사유" autoFocus />
           <div className="p-acts">
-            <button type="submit" className="btn sm blk" disabled={busy || !reason.trim()}>{hidden ? '다시 게시' : '숨기기'}</button>
+            <button type="submit" className="btn sm blk" disabled={busy || !reason.trim()}>{hidden ? '재게시' : '숨기기'}</button>
             <button type="button" className="btn sm" onClick={() => setOpen(false)}>닫기</button>
           </div>
         </form>

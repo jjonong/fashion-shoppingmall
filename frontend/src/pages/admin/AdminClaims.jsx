@@ -7,7 +7,7 @@ import { Tabs } from './AdminUi.jsx'
 import Info from '../../components/Info.jsx'
 
 const TYPES = [['', '반품 · 교환'], ['RETURN', '반품'], ['EXCHANGE', '교환']]
-const STATUSES = [['', '처리할 일'], ['REQUESTED', '신청'], ['COLLECTING', '회수중'], ['COLLECTED', '검수'], ['RESHIPPING', '재배송중'], ['CLOSED', '끝난 신청'], ['ALL', '전체']]
+const STATUSES = [['', '처리 대기 업무'], ['REQUESTED', '신청'], ['COLLECTING', '회수중'], ['COLLECTED', '검수'], ['RESHIPPING', '재배송중'], ['CLOSED', '처리 완료'], ['ALL', '전체']]
 
 /** 반품·교환: 퇴점한 브랜드의 신청이나 브랜드가 처리하지 않은 신청을 운영자가 대신 처리 (화면과 규칙은 브랜드 관리자 센터와 같음) */
 export default function AdminClaims() {
@@ -31,10 +31,10 @@ export default function AdminClaims() {
   }
   return (
     <>
-      <h1 className="pt">{{ RETURN: '반품 관리', EXCHANGE: '교환 관리' }[type] || '반품 · 교환'} <Info>브랜드가 먼저 처리합니다. 퇴점한 브랜드의 신청은 처리할 브랜드 관리자가 없어 여기서 끝까지 처리합니다.</Info></h1>
+      <h1 className="pt">{{ RETURN: '반품 관리', EXCHANGE: '교환 관리' }[type] || '반품 · 교환'} <Info>브랜드가 우선 처리합니다. 퇴점한 브랜드의 신청 건은 운영자가 모든 절차를 처리합니다.</Info></h1>
       <Tabs label="진행 단계" value={status} onChange={(v) => go({ status: v })} items={STATUSES.filter(([v]) => type !== 'RETURN' || v !== 'RESHIPPING')} />
       <div className="flt">
-        {!type && <div className="chips">{TYPES.map(([v, l]) => <button key={v} type="button" className={'chip' + (type === v ? ' on' : '')} onClick={() => go({ type: v })}>{l}</button>)}</div>}
+        <div className="chips">{TYPES.map(([v, l]) => <button key={v} type="button" className={'chip' + (type === v ? ' on' : '')} onClick={() => go({ type: v })}>{l}</button>)}</div>
         <div className="chips"><button type="button" className={'chip' + (closed ? ' on' : '')} aria-pressed={!!closed} onClick={() => go({ closed: closed ? '' : 'true' })}>퇴점한 브랜드만</button></div>
       </div>
       {msg && <div className={'msg' + (msg.err ? ' err' : '')} role="status">{msg.text}</div>}

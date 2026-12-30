@@ -12,12 +12,14 @@ import java.util.Map;
  * @param status 판매 상태 (수정에서만, 등록은 판매중)
  * @param cares 세탁 분류 → 표준 세탁 기호 코드
  * @param stockReason 수정에서 기존 옵션 재고를 바꾸면 필수 (재고 조정 사유)
+ * @param labels 라벨 사진 주소 (소재·제조국의 근거. 검수에만 쓰고 고객에게는 보이지 않음)
  */
 public record PartnerProductForm(String brandId, String categoryCode, String productName, String styleNo, String gender,
 		Long listPrice, Long salePrice, String saleStartedAt, Boolean exclusive, String status,
 		List<Image> images, String listImageUrl, String detailHtml,
 		List<Color> colors, List<Size> sizes, List<Option> options,
-		List<Material> materials, Map<String, String> cares, List<Measure> measures, Notice notice, String stockReason) {
+		List<Material> materials, Map<String, String> cares, List<Measure> measures, Notice notice, String stockReason,
+		List<String> labels) {
 
 	/** @param color 이 컬러를 고르면 보이는 이미지 (컬러 배열 위치, null이면 공통) */
 	public record Image(String url, Integer color) {

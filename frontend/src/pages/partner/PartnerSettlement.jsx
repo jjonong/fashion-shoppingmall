@@ -8,7 +8,7 @@ const month = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(4))}월`
 const at = (s) => s.slice(0, 16).replace('T', ' ')
 const minus = (n) => (n > 0 ? '−' + won(n) : won(Math.abs(n)))
 
-/** 정산 (시안 partner-settlement.html): 달마다 정산서 한 장, 대표 관리자가 확정. 위쪽 브랜드 고르기는 상세 줄만 거름 */
+/** 정산 (시안 partner-settlement.html): 달마다 정산서 한 장, 대표 관리자가 확정. 위쪽 브랜드 선택는 상세 줄만 거름 */
 export default function PartnerSettlement() {
   const { brand, user } = usePartner()
   const [params, setParams] = useSearchParams()
@@ -37,7 +37,7 @@ export default function PartnerSettlement() {
       <h1 className="pt">정산</h1>
       {notice && <div className="msg" role="status">{notice}</div>}
       {error && <div className="msg err" role="alert">{error}</div>}
-      {data && !data.settled && <section className="box"><p>자체 브랜드는 판매 대금이 처음부터 플랫폼 매출이라 정산하지 않습니다.</p></section>}
+      {data && !data.settled && <section className="box"><p>자체 브랜드의 판매 대금은 플랫폼 매출에 포함되므로 별도로 정산하지 않습니다.</p></section>}
       {s && (
         <>
           <div className="auth-tabs l ps-tabs">
@@ -57,12 +57,12 @@ export default function PartnerSettlement() {
           <section className="box">
             <table className="tb kv">
               <tbody>
-                <tr><th>상태{s.status === 'OPEN' && <> <Info>지금까지 구매 확정된 금액입니다. 다음 달 1일에 집계해 정산서를 만듭니다.</Info></>}</th><td>
+                <tr><th>상태{s.status === 'OPEN' && <> <Info>현재까지 구매가 확정된 금액입니다. 다음 달 1일에 집계하여 정산서를 생성합니다.</Info></>}</th><td>
                   <span className={'st st-' + s.status}>{s.statusName}</span>
                   {s.confirmedAt && ` · 확정 ${at(s.confirmedAt)}`}{s.payoutAt && ` · 지급 ${at(s.payoutAt)}`}
-                  {s.holdReason && <p className="p-warn">보류 사유: {s.holdReason}. 해결되면 운영자가 보류를 풉니다.</p>}
-                  {s.status === 'CALCULATED' && <div className="p-acts"><button type="button" className="btn sm blk" onClick={() => act('/confirm')}>정산 확정</button><small className="sub">금액을 확인한 뒤 눌러 주세요. 확정하면 되돌릴 수 없습니다.</small></div>}
-                  {s.settleAmount < 0 && <p className="p-warn">환불이 판매보다 많아 지급하지 않고 다음 정산에서 뺍니다.</p>}
+                  {s.holdReason && <p className="p-warn">보류 사유: {s.holdReason}. 보류 사유가 해소되면 운영자가 보류를 해제합니다.</p>}
+                  {s.status === 'CALCULATED' && <div className="p-acts"><button type="button" className="btn sm blk" onClick={() => act('/confirm')}>정산 확정</button><small className="sub">금액을 확인한 후 정산을 확정해 주십시오. 확정 후에는 취소할 수 없습니다.</small></div>}
+                  {s.settleAmount < 0 && <p className="p-warn">환불액이 판매액을 초과하여 이번 지급액은 없습니다. 초과분은 다음 정산에서 차감합니다.</p>}
                 </td></tr>
                 <tr><th>지급 예정일</th><td>{s.payDueDate}</td></tr>
                 {s.payoutAccount && <tr><th>지급 계좌</th><td>{s.payoutAccount}</td></tr>}
@@ -78,7 +78,7 @@ export default function PartnerSettlement() {
         <div className="two-col eq">
           {data.settled && (
             <section className="box">
-              <h3>정산 계좌 <Info>예금주 확인 전이면 정산을 보류합니다. 계좌를 바꾸려면 운영자에게 요청해 주세요.</Info></h3>
+              <h3>정산 계좌 <Info>예금주 확인 전까지 정산이 보류됩니다. 계좌 변경은 운영자에게 요청해 주십시오.</Info></h3>
               {data.account ? (
                 <table className="tb kv"><tbody>
                   <tr><th>계좌</th><td>{data.account.bankName} {data.account.accountNo} · {data.account.holder}</td></tr>
@@ -88,7 +88,7 @@ export default function PartnerSettlement() {
             </section>
           )}
           <section className="box">
-            <h3>수수료율 <Info>주문한 날의 수수료율이 적용됩니다. 부가세는 별도입니다.</Info></h3>
+            <h3>수수료율 <Info>주문일 기준 수수료율이 적용됩니다. 부가세는 별도입니다.</Info></h3>
             <table className="tb">
               <thead><tr><th>적용 시작일</th><th>수수료율</th><th>사유</th></tr></thead>
               <tbody>{data.commissions.map((c) => <tr key={c.appliedFrom}><td>{c.appliedFrom}</td><td>{c.commissionRate.toFixed(2)}%</td><td className="ps-l">{c.reason}</td></tr>)}</tbody>

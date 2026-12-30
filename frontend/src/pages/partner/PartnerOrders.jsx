@@ -4,6 +4,7 @@ import { api, won } from '../../api.js'
 import { ShipmentBox } from './ClaimDesk.jsx'
 import { dt, useBrandQuery, usePartner } from './PartnerApp.jsx'
 import Info from '../../components/Info.jsx'
+import Cols from '../../components/Cols.jsx'
 
 const CHIPS = [['', '전체'], ['NEW', '신규 주문'], ['READY', '출고 준비'], ['INVOICED', '송장 입력'], ['SHIPPING', '배송중'], ['DELIVERED', '배송 완료']]
 
@@ -49,7 +50,7 @@ export default function PartnerOrders() {
 
   return (
     <>
-      <h1 className="pt">주문 · 출고 <Info>출고 1건에 송장 1개입니다. 한 주문을 나눠 출고할 수 있지만 여러 주문을 한 상자로 묶을 수는 없습니다.</Info></h1>
+      <h1 className="pt">주문 · 출고 <Info>출고 건별로 송장 1개를 등록합니다. 단일 주문은 분할 출고할 수 있으며 여러 주문의 합배송은 지원하지 않습니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           {CHIPS.map(([v, label]) => <button key={v} type="button" className={'chip' + (status === v ? ' on' : '')} onClick={() => go({ status: v, page: '' })}>{label}</button>)}
@@ -66,6 +67,7 @@ export default function PartnerOrders() {
           <p className="sub p-count">{won(data.total)}건</p>
           <div className="tb-scroll">
             <table className="tb p-tb p-orders">
+              <Cols w={[152, 0, 116, 320]} />
               <thead><tr><th>주문 번호</th><th>상품</th><th>받는 분</th><th>출고 · 송장</th></tr></thead>
               <tbody>
                 {data.rows.length === 0 && <tr><td colSpan={4}>조건에 맞는 주문이 없습니다.</td></tr>}
@@ -125,7 +127,7 @@ function OrderRow({ r, carriers, act, demo }) {
           <p className="p-recv">
             {receiver.recipientPhone || '연락처 없음(예시 데이터)'}<br />({receiver.zipcode}) {receiver.address1} {receiver.address2}
             {receiver.deliveryRequest && <><br /><small>{receiver.deliveryRequest}</small></>}
-            <br /><small className="sub">주문자 {receiver.ordererName} · 열람 기록이 남았습니다</small>
+            <br /><small className="sub">주문자 {receiver.ordererName} · 열람 내역이 기록되었습니다</small>
           </p>
         )}
       </td>
@@ -133,7 +135,7 @@ function OrderRow({ r, carriers, act, demo }) {
         {r.canPrepare && (
           <div className="p-ship">
             <span className="st st-ORDERED">신규 주문</span>
-            <button type="button" className="btn sm blk" onClick={() => act(() => api(`/partner/orders/${r.orderNo}/brands/${r.brandId}/prepare`, { method: 'POST' }), `${r.orderNo} 상품 준비중으로 바꾸고 출고 준비를 만들었습니다.`)}>상품 준비중 처리</button>
+            <button type="button" className="btn sm blk" onClick={() => act(() => api(`/partner/orders/${r.orderNo}/brands/${r.brandId}/prepare`, { method: 'POST' }), `${r.orderNo} 상품 준비 중으로 변경하고 출고 건을 생성했습니다.`)}>상품 준비중 처리</button>
           </div>
         )}
         {r.prepareBlock && <p className="p-warn">{r.prepareBlock} <Link className="lnk" to="/partner/cancels">취소 신청 보기</Link></p>}

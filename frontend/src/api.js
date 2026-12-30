@@ -22,7 +22,7 @@ export async function api(path, { method = 'GET', body, quiet } = {}) {
   const text = await res.text()
   const data = text ? JSON.parse(text) : null
   if (!res.ok) {
-    const error = new Error(data?.message || '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주세요.')
+    const error = new Error(data?.message || '요청을 처리하지 못했습니다. 잠시 후 다시 시도해 주십시오.')
     error.status = res.status
     error.data = data
     // 로그인이 끝남(정지·비밀번호 변경·시간 지남): 화면이 로그인 상태를 비우게 알림

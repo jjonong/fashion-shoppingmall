@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fashionmall.admin.dto.AdminView;
 import com.fashionmall.admin.mapper.AdminMapper;
 import com.fashionmall.admin.web.AdminPrincipal;
+import com.fashionmall.brand.dto.InspectCheck;
+import com.fashionmall.brand.dto.PartnerProductView;
 import com.fashionmall.brand.service.PartnerProductService;
+import com.fashionmall.chat.service.InspectAiService;
 import com.fashionmall.common.desk.DeskChartService;
 import com.fashionmall.common.desk.SalesGoalService;
 import com.fashionmall.common.photo.DemoPhotos;
@@ -34,10 +38,12 @@ public class AdminDeskService {
 	private final AdminLoginService loginService;
 	private final DeskChartService charts;
 	private final SalesGoalService goals;
+	private final InspectAiService inspectAi;
 	private final Clock clock;
 
 	public AdminDeskService(AdminMapper mapper, PartnerProductService products, DemoPhotos photos, AdminOrderService orders,
-			AdminCatalogService catalog, AdminLoginService loginService, DeskChartService charts, SalesGoalService goals, Clock clock) {
+			AdminCatalogService catalog, AdminLoginService loginService, DeskChartService charts, SalesGoalService goals, InspectAiService inspectAi, Clock clock) {
+		this.inspectAi = inspectAi;
 		this.goals = goals;
 		this.charts = charts;
 		this.catalog = catalog;
@@ -140,8 +146,14 @@ public class AdminDeskService {
 		int total = mapper.countInspect(st, query);
 		int pages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
 		int p = Math.min(Math.max(page, 1), pages);
-		return new AdminView.InspectPage(mapper.findInspect(st, query, PAGE_SIZE, (p - 1) * PAGE_SIZE).stream()
-				.map(r -> new AdminView.InspectItem(r, INSPECT_TEXT.get(r.inspectStatus()), photos.product(r.productCode(), 0, 120, 160))).toList(),
+		List<AdminView.InspectRow> rows = mapper.findInspect(st, query, PAGE_SIZE, (p - 1) * PAGE_SIZE);
+		Map<String, PartnerProductView.Edit> waiting = products.views(rows.stream().filter(r -> "PENDING".equals(r.inspectStatus())).map(AdminView.InspectRow::productCode).toList());
+		return new AdminView.InspectPage(rows.stream().map(r -> {
+			PartnerProductView.Edit e = waiting.get(r.productCode());
+			InspectAiService.Report seen = e == null ? null : inspectAi.known(e);
+			Integer checks = e == null ? null : (int) Stream.concat(e.checks().stream(), seen == null ? Stream.empty() : seen.checks().stream()).filter(InspectCheck::warn).count();
+			return new AdminView.InspectItem(r, INSPECT_TEXT.get(r.inspectStatus()), photos.product(r.productCode(), 0, 120, 160), checks, seen != null);
+		}).toList(),
 				total, p, pages, st == null ? "ALL" : st);
 	}
 
@@ -153,14 +165,14 @@ public class AdminDeskService {
 		}
 		var edit = products.view(productCode);
 		Map<String, String> names = products.codeNames();
-		return new AdminView.InspectDetail(row, names.getOrDefault("CATEGORY:" + edit.form().categoryCode(), row.categoryName()), edit, names);
+		return new AdminView.InspectDetail(row, names.getOrDefault("CATEGORY:" + edit.form().categoryCode(), row.categoryName()), edit, names, inspectAi.enabled());
 	}
 
 	/** 승인, 반려(사유), 이미 승인한 상품의 승인 취소(사유) */
 	@Transactional
 	public void decide(AdminPrincipal me, String productCode, Boolean approve, String reason) {
 		if (approve == null) {
-			throw new AdminException("승인 또는 반려를 골라 주세요.");
+			throw new AdminException("승인 또는 반려를 선택해 주십시오.");
 		}
 		products.inspectByAdmin(productCode, approve, approve ? null : AdminAccountService.text(reason, 200, "반려 사유"), me.actor());
 	}

@@ -74,7 +74,7 @@ class AdminCatalogApiTest {
 		MockHttpSession md = login("md_admin");
 		int all = count("SELECT COUNT(*) FROM product");
 		read(md, "/goods").andExpect(status().isOk()).andExpect(jsonPath("$.counts.ALL").value(all)).andExpect(jsonPath("$.total").value(all))
-				.andExpect(jsonPath("$.rows.length()").value(20)).andExpect(jsonPath("$.categories.length()").value(4));
+				.andExpect(jsonPath("$.rows.length()").value(20)).andExpect(jsonPath("$.categories.length()").value(count("SELECT COUNT(*) FROM product_category WHERE is_active = 'Y'")));
 		int soldOut = count("SELECT COUNT(*) FROM product WHERE product_code <> '1000123' AND status = 'ACTIVE' AND inspect_status = 'APPROVED'"
 				+ " AND (SELECT SUM(s.stock_qty) FROM product_option_stock s JOIN product_option o USING (product_code, option_no)"
 				+ " WHERE s.product_code = product.product_code AND o.status = 'ACTIVE') = 0");
@@ -113,8 +113,11 @@ class AdminCatalogApiTest {
 				.containsEntry("depth", 3).containsEntry("is_active", "Y").containsEntry("created_by", "A:md_admin");
 		send(md, "/categories", b).andExpect(status().isBadRequest());
 		send(md, "/categories", b.replace("test_leaf", "test_two")).andExpect(jsonPath("$.message").value("같은 상위 카테고리에 같은 이름이 있습니다."));
-		send(md, "/categories", b.replace(parent, "TEST_LEAF").replace("test_leaf", "test_4")).andExpect(status().isBadRequest()); // 4단계
+		send(md, "/categories", b.replace(parent, "TEST_LEAF").replace("test_leaf", "test_4")).andExpect(status().isOk()); // 4단계까지
+		send(md, "/categories", b.replace(parent, "TEST_4").replace("test_leaf", "test_5")).andExpect(jsonPath("$.message").value("카테고리는 4단계까지 만들 수 있습니다."));
 		String hide = "{\"categoryName\":\"시험\",\"sortOrder\":9,\"noticeType\":\"CLOTHING\",\"active\":false}";
+		send(md, "/categories/TEST_LEAF", hide).andExpect(status().isBadRequest()); // 하위가 사용 중
+		send(md, "/categories/TEST_4", hide).andExpect(status().isOk());
 		send(md, "/categories/TEST_LEAF", hide).andExpect(status().isOk());
 		String used = jdbc.queryForObject("SELECT category_code FROM product WHERE product_code = '1000123'", String.class);
 		send(md, "/categories/" + used, hide).andExpect(status().isBadRequest()).andExpect(jsonPath("$.message", containsString("숨길 수 없습니다")));

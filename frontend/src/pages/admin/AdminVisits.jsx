@@ -33,14 +33,14 @@ export default function AdminVisits() {
   const toggle = (value, set, items, label) => <div className="chips" role="group" aria-label={label}>{items.map(([v, l]) => <button key={l} type="button" className={'chip' + (value === v ? ' on' : '')} aria-pressed={value === v} onClick={() => set(v)}>{l}</button>)}</div>
   return (
     <>
-      <h1 className="pt">방문 통계 <Info>방문자는 하루에 한 번만 세고, 주 단위는 날마다 센 수를 더한 값입니다. 방문 기록은 90일 동안만 남습니다{data?.from && ` (지금은 ${data.from}부터)`}.</Info></h1>
+      <h1 className="pt">방문 통계 <Info>방문자 수는 1인당 하루 1회 집계합니다. 주간 방문자 수는 일별 방문자 수의 합계입니다. 방문 기록은 90일간 보관합니다{data?.from && ` (지금은 ${data.from}부터)`}.</Info></h1>
       {error && <div className="msg err">{error}</div>}
       {data && (
         <>
           <MonthPick ym={data.ym} today={data.today} />
           <section className="box">
             <div className="st-h">
-              <div className="st-tabs" role="tablist" aria-label="그래프 고르기">{METRIC.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={k === key} className={k === key ? 'on' : undefined} onClick={() => setKey(k)}>{l}</button>)}</div>
+              <div className="st-tabs" role="tablist" aria-label="그래프 선택">{METRIC.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={k === key} className={k === key ? 'on' : undefined} onClick={() => setKey(k)}>{l}</button>)}</div>
               <div className="st-tools">{toggle(unit, setUnit, [['day', '일'], ['week', '주']], '단위')}{toggle(bar, setBar, [[false, '네모'], [true, '막대']], '그래프 모양')}</div>
             </div>
             <StatChart key={String(bar)} name={name} unit={u} bar={bar} rows={points} today={unit === 'day' ? data.today : undefined} />
@@ -53,7 +53,7 @@ export default function AdminVisits() {
           </section>
           <section className="box">
             <h3>{unit === 'day' ? '날짜별' : '주별'}</h3>
-            <Table head={['기간', '방문자', '페이지뷰', '가입자', '결제 완료']} rows={rows} empty="기록이 없습니다.">
+            <Table cols={[0, 0, 0, 0, 0]} head={['기간', '방문자', '페이지뷰', '가입자', '결제 완료']} rows={rows} empty="기록이 없습니다.">
               {rows.toReversed().map((r) => <tr key={r.date}><td>{r.label || r.date}</td><td>{won(r.visitors)}</td><td>{won(r.pageViews)}</td><td>{won(r.joins)}</td><td>{won(r.paidOrders)}</td></tr>)}
             </Table>
           </section>

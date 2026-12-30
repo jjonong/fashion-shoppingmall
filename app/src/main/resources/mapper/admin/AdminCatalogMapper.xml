@@ -20,13 +20,14 @@
        JOIN brand b ON b.brand_id = p.brand_id
        JOIN product_category c ON c.category_code = p.category_code
        LEFT JOIN product_category c2 ON c2.category_code = c.parent_code
+       LEFT JOIN product_category c3 ON c3.category_code = c2.parent_code
        LEFT JOIN (SELECT o.product_code, SUM(s.stock_qty) AS stock
                     FROM product_option o JOIN product_option_stock s ON s.product_code = o.product_code AND s.option_no = o.option_no
                    WHERE o.status = 'ACTIVE' GROUP BY o.product_code) k ON k.product_code = p.product_code
       <where>
         <include refid="find"/>
         <if test="brand != null">AND p.brand_id = #{brand}</if>
-        <if test="category != null">AND #{category} IN (c.category_code, c.parent_code, c2.parent_code)</if>
+        <if test="category != null">AND #{category} IN (c.category_code, c.parent_code, c2.parent_code, c3.parent_code)</if>
       </where>) g
   </sql>
 
@@ -120,6 +121,20 @@
   <select id="findCodes" resultType="com.fashionmall.admin.dto.AdminCatalogView$Code">
     SELECT code, code_name AS name FROM common_code WHERE group_code = #{groupCode} ORDER BY sort_order
   </select>
+
+  <!-- 사용 중인 카테고리의 코드와 1단부터의 경로('의류 > 상의 > 니트'), 메뉴 순서대로. 쿠폰 적용 대상에서도 씀 -->
+  <sql id="paths">
+    WITH RECURSIVE t AS (
+      SELECT category_code, CAST(category_name AS CHAR(300)) AS name, CAST(CONCAT(LPAD(sort_order, 5, '0'), category_code) AS CHAR(300)) AS k
+        FROM product_category WHERE parent_code IS NULL AND is_active = 'Y'
+      UNION ALL
+      SELECT c.category_code, CONCAT(t.name, ' &gt; ', c.category_name), CONCAT(t.k, '/', LPAD(c.sort_order, 5, '0'), c.category_code)
+        FROM product_category c JOIN t ON c.parent_code = t.category_code WHERE c.is_active = 'Y'
+    )
+    SELECT category_code AS code, name FROM t ORDER BY k
+  </sql>
+
+  <select id="findCategoryPaths" resultType="com.fashionmall.admin.dto.AdminCatalogView$Code"><include refid="paths"/></select>
 
   <select id="findCategories" resultType="com.fashionmall.admin.dto.AdminCatalogView$Category">
     SELECT c.category_code, c.parent_code, c.category_name, c.depth, c.sort_order, c.item_type, c.default_notice_type AS notice_type,

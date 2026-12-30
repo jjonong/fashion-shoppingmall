@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
+import Cols from '../../components/Cols.jsx'
 
 /** 상태 탭 (개수 포함). items = [[값, 이름, 개수]] 개수가 없으면 이름만 */
 export function Tabs({ items, value, onChange, label }) {
@@ -60,11 +61,12 @@ export function useList(path, keys) {
 
 export const Thumb = ({ src }) => <div className="thumb sm"><div className="im"><img src={src} alt="" loading="lazy" /></div></div>
 
-/** 표. head = 열 이름들, 행이 없으면 empty 문장 */
-export function Table({ head, rows, empty, className = '', children }) {
+/** 표. head = 열 이름들, cols = 칸 너비(Cols.jsx), 행이 없으면 empty 문장 */
+export function Table({ head, cols, rows, empty, className = '', children }) {
   return (
     <div className="tb-scroll">
       <table className={'tb p-tb ' + className}>
+        {cols && <Cols w={cols} />}
         <thead><tr>{head.map((h, i) => <th key={i}>{h}</th>)}</tr></thead>
         <tbody>{rows.length === 0 ? <tr><td colSpan={head.length} className="sub">{empty}</td></tr> : children}</tbody>
       </table>

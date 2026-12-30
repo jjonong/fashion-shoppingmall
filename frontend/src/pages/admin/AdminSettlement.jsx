@@ -44,10 +44,10 @@ export default function AdminSettlement() {
   const amount = Number(f.amount.replace(/\D/g, '')) * (f.sign === '-' ? -1 : 1)
   const editable = s.status === 'CALCULATED' || s.status === 'HELD'
   const FORMS = {
-    pay: ['지급 완료 처리', `은행에서 ${won(s.settleAmount)}원을 이체한 뒤 눌러 주세요. 되돌릴 수 없습니다.`, true, () => send(base + '/pay', { amount: s.settleAmount })],
-    hold: ['보류', '보류하는 동안 지급할 수 없습니다. 사유는 브랜드에게도 보입니다. 확정한 정산은 보류를 풀면 다시 확정을 받습니다.', f.reason.trim(), () => send(base + '/hold', { reason: f.reason })],
+    pay: ['지급 완료 처리', `은행에서 ${won(s.settleAmount)}원을 이체한 후 지급 완료로 처리해 주십시오. 완료 후에는 취소할 수 없습니다.`, true, () => send(base + '/pay', { amount: s.settleAmount })],
+    hold: ['보류', '보류 중에는 지급할 수 없습니다. 보류 사유는 브랜드에도 공개됩니다. 이미 확정된 정산 건도 보류 해제 후 재확정이 필요합니다.', f.reason.trim(), () => send(base + '/hold', { reason: f.reason })],
     release: ['보류 해제', '브랜드 대표 관리자의 확정을 거쳐 지급합니다. 계약이 끝난 입점사는 바로 지급 대기가 됩니다.', true, () => send(base + '/release')],
-    adjust: ['조정', '정산 금액에 더하거나 뺍니다. 사유는 브랜드에게도 보입니다.', amount !== 0 && f.reason.trim(), () => send(base + '/adjust', { brandId: f.brandId, amount, reason: f.reason })],
+    adjust: ['조정', '정산 금액에 가산하거나 차감합니다. 조정 사유는 브랜드에도 공개됩니다.', amount !== 0 && f.reason.trim(), () => send(base + '/adjust', { brandId: f.brandId, amount, reason: f.reason })],
     tax: ['세금계산서 승인번호', `수수료 ${won(s.commissionAmount)}원 + 부가세 ${won(s.commissionVatAmount)}원으로 발행한 세금계산서의 국세청 승인번호입니다.`, f.taxInvoiceNo.trim(), () => send(base + '/tax-invoice', { taxInvoiceNo: f.taxInvoiceNo })],
   }
   const button = (kind, label, black) => <button type="button" className={'btn sm' + (black ? ' blk' : '')} onClick={() => start(kind)}>{label}</button>
@@ -62,7 +62,7 @@ export default function AdminSettlement() {
         {s.status === 'HELD' && button('release', '보류 해제', true)}
         {editable && button('adjust', '조정')}
         {(s.status === 'CALCULATED' || s.status === 'CONFIRMED') && button('hold', '보류')}
-        {(s.status === 'CONFIRMED' || s.status === 'PAID') && button('tax', s.taxInvoiceNo ? '승인번호 고치기' : '세금계산서 승인번호')}
+        {(s.status === 'CONFIRMED' || s.status === 'PAID') && button('tax', s.taxInvoiceNo ? '승인번호 수정' : '세금계산서 승인번호')}
       </div>
       {open && (
         <form className="box ad-new ad-form" onSubmit={(e) => { e.preventDefault(); FORMS[open][3]() }}>
@@ -91,7 +91,7 @@ export default function AdminSettlement() {
       </div>
       <section className="box">
         <table className="tb kv"><tbody>
-          <tr><th>상태</th><td>{SHEET_STATUS[s.status]}{s.confirmedAt && ` · 확정 ${at(s.confirmedAt)}`}{s.payoutAt && ` · 지급 ${at(s.payoutAt)}`}{s.holdReason && <p className="p-warn">보류 사유: {s.holdReason}</p>}{s.settleAmount < 0 && <p className="p-warn">0원보다 적어 지급하지 않고 다음 정산에서 뺍니다.</p>}</td></tr>
+          <tr><th>상태</th><td>{SHEET_STATUS[s.status]}{s.confirmedAt && ` · 확정 ${at(s.confirmedAt)}`}{s.payoutAt && ` · 지급 ${at(s.payoutAt)}`}{s.holdReason && <p className="p-warn">보류 사유: {s.holdReason}</p>}{s.settleAmount < 0 && <p className="p-warn">정산 금액이 음수이므로 지급하지 않고 다음 정산에서 차감합니다.</p>}</td></tr>
           <tr><th>지급 예정일</th><td>{s.payDueDate}</td></tr>
           <tr><th>{s.payoutAccount ? '지급한 계좌' : '정산 계좌'}</th><td>
             {s.payoutAccount || (account ? `${account.bankName} ${accountNo || account.accountNo} · ${account.holder}` : '등록된 계좌가 없습니다.')}
@@ -103,7 +103,7 @@ export default function AdminSettlement() {
                   {accountNo === undefined && <button type="button" className="btn sm" disabled={busy} onClick={() => send(`/admin/settlements/${sellerId}/account/view`)}>계좌번호 보기</button>}
                   {!account.verifiedAt && <button type="button" className="btn sm" disabled={busy} onClick={() => send(`/admin/settlements/${sellerId}/account/verify`)}>예금주 확인 완료</button>}
                 </div>
-                {!account.verifiedAt && <p className="sub">통장 사본의 예금주가 사업자와 같은지 대조한 뒤 눌러 주세요.</p>}
+                {!account.verifiedAt && <p className="sub">통장 사본의 예금주와 사업자가 일치하는지 확인한 후 처리해 주십시오.</p>}
               </>
             )}
           </td></tr>

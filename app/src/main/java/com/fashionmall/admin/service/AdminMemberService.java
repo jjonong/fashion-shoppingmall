@@ -96,7 +96,7 @@ public class AdminMemberService {
 			throw new AdminException.NotFound();
 		}
 		if (b.minScore() == null || b.minScore() < 0 || b.minScore() > 100_000_000) {
-			throw new AdminException("최소 점수는 0~1억으로 적어 주세요.");
+			throw new AdminException("최소 점수는 0~1억으로 입력해 주십시오.");
 		}
 		if (i == 0 && b.minScore() != 0) {
 			throw new AdminException("가장 낮은 등급의 최소 점수는 0점이어야 합니다.");
@@ -106,7 +106,7 @@ public class AdminMemberService {
 		}
 		if (b.pointRate() == null || b.pointRate().signum() < 0 || b.pointRate().compareTo(BigDecimal.TEN) > 0
 				|| b.pointRate().stripTrailingZeros().scale() > 2) {
-			throw new AdminException("구매 적립률은 0~10%, 소수 둘째 자리까지 적어 주세요.");
+			throw new AdminException("구매 적립률은 0~10%, 소수 둘째 자리까지 입력해 주십시오.");
 		}
 		String slogan = b.slogan() == null || b.slogan().isBlank() ? null : AdminAccountService.text(b.slogan(), 100, "소개 문구");
 		mapper.updateGrade(gradeCode, new AdminMemberView.GradeBody(b.minScore(), b.pointRate(), slogan), me.actor());

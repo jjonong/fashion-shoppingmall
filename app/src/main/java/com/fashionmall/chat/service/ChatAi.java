@@ -71,6 +71,16 @@ public interface ChatAi {
 		return work(job, List.of(), input, List.of(), (n, in) -> Map.of(), type);
 	}
 
+	/**
+	 * 사진을 보고 정해진 모양으로 답함
+	 *
+	 * @param photos JPEG, 순서대로 1번부터 번호를 붙여 알려 줌
+	 * @throws ChatAiException 답을 만들지 못함 (연습용은 늘)
+	 */
+	default <T> T see(Job job, List<byte[]> photos, String input, Class<T> type) {
+		throw new ChatAiException("연습용");
+	}
+
 	/** 연습용 응답인지 (화면에 표시) */
 	boolean demo();
 }

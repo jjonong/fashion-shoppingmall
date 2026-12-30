@@ -1,0 +1,10 @@
+/* 카테고리를 1단부터 차례로 고르기 (CategoryPick.jsx, 사용자 요청 2026-12-30) */
+.cat-pick{container-type:inline-size;width:100%;max-width:560px}
+.cat-pick>div{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:8px}
+.ad-app .cat-pick .p-brand{box-sizing:border-box;width:100%;max-width:none;min-width:0;margin:0;text-overflow:ellipsis}
+.ad-app .cat-pick .p-brand:disabled{appearance:none;border-color:transparent;background-color:#F6F3EC;color:#8B8478;opacity:1;cursor:default}
+@container (max-width:540px){.cat-pick[data-n="4"]:not(.cat-line)>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:400px){.cat-pick:not(.cat-line)>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 목록 위 거르기와 쿠폰 적용 대상: 옆 칸과 한 줄에 */
+.cat-pick.cat-line{flex:0 1 auto;width:calc(var(--n)*138px)}
+@media (max-width:768px){.cat-pick.cat-line{flex:1 1 100%;width:100%}}

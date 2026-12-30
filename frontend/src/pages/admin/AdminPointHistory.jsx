@@ -38,7 +38,7 @@ export default function AdminPointHistory() {
             <Pick label="기간" value={days} onChange={(d) => go({ days: d })} items={DAYS} />
             <Pick label="처리 구분" all="모든 구분" value={type} onChange={(t) => go({ type: t })} items={data.types} />
           </ListBar>
-          <Table head={['일시', '회원', '처리 구분', '사유', '포인트', '잔액', '처리한 사람']} rows={data.rows} empty="조건에 맞는 내역이 없습니다.">
+          <Table cols={[150, 110, 110, 0, 100, 100, 120]} head={['일시', '회원', '처리 구분', '사유', '포인트', '잔액', '처리자']} rows={data.rows} empty="조건에 맞는 내역이 없습니다.">
             {data.rows.map((r, i) => (
               <tr key={i}>
                 <td>{at(r.at)}</td>

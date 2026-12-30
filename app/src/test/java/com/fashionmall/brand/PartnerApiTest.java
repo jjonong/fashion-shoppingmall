@@ -58,11 +58,11 @@ class PartnerApiTest {
 	@Test
 	void 로그인하지_않으면_401_고객_로그인과_따로() throws Exception {
 		mvc.perform(get("/api/partner/dashboard")).andExpect(status().isUnauthorized())
-				.andExpect(jsonPath("$.message").value("브랜드 관리자로 로그인해 주세요."));
+				.andExpect(jsonPath("$.message").value("브랜드 관리자로 로그인해 주십시오."));
 		mvc.perform(get("/api/partner/me")).andExpect(status().isOk()).andExpect(jsonPath("$.user").doesNotExist())
 				.andExpect(header().string("Cache-Control", "no-store"));
 		mvc.perform(post("/api/partner/login").contentType(MediaType.APPLICATION_JSON).content(json("brandUserId", "ms_admin", "password", "nope")))
-				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 맞지 않습니다."));
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("아이디 또는 비밀번호가 일치하지 않습니다."));
 	}
 
 	@Test
@@ -72,12 +72,12 @@ class PartnerApiTest {
 				.content(json("brandUserId", "hb_admin", "password", "partner1234!"))).andExpect(status().isOk());
 		for (int i = 1; i <= 4; i++) {
 			mvc.perform(post("/api/partner/login/verify").session(s).contentType(MediaType.APPLICATION_JSON).content(json("code", "x")))
-					.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("인증번호가 맞지 않습니다. (" + i + "/5)"));
+					.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("인증번호가 일치하지 않습니다. (" + i + "/5)"));
 		}
 		mvc.perform(post("/api/partner/login/verify").session(s).contentType(MediaType.APPLICATION_JSON).content(json("code", "x")))
-				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("인증번호를 5번 틀렸습니다. 처음부터 다시 로그인해 주세요."));
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("인증번호 입력 오류가 5회 누적되었습니다. 처음부터 다시 로그인해 주십시오."));
 		mvc.perform(post("/api/partner/login/verify").session(s).contentType(MediaType.APPLICATION_JSON).content(json("code", "x")))
-				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("아이디·비밀번호부터 다시 입력해 주세요."));
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("아이디와 비밀번호부터 다시 입력해 주십시오."));
 		mvc.perform(get("/api/partner/dashboard").session(s)).andExpect(status().isUnauthorized());
 	}
 
@@ -113,7 +113,7 @@ class PartnerApiTest {
 
 		mvc.perform(post("/api/partner/shipments/" + GUEST_ORDER + "/" + shipmentNo + "/invoice").session(s)
 				.contentType(MediaType.APPLICATION_JSON).content(json("carrierCode", "LOTTE", "invoiceNo", "abc")))
-				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("송장 번호는 숫자 8~20자리로 적어 주세요."));
+				.andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value("송장 번호는 숫자 8~20자리로 입력해 주십시오."));
 		mvc.perform(post("/api/partner/shipments/" + GUEST_ORDER + "/" + shipmentNo + "/invoice").session(s)
 				.contentType(MediaType.APPLICATION_JSON).content(json("carrierCode", "LOTTE", "invoiceNo", "409900001111")))
 				.andExpect(status().isNoContent());

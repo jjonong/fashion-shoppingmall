@@ -189,11 +189,11 @@ class AdminContentApiTest {
 		String ok = coupon("");
 		String n = one("SELECT COUNT(*) FROM coupon");
 		bad(send(s, "/coupons", ok.replace("'AMOUNT','discountValue':5000", "'RATE','discountValue':101")), "1~100%");
-		bad(send(s, "/coupons", ok.replace("'PLATFORM'", "'BRAND'")), "브랜드를 골라야");
+		bad(send(s, "/coupons", ok.replace("'PLATFORM'", "'BRAND'")), "브랜드를 선택해야");
 		bad(send(s, "/coupons", ok.replace("'PLATFORM'", "'SHARED','brandId':'atelier-noon','brandBurdenRate':100")), "부담 비율");
 		bad(send(s, "/coupons", ok.replace("'DOWNLOAD'", "'AUTO'")), "자동 발급 조건");
 		bad(send(s, "/coupons", ok.replace("'DOWNLOAD'", "'AUTO','autoIssueType':'GRADE'")), "회원 등급");
-		bad(send(s, "/coupons", ok.replace("'DOWNLOAD'", "'CODE','promoCode':'hmallwinter'")), "이미 쓰고 있는 쿠폰 번호");
+		bad(send(s, "/coupons", ok.replace("'DOWNLOAD'", "'CODE','promoCode':'hmallwinter'")), "이미 사용 중인 쿠폰 번호");
 		bad(send(s, "/coupons", coupon(",'validEndAt':'" + NOW.plusDays(20) + "'")), "중 하나로");
 		bad(send(s, "/coupons", ok.replace("'validDays':7", "'validEndAt':'" + NOW.plusDays(5) + "'")), "늦을 수 없습니다");
 		bad(send(s, "/coupons", ok.replace(NOW.plusDays(10).toString(), NOW.minusDays(2).toString())), "시작일시보다 뒤");

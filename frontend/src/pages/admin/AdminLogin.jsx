@@ -66,7 +66,7 @@ export default function AdminLogin() {
     <div className="pt-app ad-app p-login">
       <div className="p-login-box">
         <div className="p-login-h"><img src={logo} alt="H MALL" /><span>ADMIN</span></div>
-        <h1>운영자 페이지 <Info>비밀번호와 인증번호를 합쳐 5번 틀리면 잠깁니다. 잠겼거나 휴대폰을 바꿨으면 최고관리자에게 초기화를 요청해 주세요.</Info></h1>
+        <h1>운영자 페이지 <Info>비밀번호와 인증번호 입력 오류가 총 5회 누적되면 계정이 잠깁니다. 계정 잠금 또는 휴대폰 변경 시 최고관리자에게 초기화를 요청해 주십시오.</Info></h1>
         {error && <div className="msg err">{error}</div>}
         {!step && (
           <form onSubmit={send('/login', { adminId: id, password, ...keep })}>
@@ -80,11 +80,11 @@ export default function AdminLogin() {
           <form onSubmit={send('/login/verify', { code })}>
             {step.step === 'ENROLL' ? (
               <>
-                <p className="p-login-step"><b>OTP 앱 등록</b> 휴대폰의 OTP 앱(Google Authenticator 등)을 열어 앱 안의 <b>+ → QR 코드 스캔</b>으로 찍고, 앱에 나온 6자리 번호를 입력해 주세요. 휴대폰 기본 카메라로 찍으면 등록되지 않습니다.</p>
+                <p className="p-login-step"><b>OTP 앱 등록</b> 휴대폰의 OTP 앱(Google Authenticator 등)에서 <b>+ → QR 코드 스캔</b>을 선택한 후 QR 코드를 스캔하고 인증번호 6자리를 입력해 주십시오. 기본 카메라 앱으로는 등록할 수 없습니다.</p>
                 <Qr text={step.uri} />
-                <p className="sub ad-key">QR을 찍을 수 없으면 앱에 이 키를 직접 입력: <code>{step.secret.match(/.{4}/g).join(' ')}</code></p>
+                <p className="sub ad-key">QR 코드 스캔이 어려운 경우 다음 키를 OTP 앱에 직접 입력해 주십시오. <code>{step.secret.match(/.{4}/g).join(' ')}</code></p>
               </>
-            ) : <p className="p-login-step"><b>2차 인증</b> OTP 앱에 나온 6자리 번호를 입력해 주세요.</p>}
+            ) : <p className="p-login-step"><b>2차 인증</b> OTP 앱에 표시된 인증번호 6자리를 입력해 주십시오.</p>}
             <input className="in" value={code} onChange={(e) => setCode(e.target.value.replace(/[^0-9]/g, '').slice(0, 6))} placeholder="인증번호 6자리" aria-label="인증번호 6자리" inputMode="numeric" autoComplete="one-time-code" autoFocus />
             <button type="submit" className="btn blk full" disabled={busy || code.length !== 6}>{step.step === 'ENROLL' ? '등록하고 로그인' : '로그인'}</button>
             <div className="auth-row"><button type="button" className="lnk" onClick={() => { setStep(null); setError(null) }}>처음으로</button></div>
@@ -92,10 +92,10 @@ export default function AdminLogin() {
         )}
         {step?.step === 'PASSWORD' && (
           <form onSubmit={send('/login/password', { password, passwordConfirm: confirm })}>
-            <p className="p-login-step"><b>새 비밀번호</b> 임시 비밀번호로 로그인했습니다. 앞으로 쓸 비밀번호를 정해 주세요.</p>
+            <p className="p-login-step"><b>새 비밀번호</b> 임시 비밀번호로 로그인했습니다. 새 비밀번호를 설정해 주십시오.</p>
             <input className="in" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="새 비밀번호 (8~20자, 2종류 이상)" aria-label="새 비밀번호" autoComplete="new-password" autoFocus />
             <input className="in" type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" autoComplete="new-password" />
-            {(problem || (confirm && confirm !== password)) && <p className="p-warn">{problem || '새 비밀번호가 서로 다릅니다.'}</p>}
+            {(problem || (confirm && confirm !== password)) && <p className="p-warn">{problem || '새 비밀번호와 확인 입력값이 일치하지 않습니다.'}</p>}
             <button type="submit" className="btn blk full" disabled={busy || !password || !!problem || confirm !== password}>저장하고 로그인</button>
           </form>
         )}

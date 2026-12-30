@@ -53,18 +53,18 @@ public class PartnerQuestionService {
 	public PartnerClaimView.Done saveAnswer(PartnerUser user, String productCode, int questionNo, String content) {
 		String text = content == null ? "" : content.strip();
 		if (text.isEmpty()) {
-			throw new PartnerException("답변을 적어 주세요.");
+			throw new PartnerException("답변을 입력해 주십시오.");
 		}
 		if (text.length() > MAX_ANSWER) {
-			throw new PartnerException("답변은 " + String.format("%,d", MAX_ANSWER) + "자까지 쓸 수 있습니다.");
+			throw new PartnerException("답변은 " + String.format("%,d", MAX_ANSWER) + "자까지 입력할 수 있습니다.");
 		}
 		lock(user, productCode, questionNo);
 		loginService.logUpdate(user, null, "상품 문의 답변 저장(상품 " + productCode + ", 문의 " + questionNo + ")");
 		if (mapper.updateAnswer(productCode, questionNo, text, user.actor()) > 0) {
-			return new PartnerClaimView.Done("답변을 고쳤습니다.");
+			return new PartnerClaimView.Done("답변을 수정했습니다.");
 		}
 		mapper.insertAnswer(productCode, questionNo, text, user.actor());
-		return new PartnerClaimView.Done("답변을 등록했습니다. 상품 상세의 Q&A에 보입니다.");
+		return new PartnerClaimView.Done("답변을 등록했습니다. 상품 상세 페이지의 Q&A에 표시됩니다.");
 	}
 
 	@Transactional
@@ -72,9 +72,9 @@ public class PartnerQuestionService {
 		lock(user, productCode, questionNo);
 		loginService.logUpdate(user, null, "상품 문의 답변 지우기(상품 " + productCode + ", 문의 " + questionNo + ")");
 		if (mapper.deleteAnswer(productCode, questionNo) == 0) {
-			throw new PartnerException("이미 지운 답변입니다.");
+			throw new PartnerException("이미 삭제된 답변입니다.");
 		}
-		return new PartnerClaimView.Done("답변을 지웠습니다.");
+		return new PartnerClaimView.Done("답변을 삭제했습니다.");
 	}
 
 	private void lock(PartnerUser user, String productCode, int questionNo) {

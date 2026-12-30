@@ -40,6 +40,9 @@ public interface AdminCatalogMapper {
 
 	List<AdminCatalogView.Category> findCategories();
 
+	/** 사용 중인 카테고리. 이름은 1단부터의 경로 ('의류 > 상의 > 니트') */
+	List<AdminCatalogView.Code> findCategoryPaths();
+
 	/** 카테고리 고치기를 한 번에 하나씩 (대분류 행들을 잠금) */
 	List<String> lockCategories();
 

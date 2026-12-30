@@ -25,13 +25,13 @@ public class PartnerInterceptor implements HandlerInterceptor {
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		PartnerUser user = partnerSession.current(request, response);
 		if (user != null && user.brands().isEmpty()) {
-			return fail(response, HttpServletResponse.SC_FORBIDDEN, "담당 브랜드가 없습니다. 입점사 대표 관리자에게 담당 브랜드 지정을 요청해 주세요.");
+			return fail(response, HttpServletResponse.SC_FORBIDDEN, "담당 브랜드가 없습니다. 입점사 대표 관리자에게 담당 브랜드 지정을 요청해 주십시오.");
 		}
 		if (user != null) {
 			request.setAttribute(USER_ATTR, user);
 			return true;
 		}
-		return fail(response, HttpServletResponse.SC_UNAUTHORIZED, "브랜드 관리자로 로그인해 주세요.");
+		return fail(response, HttpServletResponse.SC_UNAUTHORIZED, "브랜드 관리자로 로그인해 주십시오.");
 	}
 
 	private static boolean fail(HttpServletResponse response, int status, String message) throws IOException {

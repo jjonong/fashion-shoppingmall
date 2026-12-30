@@ -290,7 +290,7 @@ class PartnerOrderServiceTest {
 		addressService.change(ME, orderNo, new AddressChange(null, "새 받는 분", "", "06236", "서울 강남구 테헤란로 1", null, null));
 		assertThat(partner.orders(u, null, null, orderNo, 1).rows().get(0).addressChangedAt()).isNotNull();
 		assertThatThrownBy(() -> partner.invoice(u, orderNo, ship, "CJ", "612345678901")).isInstanceOf(PartnerException.class)
-				.hasMessageContaining("배송지를 바꿨습니다");
+				.hasMessageContaining("배송지를 변경했습니다");
 		// 다른 입점사가 열어 본 것은 상관없음
 		partner.receiver(login("an_admin"), orderNo, IP, "JUnit");
 		jdbc.update("UPDATE order_delivery_history SET created_at = created_at - INTERVAL 1 MINUTE WHERE order_no = ?", orderNo);

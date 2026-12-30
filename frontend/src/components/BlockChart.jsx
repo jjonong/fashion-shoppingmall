@@ -72,7 +72,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
       <g key={name + bar + rows.map((r) => r.date + r.value)} className={seen ? 'st-play' : 'st-wait'} style={{ '--base': `${base}px` }}>
         {rows.map((r, i) => (
           <g key={r.date} className={bar ? 'st-rise' : undefined} style={{ animationDelay: `${Math.round((i / rows.length) * 400)}ms` }}>
-            <g opacity={at === null || at === i ? 1 : 0.4}>
+            <g className={at === i ? 'bk-hot' : undefined} opacity={at === null || at === i ? 1 : 0.4}>{/* 올린 날의 색은 묶음에만 표시: 네모마다 바꾸면 100여 개를 다시 만들어 끊김 */}
               {bar ? (
                 <>
                   {r.prev > 0 && <line x1={x(i) - gap} x2={x(i) - gap} y1={base - rod / 2} y2={Math.min(base - rod / 2, y(r.prev) + rod / 2)} strokeWidth={rod} className="bk-rod bk-prev" />}
@@ -81,7 +81,7 @@ export function BlockChart({ w, h = BLOCK_H, rows, ticks, bar, today, at, seen, 
               ) : (
                 <>
                   {before > 0 && r.prev > 0 && <Cells {...{ base, cw, ch }} x0={from(i)} cols={before} rows={count(r.prev)} seed={i * 2} className="bk-prev" />}
-                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} seed={i * 2 + 1} className={r.value === most || at === i ? 'bk-cell bk-most' : 'bk-cell'} />}
+                  {r.value > 0 && <Cells {...{ base, cw, ch }} x0={from(i) + before * cw} cols={used - before} rows={count(r.value)} seed={i * 2 + 1} className={r.value === most ? 'bk-cell bk-most' : 'bk-cell'} />}
                 </>
               )}
             </g>

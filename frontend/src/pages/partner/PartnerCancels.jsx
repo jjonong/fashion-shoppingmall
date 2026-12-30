@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { dt, useBrandQuery } from './PartnerApp.jsx'
 import Info from '../../components/Info.jsx'
+import Cols from '../../components/Cols.jsx'
 
 /**
  * 취소 신청 (시안 partner-claims.html의 취소 부분): 상품 준비중에 들어온 고객 취소 신청을 승인(환불·재고 복원) 또는 거부(사유는 고객에게 보임).
@@ -32,7 +33,7 @@ export default function PartnerCancels() {
 
   return (
     <>
-      <h1 className="pt">취소 · 반품 · 교환 <Info>상품 준비중 상품이 있는 취소만 여기로 옵니다. 주문 접수 상품만 고른 취소는 바로 끝납니다. 송장을 넣기 전까지만 승인할 수 있습니다.</Info></h1>
+      <h1 className="pt">취소 · 반품 · 교환 <Info>상품 준비 중인 상품이 포함된 취소 신청만 표시됩니다. 주문 접수 상태의 상품만 신청한 경우 즉시 취소됩니다. 취소 승인은 송장 등록 전까지만 가능합니다.</Info></h1>
       <div className="flt">
         <div className="chips">
           <button type="button" className={'chip' + (status === 'REQUESTED' ? ' on' : '')} onClick={() => setStatus('REQUESTED')}>취소 승인 대기</button>
@@ -43,8 +44,11 @@ export default function PartnerCancels() {
       {notice && <div className="msg">{notice}</div>}
       {error && <div className="msg err">{error}</div>}
       {data && (
+        <>
+        <p className="sub p-count">{data.requests.length}건</p>
         <div className="tb-scroll">
           <table className="tb p-tb">
+            <Cols w={[162, 0, 200, 180, 200]} />
             <thead><tr><th>신청</th><th>상품</th><th>사유</th><th>상태</th><th>처리</th></tr></thead>
             <tbody>
               {data.requests.length === 0 && <tr><td colSpan={5}>{status === 'REQUESTED' ? '처리할 취소 신청이 없습니다.' : '취소 신청이 없습니다.'}</td></tr>}
@@ -52,6 +56,7 @@ export default function PartnerCancels() {
             </tbody>
           </table>
         </div>
+        </>
       )}
     </>
   )
@@ -79,13 +84,13 @@ function CancelRow({ c, act }) {
         {c.status === 'REQUESTED' && !rejecting && (
           <div className="p-acts">
             <button type="button" className="btn sm blk" onClick={() => act(() => api(base + '/approve', { method: 'POST' }),
-              (r) => `${c.orderNo} 취소를 승인했습니다. 환불 ${won(r.refundAmount)}원${r.pointRefund ? ` · 포인트 ${won(r.pointRefund)}P 환원` : ''}, 재고를 되돌렸습니다.`)}>승인 (환불)</button>
+              (r) => `${c.orderNo} 취소를 승인했습니다. 환불 ${won(r.refundAmount)}원${r.pointRefund ? ` · 포인트 ${won(r.pointRefund)}P 환원` : ''}, 재고를 복원했습니다.`)}>승인 (환불)</button>
             <button type="button" className="btn sm" onClick={() => setRejecting(true)}>거부</button>
           </div>
         )}
         {rejecting && (
           <form className="p-reject" onSubmit={(e) => { e.preventDefault(); act(() => api(base + '/reject', { method: 'POST', body: { reason } }), () => `${c.orderNo} 취소 신청을 거부했습니다.`) }}>
-            <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="거부 사유 (고객에게 그대로 보입니다. 예: 이미 출고되었습니다. 받으신 뒤 반품 신청해 주세요.)" autoFocus />
+            <textarea className="in" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="거부 사유 (고객에게 공개됩니다. 예: 이미 출고되었습니다. 상품 수령 후 반품을 신청해 주십시오.)" autoFocus />
             <button type="submit" className="btn sm blk" disabled={!reason.trim()}>거부하기</button>
             <button type="button" className="btn sm" onClick={() => setRejecting(false)}>닫기</button>
           </form>

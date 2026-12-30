@@ -16,7 +16,7 @@ export default function Info({ children }) {
     const w = Math.min(W, innerWidth - 24)
     const x = Math.min(innerWidth - w - 12, Math.max(12, r.left + r.width / 2 - w / 2))
     const up = r.bottom + 170 > innerHeight && r.top > 180
-    setAt({ host: el.current.closest('.ad-app') || document.body, style: { left: x, width: w, ...(up ? { bottom: innerHeight - r.top + 8 } : { top: r.bottom + 8 }) } })
+    setAt({ host: el.current.closest('dialog,.ad-app') || document.body, style: { left: x, width: w, ...(up ? { bottom: innerHeight - r.top + 8 } : { top: r.bottom + 8 }) } })
   }
   const shut = () => setAt(null)
   const on = !!at

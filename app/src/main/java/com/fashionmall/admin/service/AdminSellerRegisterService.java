@@ -86,13 +86,13 @@ public class AdminSellerRegisterService {
 		s.setSellerId(id(in.sellerId(), "입점사 아이디"));
 		String biz = in.bizRegNo() == null ? "" : in.bizRegNo().replaceAll("[\\s-]", "");
 		if (!biz.matches("\\d{10}")) {
-			throw new AdminException("사업자등록번호는 숫자 10자리로 적어 주세요.");
+			throw new AdminException("사업자등록번호는 숫자 10자리로 입력해 주십시오.");
 		}
 		s.setBizRegNo(biz);
 		LocalDate today = LocalDate.now(clock);
 		LocalDate start = in.contractStartDate();
 		if (start == null || start.isBefore(today.minusYears(1)) || start.isAfter(today.plusYears(1))) {
-			throw new AdminException("계약 시작일은 오늘부터 앞뒤 1년 안으로 정해 주세요.");
+			throw new AdminException("계약 시작일은 오늘을 기준으로 전후 1년 이내로 지정해 주십시오.");
 		}
 		s.setContractStartDate(start);
 		AdminSellerService.checkRate(rate);
@@ -191,7 +191,7 @@ public class AdminSellerRegisterService {
 		BrandUser u = user(id, brandUserId);
 		notPractice(u);
 		if ("MASTER".equals(u.getRoleType()) && mapper.countOtherMasters(id, u.getBrandUserId()) == 0) {
-			throw new AdminException("마지막 대표 관리자입니다. 새 대표 관리자를 먼저 발급해 주세요.");
+			throw new AdminException("마지막 대표 관리자입니다. 새 대표 관리자를 먼저 발급해 주십시오.");
 		}
 		mapper.retireUser(u.getBrandUserId(), now(), me.actor());
 		device.revokeAll(Desk.PARTNER, u.getBrandUserId(), null, me.actor());
@@ -205,7 +205,7 @@ public class AdminSellerRegisterService {
 		s.setCeoName(AdminAccountService.text(in.ceoName(), 50, "대표자 이름"));
 		s.setMailOrderNo(optional(in.mailOrderNo(), 30, "통신판매업 신고번호"));
 		if (in.taxType() == null || !Set.of("GENERAL", "SIMPLE", "EXEMPT").contains(in.taxType())) {
-			throw new AdminException("과세 유형을 골라 주세요.");
+			throw new AdminException("과세 유형을 선택해 주십시오.");
 		}
 		s.setTaxType(in.taxType());
 		s.setBizZipcode(zipcode(in.bizZipcode(), "사업장 주소"));
@@ -218,13 +218,13 @@ public class AdminSellerRegisterService {
 
 	private void insertBrand(AdminPrincipal me, String sellerId, BrandInput in) {
 		if (in == null) {
-			throw new AdminException("브랜드 정보를 적어 주세요.");
+			throw new AdminException("브랜드 정보를 입력해 주십시오.");
 		}
 		Brand b = new Brand();
 		b.setBrandId(id(in.brandId(), "브랜드 아이디"));
 		b.setSellerId(sellerId);
 		if (in.brandType() == null || !Set.of("DESIGNER", "IMPORT").contains(in.brandType())) {
-			throw new AdminException("브랜드 유형을 골라 주세요.");
+			throw new AdminException("브랜드 유형을 선택해 주십시오.");
 		}
 		b.setBrandType(in.brandType());
 		fill(b, in);
@@ -241,7 +241,7 @@ public class AdminSellerRegisterService {
 		b.setBrandNameKo(AdminAccountService.text(in.brandNameKo(), 100, "브랜드 한글명"));
 		b.setBrandNameEn(AdminAccountService.text(in.brandNameEn(), 100, "브랜드 영문명"));
 		if (!b.getBrandNameEn().matches("[\\x20-\\x7E]*[A-Za-z0-9][\\x20-\\x7E]*")) {
-			throw new AdminException("브랜드 영문명은 영문·숫자로 적어 주세요.");
+			throw new AdminException("브랜드 영문명은 영문·숫자로 입력해 주십시오.");
 		}
 		b.setDescription(optional(in.description(), 1000, "소개"));
 		b.setAsManagerName(AdminAccountService.text(in.asManagerName(), 100, "A/S 책임자 이름"));
@@ -255,7 +255,7 @@ public class AdminSellerRegisterService {
 		p.setBaseShippingFee(fee(in.baseShippingFee(), "기본 배송비"));
 		Long free = in.freeShippingMinAmount();
 		if (free != null && (free <= 0 || free > MAX_FREE)) {
-			throw new AdminException("무료 배송 기준 금액은 1원~" + String.format("%,d", MAX_FREE) + "원으로 적거나 비워 주세요.");
+			throw new AdminException("무료 배송 기준 금액은 1원~" + String.format("%,d", MAX_FREE) + "원으로 입력하거나 공란으로 두십시오.");
 		}
 		p.setFreeShippingMinAmount(free);
 		p.setJejuExtraFee(fee(in.jejuExtraFee(), "제주 추가 배송비"));
@@ -272,16 +272,16 @@ public class AdminSellerRegisterService {
 
 	private String insertMaster(AdminPrincipal me, String sellerId, UserInput in) {
 		if (in == null) {
-			throw new AdminException("대표 관리자 정보를 적어 주세요.");
+			throw new AdminException("대표 관리자 정보를 입력해 주십시오.");
 		}
 		BrandUser u = new BrandUser();
 		u.setBrandUserId(AdminLoginService.normalize(in.brandUserId()));
 		if (!u.getBrandUserId().matches("[a-z][a-z0-9_]{3,19}")) {
-			throw new AdminException("대표 관리자 아이디는 영문 소문자로 시작하는 영문 소문자·숫자·밑줄 4~20자로 적어 주세요.");
+			throw new AdminException("대표 관리자 아이디는 영문 소문자로 시작하는 영문 소문자·숫자·밑줄 4~20자로 입력해 주십시오.");
 		}
 		String digits = in.phone() == null ? "" : in.phone().replaceAll("\\D", "");
 		if (!digits.matches("01[016789]\\d{7,8}")) {
-			throw new AdminException("대표 관리자 휴대폰 번호를 확인해 주세요. 로그인 인증번호를 받을 번호입니다.");
+			throw new AdminException("대표 관리자 휴대폰 번호를 확인해 주십시오. 로그인 인증번호가 해당 번호로 발송됩니다.");
 		}
 		String temp = TempPassword.create();
 		u.setSellerId(sellerId);
@@ -338,17 +338,17 @@ public class AdminSellerRegisterService {
 		} catch (DuplicateKeyException e) {
 			String m = String.valueOf(e.getMessage());
 			throw new AdminException(m.contains("uk_seller_biz_reg_no") ? "이미 등록된 사업자등록번호입니다."
-					: m.contains("uk_brand_name_en") ? "이미 쓰고 있는 브랜드 영문명입니다."
-							: m.contains("uk_brand_user_email") ? "대표 관리자 이메일을 이미 다른 계정이 쓰고 있습니다."
-									: m.contains("brand_user.PRIMARY") ? "대표 관리자 아이디가 이미 있거나 예전에 쓴 아이디입니다."
-											: m.contains("brand.PRIMARY") ? "이미 있거나 예전에 쓴 브랜드 아이디입니다." : "이미 있거나 예전에 쓴 입점사 아이디입니다.");
+					: m.contains("uk_brand_name_en") ? "이미 사용 중인 브랜드 영문명입니다."
+							: m.contains("uk_brand_user_email") ? "다른 계정에서 이미 사용 중인 대표 관리자 이메일입니다."
+									: m.contains("brand_user.PRIMARY") ? "대표 관리자 아이디가 현재 사용 중이거나 이전에 사용한 아이디입니다."
+											: m.contains("brand.PRIMARY") ? "현재 사용 중이거나 이전에 사용한 브랜드 아이디입니다." : "현재 사용 중이거나 이전에 사용한 입점사 아이디입니다.");
 		}
 	}
 
 	private static String id(String s, String label) {
 		String v = s == null ? "" : s.strip();
 		if (!v.matches(ID)) {
-			throw new AdminException(label + "는 영문 소문자·숫자·하이픈 4~30자로 적어 주세요.");
+			throw new AdminException(label + "는 영문 소문자·숫자·하이픈 4~30자로 입력해 주십시오.");
 		}
 		return v;
 	}
@@ -359,7 +359,7 @@ public class AdminSellerRegisterService {
 
 	private static String zipcode(String s, String label) {
 		if (s == null || !s.matches("\\d{5}")) {
-			throw new AdminException(label + "의 우편번호를 찾아 주세요.");
+			throw new AdminException(label + "의 우편번호를 검색해 주십시오.");
 		}
 		return s;
 	}
@@ -367,14 +367,14 @@ public class AdminSellerRegisterService {
 	private static String phone(String s, String label) {
 		String v = s == null ? "" : s.strip();
 		if (!v.matches("[0-9][0-9-]{6,18}[0-9]")) {
-			throw new AdminException(label + "는 숫자와 하이픈으로 적어 주세요.");
+			throw new AdminException(label + "는 숫자와 하이픈으로 입력해 주십시오.");
 		}
 		return v;
 	}
 
 	private static Long fee(Long v, String label) {
 		if (v == null || v < 0 || v > MAX_FEE) {
-			throw new AdminException(label + "는 0원~" + String.format("%,d", MAX_FEE) + "원으로 적어 주세요.");
+			throw new AdminException(label + "는 0원~" + String.format("%,d", MAX_FEE) + "원으로 입력해 주십시오.");
 		}
 		return v;
 	}

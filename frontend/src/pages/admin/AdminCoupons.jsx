@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api, won } from '../../api.js'
 import { at, Pager } from './AdminApp.jsx'
 import { State } from './AdminUi.jsx'
+import Cols from '../../components/Cols.jsx'
 
 export const COUPON_STATE = { ISSUING: '발급 중', SCHEDULED: '시작 전', PAUSED: '발급 중지', SOLD_OUT: '수량 소진', ENDED: '발급 종료' }
 export const COUPON_TYPE = { CART: '장바구니', PRODUCT: '상품', SHIPPING: '배송비' }
@@ -34,7 +35,7 @@ export default function AdminCoupons() {
       <h1 className="pt">할인 쿠폰</h1>
       <div className="flt">
         <div className="chips">{[['', '전체'], ...Object.entries(COUPON_STATE)].map(([v, l]) => <button key={v} type="button" className={'chip' + (state === v ? ' on' : '')} onClick={() => go({ state: v })}>{l}</button>)}</div>
-        <select className="p-brand" value={issueType} onChange={(e) => go({ issueType: e.target.value })} aria-label="발급 방식 고르기">
+        <select className="p-brand" value={issueType} onChange={(e) => go({ issueType: e.target.value })} aria-label="발급 방식 선택">
           <option value="">발급 방식 전체</option>
           {Object.entries(ISSUE_TYPE).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
         </select>
@@ -42,7 +43,7 @@ export default function AdminCoupons() {
           <input className="in sm" value={search} maxLength={100} onChange={(e) => setSearch(e.target.value)} placeholder="쿠폰 이름·코드·번호·브랜드" aria-label="쿠폰 찾기" />
           <button type="submit" className="btn sm">찾기</button>
         </form>
-        <Link className="btn sm blk ad-add" to="/admin/coupons/new">+ 쿠폰 만들기</Link>
+        <Link className="btn sm blk ad-add" to="/admin/coupons/new">+ 쿠폰 등록</Link>
       </div>
       {error && <div className="msg err">{error}</div>}
       {data && (
@@ -50,6 +51,7 @@ export default function AdminCoupons() {
           <p className="p-count sub">{won(data.total)}종</p>
           <div className="tb-scroll">
             <table className="tb p-tb">
+              <Cols w={[0, 130, 124, 88, 60, 166, 112, 84]} />
               <thead><tr><th>쿠폰</th><th>할인</th><th>발급 방식</th><th>발급</th><th>사용</th><th>발급 기간</th><th>상태</th><th></th></tr></thead>
               <tbody>
                 {data.coupons.length === 0 && <tr><td colSpan="8" className="sub">쿠폰이 없습니다.</td></tr>}

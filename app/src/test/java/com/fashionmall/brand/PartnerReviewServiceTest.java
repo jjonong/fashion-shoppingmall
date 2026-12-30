@@ -72,17 +72,17 @@ class PartnerReviewServiceTest {
 	@Test
 	void 답글을_쓰고_고치고_지우면_상품_상세에도_반영된다() {
 		PartnerReviewView.Review r = unanswered();
-		assertThatThrownBy(() -> service.saveReply(noon, r.orderNo(), r.itemNo(), "  ")).hasMessageContaining("답글을 적어");
+		assertThatThrownBy(() -> service.saveReply(noon, r.orderNo(), r.itemNo(), "  ")).hasMessageContaining("답글을 입력해");
 		assertThatThrownBy(() -> service.saveReply(noon, r.orderNo(), r.itemNo(), "가".repeat(1001))).hasMessageContaining("1,000자");
 		service.saveReply(noon, r.orderNo(), r.itemNo(), " 감사합니다. ");
 		assertThat(shown("감사합니다.")).isEqualTo(1);
-		assertThat(service.saveReply(noon, r.orderNo(), r.itemNo(), "고맙습니다.").message()).contains("고쳤습니다");
+		assertThat(service.saveReply(noon, r.orderNo(), r.itemNo(), "고맙습니다.").message()).contains("수정했습니다");
 		assertThat(shown("고맙습니다.")).isEqualTo(1);
 		assertThat(jdbc.queryForObject("SELECT created_by FROM product_review_reply WHERE order_no = ? AND item_no = ?", String.class, r.orderNo(),
 				r.itemNo())).isEqualTo("B:an_admin");
 		service.deleteReply(noon, r.orderNo(), r.itemNo());
 		assertThat(shown("고맙습니다.")).isZero();
-		assertThatThrownBy(() -> service.deleteReply(noon, r.orderNo(), r.itemNo())).hasMessageContaining("이미 지운");
+		assertThatThrownBy(() -> service.deleteReply(noon, r.orderNo(), r.itemNo())).hasMessageContaining("이미 삭제된");
 	}
 
 	private long shown(String text) {

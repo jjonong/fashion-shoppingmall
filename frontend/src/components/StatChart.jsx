@@ -147,7 +147,7 @@ export function TabChart({ days, metrics, note }) {
     <section className="box st-box">
       <div>
         <div className="st-h">
-          <div className="st-tt"><div className="st-tabs" role="tablist" aria-label="그래프 고르기">{metrics.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : undefined} onClick={() => setTab(k)}>{label}</button>)}</div>{note && <Info>{note}</Info>}</div>
+          <div className="st-tt"><div className="st-tabs" role="tablist" aria-label="그래프 선택">{metrics.map(([k, label]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : undefined} onClick={() => setTab(k)}>{label}</button>)}</div>{note && <Info>{note}</Info>}</div>
           {tools}
         </div>
         <StatChart name={name} unit={unit} rows={rows} today={now.date} table={table} />

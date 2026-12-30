@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { api, won } from '../api.js'
 import { Count } from './Motion.jsx'
-import { mix } from './BlockChart.jsx'
 import Info from './Info.jsx'
 
 // 반원을 따라 놓은 사각 덩어리 (왼쪽 끝부터). 사이 간격은 안쪽과 바깥쪽이 같고, 모서리는 같은 색 선 두께(desk-motion.css)만큼 둥글어짐
@@ -12,25 +11,33 @@ const BLOCKS = Array.from({ length: 16 }, (_, i) => {
   }
   return `M${side(78, i, 1)}L${side(103, i, 1)}L${side(103, i + 1, -1)}L${side(78, i + 1, -1)}Z`
 })
+const FILL = 1600 // 게이지가 차오르는 시간(ms). 가운데 숫자와 같은 속도
 const monthName = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`
 
-/** 사각 덩어리를 이어 놓은 반원 게이지. 켜진 덩어리 = 달성률(100%면 모두, 화면에 나올 때 무작위 순서로 켜짐), 작은 금 = 이번 달이 지나간 정도 */
+/** 사각 덩어리를 이어 놓은 반원 게이지. 켜진 덩어리 = 달성률(100%면 모두, 화면에 보이면 왼쪽 0부터 차례로 차오름), 작은 금 = 이번 달이 지나간 정도 */
 function Gauge({ rate, time }) {
+  const box = useRef(null)
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); ob.disconnect() } })
+    ob.observe(box.current)
+    return () => ob.disconnect()
+  }, [])
   const a = Math.PI * (1 - Math.min(100, time) / 100)
   const on = rate >= 100 ? BLOCKS.length : Math.min(BLOCKS.length - 1, Math.ceil((rate / 100) * BLOCKS.length))
   const at = (r) => `${110 + r * Math.cos(a)},${110 - r * Math.sin(a)}`
   return (
-    <div className="goal-g">
+    <div className={'goal-g' + (seen ? ' go' : '')} ref={box}>
       <svg viewBox="0 0 220 122" aria-hidden="true">
-        {BLOCKS.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={{ '--d': `${Math.round(mix(i + 1) * 900)}ms` }} />)}
+        {BLOCKS.map((d, i) => <path key={i} d={d} className={i < on ? 'goal-on' : 'goal-off'} style={i < on ? { '--d': `${Math.round((1 - Math.sqrt(1 - i / on)) * FILL)}ms` } : undefined} />)}
         <path d={`M${at(71)}L${at(62)}`} className="goal-now" />
       </svg>
-      <p><b><Count n={rate} /><small>%</small></b><span>{rate >= 100 ? '목표 달성' : '달성'}</span></p>
+      <p><b><Count n={rate} ms={FILL} pow={2} /><small>%</small></b><span>{rate >= 100 ? '목표 달성' : '달성'}</span></p>
     </div>
   )
 }
 
-/** 목표를 정하는 칸: 달을 고르고 대상마다 금액 (비우면 목표를 없앰) */
+/** 목표를 정하는 칸: 달을 고르고 대상마다 금액 (미입력 시 목표를 없앰) */
 function GoalForm({ form, path, close, done }) {
   const [month, setMonth] = useState(form.months[0])
   const saved = (m) => Object.fromEntries(form.targets.map((t) => [t.brandId ?? '', form.goals.find((g) => g.goalYm === m.replace('-', '') && (g.brandId ?? '') === (t.brandId ?? ''))?.goalAmount ?? '']))
@@ -77,7 +84,7 @@ export default function SalesGoal({ goal, path, base }) {
   const open = () => { put({ note: null }); api(path).then((f) => put({ form: { ...f, path } })).catch((e) => put({ note: e.message })) }
   return (
     <section className="goal-box">
-      <h3>{Number(g.ym.slice(5))}월 매출 목표 {form ? <Info>비워 두고 저장하면 그 달의 목표가 없어집니다. 지난달 목표는 바꿀 수 없습니다.</Info> : has && <Info>작은 금은 이번 달이 지나간 정도({g.timeRate}%)입니다. {base}{g.noGoalBrands.length > 0 && ` 목표가 없는 ${g.noGoalBrands.join(', ')}은(는) 빼고 더했습니다.`}</Info>}{g.brandCount > 1 && <small>브랜드 {g.brandCount}개 합계</small>}{g.editable && !form && has && <button type="button" className="lnk" onClick={open}>목표 바꾸기</button>}</h3>
+      <h3>{Number(g.ym.slice(5))}월 매출 목표 {form ? <Info>금액을 입력하지 않고 저장하면 해당 월의 목표가 삭제됩니다. 지난달 목표는 변경할 수 없습니다.</Info> : has && <Info>눈금은 이번 달의 경과율({g.timeRate}%)을 나타냅니다. {base}{g.noGoalBrands.length > 0 && ` 목표가 설정되지 않은 ${g.noGoalBrands.join(', ')}은(는) 합계에서 제외했습니다.`}</Info>}{g.brandCount > 1 && <small>브랜드 {g.brandCount}개 합계</small>}{g.editable && !form && has && <button type="button" className="lnk" onClick={open}>목표 변경</button>}</h3>
       {form ? <GoalForm form={form} path={form.path} close={() => put({ form: null })} done={(v, m) => put({ now: v, form: null, note: m === v.ym ? null : `${monthName(m)} 목표를 저장했습니다.` })} />
         : has ? (
           <>
@@ -86,11 +93,11 @@ export default function SalesGoal({ goal, path, base }) {
               <div><dt>이번 달 매출</dt><dd>{won(g.salesAmount)}원</dd></div>
               <div><dt>목표</dt><dd>{won(g.goalAmount)}원</dd></div>
               <div><dt>{left > 0 ? '남은 금액' : '넘은 금액'}</dt><dd>{won(Math.abs(left))}원</dd></div>
-              <div><dt>월말 예상</dt><dd>{g.forecast ? <>{won(Math.round(g.forecast / 10000))}만원 <small>({Math.floor((g.forecast / g.goalAmount) * 100)}%)</small></> : <small>아직 이른 때</small>}</dd></div>
+              <div><dt>월말 예상</dt><dd>{g.forecast ? <>{won(Math.round(g.forecast / 10000))}만원 <small>({Math.floor((g.forecast / g.goalAmount) * 100)}%)</small></> : <small>예측 대기</small>}</dd></div>
             </dl>
           </>
         ) : (
-          <div className="goal-no"><p>이번 달 매출 <b>{won(g.salesAmount)}원</b></p>{!g.editable && <p className="sub">아직 이번 달 목표가 없습니다.</p>}{g.editable && <button type="button" className="btn blk sm" onClick={open}>목표 정하기</button>}</div>
+          <div className="goal-no"><p>이번 달 매출 <b>{won(g.salesAmount)}원</b></p>{!g.editable && <p className="sub">이번 달 매출 목표가 설정되지 않았습니다.</p>}{g.editable && <button type="button" className="btn blk sm" onClick={open}>목표 설정</button>}</div>
         )}
       {note && <p className="sub" role="status">{note}</p>}
     </section>

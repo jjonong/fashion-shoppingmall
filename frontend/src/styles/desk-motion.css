@@ -63,14 +63,15 @@
 /* 주문 흐름: 두께·모래양 = 건수인 빛모래 띠 (DeskCharts.jsx useSand가 캔버스에 그림). 경계는 선이 아니라 가장자리에 모인 모래 */
 .dc-flow{--h:116px}
 .dc-flow-in{position:relative;margin:0 calc(var(--box-x)*-1)}
-.dc-flow-in canvas{position:absolute;inset:0 0 auto;width:100%;height:var(--h)}
+/* 양 끝은 흰 바탕으로 서서히 사라짐: 제목이 시작하는 선(--box-x) 근처에서 떠오르는 느낌 (사용자 요청) */
+.dc-flow-in canvas{position:absolute;inset:0 0 auto;width:100%;height:var(--h);--f:calc(var(--box-x) + min(56px,8%));mask-image:linear-gradient(90deg,transparent calc(var(--box-x)*.4),rgb(0 0 0/.3) var(--box-x),#000 var(--f),#000 calc(100% - var(--f)),rgb(0 0 0/.3) calc(100% - var(--box-x)),transparent calc(100% - var(--box-x)*.4))}
 .dc-flow ol{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin:0;padding:0;list-style:none}
 .dc-flow li a{display:block;color:var(--ink);text-align:center}
 .dc-flow li b{display:flex;align-items:center;justify-content:center;height:var(--h);font-size:var(--fs-26);font-weight:var(--fw-sb);font-variant-numeric:tabular-nums}
 .ad-app .dc-flow li b small{margin-left:3px;color:var(--on-cream);font-size:var(--fs-12);font-weight:var(--fw-r)}
 .dc-flow li a>span{display:block;margin-top:6px;font-size:var(--fs-14);line-height:20px;color:var(--body);transition:color .2s}
 .dc-flow li.dc-top a>span{color:var(--ink);font-weight:var(--fw-sb)}
-.dc-flow li.dc-top b,.dc-flow li a:is(:hover,:focus-visible)>span{color:var(--deep)}
+.dc-flow li.dc-top b,.dc-flow li a:is(:hover,:focus-visible)>span{color:var(--point-ink)}
 /* 요일·시간대 */
 .dc-hours{--t0:rgb(17 17 17/.05);--t1:#EFE3CB;--t2:#E1CDA3;--t3:#D2B67F;--t4:var(--point)}
 .dc-map{position:relative;display:grid;gap:3px}
@@ -101,9 +102,9 @@
 .tm-map{position:relative;height:370px}
 .tm-map ul{margin:0;padding:0;list-style:none}
 /* 칸: 따뜻한 회색, 묶음마다 1위만 금색. 글자색은 종류마다: 이름·비율 / 금액 / 수량·안에 든 카테고리 / 증감 */
-.tm-map li{position:absolute;overflow:hidden;display:flex;flex-direction:column;border-radius:10px;--c:#F7F6F3;--t-main:#22201C;--t-won:#5F5A51;--t-etc:#726C62;--t-up:var(--deep);--t-dn:#B3372A;background-color:var(--c);line-height:18px}
+.tm-map li{position:absolute;overflow:hidden;display:flex;flex-direction:column;border-radius:10px;--c:#F7F6F3;--t-main:#22201C;--t-won:#5F5A51;--t-etc:#726C62;--t-up:var(--point-ink);--t-dn:#B3372A;background-color:var(--c);line-height:18px}
 .tm-map li[data-t="2"]{--c:#F1EFEB}
-.tm-map li:is([data-t="3"],[data-t="4"]){--c:#E9E6E0;--t-etc:#686258;--t-up:#8F580A}
+.tm-map li:is([data-t="3"],[data-t="4"]){--c:#E9E6E0;--t-etc:#686258;--t-up:#734A0A}
 .tm-map li.tm-top{--c:#D9BC82;--t-main:#2A1E08;--t-won:#46340F;--t-etc:#5A4620;--t-up:#5E3B00;--t-dn:#8A1F14}
 .tm-map li.tm-at{background-color:color-mix(in srgb,var(--c),#3A2E1A 14%)}
 .tm-map li.tm-top.tm-at{background-color:color-mix(in srgb,var(--c),#7A4F10 26%)}
@@ -133,7 +134,7 @@
 .tm-g b{overflow:hidden;text-overflow:ellipsis;font-size:var(--fs-16);font-weight:var(--fw-sb);color:var(--ink)}
 .tm-g strong{font-size:var(--fs-16);font-weight:var(--fw-m);color:#726C62;font-variant-numeric:tabular-nums}
 .ad-app .tm-g small{margin-left:auto;font-size:var(--fs-12);color:#726C62}
-.pt-app .tm-tip{left:0;top:0;margin:0;translate:none;color:var(--deep);will-change:transform}
+.pt-app .tm-tip{left:0;top:0;margin:0;translate:none;color:var(--point-ink);will-change:transform}
 .tm-tip .tm-tag{margin-right:8px;padding:1px 7px;border-radius:20px;background:#F1EFEB;color:#5F5A51;font-size:var(--fs-12);font-weight:var(--fw-m)}
 .tm-tip .tm-dn{margin-left:8px;color:#C0392B}
 .tm-tip .tm-up{margin-left:8px}
@@ -172,11 +173,11 @@
 .dc-bar{display:block;height:8px;margin:6px 0 4px;border-radius:8px;background:var(--surface);overflow:hidden}
 .dc-bar::after{content:'';display:block;height:100%;width:calc(var(--v)*100%);border-radius:8px;background:var(--c-bar,var(--point));transform-origin:0 0}
 /* 순위와 급한 정도를 막대·숫자 색으로 (트리맵과 같은 금색·따뜻한 회색) */
-.dc-r1{--c-bar:#B98A35;--c-num:var(--deep)}
+.dc-r1{--c-bar:#B98A35;--c-num:var(--point-ink)}
 .dc-r2{--c-bar:#DCC088}
 .dc-r3{--c-bar:#CFCAC0}
 .dc-low{--c-bar:#C8503F;--c-num:#B3372A;--c-sub:#B3372A}
-.dc-soon{--c-bar:#D3AD62;--c-num:var(--deep);--c-sub:var(--deep)}
+.dc-soon{--c-bar:#D3AD62;--c-num:var(--point-ink);--c-sub:var(--point-ink)}
 .dc-slow{--c-bar:#CFCAC0;--c-num:#5F5A51;--c-sub:#726C62}
 .ad-app .dc-goods li :is(em,p b){color:var(--c-num,var(--ink))}
 .ad-app .dc-goods :is(.dc-r2,.dc-r3) em{color:#726C62}
@@ -204,7 +205,7 @@
 .goal-g{position:relative;max-width:280px;margin:0 auto}
 .goal-g svg{display:block;width:100%;overflow:visible}
 .goal-g path{stroke-width:3;stroke-linejoin:round}
-.goal-off{fill:var(--surface);stroke:var(--surface)}
+.goal-g{--off:var(--surface)}.goal-off{fill:var(--off);stroke:var(--off)}
 .goal-on{fill:var(--point);stroke:var(--point)}
 .goal-g .goal-now{stroke:var(--ink-2);stroke-width:2.5;stroke-linecap:round}
 .goal-g p{position:absolute;inset:auto 0 2px;margin:0;text-align:center;line-height:1.2}
@@ -223,8 +224,9 @@
 .goal-b{display:flex;justify-content:flex-end;gap:8px}.goal-b .btn{margin:0}
 .goal-no{text-align:center;padding:20px 0}.goal-no b{font-size:var(--fs-18);color:var(--ink)}
 @media (prefers-reduced-motion:no-preference){
-  .goal-on{animation:goal-lit .4s var(--d) ease-out backwards}
-  @keyframes goal-lit{from{fill:#EBDFC9;stroke:#EBDFC9}}
+  .goal-on{animation:goal-lit .32s var(--d) ease-out backwards}
+  .goal-g:not(.go) .goal-on{animation-play-state:paused}
+  @keyframes goal-lit{from{fill:var(--off);stroke:var(--off)}}
   .dc-flow li b{transition:scale .35s var(--spring)}
   .dc-flow li a:is(:hover,:focus-visible) b{scale:1.1}
   .dc-row>i{animation:mo-in .5s var(--spring) backwards;animation-delay:var(--d);transition:scale .3s var(--spring)}
@@ -246,6 +248,7 @@
 .vf>h3{display:flex;align-items:center}
 .vf-map{position:relative;height:max(370px,calc(var(--rows,0)*41px + 20px))}
 .vf-map :is(svg,canvas){position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vf-map canvas{inset:-20px;width:calc(100% + 40px);height:calc(100% + 40px)}
 .vf-map :is(canvas,.vf-spots,ul){pointer-events:none}
 .vf-gold{--l:#E8D8B8;--b:var(--point);--h:var(--deep)}
 .vf-grey{--l:#E6E2DA;--b:#CFC8BB;--h:#8D8371}

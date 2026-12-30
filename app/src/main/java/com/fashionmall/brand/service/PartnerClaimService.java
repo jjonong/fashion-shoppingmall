@@ -46,7 +46,7 @@ import com.fashionmall.product.mapper.StockMapper;
  * <li>재배송중 → 완료: 재배송 출고가 배송 완료되면 자동 ({@link PartnerOrderService#demoDeliver})
  * </ol>
  * 거부는 신청·검수 단계에서(사유는 고객에게 보임). 신청 단계 거부는 받은 교환 배송비를 돌려주고, 검수 뒤 거부는 회수와 돌려보내는 데
- * 쓴 배송비라 돌려주지 않음. 교환 옵션이 품절이면 신청 단계에서 반품으로 바꿀 수 있음.
+ * 쓴 배송비라 돌려주지 않음. 교환 옵션이 품절이면 신청 단계에서 반품으로 전환할 수 있음.
  */
 @Service
 public class PartnerClaimService {
@@ -193,7 +193,7 @@ public class PartnerClaimService {
 			}
 			for (DeliveryClaimItem i : byExchangeOption(k.items)) {
 				if (stockMapper.deduct(i.getProductCode(), i.getExchangeOptionNo(), i.getQuantity(), actor) == 0) {
-					throw new PartnerException("교환 옵션의 재고가 부족합니다. 반품으로 바꾸거나 거부해 주세요.");
+					throw new PartnerException("교환 옵션의 재고가 부족합니다. 반품으로 전환하거나 신청을 거부해 주십시오.");
 				}
 				stockHistory(c, i.getItemNo(), i.getProductCode(), i.getExchangeOptionNo(), "EXCHANGE", -i.getQuantity(), "교환 승인 재고 확보", user);
 			}
@@ -207,7 +207,7 @@ public class PartnerClaimService {
 	public PartnerClaimView.Done convertToReturn(OrderHandler user, String orderNo, int claimNo) {
 		Locked k = lock(user, orderNo, claimNo);
 		DeliveryClaim c = k.claim;
-		require(c, "REQUESTED", "승인하기 전 신청만 반품으로 바꿀 수 있습니다.");
+		require(c, "REQUESTED", "승인하기 전 신청만 반품으로 전환할 수 있습니다.");
 		log(user, k.claim, "반품으로 전환");
 		if (isReturn(c)) {
 			throw new PartnerException("이미 반품 신청입니다.");
@@ -222,8 +222,8 @@ public class PartnerClaimService {
 		claimMapper.updateFault(orderNo, claimNo, "RETURN", c.getFaultType(), fee, fee == 0 ? "NONE" : "REFUND_DEDUCT", actor);
 		claimMapper.clearExchangeOption(orderNo, claimNo, actor);
 		claimMapper.insertHistory(orderNo, claimNo, "REQUESTED", "REQUESTED", user.actorType(), user.note("교환 옵션 품절로 반품 전환"), actor);
-		return new PartnerClaimView.Done("반품 신청으로 바꿨습니다." + (refunded > 0 ? String.format(" 고객이 결제한 교환 배송비 %,d원을 환불했습니다.", refunded) : "")
-				+ " 이어서 승인해 주세요.");
+		return new PartnerClaimView.Done("반품 신청으로 전환했습니다." + (refunded > 0 ? String.format(" 고객이 결제한 교환 배송비 %,d원을 환불했습니다.", refunded) : "")
+				+ " 이어서 승인해 주십시오.");
 	}
 
 	/** 거부 (신청·검수 단계): 사유는 고객에게 보임 */
@@ -231,7 +231,7 @@ public class PartnerClaimService {
 	public PartnerClaimView.Done reject(OrderHandler user, String orderNo, int claimNo, String reason) {
 		String text = text(reason);
 		if (text == null) {
-			throw new PartnerException("거부 사유를 적어 주세요. 고객에게 그대로 보입니다.");
+			throw new PartnerException("거부 사유를 입력해 주십시오. 고객에게 공개됩니다.");
 		}
 		Locked k = lock(user, orderNo, claimNo);
 		log(user, k.claim, "거부");
@@ -262,13 +262,13 @@ public class PartnerClaimService {
 	public PartnerClaimView.Done pickupInvoice(OrderHandler user, String orderNo, int claimNo, String carrierCode, String invoiceNo) {
 		String no = invoiceNo == null ? "" : invoiceNo.replaceAll("[\\s-]", "");
 		if (carrierCode == null || !partnerMapper.carrierActive(carrierCode)) {
-			throw new PartnerException("택배사를 골라 주세요.");
+			throw new PartnerException("택배사를 선택해 주십시오.");
 		}
 		if (!INVOICE.matcher(no).matches()) {
-			throw new PartnerException("송장 번호는 숫자 8~20자리로 적어 주세요.");
+			throw new PartnerException("송장 번호는 숫자 8~20자리로 입력해 주십시오.");
 		}
 		Locked k = lock(user, orderNo, claimNo);
-		require(k.claim, "COLLECTING", "회수 중인 신청만 회수 송장을 넣을 수 있습니다.");
+		require(k.claim, "COLLECTING", "회수 중인 신청만 회수 송장을 등록할 수 있습니다.");
 		log(user, k.claim, "회수 송장 입력");
 		claimMapper.updateInvoice(orderNo, claimNo, carrierCode, no, user.actor());
 		return new PartnerClaimView.Done("회수 송장을 저장했습니다.");
@@ -281,7 +281,7 @@ public class PartnerClaimService {
 		require(k.claim, "COLLECTING", "회수 중인 신청만 입고 확인할 수 있습니다.");
 		log(user, k.claim, "입고 확인");
 		move(k.claim, "COLLECTED", null, ("ADMIN".equals(user.actorType()) ? "운영자" : "브랜드") + " 입고 확인", user);
-		return new PartnerClaimView.Done("입고를 확인했습니다. 상품을 검수해 주세요.");
+		return new PartnerClaimView.Done("입고를 확인했습니다. 상품을 검수해 주십시오.");
 	}
 
 	// ---------------------------------------------------------------- 검수
@@ -301,39 +301,39 @@ public class PartnerClaimService {
 
 	private Checked check(DeliveryClaim c, List<DeliveryClaimItem> items, PartnerClaimView.Inspect in) {
 		if (in == null || in.lines() == null) {
-			throw new PartnerException("승인 수량을 적어 주세요.");
+			throw new PartnerException("승인 수량을 입력해 주십시오.");
 		}
 		Map<Integer, int[]> qty = new LinkedHashMap<>();
 		boolean partial = false;
 		int sum = 0;
 		for (DeliveryClaimItem i : items) {
 			PartnerClaimView.InspectLine l = in.lines().stream().filter(x -> x != null && i.getItemNo().equals(x.itemNo())).findFirst()
-					.orElseThrow(() -> new PartnerException("승인 수량을 적어 주세요."));
+					.orElseThrow(() -> new PartnerException("승인 수량을 입력해 주십시오."));
 			int a = l.acceptedQuantity() == null ? -1 : l.acceptedQuantity();
 			int r = l.restockQty() == null ? -1 : l.restockQty();
 			if (a < 0 || a > i.getQuantity()) {
 				throw new PartnerException("승인 수량은 0~" + i.getQuantity() + "개입니다.");
 			}
 			if (r < 0 || r > a) {
-				throw new PartnerException("재입고 수량은 승인 수량(" + a + "개)까지 적을 수 있습니다.");
+				throw new PartnerException("재입고 수량은 승인 수량(" + a + "개)까지 입력할 수 있습니다.");
 			}
 			partial |= a < i.getQuantity();
 			sum += a;
 			qty.put(i.getItemNo(), new int[] { a, r });
 		}
 		if (sum == 0) {
-			throw new PartnerException("하나도 받아들이지 않으려면 거부해 주세요.");
+			throw new PartnerException("승인 수량이 없으면 신청을 거부해 주십시오.");
 		}
 		String fault = in.faultType() == null ? c.getFaultType() : in.faultType();
 		if (!"CUSTOMER".equals(fault) && !"SELLER".equals(fault)) {
-			throw new PartnerException("귀책을 골라 주세요.");
+			throw new PartnerException("귀책을 선택해 주십시오.");
 		}
 		boolean changed = !fault.equals(c.getFaultType());
 		if (changed && !isReturn(c) && "CUSTOMER".equals(fault)) {
-			throw new PartnerException("교환은 고객 귀책으로 바꿔 배송비를 더 받을 수 없습니다. 교환할 수 없으면 거부해 주세요.");
+			throw new PartnerException("교환 신청은 고객 귀책으로 변경하여 배송비를 추가 청구할 수 없습니다. 교환할 수 없으면 거부해 주십시오.");
 		}
 		if (changed && "CUSTOMER".equals(fault) && confirmed(c, items)) {
-			throw new PartnerException("구매 확정한 상품은 판매자 사유로만 반품할 수 있어 고객 귀책으로 바꿀 수 없습니다. 상품에 문제가 없으면 거부해 주세요.");
+			throw new PartnerException("구매 확정 상품은 판매자 귀책 사유로만 반품할 수 있어 고객 귀책으로 변경할 수 없습니다. 상품에 문제가 없으면 거부해 주십시오.");
 		}
 		return new Checked(qty, fault, changed, partial);
 	}
@@ -377,7 +377,7 @@ public class PartnerClaimService {
 		Checked ck = check(c, k.items, in);
 		String reason = text(in.reason()) == null ? user.reason() : text(in.reason());
 		if (reason == null && (ck.partial || ck.faultChanged)) {
-			throw new PartnerException((ck.partial ? "일부만 승인하면" : "귀책을 바꾸면") + " 사유를 적어 주세요. 고객에게 그대로 보입니다.");
+			throw new PartnerException((ck.partial ? "일부만 승인하면" : "귀책을 바꾸면") + " 사유를 입력해 주십시오. 고객에게 공개됩니다.");
 		}
 		String actor = user.actor();
 		LocalDateTime now = now();
@@ -421,7 +421,7 @@ public class PartnerClaimService {
 			});
 			move(c, "COMPLETED", null, cut(String.format("검수 완료, %,d원 환불", r.refund()) + partial), user);
 			return new PartnerClaimView.Done(String.format("검수를 마치고 %,d원을 환불했습니다.", r.refund())
-					+ (r.pointRefund() > 0 ? String.format(" 포인트 %,dP도 돌려줬습니다.", r.pointRefund()) : ""));
+					+ (r.pointRefund() > 0 ? String.format(" 포인트 %,dP도 복원했습니다.", r.pointRefund()) : ""));
 		}
 
 		int shipmentNo = partnerMapper.nextShipmentNo(orderNo);
@@ -434,7 +434,7 @@ public class PartnerClaimService {
 			release(c, i, i.getQuantity() - accepted, "교환 일부 승인, 확보한 재고 되돌림", user);
 		}
 		move(c, "RESHIPPING", null, cut("검수 완료, 재배송 준비" + partial), user);
-		return new PartnerClaimView.Done("검수를 마치고 재배송 출고를 만들었습니다. 송장을 입력해 주세요.");
+		return new PartnerClaimView.Done("검수를 완료하고 재배송 출고 건을 생성했습니다. 송장을 입력해 주십시오.");
 	}
 
 	// ----------------------------------------------------------------
@@ -464,7 +464,7 @@ public class PartnerClaimService {
 
 	private void move(DeliveryClaim c, String to, String rejectReason, String reason, OrderHandler user) {
 		if (claimMapper.updateStatus(c.getOrderNo(), c.getClaimNo(), c.getStatus(), to, rejectReason, now(), user.actor()) == 0) {
-			throw new PartnerException("신청 상태가 바뀌었습니다. 새로 고침해 주세요.");
+			throw new PartnerException("신청 상태가 변경되었습니다. 페이지를 새로고침해 주십시오.");
 		}
 		claimMapper.insertHistory(c.getOrderNo(), c.getClaimNo(), c.getStatus(), to, user.actorType(), user.note(reason), user.actor());
 	}
@@ -528,7 +528,7 @@ public class PartnerClaimService {
 	private static String text(String reason) {
 		String t = reason == null || reason.isBlank() ? null : reason.strip();
 		if (t != null && t.length() > 200) {
-			throw new PartnerException("사유는 200자까지 쓸 수 있습니다.");
+			throw new PartnerException("사유는 200자까지 입력할 수 있습니다.");
 		}
 		return t;
 	}

@@ -33,6 +33,14 @@
      LIMIT #{limit} OFFSET #{offset}
   </select>
 
+  <select id="findPast" resultType="com.fashionmall.brand.dto.PartnerProductRows$PastRow">
+    SELECT product_code, category_code, list_price, sale_price
+      FROM product
+     WHERE brand_id = #{brandId} AND inspect_status = 'APPROVED'
+     ORDER BY created_at DESC, product_code DESC
+     LIMIT 100
+  </select>
+
   <select id="findOptions" resultType="com.fashionmall.brand.dto.PartnerProductRows$OptionRow">
     SELECT o.product_code, o.option_no, o.color_no, c.brand_color_name, o.size_no, z.size_label, o.extra_price, o.status, COALESCE(s.stock_qty, 0)
       FROM product_option o
@@ -219,6 +227,18 @@
   <insert id="insertImage">
     INSERT INTO product_image (product_code, image_no, color_no, image_type, image_url, sort_order, created_by, updated_by)
     VALUES (#{productCode}, #{imageNo}, #{colorNo}, #{imageType}, #{imageUrl}, #{sortOrder}, #{createdBy}, #{updatedBy})
+  </insert>
+
+  <!-- 라벨 사진: 등록·수정과 운영자 검수에서만 읽음 (고객 화면의 갤러리와 섞이지 않게 표가 따로) -->
+  <select id="findLabels" resultType="string">
+    SELECT image_url FROM product_label_image WHERE product_code = #{productCode} ORDER BY sort_order, image_no
+  </select>
+
+  <delete id="deleteLabels">DELETE FROM product_label_image WHERE product_code = #{productCode}</delete>
+
+  <insert id="insertLabel">
+    INSERT INTO product_label_image (product_code, image_no, image_url, sort_order, created_by, updated_by)
+    VALUES (#{productCode}, #{imageNo}, #{imageUrl}, #{sortOrder}, #{createdBy}, #{updatedBy})
   </insert>
 
   <delete id="deleteMaterials">DELETE FROM product_material WHERE product_code = #{productCode}</delete>

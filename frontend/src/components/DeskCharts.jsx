@@ -5,8 +5,9 @@ import { Count } from './Motion.jsx'
 import Info from './Info.jsx'
 import SalesTreemap from './SalesTreemap.jsx'
 import VendorFlow from './VendorFlow.jsx'
+import { chartFrames } from './chartFrames.js'
 
-/** 대시보드 그림 (운영자 페이지·브랜드 관리자 센터 공용): 주문 흐름, 요일·시간대 지도, 많이 팔린 상품, 재고가 적은 상품 */
+/** 대시보드 그림 (운영자 페이지·브랜드 관리자 센터 공용): 주문 흐름, 요일·시간대 지도, 판매 상위 상품, 재고가 적은 상품 */
 
 const GRAINS = 11000
 const GOLD = ['#A5680F', '#B97F22', '#C39F5D', '#D9A441', '#E8BE62']
@@ -39,7 +40,7 @@ function glowOf(w, h, r, halves, amounts) {
 /** 빛모래: 고운 금빛 알갱이가 띠를 따라 왼쪽에서 오른쪽으로 흐름. 건수가 많은 단계일수록 띠가 두껍고 모래도 많음(amounts, 0~1).
  *  가장자리에 촘촘히 모여서 선을 긋지 않아도 경계가 또렷함. 캔버스 하나에 1초 20번쯤만 그리고, 화면 밖이거나 탭이 가려지면 쉼. '동작 줄이기'면 멈춘 그림 한 장 */
 function useSand(ref, halves, amounts) {
-  const key = halves.join() + amounts.join()
+  const key = halves.join() + '/' + amounts.join()
   useEffect(() => {
     const cv = ref.current
     const g = cv.getContext('2d')
@@ -49,9 +50,9 @@ function useSand(ref, halves, amounts) {
       const e = 1 - Math.random() ** 2.4
       return { x: Math.random(), v: Math.random() < 0.5 ? -e : e, need: Math.random(), speed: 0.016 + Math.random() * 0.026, size: 0.5 + Math.random() * 0.45, a: 0.2 + 0.65 * e ** 3, color: GOLD[i % GOLD.length] }
     }).toSorted((p, q) => (p.color < q.color ? -1 : 1))
-    let w = 0, h = 0, id = 0, last = 0, seen = false, glow = null
+    let w = 0, h = 0, stop, last = 0, glow = null
     const draw = () => {
-      if (!w) return
+      if (!w || !h) return
       g.globalAlpha = 1
       g.clearRect(0, 0, w, h)
       g.drawImage(glow, 0, 0, w, h)
@@ -64,29 +65,29 @@ function useSand(ref, halves, amounts) {
       }
     }
     const step = (t) => {
-      id = requestAnimationFrame(step)
-      if (t - last < 45) return
-      const dt = Math.min(0.1, (t - last) / 1000)
+      const dt = (t - last) / 1000
       last = t
       for (const p of grains) p.x = (p.x + p.speed * dt) % 1
       draw()
     }
     const size = new ResizeObserver(() => {
       w = cv.clientWidth; h = cv.clientHeight
-      if (!w) return
-      cv.width = w * 2; cv.height = h * 2
-      g.setTransform(2, 0, 0, 2, 0, 0)
-      glow = glowOf(w, h, 2, halves, amounts)
+      if (!w || !h) return
+      const scale = Math.min(2, Math.ceil(devicePixelRatio || 1))
+      cv.width = w * scale; cv.height = h * scale
+      g.setTransform(scale, 0, 0, scale, 0, 0)
+      glow = glowOf(w, h, scale, halves, amounts)
       draw()
     })
     size.observe(cv)
     const ob = new IntersectionObserver(([e]) => {
-      if (still || seen === e.isIntersecting) return
-      seen = e.isIntersecting
-      if (seen) id = requestAnimationFrame(step); else cancelAnimationFrame(id)
+      if (still) return
+      stop?.()
+      last = 0
+      stop = e.isIntersecting ? chartFrames(step, 20) : undefined
     })
     ob.observe(cv)
-    return () => { cancelAnimationFrame(id); size.disconnect(); ob.disconnect() }
+    return () => { stop?.(); size.disconnect(); ob.disconnect() }
   }, [key]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
@@ -141,12 +142,12 @@ export function HourMap({ hours }) {
 
 const Name = ({ to, children }) => (to ? <Link to={to}>{children}</Link> : <span>{children}</span>)
 
-/** 많이 팔린 상품 5개: 사진과 수량 막대. 1위는 진한 금색, 2·3위는 옅은 금색, 나머지는 회색. link = 상품 코드 → 주소 (볼 권한이 없으면 null) */
+/** 판매 상위 상품 5개: 사진과 수량 막대. 1위는 진한 금색, 2·3위는 옅은 금색, 나머지는 회색. link = 상품 코드 → 주소 (볼 권한이 없으면 null) */
 export function TopGoods({ tops, link, more }) {
   const max = Math.max(...tops.map((t) => t.row.quantity), 1)
   return (
     <section className="box dc-goods">
-      <h3>많이 팔린 상품 <small>최근 30일</small>{more && <Link className="lnk" to={more}>더보기</Link>}</h3>
+      <h3>판매 상위 상품 <small>최근 30일</small>{more && <Link className="lnk" to={more}>더보기</Link>}</h3>
       {tops.length === 0 && <p className="sub">최근 30일 동안 팔린 상품이 없습니다.</p>}
       <ol>{tops.map(({ row: r, imageUrl }, i) => (
         <li key={r.productCode} className={i === 0 ? 'dc-r1' : i < 3 ? 'dc-r2' : 'dc-r3'} style={{ '--v': r.quantity / max, '--d': `${i * 70}ms` }}>
@@ -180,6 +181,6 @@ export const chartBoxes = ({ charts, flow, link, rankTo, stockTo }) => [
   ...(flow ? [{ id: 'flow', title: '주문 흐름', w: 6, min: 5, el: <OrderFlow steps={flow} /> }] : []),
   ...(charts.cats ? [{ id: 'cats', title: '카테고리별 판매', w: 12, min: 5, el: <SalesTreemap cats={charts.cats} more={rankTo && rankTo + '?group=CATEGORY'} /> }] : []),
   ...(charts.flows ? [{ id: 'vendors', title: '입점사별 흐름', w: 12, min: 5, el: <VendorFlow rows={charts.flows} /> }] : []),
-  ...(charts.tops ? [{ id: 'tops', title: '많이 팔린 상품', w: 6, min: 4, el: <TopGoods tops={charts.tops} link={link} more={rankTo} /> }] : []),
+  ...(charts.tops ? [{ id: 'tops', title: '판매 상위 상품', w: 6, min: 4, el: <TopGoods tops={charts.tops} link={link} more={rankTo} /> }] : []),
   ...(charts.stocks ? [{ id: 'stocks', title: '재고가 적은 상품', w: 6, min: 4, el: <StockGauge stocks={charts.stocks} link={link} more={stockTo} /> }] : []),
 ]

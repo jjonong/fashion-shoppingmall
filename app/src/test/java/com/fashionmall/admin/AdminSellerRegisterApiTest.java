@@ -128,12 +128,12 @@ class AdminSellerRegisterApiTest {
 	void 겹치는_값이나_틀린_값이면_아무것도_만들지_않음() throws Exception {
 		MockHttpSession s = admin("admin01");
 		String ok = register(TODAY);
-		String[][] bad = { { "123-45-67890", "2148812345", "이미 등록된 사업자등록번호입니다." }, { "'LUMEN'", "'ATELIER NOON'", "이미 쓰고 있는 브랜드 영문명입니다." },
-				{ "'brandId':'lumen'", "'brandId':'sora-studio'", "이미 있거나 예전에 쓴 브랜드 아이디입니다." },
-				{ "'lm_admin'", "'an_admin'", "대표 관리자 아이디가 이미 있거나 예전에 쓴 아이디입니다." },
-				{ "'lumen-lab'", "'noon-company'", "이미 있거나 예전에 쓴 입점사 아이디입니다." }, { "'lumen-lab'", "'new'", "입점사 아이디는 영문 소문자·숫자·하이픈 4~30자로 적어 주세요." },
-				{ "'DESIGNER'", "'OWN'", "브랜드 유형을 골라 주세요." }, { "'baseShippingFee':3000", "'baseShippingFee':-1", "기본 배송비는 0원~100,000원으로 적어 주세요." },
-				{ "010-5555-0101", "02-555-0101", "대표 관리자 휴대폰 번호를 확인해 주세요. 로그인 인증번호를 받을 번호입니다." } };
+		String[][] bad = { { "123-45-67890", "2148812345", "이미 등록된 사업자등록번호입니다." }, { "'LUMEN'", "'ATELIER NOON'", "이미 사용 중인 브랜드 영문명입니다." },
+				{ "'brandId':'lumen'", "'brandId':'sora-studio'", "현재 사용 중이거나 이전에 사용한 브랜드 아이디입니다." },
+				{ "'lm_admin'", "'an_admin'", "대표 관리자 아이디가 현재 사용 중이거나 이전에 사용한 아이디입니다." },
+				{ "'lumen-lab'", "'noon-company'", "현재 사용 중이거나 이전에 사용한 입점사 아이디입니다." }, { "'lumen-lab'", "'new'", "입점사 아이디는 영문 소문자·숫자·하이픈 4~30자로 입력해 주십시오." },
+				{ "'DESIGNER'", "'OWN'", "브랜드 유형을 선택해 주십시오." }, { "'baseShippingFee':3000", "'baseShippingFee':-1", "기본 배송비는 0원~100,000원으로 입력해 주십시오." },
+				{ "010-5555-0101", "02-555-0101", "대표 관리자 휴대폰 번호를 확인해 주십시오. 로그인 인증번호가 해당 번호로 발송됩니다." } };
 		for (String[] b : bad) {
 			send(s, "/admin/sellers", ok.replace(b[0], b[1])).andExpect(status().isBadRequest()).andExpect(jsonPath("$.message").value(b[2]));
 			if (one("SELECT COUNT(*) FROM seller WHERE seller_id = 'lumen-lab'").equals("1")) { // 테스트 트랜잭션에 합쳐져 남은 행을 치움

@@ -4,6 +4,7 @@ import { api, won } from '../../api.js'
 import { MEMBER_STATUS } from './AdminMembers.jsx'
 import { at, Pager, useAdmin } from './AdminApp.jsx'
 import Info from '../../components/Info.jsx'
+import Cols from '../../components/Cols.jsx'
 
 const MAX = 100000
 const digits = (s) => s.replace(/\D/g, '').slice(0, 9)
@@ -76,12 +77,12 @@ function Give({ member, send, busy }) {
   }
   return (
     <section className="box ad-new">
-      <h3>포인트 지급 <Info>한 번에 100명, 한 사람에 {won(MAX)}P까지 줄 수 있습니다. 받은 날부터 1년 동안 쓸 수 있고 등급 점수에는 들어가지 않습니다.</Info></h3>
+      <h3>포인트 지급 <Info>한 번에 최대 100명, 1인당 {won(MAX)}P까지 지급할 수 있습니다. 지급일로부터 1년간 사용할 수 있으며 등급 점수에는 반영되지 않습니다.</Info></h3>
       <form onSubmit={submit}>
-        <textarea className="ta" rows="3" value={ids} onChange={(e) => setIds(e.target.value)} placeholder="회원 아이디 (줄바꿈이나 쉼표로 여러 명)" aria-label="지급할 회원 아이디" />
+        <textarea className="ta" rows="3" value={ids} onChange={(e) => setIds(e.target.value)} placeholder="회원 아이디 (여러 명인 경우 줄바꿈 또는 쉼표로 구분)" aria-label="지급할 회원 아이디" />
         <input className="in" value={amount && won(n)} onChange={(e) => setAmount(digits(e.target.value))} placeholder="한 사람에게 줄 포인트" aria-label="지급할 포인트" inputMode="numeric" />
-        <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="지급 사유 (고객에게 보입니다)" aria-label="지급 사유" />
-        {n > MAX && <p className="pp-warn">한 사람에 {won(MAX)}P까지 줄 수 있습니다.</p>}
+        <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="지급 사유 (고객에게 공개)" aria-label="지급 사유" />
+        {n > MAX && <p className="pp-warn">한 사람에 {won(MAX)}P까지 지급할 수 있습니다.</p>}
         <div className="p-acts"><button type="submit" className="btn sm blk" disabled={busy || !list.length || list.length > 100 || !n || n > MAX || !reason.trim()}>{list.length && n ? `${won(list.length)}명에게 ${won(n)}P씩 지급 (모두 ${won(list.length * n)}P)` : '지급'}</button></div>
       </form>
       {failed.length > 0 && <ul className="ad-fail">{failed.map((f) => <li key={f.memberId}><b>{f.memberId}</b> {f.reason}</li>)}</ul>}
@@ -116,13 +117,14 @@ function Held({ d, load, send, busy }) {
         <form className="ad-why" onSubmit={take}>
           <div className="ad-amt"><input className="in" value={amount && won(n)} onChange={(e) => setAmount(digits(e.target.value))} placeholder="회수할 포인트" aria-label="회수할 포인트" inputMode="numeric" />
             <button type="button" className="btn sm" onClick={() => setAmount(String(p.balance))}>전부</button></div>
-          <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="회수 사유 (고객에게 보입니다)" aria-label="회수 사유" />
+          <input className="in" value={reason} maxLength={150} onChange={(e) => setReason(e.target.value)} placeholder="회수 사유 (고객에게 공개)" aria-label="회수 사유" />
           {n > p.balance && <p className="pp-warn">보유 포인트보다 많습니다.</p>}
           <div className="p-acts"><button type="submit" className="btn sm" disabled={busy || !n || n > p.balance || !reason.trim()}>{n ? won(n) + 'P 회수' : '회수'}</button></div>
         </form>
       )}
       <div className="tb-scroll ad-held">
         <table className="tb p-tb">
+          <Cols w={[150, 0, 110, 110, 220]} />
           <thead><tr><th>일시</th><th>내용</th><th>포인트</th><th>잔액</th><th>남은 포인트 · 만료</th></tr></thead>
           <tbody>
             {p.rows.length === 0 && <tr><td colSpan="5" className="sub">내역이 없습니다.</td></tr>}

@@ -7,6 +7,7 @@ import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -32,6 +33,7 @@ import org.springframework.web.util.HtmlUtils;
 import com.fashionmall.brand.dto.PartnerProductForm;
 import com.fashionmall.brand.dto.PartnerProductRows.MeasureRef;
 import com.fashionmall.brand.dto.PartnerProductRows.OptionRow;
+import com.fashionmall.brand.dto.PartnerProductRows.PastRow;
 import com.fashionmall.brand.dto.PartnerProductRows.ProductRow;
 import com.fashionmall.brand.dto.PartnerProductView;
 import com.fashionmall.brand.dto.PartnerProductView.CareGroup;
@@ -50,6 +52,7 @@ import com.fashionmall.product.domain.ProductCategory;
 import com.fashionmall.product.domain.ProductColor;
 import com.fashionmall.product.domain.ProductImage;
 import com.fashionmall.product.domain.ProductInspectHistory;
+import com.fashionmall.product.domain.ProductLabelImage;
 import com.fashionmall.product.domain.ProductMaterial;
 import com.fashionmall.product.domain.ProductNotice;
 import com.fashionmall.product.domain.ProductOption;
@@ -78,6 +81,7 @@ public class PartnerProductService {
 
 	static final int PAGE_SIZE = 20;
 	static final int MAX_IMAGES = 10;
+	public static final int MAX_LABELS = 5;
 
 	static final Map<String, String> INSPECT_TEXT = Map.of("PENDING", "검수 대기", "APPROVED", "승인", "REJECTED", "반려");
 	static final Map<String, String> ACTION_TEXT = Map.of("REQUEST", "검수 요청", "APPROVE", "승인", "REJECT", "반려");
@@ -185,7 +189,7 @@ public class PartnerProductService {
 		for (MeasureRef m : mapper.findCategoryMeasures()) {
 			measures.computeIfAbsent(m.categoryCode(), k -> new ArrayList<>()).add(new Code(m.measureItemCode(), m.measureItemName(), null));
 		}
-		List<CategoryRef> out = new ArrayList<>();
+		Map<CategoryRef, String> out = new HashMap<>(); // 값 = 메뉴 순서(1단부터의 차례)
 		for (ProductCategory c : all) {
 			if (parents.contains(c.getCategoryCode())) {
 				continue;
@@ -193,8 +197,10 @@ public class PartnerProductService {
 			List<String> names = new ArrayList<>();
 			List<Code> items = null;
 			boolean ok = true;
+			String order = "";
 			for (ProductCategory x = c; x != null; x = x.getParentCode() == null ? null : byCode.get(x.getParentCode())) {
 				names.add(0, x.getCategoryName());
+				order = "%05d/".formatted(all.indexOf(x)) + order;
 				if (items == null) {
 					items = measures.get(x.getCategoryCode());
 				}
@@ -203,12 +209,45 @@ public class PartnerProductService {
 				}
 			}
 			if (ok) {
-				out.add(new CategoryRef(c.getCategoryCode(), String.join(" > ", names), c.getItemType(), c.getDefaultNoticeType(),
-						items == null ? List.of() : items));
+				out.put(new CategoryRef(c.getCategoryCode(), String.join(" > ", names), c.getItemType(), c.getDefaultNoticeType(),
+						items == null ? List.of() : items), order);
 			}
 		}
-		out.sort((a, b) -> a.path().compareTo(b.path()));
-		return out;
+		return out.entrySet().stream().sorted(Map.Entry.comparingByValue()).map(Map.Entry::getKey).toList();
+	}
+
+	/** 전에 올린 비슷한 상품: 같은 카테고리, 없으면 같은 품목. 제조자·제조국은 그것도 없으면 가장 최근 상품에서 */
+	@Transactional(readOnly = true)
+	public PartnerProductView.Past past(PartnerUser user, String brandId, String categoryCode) {
+		if (brandId == null || !user.brandIds().contains(brandId)) {
+			throw new PartnerException("담당 브랜드만 선택할 수 있습니다.");
+		}
+		List<PastRow> all = mapper.findPast(brandId);
+		List<PastRow> same = all.stream().filter(r -> r.categoryCode().equals(categoryCode)).toList();
+		List<PastRow> near = same;
+		if (same.isEmpty()) {
+			Map<String, String> types = categories().stream().collect(Collectors.toMap(CategoryRef::code, CategoryRef::itemType));
+			String type = types.get(categoryCode);
+			near = all.stream().filter(r -> type != null && type.equals(types.get(r.categoryCode()))).toList();
+		}
+		Long list = null, sale = null;
+		List<String> sizes = List.of();
+		List<PartnerProductForm.Measure> measures = List.of();
+		if (!near.isEmpty()) {
+			PastRow mid = near.stream().sorted(Comparator.comparing(PastRow::listPrice)).toList().get(near.size() / 2);
+			list = mid.listPrice();
+			sale = mid.salePrice();
+			List<ProductSize> past = mapper.findSizes(near.get(0).productCode());
+			sizes = past.stream().map(ProductSize::getSizeLabel).toList();
+			if (!same.isEmpty()) {
+				Map<Integer, Integer> at = index(past.stream().map(ProductSize::getSizeNo).toList());
+				measures = mapper.findMeasures(near.get(0).productCode()).stream()
+						.map(m -> new PartnerProductForm.Measure(at.get(m.getSizeNo()), m.getMeasureItemCode(), m.getMeasureValue())).toList();
+			}
+		}
+		ProductNotice n = all.isEmpty() ? null : mapper.findNotice((near.isEmpty() ? all : near).get(0).productCode());
+		return new PartnerProductView.Past(list, sale, sizes, measures, n == null ? null : n.getManufacturerName(), n == null ? null : n.getImporterName(),
+				n == null ? null : n.getMadeIn());
 	}
 
 	// ===== 수정 화면 =====
@@ -222,8 +261,12 @@ public class PartnerProductService {
 	/** 코드 → 이름 (운영자 검수 화면이 폼 값을 읽기 쉽게: "MATERIAL:WOOL" → 울) */
 	@Transactional(readOnly = true)
 	public Map<String, String> codeNames() {
+		return codeNames(categories());
+	}
+
+	private Map<String, String> codeNames(List<CategoryRef> categories) {
 		Map<String, String> m = new HashMap<>();
-		categories().forEach(c -> {
+		categories.forEach(c -> {
 			m.put("CATEGORY:" + c.code(), c.path());
 			c.measureItems().forEach(i -> m.put("MEASURE:" + i.code(), i.name()));
 		});
@@ -238,6 +281,23 @@ public class PartnerProductService {
 	/** 상품 한 개의 모든 값. 브랜드 확인 없이 읽으므로 운영자 화면이나 확인을 마친 곳에서만 */
 	@Transactional(readOnly = true)
 	public PartnerProductView.Edit view(String productCode) {
+		return views(List.of(productCode)).get(productCode);
+	}
+
+	/** 상품 여러 개의 모든 값 (운영자 검수 목록) */
+	@Transactional(readOnly = true)
+	public Map<String, PartnerProductView.Edit> views(List<String> productCodes) {
+		if (productCodes.isEmpty()) {
+			return Map.of();
+		}
+		List<CategoryRef> categories = categories();
+		Map<String, String> names = codeNames(categories);
+		Map<String, PartnerProductView.Edit> out = new LinkedHashMap<>();
+		productCodes.forEach(c -> out.put(c, view(c, categories, names)));
+		return out;
+	}
+
+	private PartnerProductView.Edit view(String productCode, List<CategoryRef> categories, Map<String, String> names) {
 		Product p = mapper.findProduct(productCode);
 		if (p == null) {
 			throw new PartnerException.NotFound();
@@ -272,14 +332,14 @@ public class PartnerProductService {
 				cares,
 				mapper.findMeasures(productCode).stream().map(m -> new PartnerProductForm.Measure(sizeIdx.get(m.getSizeNo()), m.getMeasureItemCode(),
 						m.getMeasureValue())).toList(),
-				notice, null);
+				notice, null, mapper.findLabels(productCode));
 		ProductStat st = mapper.findStat(productCode);
 		LocalDateTime now = LocalDateTime.now(clock);
 		String listPreview = p.getListImageUrl() == null ? null : photos.product(productCode, 0, 400, 400);
 		return new PartnerProductView.Edit(productCode, form, previews, listPreview, p.getInspectStatus(), INSPECT_TEXT.get(p.getInspectStatus()),
 				p.getInspectApprovedAt(), !p.getSaleStartedAt().isAfter(now), visible(p.getInspectStatus(), p.getStatus(), p.getSaleStartedAt(), now),
 				st == null ? 0 : st.getLikeCount(), st == null ? 0 : st.getReviewCount(), p.getUpdatedBy(), p.getUpdatedAt(),
-				history(mapper.findHistories(List.of(productCode))));
+				history(mapper.findHistories(List.of(productCode))), ProductCheck.of(form, categories, names, YearMonth.from(now)));
 	}
 
 	private static Map<Integer, Integer> index(List<Integer> nos) {
@@ -317,14 +377,14 @@ public class PartnerProductService {
 	@Transactional
 	public PartnerProductView.Saved create(PartnerUser user, PartnerProductForm f) {
 		if (f == null) {
-			throw new PartnerException("상품 정보를 입력해 주세요.");
+			throw new PartnerException("상품 정보를 입력해 주십시오.");
 		}
 		String brandId = text(f.brandId(), 30, "브랜드", true);
 		if (!user.brandIds().contains(brandId)) {
-			throw new PartnerException("맡은 브랜드만 고를 수 있습니다.");
+			throw new PartnerException("담당 브랜드만 선택할 수 있습니다.");
 		}
 		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
-		Checked c = check(f, null, Set.of(), Set.of(), "", null, now);
+		Checked c = check(f, null, Set.of(), Set.of(), Set.of(), "", null, now);
 		String actor = user.actor();
 
 		Product p = new Product();
@@ -340,7 +400,7 @@ public class PartnerProductService {
 				break;
 			} catch (DuplicateKeyException e) {
 				if (styleConflict(e)) {
-					throw new PartnerException("이 브랜드에 같은 브랜드 품번이 이미 있습니다.");
+					throw new PartnerException("해당 브랜드에 이미 등록된 품번입니다.");
 				}
 				if (attempt >= 2) {
 					throw e;
@@ -368,7 +428,7 @@ public class PartnerProductService {
 		inspect(code, "REQUEST", "BRAND", null, actor);
 		cache.evict(code);
 		return new PartnerProductView.Saved(code, "PENDING",
-				"상품을 등록하고 검수를 요청했습니다. 운영자가 승인하면 판매 시작일시부터 고객에게 보입니다.");
+				"상품을 등록하고 검수를 요청했습니다. 운영자 승인 후 판매 시작일시부터 고객에게 공개됩니다.");
 	}
 
 	// ===== 수정 =====
@@ -377,7 +437,7 @@ public class PartnerProductService {
 	public PartnerProductView.Saved update(PartnerUser user, String productCode, PartnerProductForm f) {
 		Product p = owned(user, mapper.lockProduct(productCode));
 		if (f == null) {
-			throw new PartnerException("상품 정보를 입력해 주세요.");
+			throw new PartnerException("상품 정보를 입력해 주십시오.");
 		}
 		String actor = user.actor();
 		LocalDateTime now = LocalDateTime.now(clock).withNano(0);
@@ -387,16 +447,17 @@ public class PartnerProductService {
 		List<ProductImage> oldImages = mapper.findImages(productCode);
 		String oldDetail = mapper.findDetailHtml(productCode);
 		Set<String> oldImageUrls = oldImages.stream().map(ProductImage::getImageUrl).collect(Collectors.toSet());
-		Checked c = check(f, p, oldImageUrls, srcs(oldDetail), p.getListImageUrl(), oldOptions, now);
+		Set<String> oldLabels = new HashSet<>(mapper.findLabels(productCode));
+		Checked c = check(f, p, oldImageUrls, oldLabels, srcs(oldDetail), p.getListImageUrl(), oldOptions, now);
 
 		// 컬러·사이즈: 있던 것은 모두 그대로 있어야 함(지우지 않음)
 		Set<Integer> colorKeep = c.colors.stream().map(PartnerProductForm.Color::colorNo).filter(Objects::nonNull).collect(Collectors.toSet());
 		if (!colorKeep.equals(oldColors.stream().map(ProductColor::getColorNo).collect(Collectors.toSet()))) {
-			throw new PartnerException("등록된 컬러는 지울 수 없습니다. 그 컬러 옵션을 판매 중지로 바꿔 주세요.");
+			throw new PartnerException("등록된 컬러는 삭제할 수 없습니다. 해당 컬러 옵션을 판매 중지로 변경해 주십시오.");
 		}
 		Set<Integer> sizeKeep = c.sizes.stream().map(PartnerProductForm.Size::sizeNo).filter(Objects::nonNull).collect(Collectors.toSet());
 		if (!sizeKeep.equals(oldSizes.stream().map(ProductSize::getSizeNo).collect(Collectors.toSet()))) {
-			throw new PartnerException("등록된 사이즈는 지울 수 없습니다. 그 사이즈 옵션을 판매 중지로 바꿔 주세요.");
+			throw new PartnerException("등록된 사이즈는 삭제할 수 없습니다. 해당 사이즈 옵션을 판매 중지로 변경해 주십시오.");
 		}
 
 		String beforeInspect = p.getInspectStatus();
@@ -412,7 +473,7 @@ public class PartnerProductService {
 		try {
 			mapper.updateProduct(p);
 		} catch (DuplicateKeyException e) {
-			throw new PartnerException(styleConflict(e) ? "이 브랜드에 같은 브랜드 품번이 이미 있습니다." : "저장하지 못했습니다. 다시 시도해 주세요.");
+			throw new PartnerException(styleConflict(e) ? "해당 브랜드에 이미 등록된 품번입니다." : "저장하지 못했습니다. 다시 시도해 주십시오.");
 		}
 		mapper.upsertDetail(productCode, c.detailHtml, actor);
 
@@ -453,19 +514,20 @@ public class PartnerProductService {
 			}
 			OptionRow old = oldByNo.get(o.optionNo());
 			if (old.colorNo() != colorNo || old.sizeNo() != sizeNo) {
-				throw new PartnerException("등록된 옵션의 컬러·사이즈는 바꿀 수 없습니다.");
+				throw new PartnerException("등록된 옵션의 컬러·사이즈는 변경할 수 없습니다.");
 			}
 			mapper.updateOption(productCode, o.optionNo(), o.extraPrice(), o.active() ? "ACTIVE" : "PAUSED", actor);
 			int delta = o.stock() - o.baseStock();
 			if (delta != 0) {
 				if (mapper.adjustStock(productCode, o.optionNo(), delta, actor) == 0) {
 					throw new PartnerException(old.brandColorName() + " / " + old.sizeLabel()
-							+ " 재고가 그 사이 주문으로 줄어 뺄 수 없습니다. 화면을 새로 고친 뒤 다시 입력해 주세요.");
+							+ " 주문으로 재고가 감소하여 요청한 수량을 차감할 수 없습니다. 페이지를 새로고침한 후 다시 입력해 주십시오.");
 				}
 				stockHistory(productCode, o.optionNo(), "ADJUST", delta, c.stockReason, actor);
 			}
 		}
 		mapper.deleteImages(productCode);
+		mapper.deleteLabels(productCode);
 		mapper.deleteMaterials(productCode);
 		mapper.deleteCares(productCode);
 		mapper.deleteMeasures(productCode);
@@ -478,21 +540,23 @@ public class PartnerProductService {
 			mapper.updateInspect(productCode, "PENDING", actor);
 			inspect(productCode, "REQUEST", "BRAND", null, actor);
 			inspect = "PENDING";
-			message = "고친 내용으로 검수를 다시 요청했습니다.";
+			message = "수정 사항을 반영하여 재검수를 요청했습니다.";
 		} else if ("PENDING".equals(beforeInspect)) {
-			message = "저장했습니다. 검수 대기 중이라 운영자가 승인하면 고객에게 보입니다.";
+			message = "저장했습니다. 현재 검수 대기 중이며 운영자 승인 후 고객에게 공개됩니다.";
 		} else {
-			message = "저장했습니다. 검수 승인 상품이라 고객 화면에 바로 반영됩니다.";
+			message = "저장했습니다. 검수 승인 상품이므로 고객 화면에 즉시 반영됩니다.";
 		}
 
 		// 빠진 사진 파일은 커밋 뒤에 지움 (롤백되면 그대로)
 		Set<String> keep = new HashSet<>(c.images.stream().map(PartnerProductForm.Image::url).toList());
 		keep.addAll(srcs(c.detailHtml));
+		keep.addAll(c.labels);
 		if (c.listImageUrl != null) {
 			keep.add(c.listImageUrl);
 		}
 		Set<String> gone = new HashSet<>(oldImageUrls);
 		gone.addAll(srcs(oldDetail));
+		gone.addAll(oldLabels);
 		if (oldList != null) {
 			gone.add(oldList);
 		}
@@ -507,7 +571,7 @@ public class PartnerProductService {
 	public void setStatus(PartnerUser user, String productCode, String status) {
 		owned(user, mapper.lockProduct(productCode));
 		if (!STATUSES.contains(status)) {
-			throw new PartnerException("판매 상태를 골라 주세요.");
+			throw new PartnerException("판매 상태를 선택해 주십시오.");
 		}
 		mapper.updateStatus(productCode, status, user.actor());
 	}
@@ -541,6 +605,7 @@ public class PartnerProductService {
 		boolean exclusive;
 		LocalDateTime saleStartedAt;
 		List<PartnerProductForm.Image> images;
+		List<String> labels;
 		List<PartnerProductForm.Color> colors;
 		List<PartnerProductForm.Size> sizes;
 		List<PartnerProductForm.Option> options;
@@ -550,20 +615,20 @@ public class PartnerProductService {
 		ProductNotice notice;
 	}
 
-	private Checked check(PartnerProductForm f, Product current, Set<String> oldImages, Set<String> oldDetailSrcs, String oldListImage,
+	private Checked check(PartnerProductForm f, Product current, Set<String> oldImages, Set<String> oldLabels, Set<String> oldDetailSrcs, String oldListImage,
 			List<OptionRow> oldOptions, LocalDateTime now) {
 		Checked c = new Checked();
 		c.productName = text(f.productName(), 200, "상품 이름", true);
 		c.styleNo = text(f.styleNo(), 50, "브랜드 품번", false);
 		c.gender = f.gender();
 		if (!GENDERS.contains(c.gender)) {
-			throw new PartnerException("성별을 골라 주세요.");
+			throw new PartnerException("성별을 선택해 주십시오.");
 		}
 		CategoryRef category = categories().stream().filter(x -> x.code().equals(f.categoryCode())).findFirst()
-				.orElseThrow(() -> new PartnerException("카테고리를 마지막 단계까지 골라 주세요."));
+				.orElseThrow(() -> new PartnerException("카테고리를 마지막 단계까지 선택해 주십시오."));
 		c.categoryCode = category.code();
 		if (f.listPrice() == null || f.salePrice() == null || f.listPrice() < 100 || f.salePrice() < 100 || f.listPrice() > 100_000_000) {
-			throw new PartnerException("정가·판매가는 100원 ~ 1억 원으로 입력해 주세요.");
+			throw new PartnerException("정가·판매가는 100원 ~ 1억 원으로 입력해 주십시오.");
 		}
 		if (f.salePrice() > f.listPrice()) {
 			throw new PartnerException("판매가는 정가보다 클 수 없습니다.");
@@ -575,10 +640,10 @@ public class PartnerProductService {
 			try {
 				c.saleStartedAt = LocalDateTime.parse(f.saleStartedAt().trim()).withSecond(0).withNano(0);
 			} catch (DateTimeParseException e) {
-				throw new PartnerException("판매 시작일시를 확인해 주세요.");
+				throw new PartnerException("판매 시작일시를 확인해 주십시오.");
 			}
 			if (c.saleStartedAt.isAfter(now.plusYears(1))) {
-				throw new PartnerException("판매 시작일시는 1년 안으로 정해 주세요.");
+				throw new PartnerException("판매 시작일시는 1년 안으로 설정해 주십시오.");
 			}
 			if (c.saleStartedAt.isBefore(now) && (current == null || current.getSaleStartedAt().isAfter(now))) {
 				c.saleStartedAt = now; // 지난 시각이면 지금부터
@@ -586,7 +651,7 @@ public class PartnerProductService {
 		}
 		if (current != null && f.status() != null) {
 			if (!STATUSES.contains(f.status())) {
-				throw new PartnerException("판매 상태를 골라 주세요.");
+				throw new PartnerException("판매 상태를 선택해 주십시오.");
 			}
 			c.status = f.status();
 		}
@@ -595,10 +660,10 @@ public class PartnerProductService {
 		c.colors = list(f.colors());
 		c.sizes = list(f.sizes());
 		if (c.colors.isEmpty() || c.colors.size() > 20) {
-			throw new PartnerException("컬러는 1~20개로 입력해 주세요.");
+			throw new PartnerException("컬러는 1~20개로 입력해 주십시오.");
 		}
 		if (c.sizes.isEmpty() || c.sizes.size() > 30) {
-			throw new PartnerException("사이즈는 1~30개로 입력해 주세요.");
+			throw new PartnerException("사이즈는 1~30개로 입력해 주십시오.");
 		}
 		Set<String> stdColors = mapper.findStdColors().stream().map(x -> x.getColorCode()).collect(Collectors.toSet());
 		Set<String> names = new HashSet<>();
@@ -610,7 +675,7 @@ public class PartnerProductService {
 				throw new PartnerException("같은 컬러 이름이 두 번 있습니다: " + name);
 			}
 			if (!stdColors.contains(col.colorCode())) {
-				throw new PartnerException(name + " 컬러의 표준 색상을 골라 주세요.");
+				throw new PartnerException(name + " 컬러의 표준 색상을 선택해 주십시오.");
 			}
 			if (col.colorNo() != null && (current == null || !nos.add(col.colorNo()))) {
 				throw new PartnerException("컬러 정보가 올바르지 않습니다.");
@@ -650,18 +715,18 @@ public class PartnerProductService {
 			long extra = o.extraPrice() == null ? 0 : o.extraPrice();
 			int stock = o.stock() == null ? 0 : o.stock();
 			if (extra < 0 || extra > 10_000_000) {
-				throw new PartnerException(label + " 추가 금액은 0 ~ 1천만 원으로 입력해 주세요.");
+				throw new PartnerException(label + " 추가 금액은 0 ~ 1천만 원으로 입력해 주십시오.");
 			}
 			if (stock < 0 || stock > 99_999) {
-				throw new PartnerException(label + " 재고는 0 ~ 99,999개로 입력해 주세요.");
+				throw new PartnerException(label + " 재고는 0 ~ 99,999개로 입력해 주십시오.");
 			}
 			Integer base = null;
 			if (o.optionNo() != null) {
 				if (!oldByNo.containsKey(o.optionNo()) || !seenOptions.add(o.optionNo())) {
-					throw new PartnerException("옵션 정보가 올바르지 않습니다. 화면을 새로 고쳐 주세요.");
+					throw new PartnerException("옵션 정보가 올바르지 않습니다. 페이지를 새로고침해 주십시오.");
 				}
 				if (o.baseStock() == null) {
-					throw new PartnerException("옵션 정보가 올바르지 않습니다. 화면을 새로 고쳐 주세요.");
+					throw new PartnerException("옵션 정보가 올바르지 않습니다. 페이지를 새로고침해 주십시오.");
 				}
 				base = o.baseStock();
 				stockChanged |= stock != base;
@@ -669,27 +734,27 @@ public class PartnerProductService {
 			options.add(new PartnerProductForm.Option(o.optionNo(), o.color(), o.size(), extra, stock, base, !Boolean.FALSE.equals(o.active())));
 		}
 		if (options.isEmpty()) {
-			throw new PartnerException("옵션(컬러 × 사이즈)을 하나 이상 만들어 주세요.");
+			throw new PartnerException("옵션(컬러 × 사이즈)을 하나 이상 등록해 주십시오.");
 		}
 		if (!seenOptions.equals(oldByNo.keySet())) {
-			throw new PartnerException("등록된 옵션은 지울 수 없습니다. 판매 중지로 바꿔 주세요.");
+			throw new PartnerException("등록된 옵션은 삭제할 수 없습니다. 판매 중지로 변경해 주십시오.");
 		}
 		c.options = options;
 		c.stockReason = text(f.stockReason(), 200, "재고 조정 사유", false);
 		if (stockChanged && c.stockReason == null) {
-			throw new PartnerException("재고를 바꾸면 재고 조정 사유를 적어 주세요. (예: 실사 결과 2개 부족)");
+			throw new PartnerException("재고 변경 시 조정 사유를 입력해 주십시오. (예: 실사 결과 2개 부족)");
 		}
 
 		// 이미지
 		Predicate<String> imageOk = u -> u != null && (store.exists(u) || oldImages.contains(u));
 		c.images = list(f.images());
 		if (c.images.isEmpty() || c.images.size() > MAX_IMAGES) {
-			throw new PartnerException("갤러리 이미지는 1~" + MAX_IMAGES + "장 올려 주세요. 첫 장이 대표 이미지입니다.");
+			throw new PartnerException("갤러리 이미지는 1~" + MAX_IMAGES + "장 등록해 주십시오. 첫 장이 대표 이미지입니다.");
 		}
 		Set<String> urls = new HashSet<>();
 		for (PartnerProductForm.Image im : c.images) {
 			if (!imageOk.test(im.url()) || !urls.add(im.url())) {
-				throw new PartnerException("이미지를 다시 올려 주세요.");
+				throw new PartnerException("이미지를 다시 등록해 주십시오.");
 			}
 			if (im.color() != null && (im.color() < 0 || im.color() >= c.colors.size())) {
 				throw new PartnerException("이미지의 컬러가 올바르지 않습니다.");
@@ -697,14 +762,21 @@ public class PartnerProductService {
 		}
 		String list = f.listImageUrl() == null || f.listImageUrl().isBlank() ? null : f.listImageUrl();
 		if (list != null && !store.exists(list) && !list.equals(oldListImage)) {
-			throw new PartnerException("목록 이미지를 다시 올려 주세요.");
+			throw new PartnerException("목록 이미지를 다시 등록해 주십시오.");
 		}
 		c.listImageUrl = list;
+		c.labels = list(f.labels());
+		if (c.labels.size() > MAX_LABELS) {
+			throw new PartnerException("라벨 사진은 " + MAX_LABELS + "장까지 올릴 수 있습니다.");
+		}
+		if (new HashSet<>(c.labels).size() != c.labels.size() || !c.labels.stream().allMatch(u -> store.exists(u) || oldLabels.contains(u))) {
+			throw new PartnerException("라벨 사진을 다시 등록해 주십시오.");
+		}
 
 		// 상세 본문: 허용한 태그만, 이미지는 올린 것·원래 본문에 있던 것·예시 사진만
 		c.detailHtml = DetailHtml.clean(f.detailHtml(), u -> store.exists(u) || oldDetailSrcs.contains(u) || u.startsWith(DEMO_PHOTO));
 		if (!DetailHtml.hasContent(c.detailHtml)) {
-			throw new PartnerException("상세 설명을 입력해 주세요.");
+			throw new PartnerException("상세 설명을 입력해 주십시오.");
 		}
 		if (c.detailHtml.length() > 100_000) {
 			throw new PartnerException("상세 설명이 너무 깁니다.");
@@ -719,13 +791,13 @@ public class PartnerProductService {
 				continue;
 			}
 			if (!PARTS.containsKey(m.part()) || !stdMaterials.contains(m.materialCode())) {
-				throw new PartnerException("소재의 부위·소재를 골라 주세요.");
+				throw new PartnerException("소재의 부위·소재를 선택해 주십시오.");
 			}
 			if (!mkeys.add(m.part() + ":" + m.materialCode())) {
 				throw new PartnerException(PARTS.get(m.part()) + "에 같은 소재가 두 번 있습니다.");
 			}
 			if (m.ratio() != null && (m.ratio().signum() <= 0 || m.ratio().compareTo(BigDecimal.valueOf(100)) > 0 || m.ratio().scale() > 2)) {
-				throw new PartnerException("혼용률은 0보다 크고 100 이하(소수 둘째 자리까지)로 입력해 주세요.");
+				throw new PartnerException("혼용률은 0보다 크고 100 이하(소수 둘째 자리까지)로 입력해 주십시오.");
 			}
 			materials.add(m);
 		}
@@ -738,7 +810,7 @@ public class PartnerProductService {
 			if (withRatio > 0) {
 				BigDecimal sum = ps.stream().map(PartnerProductForm.Material::ratio).filter(Objects::nonNull).reduce(BigDecimal.ZERO, BigDecimal::add);
 				if (withRatio != ps.size() || sum.compareTo(BigDecimal.valueOf(100)) != 0) {
-					throw new PartnerException(PARTS.get(part) + " 혼용률 합계가 100%가 되게 입력해 주세요. (지금 " + sum.stripTrailingZeros().toPlainString() + "%)");
+					throw new PartnerException(PARTS.get(part) + " 혼용률 합계가 100%가 되게 입력해 주십시오. (지금 " + sum.stripTrailingZeros().toPlainString() + "%)");
 				}
 			}
 		}
@@ -754,7 +826,7 @@ public class PartnerProductService {
 					continue;
 				}
 				if (!CARE_GROUPS.containsKey(e.getKey()) || !e.getKey().equals(careOf.get(e.getValue()))) {
-					throw new PartnerException("세탁 기호를 다시 골라 주세요.");
+					throw new PartnerException("세탁 기호를 다시 선택해 주십시오.");
 				}
 				c.cares.put(e.getKey(), e.getValue());
 			}
@@ -769,10 +841,10 @@ public class PartnerProductService {
 				continue;
 			}
 			if (m.size() == null || m.size() < 0 || m.size() >= c.sizes.size() || !items.contains(m.item()) || !keys.add(m.size() + ":" + m.item())) {
-				throw new PartnerException("실측 항목이 이 카테고리와 맞지 않습니다. 카테고리를 바꿨다면 실측을 다시 입력해 주세요.");
+				throw new PartnerException("실측 항목이 이 카테고리와 맞지 않습니다. 카테고리를 변경한 경우 실측값을 다시 입력해 주십시오.");
 			}
 			if (m.value().signum() <= 0 || m.value().compareTo(new BigDecimal("999.9")) > 0 || m.value().stripTrailingZeros().scale() > 1) {
-				throw new PartnerException("실측값은 0보다 크고 999.9 이하(소수 첫째 자리까지, cm)로 입력해 주세요.");
+				throw new PartnerException("실측값은 0보다 크고 999.9 이하(소수 첫째 자리까지, cm)로 입력해 주십시오.");
 			}
 			measures.add(m);
 		}
@@ -784,7 +856,7 @@ public class PartnerProductService {
 	/** 상품 정보 고시: 유형마다 필수 칸 (DB CHECK와 같은 규칙) */
 	private static ProductNotice notice(PartnerProductForm.Notice n) {
 		if (n == null || !NOTICE_TYPES.containsKey(n.noticeType())) {
-			throw new PartnerException("상품정보제공 고시 유형을 골라 주세요.");
+			throw new PartnerException("상품정보제공 고시 유형을 선택해 주십시오.");
 		}
 		String type = n.noticeType();
 		ProductNotice x = new ProductNotice();
@@ -816,7 +888,7 @@ public class PartnerProductService {
 		String v = s == null ? null : s.strip();
 		if (v == null || v.isEmpty()) {
 			if (required) {
-				throw new PartnerException(label + "을(를) 입력해 주세요.");
+				throw new PartnerException(label + "을(를) 입력해 주십시오.");
 			}
 			return null;
 		}
@@ -852,6 +924,16 @@ public class PartnerProductService {
 			x.setCreatedBy(actor);
 			x.setUpdatedBy(actor);
 			mapper.insertImage(x);
+		}
+		for (int i = 0; i < c.labels.size(); i++) {
+			ProductLabelImage x = new ProductLabelImage();
+			x.setProductCode(code);
+			x.setImageNo(i + 1);
+			x.setImageUrl(c.labels.get(i));
+			x.setSortOrder(i + 1);
+			x.setCreatedBy(actor);
+			x.setUpdatedBy(actor);
+			mapper.insertLabel(x);
 		}
 		Map<String, Integer> order = new HashMap<>();
 		for (PartnerProductForm.Material m : c.materials) {

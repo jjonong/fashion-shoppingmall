@@ -1,12 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { won } from '../api.js'
 import Info from './Info.jsx'
 import { man, sum } from './Treemap.jsx'
+import { chartFrames } from './chartFrames.js'
 
 const SIDE = 200 // 양쪽 이름 자리
 const SIDE_S = 96 // 폰에서 양쪽 이름 자리 (이름과 금액을 두 줄로)
 const HIDE = 'desk-flow-hide' // 이 브라우저에서 숨긴 입점사
-const RING = 3.5 // 테두리와 안쪽 점 사이 (사용자 요청: 넓게 비우면 투박해 보여서 바짝 붙임)
+const RING = 3.5 // 테두리와 안쪽 점 사이 (사용자 요청: 넓게 미입력 시 투박해 보여서 바짝 붙임)
+const EDGE = 20 // 캔버스를 그림보다 사방으로 넓히는 만큼: 맨 위·아래 원에서 퍼지는 고리가 잘리지 않게 (desk-motion.css의 canvas inset과 같은 값)
 const STAGE = 1700 // 빛이 한 단계를 지나는 시간
 const TAIL = 0.3 // 꼬리 길이 (선 길이의 비율)
 const HOT = { gold: '165 104 15', grey: '134 124 106', red: '190 66 50' }
@@ -80,16 +82,14 @@ function useStream(ref, plan, size, here) {
     const cv = ref.current
     if (!here || !cv || !plan || matchMedia('(prefers-reduced-motion:reduce)').matches) return undefined
     const k = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d')
-    cv.width = size.w * k; cv.height = size.h * k
-    g.setTransform(k, 0, 0, k, 0, 0)
+    cv.width = (size.w + EDGE * 2) * k; cv.height = (size.h + EDGE * 2) * k
+    g.setTransform(k, 0, 0, k, EDGE * k, EDGE * k)
     const lap = STAGE * plan.last + 500
-    const begin = performance.now() + 900
-    let id = 0
+    const begin = 900
     const draw = (now) => {
-      id = requestAnimationFrame(draw)
       if (now < begin) return
       const t = (now - begin) % lap, first = now - begin < lap
-      g.clearRect(0, 0, size.w, size.h)
+      g.clearRect(-EDGE, -EDGE, size.w + EDGE * 2, size.h + EDGE * 2)
       for (const l of plan.links) {
         // 첫 바퀴가 아니면 앞 바퀴의 남은 꼬리도 이어서 그림
         for (const u of first ? [t / STAGE - l.from.col] : [t / STAGE - l.from.col, (t + lap) / STAGE - l.from.col]) {
@@ -116,12 +116,12 @@ function useStream(ref, plan, size, here) {
         g.beginPath(); g.arc(n.x, n.y, n.r + 1 + 9 * (1 - (1 - v) ** 3), 0, 7); g.stroke()
       }
     }
-    id = requestAnimationFrame(draw)
-    return () => { cancelAnimationFrame(id); g.clearRect(0, 0, size.w, size.h) }
+    const stop = chartFrames(draw, 30)
+    return () => { stop(); g.clearRect(-EDGE, -EDGE, size.w + EDGE * 2, size.h + EDGE * 2) }
   }, [key, here]) // eslint-disable-line react-hooks/exhaustive-deps
 }
 
-/** 보일 입점사 고르기: 누르면 목록이 열리고 바깥을 누르거나 Esc로 닫힘 */
+/** 보일 입점사 선택: 누르면 목록이 열리고 바깥을 누르거나 Esc로 닫힘 */
 function Picker({ sellers, hide, onChange }) {
   const [open, setOpen] = useState(false)
   const el = useRef(null)
@@ -157,8 +157,8 @@ function Picker({ sellers, hide, onChange }) {
 export default function VendorFlow({ rows: every }) {
   const [hide, setHide] = useState(() => { try { return JSON.parse(localStorage.getItem(HIDE)) || [] } catch { return [] } })
   const pick = (names) => { setHide(names); setTip(null); try { localStorage.setItem(HIDE, JSON.stringify(names)) } catch { /* 저장 못 해도 이번에는 적용됨 */ } }
-  const sellers = sellersOf(every)
-  const rows = every.filter((r) => !hide.includes(r.sellerName))
+  const sellers = useMemo(() => sellersOf(every), [every])
+  const rows = useMemo(() => every.filter((r) => !hide.includes(r.sellerName)), [every, hide])
   const el = useRef(null)
   const canvas = useRef(null)
   const bubble = useRef(null)
@@ -176,7 +176,8 @@ export default function VendorFlow({ rows: every }) {
     io.observe(el.current.parentElement) // 펼치기 전에는 그림이 가려져 있어(clip-path) 그림 자체로는 보이는지 알 수 없음
     return () => { ro.disconnect(); io.disconnect() }
   }, [empty])
-  const plan = size?.w && !empty ? place(rows, size.w, size.h) : null
+  // 말풍선이 바뀔 때마다 각 곡선의 길이와 경로를 다시 계산하지 않는다.
+  const plan = useMemo(() => size?.w && rows.length ? place(rows, size.w, size.h) : null, [rows, size])
   useStream(canvas, plan, size, here)
   const follow = () => {
     const b = bubble.current
@@ -196,8 +197,8 @@ export default function VendorFlow({ rows: every }) {
   const line = plan?.links.find((l) => l.key === tip), spot = plan?.nodes.find((n) => n.id === tip)
   return (
     <section className="box vf">
-      <h3>입점사별 흐름 <small>최근 30일 {won(sum(rows))}원</small><Info>원이 크고 선이 굵을수록 큰 금액입니다. 할인 전 판매 금액이고, 입점사 몫과 수수료는 수수료율로 계산한 예상 금액이라 쿠폰·부가세·배송비가 들어간 실제 정산액과 다릅니다.</Info>{every.length > 0 && <Picker sellers={sellers} hide={hide} onChange={pick} />}</h3>
-      {empty ? <p className="sub">{every.length ? '보일 입점사를 골라 주세요.' : '최근 30일 동안 팔린 상품이 없습니다.'}</p> : (
+      <h3>입점사별 흐름 <small>최근 30일 {won(sum(rows))}원</small><Info>원의 크기와 선의 굵기는 할인 전 판매 금액에 비례합니다. 입점사 배분액과 수수료는 수수료율에 따른 예상 금액이며 쿠폰, 부가세, 배송비를 반영한 실제 정산액과 다릅니다.</Info>{every.length > 0 && <Picker sellers={sellers} hide={hide} onChange={pick} />}</h3>
+      {empty ? <p className="sub">{every.length ? '표시할 입점사를 선택해 주십시오.' : '최근 30일 동안 팔린 상품이 없습니다.'}</p> : (
         <div className={'vf-map' + (seen ? ' vf-seen' : '')} style={{ '--rows': new Set(rows.map((r) => r.sellerName)).size }} ref={el} onPointerMove={move} onPointerLeave={() => setTip(null)}>
           {plan && <>
             <svg aria-hidden="true" width={size.w} height={size.h}>

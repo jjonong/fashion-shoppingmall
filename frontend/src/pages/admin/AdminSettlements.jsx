@@ -4,6 +4,7 @@ import { api, won } from '../../api.js'
 import { Pager } from './AdminApp.jsx'
 import { State } from './AdminUi.jsx'
 import Info from '../../components/Info.jsx'
+import Cols from '../../components/Cols.jsx'
 
 export const SHEET_STATUS = { CALCULATED: '브랜드 확인 대기', CONFIRMED: '지급 대기', PAID: '지급 완료', HELD: '보류' }
 export const month = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(4))}월`
@@ -40,6 +41,7 @@ export default function AdminSettlements() {
           <p className="p-count sub">{won(data.count)}건 · 정산 금액 합계 {won(data.total)}원</p>
           <div className="tb-scroll">
             <table className="tb p-tb">
+              <Cols w={[108, 0, 100, 92, 104, 190, 110, 92, 84]} />
               <thead><tr><th>정산 월</th><th>입점사</th><th className="r">상품 금액</th><th className="r">수수료</th><th className="r">정산 금액</th><th>상태</th><th>지급 예정일</th><th>세금계산서</th><th></th></tr></thead>
               <tbody>
                 {data.rows.length === 0 && <tr><td colSpan="9" className="sub">정산서가 없습니다.</td></tr>}

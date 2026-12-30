@@ -42,16 +42,26 @@ public final class PartnerProductView {
 	public record CategoryRef(String code, String path, String itemType, String defaultNoticeType, List<Code> measureItems) {
 	}
 
+	/**
+	 * 새 상품에 제안할 값: 이 브랜드가 전에 올린 비슷한 상품에서. 없는 값은 null이나 빈 목록
+	 *
+	 * @param listPrice 비슷한 상품들의 가운데 값
+	 * @param measures  같은 카테고리 상품의 실측만 (size = sizes의 위치)
+	 */
+	public record Past(Long listPrice, Long salePrice, List<String> sizes, List<PartnerProductForm.Measure> measures, String manufacturer,
+			String importer, String madeIn) {
+	}
+
 	public record Code(String code, String name, String extra) {
 	}
 
 	public record CareGroup(String group, String name, List<Code> codes) {
 	}
 
-	/** 수정 화면: 폼 값 + 상품 상태. 기초 데이터의 가짜 이미지 주소는 미리 보기 주소(예시 사진)를 따로, 상세 본문은 예시 사진 주소로 바꿔 보냄 */
+	/** 수정 화면: 폼 값 + 상품 상태. 기초 데이터의 가짜 이미지 주소는 미리 보기 주소(예시 사진)를 따로, 상세 본문은 예시 사진 주소로 바꿔 보냄. checks = 규칙으로 찾은 확인할 점 */
 	public record Edit(String productCode, PartnerProductForm form, List<String> imagePreviews, String listImagePreview,
 			String inspectStatus, String inspectText, LocalDateTime inspectApprovedAt, boolean saleStarted, boolean visible, int likeCount,
-			int reviewCount, String updatedBy, LocalDateTime updatedAt, List<History> history) {
+			int reviewCount, String updatedBy, LocalDateTime updatedAt, List<History> history, List<InspectCheck> checks) {
 	}
 
 	/** 저장 결과 */
