@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -28,6 +29,7 @@ import com.fashionmall.order.dto.CartAddLine;
 import com.fashionmall.order.dto.MyOrderView;
 import com.fashionmall.order.dto.OrderSheet;
 import com.fashionmall.order.dto.PaymentStart;
+import com.fashionmall.order.mapper.OrderMapper;
 import com.fashionmall.order.service.MyOrderService;
 import com.fashionmall.order.service.OrderCancelRequestService;
 import com.fashionmall.order.service.OrderException;
@@ -58,6 +60,8 @@ class OrderCancelRequestServiceTest {
 	OrderPlaceService placeService;
 	@Autowired
 	PaymentService paymentService;
+	@Autowired
+	OrderMapper orderMapper;
 	@Autowired
 	OrderCancelRequestService cancelService;
 	@Autowired
@@ -273,6 +277,55 @@ class OrderCancelRequestServiceTest {
 		assertThat(r2.refundAmount()).isEqualTo(79000);
 		assertThat(r.refundAmount() + r2.refundAmount()).isEqualTo(
 				jdbc.queryForObject("SELECT pay_amount FROM orders WHERE order_no = ?", Long.class, orderNo));
+	}
+
+	@Test
+	void 세_번의_부분취소에서_원단위_끝수와_쿠폰_배송비가_결제액과_일치한다() {
+		jdbc.update("UPDATE brand_shipping_policy SET free_shipping_min_amount = 100000 WHERE brand_id = 'atelier-noon'");
+		jdbc.update("UPDATE coupon SET min_order_amount = 100000 WHERE coupon_code = 'CP2026120001'");
+		String orderNo = paidOrder(List.of(new CartAddLine("1000126", 1, 3)), new OrderPricing.Choice(Map.of(), 1, null), 1001);
+		int shirt = itemNo(orderNo, "1000126");
+		long paid = 3 * 79_000 - 10_000 - 1_001;
+		assertThat(orderMapper.findOrder(orderNo).getPayAmount()).isEqualTo(paid);
+
+		// 두 번째에만 최소 금액이 깨지고, 마지막에는 앞서 뺀 처음 배송비를 돌려준다.
+		long[] refunds = { 75_334, 68_999, 81_666 };
+		long[] points = { 333, 334, 334 };
+		long total = 0;
+		for (int i = 0; i < 3; i++) {
+			CancelOrderRequest pick = req(orderNo, shirt, 1, "CHANGE_MIND");
+			CancelView.Estimate estimate = cancelService.estimate(ME, pick);
+			assertThat(estimate.couponDeduct()).isEqualTo(i == 1 ? 3_334 : 0);
+			assertThat(estimate.shippingDeduct()).isEqualTo(i == 1 ? 3_000 : 0);
+			assertThat(estimate.shippingRefund()).isEqualTo(i == 2 ? 3_000 : 0);
+			CancelView.Done result = cancelService.request(ME, pick);
+			assertThat(result.refundAmount()).isEqualTo(estimate.refundAmount()).isEqualTo(refunds[i]);
+			assertThat(result.pointRefund()).isEqualTo(points[i]);
+			total += result.refundAmount();
+			assertThat(jdbc.queryForObject("SELECT cancelled_amount FROM payment WHERE order_no = ? AND tx_type = 'PAY'", Long.class, orderNo))
+					.isEqualTo(total).isLessThanOrEqualTo(paid);
+			assertThat(jdbc.queryForObject("SELECT SUM(cancel_amount) FROM payment_cancel_item WHERE order_no = ?", Long.class, orderNo))
+					.isEqualTo(total);
+		}
+		assertThat(total).isEqualTo(paid);
+		assertThat(balance()).isEqualTo(3000);
+		assertThat(couponStatus(1)).isEqualTo("ACTIVE");
+	}
+
+	@Test
+	void 부분취소_뒤_잔액을_넘거나_음수인_환불은_결제사_호출_전에_거절한다() {
+		String orderNo = paidOrder(List.of(new CartAddLine("1000126", 1, 2)), null, 0);
+		cancelService.request(ME, req(orderNo, itemNo(orderNo, "1000126"), 1, "CHANGE_MIND"));
+		var order = orderMapper.findOrder(orderNo);
+		assertThatThrownBy(() -> paymentService.refundOrder(order, 2, 79_001, "CHANGE_MIND", null, null, ME))
+				.isInstanceOf(OrderException.class).hasMessageContaining("환불");
+		assertThatThrownBy(() -> paymentService.refundReturn(order, 1, -1, null, null, ME))
+				.isInstanceOf(OrderException.class).hasMessageContaining("환불");
+		verify(toss, never()).cancel(anyString(), anyString(), eq(79_001L), anyString());
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM payment WHERE order_no = ? AND tx_type = 'CANCEL'", Integer.class, orderNo))
+				.isEqualTo(1);
+		assertThat(jdbc.queryForObject("SELECT cancelled_amount FROM payment WHERE order_no = ? AND tx_type = 'PAY'", Long.class, orderNo))
+				.isEqualTo(79_000);
 	}
 
 	@Test

@@ -25,6 +25,9 @@ public interface PaymentMapper {
 	/** 완료된 주문 결제 승인 행 (없으면 null) */
 	Payment findCompletedPay(String orderNo);
 
+	/** 환불 직전 승인 행을 잠그고 현재 잔액을 읽음 */
+	Payment lockCompletedPay(String orderNo);
+
 	/** 결제창에서 PG가 알려 준 실제 결제 수단으로 고침 (결제창이 아니라 PG 응답이 기준) */
 	void updateMethod(Payment payment);
 

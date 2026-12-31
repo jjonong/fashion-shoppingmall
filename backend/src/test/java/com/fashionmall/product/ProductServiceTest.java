@@ -2,8 +2,11 @@ package com.fashionmall.product;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
+import org.apache.ibatis.session.SqlSessionFactory;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +20,7 @@ import com.fashionmall.product.dto.ProductCard;
 import com.fashionmall.product.dto.ProductDetailView;
 import com.fashionmall.product.dto.ProductListPage;
 import com.fashionmall.product.dto.ProductSearch;
+import com.fashionmall.product.mapper.ProductMapper;
 import com.fashionmall.product.service.ProductService;
 
 /**
@@ -32,6 +36,8 @@ class ProductServiceTest {
 
 	@Autowired
 	JdbcTemplate jdbc;
+	@Autowired
+	SqlSessionFactory sessions;
 
 	private static ProductSearch search() {
 		ProductSearch s = new ProductSearch();
@@ -41,6 +47,25 @@ class ProductServiceTest {
 
 	private List<String> codes(ProductSearch cond) {
 		return productService.list(cond).getItems().stream().map(ProductCard::getProductCode).toList();
+	}
+
+	@Test
+	void 검색어는_바인딩하고_목록에_없는_정렬은_기본_SQL을_쓴다() {
+		var statement = sessions.getConfiguration().getMappedStatement(ProductMapper.class.getName() + ".searchProducts");
+		ProductSearch c = search();
+		c.setQ("코트");
+		var params = Map.of("c", c, "now", LocalDateTime.now());
+		var baseline = statement.getBoundSql(params);
+
+		String name = "O'Neil_100%";
+		jdbc.update("UPDATE product SET product_name = ? WHERE product_code = '1000123'", name);
+		jdbc.update("UPDATE product SET product_name = ? WHERE product_code = '1000126'", "O'NeilA1000");
+		c.setQ(name);
+		c.setSort("unlistedSort");
+		var bound = statement.getBoundSql(params);
+		assertThat(bound.getSql()).isEqualTo(baseline.getSql()).doesNotContain(name, c.getSort());
+		assertThat(bound.getParameterMappings()).hasSameSizeAs(baseline.getParameterMappings());
+		assertThat(codes(c)).containsExactly("1000123");
 	}
 
 	@Test

@@ -178,9 +178,9 @@
 		   AND NOT EXISTS (SELECT 1 FROM order_coupon oc WHERE oc.member_id = mc.member_id AND oc.member_coupon_no = mc.member_coupon_no)
 	</delete>
 
-	<!-- 탈퇴 때 지우는 표 (이름은 서비스가 고정 목록에서만 넘김) -->
+	<!-- 식별자는 WithdrawTable에서만 고르고 회원 아이디는 값으로 바인딩한다. -->
 	<delete id="deleteRows">
-		DELETE FROM ${table} WHERE member_id = #{memberId}
+		DELETE FROM ${table.tableName} WHERE member_id = #{memberId}
 	</delete>
 
 	<update id="maskAccount">

@@ -8,6 +8,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 
 import java.util.List;
 import java.util.Map;
@@ -219,6 +222,7 @@ class OrderServiceTest {
 
 		// 새로 고침으로 같은 승인 요청이 다시 와도 그대로 (결제사를 다시 부르지 않음)
 		assertThat(paymentService.confirm(ME, s.orderId(), "tgen_test_key_1", s.amount()).status()).isEqualTo("PAID");
+		verify(toss).confirm("tgen_test_key_1", s.orderId(), s.amount());
 
 		OrderResultView v = queryService.result(ME, s.orderNo());
 		assertThat(v.payment().method()).isEqualTo("신용·체크카드");
@@ -255,6 +259,53 @@ class OrderServiceTest {
 		// 꾸민 주문 아이디 (확인값이 맞지 않음)
 		assertThatThrownBy(() -> paymentService.confirm(ME, s.orderNo() + "-1-00000000", "tgen_x", s.amount()))
 				.hasMessageContaining("올바르지 않습니다");
+		verify(toss, never()).confirm(anyString(), anyString(), anyLong());
+	}
+
+	@Test
+	void 주문과_요청이_같아도_결제_원장이_다르면_결제사를_호출하지_않는다() {
+		OrderSheet sheet = sheet();
+		PaymentStart s = placeService.place(sheet, OrderTestData.place(sheet.key(), null, 0), "PC_WEB", "198.51.100.9");
+		jdbc.update("UPDATE payment SET amount = amount + 1 WHERE order_no = ?", s.orderNo());
+		assertThatThrownBy(() -> paymentService.confirm(ME, s.orderId(), "tgen_x", s.amount()))
+				.isInstanceOf(PaymentService.PaymentFailedException.class);
+		verify(toss, never()).confirm(anyString(), anyString(), anyLong());
+		assertThat(jdbc.queryForObject("SELECT status FROM payment WHERE order_no = ?", String.class, s.orderNo())).isEqualTo("FAILED");
+	}
+
+	@Test
+	void 성공_응답도_승인_금액이_다르면_결제_완료로_처리하지_않는다() {
+		OrderSheet sheet = sheet();
+		PaymentStart s = placeService.place(sheet, OrderTestData.place(sheet.key(), null, 0), "PC_WEB", "198.51.100.9");
+		given(toss.confirm("tgen_test_key_1", s.orderId(), s.amount())).willReturn(done(s.orderId(), s.amount() + 1));
+		assertThatThrownBy(() -> paymentService.confirm(ME, s.orderId(), "tgen_test_key_1", s.amount()))
+				.isInstanceOf(OrderException.class).hasMessageContaining("결제사 응답 금액");
+		assertThat(jdbc.queryForObject("SELECT status FROM orders WHERE order_no = ?", String.class, s.orderNo())).isEqualTo("PAYMENT_WAITING");
+		assertThat(jdbc.queryForObject("SELECT status FROM payment WHERE order_no = ?", String.class, s.orderNo())).isEqualTo("WAITING");
+		assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM payment_card WHERE order_no = ?", Integer.class, s.orderNo())).isZero();
+	}
+
+	@Test
+	void 입금_알림은_재조회한_정수_금액이_일치할_때만_한_번_완료한다() {
+		OrderSheet sheet = sheet();
+		PaymentStart s = placeService.place(sheet, OrderTestData.place(sheet.key(), null, 0), "PC_WEB", "198.51.100.9");
+		JsonMapper json = JsonMapper.builder().build();
+		String response = """
+				{"paymentKey":"tgen_va","status":"%s","method":"가상계좌","totalAmount":%s,
+				 "virtualAccount":{"bankCode":"88","accountNumber":"000123456789","dueDate":"2026-12-31T23:59:59+09:00"}}""";
+		given(toss.confirm("tgen_va", s.orderId(), s.amount())).willReturn(new TossPaymentsClient.Result(true,
+				json.readTree(response.formatted("WAITING_FOR_DEPOSIT", s.amount())), null, null));
+		assertThat(paymentService.confirm(ME, s.orderId(), "tgen_va", s.amount()).status()).isEqualTo("WAITING_FOR_DEPOSIT");
+		for (String invalid : List.of("null", s.amount() + ".5", String.valueOf(s.amount() - 1))) {
+			given(toss.get("tgen_va")).willReturn(new TossPaymentsClient.Result(true, json.readTree(response.formatted("DONE", invalid)), null, null));
+			paymentService.depositCallback(s.orderId());
+			assertThat(jdbc.queryForObject("SELECT status FROM orders WHERE order_no = ?", String.class, s.orderNo())).isEqualTo("PAYMENT_WAITING");
+		}
+		given(toss.get("tgen_va")).willReturn(new TossPaymentsClient.Result(true, json.readTree(response.formatted("DONE", s.amount())), null, null));
+		paymentService.depositCallback(s.orderId());
+		paymentService.depositCallback(s.orderId());
+		verify(toss, times(4)).get("tgen_va");
+		assertThat(jdbc.queryForObject("SELECT status FROM orders WHERE order_no = ?", String.class, s.orderNo())).isEqualTo("PAID");
 	}
 
 	@Test

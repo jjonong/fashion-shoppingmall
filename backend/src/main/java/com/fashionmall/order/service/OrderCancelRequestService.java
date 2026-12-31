@@ -687,17 +687,14 @@ public class OrderCancelRequestService {
 			throw new OrderException("취소할 상품을 골라 주세요.");
 		}
 
-		// 쿠폰 배분: 아직 회수하지 않은 쿠폰만 줄의 할인 몫이 됨(회수한 쿠폰의 남은 할인은 그 회차에 이미 뺌)
+		// 쿠폰 재회수는 열린 쿠폰만 대상으로 한다. 상품 몫에는 앞선 반품에서 회수하지 못한 할인도 포함한다.
 		List<CancelRows.CouponRow> openCoupons = st.openCoupons;
 		Set<Integer> openUse = new HashSet<>();
 		openCoupons.forEach(cp -> openUse.add(cp.useNo()));
 		Map<Integer, List<CancelRows.AllocRow>> allocs = new HashMap<>();
-		Map<Integer, List<CancelRows.AllocRow>> itemAllocs = new HashMap<>();
+		RefundDiscounts discounts = new RefundDiscounts(st.allocs, openUse, byNo);
 		for (CancelRows.AllocRow a : st.allocs) {
 			allocs.computeIfAbsent(a.useNo(), k -> new ArrayList<>()).add(a);
-			if (openUse.contains(a.useNo())) {
-				itemAllocs.computeIfAbsent(a.itemNo(), k -> new ArrayList<>()).add(a);
-			}
 		}
 
 		// 1. 줄마다 상품 몫 (할인은 쿠폰 배분마다, 포인트는 줄마다 누적 수량 비율의 차이)
@@ -719,8 +716,7 @@ public class OrderCancelRequestService {
 			}
 			needsApproval |= !st.byAdmin && "PREPARING".equals(i.getStatus());
 			int prev = i.getCancelledQty();
-			long discount = itemAllocs.getOrDefault(i.getItemNo(), List.of()).stream()
-					.mapToLong(a -> share(a.discountAmount(), prev + q, i.getQuantity()) - share(a.discountAmount(), prev, i.getQuantity())).sum();
+			long discount = discounts.forQuantity(i.getItemNo(), prev, q);
 			long point = share(i.getPointAmount(), prev + q, i.getQuantity()) - share(i.getPointAmount(), prev, i.getQuantity());
 			remain.put(i.getItemNo(), remain.get(i.getItemNo()) - q);
 			lines.add(new LineCalc(i, q, (i.getSalePrice() + i.getExtraPrice()) * q, discount, point, 0, 0, 0, remain.get(i.getItemNo())));
@@ -786,17 +782,13 @@ public class OrderCancelRequestService {
 
 		// 4. 배송비·쿠폰 회수를 고른 줄에 나눔 (상품 몫 비율, 끝수는 큰 줄)
 		Map<Integer, Long> weights = new LinkedHashMap<>();
-		lines.forEach(l -> weights.put(l.item.getItemNo(), Math.max(l.base(), 0) == 0 ? 1 : l.base()));
-		Map<Integer, Long> sr = allocate(shipRefund, weights);
-		Map<Integer, Long> sd = allocate(shipDeduct, weights);
-		Map<Integer, Long> cd = allocate(couponDeduct, weights);
+		lines.forEach(l -> weights.put(l.item.getItemNo(), l.base()));
+		RefundAllocation split = RefundAllocation.split(weights, shipRefund, shipDeduct, couponDeduct);
 		List<LineCalc> fin = lines.stream()
-				.map(l -> l.with(sr.get(l.item.getItemNo()), sd.get(l.item.getItemNo()), cd.get(l.item.getItemNo()))).toList();
+				.map(l -> l.with(split.shippingRefund().get(l.item.getItemNo()), split.shippingDeduct().get(l.item.getItemNo()),
+						split.couponDeduct().get(l.item.getItemNo()))).toList();
 		long refund = fin.stream().mapToLong(LineCalc::cancelAmount).sum();
 		long pointRefund = fin.stream().mapToLong(LineCalc::point).sum();
-		if (refund < 0) {
-			throw new OrderException("이 상품만 취소하면 돌려받을 쿠폰 할인이 환불액보다 많습니다. 함께 산 상품을 모두 취소하거나 고객센터로 문의해 주세요.");
-		}
 		if (needsApproval) {
 			notes.add(0, b.getBrandNameEn() + "에 상품 준비중인 상품이 있어 브랜드가 확인한 뒤 취소됩니다. 이미 출고했으면 취소가 거부될 수 있습니다.");
 		}
@@ -806,27 +798,8 @@ public class OrderCancelRequestService {
 
 	/** 금액 total의 qty분 중 n분 몫 (원 미만 버림, 누적으로 쓰면 마지막에 남은 끝수까지 정확히) */
 	public static long share(Long total, int n, int qty) {
-		return total == null || qty == 0 ? 0 : total * n / qty;
-	}
-
-	/** 금액을 무게 비율로 나눔 (끝수는 무게가 가장 큰 줄) */
-	public static Map<Integer, Long> allocate(long amount, Map<Integer, Long> weights) {
-		Map<Integer, Long> out = new LinkedHashMap<>();
-		long sum = weights.values().stream().mapToLong(Long::longValue).sum();
-		Integer biggest = null;
-		long given = 0;
-		for (var e : weights.entrySet()) {
-			long v = sum == 0 ? 0 : amount * e.getValue() / sum;
-			out.put(e.getKey(), v);
-			given += v;
-			if (biggest == null || e.getValue() > weights.get(biggest)) {
-				biggest = e.getKey();
-			}
-		}
-		if (biggest != null) {
-			out.put(biggest, out.get(biggest) + amount - given);
-		}
-		return out;
+		// 0 <= n <= qty. 몫과 나머지를 따로 계산해 total * n의 오버플로를 피한다.
+		return total == null || qty == 0 ? 0 : total / qty * n + total % qty * n / qty;
 	}
 
 	// ----------------------------------------------------------------

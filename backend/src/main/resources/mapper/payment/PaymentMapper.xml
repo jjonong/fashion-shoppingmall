@@ -22,8 +22,16 @@
     SELECT * FROM payment WHERE order_no = #{orderNo} ORDER BY payment_no
   </select>
 
-  <select id="findCompletedPay" resultType="Payment">
+  <sql id="completedPay">
     SELECT * FROM payment WHERE order_no = #{orderNo} AND tx_type = 'PAY' AND payment_type = 'ORDER' AND status = 'COMPLETED'
+  </sql>
+
+  <select id="findCompletedPay" resultType="Payment">
+    <include refid="completedPay"/>
+  </select>
+
+  <select id="lockCompletedPay" resultType="Payment" flushCache="true" useCache="false">
+    <include refid="completedPay"/> FOR UPDATE
   </select>
 
   <update id="updateMethod">
@@ -74,7 +82,8 @@
   <!-- 승인 행의 누적 취소 금액 (승인 금액을 넘으면 0행) -->
   <update id="addCancelled">
     UPDATE payment SET cancelled_amount = cancelled_amount + #{amount}, updated_by = #{actor}
-     WHERE order_no = #{orderNo} AND payment_no = #{paymentNo} AND tx_type = 'PAY' AND cancelled_amount + #{amount} &lt;= amount
+     WHERE order_no = #{orderNo} AND payment_no = #{paymentNo} AND tx_type = 'PAY' AND status = 'COMPLETED'
+       AND #{amount} &gt; 0 AND #{amount} &lt;= amount - cancelled_amount
   </update>
 
   <insert id="insertCard">

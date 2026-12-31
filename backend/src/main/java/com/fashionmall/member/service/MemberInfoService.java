@@ -34,6 +34,7 @@ import com.fashionmall.member.dto.MyInfoView;
 import com.fashionmall.member.dto.VerifiedIdentity;
 import com.fashionmall.member.mapper.MemberAddressMapper;
 import com.fashionmall.member.mapper.MemberInfoMapper;
+import com.fashionmall.member.mapper.MemberInfoMapper.WithdrawTable;
 import com.fashionmall.member.mapper.MemberLoginMapper;
 import com.fashionmall.member.mapper.MemberMapper;
 import com.fashionmall.member.mapper.TermsMapper;
@@ -61,12 +62,6 @@ public class MemberInfoService {
 
 	public static final Map<String, String> PROVIDERS = providers();
 	public static final Map<String, String> WITHDRAW_REASONS = withdrawReasons();
-
-	/** 탈퇴 때 행을 지우는 표 (설계서 탈퇴 규칙). 순서: 자식 → 부모 */
-	static final List<String> WITHDRAW_DELETE_TABLES = List.of("product_like", "brand_like", "product_review_helpful", "product_restock_alert",
-			"search_log", "cart_item", "member_session", "member_token", "member_password_history", "member_style", "member_terms_agreement",
-			"member_notification_setting", "member_body", "member_address", "member_refund_account", "member_point", "member_social_account",
-			"member_login");
 
 	private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -409,7 +404,7 @@ public class MemberInfoService {
 	@Transactional
 	public void deleteRefundAccount(String memberId) {
 		active(memberId);
-		infoMapper.deleteRows("member_refund_account", memberId);
+		infoMapper.deleteRows(WithdrawTable.MEMBER_REFUND_ACCOUNT, memberId);
 	}
 
 	public record BodyInput(Integer heightCm, Integer weightKg, String topSize, String bottomSize, Integer shoeSizeMm, Boolean reviewPublic) {
@@ -650,7 +645,7 @@ public class MemberInfoService {
 		infoMapper.clearReviewBody(memberId);
 		infoMapper.deleteUnusedCoupons(memberId);
 		// 소셜 연동: 실제로는 여기서 제공자 연동 해제 API를 부름 (연습용이라 생략)
-		for (String table : WITHDRAW_DELETE_TABLES) {
+		for (WithdrawTable table : WithdrawTable.values()) {
 			infoMapper.deleteRows(table, memberId);
 		}
 		infoMapper.maskAccount(memberId, now);

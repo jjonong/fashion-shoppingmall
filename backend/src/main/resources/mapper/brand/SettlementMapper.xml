@@ -41,6 +41,13 @@
      ORDER BY i.confirmed_at, i.order_no, i.item_no
   </select>
 
+  <!-- 반품 신청 c에서 실제로 뺀 반품비. 주문 배송비 집계와 반품 배송비 집계에 같은 금액을 쓴다. -->
+  <sql id="deductedReturnFee">
+    LEAST(c.claim_shipping_fee, COALESCE((SELECT SUM(ci.shipping_deduct_amount) FROM payment_cancel_item ci
+      JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
+     WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no AND p.payment_type = 'ORDER'), 0))
+  </sql>
+
   <!-- 배송비 = 주문 때 배송비 − 돌려준 배송비 + 무료 배송이 깨져 환불에서 뺀 처음 배송비 (반품 배송비는 신청 줄로 따로) -->
   <select id="findShippingFees" resultType="com.fashionmall.brand.dto.SettlementRows$Fee">
     SELECT x.order_no, x.brand_id, x.brand_name_en, NULL AS claim_no, x.shipping_fee - x.refunded + GREATEST(x.deducted - x.return_fee, 0) AS amount
@@ -59,7 +66,7 @@
                   JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
                   JOIN order_item i ON i.order_no = ci.order_no AND i.item_no = ci.item_no
                  WHERE ci.order_no = ob.order_no AND i.brand_id = ob.brand_id), 0) AS deducted,
-               COALESCE((SELECT SUM(c.claim_shipping_fee) FROM delivery_claim c
+               COALESCE((SELECT SUM(<include refid="deductedReturnFee"/>) FROM delivery_claim c
                  WHERE c.order_no = ob.order_no AND c.brand_id = ob.brand_id AND c.claim_type = 'RETURN' AND c.status = 'COMPLETED'
                    AND c.fee_pay_method = 'REFUND_DEDUCT'), 0) AS return_fee
           FROM order_brand ob
@@ -82,9 +89,7 @@
       FROM (
         SELECT c.order_no, c.brand_id, ob.brand_name_en, c.claim_no, c.closed_at,
                CASE WHEN c.fee_pay_method = 'REFUND_DEDUCT' AND c.status = 'COMPLETED' THEN
-                 LEAST(c.claim_shipping_fee, COALESCE((SELECT SUM(ci.shipping_deduct_amount) FROM payment_cancel_item ci
-                    JOIN payment p ON p.order_no = ci.order_no AND p.payment_no = ci.payment_no AND p.status = 'COMPLETED'
-                   WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no AND p.payment_type = 'ORDER'), 0))
+                 <include refid="deductedReturnFee"/>
                ELSE 0 END
                + COALESCE((SELECT SUM(p.amount) FROM payment p WHERE p.order_no = c.order_no AND p.claim_no = c.claim_no
                               AND p.payment_type = 'CLAIM_FEE' AND p.status = 'COMPLETED'), 0) AS amount

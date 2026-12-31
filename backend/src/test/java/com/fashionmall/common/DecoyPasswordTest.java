@@ -15,7 +15,9 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.fashionmall.admin.service.AdminLoginService;
 import com.fashionmall.brand.service.PartnerLoginService;
+import com.fashionmall.common.security.DecoyPassword;
 import com.fashionmall.member.dto.LoginRequest;
 import com.fashionmall.member.service.MemberLoginService;
 import com.fashionmall.order.service.GuestOrderService;
@@ -28,6 +30,10 @@ class DecoyPasswordTest {
 
 	@MockitoSpyBean
 	PasswordEncoder encoder;
+	@MockitoSpyBean
+	DecoyPassword decoy;
+	@Autowired
+	AdminLoginService adminLogin;
 	@Autowired
 	MemberLoginService memberLogin;
 	@Autowired
@@ -39,6 +45,16 @@ class DecoyPasswordTest {
 		clearInvocations(encoder);
 		r.run();
 		verify(encoder, times(1)).matches(eq("wrong!2026"), any());
+	}
+
+	@Test
+	void 운영자도_없는_계정과_일반_계정의_오류와_비교_횟수가_같다() {
+		for (String id : new String[] { "nobody99", "admin01" }) {
+			clearInvocations(decoy);
+			once(() -> assertThat(adminLogin.checkPassword(id, "wrong!2026", "198.51.100.7", "JUnit").result())
+					.isEqualTo(AdminLoginService.Result.WRONG));
+			verify(decoy, times(id.equals("nobody99") ? 1 : 0)).compare("wrong!2026");
+		}
 	}
 
 	@Test

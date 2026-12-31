@@ -6,6 +6,8 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +51,7 @@ import tools.jackson.databind.JsonNode;
 public class PaymentService {
 
 	public static final String PG_TOSS = "TOSS";
+	private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
 	private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
 	private final PaymentMapper paymentMapper;
@@ -248,9 +251,13 @@ public class PaymentService {
 
 	private int refund(Orders o, Integer cancelRequestNo, Integer claimNo, long amount, String reasonType, String pgReason, String reason,
 			MemberRefundAccount account, String idempotencyKey, String actor) {
-		Payment pay = paymentMapper.findCompletedPay(o.getOrderNo());
+		Payment pay = paymentMapper.lockCompletedPay(o.getOrderNo());
 		if (pay == null) {
 			throw new OrderException("결제 내역을 찾을 수 없습니다.");
+		}
+		// DB 롤백으로 결제사 취소를 되돌릴 수 없으므로 외부 요청 전에 검사한다. 전액 차감된 반품은 0원이다.
+		if (amount < 0 || amount > pay.getAmount() - pay.getCancelledAmount()) {
+			throw new OrderException("환불 금액이 결제 잔액 범위를 벗어났습니다.");
 		}
 		LocalDateTime now = now();
 		boolean byAccount = RefundAccountService.accountReason(pay, now) != null;
@@ -318,12 +325,7 @@ public class PaymentService {
 			paymentMapper.markFailed(o.getOrderNo(), p.getPaymentNo(), "결제 금액 불일치(결제창 " + amount + "원)", now(), memberId);
 			throw new PaymentFailedException("결제 금액이 배송비와 다릅니다. 다시 결제해 주세요.", o.getOrderNo());
 		}
-		TossPaymentsClient.Result r = toss.confirm(paymentKey, orderId, amount);
-		if (!r.ok()) {
-			paymentMapper.markFailed(o.getOrderNo(), p.getPaymentNo(), reason(r.message(), r.code()), now(), memberId);
-			throw new PaymentFailedException(r.message(), o.getOrderNo());
-		}
-		JsonNode pay = r.payment();
+		JsonNode pay = confirmPayment(p, orderId, paymentKey, memberId);
 		String status = text(pay, "status");
 		if (!"DONE".equals(status)) {
 			paymentMapper.markFailed(o.getOrderNo(), p.getPaymentNo(), "배송비 결제가 끝나지 않음: " + status, now(), memberId);
@@ -365,12 +367,27 @@ public class PaymentService {
 			throw new PaymentFailedException("결제 금액이 주문 금액과 다릅니다. 다시 결제해 주세요.", o.getOrderNo());
 		}
 
-		TossPaymentsClient.Result r = toss.confirm(paymentKey, orderId, amount);
+		return apply(o, p, confirmPayment(p, orderId, paymentKey, memberId), memberId);
+	}
+
+	/** 주문과 교환 배송비 모두 승인 응답을 검증한 뒤에만 결제 수단과 완료 상태를 저장한다. */
+	private JsonNode confirmPayment(Payment p, String orderId, String paymentKey, String memberId) {
+		TossPaymentsClient.Result r = toss.confirm(paymentKey, orderId, p.getAmount());
 		if (!r.ok()) {
-			paymentMapper.markFailed(o.getOrderNo(), p.getPaymentNo(), reason(r.message(), r.code()), now(), memberId);
-			throw new PaymentFailedException(r.message(), o.getOrderNo());
+			paymentMapper.markFailed(p.getOrderNo(), p.getPaymentNo(), reason(r.message(), r.code()), now(), memberId);
+			throw new PaymentFailedException(r.message(), p.getOrderNo());
 		}
-		return apply(o, p, r.payment(), memberId);
+		if (!matchesAmount(r.payment(), p.getAmount())) {
+			// 결제사는 이미 승인했을 수 있다. 거절로 단정하고 재결제를 안내하지 않는다.
+			log.error("결제사 승인 금액 확인 필요. 주문 번호 {}, 결제 번호 {}", p.getOrderNo(), p.getPaymentNo());
+			throw new OrderException("결제사 응답 금액을 확인할 수 없습니다. 재결제 전에 고객센터에 문의해 주세요.");
+		}
+		return r.payment();
+	}
+
+	private static boolean matchesAmount(JsonNode payment, long expected) {
+		JsonNode amount = payment == null ? null : payment.get("totalAmount");
+		return amount != null && amount.isIntegralNumber() && amount.canConvertToLong() && amount.asLong() == expected;
 	}
 
 	/** 토스 결제 객체를 결제 원장·주문에 반영 */
@@ -471,7 +488,8 @@ public class PaymentService {
 			return;
 		}
 		TossPaymentsClient.Result r = toss.get(p.getPgTxId());
-		if (r.ok() && "DONE".equals(text(r.payment(), "status")) && r.payment().get("totalAmount").asLong() == o.getPayAmount()) {
+		if (r.ok() && "DONE".equals(text(r.payment(), "status")) && p.getAmount().equals(o.getPayAmount())
+				&& matchesAmount(r.payment(), p.getAmount())) {
 			apply(o, p, r.payment(), "SYSTEM");
 		}
 	}

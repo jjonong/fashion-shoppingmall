@@ -2,6 +2,7 @@ package com.fashionmall.member.mapper;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -86,8 +87,19 @@ public interface MemberInfoMapper {
 
 	void deleteUnusedCoupons(String memberId);
 
-	/** table은 서비스의 고정 목록에서만 (사용자 입력이 아님) */
-	void deleteRows(@Param("table") String table, @Param("memberId") String memberId);
+	/** 탈퇴 때 지우는 표. 자식 → 부모 순으로 선언하고 SQL 식별자에 임의 문자열을 받지 않는다. */
+	enum WithdrawTable {
+		PRODUCT_LIKE, BRAND_LIKE, PRODUCT_REVIEW_HELPFUL, PRODUCT_RESTOCK_ALERT,
+		SEARCH_LOG, CART_ITEM, MEMBER_SESSION, MEMBER_TOKEN, MEMBER_PASSWORD_HISTORY, MEMBER_STYLE, MEMBER_TERMS_AGREEMENT,
+		MEMBER_NOTIFICATION_SETTING, MEMBER_BODY, MEMBER_ADDRESS, MEMBER_REFUND_ACCOUNT, MEMBER_POINT, MEMBER_SOCIAL_ACCOUNT,
+		MEMBER_LOGIN;
+
+		public String getTableName() {
+			return name().toLowerCase(Locale.ROOT);
+		}
+	}
+
+	void deleteRows(@Param("table") WithdrawTable table, @Param("memberId") String memberId);
 
 	void maskAccount(@Param("memberId") String memberId, @Param("now") LocalDateTime now);
 

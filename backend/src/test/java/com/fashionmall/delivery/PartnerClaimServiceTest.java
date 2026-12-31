@@ -9,11 +9,14 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,6 +25,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.fashionmall.brand.dto.PartnerClaimView;
+import com.fashionmall.brand.dto.SettlementRows;
+import com.fashionmall.brand.mapper.SettlementMapper;
 import com.fashionmall.brand.service.PartnerClaimService;
 import com.fashionmall.brand.service.PartnerException;
 import com.fashionmall.brand.service.PartnerLoginService;
@@ -32,6 +37,7 @@ import com.fashionmall.delivery.dto.ClaimView;
 import com.fashionmall.delivery.service.ClaimService;
 import com.fashionmall.order.dto.PayMethodPick;
 import com.fashionmall.order.service.MyOrderService;
+import com.fashionmall.order.service.OrderException;
 import com.fashionmall.payment.pg.TossPaymentsClient;
 import com.fashionmall.payment.service.PaymentService;
 
@@ -58,6 +64,8 @@ class PartnerClaimServiceTest {
 	PartnerLoginService loginService;
 	@Autowired
 	com.fashionmall.brand.service.SettlementService settlements;
+	@Autowired
+	SettlementMapper settlementMapper;
 	@Autowired
 	ClaimService claims;
 	@Autowired
@@ -212,8 +220,7 @@ class PartnerClaimServiceTest {
 				.isEqualTo(395_000 + 392_000);
 	}
 
-	@Test
-	void 반품으로_쿠폰_최소_주문_금액이_깨지면_할인을_회수하고_쿠폰을_돌려준다() {
+	private void twoCoatsWithCoupon() {
 		twoCoats();
 		// 장바구니 쿠폰 40,000원(최소 500,000원)과 포인트 10,001P를 쓴 주문으로
 		jdbc.update("""
@@ -229,6 +236,13 @@ class PartnerClaimServiceTest {
 		jdbc.update("INSERT INTO order_item_coupon (order_no, item_no, use_no, discount_amount, created_by, updated_by) VALUES (?, 1, 90, 40000, 'doha90', 'doha90')",
 				ORDER);
 		jdbc.update("UPDATE order_item SET discount_amount = 40000, point_amount = 10001, earn_point = 1001 WHERE order_no = ?", ORDER);
+		jdbc.update("UPDATE orders SET product_amount = 796000, discount_amount = 40000, point_amount = 10001, pay_amount = 745999 WHERE order_no = ?", ORDER);
+		jdbc.update("UPDATE payment SET amount = 745999 WHERE order_no = ? AND tx_type = 'PAY' AND status = 'COMPLETED'", ORDER);
+	}
+
+	@Test
+	void 반품으로_쿠폰_최소_주문_금액이_깨지면_할인을_회수하고_쿠폰을_돌려준다() {
+		twoCoatsWithCoupon();
 		int point = jdbc.queryForObject("SELECT point_balance FROM member_point WHERE member_id = 'doha90'", Integer.class);
 
 		ClaimView.Estimate e = claims.form("doha90", ORDER, 1).estimates().get(0);
@@ -251,6 +265,105 @@ class PartnerClaimServiceTest {
 		assertThat(rest.discountAmount()).isZero();
 		assertThat(rest.pointAmount()).isEqualTo(5001);
 		assertThat(rest.sellerRefund()).isEqualTo(398_000 - 5_001);
+		int last = request("RETURN", "DEFECT", 1, null);
+		collect(last);
+		partner.inspect(noon, ORDER, last, inspect(1, 0, null, null));
+		assertThat(balance()).isEqualTo(point + 10_001);
+		assertThat(jdbc.queryForObject("SELECT cancelled_amount FROM payment WHERE order_no = ? AND tx_type = 'PAY' AND status = 'COMPLETED'",
+				Long.class, ORDER)).isEqualTo(745_999 - 3_000);
+		assertThat(jdbc.queryForObject("SELECT SUM(coupon_deduct_amount) FROM payment_cancel_item WHERE order_no = ?", Long.class, ORDER))
+				.isEqualTo(20_000);
+		assertThat(jdbc.queryForObject("SELECT SUM(cancel_amount) FROM payment_cancel_item WHERE order_no = ?", Long.class, ORDER))
+				.isEqualTo(refund + rest.sellerRefund());
+	}
+
+	@ParameterizedTest
+	@CsvSource({ "43000, 12000, 35999", "31000, 0, 11999" })
+	void 쿠폰을_일부만_회수한_뒤에는_남은_할인만_반영해_승인액을_넘지_않는다(long price, long recovered, long paid) {
+		twoCoatsWithCoupon();
+		jdbc.update("UPDATE coupon SET min_order_amount = 60000 WHERE coupon_code = 'T-RETURN'");
+		jdbc.update("UPDATE order_item SET sale_price = ? WHERE order_no = ?", price, ORDER);
+		jdbc.update("UPDATE orders SET product_amount = ?, pay_amount = ? WHERE order_no = ?", price * 2, paid, ORDER);
+		jdbc.update("UPDATE payment SET amount = ? WHERE order_no = ? AND tx_type = 'PAY' AND status = 'COMPLETED'", paid, ORDER);
+
+		// 할인 20,000원, 포인트 5,000P, 반품비와 처음 배송비 각 3,000원을 빼고 남는 금액만 회수할 수 있다.
+		ClaimView.Estimate first = claims.form("doha90", ORDER, 1).estimates().get(0);
+		assertThat(first.couponDeduct()).isEqualTo(recovered);
+		assertThat(first.customerRefund()).isZero();
+		int no = request("RETURN", "CHANGE_MIND", 1, null);
+		collect(no);
+		partner.inspect(noon, ORDER, no, inspect(1, 1, null, null));
+		assertThat(jdbc.queryForObject("SELECT status FROM member_coupon WHERE member_id = 'doha90' AND member_coupon_no = 900", String.class))
+				.isEqualTo("ACTIVE");
+
+		// 이미 회수한 할인은 다시 빼지 않는다. 남은 할인은 결제한 적이 없어 환불 대상에서 빠진다.
+		ClaimView.Estimate rest = claims.form("doha90", ORDER, 1).estimates().get(0);
+		assertThat(rest.sellerRefund()).isEqualTo(paid - 3_000);
+		assertThat(rest.discountAmount()).isEqualTo(20_000 - recovered);
+		int last = request("RETURN", "DEFECT", 1, null);
+		collect(last);
+		partner.inspect(noon, ORDER, last, inspect(1, 0, null, null));
+		assertThat(jdbc.queryForObject("SELECT SUM(amount) FROM payment WHERE order_no = ? AND status = 'COMPLETED'", Long.class, ORDER))
+				.isEqualTo(3_000);
+	}
+
+	private void returnFiveOfSix() {
+		jdbc.update("UPDATE brand_shipping_policy SET free_shipping_min_amount = 10000 WHERE brand_id = 'atelier-noon'");
+		jdbc.update("UPDATE order_item SET quantity = 6, sale_price = 2000 WHERE order_no = ?", ORDER);
+		jdbc.update("UPDATE orders SET product_amount = 12000, pay_amount = 12000 WHERE order_no = ?", ORDER);
+		jdbc.update("UPDATE payment SET amount = 12000 WHERE order_no = ? AND tx_type = 'PAY' AND status = 'COMPLETED'", ORDER);
+
+		// 첫 회는 반품비와 처음 배송비 각 3,000원, 다음 회는 상품값 한도인 2,000원만 차감.
+		for (int qty : new int[] { 4, 1 }) {
+			int no = request("RETURN", "CHANGE_MIND", qty, null);
+			collect(no);
+			partner.inspect(noon, ORDER, no, inspect(qty, qty, null, null));
+		}
+		assertThat(jdbc.queryForList("SELECT cancel_amount FROM payment_cancel_item WHERE order_no = ? ORDER BY payment_no", Long.class, ORDER))
+				.containsExactly(2_000L, 0L);
+		verify(toss, never()).cancel(anyString(), anyString(), eq(0L), anyString());
+	}
+
+	@Test
+	void 반품비가_상품값보다_커도_앞선_반품에서_받은_처음_배송비는_그대로다() {
+		returnFiveOfSix();
+		// 마지막 한 벌이 불량이면 상품값 2,000원과 처음 배송비 3,000원을 환불한다.
+		assertThat(claims.form("doha90", ORDER, 1).estimates().get(0).sellerRefund()).isEqualTo(5_000);
+		int last = request("RETURN", "DEFECT", 1, null);
+		collect(last);
+		partner.inspect(noon, ORDER, last, inspect(1, 0, null, null));
+		assertThat(jdbc.queryForObject("SELECT SUM(amount) FROM payment WHERE order_no = ? AND status = 'COMPLETED'", Long.class, ORDER))
+				.isEqualTo(3_000 + 2_000);
+	}
+
+	@Test
+	void 여러_번_차감한_반품비와_처음_배송비의_정산_합계가_원장과_같다() {
+		returnFiveOfSix();
+		int last = request("RETURN", "CHANGE_MIND", 1, null);
+		collect(last);
+		partner.inspect(noon, ORDER, last, inspect(1, 1, null, null));
+		LocalDateTime to = LocalDateTime.now().plusDays(1);
+		long shipping = settlementMapper.findShippingFees("noon-company", to).stream().filter(f -> ORDER.equals(f.orderNo()))
+				.mapToLong(SettlementRows.Fee::amount).sum();
+		long returns = settlementMapper.findClaimFees("noon-company", to).stream().filter(f -> ORDER.equals(f.orderNo()))
+				.mapToLong(SettlementRows.Fee::amount).sum();
+		assertThat(shipping).isEqualTo(3_000);
+		assertThat(returns).isEqualTo(3_000 + 2_000 + 2_000);
+		assertThat(jdbc.queryForObject("SELECT SUM(amount) FROM payment WHERE order_no = ? AND status = 'COMPLETED'", Long.class, ORDER))
+				.isEqualTo(shipping + returns);
+	}
+
+	@Test
+	void 교환_배송비_승인_응답에_금액이_없으면_완료하지_않는다() {
+		ClaimView.Started s = claims.request("doha90", new ClaimRequest(ORDER, 1, "EXCHANGE", 1, "SIZE", null, 6, "PICKUP", null, null,
+				null, null, new PayMethodPick("CARD", null)));
+		given(toss.confirm("tgen_fee", s.payment().orderId(), 6000))
+				.willReturn(json("""
+						{"paymentKey":"tgen_fee","status":"DONE","method":"카드"}"""));
+		assertThatThrownBy(() -> paymentService.confirm("doha90", s.payment().orderId(), "tgen_fee", 6000))
+				.isInstanceOf(OrderException.class).hasMessageContaining("결제사 응답 금액");
+		assertThat(jdbc.queryForObject("SELECT status FROM payment WHERE order_no = ? AND payment_type = 'CLAIM_FEE'", String.class, ORDER))
+				.isEqualTo("WAITING");
 	}
 
 	@Test

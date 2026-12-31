@@ -28,6 +28,8 @@ import com.fashionmall.order.mapper.CancelMapper;
 import com.fashionmall.order.mapper.OrderMapper;
 import com.fashionmall.order.service.OrderCancelRequestService;
 import com.fashionmall.order.service.OrderException;
+import com.fashionmall.order.service.RefundAllocation;
+import com.fashionmall.order.service.RefundDiscounts;
 import com.fashionmall.payment.mapper.PaymentMapper;
 import com.fashionmall.payment.service.PaymentService;
 
@@ -81,8 +83,8 @@ public class ReturnRefundService {
 		}
 	}
 
-	/** 적용 상품을 모두 돌려보냈거나(deduct 0) 최소 주문 금액이 깨져 할인을 회수한 쿠폰 */
-	record CouponHit(CancelRows.CouponRow coupon, long deduct) {
+	/** 회수 한도가 0원인 경우에도 전량 반품과 구분해 회수 시점을 기록한다. */
+	record CouponHit(CancelRows.CouponRow coupon, long deduct, boolean early) {
 	}
 
 	/**
@@ -129,11 +131,12 @@ public class ReturnRefundService {
 			remain.put(i.getItemNo(), i.getQuantity() - i.getCancelledQty() - picks.getOrDefault(i.getItemNo(), 0));
 		}
 
-		// 쿠폰 배분: 아직 회수하지 않은 쿠폰만 줄의 할인 몫이 됨 (주문 취소와 같음)
+		// 쿠폰의 복원 여부와 실제 회수한 할인 금액을 구분한다.
 		List<CancelRows.CouponRow> openCoupons = cancelMapper.findOpenCoupons(orderNo);
 		Set<Integer> openUse = new HashSet<>();
 		openCoupons.forEach(c -> openUse.add(c.useNo()));
-		List<CancelRows.AllocRow> allocs = cancelMapper.findAllocs(orderNo).stream().filter(a -> openUse.contains(a.useNo())).toList();
+		List<CancelRows.AllocRow> allocs = cancelMapper.findAllocs(orderNo);
+		RefundDiscounts discounts = new RefundDiscounts(allocs, openUse, byNo);
 
 		List<Line> lines = new ArrayList<>();
 		for (var e : new java.util.TreeMap<>(picks).entrySet()) {
@@ -143,8 +146,7 @@ public class ReturnRefundService {
 				throw new OrderException("반품할 수 있는 수량을 넘었습니다.");
 			}
 			int prev = i.getCancelledQty();
-			long discount = allocs.stream().filter(a -> a.itemNo() == e.getKey())
-					.mapToLong(a -> portion(a.discountAmount(), prev, q, i.getQuantity())).sum();
+			long discount = discounts.forQuantity(i.getItemNo(), prev, q);
 			lines.add(new Line(i, q, unit(i) * q, discount, portion(i.getPointAmount(), prev, q, i.getQuantity()), remain.get(e.getKey())));
 		}
 
@@ -184,7 +186,7 @@ public class ReturnRefundService {
 				continue;
 			}
 			if (rows.stream().allMatch(a -> remain.get(a.itemNo()) == 0)) {
-				coupons.add(new CouponHit(cp, 0));
+				coupons.add(new CouponHit(cp, 0, false));
 				continue;
 			}
 			long kept = rows.stream().mapToLong(a -> unit(byNo.get(a.itemNo())) * remain.get(a.itemNo())).sum();
@@ -197,7 +199,7 @@ public class ReturnRefundService {
 				d = Math.min(d, left);
 				left -= d;
 				couponDeduct += d;
-				coupons.add(new CouponHit(cp, d));
+				coupons.add(new CouponHit(cp, d, true));
 			}
 		}
 		return new Calc(lines, coupons, fee, shippingDeduct, couponDeduct, shippingRefund);
@@ -235,18 +237,15 @@ public class ReturnRefundService {
 		if (problem != null) {
 			throw new OrderException(problem);
 		}
-		int cancelNo = paymentService.refundReturn(o, claim.getClaimNo(), c.refund(), reason, account(o, claim), actor);
-
 		Map<Integer, Long> weights = new LinkedHashMap<>();
-		c.lines.forEach(l -> weights.put(l.item.getItemNo(), Math.max(l.base(), 1)));
-		Map<Integer, Long> shipRefund = OrderCancelRequestService.allocate(c.shippingRefund, weights);
-		Map<Integer, Long> shipDeduct = OrderCancelRequestService.allocate(c.returnFee + c.shippingDeduct, weights);
-		Map<Integer, Long> couponDeduct = OrderCancelRequestService.allocate(c.couponDeduct, weights);
+		c.lines.forEach(l -> weights.put(l.item.getItemNo(), l.base()));
+		RefundAllocation split = RefundAllocation.split(weights, c.shippingRefund, c.returnFee + c.shippingDeduct, c.couponDeduct);
+		int cancelNo = paymentService.refundReturn(o, claim.getClaimNo(), c.refund(), reason, account(o, claim), actor);
 		for (Line l : c.lines) {
 			int no = l.item.getItemNo();
-			long sr = shipRefund.get(no);
-			long sd = shipDeduct.get(no);
-			long cd = couponDeduct.get(no);
+			long sr = split.shippingRefund().get(no);
+			long sd = split.shippingDeduct().get(no);
+			long cd = split.couponDeduct().get(no);
 			cancelMapper.insertCancelItem(orderNo, cancelNo, no, l.qty, l.base() + sr - sd - cd, l.point, sr, sd, cd, actor);
 			if (l.remainAfter == 0) {
 				if (orderMapper.markItemReturned(orderNo, no, actor) == 0) {
@@ -261,7 +260,7 @@ public class ReturnRefundService {
 		for (CouponHit h : c.coupons) {
 			boolean restored = couponMapper.restore(h.coupon.memberId(), h.coupon.memberCouponNo(), now, actor) > 0;
 			if (restored || h.deduct > 0) {
-				cancelMapper.markCouponRecovered(orderNo, h.coupon.useNo(), h.deduct > 0 ? cancelNo : null, restored ? now : null, actor);
+				cancelMapper.markCouponRecovered(orderNo, h.coupon.useNo(), h.early ? cancelNo : null, restored ? now : null, actor);
 			}
 		}
 		if (o.getMemberId() != null && c.pointRefund() > 0) {

@@ -33,8 +33,8 @@ public final class CancelRows {
 			long discountAmount) {
 	}
 
-	/** 주문 상세 쿠폰 배분 한 줄 */
-	public record AllocRow(int itemNo, int useNo, long discountAmount) {
+	/** 쿠폰 배분과 회수 당시의 누적 취소 수량. recoveredTotal은 같은 결제 번호의 모든 쿠폰을 합한 실제 회수액이다. */
+	public record AllocRow(int itemNo, int useNo, long discountAmount, Integer cancelPaymentNo, int qtyAtRecovery, long recoveredTotal) {
 	}
 
 	/** 취소 신청 상세 한 줄 */
