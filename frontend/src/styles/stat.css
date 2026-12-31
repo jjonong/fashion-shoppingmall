@@ -19,7 +19,7 @@
 .st-chart text.st-v{font-size:14px;fill:var(--ink);font-weight:var(--fw-sb)}
 .st-grid{stroke:var(--line);opacity:.6}
 .st-base,.st-cross{stroke:var(--mute)}
-/* 그래프가 바닥에서 올라옴: 보이기 전에는 접어 두고(st-wait), 보이면 한 번(st-play). 끝점·값은 다 올라온 뒤 */
+/* 그래프가 바닥에서 올라옴: 시작 전에는 접어 두고(st-wait), 시작하면 한 번(st-play, 때는 Motion.jsx useStart). 끝점·값은 다 올라온 뒤 */
 .st-rise{transform-origin:0 var(--base)}
 .st-wait .st-rise{transform:scaleY(0)}
 .st-wait rect{opacity:0}

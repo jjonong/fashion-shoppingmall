@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { won } from '../api.js'
-import { Count } from './Motion.jsx'
+import { Count, useStart } from './Motion.jsx'
 
 const GAP = 4
 const HEAD = 38 // 묶음 제목 줄
@@ -46,7 +46,7 @@ export const man = (n) => (n >= 10000 ? won(Math.round(n / 10000)) + '만원' : 
 
 /**
  * 트리맵: 넓을수록 많이 팔림. 따뜻한 회색 칸에 검은 글자이고, 묶음마다 1위 칸(tm-top)만 금색 (사용자가 시안 4가지 가운데 고름).
- * 화면에 들어오면 큰 칸부터 피어나고, 보이는 동안 가끔 빛이 훑고 지나감. 올리면 그 칸만 어두워지고(사용자 요청: 확대하거나 다른 칸을 바꾸지 않음) 말풍선이 커서를 따라다님.
+ * 처음에 큰 칸부터 피어나고, 보이는 동안 가끔 빛이 훑고 지나감. 올리면 그 칸만 어두워지고(사용자 요청: 확대하거나 다른 칸을 바꾸지 않음) 말풍선이 커서를 따라다님.
  * @param groups [{ name, list: [{ name, quantity, amount, note?: 증감, sub?: 아주 큰 칸에 보일 설명 }] }], 묶음도 칸도 금액 큰 순
  * @param onPick 묶음이나 칸을 누르면 (묶음 이름)
  */
@@ -57,22 +57,23 @@ export default function Treemap({ groups: given, onPick }) {
   const mouse = useRef([0, 0])
   const [size, setSize] = useState(null)
   const [at, setAt] = useState(null) // 올린 칸 key
-  const [seen, setSeen] = useState(false) // 한 번이라도 보였는지
+  const seen = useStart(el)
   const [here, setHere] = useState(false) // 지금 보이는지: 화면 밖에서는 빛을 쉼
   useEffect(() => {
     const ro = new ResizeObserver(() => el.current && setSize({ w: el.current.clientWidth, h: el.current.clientHeight }))
     ro.observe(el.current)
-    const io = new IntersectionObserver(([e]) => { setHere(e.isIntersecting); if (e.isIntersecting) setSeen(true) }, { threshold: 0.25 })
+    const io = new IntersectionObserver(([e]) => setHere(e.isIntersecting))
     io.observe(el.current)
     return () => { ro.disconnect(); io.disconnect() }
   }, [])
-  // 빛: 10초마다 한 번 지나가고 그 사이에는 완전히 멈춤 (CSS 반복 재생은 쉬는 동안에도 화면을 계속 다시 그려서 쓰지 않음)
+  // 빛: 화면에 들어온 때와 상관없이 10초마다 한 번 지나가고 그 사이에는 완전히 멈춤 (CSS 반복 재생은 쉬는 동안에도 화면을 계속 다시 그려서 쓰지 않음)
   useEffect(() => {
     if (!here || matchMedia('(prefers-reduced-motion:reduce)').matches) return undefined
     const go = () => sweep.current.animate([{ opacity: 1, transform: 'translateX(-120%) skewX(-12deg)' }, { opacity: 1, transform: 'translateX(280%) skewX(-12deg)' }], { duration: 2600, easing: 'ease-in-out' })
-    const first = setTimeout(go, 2000)
-    const id = setInterval(go, 10000)
-    return () => { clearTimeout(first); clearInterval(id) }
+    let id = 0
+    const wait = () => { id = setTimeout(() => { go(); wait() }, 10000 - (performance.now() % 10000)) }
+    wait()
+    return () => clearTimeout(id)
   }, [here])
   /** 말풍선을 커서 오른쪽 위에. 오른쪽이 모자라면 왼쪽, 위가 모자라면 아래 */
   const follow = () => {

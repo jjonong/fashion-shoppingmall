@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { api, won } from '../api.js'
-import { Count } from './Motion.jsx'
+import { Count, useStart } from './Motion.jsx'
 import Info from './Info.jsx'
 
 // 반원을 따라 놓은 사각 덩어리 (왼쪽 끝부터). 사이 간격은 안쪽과 바깥쪽이 같고, 모서리는 같은 색 선 두께(desk-motion.css)만큼 둥글어짐
@@ -14,15 +14,10 @@ const BLOCKS = Array.from({ length: 16 }, (_, i) => {
 const FILL = 1600 // 게이지가 차오르는 시간(ms). 가운데 숫자와 같은 속도
 const monthName = (ym) => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`
 
-/** 사각 덩어리를 이어 놓은 반원 게이지. 켜진 덩어리 = 달성률(100%면 모두, 화면에 보이면 왼쪽 0부터 차례로 차오름), 작은 금 = 이번 달이 지나간 정도 */
+/** 사각 덩어리를 이어 놓은 반원 게이지. 켜진 덩어리 = 달성률(100%면 모두, 처음에 왼쪽 0부터 차례로 차오름), 작은 금 = 이번 달이 지나간 정도 */
 function Gauge({ rate, time }) {
   const box = useRef(null)
-  const [seen, setSeen] = useState(false)
-  useEffect(() => {
-    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); ob.disconnect() } })
-    ob.observe(box.current)
-    return () => ob.disconnect()
-  }, [])
+  const seen = useStart(box)
   const a = Math.PI * (1 - Math.min(100, time) / 100)
   const on = rate >= 100 ? BLOCKS.length : Math.min(BLOCKS.length - 1, Math.ceil((rate / 100) * BLOCKS.length))
   const at = (r) => `${110 + r * Math.cos(a)},${110 - r * Math.sin(a)}`

@@ -2,6 +2,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { won } from '../api.js'
 import { BLOCK_H, BLOCK_PAD, BlockChart } from './BlockChart.jsx'
 import { BoxFit } from './Board.jsx'
+import { useStart } from './Motion.jsx'
 import Info from './Info.jsx'
 
 const DESK_H = 190 // 대시보드에서는 첫 화면에 더 많이 보이게 낮게
@@ -20,7 +21,7 @@ function ticksOf(max) {
 
 /**
  * 하루 한 값 그래프. bar = 가는 막대(건수), 아니면 네모를 쌓은 그래프. 7일 전 값이 있으면 옆에 회색으로.
- * 화면에 보이기 시작할 때, 그리고 탭·기간을 바꿀 때 막대는 바닥에서 올라오고 네모는 한 칸씩 채워짐(stat.css).
+ * 처음 나타날 때(스크롤을 기다리지 않음), 그리고 탭·기간을 바꿀 때 막대는 바닥에서 올라오고 네모는 한 칸씩 채워짐(stat.css).
  * 마우스를 올리거나 ← → 로 날짜를 옮기면 그날 값, [표로 보기]면 같은 값을 표로.
  * @param rows [{ date, value, label }] label = 날짜 대신 보일 이름 (주 단위 등), prev = 7일 전 값  @param unit 건·명·뷰  @param today 마지막 날이 오늘이면 그 날짜 (글자를 진하게)
  */
@@ -36,12 +37,7 @@ export function StatChart({ name, rows, unit, bar, today, table }) {
     ob.observe(box.current)
     return () => ob.disconnect()
   }, [])
-  const [seen, setSeen] = useState(false)
-  useEffect(() => {
-    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); ob.disconnect() } }, { threshold: 0.4 })
-    ob.observe(box.current)
-    return () => ob.disconnect()
-  }, [])
+  const seen = useStart(box)
   useEffect(() => { setAt(null) }, [rows])
 
   const ticks = ticksOf(Math.max(...rows.map((r) => Math.max(r.value, r.prev || 0))))

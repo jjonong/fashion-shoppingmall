@@ -30,18 +30,29 @@ export function usePointer(look) {
   }, [look])
 }
 
-/** 화면에 처음 보일 때 0부터 올라가는 숫자. 값이 바뀌면 지금 숫자에서 이어 감. show = 숫자를 글자로 (기본은 쉼표). ms = 걸리는 시간, pow = 끝에서 느려지는 정도. 읽기 프로그램에는 처음부터 최종 값 */
+/**
+ * 처음 나타나는 모션을 시작할 때인지. 보이는 것은 바로, 화면 아래쪽 것은 조금 뒤에 스스로 시작함
+ * (사용자 요청: 스크롤해야 시작하면 눈에 띔. 한꺼번에 시작하면 끊겨서 보이는 것부터)
+ */
+export function useStart(ref) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    if (on) return undefined
+    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) setOn(true) })
+    ob.observe(ref.current)
+    const timer = setTimeout(() => setOn(true), 500)
+    return () => { clearTimeout(timer); ob.disconnect() }
+  }, [ref, on])
+  return on
+}
+
+/** 처음 나타날 때 0부터 올라가는 숫자. 값이 바뀌면 지금 숫자에서 이어 감. show = 숫자를 글자로 (기본은 쉼표). ms = 걸리는 시간, pow = 끝에서 느려지는 정도. 읽기 프로그램에는 처음부터 최종 값 */
 export function Count({ n, show = won, ms = 900, pow = 4 }) {
   const el = useRef(null)
   const shown = useRef(0)
   const was = useRef(null) // 앞서 보여 준 값
-  const [seen, setSeen] = useState(false)
+  const seen = useStart(el)
   const [v, setV] = useState(() => (matchMedia('(prefers-reduced-motion:reduce)').matches ? n : 0))
-  useEffect(() => {
-    const ob = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); ob.disconnect() } })
-    ob.observe(el.current)
-    return () => ob.disconnect()
-  }, [])
   useEffect(() => {
     if (!seen) return undefined
     // 실시간으로 바뀐 값이면 이 숫자가 든 상자가 한 번 빛남

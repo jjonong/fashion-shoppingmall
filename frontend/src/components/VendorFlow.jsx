@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { won } from '../api.js'
 import Info from './Info.jsx'
 import { man, sum } from './Treemap.jsx'
+import { useStart } from './Motion.jsx'
 import { chartFrames } from './chartFrames.js'
 
 const SIDE = 200 // 양쪽 이름 자리
@@ -78,6 +79,7 @@ const on = (pts, u) => { const p = Math.max(0, Math.min(1, u)) * 60, i = Math.mi
  *  캔버스 하나에 그리고 화면에 보일 때만 움직임. '동작 줄이기'면 없음 */
 function useStream(ref, plan, size, here) {
   const key = plan && plan.links.map((l) => l.d).join()
+  const past = useRef(0) // 지금까지 흐른 시간: 화면을 벗어났다 돌아와도 처음부터가 아니라 이어서 흐름
   useEffect(() => {
     const cv = ref.current
     if (!here || !cv || !plan || matchMedia('(prefers-reduced-motion:reduce)').matches) return undefined
@@ -86,7 +88,9 @@ function useStream(ref, plan, size, here) {
     g.setTransform(k, 0, 0, k, EDGE * k, EDGE * k)
     const lap = STAGE * plan.last + 500
     const begin = 900
-    const draw = (now) => {
+    const base = past.current
+    const draw = (ms) => {
+      const now = past.current = base + ms
       if (now < begin) return
       const t = (now - begin) % lap, first = now - begin < lap
       g.clearRect(-EDGE, -EDGE, size.w + EDGE * 2, size.h + EDGE * 2)
@@ -159,20 +163,21 @@ export default function VendorFlow({ rows: every }) {
   const pick = (names) => { setHide(names); setTip(null); try { localStorage.setItem(HIDE, JSON.stringify(names)) } catch { /* 저장 못 해도 이번에는 적용됨 */ } }
   const sellers = useMemo(() => sellersOf(every), [every])
   const rows = useMemo(() => every.filter((r) => !hide.includes(r.sellerName)), [every, hide])
+  const root = useRef(null)
   const el = useRef(null)
   const canvas = useRef(null)
   const bubble = useRef(null)
   const mouse = useRef([0, 0])
   const [size, setSize] = useState(null)
   const [tip, setTip] = useState(null) // 올린 선이나 원의 key
-  const [seen, setSeen] = useState(false)
   const [here, setHere] = useState(false)
   const empty = rows.length === 0
+  const seen = useStart(root)
   useEffect(() => {
     if (empty) return undefined
     const ro = new ResizeObserver(() => setSize({ w: el.current.clientWidth, h: el.current.clientHeight }))
     ro.observe(el.current)
-    const io = new IntersectionObserver(([e]) => { setHere(e.isIntersecting); if (e.isIntersecting) setSeen(true) }, { threshold: 0.2 })
+    const io = new IntersectionObserver(([e]) => setHere(e.isIntersecting))
     io.observe(el.current.parentElement) // 펼치기 전에는 그림이 가려져 있어(clip-path) 그림 자체로는 보이는지 알 수 없음
     return () => { ro.disconnect(); io.disconnect() }
   }, [empty])
@@ -196,7 +201,7 @@ export default function VendorFlow({ rows: every }) {
   }
   const line = plan?.links.find((l) => l.key === tip), spot = plan?.nodes.find((n) => n.id === tip)
   return (
-    <section className="box vf">
+    <section className="box vf" ref={root}>
       <h3>입점사별 흐름 <small>최근 30일 {won(sum(rows))}원</small><Info>원의 크기와 선의 굵기는 할인 전 판매 금액에 비례합니다. 입점사 배분액과 수수료는 수수료율에 따른 예상 금액이며 쿠폰, 부가세, 배송비를 반영한 실제 정산액과 다릅니다.</Info>{every.length > 0 && <Picker sellers={sellers} hide={hide} onChange={pick} />}</h3>
       {empty ? <p className="sub">{every.length ? '표시할 입점사를 선택해 주십시오.' : '최근 30일 동안 팔린 상품이 없습니다.'}</p> : (
         <div className={'vf-map' + (seen ? ' vf-seen' : '')} style={{ '--rows': new Set(rows.map((r) => r.sellerName)).size }} ref={el} onPointerMove={move} onPointerLeave={() => setTip(null)}>
